@@ -2,6 +2,7 @@
 // references a catalog id; the drawing holds no anatomical data.
 import { memo, useMemo, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import type { BodyView } from "../../ipc/bindings/BodyView";
+import type { Coverage } from "../../ipc/bindings/Coverage";
 import type { MuscleRegion } from "../../ipc/bindings/MuscleRegion";
 import {
   GEOMETRY,
@@ -14,6 +15,8 @@ import {
   type RegionShape,
 } from "./geometry";
 
+const COVERAGE_TEXT: Record<Coverage, string> = { covered: "cubierto", "secondary-only": "solo secundario", none: "sin cubrir" };
+
 export type RegionEvent = { id: string; additive: boolean };
 
 type Props = {
@@ -22,6 +25,10 @@ type Props = {
   selected: ReadonlySet<string>;
   activeId: string | null;
   showDeep: boolean;
+  /** Muscles of the chosen exercise by participation (muscle ids). Functional role, not activation. */
+  highlight?: ReadonlyMap<string, "primary" | "secondary">;
+  /** Coverage mode: muscle id → coverage of the current exercise selection. */
+  coverage?: ReadonlyMap<string, Coverage>;
   zoom: number;
   onActivate: (e: RegionEvent) => void;
   onHover: (id: string | null, at?: { x: number; y: number }) => void;
@@ -84,12 +91,18 @@ export const BodyMap = memo(function BodyMap(p: Props) {
       aria-label={p.view === "anterior" ? "Mapa corporal, vista anterior" : "Mapa corporal, vista posterior"}
       data-view={p.view}
       data-deep={p.showDeep || undefined}
+      data-highlight={p.highlight ? "" : undefined}
+      data-coverage-mode={p.coverage ? "" : undefined}
     >
       <defs>
         <clipPath id="body-clip">
           <path d={SILHOUETTE_PATH} />
           <ellipse cx={HEAD.cx} cy={HEAD.cy} rx={HEAD.rx} ry={HEAD.ry} />
         </clipPath>
+        <pattern id="hatch-secondary" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="7" height="7" fill="var(--part-secondary-bg)" />
+          <line x1="0" y1="0" x2="0" y2="7" stroke="var(--part-secondary)" strokeWidth="3" />
+        </pattern>
         <radialGradient id="body-glow" cx="50%" cy="40%" r="60%">
           <stop offset="0%" stopColor="var(--map-glow)" stopOpacity="0.12" />
           <stop offset="100%" stopColor="var(--map-glow)" stopOpacity="0" />
@@ -105,7 +118,10 @@ export const BodyMap = memo(function BodyMap(p: Props) {
           {visible.map(([id, shapes]) => {
             const region = p.regions.get(id)!;
             const isSelected = p.selected.has(id);
-            const label = `${region.common_name.es} (${region.anatomical_name})`;
+            const part = p.highlight?.get(region.muscle_id);
+            const cov = p.coverage?.get(region.muscle_id);
+            const extra = part ? `, participa como ${part === "primary" ? "principal" : "secundario"}` : cov ? `, cobertura: ${COVERAGE_TEXT[cov]}` : "";
+            const label = `${region.common_name.es} (${region.anatomical_name})${extra}`;
             return (
               <g
                 key={id}
@@ -114,6 +130,8 @@ export const BodyMap = memo(function BodyMap(p: Props) {
                 data-layer={region.layer}
                 data-selected={isSelected || undefined}
                 data-active={p.activeId === id || undefined}
+                data-part={part}
+                data-coverage={cov}
                 role="checkbox"
                 aria-checked={isSelected}
                 aria-label={label}

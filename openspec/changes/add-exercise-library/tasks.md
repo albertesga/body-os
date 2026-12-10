@@ -24,10 +24,10 @@
 
 ## 5. Interfaz
 
-- [ ] 5.1 Pantalla Biblioteca con búsqueda, filtros, estado vacío y favoritos, verificado con tests `mockIPC`
-- [ ] 5.2 Ficha de ejercicio (imagen propia, participación con aviso, prescripción con base, variantes, historial vacío), verificado con tests de componentes
-- [ ] 5.3 Selección por músculo (roles, alternativas, historial) y formulario de ejercicio propio, verificado con tests `mockIPC`
-- [ ] 5.4 Mapa: panel con ejercicios y cobertura, resaltado de participación y modo cobertura, verificado con tests y capturas a 1440 y 900 px
+- [x] 5.1 Pantalla Biblioteca con búsqueda, filtros, estado vacío y favoritos, verificado con tests `mockIPC`
+- [x] 5.2 Ficha de ejercicio (imagen propia, participación con aviso, prescripción con base, variantes, historial vacío), verificado con tests de componentes
+- [x] 5.3 Selección por músculo (roles, alternativas, historial) y formulario de ejercicio propio, verificado con tests `mockIPC`
+- [x] 5.4 Mapa: panel con ejercicios y cobertura, resaltado de participación y modo cobertura, verificado con tests y capturas a 1440 y 900 px
 
 ## 6. Verificación
 

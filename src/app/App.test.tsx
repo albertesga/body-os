@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { mockBackend, PROFILE } from "../test/fixtures";
@@ -49,5 +49,28 @@ describe("App routing", () => {
     });
     render(<App />);
     expect(await screen.findByText(/Actualiza Body OS/)).toBeInTheDocument();
+  });
+
+  it("opens the library of a muscle from the map and shows the exercise on the map from the library", async () => {
+    const user = userEvent.setup();
+    mockBackend({ profile: PROFILE });
+    render(<App />);
+    const map = await screen.findByRole("group", { name: /Mapa corporal, vista anterior/ });
+    await user.click(within(map).getByRole("checkbox", { name: /Cuádriceps/ }));
+    await user.click(await screen.findByRole("button", { name: "Ver ejercicios" }));
+    expect(await screen.findByLabelText("Músculo")).toHaveValue("quadriceps");
+    await user.click(await screen.findByRole("button", { name: /^Sentadilla trasera con barra/ }));
+    await user.click(await screen.findByRole("button", { name: "Ver en el mapa" }));
+    const again = await screen.findByRole("group", { name: /Mapa corporal, vista anterior/ });
+    await waitFor(() => expect(within(again).getByRole("checkbox", { name: /Cuádriceps/ })).toHaveAttribute("data-part", "primary"));
+  });
+
+  it("reaches the exercise library from the top bar", async () => {
+    const user = userEvent.setup();
+    mockBackend({ profile: PROFILE });
+    render(<App />);
+    await screen.findByRole("group", { name: /Mapa corporal/ });
+    await user.click(screen.getByRole("button", { name: "Ejercicios" }));
+    expect(await screen.findByRole("heading", { name: "Ejercicios" })).toBeInTheDocument();
   });
 });

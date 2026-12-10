@@ -129,7 +129,7 @@ describe("BodyMapScreen", () => {
     expect(within(panel).getByText(/flexión plantar/)).toBeInTheDocument();
     expect(within(panel).getByRole("button", { name: "Seleccionado" })).toBeInTheDocument();
     expect(within(panel).getByRole("heading", { name: "Ejercicios" })).toBeInTheDocument();
-    expect(within(panel).getByText(/Aún no hay ejercicios/)).toBeInTheDocument();
+    expect(await within(panel).findByText(/Sin ejercicios seleccionados/)).toBeInTheDocument();
     expect(within(panel).getByText(/Aún no hay métricas/)).toBeInTheDocument();
     await user.click(within(panel).getByRole("button", { name: "Seleccionado" }));
     expect(region(/Sóleo/)).toHaveAttribute("aria-checked", "false");
