@@ -1,5 +1,6 @@
 mod commands;
 mod error;
+mod exercises;
 
 use body_os_storage::Db;
 use tauri::Manager;
@@ -24,6 +25,13 @@ pub fn run() {
             commands::list_muscle_regions,
             commands::get_muscle_selection,
             commands::set_muscle_selection,
+            exercises::get_exercise_library,
+            exercises::search_exercises,
+            exercises::save_custom_exercise,
+            exercises::set_custom_exercise_archived,
+            exercises::set_exercise_favorite,
+            exercises::set_muscle_exercises,
+            exercises::get_exercise_selection_history,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");

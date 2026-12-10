@@ -2,13 +2,26 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
   "description": "Ventana principal: solo los comandos propios de Body OS. Sin fs, shell, http ni sql.",
-  "windows": ["main"],
-  "platforms": ["linux", "macOS", "windows"],
+  "windows": [
+    "main"
+  ],
+  "platforms": [
+    "linux",
+    "macOS",
+    "windows"
+  ],
   "permissions": [
     "allow-get-user-profile",
     "allow-save-user-profile",
     "allow-list-muscle-regions",
     "allow-get-muscle-selection",
-    "allow-set-muscle-selection"
+    "allow-set-muscle-selection",
+    "allow-get-exercise-library",
+    "allow-search-exercises",
+    "allow-save-custom-exercise",
+    "allow-set-custom-exercise-archived",
+    "allow-set-exercise-favorite",
+    "allow-set-muscle-exercises",
+    "allow-get-exercise-selection-history"
   ]
 }

@@ -6,8 +6,12 @@
 //! IPC types derive `ts_rs::TS`; `cargo test` exports them to `src/ipc/bindings`
 //! (see `.cargo/config.toml`).
 
+#[macro_use]
+mod vocab;
+
 pub mod anatomy;
 pub mod error;
+pub mod exercise;
 pub mod profile;
 
 pub use error::ValidationError;

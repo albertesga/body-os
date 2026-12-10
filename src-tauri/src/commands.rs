@@ -14,10 +14,10 @@ use crate::error::AppError;
 /// so the UI can explain it instead of the app crashing at startup.
 pub struct AppState {
     db: Result<Db, String>,
-    catalog: &'static AnatomyCatalog,
+    pub(crate) catalog: &'static AnatomyCatalog,
 }
 
-fn now_utc() -> String {
+pub(crate) fn now_utc() -> String {
     OffsetDateTime::now_utc()
         .replace_nanosecond(0)
         .ok()
@@ -42,7 +42,7 @@ impl AppState {
         }
     }
 
-    fn db(&self) -> Result<&Db, AppError> {
+    pub(crate) fn db(&self) -> Result<&Db, AppError> {
         self.db
             .as_ref()
             .map_err(|m| AppError::unavailable(m.clone()))
