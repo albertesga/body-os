@@ -773,7 +773,7 @@ mod tests {
             tx.commit().unwrap();
         }
         let db = Db::open(&path).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 5);
+        assert_eq!(db.schema_version().unwrap(), crate::CURRENT_SCHEMA_VERSION);
         let n: u32 = db
             .conn()
             .query_row("SELECT count(*) FROM user_equipment", [], |r| r.get(0))

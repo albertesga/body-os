@@ -13,6 +13,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0003_training_plan.sql"),
     include_str!("../migrations/0004_workout_log.sql"),
     include_str!("../migrations/0005_assessment.sql"),
+    include_str!("../migrations/0006_metric_targets.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -226,5 +227,47 @@ mod tests {
             .is_err());
         db.execute_raw("INSERT INTO workout_set (workout_exercise_id, set_index, is_warmup, rpe) VALUES (1, 0, 0, 8.5)")
             .unwrap();
+    }
+
+    #[test]
+    fn upgrade_from_version_5_keeps_results_and_adds_targets() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v5.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..5] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 5).unwrap();
+            tx.execute(
+                "INSERT INTO calendar_entry (date, kind, title, status, from_pattern, moved_manually, created_at, updated_at)
+                 VALUES ('2026-12-08', 'sport', 'Pádel', 'pending', 0, 0, 't', 't')",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), 6);
+        let n: u32 = db
+            .conn()
+            .query_row("SELECT count(*) FROM calendar_entry", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(n, 1);
+        assert!(db.active_targets().unwrap().is_empty());
+        db.execute_raw("INSERT INTO metric_target (target_kind, ref_id, value_si, created_at) VALUES ('assessment', 'body-mass', 72, 't')")
+            .unwrap();
+        // One active target per destination; archived ones do not count.
+        assert!(db
+            .execute_raw("INSERT INTO metric_target (target_kind, ref_id, value_si, created_at) VALUES ('assessment', 'body-mass', 73, 't')")
+            .is_err());
+        db.execute_raw("UPDATE metric_target SET archived_at = 't2'")
+            .unwrap();
+        db.execute_raw("INSERT INTO metric_target (target_kind, ref_id, value_si, created_at) VALUES ('assessment', 'body-mass', 73, 't')")
+            .unwrap();
+        assert!(db
+            .execute_raw("INSERT INTO metric_target (target_kind, ref_id, value_si, created_at) VALUES ('other', 'x', 1, 't')")
+            .is_err());
     }
 }

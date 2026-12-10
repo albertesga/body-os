@@ -4,7 +4,7 @@ import type { UserProfile } from "../ipc/bindings/UserProfile";
 import { ExerciseLibraryScreen } from "../features/exercises/ExerciseLibraryScreen";
 import { useExerciseLibrary } from "../features/exercises/useExerciseLibrary";
 import type { AnatomyCatalog } from "../ipc/bindings/AnatomyCatalog";
-import { BodyMapScreen } from "../features/body-map/BodyMapScreen";
+import { DashboardScreen } from "../features/dashboard/DashboardScreen";
 import { OnboardingWizard } from "../features/onboarding/OnboardingWizard";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { CalendarScreen } from "../features/calendar/CalendarScreen";
@@ -103,7 +103,7 @@ export function App(props: { today?: string }) {
         </span>
         <nav aria-label="Principal">
           <button type="button" className="nav-btn" aria-current={state.screen === "map" ? "page" : undefined} onClick={() => go("map")}>
-            Mapa
+            Inicio
           </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "library" ? "page" : undefined} onClick={() => go("library")}>
             Ejercicios
@@ -143,10 +143,12 @@ export function App(props: { today?: string }) {
         </p>
       )}
       {state.screen === "map" ? (
-        <BodyMapScreen
+        <DashboardScreen
           key={state.highlightId ?? "map"}
+          today={today}
           initialHighlightId={state.highlightId}
           onOpenLibrary={(muscle) => setState({ ...state, screen: "library", libraryMuscle: muscle, highlightId: null })}
+          onCreateMetric={() => go("assessment")}
         />
       ) : state.screen === "library" ? (
         <LibraryRoute

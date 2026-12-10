@@ -13,6 +13,7 @@ pub mod anatomy;
 pub mod assessment;
 pub mod calendar;
 pub mod civil_date;
+pub mod dashboard;
 pub mod error;
 pub mod exercise;
 pub mod plan;

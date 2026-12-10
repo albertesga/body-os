@@ -66,6 +66,10 @@
     "allow-record-assessment-result",
     "allow-get-metric-history",
     "allow-get-measurement-comparison",
-    "allow-compare-assessment-months"
+    "allow-compare-assessment-months",
+    "allow-get-dashboard",
+    "allow-get-muscle-performance",
+    "allow-save-metric-target",
+    "allow-archive-metric-target"
   ]
 }

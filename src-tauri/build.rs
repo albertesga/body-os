@@ -57,6 +57,10 @@ const COMMANDS: &[&str] = &[
     "get_metric_history",
     "get_measurement_comparison",
     "compare_assessment_months",
+    "get_dashboard",
+    "get_muscle_performance",
+    "save_metric_target",
+    "archive_metric_target",
 ];
 
 fn main() {

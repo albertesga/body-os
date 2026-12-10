@@ -46,6 +46,14 @@ import type { StartWorkout } from "./bindings/StartWorkout";
 import type { TrainingSettings } from "./bindings/TrainingSettings";
 import type { WeightUnit } from "./bindings/WeightUnit";
 import type { WorkoutView } from "./bindings/WorkoutView";
+import type { DashboardView } from "./bindings/DashboardView";
+import type { MetricTarget } from "./bindings/MetricTarget";
+import type { MusclePerformance } from "./bindings/MusclePerformance";
+import type { PeriodKind } from "./bindings/PeriodKind";
+import type { TargetInput } from "./bindings/TargetInput";
+
+/** Minutes east of UTC of the user's zone (Rust converts workout instants to local days). */
+export const utcOffsetMin = () => -new Date().getTimezoneOffset();
 
 export const api = {
   getUserProfile: () => invoke<UserProfile | null>("get_user_profile"),
@@ -110,6 +118,12 @@ export const api = {
   getMetricHistory: (metricId: string) => invoke<MetricHistory>("get_metric_history", { metricId }),
   getMeasurementComparison: (measurementId: number) => invoke<SideComparison[]>("get_measurement_comparison", { measurementId }),
   compareAssessmentMonths: (monthA: string, monthB: string) => invoke<MonthComparison>("compare_assessment_months", { monthA, monthB }),
+  getDashboard: (period: PeriodKind, comparePrevious: boolean, today: string) =>
+    invoke<DashboardView>("get_dashboard", { period, comparePrevious, today, utcOffsetMin: utcOffsetMin() }),
+  getMusclePerformance: (muscleId: string, period: PeriodKind, today: string) =>
+    invoke<MusclePerformance>("get_muscle_performance", { muscleId, period, today, utcOffsetMin: utcOffsetMin() }),
+  saveMetricTarget: (input: TargetInput, today: string) => invoke<MetricTarget>("save_metric_target", { input, today }),
+  archiveMetricTarget: (targetId: number) => invoke<null>("archive_metric_target", { targetId }),
 };
 
 export function isAppError(e: unknown): e is AppError {

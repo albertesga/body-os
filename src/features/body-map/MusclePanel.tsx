@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
 import type { Coverage } from "../../ipc/bindings/Coverage";
 import type { Exercise } from "../../ipc/bindings/Exercise";
@@ -19,6 +20,8 @@ export function MusclePanel(props: {
   highlightId: string | null;
   onHighlight: (exerciseId: string | null) => void;
   onOpenLibrary: () => void;
+  /** Performance data of the muscle (dashboard); without it the section says so. */
+  metrics?: ReactNode;
 }) {
   const { region, catalog } = props;
   const group = catalog.groups.find((g) => g.id === region.group_id);
@@ -105,10 +108,12 @@ export function MusclePanel(props: {
           </>
         )}
       </section>
-      <section className="placeholder" aria-labelledby="ph-metrics">
-        <h3 id="ph-metrics">Métricas</h3>
-        <p className="muted">Aún no hay métricas para este músculo.</p>
-      </section>
+      {props.metrics ?? (
+        <section className="placeholder" aria-labelledby="ph-metrics">
+          <h3 id="ph-metrics">Métricas</h3>
+          <p className="muted">Aún no hay métricas para este músculo.</p>
+        </section>
+      )}
 
       <details className="sources">
         <summary>Fuentes</summary>

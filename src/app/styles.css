@@ -27,6 +27,11 @@
   --silhouette: #161a20;
   --silhouette-stroke: #262d37;
   --map-glow: #46e3c3;
+  /* Performance layer: one teal hue, darker to lighter as there is more data (sequential). */
+  --act-selected: #1b3d38;
+  --act-trained: #23917c;
+  --act-assessed: #8ff3dd;
+  --trend-ink: rgba(4, 8, 10, 0.92);
 
   --radius: 14px;
   --radius-sm: 9px;
@@ -502,3 +507,62 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .side-value { display: block; font-size: 0.86rem; }
 .month-compare table, .comparison table { width: 100%; margin-top: 10px; }
 .comparison caption { text-align: left; font-weight: 600; padding: 6px 0; }
+
+/* --- Performance dashboard --- */
+.dashboard { overflow: auto; min-height: 0; padding: 14px 22px 40px; display: flex; flex-direction: column; gap: 22px; }
+.dashboard-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.dashboard-map { flex-shrink: 0; height: min(80vh, 900px); min-height: 520px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: grid; }
+.dashboard-map .map-screen { height: 100%; }
+.body-map[data-performance-mode] .region path { fill: var(--muscle-idle); }
+.body-map[data-performance-mode] .region[data-activity="selected-untrained"] path { fill: var(--act-selected); stroke: var(--accent); stroke-dasharray: 4 3; }
+.body-map[data-performance-mode] .region[data-activity="trained"] path { fill: var(--act-trained); stroke: var(--accent); stroke-width: 1.5; }
+.body-map[data-performance-mode] .region[data-activity="assessed"] path { fill: var(--act-assessed); stroke: #ffffff; }
+.body-map[data-performance-mode] .region[data-selected] path { filter: none; }
+.body-map[data-performance-mode] .region .trend-overlay path { stroke: none; stroke-dasharray: none; filter: none; }
+/* Pattern fills by CSS: the activity rules above would otherwise repaint the overlay. */
+.body-map[data-performance-mode] .region .trend-overlay[data-trend="improving"] path { fill: url(#trend-improving); }
+.body-map[data-performance-mode] .region .trend-overlay[data-trend="stalled"] path { fill: url(#trend-stalled); }
+.body-map[data-performance-mode] .region .trend-overlay[data-trend="insufficient"] path { fill: url(#trend-insufficient); }
+.body-map[data-performance-mode] .region:hover path:not(.trend-overlay path) { filter: brightness(1.25); }
+.swatch-activity-unselected { background: var(--muscle-idle); border: 1px solid var(--line-strong); }
+.swatch-activity-selected-untrained { background: var(--act-selected); border: 1px dashed var(--accent); }
+.swatch-activity-trained { background: var(--act-trained); border: 1.5px solid var(--accent); }
+.swatch-activity-assessed { background: var(--act-assessed); border: 1px solid #fff; }
+.swatch-trend-improving { background: repeating-linear-gradient(-45deg, var(--trend-ink) 0 2px, var(--act-trained) 2px 6px); }
+.swatch-trend-stalled { background: repeating-linear-gradient(0deg, var(--trend-ink) 0 2px, var(--act-trained) 2px 6px); }
+.swatch-trend-insufficient { background: radial-gradient(var(--trend-ink) 1.5px, var(--act-trained) 2px) 0 0 / 6px 6px; }
+.legend-item { display: inline-flex; align-items: center; margin-right: 8px; }
+.summary { display: flex; flex-direction: column; gap: 8px; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.summary-list { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
+.summary-list h3 { margin: 0 0 6px; font-size: 0.95rem; }
+.summary-list ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.dimensions { display: flex; flex-direction: column; gap: 16px; }
+.dimension { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.dimension-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.dimension-head h2 { margin: 0; flex: 1; font-size: 1.1rem; }
+.subdimension h3 { margin: 14px 0 8px; font-size: 0.88rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.perf-card { background: var(--bg-elev-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.perf-card[data-expanded] { grid-column: 1 / -1; border-color: var(--line-strong); }
+.perf-card-head { all: unset; box-sizing: border-box; width: 100%; display: grid; gap: 4px; padding: 10px 12px; cursor: pointer; }
+.perf-card[data-expanded] .perf-card-head { grid-template-columns: 1fr auto auto; align-items: baseline; gap: 4px 16px; }
+.perf-card[data-expanded] .perf-card-head .sparkline { display: none; }
+.perf-card-head:focus-visible { outline: 2px solid var(--accent); border-radius: var(--radius-sm); }
+.perf-card-title { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-weight: 600; font-size: 0.9rem; }
+.perf-card-value { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.perf-card-class { color: var(--text-dim); }
+.sparkline { width: 100%; height: 32px; display: block; }
+.perf-card-body { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.metric-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 16px; margin: 0; }
+.metric-facts dt { color: var(--text-faint); font-size: 0.75rem; }
+.metric-facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+.missing summary { cursor: pointer; color: var(--text-dim); margin-top: 12px; }
+.target-form { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-end; background: var(--bg-elev); padding: 10px; border-radius: var(--radius-sm); }
+.target-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; }
+.target-form .row { display: flex; gap: 8px; }
+.chart-table summary { cursor: pointer; color: var(--text-dim); font-size: 0.82rem; }
+.chart-table table, .mini-table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.chart-table td, .chart-table th, .mini-table td, .mini-table th { padding: 2px 10px 2px 0; text-align: left; }
+.panel-metrics h4 { margin: 12px 0 4px; font-size: 0.85rem; color: var(--text-dim); }
+.trend-overlay { pointer-events: none; }

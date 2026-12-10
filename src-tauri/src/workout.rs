@@ -184,7 +184,7 @@ fn check_reps_target(reps: &[u32]) -> Result<(), AppError> {
 }
 
 impl AppState {
-    fn with_library<T>(
+    pub(crate) fn with_library<T>(
         &self,
         f: impl FnOnce(&Library<'_>) -> Result<T, AppError>,
     ) -> Result<T, AppError> {
@@ -708,7 +708,10 @@ impl AppState {
         Ok(self.db()?.workout_history(&filter)?)
     }
 
-    fn external_and_increment(&self, exercise_id: &str) -> Result<(bool, f64), AppError> {
+    pub(crate) fn external_and_increment(
+        &self,
+        exercise_id: &str,
+    ) -> Result<(bool, f64), AppError> {
         let inc = self.increments()?;
         self.with_library(|lib| {
             let ex = lib.exercise(exercise_id);

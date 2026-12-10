@@ -1,6 +1,7 @@
 mod assessment;
 mod calendar;
 mod commands;
+mod dashboard;
 mod error;
 mod exercises;
 mod plan;
@@ -80,6 +81,10 @@ pub fn run() {
             assessment::commands::get_metric_history,
             assessment::commands::get_measurement_comparison,
             assessment::commands::compare_assessment_months,
+            dashboard::get_dashboard,
+            dashboard::get_muscle_performance,
+            dashboard::save_metric_target,
+            dashboard::archive_metric_target,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");
