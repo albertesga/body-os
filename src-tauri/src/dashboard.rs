@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use body_os_domain::assessment::compare::{threshold, timing_differs, Point};
+use body_os_domain::assessment::compare::{threshold, timing_differs, Point, Threshold};
 use body_os_domain::assessment::{
     AssessmentCatalog, Direction, DisplayUnit, EvidenceClass, MetricSpec, Side, ValueKind,
 };
@@ -105,7 +105,7 @@ pub struct MusclePerformance {
     pub targets: Vec<MuscleTarget>,
 }
 
-fn series_key(source: CardSource, ref_id: &str, side: Side) -> String {
+pub(crate) fn series_key(source: CardSource, ref_id: &str, side: Side) -> String {
     match source {
         CardSource::Assessment => format!("assessment:{ref_id}:{}", side.as_id()),
         CardSource::Training => format!("training:{ref_id}"),
@@ -136,7 +136,7 @@ fn check_id(id: &str, field: &str) -> Result<(), ValidationError> {
 /// Splits an assessment metric's points into one series per side, keeping the
 /// measurement source and timing method of the latest point (never mixed). Returns
 /// (side, points, other sources excluded).
-fn assessment_series(points: &[Point]) -> Vec<(Side, Vec<SeriesPoint>, bool)> {
+pub(crate) fn assessment_series(points: &[Point]) -> Vec<(Side, Vec<Point>, bool)> {
     let mut by_side: BTreeMap<Side, Vec<&Point>> = BTreeMap::new();
     for p in points {
         by_side.entry(p.side).or_default().push(p);
@@ -150,16 +150,38 @@ fn assessment_series(points: &[Point]) -> Vec<(Side, Vec<SeriesPoint>, bool)> {
             let source = latest.map(|p| p.source);
             // Same source and, when both carry one, the same timing or measuring
             // method (as assessment comparison does): never mix them in one series.
-            let kept: Vec<SeriesPoint> = pts
+            let kept: Vec<Point> = pts
                 .iter()
                 .filter(|p| Some(p.source) == source)
                 .filter(|p| latest.is_none_or(|l| !timing_differs(l, p)))
-                .map(|p| to_series(p))
+                .map(|p| (*p).clone())
                 .collect();
             let excluded = kept.len() < pts.len();
             (side, kept, excluded)
         })
         .collect()
+}
+
+/// One assessment series as the dashboard shows it (shared with reports).
+pub(crate) struct AssessmentSeries {
+    pub spec: MetricSpec,
+    pub dimension: DimensionId,
+    pub subdimension: String,
+    pub threshold: Option<Threshold>,
+    pub threshold_source: Option<String>,
+    pub increment_kg: Option<f64>,
+    pub side: Side,
+    pub points: Vec<Point>,
+    pub other_sources_excluded: bool,
+}
+
+/// e1RM sessions of one trained external-load exercise (shared with reports).
+pub(crate) struct TrainingE1rm {
+    pub exercise_id: String,
+    pub name: String,
+    pub increment_kg: f64,
+    /// (point, session id), oldest first.
+    pub points: Vec<(SeriesPoint, u32)>,
 }
 
 impl AppState {
@@ -189,8 +211,8 @@ impl AppState {
         Ok(specs)
     }
 
-    /// e1RM sessions (local date, value) of every trained external-load exercise.
-    fn training_series(&self, offset_min: i32) -> Result<Vec<TrainingSeries>, AppError> {
+    /// e1RM sessions of every trained external-load exercise, with their session ids.
+    pub(crate) fn training_e1rm(&self, offset_min: i32) -> Result<Vec<TrainingE1rm>, AppError> {
         let mut out = Vec::new();
         for id in self.db()?.trained_exercise_ids()? {
             let (external, increment) = self.external_and_increment(&id)?;
@@ -199,20 +221,104 @@ impl AppState {
             }
             let name = self.with_library(|lib| Ok(lib.exercise(&id).map(|e| e.name.es.clone())))?;
             let progress = self.get_exercise_progress(&id, None)?;
-            let points: Vec<SeriesPoint> = progress
+            let points: Vec<(SeriesPoint, u32)> = progress
                 .points
                 .iter()
                 .filter_map(|p| {
-                    Some(SeriesPoint {
-                        on: local_date(&p.started_at, offset_min)?.to_string(),
-                        at: p.started_at.clone(),
-                        value: p.e1rm_kg?,
-                        estimated: true,
-                    })
+                    Some((
+                        SeriesPoint {
+                            on: local_date(&p.started_at, offset_min)?.to_string(),
+                            at: p.started_at.clone(),
+                            value: p.e1rm_kg?,
+                            estimated: true,
+                        },
+                        p.session_id,
+                    ))
                 })
                 .collect();
             if !points.is_empty() {
-                out.push((id.clone(), name.unwrap_or(id), increment, points));
+                out.push(TrainingE1rm {
+                    exercise_id: id.clone(),
+                    name: name.unwrap_or(id),
+                    increment_kg: increment,
+                    points,
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// e1RM sessions (local date, value) of every trained external-load exercise.
+    fn training_series(&self, offset_min: i32) -> Result<Vec<TrainingSeries>, AppError> {
+        Ok(self
+            .training_e1rm(offset_min)?
+            .into_iter()
+            .map(|t| {
+                let pts = t.points.into_iter().map(|(p, _)| p).collect();
+                (t.exercise_id, t.name, t.increment_kg, pts)
+            })
+            .collect())
+    }
+
+    /// Every assessment series of the dashboard: catalog metrics placed by the
+    /// dimension map, the user's own metrics by category, one per side, with the
+    /// verified threshold and the display increment.
+    pub(crate) fn all_assessment_series(
+        &self,
+        points: &BTreeMap<String, Vec<Point>>,
+    ) -> Result<Vec<AssessmentSeries>, AppError> {
+        let catalog = AssessmentCatalog::bundled();
+        let map = DimensionMap::bundled();
+        let with_results: BTreeSet<String> = points.keys().cloned().collect();
+        let mut out = Vec::new();
+        for spec in self.dashboard_specs(&with_results)? {
+            let (dimension, sub) = match catalog.metric(&spec.id) {
+                Some(_) => match map.place(&spec.id) {
+                    Some((d, s)) => (d, s.to_string()),
+                    None => continue,
+                },
+                None => (
+                    DimensionId::for_category(spec.category),
+                    CUSTOM_SUBDIMENSION.to_string(),
+                ),
+            };
+            let t = catalog.metric(&spec.id).and_then(|d| threshold(d, catalog));
+            let mut series = assessment_series(points.get(&spec.id).map_or(&[][..], |v| v));
+            if spec.per_side {
+                // A side without results still gets its card (and can get a target).
+                for side in [Side::Left, Side::Right] {
+                    if !series.iter().any(|(s, _, _)| *s == side) {
+                        series.push((side, vec![], false));
+                    }
+                }
+                series.sort_by_key(|(s, _, _)| *s);
+            } else if series.is_empty() {
+                series.push((Side::None, vec![], false));
+            }
+            // e1RM tests are shown and compared at the exercise's load increment.
+            let increment = match catalog.metric(&spec.id) {
+                Some(m) if spec.display_unit == DisplayUnit::Kg => match &m.exercise_id {
+                    Some(ex) => Some(self.external_and_increment(ex)?.1),
+                    None => None,
+                },
+                _ => None,
+            };
+            let source = t
+                .as_ref()
+                .and_then(|t| catalog.source(&t.source_id))
+                .map(|s| short_citation(&s.authors, s.year));
+            for (side, pts, excluded) in series {
+                out.push(AssessmentSeries {
+                    spec: spec.clone(),
+                    dimension,
+                    subdimension: sub.clone(),
+                    threshold: t.clone(),
+                    threshold_source: source.clone(),
+                    increment_kg: increment,
+                    side,
+                    points: pts,
+                    other_sources_excluded: excluded,
+                });
             }
         }
         Ok(out)
@@ -246,67 +352,31 @@ impl AppState {
         for (metric, p) in db.comparison_points(None)? {
             points.entry(metric).or_default().push(p);
         }
-        let with_results: BTreeSet<String> = points.keys().cloned().collect();
-
         let mut cards: Vec<MetricCard> = Vec::new();
-        for spec in self.dashboard_specs(&with_results)? {
-            let (dimension, sub) = match catalog.metric(&spec.id) {
-                Some(_) => match map.place(&spec.id) {
-                    Some((d, s)) => (d, s.to_string()),
-                    None => continue,
+        for a in self.all_assessment_series(&points)? {
+            let mut card = build_card(
+                CardInput {
+                    key: series_key(CardSource::Assessment, &a.spec.id, a.side),
+                    source: CardSource::Assessment,
+                    ref_id: a.spec.id.clone(),
+                    side: a.side,
+                    name: a.spec.name.clone(),
+                    dimension: a.dimension,
+                    subdimension: a.subdimension,
+                    unit: a.spec.display_unit,
+                    direction: a.spec.direction,
+                    evidence_class: a.spec.evidence_class,
+                    points: a.points.iter().map(to_series).collect(),
+                    threshold: a.threshold,
+                    increment_kg: a.increment_kg,
+                    target: target_for(TargetKind::Assessment, &a.spec.id, a.side),
+                    other_sources_excluded: a.other_sources_excluded,
                 },
-                None => (
-                    DimensionId::for_category(spec.category),
-                    CUSTOM_SUBDIMENSION.to_string(),
-                ),
-            };
-            let t = catalog.metric(&spec.id).and_then(|d| threshold(d, catalog));
-            let mut series = assessment_series(points.get(&spec.id).map_or(&[][..], |v| v));
-            if spec.per_side {
-                // A side without results still gets its card (and can get a target).
-                for side in [Side::Left, Side::Right] {
-                    if !series.iter().any(|(s, _, _)| *s == side) {
-                        series.push((side, vec![], false));
-                    }
-                }
-                series.sort_by_key(|(s, _, _)| *s);
-            } else if series.is_empty() {
-                series.push((Side::None, vec![], false));
-            }
-            // e1RM tests are shown and compared at the exercise's load increment.
-            let increment = match catalog.metric(&spec.id) {
-                Some(m) if spec.display_unit == DisplayUnit::Kg => match &m.exercise_id {
-                    Some(ex) => Some(self.external_and_increment(ex)?.1),
-                    None => None,
-                },
-                _ => None,
-            };
-            let source = t.as_ref().and_then(|t| catalog.source(&t.source_id));
-            for (side, pts, excluded) in series {
-                let mut card = build_card(
-                    CardInput {
-                        key: series_key(CardSource::Assessment, &spec.id, side),
-                        source: CardSource::Assessment,
-                        ref_id: spec.id.clone(),
-                        side,
-                        name: spec.name.clone(),
-                        dimension,
-                        subdimension: sub.clone(),
-                        unit: spec.display_unit,
-                        direction: spec.direction,
-                        evidence_class: spec.evidence_class,
-                        points: pts,
-                        threshold: t.clone(),
-                        increment_kg: increment,
-                        target: target_for(TargetKind::Assessment, &spec.id, side),
-                        other_sources_excluded: excluded,
-                    },
-                    &range,
-                    prev_for_cards,
-                );
-                card.threshold_source = source.map(|s| short_citation(&s.authors, s.year));
-                cards.push(card);
-            }
+                &range,
+                prev_for_cards,
+            );
+            card.threshold_source = a.threshold_source;
+            cards.push(card);
         }
 
         let (train_dim, train_sub) = map.training_place();

@@ -177,7 +177,8 @@ pub fn effective_direction(
     }
 }
 
-fn change_of(cur: f64, prev: f64, unit: DisplayUnit, step: f64) -> Change {
+/// Change at display precision (shared with reports).
+pub fn change_of(cur: f64, prev: f64, unit: DisplayUnit, step: f64) -> Change {
     let abs = round_to(round_to(cur, step) - round_to(prev, step), step);
     let pct = (unit != DisplayUnit::Level && prev != 0.0)
         .then(|| (abs / prev.abs() * 100.0).round() as i32);

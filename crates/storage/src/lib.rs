@@ -10,6 +10,7 @@ mod goals;
 mod migrations;
 mod plan;
 mod profile;
+mod report;
 mod selection;
 mod workout;
 
@@ -21,6 +22,7 @@ use rusqlite::Connection;
 pub use dashboard::SessionExerciseSets;
 pub use goals::{DetailsUpdate, MediaFile, NewEvent, NewGoal};
 pub use migrations::{CURRENT_SCHEMA_VERSION, MIGRATIONS};
+pub use report::ReportSession;
 pub use workout::{CloseAs, NewWorkout, NewWorkoutExercise};
 
 #[derive(Debug, thiserror::Error)]

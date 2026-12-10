@@ -15,6 +15,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0005_assessment.sql"),
     include_str!("../migrations/0006_metric_targets.sql"),
     include_str!("../migrations/0007_goals.sql"),
+    include_str!("../migrations/0008_reports.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -273,6 +274,35 @@ mod tests {
     }
 
     #[test]
+    fn upgrade_from_version_7_keeps_goals_and_adds_reports() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v7.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..7] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 7).unwrap();
+            tx.execute(
+                "INSERT INTO goal (kind, title, category, priority, status, created_at) VALUES ('skill', 'x', 'calisthenics', 'low', 'active', 't')",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
+        assert_eq!(db.list_goals().unwrap().len(), 1);
+        assert!(db.list_reports().unwrap().is_empty());
+        db.execute_raw("INSERT INTO report (kind, period, generated_at, format_version, metric_version, snapshot_json) VALUES ('monthly', '2026-11', 't', 1, 1, '{}')")
+            .unwrap();
+        assert!(db
+            .execute_raw("UPDATE report SET period = '2026-10'")
+            .is_err());
+    }
+
+    #[test]
     fn upgrade_from_version_6_keeps_targets_and_adds_goals() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("v6.sqlite3");
@@ -291,7 +321,7 @@ mod tests {
             tx.commit().unwrap();
         }
         let db = Db::open(&path).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 7);
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
         assert_eq!(db.active_targets().unwrap().len(), 1);
         assert!(db.list_goals().unwrap().is_empty());
         // Schema checks: completed needs its date, media names have a fixed length.
