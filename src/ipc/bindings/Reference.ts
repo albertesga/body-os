@@ -11,4 +11,8 @@ diff: number | null, diff_pct: number | null, verdict: ErrorVerdict,
 /**
  * The current result is better than the reference (by the metric's direction).
  */
-improved: boolean | null, };
+improved: boolean | null, 
+/**
+ * Different timing or measuring method: not directly comparable.
+ */
+timing_differs: boolean, both_estimates: boolean, };

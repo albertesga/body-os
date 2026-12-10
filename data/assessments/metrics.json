@@ -32,16 +32,17 @@
    "text": {
     "description": "Fuerza máxima estimada en press banca a partir de una serie estandarizada submáxima.",
     "protocol": "Tras el calentamiento, una serie con una carga que permita 3–8 repeticiones con técnica constante, terminada con 1–2 repeticiones en reserva (RIR). No se exige llegar al fallo. Registra carga, repeticiones y RIR. El 1RM directo solo con comprobación previa favorable y experiencia intermedia o avanzada.",
-    "method": "e1RM con Epley sobre repeticiones efectivas (reps + RIR), solo si son 1–10 y RIR ≤2.",
+    "method": "e1RM con una fórmula lineal (referencia pendiente de verificar) sobre repeticiones efectivas (convención de la app: reps + RIR), solo si son 1–10 y RIR ≤2.",
     "equipment": "Material del ejercicio y discos con incrementos conocidos.",
     "warmup": "5–10 min de movilidad general y 2–3 series progresivas del ejercicio con cargas ligeras.",
     "rest": "3–5 min entre series de aproximación y la serie de test.",
     "limitations": "Es una estimación: el error crece con más repeticiones y depende del ejercicio. Compara solo dentro del mismo ejercicio y protocolo.",
-    "evidence": "Límite de 10 repeticiones efectivas para ecuaciones lineales (Reynolds et al. 2006). La fórmula de Epley es una cita clásica pendiente de verificar."
+    "evidence": "Límite de 10 repeticiones para ecuaciones lineales (Reynolds et al. 2006, press de pecho y prensa). La relación repeticiones–%1RM depende del ejercicio (Nuzzo et al. 2024)."
    },
    "reliability": [],
    "sources": [
-    "reynolds-2006"
+    "reynolds-2006",
+    "nuzzo-2024"
    ],
    "deprecated": false
   },
@@ -76,16 +77,17 @@
    "text": {
     "description": "Fuerza máxima estimada en prensa a partir de una serie estandarizada submáxima.",
     "protocol": "Tras el calentamiento, una serie con una carga que permita 3–8 repeticiones con técnica constante, terminada con 1–2 repeticiones en reserva (RIR). No se exige llegar al fallo. Registra carga, repeticiones y RIR. El 1RM directo solo con comprobación previa favorable y experiencia intermedia o avanzada.",
-    "method": "e1RM con Epley sobre repeticiones efectivas (reps + RIR), solo si son 1–10 y RIR ≤2.",
+    "method": "e1RM con una fórmula lineal (referencia pendiente de verificar) sobre repeticiones efectivas (convención de la app: reps + RIR), solo si son 1–10 y RIR ≤2.",
     "equipment": "Material del ejercicio y discos con incrementos conocidos.",
     "warmup": "5–10 min de movilidad general y 2–3 series progresivas del ejercicio con cargas ligeras.",
     "rest": "3–5 min entre series de aproximación y la serie de test.",
     "limitations": "Es una estimación: el error crece con más repeticiones y depende del ejercicio. Compara solo dentro del mismo ejercicio y protocolo.",
-    "evidence": "Límite de 10 repeticiones efectivas para ecuaciones lineales (Reynolds et al. 2006). La fórmula de Epley es una cita clásica pendiente de verificar."
+    "evidence": "Límite de 10 repeticiones para ecuaciones lineales (Reynolds et al. 2006, press de pecho y prensa). La relación repeticiones–%1RM depende del ejercicio (Nuzzo et al. 2024)."
    },
    "reliability": [],
    "sources": [
-    "reynolds-2006"
+    "reynolds-2006",
+    "nuzzo-2024"
    ],
    "deprecated": false
   },
@@ -120,16 +122,17 @@
    "text": {
     "description": "Fuerza máxima estimada en hip thrust a partir de una serie estandarizada submáxima.",
     "protocol": "Tras el calentamiento, una serie con una carga que permita 3–8 repeticiones con técnica constante, terminada con 1–2 repeticiones en reserva (RIR). No se exige llegar al fallo. Registra carga, repeticiones y RIR. El 1RM directo solo con comprobación previa favorable y experiencia intermedia o avanzada.",
-    "method": "e1RM con Epley sobre repeticiones efectivas (reps + RIR), solo si son 1–10 y RIR ≤2.",
+    "method": "e1RM con una fórmula lineal (referencia pendiente de verificar) sobre repeticiones efectivas (convención de la app: reps + RIR), solo si son 1–10 y RIR ≤2.",
     "equipment": "Material del ejercicio y discos con incrementos conocidos.",
     "warmup": "5–10 min de movilidad general y 2–3 series progresivas del ejercicio con cargas ligeras.",
     "rest": "3–5 min entre series de aproximación y la serie de test.",
-    "limitations": "Es una estimación: el error crece con más repeticiones y depende del ejercicio. Compara solo dentro del mismo ejercicio y protocolo.",
-    "evidence": "Límite de 10 repeticiones efectivas para ecuaciones lineales (Reynolds et al. 2006). La fórmula de Epley es una cita clásica pendiente de verificar."
+    "limitations": "Es una estimación: el error crece con más repeticiones y depende del ejercicio. Compara solo dentro del mismo ejercicio y protocolo. Extrapolado: el estudio de Reynolds no incluye hip thrust.",
+    "evidence": "Límite de 10 repeticiones para ecuaciones lineales (Reynolds et al. 2006, press de pecho y prensa). La relación repeticiones–%1RM depende del ejercicio (Nuzzo et al. 2024)."
    },
    "reliability": [],
    "sources": [
-    "reynolds-2006"
+    "reynolds-2006",
+    "nuzzo-2024"
    ],
    "deprecated": false
   },
@@ -230,7 +233,7 @@
     "es": "Fuerza de prensión manual",
     "en": "Grip strength"
    },
-   "evidence_class": "validated",
+   "evidence_class": "personal",
    "display_unit": "kg",
    "range_si": {
     "min": 1,
@@ -238,7 +241,7 @@
    },
    "direction": "higher-better",
    "per_side": true,
-   "intensity": "submax",
+   "intensity": "max",
    "kind": "attempts",
    "attempts": {
     "min": 1,
@@ -253,13 +256,13 @@
    "exercise_id": null,
    "text": {
     "description": "Fuerza isométrica máxima de prensión con dinamómetro, por mano.",
-    "protocol": "Sentado, hombro junto al cuerpo, codo a 90° y muñeca neutra. 3 intentos por mano alternando, apretando al máximo unos 3 s.",
+    "protocol": "Convención de la app (sin protocolo verificado): sentado, hombro junto al cuerpo, codo a 90° y muñeca neutra. 3 intentos por mano alternando, apretando al máximo unos 3 s. Mantén siempre la misma posición.",
     "method": "Mejor intento de cada mano en kg.",
     "equipment": "Dinamómetro de mano (anota el modelo y la posición del asa).",
     "warmup": "1–2 apretones suaves de familiarización.",
-    "rest": "1 min entre intentos de la misma mano.",
+    "rest": "Convención de la app: 1 min entre intentos de la misma mano.",
     "limitations": "Los valores dependen del dinamómetro y la posición; no compares entre aparatos. Es un marcador, no un diagnóstico.",
-    "evidence": "Protocolo estandarizado revisado por Roberts et al. 2011 (valores de fiabilidad no leídos aún)."
+    "evidence": "Revisión de protocolos de Roberts et al. 2011; sin valores de fiabilidad leídos: compara solo contigo con el mismo aparato y posición."
    },
    "reliability": [],
    "sources": [
@@ -327,7 +330,7 @@
    },
    "direction": "higher-better",
    "per_side": false,
-   "intensity": "submax",
+   "intensity": "max",
    "kind": "attempts",
    "attempts": {
     "min": 1,
@@ -361,7 +364,7 @@
     "es": "Plancha lateral",
     "en": "Side plank"
    },
-   "evidence_class": "validated",
+   "evidence_class": "personal",
    "display_unit": "s",
    "range_si": {
     "min": 1,
@@ -369,7 +372,7 @@
    },
    "direction": "higher-better",
    "per_side": true,
-   "intensity": "submax",
+   "intensity": "max",
    "kind": "attempts",
    "attempts": {
     "min": 1,
@@ -389,8 +392,8 @@
     "equipment": "Esterilla y cronómetro.",
     "warmup": "Movilidad general.",
     "rest": "Al menos 5 min entre lados.",
-    "limitations": "Valores de referencia del estudio en adultos jóvenes sanos; tu error puede ser distinto.",
-    "evidence": "Prueba descrita por McGill et al. 1999 (valores no leídos aún)."
+    "limitations": "Sin valores de fiabilidad leídos: compara solo contigo con el mismo protocolo.",
+    "evidence": "Prueba descrita por McGill et al. 1999 (valores de fiabilidad no leídos)."
    },
    "reliability": [],
    "sources": [
@@ -405,7 +408,7 @@
     "es": "Sorensen (extensores del tronco)",
     "en": "Sorensen hold"
    },
-   "evidence_class": "validated",
+   "evidence_class": "personal",
    "display_unit": "s",
    "range_si": {
     "min": 1,
@@ -413,7 +416,7 @@
    },
    "direction": "higher-better",
    "per_side": false,
-   "intensity": "submax",
+   "intensity": "max",
    "kind": "attempts",
    "attempts": {
     "min": 1,
@@ -434,7 +437,7 @@
     "warmup": "Movilidad general.",
     "rest": "Un intento.",
     "limitations": "Evítala con dolor lumbar actual.",
-    "evidence": "Variante descrita por McGill et al. 1999 (valores no leídos aún)."
+    "evidence": "Variante descrita por McGill et al. 1999 (valores de fiabilidad no leídos)."
    },
    "reliability": [],
    "sources": [
@@ -474,9 +477,9 @@
    "exercise_id": null,
    "text": {
     "description": "Altura de salto vertical con contramovimiento y manos en la cintura.",
-    "protocol": "De pie, manos en la cintura, flexión rápida y salto máximo. Aterriza en el mismo sitio con piernas extendidas al despegar. Tres intentos válidos.",
+    "protocol": "De pie, flexión rápida y salto máximo. Convención de la app: manos en la cintura, piernas extendidas en el aire y aterrizaje en el mismo sitio. Tres intentos válidos.",
     "method": "Altura en cm (plataforma, alfombra de contacto o app de vídeo; anota cuál).",
-    "equipment": "Plataforma o alfombra de contacto, o app validada de vídeo.",
+    "equipment": "Plataforma o alfombra de contacto, o app de vídeo (anota cuál).",
     "warmup": "5–10 min de actividad suave, movilidad de cadera y tobillo, y 2–3 saltos submáximos de prueba.",
     "rest": "1–2 min entre intentos.",
     "limitations": "Distintos métodos de medida no son comparables entre sí.",
@@ -530,9 +533,9 @@
    "exercise_id": null,
    "text": {
     "description": "Altura de salto vertical desde media sentadilla sin contramovimiento.",
-    "protocol": "Mantén media sentadilla 2–3 s con manos en la cintura y salta sin bajar antes. Tres intentos válidos.",
+    "protocol": "Desde media sentadilla quieta, salta sin bajar antes. Convención de la app: manos en la cintura y 2–3 s de pausa. Tres intentos válidos.",
     "method": "Altura en cm (plataforma, alfombra de contacto o app de vídeo; anota cuál).",
-    "equipment": "Plataforma o alfombra de contacto, o app validada de vídeo.",
+    "equipment": "Plataforma o alfombra de contacto, o app de vídeo (anota cuál).",
     "warmup": "5–10 min de actividad suave, movilidad de cadera y tobillo, y 2–3 saltos submáximos de prueba.",
     "rest": "1–2 min entre intentos.",
     "limitations": "Distintos métodos de medida no son comparables entre sí.",
@@ -653,7 +656,7 @@
      "low": null,
      "high": null,
      "population": "Personas sanas (valor citado por la guía)",
-     "protocol_note": "Test-retest.",
+     "protocol_note": "Test-retest, ICC(2,3); dato secundario citado por la guía (ref. 136), original no verificado.",
      "source_id": "logerstedt-2010"
     },
     {
@@ -662,7 +665,7 @@
      "low": null,
      "high": null,
      "population": "Personas sanas (valor citado por la guía)",
-     "protocol_note": "Test-retest.",
+     "protocol_note": "Test-retest; dato secundario citado por la guía (ref. 136), original no verificado.",
      "source_id": "logerstedt-2010"
     },
     {
@@ -671,7 +674,7 @@
      "low": null,
      "high": null,
      "population": "Personas sanas (valor citado por la guía)",
-     "protocol_note": "Test-retest.",
+     "protocol_note": "Test-retest; dato secundario citado por la guía (ref. 136), original no verificado.",
      "source_id": "logerstedt-2010"
     }
    ],
@@ -796,7 +799,7 @@
    "exercise_id": null,
    "text": {
     "description": "Tiempo en recorrer 5 m desde parado.",
-    "protocol": "Salida parada a 0,3–0,5 m de la línea (siempre igual). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
+    "protocol": "Salida parada a una distancia fija detrás de la línea (anótala y mantenla). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
     "method": "Mejor tiempo en segundos.",
     "equipment": "Fotocélulas (preferible) o cronómetro; superficie y calzado constantes.",
     "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
@@ -840,7 +843,7 @@
    "exercise_id": null,
    "text": {
     "description": "Tiempo en recorrer 10 m desde parado.",
-    "protocol": "Salida parada a 0,3–0,5 m de la línea (siempre igual). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
+    "protocol": "Salida parada a una distancia fija detrás de la línea (anótala y mantenla). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
     "method": "Mejor tiempo en segundos.",
     "equipment": "Fotocélulas (preferible) o cronómetro; superficie y calzado constantes.",
     "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
@@ -884,7 +887,7 @@
    "exercise_id": null,
    "text": {
     "description": "Tiempo en recorrer 20 m desde parado.",
-    "protocol": "Salida parada a 0,3–0,5 m de la línea (siempre igual). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
+    "protocol": "Salida parada a una distancia fija detrás de la línea (anótala y mantenla). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
     "method": "Mejor tiempo en segundos.",
     "equipment": "Fotocélulas (preferible) o cronómetro; superficie y calzado constantes.",
     "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
@@ -928,7 +931,7 @@
    "exercise_id": null,
    "text": {
     "description": "Tiempo en recorrer 30 m desde parado.",
-    "protocol": "Salida parada a 0,3–0,5 m de la línea (siempre igual). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
+    "protocol": "Salida parada a una distancia fija detrás de la línea (anótala y mantenla). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
     "method": "Mejor tiempo en segundos.",
     "equipment": "Fotocélulas (preferible) o cronómetro; superficie y calzado constantes.",
     "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
@@ -977,7 +980,7 @@
     "equipment": "4 conos, cinta métrica y cronometraje.",
     "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
     "rest": "2–3 min entre intentos.",
-    "limitations": "Cruzar los pies en el desplazamiento lateral invalida el intento.",
+    "limitations": "Convención de la app: cruzar los pies en el desplazamiento lateral invalida el intento.",
     "evidence": "Pauole et al. 2000: ICC 0,98 entre los 3 intentos de una sesión (no es fiabilidad entre días)."
    },
    "reliability": [
@@ -997,7 +1000,7 @@
    "deprecated": false
   },
   {
-   "id": "pro-agility-505",
+   "id": "cod-505",
    "category": "speed-agility",
    "name": {
     "es": "5-0-5",
@@ -1028,13 +1031,13 @@
    "exercise_id": null,
    "text": {
     "description": "Tiempo de 5 m de ida y 5 m de vuelta con un cambio de dirección de 180°, tras una carrera de impulso.",
-    "protocol": "Carrera de impulso de 10 m, cronometraje de los 5 m previos a la línea de giro y los 5 m de vuelta. Indica el pie de giro. 3–5 intentos.",
+    "protocol": "Carrera de impulso de 10 m, cronometraje de los 5 m previos a la línea de giro y los 5 m de vuelta. Indica el pie de giro. En el estudio: mejor de 2 intentos con al menos 3 min de descanso; la app admite 3–5.",
     "method": "Mejor tiempo en segundos, por pie de giro.",
     "equipment": "Fotocélulas o cronometraje constante y conos.",
     "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
     "rest": "2–3 min entre intentos.",
     "limitations": "Valores de fiabilidad obtenidos en futbolistas prepúberes; en adultos pueden ser distintos.",
-    "evidence": "Sammoud et al. 2021: ICC 0,75, error típico 0,07 s, CV 2,59 % (futbolistas prepúberes)."
+    "evidence": "Sammoud et al. 2021: ICC(3,1) 0,75, error típico 0,07 s, CV 2,59 % (futbolistas varones prepúberes, 11,7 años)."
    },
    "reliability": [
     {
@@ -1043,7 +1046,7 @@
      "low": null,
      "high": null,
      "population": "Futbolistas varones prepúberes",
-     "protocol_note": "Test-retest a 7 días, fotocélulas.",
+     "protocol_note": "Test-retest a 7 días, fotocélulas, ICC(3,1), mejor de 2 intentos.",
      "source_id": "sammoud-2021"
     },
     {
@@ -1052,7 +1055,7 @@
      "low": null,
      "high": null,
      "population": "Futbolistas varones prepúberes",
-     "protocol_note": "Test-retest a 7 días, fotocélulas.",
+     "protocol_note": "Test-retest a 7 días, fotocélulas, mejor de 2 intentos.",
      "source_id": "sammoud-2021"
     },
     {
@@ -1061,7 +1064,7 @@
      "low": null,
      "high": null,
      "population": "Futbolistas varones prepúberes",
-     "protocol_note": "Test-retest a 7 días, fotocélulas.",
+     "protocol_note": "Test-retest a 7 días, fotocélulas, mejor de 2 intentos.",
      "source_id": "sammoud-2021"
     }
    ],
@@ -1159,7 +1162,7 @@
     "es": "Test de Cooper (12 min)",
     "en": "Cooper 12-minute run"
    },
-   "evidence_class": "validated",
+   "evidence_class": "personal",
    "display_unit": "m",
    "range_si": {
     "min": 200,
@@ -1185,7 +1188,7 @@
     "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
     "rest": "—",
     "limitations": "La app no calcula VO2max a partir de la distancia. Superficie, calor y viento influyen.",
-    "evidence": "Prueba descrita por Cooper 1968 (la fórmula a VO2max no se usa)."
+    "evidence": "Prueba descrita por Cooper 1968 (la fórmula a VO2max no se usa; valores de fiabilidad no leídos)."
    },
    "reliability": [],
    "sources": [
@@ -1200,7 +1203,7 @@
     "es": "Test de 6 minutos marcha",
     "en": "6-minute walk test"
    },
-   "evidence_class": "validated",
+   "evidence_class": "personal",
    "display_unit": "m",
    "range_si": {
     "min": 50,
@@ -1220,13 +1223,13 @@
    "exercise_id": null,
    "text": {
     "description": "Distancia máxima caminando durante 6 minutos.",
-    "protocol": "En un pasillo recto de longitud conocida, camina lo más rápido que puedas sin correr durante 6 min, girando en los extremos.",
+    "protocol": "En un pasillo recto de longitud conocida, camina durante 6 min cubriendo la mayor distancia posible, girando en los extremos. Sigue la guía de la ATS 2002 para el detalle.",
     "method": "Distancia en m.",
     "equipment": "Pasillo medido, conos y cronómetro.",
     "warmup": "Ninguno específico; 10 min de reposo antes.",
     "rest": "—",
-    "limitations": "Pensado para población clínica; en personas activas puede tener efecto techo.",
-    "evidence": "Guía de la ATS 2002."
+    "limitations": "Pensado sobre todo para población clínica. Sin valores de fiabilidad leídos: compara solo contigo.",
+    "evidence": "Guía de la ATS 2002 (valores de fiabilidad no leídos)."
    },
    "reliability": [],
    "sources": [
@@ -1352,7 +1355,7 @@
     "warmup": "Ninguno o movilidad suave.",
     "rest": "—",
     "limitations": "Los valores de fiabilidad son de pacientes con lesión de tobillo.",
-    "evidence": "Chisholm et al. 2012: ICC 0,98, SEM 4,7 mm, MDC90 10,9 mm (miembro afectado, primer intento)."
+    "evidence": "Chisholm et al. 2012: ICC 0,98, SEM 4,7 mm, MDC90 10,9 mm (miembro afectado, primera serie). El MDC95 de la comparación se deriva del SEM; no está publicado."
    },
    "reliability": [
     {
@@ -1360,8 +1363,8 @@
      "value": 0.98,
      "low": null,
      "high": null,
-     "population": "Adultos con lesión unilateral de tobillo",
-     "protocol_note": "Test-retest a 1–3 días, primer intento.",
+     "population": "Adultos en fisioterapia por disfunción unilateral de tobillo",
+     "protocol_note": "Retest en ≤3 días, a las 4–8 semanas de rehabilitación; primera serie (hasta 5 intentos).",
      "source_id": "chisholm-2012"
     },
     {
@@ -1369,8 +1372,8 @@
      "value": 0.0047,
      "low": null,
      "high": null,
-     "population": "Adultos con lesión unilateral de tobillo",
-     "protocol_note": "Test-retest a 1–3 días, primer intento.",
+     "population": "Adultos en fisioterapia por disfunción unilateral de tobillo",
+     "protocol_note": "Retest en ≤3 días, a las 4–8 semanas de rehabilitación; primera serie (hasta 5 intentos).",
      "source_id": "chisholm-2012"
     },
     {
@@ -1378,8 +1381,8 @@
      "value": 0.0109,
      "low": null,
      "high": null,
-     "population": "Adultos con lesión unilateral de tobillo",
-     "protocol_note": "Test-retest a 1–3 días, primer intento.",
+     "population": "Adultos en fisioterapia por disfunción unilateral de tobillo",
+     "protocol_note": "Retest en ≤3 días, a las 4–8 semanas de rehabilitación; primera serie (hasta 5 intentos).",
      "source_id": "chisholm-2012"
     }
    ],
@@ -1601,7 +1604,7 @@
     "es": "Cintura",
     "en": "Waist circumference"
    },
-   "evidence_class": "validated",
+   "evidence_class": "personal",
    "display_unit": "cm",
    "range_si": {
     "min": 0.4,
@@ -1627,7 +1630,7 @@
     "warmup": "—",
     "rest": "—",
     "limitations": "Otros puntos de medida dan valores distintos: usa siempre el mismo.",
-    "evidence": "Punto de medida del protocolo OMS (consulta de expertos de 2008)."
+    "evidence": "Punto de medida del protocolo OMS (consulta de expertos de 2008), comprobado a través de una fuente secundaria; sin valores de fiabilidad leídos."
    },
    "reliability": [],
    "sources": [

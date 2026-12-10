@@ -1,7 +1,13 @@
-//! Pre-test check before maximal tests, based on the ACSM preparticipation screening
+//! Pre-test check before fatiguing tests, inspired by the ACSM preparticipation screening
 //! (Riebe et al. 2015, verified): signs or symptoms, known cardiovascular, metabolic or
-//! renal disease, plus pain in the area and experience with the test. Valid for the
-//! local day it was answered. Not a diagnosis.
+//! renal disease, plus pain in the area and experience with the test. It is not the full
+//! ACSM algorithm (it does not weigh current activity) and lists only some symptoms,
+//! plus "other symptoms that worry you". Valid for the local day it was answered. Not a
+//! diagnosis.
+//!
+//! Scope: any symptom blocks maximal and submaximal tests that day (with referral);
+//! known disease or pain in the area blocks maximal tests; non-fatiguing tests are
+//! always allowed.
 //!
 //! The list of stop signs below has no verified source with a page locator yet: the UI
 //! labels it "sin referencia verificada".
@@ -19,6 +25,7 @@ vocabulary!(
         Dizziness => "dizziness",
         UnusualBreathlessness => "unusual-breathlessness",
         Palpitations => "palpitations",
+        OtherSymptoms => "other-symptoms",
         KnownDisease => "known-disease",
         PainInArea => "pain-in-area",
         NoExperience => "no-experience",
@@ -32,6 +39,17 @@ vocabulary!(
         NotCleared => "not-cleared",
     }
 );
+
+impl ReadinessItem {
+    /// Signs or symptoms: they stop every fatiguing test that day.
+    pub fn is_symptom(self) -> bool {
+        use ReadinessItem::*;
+        matches!(
+            self,
+            ChestPain | Dizziness | UnusualBreathlessness | Palpitations | OtherSymptoms
+        )
+    }
+}
 
 pub const REFERRAL_TEXT: &str = "Te recomendamos consultar con un profesional sanitario antes de hacer pruebas de alta intensidad.";
 pub const STOP_TEXT: &str = "Detén la prueba ante dolor, mareo, dolor u opresión en el pecho, falta de aire desproporcionada, palpitaciones o cualquier síntoma inusual, y no la repitas ese día.";
@@ -64,21 +82,27 @@ pub fn normalize(mut flagged: Vec<ReadinessItem>) -> Vec<ReadinessItem> {
     flagged
 }
 
-/// Maximal tests need today's check, not "not cleared".
+/// Maximal tests need today's check, not "not cleared". Submaximal tests are refused
+/// when today's check marks a symptom. Non-fatiguing tests are always allowed.
 pub fn check_allowed(
     intensity: Intensity,
-    today: Option<ReadinessOutcome>,
+    today: Option<&ReadinessCheck>,
 ) -> Result<(), ValidationError> {
-    if intensity != Intensity::Max {
-        return Ok(());
-    }
-    match today {
-        Some(ReadinessOutcome::Clear) | Some(ReadinessOutcome::Caution) => Ok(()),
-        Some(ReadinessOutcome::NotCleared) => Err(ValidationError::new("readiness", REFERRAL_TEXT)),
-        None => Err(ValidationError::new(
-            "readiness",
-            "Haz la comprobación previa de hoy antes de una prueba máxima.",
-        )),
+    let symptom = today.is_some_and(|c| c.flagged.iter().any(|i| i.is_symptom()));
+    match intensity {
+        Intensity::NonFatiguing => Ok(()),
+        Intensity::Submax if symptom => Err(ValidationError::new("readiness", REFERRAL_TEXT)),
+        Intensity::Submax => Ok(()),
+        Intensity::Max => match today.map(|c| c.outcome) {
+            Some(ReadinessOutcome::Clear) | Some(ReadinessOutcome::Caution) => Ok(()),
+            Some(ReadinessOutcome::NotCleared) => {
+                Err(ValidationError::new("readiness", REFERRAL_TEXT))
+            }
+            None => Err(ValidationError::new(
+                "readiness",
+                "Haz la comprobación previa de hoy antes de una prueba máxima.",
+            )),
+        },
     }
 }
 
@@ -107,19 +131,47 @@ mod tests {
     use super::*;
     use ReadinessItem::*;
 
-    #[test]
-    fn all_negative_is_clear() {
-        assert_eq!(evaluate(&[]), ReadinessOutcome::Clear);
-        assert!(check_allowed(Intensity::Max, Some(ReadinessOutcome::Clear)).is_ok());
+    fn check(flagged: Vec<ReadinessItem>) -> ReadinessCheck {
+        ReadinessCheck {
+            checked_on: "2026-12-10".into(),
+            outcome: evaluate(&flagged),
+            flagged,
+        }
     }
 
     #[test]
-    fn symptom_blocks_max_tests_but_not_others() {
-        let o = evaluate(&[Dizziness]);
-        assert_eq!(o, ReadinessOutcome::NotCleared);
-        let e = check_allowed(Intensity::Max, Some(o)).unwrap_err();
-        assert_eq!(e.message, REFERRAL_TEXT);
-        assert!(check_allowed(Intensity::NonFatiguing, Some(o)).is_ok());
+    fn all_negative_is_clear() {
+        let c = check(vec![]);
+        assert_eq!(c.outcome, ReadinessOutcome::Clear);
+        assert!(check_allowed(Intensity::Max, Some(&c)).is_ok());
+    }
+
+    #[test]
+    fn symptom_blocks_fatiguing_tests_but_not_non_fatiguing() {
+        for item in [
+            ChestPain,
+            Dizziness,
+            UnusualBreathlessness,
+            Palpitations,
+            OtherSymptoms,
+        ] {
+            let c = check(vec![item]);
+            assert_eq!(c.outcome, ReadinessOutcome::NotCleared);
+            let e = check_allowed(Intensity::Max, Some(&c)).unwrap_err();
+            assert_eq!(e.message, REFERRAL_TEXT);
+            let e = check_allowed(Intensity::Submax, Some(&c)).unwrap_err();
+            assert_eq!(e.message, REFERRAL_TEXT);
+            assert!(check_allowed(Intensity::NonFatiguing, Some(&c)).is_ok());
+        }
+    }
+
+    #[test]
+    fn pain_or_disease_blocks_only_max_tests() {
+        for item in [PainInArea, KnownDisease] {
+            let c = check(vec![item]);
+            assert!(check_allowed(Intensity::Max, Some(&c)).is_err());
+            assert!(check_allowed(Intensity::Submax, Some(&c)).is_ok());
+        }
     }
 
     #[test]

@@ -20,6 +20,7 @@ export function AssessmentScreen(props: { today: string }) {
   const [category, setCategory] = useState<MetricCategory | "all">("all");
   const [cls, setCls] = useState<EvidenceClass | "all">("all");
   const [side, setSide] = useState<Side>(null);
+  const [showRetired, setShowRetired] = useState(false);
   const load = () => api.getAssessmentLibrary().then(setLib, (e) => setError(errorMessage(e)));
   useEffect(() => {
     void load();
@@ -28,7 +29,7 @@ export function AssessmentScreen(props: { today: string }) {
   if (error) return <p className="banner banner-error" role="alert">{error}</p>;
   if (!lib) return <p className="loading">Cargando…</p>;
   const visible = metrics.filter(
-    (m) => (cls === "all" || m.spec.evidence_class === cls) && !(m.deprecated && m.def) && (!m.archived || side?.kind === "metric"),
+    (m) => (cls === "all" || m.spec.evidence_class === cls) && (showRetired || (!m.deprecated && !m.archived)),
   );
   const cats = CATEGORIES.filter((c) => category === "all" || c.id === category);
   const selected = side?.kind === "metric" ? metrics.find((m) => m.spec.id === side.id) : undefined;
@@ -65,6 +66,9 @@ export function AssessmentScreen(props: { today: string }) {
                   {(Object.keys(EVIDENCE_LABELS) as EvidenceClass[]).map((k) => <option key={k} value={k}>{EVIDENCE_LABELS[k]}</option>)}
                 </select>
               </div>
+              <label className="check">
+                <input type="checkbox" checked={showRetired} onChange={(e) => setShowRetired(e.target.checked)} /> Mostrar archivadas y obsoletas (con su historial)
+              </label>
             </div>
             {cats.map((c) => {
               const items = visible.filter((m) => m.spec.category === c.id);
@@ -84,6 +88,7 @@ export function AssessmentScreen(props: { today: string }) {
                             <span className="metric-name">{m.spec.name}</span>
                             <span className={`tag tag-class-${m.spec.evidence_class}`}>{EVIDENCE_LABELS[m.spec.evidence_class]}</span>
                             <span className="muted small">{INTENSITY_LABELS[m.spec.intensity]}</span>
+                            {(m.archived || m.deprecated) && <span className="tag">{m.archived ? "Archivada" : "Obsoleta"}</span>}
                           </button>
                         </li>
                       ))}

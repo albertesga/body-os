@@ -2,7 +2,9 @@ import { useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { MonthComparison } from "../../ipc/bindings/MonthComparison";
 import { addMonths } from "../../shared/dates";
-import { EVIDENCE_LABELS, SIDE_LABELS, SOURCE_LABELS, VERDICT_TEXT, formatDiff, formatValue } from "./labels";
+import {
+  BOTH_ESTIMATES_TEXT, EVIDENCE_LABELS, SIDE_LABELS, SOURCE_LABELS, TIMING_DIFFERS_TEXT, VERDICT_TEXT, formatDiff, formatValue,
+} from "./labels";
 
 /** Last valid result of each month, per metric, side and source. */
 export function MonthCompare(props: { today: string }) {
@@ -46,7 +48,11 @@ export function MonthCompare(props: { today: string }) {
                 <td>{r.a ? formatValue(r.a.value, r.display_unit) : "sin dato"}</td>
                 <td>{r.b ? formatValue(r.b.value, r.display_unit) : "sin dato"}</td>
                 <td>{r.diff !== null ? formatDiff(r.diff, r.display_unit) : "—"}</td>
-                <td>{r.diff !== null ? VERDICT_TEXT[r.verdict] : "—"}</td>
+                <td>
+                  {r.diff !== null ? VERDICT_TEXT[r.verdict] : "—"}
+                  {r.timing_differs && <span className="warn-text">; {TIMING_DIFFERS_TEXT}</span>}
+                  {r.both_estimates && <span>; {BOTH_ESTIMATES_TEXT}</span>}
+                </td>
               </tr>
             ))}
           </tbody>

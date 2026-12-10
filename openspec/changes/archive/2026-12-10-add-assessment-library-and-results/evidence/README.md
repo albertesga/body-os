@@ -13,3 +13,8 @@ Rust; las reglas reales están en Rust y tienen sus tests. No sustituyen a proba
 - `history-*.png`: comparación por lado (último, mejor, 3, 6 y 12 meses) con veredicto,
   nota de población y lista de resultados con "Corregir".
 - `readiness-*.png`: comprobación previa antes de una prueba máxima (CMJ) con pauta de parada.
+
+Nota: las capturas son anteriores a las correcciones de la revisión (`reviews.md`). Desde
+entonces la ficha añade "Antes de empezar", la comparación añade la columna de condiciones
+y los avisos de cronometraje y estimaciones, y varias métricas cambian de clase. Esos
+cambios están cubiertos por tests `mockIPC`, no por capturas nuevas.

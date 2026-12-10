@@ -69,6 +69,20 @@
    "checked": "No más de 10 repeticiones en ecuaciones lineales."
   },
   {
+   "id": "nuzzo-2024",
+   "authors": "Nuzzo JL, Pinto MD, Nosaka K, Steele J",
+   "title": "Maximal number of repetitions at percentages of the one repetition maximum: a meta-regression and moderator analysis of sex, age, training status, and exercise",
+   "container": "Sports Med",
+   "year": 2024,
+   "volume": "54",
+   "issue": "2",
+   "pages": "303–321",
+   "doi": "10.1007/s40279-023-01937-7",
+   "status": "verified",
+   "verified_on": "2026-12-10",
+   "checked": "La relación repeticiones–%1RM difiere entre ejercicios (cita V en fitness-assessments/references.md)."
+  },
+  {
    "id": "markovic-2004",
    "authors": "Markovic G, Dizdar D, Jukic I, Cardinale M",
    "title": "Reliability and factorial validity of squat and countermovement jump tests",
@@ -151,7 +165,7 @@
    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9213394",
    "status": "verified",
    "verified_on": "2026-12-10",
-   "checked": "Algoritmos con ejercicio: sesgo −0,09 ml/kg/min, LoA −9,92 a 9,74; en reposo: sesgo 2,17, LoA −13,07 a 17,41. Corrección publicada en 2026."
+   "checked": "Algoritmos con ejercicio: sesgo −0,09 ml/kg/min, LoA −9,92 a 9,74; en reposo: sesgo 2,17, LoA −13,07 a 17,41. Corrección publicada (aviso en PMC: \"See Sports Med. 2026 Oct 13\"); su contenido no se ha leído."
   },
   {
    "id": "ats-2002",

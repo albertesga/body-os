@@ -13,6 +13,7 @@ use ts_rs::TS;
 
 use super::{
     AssessmentCatalog, Direction, MeasurementSource, MetricDef, ReliabilityStatistic, Side,
+    TimingMethod, ValueKind,
 };
 use crate::civil_date::{days_in_month, CivilDate};
 
@@ -30,6 +31,17 @@ pub struct Point {
     pub value: f64,
     pub source: MeasurementSource,
     pub side: Side,
+    pub value_kind: ValueKind,
+    pub timing_method: Option<TimingMethod>,
+}
+
+/// Both points carry a timing or measuring method and they differ.
+pub fn timing_differs(a: &Point, b: &Point) -> bool {
+    matches!((a.timing_method, b.timing_method), (Some(x), Some(y)) if x != y)
+}
+
+pub fn both_estimates(a: &Point, b: &Point) -> bool {
+    a.value_kind == ValueKind::Estimated && b.value_kind == ValueKind::Estimated
 }
 
 vocabulary!(
@@ -74,6 +86,9 @@ pub struct Reference {
     pub verdict: ErrorVerdict,
     /// The current result is better than the reference (by the metric's direction).
     pub improved: Option<bool>,
+    /// Different timing or measuring method: not directly comparable.
+    pub timing_differs: bool,
+    pub both_estimates: bool,
 }
 
 /// First verified point datum usable for a verdict, preferring MDC95, then SEM or
@@ -198,6 +213,8 @@ pub fn references(
                 (_, Direction::Neutral) | (None, _) => None,
                 (Some(p), d) => Some(better(current.value, p.value, d)),
             },
+            timing_differs: point.as_ref().is_some_and(|p| timing_differs(current, p)),
+            both_estimates: point.as_ref().is_some_and(|p| both_estimates(current, p)),
             point,
             diff,
         }
@@ -240,7 +257,35 @@ mod tests {
             value,
             source: MeasurementSource::Field,
             side: Side::None,
+            value_kind: ValueKind::Measured,
+            timing_method: None,
         }
+    }
+
+    #[test]
+    fn different_timing_method_is_flagged() {
+        let mut a = p("a", "2026-11-01", 3.10);
+        a.timing_method = Some(TimingMethod::Photocells);
+        let mut cur = p("b", "2026-12-01", 3.05);
+        cur.timing_method = Some(TimingMethod::Stopwatch);
+        let r = references(&cur, &[a.clone()], Direction::LowerBetter, None);
+        assert!(r[0].timing_differs);
+        cur.timing_method = Some(TimingMethod::Photocells);
+        let r = references(&cur, &[a], Direction::LowerBetter, None);
+        assert!(!r[0].timing_differs);
+    }
+
+    #[test]
+    fn both_estimates_only_when_both_are() {
+        let mut a = p("a", "2026-11-01", 50.0);
+        a.value_kind = ValueKind::Estimated;
+        let mut cur = p("b", "2026-12-01", 52.0);
+        cur.value_kind = ValueKind::Estimated;
+        let r = references(&cur, &[a.clone()], Direction::HigherBetter, None);
+        assert!(r[0].both_estimates);
+        cur.value_kind = ValueKind::Measured;
+        let r = references(&cur, &[a], Direction::HigherBetter, None);
+        assert!(!r[0].both_estimates);
     }
 
     #[test]
@@ -318,7 +363,7 @@ mod tests {
         assert_eq!(ktw.statistic, ReliabilityStatistic::Sem);
         assert!((ktw.mdc95 - 0.0047 * MDC95_FACTOR).abs() < 1e-12);
         // 505: typical error preferred over CV.
-        let t505 = threshold(c.metric("pro-agility-505").unwrap(), c).unwrap();
+        let t505 = threshold(c.metric("cod-505").unwrap(), c).unwrap();
         assert_eq!(t505.statistic, ReliabilityStatistic::TypicalError);
     }
 

@@ -40,8 +40,9 @@ limitaciones, evidencia y fuentes) más sentido de mejora, si se mide por lado e
 - **THEN** el ICC aparece como "sin dato verificado" y no como 0 ni vacío sin explicación
 
 ### Requirement: Clase de evidencia
-Cada métrica SHALL tener exactamente una clase: **validada** (protocolo con estudios de
-fiabilidad o validez publicados y verificados), **estimación** (valor derivado de un modelo:
+Cada métrica SHALL tener exactamente una clase: **validada** (protocolo con datos de
+fiabilidad o validez publicados y leídos en una fuente V, o medición de referencia como el
+VO2max de laboratorio), **estimación** (valor derivado de un modelo:
 VO2max de wearable, masa grasa, masa libre de grasa, e1RM) o **personal** (sin validación
 publicada o creada por el usuario). La clase MUST mostrarse en la lista, la ficha, el
 registro y las comparaciones con texto, no solo color.

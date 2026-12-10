@@ -320,7 +320,7 @@ mod tests {
             "sprint-20m",
             "sprint-30m",
             "t-test",
-            "pro-agility-505",
+            "cod-505",
             "vo2max-lab",
             "vo2max-wearable",
             "cooper-12min",

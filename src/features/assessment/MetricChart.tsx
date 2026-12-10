@@ -2,7 +2,7 @@ import type { DisplayUnit } from "../../ipc/bindings/DisplayUnit";
 import type { Measurement } from "../../ipc/bindings/Measurement";
 import { niceStep } from "../history/ProgressChart";
 import { formatNumber } from "../../shared/units";
-import { SIDE_LABELS, UNIT_LABELS, formatDay, toUnit } from "./labels";
+import { SIDE_LABELS, SOURCE_LABELS, UNIT_LABELS, formatDay, toUnit } from "./labels";
 
 // Same palette as the progress chart (validated with the dataviz validator on the dark
 // surface). Estimates are dashed; corrected results are left out.
@@ -20,12 +20,17 @@ export function MetricChart(props: { measurements: Measurement[]; unit: DisplayU
     for (const s of m.sides) {
       if (s.value === null) continue;
       const key = `${s.side}-${s.measurement_source}`;
-      const name = [SIDE_LABELS[s.side], s.value_kind === "estimated" ? "estimación" : "medido"].filter(Boolean).join(" · ");
+      const name = [SIDE_LABELS[s.side], SOURCE_LABELS[s.measurement_source], s.value_kind === "estimated" ? "estimación" : "medido"]
+        .filter(Boolean)
+        .join(" · ");
       const ser = map.get(key) ?? { key, name, dashed: s.value_kind === "estimated", pts: [] };
       ser.pts.push({ on: m.performed_on, v: toUnit(s.value, props.unit) });
       map.set(key, ser);
     }
-  const series = [...map.values()].slice(0, 2);
+  // Two validated colors: further series are named below the chart, never dropped silently.
+  const allSeries = [...map.values()];
+  const series = allSeries.slice(0, 2);
+  const hidden = allSeries.slice(2);
   const days = [...new Set(series.flatMap((s) => s.pts.map((p) => p.on)))].sort();
   const all = series.flatMap((s) => s.pts.map((p) => p.v));
   if (days.length < 2 || all.length === 0) return null;
@@ -66,6 +71,11 @@ export function MetricChart(props: { measurements: Measurement[]; unit: DisplayU
           })}
         </svg>
       </div>
+      {hidden.length > 0 && (
+        <p className="muted small">
+          No dibujadas (consulta el historial): {hidden.map((h) => h.name || "serie").join(", ")}.
+        </p>
+      )}
     </figure>
   );
 }

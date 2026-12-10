@@ -145,6 +145,9 @@ pub struct Measurement {
     pub performed_at: String,
     pub performed_on: String,
     pub sides: Vec<ScoredSide>,
+    /// Right − left in SI when both sides have a value. Shown as a plain difference,
+    /// never judged as a pathological asymmetry.
+    pub side_difference: Option<f64>,
     pub body_mass_kg: Option<f64>,
     pub external_load_kg: Option<f64>,
     pub grip_type: Option<GripType>,
@@ -154,6 +157,12 @@ pub struct Measurement {
     pub supersedes: Option<u32>,
     pub superseded_by: Option<u32>,
     pub created_at: String,
+}
+
+/// Right − left, SI, when both sides have a value.
+pub fn side_difference(sides: &[ScoredSide]) -> Option<f64> {
+    let value = |side| sides.iter().find(|s| s.side == side).and_then(|s| s.value);
+    Some(value(Side::Right)? - value(Side::Left)?)
 }
 
 fn err(field: &str, msg: &str) -> ValidationError {
@@ -587,6 +596,9 @@ mod tests {
         .unwrap();
         assert!((r.sides[0].value.unwrap() - 0.11).abs() < 1e-9);
         assert!((r.sides[1].value.unwrap() - 0.08).abs() < 1e-9);
+        // "diferencia 3 cm": right − left.
+        assert!((side_difference(&r.sides).unwrap() - 0.03).abs() < 1e-9);
+        assert_eq!(side_difference(&r.sides[..1]), None);
     }
 
     #[test]

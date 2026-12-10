@@ -2,7 +2,7 @@
 
 ## 1. Evidencia
 
-- [x] 1.1 Leer Weir 2005 y Hopkins 2000 y confirmar la fórmula MDC95 y el uso de TE/CV; añadir las fuentes nuevas a `fitness-assessments/references.md` con V/C; verificar con `node scripts/check-env.mjs`
+- [x] 1.1 Confirmar la fórmula MDC95 y el uso de TE/CV (hecho con Mokkink 2023 y Hopkins 2000, ambas V; Weir 2005 no se pudo leer y queda C, ver design.md); añadir las fuentes nuevas a `fitness-assessments/references.md` con V/C; verificar con `node scripts/check-env.mjs`
 - [x] 1.2 Buscar y verificar fuentes por métrica (protocolo y fiabilidad) y confirmar volumen y páginas; lo no verificado queda vacío con nota; verificar con revisión de `fitness-evidence-reviewer`
 
 ## 2. Dominio (crates/domain)
@@ -33,4 +33,4 @@
 
 ## 6. Verificación
 
-- [ ] 6.1 `openspec validate add-assessment-library-and-results --strict`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, lint, typecheck y tests de frontend en verde; revisión con `spec-verifier`, `fitness-evidence-reviewer` y `tauri-security-reviewer` sin hallazgos bloqueantes
+- [x] 6.1 `openspec validate add-assessment-library-and-results --strict`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, lint, typecheck y tests de frontend en verde; revisión con `spec-verifier`, `fitness-evidence-reviewer` y `tauri-security-reviewer` sin hallazgos bloqueantes

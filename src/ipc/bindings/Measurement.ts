@@ -15,4 +15,9 @@ export type Measurement = { id: number, metric_id: string, metric_origin: Metric
 /**
  * Name when it was measured.
  */
-metric_name: string, display_unit: DisplayUnit, evidence_class: EvidenceClass, performed_at: string, performed_on: string, sides: Array<ScoredSide>, body_mass_kg: number | null, external_load_kg: number | null, grip_type: GripType | null, timing_method: TimingMethod | null, conditions: Conditions, stopped_for_symptoms: boolean, supersedes: number | null, superseded_by: number | null, created_at: string, };
+metric_name: string, display_unit: DisplayUnit, evidence_class: EvidenceClass, performed_at: string, performed_on: string, sides: Array<ScoredSide>, 
+/**
+ * Right − left in SI when both sides have a value. Shown as a plain difference,
+ * never judged as a pathological asymmetry.
+ */
+side_difference: number | null, body_mass_kg: number | null, external_load_kg: number | null, grip_type: GripType | null, timing_method: TimingMethod | null, conditions: Conditions, stopped_for_symptoms: boolean, supersedes: number | null, superseded_by: number | null, created_at: string, };

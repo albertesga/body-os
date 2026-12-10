@@ -10,7 +10,7 @@ import type { StopReason } from "../../ipc/bindings/StopReason";
 import type { TimingMethod } from "../../ipc/bindings/TimingMethod";
 import { parseNumber } from "../../shared/units";
 import {
-  EXTRA_LABELS, GRIP_LABELS, SIDE_LABELS, SOURCE_LABELS, STOP_LABELS, TIMING_LABELS, UNIT_LABELS, nowTime, toUtcInstant,
+  EVIDENCE_LABELS, EXTRA_LABELS, GRIP_LABELS, SIDE_LABELS, SOURCE_LABELS, STOP_LABELS, TIMING_LABELS, UNIT_LABELS, nowTime, toUtcInstant,
 } from "./labels";
 
 type Row = { value: string; load: string; reps: string; rir: string; valid: boolean; stop: StopReason | "" };
@@ -26,6 +26,10 @@ export function ResultForm(props: {
   spec: MetricSpec;
   today: string;
   supersedes?: number | null;
+  /** Day of the corrected result: a correction keeps it. */
+  correctionDay?: string;
+  /** Editable default from the profile. */
+  defaultBodyMassKg?: number | null;
   stopText: string;
   onSaved: (o: RecordOutcome) => void;
   onCancel: () => void;
@@ -37,10 +41,10 @@ export function ResultForm(props: {
   const [rows, setRows] = useState<Record<string, Row[]>>(() =>
     Object.fromEntries(sides.map((s) => [s, Array.from({ length: initial }, emptyRow)])),
   );
-  const [day, setDay] = useState(props.today);
+  const [day, setDay] = useState(props.correctionDay ?? props.today);
   const [time, setTime] = useState(nowTime());
   const [source, setSource] = useState<MeasurementSource>(spec.measurement_sources[0] ?? "field");
-  const [bodyMass, setBodyMass] = useState("");
+  const [bodyMass, setBodyMass] = useState(props.defaultBodyMassKg != null ? String(props.defaultBodyMassKg).replace(".", ",") : "");
   const [extLoad, setExtLoad] = useState("");
   const [grip, setGrip] = useState<GripType | "">("");
   const [timing, setTiming] = useState<TimingMethod | "">("");
@@ -120,6 +124,9 @@ export function ResultForm(props: {
         void submit();
       }}
     >
+      <p className="muted small">
+        Clase de evidencia: <span className={`tag tag-class-${spec.evidence_class}`}>{EVIDENCE_LABELS[spec.evidence_class]}</span>
+      </p>
       {props.supersedes ? (
         <p className="banner banner-warn small">Corrección: se guardará un resultado nuevo y el anterior quedará como "corregido", sin borrarse.</p>
       ) : spec.intensity !== "non-fatiguing" ? (
@@ -128,7 +135,7 @@ export function ResultForm(props: {
       <div className="inline-form">
         <div className="field">
           <label htmlFor="r-day">Fecha</label>
-          <input id="r-day" type="date" value={day} max={props.today} onChange={(e) => setDay(e.target.value)} />
+          <input id="r-day" type="date" value={day} max={props.today} disabled={props.correctionDay !== undefined} onChange={(e) => setDay(e.target.value)} />
         </div>
         <div className="field">
           <label htmlFor="r-time">Hora</label>

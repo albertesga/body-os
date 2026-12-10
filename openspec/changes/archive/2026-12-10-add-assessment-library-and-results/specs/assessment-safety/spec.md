@@ -1,11 +1,12 @@
 ## ADDED Requirements
 
 ### Requirement: Comprobación previa a pruebas de alta intensidad
-Antes de registrar o abrir el protocolo de una métrica de intensidad "máximo", la app SHALL
-pedir una comprobación previa basada en el cribado de ACSM (Riebe et al. 2015, V): signos o
-síntomas (dolor u opresión torácica, mareo o desmayo, falta de aire inusual, palpitaciones),
-enfermedad cardiovascular, metabólica o renal conocida, dolor o lesión en la zona implicada,
-y experiencia con el ejercicio de la prueba. La comprobación MUST valer solo ese día.
+Antes de registrar una métrica de intensidad "máximo", la app SHALL pedir una comprobación
+previa inspirada en el cribado de ACSM (Riebe et al. 2015, V), sin ser su algoritmo completo:
+signos o síntomas (dolor u opresión torácica, mareo o desmayo, falta de aire inusual,
+palpitaciones, otros síntomas que preocupen), enfermedad cardiovascular, metabólica o renal
+conocida, dolor o lesión en la zona implicada, y experiencia con el ejercicio de la prueba.
+La comprobación MUST valer solo ese día.
 
 #### Scenario: Todo negativo
 - **WHEN** el usuario responde "no" a síntomas, enfermedad y dolor y tiene experiencia
@@ -15,9 +16,23 @@ y experiencia con el ejercicio de la prueba. La comprobación MUST valer solo es
 - **WHEN** el usuario marca mareo
 - **THEN** la app no permite la prueba máxima ese día, muestra "Te recomendamos consultar con un profesional sanitario antes de hacer pruebas de alta intensidad" y ofrece pruebas no fatigantes
 
+#### Scenario: Vale solo ese día
+- **WHEN** el usuario hizo la comprobación ayer
+- **THEN** hoy se le pide de nuevo antes de una prueba máxima
+
 #### Scenario: Sin experiencia en 1RM
 - **WHEN** el usuario es principiante y elige 1RM directo de press banca
 - **THEN** la app propone en su lugar la serie estandarizada submáxima con e1RM
+
+### Requirement: Alcance de la comprobación
+Un síntoma marcado MUST bloquear ese día las pruebas máximas y submáximas, con la
+derivación; enfermedad conocida o dolor en la zona bloquean solo las máximas. Las pruebas no
+fatigantes MUST seguir disponibles. El resultado "apto" MUST NOT presentarse como un apto
+médico.
+
+#### Scenario: Síntoma y prueba submáxima
+- **WHEN** el usuario marcó palpitaciones hoy y quiere registrar el test de 6 minutos marcha
+- **THEN** la app no lo permite ese día y muestra la recomendación de consultar con un profesional
 
 ### Requirement: Pautas antes y durante la prueba
 Cada ficha de intensidad "máximo" o "submáximo" SHALL mostrar antes de empezar el

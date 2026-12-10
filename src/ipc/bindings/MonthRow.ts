@@ -11,4 +11,4 @@ export type MonthRow = { metric_id: string, metric_name: string, display_unit: D
 /**
  * b − a, SI.
  */
-diff: number | null, verdict: ErrorVerdict, };
+diff: number | null, verdict: ErrorVerdict, timing_differs: boolean, both_estimates: boolean, };

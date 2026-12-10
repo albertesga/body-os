@@ -1,4 +1,12 @@
-## ADDED Requirements
+# assessment-results Specification
+
+## Purpose
+
+Registrar resultados de evaluación a mano, separados del entrenamiento, con intentos,
+lados, condiciones y origen real o estimado, y conservarlos inmutables: un error se
+corrige con un resultado nuevo.
+
+## Requirements
 
 ### Requirement: Registro manual de resultados
 El usuario SHALL poder registrar un resultado de cualquier métrica no archivada con fecha y
@@ -7,7 +15,7 @@ intentos y notas. La validación MUST repetirse en Rust con rangos plausibles po
 
 #### Scenario: Registrar peso
 - **WHEN** el usuario registra 74,2 kg de peso hoy
-- **THEN** se guarda un resultado con `value` 74,2, unidad kg, fecha UTC y clase "validada" con origen "medido"
+- **THEN** se guarda un resultado con `value` 74,2, unidad kg, fecha UTC y clase "personal" (sin fiabilidad leída) con origen "prueba de campo" medido
 
 #### Scenario: Valor fuera de rango
 - **WHEN** el usuario introduce un CMJ de 250 cm
@@ -103,8 +111,21 @@ visible como "corregido" y deja de contar en comparaciones y récords.
 - **THEN** la operación falla y el valor original se conserva
 
 #### Scenario: Corregir un error de tecleo
-- **WHEN** el usuario corrige un peso de 742 kg por 74,2 kg
+- **WHEN** el usuario corrige un peso de 47,2 kg por 74,2 kg el mismo día
 - **THEN** existen ambos resultados, el primero marcado "corregido por" el segundo, y solo cuenta 74,2 kg
+
+### Requirement: Límites de una corrección
+Una corrección MUST tener la misma fecha local que el resultado corregido y MUST NOT
+convertir una serie submáxima en un 1RM directo sin la comprobación de ese día y la
+experiencia requerida.
+
+#### Scenario: Corrección que añade un 1RM directo
+- **WHEN** un principiante corrige una serie de 6 repeticiones a RIR 2 por 1 repetición a RIR 0
+- **THEN** la corrección se rechaza igual que un 1RM directo nuevo
+
+#### Scenario: Corrección de otro día
+- **WHEN** el usuario intenta corregir un resultado del 10 de diciembre con fecha 9 de diciembre
+- **THEN** la corrección se rechaza
 
 ### Requirement: Historial por métrica
 La app SHALL listar todos los resultados de una métrica del más reciente al más antiguo,

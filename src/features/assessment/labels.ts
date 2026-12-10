@@ -41,7 +41,7 @@ export const EVIDENCE_LABELS: Record<EvidenceClass, string> = {
 };
 
 export const EVIDENCE_HINTS: Record<EvidenceClass, string> = {
-  validated: "Protocolo con fiabilidad o validez publicada y verificada.",
+  validated: "Protocolo con datos de fiabilidad o validez publicados y leídos en la fuente, o medición de referencia.",
   estimate: "Valor derivado de un modelo, no medido directamente.",
   personal: "Sin validación verificada: compárala solo contigo con el mismo protocolo.",
 };
@@ -127,16 +127,26 @@ export const READINESS_ITEMS: { id: ReadinessItem; label: string }[] = [
   { id: "dizziness", label: "Mareo o desmayo" },
   { id: "unusual-breathlessness", label: "Falta de aire inusual para el esfuerzo" },
   { id: "palpitations", label: "Palpitaciones o latidos irregulares" },
+  { id: "other-symptoms", label: "Otros síntomas que te preocupen" },
   { id: "known-disease", label: "Enfermedad cardiovascular, metabólica o renal diagnosticada" },
   { id: "pain-in-area", label: "Dolor o lesión en la zona que trabaja la prueba" },
   { id: "no-experience", label: "No tengo experiencia con este tipo de prueba o ejercicio" },
 ];
 
+/** Signs or symptoms: they stop maximal and submaximal tests that day (Rust repeats the rule). */
+export const SYMPTOM_ITEMS: ReadinessItem[] = ["chest-pain", "dizziness", "unusual-breathlessness", "palpitations", "other-symptoms"];
+
 export const READINESS_OUTCOME_LABELS: Record<ReadinessOutcome, string> = {
-  clear: "Sin avisos: puedes hacer pruebas máximas hoy.",
+  clear: "No has marcado avisos. Detén la prueba ante cualquier síntoma; esto no sustituye una valoración profesional.",
   caution: "Precaución: empieza por las versiones submáximas y no hagas 1RM directo.",
-  "not-cleared": "Hoy no se ofrecen pruebas máximas.",
+  "not-cleared": "Hoy no se ofrecen pruebas máximas. Siguen disponibles las pruebas no fatigantes, como movilidad o composición corporal.",
 };
+
+export const SYMPTOM_BLOCK_TEXT =
+  "Has marcado síntomas hoy: tampoco se ofrecen pruebas submáximas. Siguen disponibles las no fatigantes, como movilidad o composición corporal.";
+
+export const TIMING_DIFFERS_TEXT = "método de cronometraje distinto: no comparable directamente";
+export const BOTH_ESTIMATES_TEXT = "ambos valores son estimaciones";
 
 export const VERDICT_TEXT: Record<ErrorVerdict, string> = {
   within: "dentro del error de medición",
@@ -145,6 +155,36 @@ export const VERDICT_TEXT: Record<ErrorVerdict, string> = {
 };
 
 export const POPULATION_NOTE = "Valor de la población del estudio: tu error puede ser distinto.";
+
+/** Short readable citation, e.g. "Chisholm et al. 2012". */
+export function shortCitation(sources: { id: string; authors: string; year: number }[], id: string): string {
+  const s = sources.find((x) => x.id === id);
+  if (!s) return id;
+  const first = s.authors.split(",")[0]!.trim().split(" ")[0]!;
+  const many = s.authors.includes(",") || s.authors.includes("et al");
+  return `${first}${many ? " et al." : ""} ${s.year}`;
+}
+
+/** Test conditions in one line; "sin condiciones anotadas" when nothing was noted. */
+export function conditionsText(m: {
+  timing_method: TimingMethod | null;
+  conditions: {
+    local_time: string | null; warmup_done: boolean | null; surface_or_equipment: string | null; sleep_quality: number | null;
+    hard_training_24h: boolean | null; discomfort: number | null; notes: string | null;
+  };
+}): string {
+  const c = m.conditions;
+  const parts = [
+    m.timing_method && TIMING_LABELS[m.timing_method],
+    c.local_time && `a las ${c.local_time}`,
+    c.warmup_done !== null && (c.warmup_done ? "con calentamiento" : "sin calentamiento"),
+    c.surface_or_equipment,
+    c.sleep_quality !== null && `sueño ${c.sleep_quality}/5`,
+    c.hard_training_24h !== null && (c.hard_training_24h ? "entrenamiento intenso en 24 h" : "sin entrenamiento intenso en 24 h"),
+    c.discomfort !== null && `molestias ${c.discomfort}/10`,
+  ].filter((x): x is string => typeof x === "string" && x.length > 0);
+  return parts.length ? parts.join(" · ") : "sin condiciones anotadas";
+}
 
 /** SI → display value. */
 export function toUnit(si: number, unit: DisplayUnit): number {

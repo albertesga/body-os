@@ -5,7 +5,7 @@ use body_os_domain::assessment::compare::Point;
 use body_os_domain::assessment::custom::{CustomMetric, CustomMetricInput};
 use body_os_domain::assessment::readiness::{ReadinessCheck, ReadinessItem, ReadinessOutcome};
 use body_os_domain::assessment::result::{
-    Conditions, Measurement, ScoredAttempt, ScoredSide, ValidResult,
+    side_difference, Conditions, Measurement, ScoredAttempt, ScoredSide, ValidResult,
 };
 use body_os_domain::assessment::{
     Direction, DisplayUnit, EvidenceClass, GripType, Intensity, MeasurementSource, MetricCategory,
@@ -272,8 +272,10 @@ fn into_measurement(conn: &Connection, m: MeasurementRaw) -> Result<Measurement>
         discomfort_area,
         notes,
     ) = m.conditions;
+    let sides = load_sides(conn, m.id)?;
     Ok(Measurement {
-        sides: load_sides(conn, m.id)?,
+        side_difference: side_difference(&sides),
+        sides,
         id: m.id,
         metric_id: m.metric_id,
         metric_origin: parse(m.metric_origin, "origen de métrica", MetricOrigin::from_id)?,
@@ -501,7 +503,8 @@ impl Db {
     pub fn comparison_points(&self, metric_id: Option<&str>) -> Result<Vec<(String, Point)>> {
         let conn = self.conn();
         let mut stmt = conn.prepare(
-            "SELECT m.metric_id, m.id, m.performed_at, m.performed_on, s.value, s.measurement_source, s.side
+            "SELECT m.metric_id, m.id, m.performed_at, m.performed_on, s.value, s.measurement_source, s.side,
+                    s.value_kind, m.timing_method
              FROM assessment_measurement m JOIN assessment_side_result s ON s.measurement_id = m.id
              WHERE s.value IS NOT NULL
                AND (?1 IS NULL OR m.metric_id = ?1)
@@ -518,11 +521,13 @@ impl Db {
                     r.get::<_, f64>(4)?,
                     r.get::<_, String>(5)?,
                     r.get::<_, String>(6)?,
+                    r.get::<_, String>(7)?,
+                    r.get::<_, Option<String>>(8)?,
                 ))
             })?
             .collect::<rusqlite::Result<Vec<_>>>()?;
         rows.into_iter()
-            .map(|(metric, id, at, on, value, source, side)| {
+            .map(|(metric, id, at, on, value, source, side, kind, timing)| {
                 Ok((
                     metric,
                     Point {
@@ -532,6 +537,8 @@ impl Db {
                         value,
                         source: parse(source, "origen", MeasurementSource::from_id)?,
                         side: parse(side, "lado", Side::from_id)?,
+                        value_kind: parse(kind, "tipo de valor", ValueKind::from_id)?,
+                        timing_method: parse_opt(timing, "cronometraje", TimingMethod::from_id)?,
                     },
                 ))
             })
@@ -746,6 +753,8 @@ mod tests {
             })
             .unwrap();
         assert_eq!(raw, "[\"dizziness\"]");
+        // A check is valid only for its own local day.
+        assert!(db.readiness_check("2026-12-11").unwrap().is_none());
     }
 
     #[test]

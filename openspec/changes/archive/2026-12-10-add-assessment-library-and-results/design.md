@@ -140,3 +140,26 @@ origen siempre con texto.
   `fitness-evidence-reviewer`.
 - Fiabilidad poblacional mal leída como individual: texto fijo de advertencia.
 - Rotura de ids: test de que ningún id de la versión anterior desaparece.
+
+## Cambios tras la revisión (2026-12-10)
+
+Detalle de hallazgos y respuesta en `evidence/reviews.md`.
+
+- **Clase "validada"**: solo con datos de fiabilidad o validez leídos en una fuente V, o
+  medición de referencia (VO2max de laboratorio). Prensión, plancha lateral, Sorensen,
+  Cooper, 6 minutos marcha y cintura pasan a "personal" hasta leer sus valores.
+- **Intensidad**: prensión, planchas y Sorensen son esfuerzos hasta el máximo y pasan a "máximo".
+- **Alcance de los síntomas**: un síntoma marcado bloquea ese día las pruebas máximas y
+  submáximas; enfermedad conocida o dolor en la zona, solo las máximas. Nuevo ítem
+  `other-symptoms`. La lista es "inspirada en" Riebe 2015, no el algoritmo completo.
+- **Correcciones**: misma fecha local que el resultado corregido; si añaden un 1RM directo
+  que no había, pasan `check_direct_max` con la comprobación de ese día. Una carrera entre
+  dos correcciones devuelve un error de validación, no `Internal`.
+- **Comparación**: `Point` lleva `value_kind` y `timing_method`; cada referencia y cada fila
+  de meses indica `timing_differs` y `both_estimates`. La UI muestra las condiciones del
+  resultado y de cada referencia. `Measurement.side_difference` = derecho − izquierdo (SI).
+- **Migración 0005**: CHECK en `category`, `display_unit`, `grip_type`, `timing_method` y
+  `exclusion`. `check_id` solo acepta `[a-z0-9-]`.
+- **Id**: `pro-agility-505` se renombra a `cod-505` antes de publicarse (el 5-10-5 es otra prueba).
+- **Ángulos**: rotación de cadera y torácica se guardan en grados (`deg`); es la excepción
+  al contrato SI y queda anotada en CLAUDE.md.

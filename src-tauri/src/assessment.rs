@@ -5,8 +5,8 @@
 use std::collections::BTreeMap;
 
 use body_os_domain::assessment::compare::{
-    is_month, latest_in_month, references, threshold, verdict, ErrorVerdict, Point, Reference,
-    Threshold,
+    both_estimates, is_month, latest_in_month, references, threshold, timing_differs, verdict,
+    ErrorVerdict, Point, Reference, Threshold,
 };
 use body_os_domain::assessment::custom::{CustomMetric, CustomMetricInput, MAX_CUSTOM_METRICS};
 use body_os_domain::assessment::readiness::{
@@ -84,6 +84,8 @@ pub struct MonthRow {
     /// b − a, SI.
     pub diff: Option<f64>,
     pub verdict: ErrorVerdict,
+    pub timing_differs: bool,
+    pub both_estimates: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -94,8 +96,14 @@ pub struct MonthComparison {
     pub rows: Vec<MonthRow>,
 }
 
+/// Ids are kebab-case ASCII: lowercase letters, digits and hyphens.
 fn check_id(id: &str, field: &str) -> Result<(), ValidationError> {
-    if id.is_empty() || id.len() > MAX_ID_BYTES {
+    if id.is_empty()
+        || id.len() > MAX_ID_BYTES
+        || !id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    {
         return Err(ValidationError::new(field, "Identificador no válido."));
     }
     Ok(())
@@ -246,6 +254,8 @@ impl AppState {
                             value,
                             source: s.measurement_source,
                             side: s.side,
+                            value_kind: s.value_kind,
+                            timing_method: m.timing_method,
                         };
                         references(&current, &history, direction, t.as_ref())
                     }
@@ -270,35 +280,75 @@ impl AppState {
     ) -> Result<RecordOutcome, AppError> {
         let today = CivilDate::parse_local_today(&today, now)?;
         let db = self.db()?;
-        if let Some(old) = supersedes {
-            let prev = db.measurement(old)?.ok_or_else(|| {
-                ValidationError::new("supersedes", "Resultado a corregir desconocido.")
-            })?;
-            if prev.metric_id != input.metric_id {
-                return Err(ValidationError::new(
-                    "supersedes",
-                    "La corrección debe ser de la misma métrica.",
-                )
-                .into());
+        let already = || ValidationError::new("supersedes", "Ese resultado ya está corregido.");
+        let prev = match supersedes {
+            None => None,
+            Some(old) => {
+                let prev = db.measurement(old)?.ok_or_else(|| {
+                    ValidationError::new("supersedes", "Resultado a corregir desconocido.")
+                })?;
+                if prev.metric_id != input.metric_id {
+                    return Err(ValidationError::new(
+                        "supersedes",
+                        "La corrección debe ser de la misma métrica.",
+                    )
+                    .into());
+                }
+                if prev.superseded_by.is_some() {
+                    return Err(already().into());
+                }
+                Some(prev)
             }
-            if prev.superseded_by.is_some() {
-                return Err(
-                    ValidationError::new("supersedes", "Ese resultado ya está corregido.").into(),
-                );
-            }
-        }
-        let spec = self.metric_spec(&input.metric_id, supersedes.is_none())?;
+        };
+        let spec = self.metric_spec(&input.metric_id, prev.is_none())?;
         let valid = input.validate(&spec, now)?;
-        // Corrections fix typing errors of a test already done: no new check needed.
-        if supersedes.is_none() {
-            let check = db.readiness_check(&today.to_string())?.map(|c| c.outcome);
-            check_allowed(spec.intensity, check)?;
-            if valid.has_direct_max_attempt() {
-                let experience = db.get_profile()?.map(|p| p.training_experience);
-                check_direct_max(check, experience)?;
+        match &prev {
+            None => {
+                let check = db.readiness_check(&today.to_string())?;
+                check_allowed(spec.intensity, check.as_ref())?;
+                if valid.has_direct_max_attempt() {
+                    let experience = db.get_profile()?.map(|p| p.training_experience);
+                    check_direct_max(check.map(|c| c.outcome), experience)?;
+                }
+            }
+            // A correction fixes a typing error of a test already done: same local day,
+            // and it cannot turn a submaximal set into a direct 1RM without that day's
+            // check and the required experience.
+            Some(prev) => {
+                if valid.performed_on != prev.performed_on {
+                    return Err(ValidationError::new(
+                        "performed_on",
+                        "Una corrección debe tener la misma fecha que el resultado corregido.",
+                    )
+                    .into());
+                }
+                let prev_direct = prev
+                    .sides
+                    .iter()
+                    .flat_map(|s| &s.attempts)
+                    .any(|a| a.valid && a.reps == Some(1) && a.rir.unwrap_or(0) == 0);
+                if valid.has_direct_max_attempt() && !prev_direct {
+                    let check = db.readiness_check(&prev.performed_on)?.map(|c| c.outcome);
+                    let experience = db.get_profile()?.map(|p| p.training_experience);
+                    check_direct_max(check, experience)?;
+                }
             }
         }
-        let id = db.insert_measurement(&valid, supersedes, now)?;
+        let id = match db.insert_measurement(&valid, supersedes, now) {
+            Ok(id) => id,
+            Err(e) => {
+                // Lost a race with another correction of the same result.
+                if let Some(old) = supersedes {
+                    if db
+                        .measurement(old)?
+                        .is_some_and(|m| m.superseded_by.is_some())
+                    {
+                        return Err(already().into());
+                    }
+                }
+                return Err(e.into());
+            }
+        };
         let measurement = db.measurement(id)?.ok_or_else(AppError::internal)?;
         let comparison = self.side_comparisons(&measurement, spec.direction)?;
         Ok(RecordOutcome {
@@ -385,6 +435,14 @@ impl AppState {
                         (Some(a), Some(d)) => verdict(d, a.value, t.as_ref()),
                         _ => ErrorVerdict::Unknown,
                     },
+                    timing_differs: a
+                        .as_ref()
+                        .zip(b.as_ref())
+                        .is_some_and(|(a, b)| timing_differs(a, b)),
+                    both_estimates: a
+                        .as_ref()
+                        .zip(b.as_ref())
+                        .is_some_and(|(a, b)| both_estimates(a, b)),
                     a,
                     b,
                     diff,
@@ -496,7 +554,9 @@ mod tests {
     use body_os_domain::assessment::compare::ReferenceKind;
     use body_os_domain::assessment::readiness::ReadinessOutcome;
     use body_os_domain::assessment::result::{AttemptInput, Conditions, SideInput};
-    use body_os_domain::assessment::{Intensity, MetricCategory, StopReason, ValueKind};
+    use body_os_domain::assessment::{
+        Intensity, MetricCategory, StopReason, TimingMethod, ValueKind,
+    };
     use body_os_domain::profile::*;
     use body_os_storage::Db;
 
@@ -749,6 +809,227 @@ mod tests {
         assert_eq!(h.measurements.len(), 2);
         assert!(h.measurements.iter().any(|m| m.superseded_by.is_some()));
         assert_eq!(h.latest[0].value, Some(74.2));
+    }
+
+    #[test]
+    fn correction_keeps_the_day_and_cannot_add_a_direct_max() {
+        let s = state();
+        s.save_user_profile(profile(TrainingExperience::Beginner), NOW)
+            .unwrap();
+        s.submit_readiness_check(TODAY.into(), vec![], NOW).unwrap();
+        let lift = |reps, rir| {
+            vec![SideInput {
+                side: Side::None,
+                attempts: vec![AttemptInput {
+                    valid: true,
+                    load_kg: Some(80.0),
+                    reps: Some(reps),
+                    rir: Some(rir),
+                    ..Default::default()
+                }],
+            }]
+        };
+        let first = s
+            .record_assessment_result(
+                input(
+                    "bench-press-e1rm",
+                    TODAY,
+                    lift(6, 2),
+                    MeasurementSource::Field,
+                ),
+                TODAY.into(),
+                None,
+                NOW,
+            )
+            .unwrap()
+            .measurement
+            .id;
+        let e = s
+            .record_assessment_result(
+                input(
+                    "bench-press-e1rm",
+                    TODAY,
+                    lift(1, 0),
+                    MeasurementSource::Field,
+                ),
+                TODAY.into(),
+                Some(first),
+                NOW,
+            )
+            .unwrap_err();
+        assert_eq!(e.field.as_deref(), Some("attempts"));
+        let e = s
+            .record_assessment_result(
+                input(
+                    "bench-press-e1rm",
+                    "2026-12-09",
+                    lift(6, 1),
+                    MeasurementSource::Field,
+                ),
+                TODAY.into(),
+                Some(first),
+                NOW,
+            )
+            .unwrap_err();
+        assert_eq!(e.field.as_deref(), Some("performed_on"));
+        s.record_assessment_result(
+            input(
+                "bench-press-e1rm",
+                TODAY,
+                lift(6, 1),
+                MeasurementSource::Field,
+            ),
+            TODAY.into(),
+            Some(first),
+            NOW,
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn symptom_blocks_submax_but_pain_does_not() {
+        let s = state();
+        let walk = || {
+            input(
+                "six-minute-walk",
+                TODAY,
+                one(600.0),
+                MeasurementSource::Field,
+            )
+        };
+        s.submit_readiness_check(TODAY.into(), vec![ReadinessItem::PainInArea], NOW)
+            .unwrap();
+        s.record_assessment_result(walk(), TODAY.into(), None, NOW)
+            .unwrap();
+        s.submit_readiness_check(TODAY.into(), vec![ReadinessItem::Palpitations], NOW)
+            .unwrap();
+        let e = s
+            .record_assessment_result(walk(), TODAY.into(), None, NOW)
+            .unwrap_err();
+        assert_eq!(e.message, REFERRAL_TEXT);
+    }
+
+    #[test]
+    fn sides_and_timing_are_reported() {
+        let s = state();
+        let k = s
+            .record_assessment_result(
+                input(
+                    "knee-to-wall",
+                    TODAY,
+                    vec![
+                        SideInput {
+                            side: Side::Right,
+                            attempts: vec![AttemptInput {
+                                value: Some(11.0),
+                                valid: true,
+                                ..Default::default()
+                            }],
+                        },
+                        SideInput {
+                            side: Side::Left,
+                            attempts: vec![AttemptInput {
+                                value: Some(8.0),
+                                valid: true,
+                                ..Default::default()
+                            }],
+                        },
+                    ],
+                    MeasurementSource::Field,
+                ),
+                TODAY.into(),
+                None,
+                NOW,
+            )
+            .unwrap();
+        assert!((k.measurement.side_difference.unwrap() - 0.03).abs() < 1e-9);
+
+        s.submit_readiness_check(TODAY.into(), vec![], NOW).unwrap();
+        let sprint = |on: &str, v: f64, t: TimingMethod| {
+            let mut i = input(
+                "sprint-20m",
+                on,
+                vec![SideInput {
+                    side: Side::None,
+                    attempts: [v, v + 0.05, v + 0.1]
+                        .iter()
+                        .map(|x| AttemptInput {
+                            value: Some(*x),
+                            valid: true,
+                            ..Default::default()
+                        })
+                        .collect(),
+                }],
+                MeasurementSource::Field,
+            );
+            i.timing_method = Some(t);
+            i
+        };
+        s.record_assessment_result(
+            sprint("2026-11-10", 3.20, TimingMethod::Photocells),
+            TODAY.into(),
+            None,
+            NOW,
+        )
+        .unwrap();
+        let out = s
+            .record_assessment_result(
+                sprint(TODAY, 3.10, TimingMethod::Stopwatch),
+                TODAY.into(),
+                None,
+                NOW,
+            )
+            .unwrap();
+        assert!(out.comparison[0].references[0].timing_differs);
+        let months = s
+            .compare_assessment_months("2026-11".into(), "2026-12".into())
+            .unwrap();
+        let row = months
+            .rows
+            .iter()
+            .find(|r| r.metric_id == "sprint-20m")
+            .unwrap();
+        assert!(row.timing_differs && !row.both_estimates);
+    }
+
+    #[test]
+    fn result_keeps_custom_metric_version_after_edit() {
+        let s = state();
+        let i = CustomMetricInput {
+            name: "Muscle-up estricto".into(),
+            category: MetricCategory::SkillsCalisthenics,
+            display_unit: DisplayUnit::Reps,
+            direction: Direction::HigherBetter,
+            per_side: false,
+            intensity: Intensity::Submax,
+            protocol: None,
+            notes: None,
+        };
+        let m = s.save_custom_metric(None, i.clone(), NOW).unwrap();
+        let r = s
+            .record_assessment_result(
+                input(&m.id, TODAY, one(3.0), MeasurementSource::Field),
+                TODAY.into(),
+                None,
+                NOW,
+            )
+            .unwrap();
+        assert_eq!(r.measurement.metric_version, 1);
+        let mut renamed = i;
+        renamed.name = "Muscle-up estricto (anillas)".into();
+        let v2 = s
+            .save_custom_metric(Some(m.id.clone()), renamed, NOW)
+            .unwrap();
+        assert_eq!(v2.version, 2);
+        let h = s.get_metric_history(m.id).unwrap();
+        assert_eq!(h.measurements[0].metric_version, 1);
+        assert_eq!(h.measurements[0].metric_name, "Muscle-up estricto");
+    }
+
+    #[test]
+    fn ids_outside_kebab_case_are_rejected() {
+        let e = state().get_metric_history("Body Mass".into()).unwrap_err();
+        assert_eq!(e.field.as_deref(), Some("metric_id"));
     }
 
     #[test]
