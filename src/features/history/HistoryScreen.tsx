@@ -312,7 +312,7 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
   }, [open]);
 
   return (
-    <main className="history">
+    <main className="history-screen">
       <header className="plan-head">
         <div>
           <p className="eyebrow">Historial</p>

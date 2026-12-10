@@ -136,7 +136,7 @@ export function SetRow(props: {
         </span>
         <div className="set-field">
           <label htmlFor={`load-${set.id}`}>{props.external ? `Peso (${unit})` : `Lastre (${unit})`}</label>
-          <div className="stepper">
+          <div className="num-stepper">
             {!ro && (
               <button type="button" className="icon-btn" aria-label={`Restar ${formatNumber(inc)} ${unit} en ${label}`} onClick={() => bump("load", -inc)}>
                 −
@@ -153,7 +153,7 @@ export function SetRow(props: {
         {props.timed ? (
           <div className="set-field">
             <label htmlFor={`dur-${set.id}`}>Segundos</label>
-            <div className="stepper">
+            <div className="num-stepper">
               {!ro && (
                 <button type="button" className="icon-btn" aria-label={`Restar 5 s en ${label}`} onClick={() => bump("duration", -5)}>
                   −
@@ -170,7 +170,7 @@ export function SetRow(props: {
         ) : (
           <div className="set-field">
             <label htmlFor={`reps-${set.id}`}>Reps</label>
-            <div className="stepper">
+            <div className="num-stepper">
               {!ro && (
                 <button type="button" className="icon-btn" aria-label={`Restar 1 repetición en ${label}`} onClick={() => bump("reps", -1)}>
                   −

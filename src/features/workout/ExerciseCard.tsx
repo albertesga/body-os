@@ -52,6 +52,7 @@ export function ExerciseCard(props: {
   return (
     <li
       className={`workout-exercise status-${item.status}`}
+      aria-label={item.exercise_name}
       draggable={!props.readOnly}
       onDragStart={props.onDragStart}
       onDragOver={(e) => e.preventDefault()}

@@ -390,3 +390,86 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
   .volume-map { grid-template-columns: 1fr; }
   .edit-item-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Workout logging */
+.workout, .history-screen { overflow: auto; padding: 24px 32px 96px; display: flex; flex-direction: column; gap: 18px; }
+.workout .sheet, .history-screen .sheet { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+.workout input, .workout select, .history-screen input, .history-screen select, .training-settings input { background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 7px 10px; font: inherit; min-width: 0; }
+.workout input:focus, .history-screen input:focus { border-color: var(--accent); outline: none; }
+.btn-big { padding: 12px 24px; font-size: 1.05rem; font-weight: 600; }
+.workout-progress { display: flex; flex-direction: column; gap: 6px; }
+.workout-progress progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 999px; background: var(--bg-elev-2); overflow: hidden; }
+.workout-progress progress::-webkit-progress-bar { background: var(--bg-elev-2); border-radius: 999px; }
+.workout-progress progress::-webkit-progress-value { background: var(--accent); border-radius: 999px; }
+.workout-progress progress::-moz-progress-bar { background: var(--accent); }
+.workout-exercises { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.workout-exercise { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.workout-exercise.status-completed { border-color: rgba(122, 217, 154, 0.4); }
+.workout-exercise.status-skipped { opacity: 0.6; }
+.we-head { display: flex; align-items: center; gap: 8px; padding: 12px 16px; flex-wrap: wrap; }
+.we-toggle { flex: 1 1 260px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: none; border: 0; padding: 0; text-align: left; }
+.we-name { font-weight: 600; font-size: 1.05rem; }
+.we-order { display: inline-flex; gap: 2px; }
+.we-body { border-top: 1px solid var(--line); padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.we-facts { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px 16px; }
+.we-facts dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); }
+.we-facts dd { margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+.sets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.set-row { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; background: var(--bg); display: flex; flex-direction: column; gap: 8px; }
+.set-done { border-color: rgba(122, 217, 154, 0.35); }
+.set-warmup { border-style: dashed; }
+.set-main { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.set-number { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-elev-2); font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+.set-done .set-number { background: rgba(122, 217, 154, 0.18); color: var(--ok); }
+.set-field { display: flex; flex-direction: column; gap: 3px; font-size: 0.75rem; color: var(--text-dim); }
+.set-field input { width: 84px; text-align: center; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.set-field-narrow input { width: 64px; }
+.set-field.grow { flex: 1 1 220px; }
+.set-field.grow input { width: 100%; text-align: left; font-size: 0.95rem; }
+.set-check { flex-direction: row; align-items: center; gap: 6px; align-self: flex-end; padding-bottom: 8px; }
+.num-stepper { display: flex; align-items: center; gap: 4px; }
+.num-stepper .icon-btn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--bg-elev-2); font-size: 1.1rem; }
+.set-actions { display: flex; gap: 6px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+.btn-complete { padding: 10px 22px; font-weight: 600; min-height: 44px; }
+.set-more { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; padding-left: 44px; }
+.inline-form { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.inline-form label { display: flex; flex-direction: column; gap: 3px; font-size: 0.75rem; color: var(--text-dim); }
+.rest-timer { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; background: var(--bg-elev-2); border: 1px solid var(--accent); border-radius: var(--radius); padding: 12px 18px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.rest-timer .eyebrow { margin: 0; }
+.rest-time { margin: 0; font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--accent); }
+.rest-done { border-color: var(--ok); }
+.rest-done .rest-time { color: var(--ok); }
+.summary { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: var(--radius-sm); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.summary p { margin: 0; }
+.summary-marks { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 16px; }
+.summary-marks dt { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-faint); }
+.summary-marks dd { margin: 2px 0 0; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.recommendation { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line-strong); padding-top: 10px; }
+.rec-target { font-size: 1.15rem; font-weight: 600; }
+.decision { color: var(--ok); }
+.workout-footer { position: sticky; bottom: -96px; margin-top: auto; display: flex; justify-content: flex-end; gap: 10px; padding: 14px 0; background: linear-gradient(to top, var(--bg) 70%, transparent); }
+.start-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.start-list li { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; }
+.resume { margin: 12px 32px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.history-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; }
+.history-item p { margin: 2px 0 0; }
+.comparison { display: flex; flex-direction: column; gap: 8px; }
+.chart { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.chart figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+.chart .legend { display: inline-flex; gap: 14px; margin: 0; }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); }
+.chart-wrap { position: relative; }
+.chart-wrap svg { width: 100%; height: auto; display: block; }
+.chart-axis { fill: var(--text-faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart-label { fill: var(--text-dim); font-size: 11px; }
+.chart-tip { position: absolute; top: 6px; right: 6px; background: var(--bg-elev-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 0.82rem; pointer-events: none; }
+.training-settings { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.training-settings .form-row label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--text-dim); }
+.training-settings .form-row input { width: 90px; }
+@media (max-width: 1000px) {
+  .workout, .history-screen { padding: 18px 16px 96px; }
+  .set-actions { margin-left: 0; width: 100%; }
+  .btn-complete { flex: 1; }
+  .set-more { padding-left: 0; }
+}

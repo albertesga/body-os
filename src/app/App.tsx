@@ -76,6 +76,15 @@ export function App(props: { today?: string }) {
     return <OnboardingWizard onComplete={(profile) => setState({ kind: "ready", profile, screen: "map" })} />;
 
   const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null, workoutId: null });
+  // The workout screen keeps its own copy while open: reload it on every visit.
+  const goWorkout = async () => {
+    try {
+      setActive(await api.getActiveWorkout());
+    } catch {
+      setActive(null);
+    }
+    go("workout");
+  };
   const startFromCalendar = async (entryId: number) => {
     try {
       setActive(await api.startWorkout({ type: "calendar_entry", entry_id: entryId }, today));
@@ -104,7 +113,7 @@ export function App(props: { today?: string }) {
           <button type="button" className="nav-btn" aria-current={state.screen === "calendar" ? "page" : undefined} onClick={() => go("calendar")}>
             Calendario
           </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "workout" ? "page" : undefined} onClick={() => go("workout")}>
+          <button type="button" className="nav-btn" aria-current={state.screen === "workout" ? "page" : undefined} onClick={() => void goWorkout()}>
             Entrenar
           </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "history" ? "page" : undefined} onClick={() => go("history")}>
@@ -119,7 +128,7 @@ export function App(props: { today?: string }) {
       {active && state.screen !== "workout" && (
         <div className="banner banner-warn resume" role="status">
           Tienes un entrenamiento en curso: {active.session.title}.{" "}
-          <button type="button" className="btn btn-primary small" onClick={() => go("workout")}>
+          <button type="button" className="btn btn-primary small" onClick={() => void goWorkout()}>
             Continuar
           </button>
         </div>
