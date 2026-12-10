@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "dimensions": [
+    {
+      "id": "muscular",
+      "name": "Condición muscular",
+      "name_en": "Muscular fitness",
+      "subdimensions": [
+        { "id": "strength", "name": "Fuerza", "metrics": ["bench-press-e1rm", "leg-press-e1rm", "hip-thrust-e1rm", "grip-strength"], "training_e1rm": true },
+        { "id": "hypertrophy", "name": "Hipertrofia y medidas", "metrics": [] },
+        { "id": "muscular-endurance", "name": "Resistencia muscular", "metrics": ["pull-up-max-reps", "dip-max-reps", "dead-hang", "front-plank", "side-plank", "sorensen-hold"] },
+        { "id": "power", "name": "Potencia", "metrics": ["countermovement-jump", "squat-jump", "standing-broad-jump", "single-leg-hop", "lateral-jump", "medicine-ball-throw"] }
+      ]
+    },
+    {
+      "id": "cardiorespiratory",
+      "name": "Condición cardiorrespiratoria",
+      "name_en": "Cardiorespiratory fitness",
+      "subdimensions": [
+        { "id": "vo2max", "name": "VO2max", "metrics": ["vo2max-lab", "vo2max-wearable"] },
+        { "id": "resting-heart-rate", "name": "FC en reposo", "metrics": ["resting-heart-rate"] },
+        { "id": "heart-rate-recovery", "name": "Recuperación cardiaca", "metrics": ["heart-rate-recovery"] },
+        { "id": "endurance-tests", "name": "Tests de resistencia", "metrics": ["cooper-12min", "six-minute-walk"] }
+      ]
+    },
+    {
+      "id": "speed-agility",
+      "name": "Velocidad y agilidad",
+      "name_en": "Speed & agility",
+      "subdimensions": [
+        { "id": "sprint", "name": "Sprint", "metrics": ["sprint-5m", "sprint-10m", "sprint-20m", "sprint-30m"] },
+        { "id": "change-of-direction", "name": "Cambio de dirección", "metrics": ["cod-505"] },
+        { "id": "agility", "name": "Agilidad", "metrics": ["t-test"] },
+        { "id": "reactivity", "name": "Reactividad", "metrics": [] }
+      ]
+    },
+    {
+      "id": "mobility-balance",
+      "name": "Movilidad y equilibrio",
+      "name_en": "Mobility & balance",
+      "subdimensions": [
+        { "id": "ankle", "name": "Tobillo", "metrics": ["knee-to-wall"] },
+        { "id": "hip", "name": "Cadera", "metrics": ["hip-rotation"] },
+        { "id": "shoulder", "name": "Hombros", "metrics": ["shoulder-mobility"] },
+        { "id": "thoracic-spine", "name": "Columna torácica", "metrics": ["thoracic-rotation", "bridge-progression"] },
+        { "id": "balance", "name": "Equilibrio", "metrics": [] }
+      ]
+    },
+    {
+      "id": "body-composition",
+      "name": "Composición corporal",
+      "name_en": "Body composition",
+      "subdimensions": [
+        { "id": "weight", "name": "Peso", "metrics": ["body-mass"] },
+        { "id": "waist", "name": "Cintura", "metrics": ["waist-circumference"] },
+        { "id": "fat-mass", "name": "Grasa estimada", "metrics": ["fat-mass-estimated"] },
+        { "id": "fat-free-mass", "name": "Masa libre de grasa", "metrics": ["fat-free-mass-estimated"] }
+      ]
+    }
+  ]
+}

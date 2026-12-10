@@ -115,7 +115,7 @@ impl AppState {
     }
 
     /// Spec of a catalog or custom metric. `for_new` refuses deprecated or archived ones.
-    fn metric_spec(&self, id: &str, for_new: bool) -> Result<MetricSpec, AppError> {
+    pub(crate) fn metric_spec(&self, id: &str, for_new: bool) -> Result<MetricSpec, AppError> {
         check_id(id, "metric_id")?;
         let unknown = || ValidationError::new("metric_id", "Métrica desconocida.");
         if id.starts_with(CUSTOM_METRIC_PREFIX) {

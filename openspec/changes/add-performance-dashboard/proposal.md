@@ -75,5 +75,5 @@ ya guardados, solo en local. Sin cambios de CSP, plugins ni red.
   anterior es 0.
 - Volumen realizado: series completadas no de calentamiento de entrenamientos finalizados,
   con la misma regla directo/indirecto que `training-volume`.
-- **Regla de mejorado/empeorado**: pendiente de la decisión de Tito (dirección del último
-  cambio con aviso de fiabilidad, o solo con error de medición verificado).
+- **Regla de mejorado/empeorado** (decidida por Tito, 2026-12-10): por dirección del último
+  cambio en el sentido de mejora, con aviso de fiabilidad en cada elemento.
