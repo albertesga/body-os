@@ -124,23 +124,29 @@ pub fn from_unix(secs: i64, offset_min: i32) -> Option<Stamp> {
 
 /// Seconds since the Unix epoch of a stamp's UTC text.
 pub fn unix_of(utc: &str) -> Option<i64> {
-    parse_timestamp(utc, 0)
-        .and_then(|s| {
-            let t = &s.utc;
-            let d = Date::from_calendar_date(
-                t[0..4].parse().ok()?,
-                Month::try_from(t[5..7].parse::<u8>().ok()?).ok()?,
-                t[8..10].parse().ok()?,
-            )
-            .ok()?;
-            let tm = Time::from_hms(
-                t[11..13].parse().ok()?,
-                t[14..16].parse().ok()?,
-                t[17..19].parse().ok()?,
-            )
-            .ok()?;
-            Some(PrimitiveDateTime::new(d, tm).assume_utc().unix_timestamp())
-        })
+    parse_timestamp(utc, 0).and_then(|s| {
+        let t = &s.utc;
+        let d = Date::from_calendar_date(
+            t[0..4].parse().ok()?,
+            Month::try_from(t[5..7].parse::<u8>().ok()?).ok()?,
+            t[8..10].parse().ok()?,
+        )
+        .ok()?;
+        let tm = Time::from_hms(
+            t[11..13].parse().ok()?,
+            t[14..16].parse().ok()?,
+            t[17..19].parse().ok()?,
+        )
+        .ok()?;
+        Some(PrimitiveDateTime::new(d, tm).assume_utc().unix_timestamp())
+    })
+}
+
+/// An absolute time (`…Z` or with offset) whose local day is the one in the user's zone.
+/// Text without a zone is read as UTC (GPX and TCX specify UTC).
+pub fn in_user_zone(text: &str, user_offset_min: i32) -> Option<Stamp> {
+    let s = parse_timestamp(text, 0)?;
+    from_unix(unix_of(&s.utc)?, user_offset_min)
 }
 
 #[cfg(test)]
@@ -172,7 +178,14 @@ mod tests {
     #[test]
     fn fractions_ignored_and_garbage_rejected() {
         assert!(parse_timestamp("2026-03-01T08:00:00.123Z", 0).is_some());
-        for bad in ["", "hoy", "2026-13-01", "2026-02-30", "2026-03-01T25:00", "2026-03-01T08:00:00+9900"] {
+        for bad in [
+            "",
+            "hoy",
+            "2026-13-01",
+            "2026-02-30",
+            "2026-03-01T25:00",
+            "2026-03-01T08:00:00+9900",
+        ] {
             assert!(parse_timestamp(bad, 0).is_none(), "{bad}");
         }
     }
@@ -182,11 +195,4 @@ mod tests {
         let s = from_unix(1_772_000_000, 0).unwrap();
         assert_eq!(unix_of(&s.utc), Some(1_772_000_000));
     }
-}
-
-/// An absolute time (`…Z` or with offset) whose local day is the one in the user's zone.
-/// Text without a zone is read as UTC (GPX and TCX specify UTC).
-pub fn in_user_zone(text: &str, user_offset_min: i32) -> Option<Stamp> {
-    let s = parse_timestamp(text, 0)?;
-    from_unix(unix_of(&s.utc)?, user_offset_min)
 }

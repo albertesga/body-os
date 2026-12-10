@@ -7,8 +7,12 @@ mod integrations;
 mod views;
 mod workspace;
 
-pub use compare::{get_comparison, ComparisonMetric, ComparisonPair, ComparisonView, UnpairedPoint};
-pub use integrations::{list_integrations, IntegrationInfo, IntegrationMethod, IntegrationStatus, SyncState};
+pub use compare::{
+    get_comparison, ComparisonMetric, ComparisonPair, ComparisonView, UnpairedPoint,
+};
+pub use integrations::{
+    list_integrations, IntegrationInfo, IntegrationMethod, IntegrationStatus, SyncState,
+};
 pub use views::{
     batch_metas, imported_activities, imported_series, ActivityView, BatchMeta, SeriesPointView,
     SeriesView,

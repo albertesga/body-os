@@ -154,12 +154,21 @@ pub struct ActivityRow {
 
 const CHUNK: usize = 500;
 
-fn lookup_in(conn: &Connection, table: &str, value_col: &str, keys: &[String], out: &mut HashMap<String, f64>) -> Result<()> {
+fn lookup_in(
+    conn: &Connection,
+    table: &str,
+    value_col: &str,
+    keys: &[String],
+    out: &mut HashMap<String, f64>,
+) -> Result<()> {
     for chunk in keys.chunks(CHUNK) {
         let marks = vec!["?"; chunk.len()].join(",");
-        let sql = format!("SELECT natural_key, {value_col} FROM {table} WHERE natural_key IN ({marks})");
+        let sql =
+            format!("SELECT natural_key, {value_col} FROM {table} WHERE natural_key IN ({marks})");
         let mut stmt = conn.prepare(&sql)?;
-        let rows = stmt.query_map(params_from_iter(chunk.iter()), |r| Ok((r.get::<_, String>(0)?, r.get::<_, f64>(1)?)))?;
+        let rows = stmt.query_map(params_from_iter(chunk.iter()), |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, f64>(1)?))
+        })?;
         for r in rows {
             let (k, v) = r?;
             out.insert(k, v);
@@ -244,7 +253,12 @@ impl Db {
         )?;
         let batch_id = tx.last_insert_rowid();
         let mut out = CommitOutcome::default();
-        let note = |out: &mut CommitOutcome, kind: &str, changed: usize, existing: Option<f64>, incoming: f64, when: &str| {
+        let note = |out: &mut CommitOutcome,
+                    kind: &str,
+                    changed: usize,
+                    existing: Option<f64>,
+                    incoming: f64,
+                    when: &str| {
             let t = out.per_kind.entry(kind.to_string()).or_default();
             if changed == 1 {
                 t.inserted += 1;
@@ -267,12 +281,28 @@ impl Db {
                 "INSERT INTO imported_sample (batch_id, kind, start_at, end_at, local_day, value_si, raw_value, raw_unit, source_name, hrv_method, natural_key)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11) ON CONFLICT (natural_key) DO NOTHING",
             )?;
-            let mut get = tx.prepare("SELECT value_si FROM imported_sample WHERE natural_key = ?1")?;
+            let mut get =
+                tx.prepare("SELECT value_si FROM imported_sample WHERE natural_key = ?1")?;
             for s in samples {
                 let n = ins.execute(params![
-                    batch_id, s.kind, s.start_at, s.end_at, s.local_day, s.value_si, s.raw_value, s.raw_unit, s.source_name, s.hrv_method, s.natural_key
+                    batch_id,
+                    s.kind,
+                    s.start_at,
+                    s.end_at,
+                    s.local_day,
+                    s.value_si,
+                    s.raw_value,
+                    s.raw_unit,
+                    s.source_name,
+                    s.hrv_method,
+                    s.natural_key
                 ])?;
-                let ex = if n == 0 { get.query_row([&s.natural_key], |r| r.get::<_, f64>(0)).optional()? } else { None };
+                let ex = if n == 0 {
+                    get.query_row([&s.natural_key], |r| r.get::<_, f64>(0))
+                        .optional()?
+                } else {
+                    None
+                };
                 note(&mut out, &s.kind, n, ex, s.value_si, &s.start_at);
             }
         }
@@ -281,12 +311,27 @@ impl Db {
                 "INSERT INTO imported_daily (batch_id, kind, local_day, source_name, value_si, min_si, max_si, sample_count, raw_unit, natural_key)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10) ON CONFLICT (natural_key) DO NOTHING",
             )?;
-            let mut get = tx.prepare("SELECT value_si FROM imported_daily WHERE natural_key = ?1")?;
+            let mut get =
+                tx.prepare("SELECT value_si FROM imported_daily WHERE natural_key = ?1")?;
             for d in daily {
                 let n = ins.execute(params![
-                    batch_id, d.kind, d.local_day, d.source_name, d.value_si, d.min_si, d.max_si, d.sample_count as i64, d.raw_unit, d.natural_key
+                    batch_id,
+                    d.kind,
+                    d.local_day,
+                    d.source_name,
+                    d.value_si,
+                    d.min_si,
+                    d.max_si,
+                    d.sample_count as i64,
+                    d.raw_unit,
+                    d.natural_key
                 ])?;
-                let ex = if n == 0 { get.query_row([&d.natural_key], |r| r.get::<_, f64>(0)).optional()? } else { None };
+                let ex = if n == 0 {
+                    get.query_row([&d.natural_key], |r| r.get::<_, f64>(0))
+                        .optional()?
+                } else {
+                    None
+                };
                 note(&mut out, &d.kind, n, ex, d.value_si, &d.local_day);
             }
         }
@@ -295,12 +340,30 @@ impl Db {
                 "INSERT INTO imported_activity (batch_id, sport, start_at, local_day, duration_s, distance_m, energy_kj, avg_hr, max_hr, ascent_m, source_name, origin_note, natural_key)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13) ON CONFLICT (natural_key) DO NOTHING",
             )?;
-            let mut get = tx.prepare("SELECT duration_s FROM imported_activity WHERE natural_key = ?1")?;
+            let mut get =
+                tx.prepare("SELECT duration_s FROM imported_activity WHERE natural_key = ?1")?;
             for a in activities {
                 let n = ins.execute(params![
-                    batch_id, a.sport, a.start_at, a.local_day, a.duration_s, a.distance_m, a.energy_kj, a.avg_hr, a.max_hr, a.ascent_m, a.source_name, a.origin_note, a.natural_key
+                    batch_id,
+                    a.sport,
+                    a.start_at,
+                    a.local_day,
+                    a.duration_s,
+                    a.distance_m,
+                    a.energy_kj,
+                    a.avg_hr,
+                    a.max_hr,
+                    a.ascent_m,
+                    a.source_name,
+                    a.origin_note,
+                    a.natural_key
                 ])?;
-                let ex = if n == 0 { get.query_row([&a.natural_key], |r| r.get::<_, f64>(0)).optional()? } else { None };
+                let ex = if n == 0 {
+                    get.query_row([&a.natural_key], |r| r.get::<_, f64>(0))
+                        .optional()?
+                } else {
+                    None
+                };
                 note(&mut out, "activity", n, ex, a.duration_s, &a.start_at);
             }
         }
@@ -312,7 +375,10 @@ impl Db {
         }
         out.batch_id = Some(batch_id as u32);
         let c = counts(&out);
-        tx.execute("UPDATE import_batch SET counts = ?1 WHERE id = ?2", params![c, batch_id])?;
+        tx.execute(
+            "UPDATE import_batch SET counts = ?1 WHERE id = ?2",
+            params![c, batch_id],
+        )?;
         tx.commit()?;
         Ok(out)
     }
@@ -355,7 +421,11 @@ impl Db {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
         let live: Option<Option<String>> = tx
-            .query_row("SELECT deleted_at FROM import_batch WHERE id = ?1", [id], |r| r.get(0))
+            .query_row(
+                "SELECT deleted_at FROM import_batch WHERE id = ?1",
+                [id],
+                |r| r.get(0),
+            )
             .optional()?;
         if !matches!(live, Some(None)) {
             return Ok(false);
@@ -364,7 +434,10 @@ impl Db {
         for t in ["imported_sample", "imported_daily", "imported_activity"] {
             tx.execute(&format!("DELETE FROM {t} WHERE batch_id = ?1"), [id])?;
         }
-        tx.execute("UPDATE import_batch SET deleted_at = ?2, deleting = 0 WHERE id = ?1", params![id, now])?;
+        tx.execute(
+            "UPDATE import_batch SET deleted_at = ?2, deleting = 0 WHERE id = ?1",
+            params![id, now],
+        )?;
         tx.commit()?;
         Ok(true)
     }
@@ -499,11 +572,22 @@ mod tests {
     #[test]
     fn commit_stores_rows_with_provenance() {
         let db = Db::open_in_memory().unwrap();
-        let out = db.commit_import(&batch(), &[sample(1, 80.0), sample(2, 81.0)], &[daily(1)], &[], &counts).unwrap();
+        let out = db
+            .commit_import(
+                &batch(),
+                &[sample(1, 80.0), sample(2, 81.0)],
+                &[daily(1)],
+                &[],
+                &counts,
+            )
+            .unwrap();
         assert_eq!(out.batch_id, Some(1));
         assert_eq!(out.per_kind["body_mass"].inserted, 2);
         let b = &db.list_import_batches().unwrap()[0];
-        assert_eq!((b.file_name.as_str(), b.live_rows, b.deleted_at.clone()), ("peso.csv", 3, None));
+        assert_eq!(
+            (b.file_name.as_str(), b.live_rows, b.deleted_at.clone()),
+            ("peso.csv", 3, None)
+        );
         let s = db.imported_samples("body_mass", 10).unwrap();
         assert_eq!((s[0].value_si, s[0].raw_unit.as_str()), (81.0, "kg"));
     }
@@ -511,10 +595,20 @@ mod tests {
     #[test]
     fn same_file_twice_is_all_duplicates_and_records_no_batch() {
         let db = Db::open_in_memory().unwrap();
-        db.commit_import(&batch(), &[sample(1, 80.0)], &[], &[], &counts).unwrap();
-        let out = db.commit_import(&batch(), &[sample(1, 80.0)], &[], &[], &counts).unwrap();
+        db.commit_import(&batch(), &[sample(1, 80.0)], &[], &[], &counts)
+            .unwrap();
+        let out = db
+            .commit_import(&batch(), &[sample(1, 80.0)], &[], &[], &counts)
+            .unwrap();
         assert_eq!(out.batch_id, None);
-        assert_eq!(out.per_kind["body_mass"], KindTally { inserted: 0, exact: 1, conflicts: 0 });
+        assert_eq!(
+            out.per_kind["body_mass"],
+            KindTally {
+                inserted: 0,
+                exact: 1,
+                conflicts: 0
+            }
+        );
         assert_eq!(db.list_import_batches().unwrap().len(), 1);
         assert_eq!(db.count_imported_rows().unwrap(), 1);
     }
@@ -522,45 +616,88 @@ mod tests {
     #[test]
     fn different_value_for_same_key_is_a_conflict_and_keeps_the_original() {
         let db = Db::open_in_memory().unwrap();
-        db.commit_import(&batch(), &[sample(1, 80.0)], &[], &[], &counts).unwrap();
-        let out = db.commit_import(&batch(), &[sample(1, 85.0), sample(2, 82.0)], &[], &[], &counts).unwrap();
-        assert_eq!(out.per_kind["body_mass"], KindTally { inserted: 1, exact: 0, conflicts: 1 });
-        assert_eq!((out.conflicts[0].existing, out.conflicts[0].incoming), (80.0, 85.0));
-        let kept: Vec<f64> = db.imported_samples("body_mass", 10).unwrap().iter().map(|s| s.value_si).collect();
+        db.commit_import(&batch(), &[sample(1, 80.0)], &[], &[], &counts)
+            .unwrap();
+        let out = db
+            .commit_import(
+                &batch(),
+                &[sample(1, 85.0), sample(2, 82.0)],
+                &[],
+                &[],
+                &counts,
+            )
+            .unwrap();
+        assert_eq!(
+            out.per_kind["body_mass"],
+            KindTally {
+                inserted: 1,
+                exact: 0,
+                conflicts: 1
+            }
+        );
+        assert_eq!(
+            (out.conflicts[0].existing, out.conflicts[0].incoming),
+            (80.0, 85.0)
+        );
+        let kept: Vec<f64> = db
+            .imported_samples("body_mass", 10)
+            .unwrap()
+            .iter()
+            .map(|s| s.value_si)
+            .collect();
         assert_eq!(kept, vec![82.0, 80.0]);
     }
 
     #[test]
     fn rows_cannot_be_updated_or_deleted_directly() {
         let db = Db::open_in_memory().unwrap();
-        db.commit_import(&batch(), &[sample(1, 80.0)], &[daily(1)], &[], &counts).unwrap();
-        assert!(db.execute_raw("UPDATE imported_sample SET value_si = 1").is_err());
+        db.commit_import(&batch(), &[sample(1, 80.0)], &[daily(1)], &[], &counts)
+            .unwrap();
+        assert!(db
+            .execute_raw("UPDATE imported_sample SET value_si = 1")
+            .is_err());
         assert!(db.execute_raw("DELETE FROM imported_sample").is_err());
-        assert!(db.execute_raw("UPDATE imported_daily SET value_si = 1").is_err());
+        assert!(db
+            .execute_raw("UPDATE imported_daily SET value_si = 1")
+            .is_err());
         assert!(db.execute_raw("DELETE FROM imported_daily").is_err());
         assert!(db.execute_raw("DELETE FROM import_batch").is_err());
-        assert!(db.execute_raw("UPDATE import_batch SET file_sha256 = 'x'").is_err());
-        assert!(db.execute_raw("UPDATE import_batch SET deleting = 1").is_ok(), "flag is the batch's own");
+        assert!(db
+            .execute_raw("UPDATE import_batch SET file_sha256 = 'x'")
+            .is_err());
+        assert!(
+            db.execute_raw("UPDATE import_batch SET deleting = 1")
+                .is_ok(),
+            "flag is the batch's own"
+        );
         // Even with the flag set from outside the delete transaction, only a deleting
         // batch's rows can go: here it is set, so this shows why the flag is reset in the
         // same transaction that sets it.
-        db.execute_raw("UPDATE import_batch SET deleting = 0").unwrap();
+        db.execute_raw("UPDATE import_batch SET deleting = 0")
+            .unwrap();
         assert_eq!(db.count_imported_rows().unwrap(), 2);
     }
 
     #[test]
     fn deleting_a_batch_removes_rows_keeps_the_record_and_allows_reimport() {
         let db = Db::open_in_memory().unwrap();
-        db.commit_import(&batch(), &[sample(1, 80.0)], &[daily(1)], &[], &counts).unwrap();
-        db.commit_import(&batch(), &[sample(2, 81.0)], &[], &[], &counts).unwrap();
+        db.commit_import(&batch(), &[sample(1, 80.0)], &[daily(1)], &[], &counts)
+            .unwrap();
+        db.commit_import(&batch(), &[sample(2, 81.0)], &[], &[], &counts)
+            .unwrap();
         assert!(db.delete_import_batch(1, "2026-12-11T00:00:00Z").unwrap());
         assert!(!db.delete_import_batch(1, "x").unwrap(), "already deleted");
         assert!(!db.delete_import_batch(99, "x").unwrap());
         let batches = db.list_import_batches().unwrap();
         let b1 = batches.iter().find(|b| b.id == 1).unwrap();
-        assert_eq!((b1.live_rows, b1.deleted_at.as_deref()), (0, Some("2026-12-11T00:00:00Z")));
+        assert_eq!(
+            (b1.live_rows, b1.deleted_at.as_deref()),
+            (0, Some("2026-12-11T00:00:00Z"))
+        );
         assert_eq!(batches.iter().find(|b| b.id == 2).unwrap().live_rows, 1);
-        let out = db.commit_import(&batch(), &[sample(1, 80.0)], &[], &[], &counts).unwrap();
+        let out = db
+            .commit_import(&batch(), &[sample(1, 80.0)], &[], &[], &counts)
+            .unwrap();
         assert_eq!(out.per_kind["body_mass"].inserted, 1);
     }
 
@@ -580,7 +717,9 @@ mod tests {
         let db = Db::open_in_memory().unwrap();
         let mut s = sample(1, 45.0);
         s.kind = "hrv".into();
-        assert!(db.commit_import(&batch(), &[s.clone()], &[], &[], &counts).is_err());
+        assert!(db
+            .commit_import(&batch(), &[s.clone()], &[], &[], &counts)
+            .is_err());
         s.hrv_method = Some("rmssd".into());
         assert!(db.commit_import(&batch(), &[s], &[], &[], &counts).is_ok());
     }
@@ -602,11 +741,26 @@ mod tests {
             origin_note: None,
             natural_key: key(500),
         };
-        db.commit_import(&batch(), &[sample(1, 80.0)], &[], &[act], &counts).unwrap();
-        let found = db.existing_import_values(&[key(1), key(500), key(7)]).unwrap();
-        assert_eq!((found[&key(1)], found[&key(500)], found.contains_key(&key(7))), (80.0, 1800.0, false));
-        let near = db.imported_activities_between("2026-03-01T05:58:00Z", "2026-03-01T06:02:00Z").unwrap();
+        db.commit_import(&batch(), &[sample(1, 80.0)], &[], &[act], &counts)
+            .unwrap();
+        let found = db
+            .existing_import_values(&[key(1), key(500), key(7)])
+            .unwrap();
+        assert_eq!(
+            (
+                found[&key(1)],
+                found[&key(500)],
+                found.contains_key(&key(7))
+            ),
+            (80.0, 1800.0, false)
+        );
+        let near = db
+            .imported_activities_between("2026-03-01T05:58:00Z", "2026-03-01T06:02:00Z")
+            .unwrap();
         assert_eq!(near.len(), 1);
-        assert!(db.imported_activities_between("2026-03-02T00:00:00Z", "2026-03-03T00:00:00Z").unwrap().is_empty());
+        assert!(db
+            .imported_activities_between("2026-03-02T00:00:00Z", "2026-03-03T00:00:00Z")
+            .unwrap()
+            .is_empty());
     }
 }

@@ -5,7 +5,14 @@ use body_os_import::*;
 static NO_CANCEL: AtomicBool = AtomicBool::new(false);
 
 fn run(name: &str, bytes: &[u8], mapping: Option<&Mapping>) -> Result<Prepared, ImportError> {
-    analyze(&bytes[..bytes.len().min(512)], name, bytes, 60, mapping, &NO_CANCEL)
+    analyze(
+        &bytes[..bytes.len().min(512)],
+        name,
+        bytes,
+        60,
+        mapping,
+        &NO_CANCEL,
+    )
 }
 
 fn csv_mapping(unit: &str, decimal: Decimal) -> Mapping {
@@ -14,7 +21,12 @@ fn csv_mapping(unit: &str, decimal: Decimal) -> Mapping {
         timezone_offset_min: 60,
         decimal,
         source_name: "Mi báscula".into(),
-        columns: vec![ColumnMap { column: "Weight".into(), kind: Kind::BodyMass, unit: unit.into(), hrv_method: None }],
+        columns: vec![ColumnMap {
+            column: "Weight".into(),
+            kind: Kind::BodyMass,
+            unit: unit.into(),
+            hrv_method: None,
+        }],
     }
 }
 
@@ -23,7 +35,12 @@ fn csv_mapping(unit: &str, decimal: Decimal) -> Mapping {
 #[test]
 fn csv_mapping_converts_and_keeps_original() {
     let data = "Date,Weight\n2026-03-01 08:00:00,176.4\n2026-03-02 08:00:00,176\n";
-    let p = run("w.csv", data.as_bytes(), Some(&csv_mapping("lb", Decimal::Dot))).unwrap();
+    let p = run(
+        "w.csv",
+        data.as_bytes(),
+        Some(&csv_mapping("lb", Decimal::Dot)),
+    )
+    .unwrap();
     assert_eq!(p.adapter_id, "csv");
     assert_eq!(p.samples.len(), 2);
     let s = &p.samples[0];
@@ -36,14 +53,24 @@ fn csv_mapping_converts_and_keeps_original() {
 #[test]
 fn csv_comma_decimal_semicolon_and_bom() {
     let data = "\u{feff}Date;Weight\n2026-03-01;72,5\n";
-    let p = run("w.csv", data.as_bytes(), Some(&csv_mapping("kg", Decimal::Comma))).unwrap();
+    let p = run(
+        "w.csv",
+        data.as_bytes(),
+        Some(&csv_mapping("kg", Decimal::Comma)),
+    )
+    .unwrap();
     assert_eq!(p.samples[0].value_si, 72.5);
 }
 
 #[test]
 fn csv_invalid_rows_are_rejected_with_row_numbers_not_content() {
     let data = "Date,Weight\n2026-03-01,abc\nhoy,80\n2026-03-03,900\n2026-03-04,81\n";
-    let p = run("w.csv", data.as_bytes(), Some(&csv_mapping("kg", Decimal::Dot))).unwrap();
+    let p = run(
+        "w.csv",
+        data.as_bytes(),
+        Some(&csv_mapping("kg", Decimal::Dot)),
+    )
+    .unwrap();
     assert_eq!(p.samples.len(), 1);
     let by = |r: RejectReason| p.rejects.iter().find(|x| x.reason == r).unwrap();
     assert_eq!(by(RejectReason::InvalidValue).first_at, vec![2]);
@@ -68,8 +95,16 @@ fn csv_without_mapping_suggests_one_and_stores_nothing() {
 fn csv_hrv_needs_a_method_and_bad_mappings_fail() {
     let data = "Date,HRV\n2026-03-01,45\n";
     let mut m = csv_mapping("ms", Decimal::Dot);
-    m.columns = vec![ColumnMap { column: "HRV".into(), kind: Kind::Hrv, unit: "ms".into(), hrv_method: None }];
-    assert!(matches!(run("h.csv", data.as_bytes(), Some(&m)), Err(ImportError::InvalidMapping { .. })));
+    m.columns = vec![ColumnMap {
+        column: "HRV".into(),
+        kind: Kind::Hrv,
+        unit: "ms".into(),
+        hrv_method: None,
+    }];
+    assert!(matches!(
+        run("h.csv", data.as_bytes(), Some(&m)),
+        Err(ImportError::InvalidMapping { .. })
+    ));
     m.columns[0].hrv_method = Some(HrvMethod::Rmssd);
     let p = run("h.csv", data.as_bytes(), Some(&m)).unwrap();
     assert_eq!(p.samples[0].hrv_method, Some(HrvMethod::Rmssd));
@@ -92,7 +127,12 @@ fn csv_dense_values_fold_into_daily_aggregates_per_source() {
         data.push_str(&format!("2026-03-01 {h:02}:00:00,100\n"));
     }
     let m = Mapping {
-        columns: vec![ColumnMap { column: "Steps".into(), kind: Kind::Steps, unit: "count".into(), hrv_method: None }],
+        columns: vec![ColumnMap {
+            column: "Steps".into(),
+            kind: Kind::Steps,
+            unit: "count".into(),
+            hrv_method: None,
+        }],
         ..csv_mapping("kg", Decimal::Dot)
     };
     let p = run("s.csv", data.as_bytes(), Some(&m)).unwrap();
@@ -128,9 +168,18 @@ fn json_v1_samples_and_activities() {
 
 #[test]
 fn json_future_schema_and_garbage() {
-    assert_eq!(run("x.json", br#"{"schema":"body-os-import/v9"}"#, None).unwrap_err(), ImportError::UnsupportedSchemaVersion);
-    assert_eq!(run("x.json", br#"{"hello":1}"#, None).unwrap_err(), ImportError::UnsupportedFormat);
-    assert_eq!(run("x.json", b"{not json", None).unwrap_err(), ImportError::CorruptFile);
+    assert_eq!(
+        run("x.json", br#"{"schema":"body-os-import/v9"}"#, None).unwrap_err(),
+        ImportError::UnsupportedSchemaVersion
+    );
+    assert_eq!(
+        run("x.json", br#"{"hello":1}"#, None).unwrap_err(),
+        ImportError::UnsupportedFormat
+    );
+    assert_eq!(
+        run("x.json", b"{not json", None).unwrap_err(),
+        ImportError::CorruptFile
+    );
 }
 
 #[test]
@@ -159,11 +208,19 @@ fn gpx_summary() {
     let a = &p.activities[0];
     assert_eq!(a.sport, "running");
     assert_eq!(a.duration_s, 300.0);
-    assert!((a.distance_m.unwrap() - 1001.0).abs() < 5.0, "{:?}", a.distance_m);
+    assert!(
+        (a.distance_m.unwrap() - 1001.0).abs() < 5.0,
+        "{:?}",
+        a.distance_m
+    );
     assert_eq!((a.avg_hr, a.max_hr), (Some(150.0), Some(160.0)));
     assert_eq!(a.source_name, "Garmin Connect");
     assert_eq!(a.start_utc, "2026-03-01T06:00:00Z");
-    assert!(a.origin_note.as_deref().unwrap().contains("no el dato del dispositivo"));
+    assert!(a
+        .origin_note
+        .as_deref()
+        .unwrap()
+        .contains("no el dato del dispositivo"));
 }
 
 #[test]
@@ -182,14 +239,20 @@ fn xml_external_entity_is_not_read() {
     let p = run("e.gpx", evil.as_bytes(), None).unwrap();
     let all = format!("{:?}{:?}", p.activities, p.source_name);
     assert!(!all.contains("root:"), "{all}");
-    assert!(p.rejects.iter().any(|r| r.reason == RejectReason::EntityIgnored));
+    assert!(p
+        .rejects
+        .iter()
+        .any(|r| r.reason == RejectReason::EntityIgnored));
 }
 
 #[test]
 fn xml_entity_bomb_does_not_expand() {
     let mut doc = String::from("<?xml version=\"1.0\"?><!DOCTYPE gpx [<!ENTITY a \"aaaaaaaaaa\">");
     let mut prev = "a".to_string();
-    for (i, n) in ["b", "c", "d", "e", "f", "g", "h", "i", "j"].iter().enumerate() {
+    for (i, n) in ["b", "c", "d", "e", "f", "g", "h", "i", "j"]
+        .iter()
+        .enumerate()
+    {
         let body: String = (0..10).map(|_| format!("&{prev};")).collect();
         doc.push_str(&format!("<!ENTITY {n} \"{body}\">"));
         prev = n.to_string();
@@ -197,7 +260,9 @@ fn xml_entity_bomb_does_not_expand() {
     }
     doc.push_str("]><gpx creator=\"&j;\"><trk><type>&j;</type><trkseg>");
     doc.push_str("<trkpt lat=\"1\" lon=\"1\"><time>2026-03-01T06:00:00Z</time></trkpt>");
-    doc.push_str("<trkpt lat=\"1\" lon=\"1\"><time>2026-03-01T06:01:00Z</time></trkpt></trkseg></trk></gpx>");
+    doc.push_str(
+        "<trkpt lat=\"1\" lon=\"1\"><time>2026-03-01T06:01:00Z</time></trkpt></trkseg></trk></gpx>",
+    );
     let p = run("bomb.gpx", doc.as_bytes(), None).unwrap();
     assert!(p.source_name.len() < 200);
     assert!(p.activities[0].sport.len() <= 40);
@@ -215,7 +280,10 @@ fn xml_depth_limit() {
 
 #[test]
 fn xml_mismatched_tags_are_corrupt() {
-    assert_eq!(run("d.gpx", b"<gpx><trk></gpx>", None).unwrap_err(), ImportError::CorruptFile);
+    assert_eq!(
+        run("d.gpx", b"<gpx><trk></gpx>", None).unwrap_err(),
+        ImportError::CorruptFile
+    );
 }
 
 const TCX: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
@@ -231,7 +299,10 @@ const TCX: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
 fn tcx_summary_from_laps() {
     let p = run("a.tcx", TCX.as_bytes(), None).unwrap();
     let a = &p.activities[0];
-    assert_eq!((a.sport.as_str(), a.duration_s, a.distance_m), ("running", 1500.0, Some(5000.0)));
+    assert_eq!(
+        (a.sport.as_str(), a.duration_s, a.distance_m),
+        ("running", 1500.0, Some(5000.0))
+    );
     assert!((a.energy_kj.unwrap() - 300.0 * 4.184).abs() < 1e-9);
     assert!((a.avg_hr.unwrap() - (140.0 * 1000.0 + 160.0 * 500.0) / 1500.0).abs() < 1e-9);
     assert_eq!(a.max_hr, Some(180.0));
@@ -249,7 +320,10 @@ fn local_day_of_activities_follows_the_user_zone() {
 // ---- FIT ----
 
 fn crc16(data: &[u8]) -> u16 {
-    const T: [u16; 16] = [0x0000, 0xCC01, 0xD801, 0x1400, 0xF001, 0x3C00, 0x2800, 0xE401, 0xA001, 0x6C00, 0x7800, 0xB401, 0x5000, 0x9C01, 0x8801, 0x4400];
+    const T: [u16; 16] = [
+        0x0000, 0xCC01, 0xD801, 0x1400, 0xF001, 0x3C00, 0x2800, 0xE401, 0xA001, 0x6C00, 0x7800,
+        0xB401, 0x5000, 0x9C01, 0x8801, 0x4400,
+    ];
     let mut crc = 0u16;
     for &b in data {
         let mut tmp = T[(crc & 0xF) as usize];
@@ -267,7 +341,16 @@ fn fit_file() -> Vec<u8> {
     let mut body = Vec::new();
     // Definition message, local type 0, little endian, global message 18 (session), 8 fields.
     body.extend_from_slice(&[0x40, 0x00, 0x00, 18, 0, 8]);
-    for (num, size, base) in [(2u8, 4u8, 0x86u8), (7, 4, 0x86), (9, 4, 0x86), (11, 2, 0x84), (16, 1, 0x02), (17, 1, 0x02), (5, 1, 0x00), (22, 2, 0x84)] {
+    for (num, size, base) in [
+        (2u8, 4u8, 0x86u8),
+        (7, 4, 0x86),
+        (9, 4, 0x86),
+        (11, 2, 0x84),
+        (16, 1, 0x02),
+        (17, 1, 0x02),
+        (5, 1, 0x00),
+        (22, 2, 0x84),
+    ] {
         body.extend_from_slice(&[num, size, base]);
     }
     body.push(0x00); // data message, local 0
@@ -301,7 +384,10 @@ fn fit_session_summary() {
     assert_eq!(a.start_utc, "2026-03-01T06:00:00Z");
     assert_eq!((a.duration_s, a.distance_m), (1800.0, Some(5000.0)));
     assert!((a.energy_kj.unwrap() - 350.0 * 4.184).abs() < 1e-9);
-    assert_eq!((a.avg_hr, a.max_hr, a.ascent_m), (Some(150.0), Some(175.0), Some(42.0)));
+    assert_eq!(
+        (a.avg_hr, a.max_hr, a.ascent_m),
+        (Some(150.0), Some(175.0), Some(42.0))
+    );
 }
 
 #[test]
@@ -309,16 +395,25 @@ fn fit_corrupt_crc_and_truncation_are_refused() {
     let mut bad = fit_file();
     let n = bad.len();
     bad[n / 2] ^= 0xFF;
-    assert_eq!(run("a.fit", &bad, None).unwrap_err(), ImportError::CorruptFile);
+    assert_eq!(
+        run("a.fit", &bad, None).unwrap_err(),
+        ImportError::CorruptFile
+    );
     let good = fit_file();
-    assert_eq!(run("a.fit", &good[..good.len() - 10], None).unwrap_err(), ImportError::CorruptFile);
+    assert_eq!(
+        run("a.fit", &good[..good.len() - 10], None).unwrap_err(),
+        ImportError::CorruptFile
+    );
 }
 
 // ---- limits, cancel, robustness ----
 
 #[test]
 fn unknown_format_is_refused() {
-    assert_eq!(run("x.bin", &[1, 2, 3, 0, 5], None).unwrap_err(), ImportError::UnsupportedFormat);
+    assert_eq!(
+        run("x.bin", &[1, 2, 3, 0, 5], None).unwrap_err(),
+        ImportError::UnsupportedFormat
+    );
 }
 
 #[test]
@@ -326,9 +421,18 @@ fn stored_rows_are_capped() {
     // 500_001 sparse rows (one per distinct instant) exceed the cap.
     let mut data = String::from("Date,Weight\n");
     for i in 0..=limits::MAX_STORED_ROWS {
-        data.push_str(&format!("2026-03-01T{:02}:{:02}:{:02}Z,80\n", (i / 3600) % 24, (i / 60) % 60, i % 60));
+        data.push_str(&format!(
+            "2026-03-01T{:02}:{:02}:{:02}Z,80\n",
+            (i / 3600) % 24,
+            (i / 60) % 60,
+            i % 60
+        ));
     }
-    let r = run("big.csv", data.as_bytes(), Some(&csv_mapping("kg", Decimal::Dot)));
+    let r = run(
+        "big.csv",
+        data.as_bytes(),
+        Some(&csv_mapping("kg", Decimal::Dot)),
+    );
     assert!(matches!(r, Err(ImportError::TooManyRows { .. })));
 }
 
@@ -336,16 +440,33 @@ fn stored_rows_are_capped() {
 fn cancellation_stops_the_read() {
     static CANCEL: AtomicBool = AtomicBool::new(true);
     let data = "Date,Weight\n2026-03-01,80\n";
-    let r = analyze(data.as_bytes(), "w.csv", data.as_bytes(), 0, Some(&csv_mapping("kg", Decimal::Dot)), &CANCEL);
+    let r = analyze(
+        data.as_bytes(),
+        "w.csv",
+        data.as_bytes(),
+        0,
+        Some(&csv_mapping("kg", Decimal::Dot)),
+        &CANCEL,
+    );
     assert_eq!(r.unwrap_err(), ImportError::Cancelled);
 }
 
 #[test]
 fn sha256_covers_the_whole_file() {
-    let p = run("w.csv", b"Date,Weight\n2026-03-01,80\n", Some(&csv_mapping("kg", Decimal::Dot))).unwrap();
+    let p = run(
+        "w.csv",
+        b"Date,Weight\n2026-03-01,80\n",
+        Some(&csv_mapping("kg", Decimal::Dot)),
+    )
+    .unwrap();
     assert_eq!(p.size, 26);
     assert_eq!(p.sha256.len(), 64);
-    let q = run("w.csv", b"Date,Weight\n2026-03-01,81\n", Some(&csv_mapping("kg", Decimal::Dot))).unwrap();
+    let q = run(
+        "w.csv",
+        b"Date,Weight\n2026-03-01,81\n",
+        Some(&csv_mapping("kg", Decimal::Dot)),
+    )
+    .unwrap();
     assert_ne!(p.sha256, q.sha256);
 }
 
@@ -381,7 +502,11 @@ fn smoke_fuzz_never_panics() {
                         d.truncate(i);
                     }
                     _ => {
-                        let i = if d.is_empty() { 0 } else { (next() as usize) % d.len() };
+                        let i = if d.is_empty() {
+                            0
+                        } else {
+                            (next() as usize) % d.len()
+                        };
                         d.insert(i, next() as u8);
                     }
                 }
@@ -395,12 +520,36 @@ fn smoke_fuzz_never_panics() {
 #[test]
 fn crate_has_no_network_dependencies() {
     let out = std::process::Command::new(env!("CARGO"))
-        .args(["tree", "-p", "body-os-import", "--prefix", "none", "--edges", "normal"])
+        .args([
+            "tree",
+            "-p",
+            "body-os-import",
+            "--prefix",
+            "none",
+            "--edges",
+            "normal",
+        ])
         .output()
         .unwrap();
     let tree = String::from_utf8_lossy(&out.stdout);
-    for bad in ["reqwest", "hyper", "ureq", "rustls", "openssl", "native-tls", "tokio", "mio", "socket2", "curl", "isahc", "attohttpc"] {
-        assert!(!tree.lines().any(|l| l.starts_with(bad)), "network crate {bad} in tree");
+    for bad in [
+        "reqwest",
+        "hyper",
+        "ureq",
+        "rustls",
+        "openssl",
+        "native-tls",
+        "tokio",
+        "mio",
+        "socket2",
+        "curl",
+        "isahc",
+        "attohttpc",
+    ] {
+        assert!(
+            !tree.lines().any(|l| l.starts_with(bad)),
+            "network crate {bad} in tree"
+        );
     }
 }
 
@@ -425,7 +574,13 @@ impl std::io::Read for Generated {
             } else {
                 let s = self.next % 86_400;
                 self.buf.extend_from_slice(
-                    format!("2026-03-01T{:02}:{:02}:{:02}Z,1\n", s / 3600, (s / 60) % 60, s % 60).as_bytes(),
+                    format!(
+                        "2026-03-01T{:02}:{:02}:{:02}Z,1\n",
+                        s / 3600,
+                        (s / 60) % 60,
+                        s % 60
+                    )
+                    .as_bytes(),
                 );
             }
             self.next += 1;
@@ -440,10 +595,20 @@ impl std::io::Read for Generated {
 #[test]
 fn a_million_dense_rows_fold_into_one_daily_row() {
     let m = Mapping {
-        columns: vec![ColumnMap { column: "Steps".into(), kind: Kind::Steps, unit: "count".into(), hrv_method: None }],
+        columns: vec![ColumnMap {
+            column: "Steps".into(),
+            kind: Kind::Steps,
+            unit: "count".into(),
+            hrv_method: None,
+        }],
         ..csv_mapping("kg", Decimal::Dot)
     };
-    let src = Generated { next: 0, rows: 1_000_000, buf: vec![], pos: 0 };
+    let src = Generated {
+        next: 0,
+        rows: 1_000_000,
+        buf: vec![],
+        pos: 0,
+    };
     let p = analyze(b"Date,Steps\n", "s.csv", src, 0, Some(&m), &NO_CANCEL).unwrap();
     assert_eq!(p.records_read, 1_000_000);
     assert_eq!(p.stored_rows(), 1);

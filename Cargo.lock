@@ -233,6 +233,8 @@ name = "body-os"
 version = "0.1.0"
 dependencies = [
  "body-os-domain",
+ "body-os-import",
+ "body-os-import-service",
  "body-os-report-pdf",
  "body-os-storage",
  "getrandom 0.4.4",

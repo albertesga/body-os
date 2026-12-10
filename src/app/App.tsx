@@ -13,6 +13,7 @@ import { HistoryScreen } from "../features/history/HistoryScreen";
 import { AssessmentScreen } from "../features/assessment/AssessmentScreen";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
 import { ReportsScreen } from "../features/reports/ReportsScreen";
+import { ImportsScreen } from "../features/imports/ImportsScreen";
 import { RecommendationsScreen } from "../features/recommendations/RecommendationsScreen";
 import type { Destination } from "../ipc/bindings/Destination";
 import { TrainingSettingsPanel } from "../features/settings/TrainingSettingsPanel";
@@ -27,7 +28,7 @@ type State =
   | { kind: "onboarding" }
   | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null; metricId?: string | null; goalId?: number | null; historyTab?: "records" | "progress" };
 
-type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "goals" | "reports" | "recommendations" | "settings";
+type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "goals" | "reports" | "recommendations" | "imports" | "settings";
 
 /** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
 function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
@@ -143,6 +144,9 @@ export function App(props: { today?: string }) {
           <button type="button" className="nav-btn" aria-current={state.screen === "recommendations" ? "page" : undefined} onClick={() => go("recommendations")}>
             Recomendaciones
           </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "imports" ? "page" : undefined} onClick={() => go("imports")}>
+            Importar
+          </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             Ajustes
           </button>
@@ -219,6 +223,8 @@ export function App(props: { today?: string }) {
         <ReportsScreen today={today} />
       ) : state.screen === "recommendations" ? (
         <RecommendationsScreen today={today} onNavigate={openFromRecommendation} />
+      ) : state.screen === "imports" ? (
+        <ImportsScreen />
       ) : (
         <>
           <SettingsScreen

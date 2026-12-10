@@ -36,7 +36,10 @@ fn num(v: &Value) -> Option<f64> {
 }
 
 fn field<'a>(r: &'a FitDataRecord, name: &str) -> Option<&'a Value> {
-    r.fields().iter().find(|f| f.name() == name).map(|f| f.value())
+    r.fields()
+        .iter()
+        .find(|f| f.name() == name)
+        .map(|f| f.value())
 }
 
 impl FormatAdapter for FitAdapter {
@@ -91,9 +94,15 @@ impl FormatAdapter for FitAdapter {
             sink.push(session_item(r, &source, opts, at))?;
         }
         if sessions == 0 {
-            sink.push(Item::Rejected { reason: RejectReason::NoSession, at: 0 })?;
+            sink.push(Item::Rejected {
+                reason: RejectReason::NoSession,
+                at: 0,
+            })?;
         }
-        Ok(ReadSummary { source_name: Some(source), ..Default::default() })
+        Ok(ReadSummary {
+            source_name: Some(source),
+            ..Default::default()
+        })
     }
 }
 
@@ -103,13 +112,19 @@ fn session_item(r: &FitDataRecord, source: &str, opts: &ReadOptions<'_>, at: u64
         _ => None,
     };
     let Some(start) = start else {
-        return Item::Rejected { reason: RejectReason::InvalidTimestamp, at };
+        return Item::Rejected {
+            reason: RejectReason::InvalidTimestamp,
+            at,
+        };
     };
     let duration = field(r, "total_elapsed_time")
         .or_else(|| field(r, "total_timer_time"))
         .and_then(num);
     let Some(duration) = duration.filter(|d| *d > 0.0 && *d <= 7.0 * 86_400.0) else {
-        return Item::Rejected { reason: RejectReason::OutOfRange, at };
+        return Item::Rejected {
+            reason: RejectReason::OutOfRange,
+            at,
+        };
     };
     let get = |n: &str| field(r, n).and_then(num);
     let hr = |n: &str| get(n).filter(|v| plausible(Kind::HeartRate, *v));
@@ -123,7 +138,9 @@ fn session_item(r: &FitDataRecord, source: &str, opts: &ReadOptions<'_>, at: u64
         local_day: start.local_day,
         duration_s: duration,
         distance_m: get("total_distance").filter(|d| *d >= 0.0),
-        energy_kj: get("total_calories").filter(|c| *c >= 0.0).map(|c| c * KJ_PER_KCAL),
+        energy_kj: get("total_calories")
+            .filter(|c| *c >= 0.0)
+            .map(|c| c * KJ_PER_KCAL),
         avg_hr: hr("avg_heart_rate"),
         max_hr: hr("max_heart_rate"),
         ascent_m: get("total_ascent").filter(|a| *a >= 0.0),
@@ -168,7 +185,10 @@ fn validate_envelope(b: &[u8]) -> Result<(), ImportError> {
             return Err(bad);
         }
         let data = u32::from_le_bytes([rest[4], rest[5], rest[6], rest[7]]) as usize;
-        let total = hs.checked_add(data).and_then(|v| v.checked_add(2)).ok_or(ImportError::CorruptFile)?;
+        let total = hs
+            .checked_add(data)
+            .and_then(|v| v.checked_add(2))
+            .ok_or(ImportError::CorruptFile)?;
         if total > rest.len() {
             return Err(bad);
         }

@@ -126,7 +126,11 @@ impl Collector<'_> {
         let rc = match self.p.rejects.iter_mut().find(|r| r.reason == reason) {
             Some(r) => r,
             None => {
-                self.p.rejects.push(RejectCount { reason, count: 0, first_at: vec![] });
+                self.p.rejects.push(RejectCount {
+                    reason,
+                    count: 0,
+                    first_at: vec![],
+                });
                 self.p.rejects.last_mut().expect("just pushed")
             }
         };
@@ -149,7 +153,8 @@ impl Sink for Collector<'_> {
                 if self.p.records_read > MAX_RECORDS {
                     return Err(ImportError::TooManyRecords { max: MAX_RECORDS });
                 }
-                if self.p.records_read % 16_384 == 0 && self.cancel.load(Ordering::Relaxed) {
+                if self.p.records_read.is_multiple_of(16_384) && self.cancel.load(Ordering::Relaxed)
+                {
                     return Err(ImportError::Cancelled);
                 }
                 match r {
@@ -193,8 +198,11 @@ impl Sink for Collector<'_> {
                         self.p.activities.push(a);
                     }
                 }
-                if self.p.samples.len() + self.agg.len() + self.p.activities.len() > MAX_STORED_ROWS {
-                    return Err(ImportError::TooManyRows { max: MAX_STORED_ROWS as u64 });
+                if self.p.samples.len() + self.agg.len() + self.p.activities.len() > MAX_STORED_ROWS
+                {
+                    return Err(ImportError::TooManyRows {
+                        max: MAX_STORED_ROWS as u64,
+                    });
                 }
                 Ok(())
             }
@@ -221,7 +229,9 @@ impl<R: Read> Read for Guarded<'_, R> {
         let n = self.inner.read(buf)?;
         self.bytes += n as u64;
         if self.bytes > self.limit {
-            self.fail.set(Some(ImportError::TooLarge { limit_mib: self.limit / (1024 * 1024) }));
+            self.fail.set(Some(ImportError::TooLarge {
+                limit_mib: self.limit / (1024 * 1024),
+            }));
             return Err(io::Error::other("too large"));
         }
         self.hasher.update(&buf[..n]);
@@ -255,8 +265,20 @@ fn run<R: Read>(
 ) -> Result<Prepared, ImportError> {
     let fail = Cell::new(None);
     let limit = adapter.max_bytes().min(MAX_FILE_BYTES);
-    let mut guarded = Guarded { inner: src, hasher: Sha256::new(), bytes: 0, limit, cancel, fail: &fail };
-    let opts = ReadOptions { default_offset_min, mapping, cancel, file_name };
+    let mut guarded = Guarded {
+        inner: src,
+        hasher: Sha256::new(),
+        bytes: 0,
+        limit,
+        cancel,
+        fail: &fail,
+    };
+    let opts = ReadOptions {
+        default_offset_min,
+        mapping,
+        cancel,
+        file_name,
+    };
     let mut col = Collector {
         p: Prepared {
             adapter_id: adapter.id(),
@@ -317,13 +339,12 @@ fn run<R: Read>(
     let mut p = col.p;
     p.columns = summary.columns;
     p.needs_mapping = summary.needs_mapping;
-    p.source_name = summary.source_name.unwrap_or_else(|| adapter.label().to_string());
+    p.source_name = summary
+        .source_name
+        .unwrap_or_else(|| adapter.label().to_string());
     p.size = guarded.bytes;
     p.sha256 = hex(guarded.hasher.finalize().as_slice());
-    p.daily = col
-        .agg
-        .into_values()
-        .collect();
+    p.daily = col.agg.into_values().collect();
     Ok(p)
 }
 
@@ -348,7 +369,12 @@ pub fn sample_key(s: &SampleIn) -> String {
 }
 
 pub fn daily_key(d: &DailyAgg) -> String {
-    key_hash(&format!("d|{}|{}|{}", d.kind.as_str(), d.local_day, d.source_name))
+    key_hash(&format!(
+        "d|{}|{}|{}",
+        d.kind.as_str(),
+        d.local_day,
+        d.source_name
+    ))
 }
 
 pub fn activity_key(a: &ActivityIn) -> String {

@@ -46,7 +46,10 @@ impl FormatAdapter for TcxAdapter {
     }
     fn sniff(&self, head: &[u8], file_name: &str) -> u8 {
         let t = head_text(head);
-        match (t.contains("<trainingcenterdatabase"), extension(file_name).as_str()) {
+        match (
+            t.contains("<trainingcenterdatabase"),
+            extension(file_name).as_str(),
+        ) {
             (true, "tcx") => 90,
             (true, _) => 80,
             (false, "tcx") if t.starts_with("<?xml") => 40,
@@ -76,13 +79,22 @@ impl FormatAdapter for TcxAdapter {
                     match name.as_str() {
                         "TrainingCenterDatabase" => saw_root = true,
                         "Activity" => {
-                            let sport = attrs.iter().find(|(k, _)| k == "Sport").map(|(_, v)| clean_sport(v));
-                            act = Some(Act { sport: sport.unwrap_or_else(|| "unknown".into()), ..Default::default() });
+                            let sport = attrs
+                                .iter()
+                                .find(|(k, _)| k == "Sport")
+                                .map(|(_, v)| clean_sport(v));
+                            act = Some(Act {
+                                sport: sport.unwrap_or_else(|| "unknown".into()),
+                                ..Default::default()
+                            });
                         }
                         "Lap" => {
                             if let Some(a) = act.as_mut() {
                                 if a.first_lap.is_none() {
-                                    a.first_lap = attrs.iter().find(|(k, _)| k == "StartTime").map(|(_, v)| v.clone());
+                                    a.first_lap = attrs
+                                        .iter()
+                                        .find(|(k, _)| k == "StartTime")
+                                        .map(|(_, v)| v.clone());
                                 }
                                 a.cur_lap_secs = 0.0;
                                 a.cur_lap_avg = None;
@@ -159,7 +171,10 @@ impl FormatAdapter for TcxAdapter {
             return Err(ImportError::UnsupportedFormat);
         }
         if xml.ignored_entities > 0 {
-            sink.push(Item::Rejected { reason: RejectReason::EntityIgnored, at: 0 })?;
+            sink.push(Item::Rejected {
+                reason: RejectReason::EntityIgnored,
+                at: 0,
+            })?;
         }
         Ok(ReadSummary {
             source_name: Some(source_of(creator.as_deref(), "TCX")),
@@ -171,10 +186,16 @@ impl FormatAdapter for TcxAdapter {
 fn finish(a: Act, creator: Option<&str>, opts: &ReadOptions<'_>, at: u64) -> Item {
     let start_text = a.id.as_deref().or(a.first_lap.as_deref());
     let Some(start) = start_text.and_then(|t| in_user_zone(t, opts.default_offset_min)) else {
-        return Item::Rejected { reason: RejectReason::InvalidTimestamp, at };
+        return Item::Rejected {
+            reason: RejectReason::InvalidTimestamp,
+            at,
+        };
     };
     if !(a.secs > 0.0 && a.secs <= 7.0 * 86_400.0) {
-        return Item::Rejected { reason: RejectReason::OutOfRange, at };
+        return Item::Rejected {
+            reason: RejectReason::OutOfRange,
+            at,
+        };
     }
     Item::Record(Record::Activity(ActivityIn {
         sport: a.sport,
@@ -182,11 +203,13 @@ fn finish(a: Act, creator: Option<&str>, opts: &ReadOptions<'_>, at: u64) -> Ite
         local_day: start.local_day,
         duration_s: a.secs,
         distance_m: a.has_dist.then_some(a.dist),
-        energy_kj: a.has_kcal.then(|| a.kcal * KJ_PER_KCAL),
+        energy_kj: a.has_kcal.then_some(a.kcal * KJ_PER_KCAL),
         avg_hr: (a.hr_secs > 0.0).then(|| a.hr_w / a.hr_secs),
         max_hr: (a.hr_max > 0.0).then_some(a.hr_max),
         ascent_m: None,
         source_name: source_of(creator, "TCX"),
-        origin_note: Some("Suma de vueltas; FC media ponderada por el tiempo de cada vuelta.".into()),
+        origin_note: Some(
+            "Suma de vueltas; FC media ponderada por el tiempo de cada vuelta.".into(),
+        ),
     }))
 }

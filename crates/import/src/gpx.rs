@@ -17,9 +17,18 @@ pub struct GpxAdapter;
 
 const EARTH_RADIUS_M: f64 = 6_371_008.8;
 
+/// ((latitude, longitude), time, elevation) of the point being read.
+type TrackPoint = ((f64, f64), Option<String>, Option<f64>);
+
 pub(crate) fn haversine_m(a: (f64, f64), b: (f64, f64)) -> f64 {
-    let (la1, lo1, la2, lo2) = (a.0.to_radians(), a.1.to_radians(), b.0.to_radians(), b.1.to_radians());
-    let h = ((la2 - la1) / 2.0).sin().powi(2) + la1.cos() * la2.cos() * ((lo2 - lo1) / 2.0).sin().powi(2);
+    let (la1, lo1, la2, lo2) = (
+        a.0.to_radians(),
+        a.1.to_radians(),
+        b.0.to_radians(),
+        b.1.to_radians(),
+    );
+    let h = ((la2 - la1) / 2.0).sin().powi(2)
+        + la1.cos() * la2.cos() * ((lo2 - lo1) / 2.0).sin().powi(2);
     2.0 * EARTH_RADIUS_M * h.sqrt().asin()
 }
 
@@ -66,7 +75,7 @@ impl FormatAdapter for GpxAdapter {
         let mut stack: Vec<String> = Vec::new();
         let mut creator: Option<String> = None;
         let mut trk: Option<Track> = None;
-        let mut pt: Option<((f64, f64), Option<String>, Option<f64>)> = None;
+        let mut pt: Option<TrackPoint> = None;
         let (mut n_events, mut at) = (0u64, 0u64);
         let mut saw_gpx = false;
         while let Some(ev) = xml.next_event()? {
@@ -79,15 +88,31 @@ impl FormatAdapter for GpxAdapter {
                     match name.as_str() {
                         "gpx" if stack.is_empty() => {
                             saw_gpx = true;
-                            creator = attrs.iter().find(|(k, _)| k == "creator").map(|(_, v)| v.clone());
+                            creator = attrs
+                                .iter()
+                                .find(|(k, _)| k == "creator")
+                                .map(|(_, v)| v.clone());
                         }
                         "trk" => {
-                            trk = Some(Track { sport: "unknown".into(), ..Default::default() });
+                            trk = Some(Track {
+                                sport: "unknown".into(),
+                                ..Default::default()
+                            });
                         }
                         "trkpt" if trk.is_some() => {
-                            let get = |k: &str| attrs.iter().find(|(n, _)| n == k).and_then(|(_, v)| v.parse::<f64>().ok());
+                            let get = |k: &str| {
+                                attrs
+                                    .iter()
+                                    .find(|(n, _)| n == k)
+                                    .and_then(|(_, v)| v.parse::<f64>().ok())
+                            };
                             let ll = match (get("lat"), get("lon")) {
-                                (Some(la), Some(lo)) if (-90.0..=90.0).contains(&la) && (-180.0..=180.0).contains(&lo) => (la, lo),
+                                (Some(la), Some(lo))
+                                    if (-90.0..=90.0).contains(&la)
+                                        && (-180.0..=180.0).contains(&lo) =>
+                                {
+                                    (la, lo)
+                                }
                                 _ => (f64::NAN, f64::NAN),
                             };
                             pt = Some((ll, None, None));
@@ -129,7 +154,9 @@ impl FormatAdapter for GpxAdapter {
                                     }
                                     tr.prev = Some(ll);
                                 }
-                                if let Some(h) = hr.filter(|h| crate::units::plausible(Kind::HeartRate, *h)) {
+                                if let Some(h) =
+                                    hr.filter(|h| crate::units::plausible(Kind::HeartRate, *h))
+                                {
                                     tr.hr_sum += h;
                                     tr.hr_n += 1;
                                     tr.hr_max = tr.hr_max.max(h);
@@ -152,7 +179,10 @@ impl FormatAdapter for GpxAdapter {
             return Err(ImportError::UnsupportedFormat);
         }
         for _ in 0..xml.ignored_entities.min(1) {
-            sink.push(Item::Rejected { reason: RejectReason::EntityIgnored, at: 0 })?;
+            sink.push(Item::Rejected {
+                reason: RejectReason::EntityIgnored,
+                at: 0,
+            })?;
         }
         Ok(ReadSummary {
             source_name: Some(source_of(creator.as_deref(), "GPX")),
@@ -170,18 +200,27 @@ pub(crate) fn source_of(creator: Option<&str>, fallback: &str) -> String {
 
 fn finish(tr: Track, creator: Option<&str>, opts: &ReadOptions<'_>, at: u64) -> Item {
     let (Some(first), Some(last)) = (tr.first, tr.last) else {
-        return Item::Rejected { reason: RejectReason::MissingField, at };
+        return Item::Rejected {
+            reason: RejectReason::MissingField,
+            at,
+        };
     };
     let (Some(start), Some(a), Some(b)) = (
         in_user_zone(&first, opts.default_offset_min),
         unix_of(&first),
         unix_of(&last),
     ) else {
-        return Item::Rejected { reason: RejectReason::InvalidTimestamp, at };
+        return Item::Rejected {
+            reason: RejectReason::InvalidTimestamp,
+            at,
+        };
     };
     let duration = (b - a) as f64;
     if duration <= 0.0 || duration > 7.0 * 86_400.0 {
-        return Item::Rejected { reason: RejectReason::OutOfRange, at };
+        return Item::Rejected {
+            reason: RejectReason::OutOfRange,
+            at,
+        };
     }
     let has_dist = tr.prev.is_some() && tr.dist > 0.0;
     Item::Record(Record::Activity(ActivityIn {

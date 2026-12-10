@@ -9,8 +9,8 @@ use body_os_domain::dashboard::validate_offset;
 use body_os_import::limits::MAX_FILE_BYTES;
 use body_os_import::timestamps::{from_unix, unix_of};
 use body_os_import::{
-    activity_key, analyze, daily_key, detect, sample_key, ActivityIn, ColumnInfo, DataKind, ImportError,
-    Kind, Mapping, Prepared, RejectCount, RejectReason, SampleIn,
+    activity_key, analyze, daily_key, detect, sample_key, ActivityIn, ColumnInfo, DataKind,
+    ImportError, Kind, Mapping, Prepared, RejectCount, RejectReason, SampleIn,
 };
 use body_os_storage::{Db, NewActivity, NewBatch, NewDaily, NewSample};
 use serde::{Deserialize, Serialize};
@@ -165,10 +165,16 @@ fn data_kind_of(id: &str) -> Option<DataKind> {
 
 fn notices(p: &Prepared) -> Vec<String> {
     let mut n = Vec::new();
-    if p.rejects.iter().any(|r| r.reason == RejectReason::EntityIgnored) {
+    if p.rejects
+        .iter()
+        .any(|r| r.reason == RejectReason::EntityIgnored)
+    {
         n.push("El archivo declaraba entidades XML; se han ignorado por seguridad.".into());
     }
-    if p.rejects.iter().any(|r| r.reason == RejectReason::NoSession) {
+    if p.rejects
+        .iter()
+        .any(|r| r.reason == RejectReason::NoSession)
+    {
         n.push("El archivo FIT no contiene ninguna sesión de actividad (por ejemplo, es un archivo de monitorización).".into());
     }
     if p.activities.iter().any(|a| a.origin_note.is_some()) {
@@ -194,7 +200,12 @@ fn view(s: &Staged) -> ImportAnalysis {
                     }
                 }
             };
-            KindSummary { kind: *k, rows: *n, records, daily }
+            KindSummary {
+                kind: *k,
+                rows: *n,
+                records,
+                daily,
+            }
         })
         .collect();
     kinds.sort_by_key(|k| k.kind);
@@ -231,7 +242,8 @@ fn view(s: &Staged) -> ImportAnalysis {
 
 fn token() -> Result<String, ServiceError> {
     let mut b = [0u8; 12];
-    getrandom::fill(&mut b).map_err(|_| ServiceError::Stale("No se ha podido iniciar la importación.".into()))?;
+    getrandom::fill(&mut b)
+        .map_err(|_| ServiceError::Stale("No se ha podido iniciar la importación.".into()))?;
     Ok(b.iter().map(|x| format!("{x:02x}")).collect())
 }
 
@@ -260,12 +272,16 @@ impl Workspace {
 
     fn open(path: &Path) -> Result<(File, u64), ServiceError> {
         let f = File::open(path).map_err(|_| ServiceError::Import(ImportError::Io))?;
-        let meta = f.metadata().map_err(|_| ServiceError::Import(ImportError::Io))?;
+        let meta = f
+            .metadata()
+            .map_err(|_| ServiceError::Import(ImportError::Io))?;
         if !meta.is_file() {
             return Err(invalid("file", "Elige un archivo, no una carpeta."));
         }
         if meta.len() > MAX_FILE_BYTES {
-            return Err(ServiceError::Import(ImportError::TooLarge { limit_mib: MAX_FILE_BYTES / (1024 * 1024) }));
+            return Err(ServiceError::Import(ImportError::TooLarge {
+                limit_mib: MAX_FILE_BYTES / (1024 * 1024),
+            }));
         }
         Ok((f, meta.len()))
     }
@@ -288,11 +304,20 @@ impl Workspace {
         let run = |m: Option<&Mapping>| -> Result<Prepared, ServiceError> {
             let (mut f, _) = Self::open(path)?;
             let mut head = vec![0u8; 512];
-            let n = f.read(&mut head).map_err(|_| ServiceError::Import(ImportError::Io))?;
+            let n = f
+                .read(&mut head)
+                .map_err(|_| ServiceError::Import(ImportError::Io))?;
             head.truncate(n);
             let (f, _) = Self::open(path)?;
-            analyze(&head, &file_name, BufReader::with_capacity(256 * 1024, f), utc_offset_min, m, &self.cancel)
-                .map_err(ServiceError::Import)
+            analyze(
+                &head,
+                &file_name,
+                BufReader::with_capacity(256 * 1024, f),
+                utc_offset_min,
+                m,
+                &self.cancel,
+            )
+            .map_err(ServiceError::Import)
         };
         let result = run(mapping.as_ref()).and_then(|p| {
             // A tabular file with a guessed mapping: read it again with the guess so the
@@ -318,12 +343,18 @@ impl Workspace {
                         })
                         .unwrap_or_default();
                     let id = detect(&head, &file_name).map(|a| a.id()).unwrap_or("file");
-                    self.errors.lock().unwrap_or_else(|e| e.into_inner()).insert(id.to_string(), ie.to_string());
+                    self.errors
+                        .lock()
+                        .unwrap_or_else(|e| e.into_inner())
+                        .insert(id.to_string(), ie.to_string());
                 }
                 return Err(e);
             }
         };
-        self.errors.lock().unwrap_or_else(|e| e.into_inner()).remove(prepared.adapter_id);
+        self.errors
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .remove(prepared.adapter_id);
         let staged = Staged {
             token: token()?,
             path: path.to_path_buf(),
@@ -337,7 +368,12 @@ impl Workspace {
     }
 
     /// Re-reads the staged file with a new mapping (tabular formats).
-    pub fn remap(&self, token: &str, mapping: Mapping, utc_offset_min: i32) -> Result<ImportAnalysis, ServiceError> {
+    pub fn remap(
+        &self,
+        token: &str,
+        mapping: Mapping,
+        utc_offset_min: i32,
+    ) -> Result<ImportAnalysis, ServiceError> {
         let path = {
             let g = self.staged.lock().unwrap_or_else(|e| e.into_inner());
             let s = Self::check(&g, token)?;
@@ -349,7 +385,9 @@ impl Workspace {
     fn check<'a>(g: &'a Option<Staged>, token: &str) -> Result<&'a Staged, ServiceError> {
         match g {
             Some(s) if s.token == token && s.created.elapsed().as_secs() <= STAGE_TTL_S => Ok(s),
-            _ => Err(ServiceError::Stale("La importación ya no está activa: vuelve a elegir el archivo.".into())),
+            _ => Err(ServiceError::Stale(
+                "La importación ya no está activa: vuelve a elegir el archivo.".into(),
+            )),
         }
     }
 
@@ -360,7 +398,10 @@ impl Workspace {
     }
 
     pub fn last_errors(&self) -> BTreeMap<String, String> {
-        self.errors.lock().unwrap_or_else(|e| e.into_inner()).clone()
+        self.errors
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     pub fn check_duplicates(&self, db: &Db, token: &str) -> Result<DuplicateReport, ServiceError> {
@@ -374,17 +415,35 @@ impl Workspace {
             per_kind: c
                 .tally
                 .iter()
-                .map(|(k, t)| KindDuplicates { kind: *k, new: t.0, exact: t.1, conflicts: t.2 })
+                .map(|(k, t)| KindDuplicates {
+                    kind: *k,
+                    new: t.0,
+                    exact: t.1,
+                    conflicts: t.2,
+                })
                 .collect(),
-            conflict_examples: c.conflicts.into_iter().take(MAX_CONFLICT_EXAMPLES).collect(),
+            conflict_examples: c
+                .conflicts
+                .into_iter()
+                .take(MAX_CONFLICT_EXAMPLES)
+                .collect(),
             probable: c.probable.into_iter().take(MAX_PROBABLE).collect(),
         })
     }
 
-    pub fn confirm(&self, db: &Db, token: &str, input: ConfirmInput, now: &str) -> Result<ImportResult, ServiceError> {
+    pub fn confirm(
+        &self,
+        db: &Db,
+        token: &str,
+        input: ConfirmInput,
+        now: &str,
+    ) -> Result<ImportResult, ServiceError> {
         let consent: BTreeSet<DataKind> = input.kinds.iter().copied().collect();
         if consent.is_empty() {
-            return Err(invalid("kinds", "Marca al menos un tipo de dato para importar."));
+            return Err(invalid(
+                "kinds",
+                "Marca al menos un tipo de dato para importar.",
+            ));
         }
         let mut g = self.staged.lock().unwrap_or_else(|e| e.into_inner());
         let s = Self::check(&g, token)?;
@@ -394,12 +453,22 @@ impl Workspace {
         }
         let available = p.rows_by_kind();
         if let Some(k) = consent.iter().find(|k| !available.contains_key(k)) {
-            return Err(invalid("kinds", &format!("El archivo no contiene datos de tipo {}.", k.as_str())));
+            return Err(invalid(
+                "kinds",
+                &format!("El archivo no contiene datos de tipo {}.", k.as_str()),
+            ));
         }
         let class = classify(db, p)?;
         let probable_idx: BTreeSet<u32> = class.probable_all.clone();
-        if let Some(bad) = input.include_probable.iter().find(|i| !probable_idx.contains(i)) {
-            return Err(invalid("include_probable", &format!("La actividad {bad} no es un posible duplicado.")));
+        if let Some(bad) = input
+            .include_probable
+            .iter()
+            .find(|i| !probable_idx.contains(i))
+        {
+            return Err(invalid(
+                "include_probable",
+                &format!("La actividad {bad} no es un posible duplicado."),
+            ));
         }
         let include: BTreeSet<u32> = input.include_probable.iter().copied().collect();
 
@@ -441,8 +510,12 @@ impl Workspace {
                 activities.push(new_activity(a));
             }
         }
-        if samples.is_empty() && daily.is_empty() && activities.is_empty() && probable_skipped == 0 {
-            return Err(invalid("kinds", "Con lo que has marcado no queda nada que importar."));
+        if samples.is_empty() && daily.is_empty() && activities.is_empty() && probable_skipped == 0
+        {
+            return Err(invalid(
+                "kinds",
+                "Con lo que has marcado no queda nada que importar.",
+            ));
         }
         let consent_ids: Vec<&str> = consent.iter().map(|k| k.as_str()).collect();
         let batch = NewBatch {
@@ -452,7 +525,10 @@ impl Workspace {
             file_bytes: p.size,
             source_name: p.source_name.chars().take(120).collect(),
             consent_json: serde_json::to_string(&consent_ids).expect("serializable"),
-            mapping_json: p.mapping.as_ref().map(|m| serde_json::to_string(m).expect("serializable")),
+            mapping_json: p
+                .mapping
+                .as_ref()
+                .map(|m| serde_json::to_string(m).expect("serializable")),
             imported_at: now.to_string(),
             first_at: p.first_utc.clone(),
             last_at: p.last_utc.clone(),
@@ -480,12 +556,23 @@ impl Workspace {
                 inserted: t.inserted,
                 exact: t.exact,
                 conflicts: t.conflicts,
-                probable_skipped: if *k == DataKind::Activity { probable_skipped } else { 0 },
+                probable_skipped: if *k == DataKind::Activity {
+                    probable_skipped
+                } else {
+                    0
+                },
                 not_consented: 0,
             });
         }
         for (k, n) in not_consented {
-            per_kind.push(KindResult { kind: k, inserted: 0, exact: 0, conflicts: 0, probable_skipped: 0, not_consented: n });
+            per_kind.push(KindResult {
+                kind: k,
+                inserted: 0,
+                exact: 0,
+                conflicts: 0,
+                probable_skipped: 0,
+                not_consented: n,
+            });
         }
         per_kind.sort_by_key(|r| r.kind);
         let result = ImportResult {
@@ -495,7 +582,12 @@ impl Workspace {
                 .conflicts
                 .iter()
                 .filter_map(|c| {
-                    Some(ConflictView { kind: data_kind_of(&c.kind)?, when: c.when.clone(), existing: c.existing, incoming: c.incoming })
+                    Some(ConflictView {
+                        kind: data_kind_of(&c.kind)?,
+                        when: c.when.clone(),
+                        existing: c.existing,
+                        incoming: c.incoming,
+                    })
                 })
                 .collect(),
             rejects: p.rejects.clone(),
@@ -555,7 +647,12 @@ fn classify(db: &Db, p: &Prepared) -> Result<Classification, ServiceError> {
     keys.extend(p.daily.iter().map(daily_key));
     keys.extend(p.activities.iter().map(activity_key));
     let existing = db.existing_import_values(&keys)?;
-    let mut c = Classification { tally: BTreeMap::new(), conflicts: vec![], probable: vec![], probable_all: BTreeSet::new() };
+    let mut c = Classification {
+        tally: BTreeMap::new(),
+        conflicts: vec![],
+        probable: vec![],
+        probable_all: BTreeSet::new(),
+    };
     let note = |c: &mut Classification, kind: DataKind, key: &str, incoming: f64, when: &str| {
         let t = c.tally.entry(kind).or_default();
         match existing.get(key) {
@@ -564,31 +661,59 @@ fn classify(db: &Db, p: &Prepared) -> Result<Classification, ServiceError> {
             Some(v) => {
                 t.2 += 1;
                 if c.conflicts.len() < MAX_CONFLICT_EXAMPLES {
-                    c.conflicts.push(ConflictView { kind, when: when.to_string(), existing: *v, incoming });
+                    c.conflicts.push(ConflictView {
+                        kind,
+                        when: when.to_string(),
+                        existing: *v,
+                        incoming,
+                    });
                 }
             }
         }
     };
     for s in &p.samples {
-        note(&mut c, DataKind::of(s.kind), &sample_key(s), s.value_si, &s.start_utc);
+        note(
+            &mut c,
+            DataKind::of(s.kind),
+            &sample_key(s),
+            s.value_si,
+            &s.start_utc,
+        );
     }
     for d in &p.daily {
-        note(&mut c, DataKind::of(d.kind), &daily_key(d), d.value(), &d.local_day);
+        note(
+            &mut c,
+            DataKind::of(d.kind),
+            &daily_key(d),
+            d.value(),
+            &d.local_day,
+        );
     }
     for a in &p.activities {
-        note(&mut c, DataKind::Activity, &activity_key(a), a.duration_s, &a.start_utc);
+        note(
+            &mut c,
+            DataKind::Activity,
+            &activity_key(a),
+            a.duration_s,
+            &a.start_utc,
+        );
     }
     // Probable duplicates among new activities: another source, nearly the same start and length.
     for (i, a) in p.activities.iter().enumerate() {
         if existing.contains_key(&activity_key(a)) {
             continue;
         }
-        let (Some(lo), Some(hi)) = (plus_seconds(&a.start_utc, -PROBABLE_START_S), plus_seconds(&a.start_utc, PROBABLE_START_S)) else {
+        let (Some(lo), Some(hi)) = (
+            plus_seconds(&a.start_utc, -PROBABLE_START_S),
+            plus_seconds(&a.start_utc, PROBABLE_START_S),
+        ) else {
             continue;
         };
         let near = db.imported_activities_between(&lo, &hi)?;
         if let Some(o) = near.iter().find(|o| {
-            o.source_name != a.source_name && (o.duration_s - a.duration_s).abs() <= PROBABLE_DURATION_RATIO * o.duration_s.max(a.duration_s)
+            o.source_name != a.source_name
+                && (o.duration_s - a.duration_s).abs()
+                    <= PROBABLE_DURATION_RATIO * o.duration_s.max(a.duration_s)
         }) {
             c.probable_all.insert(i as u32);
             c.probable.push(ProbableDuplicate {

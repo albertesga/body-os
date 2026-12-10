@@ -11,7 +11,10 @@ use crate::error::ImportError;
 use crate::limits::{MAX_TEXT, MAX_XML_DEPTH, MAX_XML_NODE};
 
 pub enum Ev {
-    Start { name: String, attrs: Vec<(String, String)> },
+    Start {
+        name: String,
+        attrs: Vec<(String, String)>,
+    },
     End,
     Text(String),
 }

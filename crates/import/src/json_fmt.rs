@@ -169,7 +169,7 @@ fn read_v1(
     let mut at = 0u64;
     for s in doc.samples {
         at += 1;
-        if at % 4096 == 0 && opts.cancel.load(Ordering::Relaxed) {
+        if at.is_multiple_of(4096) && opts.cancel.load(Ordering::Relaxed) {
             return Err(ImportError::Cancelled);
         }
         let reject = |reason| Item::Rejected { reason, at };
@@ -223,7 +223,8 @@ fn read_v1(
             sink.push(reject(RejectReason::InvalidTimestamp))?;
             continue;
         };
-        let ok_nonneg = |v: Option<f64>, max: f64| v.is_none_or(|x| x.is_finite() && (0.0..=max).contains(&x));
+        let ok_nonneg =
+            |v: Option<f64>, max: f64| v.is_none_or(|x| x.is_finite() && (0.0..=max).contains(&x));
         if !(a.duration_s.is_finite() && a.duration_s > 0.0 && a.duration_s <= 7.0 * 86_400.0)
             || !ok_nonneg(a.distance_m, 5_000_000.0)
             || !ok_nonneg(a.energy_kj, 200_000.0)
@@ -264,7 +265,13 @@ pub fn clean_sport(s: &str) -> String {
         .trim()
         .to_lowercase()
         .chars()
-        .map(|c| if c.is_alphanumeric() || c == '_' || c == '-' { c } else { '_' })
+        .map(|c| {
+            if c.is_alphanumeric() || c == '_' || c == '-' {
+                c
+            } else {
+                '_'
+            }
+        })
         .take(40)
         .collect();
     if t.is_empty() {

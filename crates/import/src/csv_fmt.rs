@@ -12,8 +12,9 @@ pub struct CsvAdapter;
 
 fn detect_delimiter(first_line: &[u8]) -> u8 {
     let count = |d: u8| first_line.iter().filter(|b| **b == d).count();
-    [b',', b';', b'\t']
-        .into_iter()
+    b",;\t"
+        .iter()
+        .copied()
         .max_by_key(|d| count(*d))
         .filter(|d| count(*d) > 0)
         .unwrap_or(b',')

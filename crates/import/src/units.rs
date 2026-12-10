@@ -18,9 +18,7 @@ pub fn accepted_units(kind: Kind) -> &'static [&'static str] {
 
 pub fn is_accepted(kind: Kind, unit: &str) -> bool {
     let u = unit.trim().to_lowercase();
-    accepted_units(kind)
-        .iter()
-        .any(|a| a.to_lowercase() == u)
+    accepted_units(kind).iter().any(|a| a.to_lowercase() == u)
 }
 
 /// Value in SI for `kind`, or `None` when the unit is not allowed for that kind.

@@ -81,7 +81,8 @@ pub fn batch_metas(db: &Db) -> Result<Vec<BatchMeta>, ServiceError> {
         .into_iter()
         .map(|b| {
             let consent: Vec<String> = serde_json::from_str(&b.consent_json).unwrap_or_default();
-            let counts: serde_json::Value = serde_json::from_str(&b.counts_json).unwrap_or_default();
+            let counts: serde_json::Value =
+                serde_json::from_str(&b.counts_json).unwrap_or_default();
             let inserted = counts["per_kind"]
                 .as_object()
                 .map(|o| {
@@ -117,9 +118,16 @@ pub(crate) fn kind_of(id: &str) -> Option<DataKind> {
     }
 }
 
-pub fn imported_series(db: &Db, kind: DataKind, limit: Option<u32>) -> Result<SeriesView, ServiceError> {
+pub fn imported_series(
+    db: &Db,
+    kind: DataKind,
+    limit: Option<u32>,
+) -> Result<SeriesView, ServiceError> {
     let limit = limit.unwrap_or(MAX_POINTS).clamp(1, MAX_POINTS);
-    let Some(k) = (kind != DataKind::Activity).then(|| Kind::parse(kind.as_str())).flatten() else {
+    let Some(k) = (kind != DataKind::Activity)
+        .then(|| Kind::parse(kind.as_str()))
+        .flatten()
+    else {
         return Err(invalid("kind", "Las actividades se consultan aparte."));
     };
     let points = if k.is_dense() {
@@ -153,7 +161,12 @@ pub fn imported_series(db: &Db, kind: DataKind, limit: Option<u32>) -> Result<Se
             })
             .collect()
     };
-    Ok(SeriesView { kind, unit: k.si_unit().to_string(), daily: k.is_dense(), points })
+    Ok(SeriesView {
+        kind,
+        unit: k.si_unit().to_string(),
+        daily: k.is_dense(),
+        points,
+    })
 }
 
 pub fn imported_activities(db: &Db, limit: Option<u32>) -> Result<Vec<ActivityView>, ServiceError> {

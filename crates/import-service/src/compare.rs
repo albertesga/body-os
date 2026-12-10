@@ -130,7 +130,11 @@ pub fn get_comparison(db: &Db, metric: ComparisonMetric) -> Result<ComparisonVie
             }
             None => {
                 if manual_only.len() < MAX_UNPAIRED {
-                    manual_only.push(UnpairedPoint { day: mday.clone(), value: *mv, source: String::new() });
+                    manual_only.push(UnpairedPoint {
+                        day: mday.clone(),
+                        value: *mv,
+                        source: String::new(),
+                    });
                 }
             }
         }
@@ -140,7 +144,11 @@ pub fn get_comparison(db: &Db, metric: ComparisonMetric) -> Result<ComparisonVie
         .enumerate()
         .filter(|(i, _)| !used.contains(i))
         .take(MAX_UNPAIRED)
-        .map(|(_, s)| UnpairedPoint { day: s.local_day.clone(), value: s.value_si, source: s.source_name.clone() })
+        .map(|(_, s)| UnpairedPoint {
+            day: s.local_day.clone(),
+            value: s.value_si,
+            source: s.source_name.clone(),
+        })
         .collect();
     pairs.sort_by(|a, b| b.manual_day.cmp(&a.manual_day));
     let mut notes = vec![format!(

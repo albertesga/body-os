@@ -28,7 +28,9 @@ pub fn parse_number(cell: &str, decimal: Decimal) -> Option<f64> {
 }
 
 pub fn validate_mapping(m: &Mapping, headers: &[String]) -> Result<(), ImportError> {
-    let bad = |reason: &str| ImportError::InvalidMapping { reason: reason.into() };
+    let bad = |reason: &str| ImportError::InvalidMapping {
+        reason: reason.into(),
+    };
     if m.timestamp_column.is_empty() {
         return Err(ImportError::MissingTimestampColumn);
     }
@@ -36,7 +38,9 @@ pub fn validate_mapping(m: &Mapping, headers: &[String]) -> Result<(), ImportErr
         return Err(bad("la columna de fecha no existe en el archivo"));
     }
     if m.source_name.trim().is_empty() || m.source_name.chars().count() > MAX_SOURCE_NAME {
-        return Err(bad("el nombre de la fuente debe tener entre 1 y 120 caracteres"));
+        return Err(bad(
+            "el nombre de la fuente debe tener entre 1 y 120 caracteres",
+        ));
     }
     if !(-14 * 60..=14 * 60).contains(&m.timezone_offset_min) {
         return Err(bad("desfase horario fuera de rango"));
@@ -72,23 +76,24 @@ pub fn validate_mapping(m: &Mapping, headers: &[String]) -> Result<(), ImportErr
 }
 
 /// Turns one row into items. `row` is aligned with `headers`; `at` is the 1-based row number.
-pub fn map_row(
-    headers: &[String],
-    row: &[String],
-    m: &Mapping,
-    at: u64,
-    out: &mut Vec<Item>,
-) {
+pub fn map_row(headers: &[String], row: &[String], m: &Mapping, at: u64, out: &mut Vec<Item>) {
     let cell = |name: &str| -> Option<&str> {
         let i = headers.iter().position(|h| h == name)?;
         row.get(i).map(|s| s.trim())
     };
     let ts_text = cell(&m.timestamp_column).unwrap_or("");
-    if ts_text.is_empty() && m.columns.iter().all(|c| cell(&c.column).unwrap_or("").is_empty()) {
+    if ts_text.is_empty()
+        && m.columns
+            .iter()
+            .all(|c| cell(&c.column).unwrap_or("").is_empty())
+    {
         return; // empty row
     }
     let Some(stamp) = parse_timestamp(ts_text, m.timezone_offset_min) else {
-        out.push(Item::Rejected { reason: RejectReason::InvalidTimestamp, at });
+        out.push(Item::Rejected {
+            reason: RejectReason::InvalidTimestamp,
+            at,
+        });
         return;
     };
     for c in &m.columns {
@@ -97,15 +102,24 @@ pub fn map_row(
             continue;
         }
         let Some(v) = parse_number(text, m.decimal) else {
-            out.push(Item::Rejected { reason: RejectReason::InvalidValue, at });
+            out.push(Item::Rejected {
+                reason: RejectReason::InvalidValue,
+                at,
+            });
             continue;
         };
         let Some(si) = to_si(c.kind, &c.unit, v) else {
-            out.push(Item::Rejected { reason: RejectReason::UnknownUnit, at });
+            out.push(Item::Rejected {
+                reason: RejectReason::UnknownUnit,
+                at,
+            });
             continue;
         };
         if !plausible(c.kind, si) {
-            out.push(Item::Rejected { reason: RejectReason::OutOfRange, at });
+            out.push(Item::Rejected {
+                reason: RejectReason::OutOfRange,
+                at,
+            });
             continue;
         }
         out.push(Item::Record(Record::Sample(SampleIn {
@@ -127,16 +141,36 @@ fn guess_unit(header: &str, kind: Kind) -> &'static str {
     let has = |s: &str| h.contains(s);
     match kind {
         Kind::BodyMass => {
-            if has("lb") || has("pound") || has("libra") { "lb" } else { "kg" }
+            if has("lb") || has("pound") || has("libra") {
+                "lb"
+            } else {
+                "kg"
+            }
         }
         Kind::DistanceWalkRun => {
-            if has("(mi") || has("mile") || has("milla") { "mi" } else if has("(km") || has("km") { "km" } else { "m" }
+            if has("(mi") || has("mile") || has("milla") {
+                "mi"
+            } else if has("(km") || has("km") {
+                "km"
+            } else {
+                "m"
+            }
         }
         Kind::ActiveEnergy => {
-            if has("kj") { "kJ" } else { "kcal" }
+            if has("kj") {
+                "kJ"
+            } else {
+                "kcal"
+            }
         }
         Kind::ExerciseTime => {
-            if has("(h") || has("hour") || has("hora") { "h" } else if has("(s)") || has("sec") { "s" } else { "min" }
+            if has("(h") || has("hour") || has("hora") {
+                "h"
+            } else if has("(s)") || has("sec") {
+                "s"
+            } else {
+                "min"
+            }
         }
         Kind::Hrv => "ms",
         Kind::Vo2maxEstimate => "ml/kg/min",
@@ -147,12 +181,24 @@ fn guess_unit(header: &str, kind: Kind) -> &'static str {
 
 /// Guesses a mapping from header names (Spanish and English). The user always sees and
 /// can edit it. Returns `None` when no date column or no data column is recognized.
-pub fn suggest_mapping(headers: &[String], default_offset_min: i32, source: &str) -> Option<Mapping> {
+pub fn suggest_mapping(
+    headers: &[String],
+    default_offset_min: i32,
+    source: &str,
+) -> Option<Mapping> {
     let ts = headers.iter().find(|h| {
         let l = h.to_lowercase();
-        ["date", "time", "fecha", "hora", "timestamp", "start", "inicio"]
-            .iter()
-            .any(|k| l.contains(k))
+        [
+            "date",
+            "time",
+            "fecha",
+            "hora",
+            "timestamp",
+            "start",
+            "inicio",
+        ]
+        .iter()
+        .any(|k| l.contains(k))
     })?;
     let mut columns = Vec::new();
     for h in headers {
@@ -160,13 +206,20 @@ pub fn suggest_mapping(headers: &[String], default_offset_min: i32, source: &str
             continue;
         }
         let l = h.to_lowercase();
-        let kind = if l.contains("rest") && (l.contains("heart") || l.contains("hr")) || l.contains("reposo") || l.contains("rhr") {
+        let kind = if l.contains("rest") && (l.contains("heart") || l.contains("hr"))
+            || l.contains("reposo")
+            || l.contains("rhr")
+        {
             Some(Kind::RestingHeartRate)
         } else if l.contains("vo2") {
             Some(Kind::Vo2maxEstimate)
         } else if l.contains("hrv") || l.contains("rmssd") || l.contains("sdnn") {
             Some(Kind::Hrv)
-        } else if l.contains("weight") || l.contains("peso") || l.contains("body mass") || l.contains("masa corporal") {
+        } else if l.contains("weight")
+            || l.contains("peso")
+            || l.contains("body mass")
+            || l.contains("masa corporal")
+        {
             Some(Kind::BodyMass)
         } else if l.contains("steps") || l.contains("pasos") {
             Some(Kind::Steps)
@@ -183,7 +236,13 @@ pub fn suggest_mapping(headers: &[String], default_offset_min: i32, source: &str
         };
         let Some(kind) = kind else { continue };
         let hrv_method = (kind == Kind::Hrv).then(|| {
-            if l.contains("sdnn") { Some(HrvMethod::Sdnn) } else if l.contains("rmssd") { Some(HrvMethod::Rmssd) } else { None }
+            if l.contains("sdnn") {
+                Some(HrvMethod::Sdnn)
+            } else if l.contains("rmssd") {
+                Some(HrvMethod::Rmssd)
+            } else {
+                None
+            }
         });
         // HRV without a stated method is left out: the user must choose it.
         let hrv_method = match hrv_method {
@@ -208,21 +267,6 @@ pub fn suggest_mapping(headers: &[String], default_offset_min: i32, source: &str
         source_name: source.to_string(),
         columns,
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn numbers_by_decimal_separator() {
-        assert_eq!(parse_number("72,5", Decimal::Comma), Some(72.5));
-        assert_eq!(parse_number("1.234,5", Decimal::Comma), Some(1234.5));
-        assert_eq!(parse_number("1,234.5", Decimal::Dot), Some(1234.5));
-        assert_eq!(parse_number("abc", Decimal::Dot), None);
-        assert_eq!(parse_number("inf", Decimal::Dot), None);
-        assert_eq!(parse_number("", Decimal::Dot), None);
-    }
 }
 
 use crate::adapter::{ReadOptions, ReadSummary};
@@ -282,9 +326,17 @@ where
         .zip(examples)
         .map(|(name, examples)| ColumnInfo { name, examples })
         .collect();
-    let stem = opts.file_name.rsplit_once('.').map(|(s, _)| s).unwrap_or(opts.file_name);
+    let stem = opts
+        .file_name
+        .rsplit_once('.')
+        .map(|(s, _)| s)
+        .unwrap_or(opts.file_name);
     let default_source: String = stem.chars().take(MAX_SOURCE_NAME).collect();
-    let default_source = if default_source.trim().is_empty() { "Archivo".to_string() } else { default_source };
+    let default_source = if default_source.trim().is_empty() {
+        "Archivo".to_string()
+    } else {
+        default_source
+    };
     let suggested = if opts.mapping.is_none() {
         suggest_mapping(&headers, opts.default_offset_min, &default_source)
     } else {
@@ -296,4 +348,19 @@ where
         needs_mapping: opts.mapping.is_none(),
         suggested,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn numbers_by_decimal_separator() {
+        assert_eq!(parse_number("72,5", Decimal::Comma), Some(72.5));
+        assert_eq!(parse_number("1.234,5", Decimal::Comma), Some(1234.5));
+        assert_eq!(parse_number("1,234.5", Decimal::Dot), Some(1234.5));
+        assert_eq!(parse_number("abc", Decimal::Dot), None);
+        assert_eq!(parse_number("inf", Decimal::Dot), None);
+        assert_eq!(parse_number("", Decimal::Dot), None);
+    }
 }
