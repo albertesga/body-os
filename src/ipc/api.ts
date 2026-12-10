@@ -51,6 +51,16 @@ import type { MetricTarget } from "./bindings/MetricTarget";
 import type { MusclePerformance } from "./bindings/MusclePerformance";
 import type { PeriodKind } from "./bindings/PeriodKind";
 import type { TargetInput } from "./bindings/TargetInput";
+import type { AttemptResult } from "./bindings/AttemptResult";
+import type { GoalAttemptInput } from "./bindings/GoalAttemptInput";
+import type { GoalCatalog } from "./bindings/GoalCatalog";
+import type { GoalDetail } from "./bindings/GoalDetail";
+import type { GoalDetailsInput } from "./bindings/GoalDetailsInput";
+import type { GoalInput } from "./bindings/GoalInput";
+import type { GoalMedia } from "./bindings/GoalMedia";
+import type { GoalStatus } from "./bindings/GoalStatus";
+import type { GoalSummary } from "./bindings/GoalSummary";
+import type { StageInput } from "./bindings/StageInput";
 
 /** Minutes east of UTC of the user's zone (Rust converts workout instants to local days). */
 export const utcOffsetMin = () => -new Date().getTimezoneOffset();
@@ -124,6 +134,28 @@ export const api = {
     invoke<MusclePerformance>("get_muscle_performance", { muscleId, period, today, utcOffsetMin: utcOffsetMin() }),
   saveMetricTarget: (input: TargetInput, today: string) => invoke<MetricTarget>("save_metric_target", { input, today }),
   archiveMetricTarget: (targetId: number) => invoke<null>("archive_metric_target", { targetId }),
+  getGoalCatalog: () => invoke<GoalCatalog>("get_goal_catalog"),
+  listGoals: (today: string) => invoke<GoalSummary[]>("list_goals", { today, utcOffsetMin: utcOffsetMin() }),
+  getGoal: (goalId: number, today: string) => invoke<GoalDetail>("get_goal", { goalId, today, utcOffsetMin: utcOffsetMin() }),
+  createGoal: (input: GoalInput, today: string) => invoke<GoalDetail>("create_goal", { input, today, utcOffsetMin: utcOffsetMin() }),
+  updateGoal: (goalId: number, input: GoalDetailsInput, today: string) =>
+    invoke<GoalDetail>("update_goal", { goalId, input, today, utcOffsetMin: utcOffsetMin() }),
+  setGoalStages: (goalId: number, stages: StageInput[], today: string) =>
+    invoke<GoalDetail>("set_goal_stages", { goalId, stages, today, utcOffsetMin: utcOffsetMin() }),
+  setGoalMilestones: (goalId: number, values: number[], today: string) =>
+    invoke<GoalDetail>("set_goal_milestones", { goalId, values, today, utcOffsetMin: utcOffsetMin() }),
+  setGoalStatus: (goalId: number, status: GoalStatus, today: string) =>
+    invoke<GoalDetail>("set_goal_status", { goalId, status, today, utcOffsetMin: utcOffsetMin() }),
+  setStageReached: (goalId: number, stageId: number, reached: boolean, today: string) =>
+    invoke<GoalDetail>("set_stage_reached", { goalId, stageId, reached, today, utcOffsetMin: utcOffsetMin() }),
+  recordGoalAttempt: (input: GoalAttemptInput, today: string) =>
+    invoke<AttemptResult>("record_goal_attempt", { input, today, utcOffsetMin: utcOffsetMin() }),
+  deleteGoalAttempt: (attemptId: number, today: string) =>
+    invoke<GoalDetail>("delete_goal_attempt", { attemptId, today, utcOffsetMin: utcOffsetMin() }),
+  /** Opens the native file dialog in Rust; null when cancelled. */
+  attachGoalMedia: (attemptId: number) => invoke<GoalMedia | null>("attach_goal_media", { attemptId }),
+  deleteGoalMedia: (mediaId: number, today: string) =>
+    invoke<GoalDetail>("delete_goal_media", { mediaId, today, utcOffsetMin: utcOffsetMin() }),
 };
 
 export function isAppError(e: unknown): e is AppError {

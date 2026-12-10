@@ -11,6 +11,7 @@ import { CalendarScreen } from "../features/calendar/CalendarScreen";
 import { PlanScreen } from "../features/plan/PlanScreen";
 import { HistoryScreen } from "../features/history/HistoryScreen";
 import { AssessmentScreen } from "../features/assessment/AssessmentScreen";
+import { GoalsScreen } from "../features/goals/GoalsScreen";
 import { TrainingSettingsPanel } from "../features/settings/TrainingSettingsPanel";
 import { StartWorkoutPanel } from "../features/workout/StartWorkoutPanel";
 import { WorkoutScreen } from "../features/workout/WorkoutScreen";
@@ -21,9 +22,9 @@ type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "onboarding" }
-  | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null };
+  | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null; metricId?: string | null };
 
-type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "settings";
+type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "goals" | "settings";
 
 /** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
 function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
@@ -76,7 +77,7 @@ export function App(props: { today?: string }) {
   if (state.kind === "onboarding")
     return <OnboardingWizard onComplete={(profile) => setState({ kind: "ready", profile, screen: "map" })} />;
 
-  const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null, workoutId: null });
+  const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null, workoutId: null, metricId: null });
   // The workout screen keeps its own copy while open: reload it on every visit.
   const goWorkout = async () => {
     try {
@@ -122,6 +123,9 @@ export function App(props: { today?: string }) {
           </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "assessment" ? "page" : undefined} onClick={() => go("assessment")}>
             Evaluación
+          </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "goals" ? "page" : undefined} onClick={() => go("goals")}>
+            Objetivos
           </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             Ajustes
@@ -180,7 +184,14 @@ export function App(props: { today?: string }) {
       ) : state.screen === "history" ? (
         <HistoryScreen key={state.workoutId ?? "history"} today={today} initialWorkoutId={state.workoutId} />
       ) : state.screen === "assessment" ? (
-        <AssessmentScreen today={today} />
+        <AssessmentScreen key={state.metricId ?? "assessment"} today={today} initialMetricId={state.metricId} />
+      ) : state.screen === "goals" ? (
+        <GoalsScreen
+          today={today}
+          onRecordResult={(t) =>
+            t.kind === "assessment" ? setState({ ...state, screen: "assessment", metricId: t.ref_id }) : void goWorkout()
+          }
+        />
       ) : (
         <>
           <SettingsScreen

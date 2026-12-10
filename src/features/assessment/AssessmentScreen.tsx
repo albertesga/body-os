@@ -13,13 +13,13 @@ import { allMetrics } from "./model";
 type Side = { kind: "metric"; id: string } | { kind: "new"; category: MetricCategory } | { kind: "edit"; metric: CustomMetric } | null;
 
 /** Monthly Assessment: separate from training. Measuring is not training. */
-export function AssessmentScreen(props: { today: string }) {
+export function AssessmentScreen(props: { today: string; initialMetricId?: string | null }) {
   const [lib, setLib] = useState<AssessmentLibrary>();
   const [error, setError] = useState<string>();
   const [tab, setTab] = useState<"library" | "months">("library");
   const [category, setCategory] = useState<MetricCategory | "all">("all");
   const [cls, setCls] = useState<EvidenceClass | "all">("all");
-  const [side, setSide] = useState<Side>(null);
+  const [side, setSide] = useState<Side>(props.initialMetricId ? { kind: "metric", id: props.initialMetricId } : null);
   const [showRetired, setShowRetired] = useState(false);
   const load = () => api.getAssessmentLibrary().then(setLib, (e) => setError(errorMessage(e)));
   useEffect(() => {

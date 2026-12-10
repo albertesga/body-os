@@ -402,6 +402,8 @@ pub struct GoalMedia {
     pub attempt_id: u32,
     pub kind: MediaKind,
     pub mime: String,
+    /// Serialized as a JSON number (≤500 MB, well within 2^53).
+    #[ts(type = "number")]
     pub size_bytes: u64,
     pub created_at: String,
     /// False when the file is missing on disk ("Archivo no disponible").
