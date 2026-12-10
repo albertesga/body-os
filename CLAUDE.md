@@ -38,7 +38,7 @@ data/exercises/     # catálogo de ejercicios versionado (JSON)
 ## Flujo de trabajo: spec-driven automático (OpenSpec 2.3)
 - **Autorización permanente de Tito**: en este repo, una petición de cambio de comportamiento autoriza planificar **e implementar** en el mismo turno. No hace falta que diga propose, apply ni archive.
 - Toda petición así pasa por la skill `spec-autopilot`: explorar si hace falta → proponer (`openspec/changes/<change>/`) → implementar → verificar → archivar en `openspec/specs/`.
-- Se para a preguntar solo en las puertas de `spec-autopilot` (ambigüedad relevante, seguridad, migración destructiva, dependencia nueva, ciencia sin fuente, más de ~15 tareas).
+- Los cambios pequeños van solos. Se para, enseña la spec y espera el OK de Tito solo si el change tiene **más de 8 tareas** o toca **datos, migraciones, permisos o seguridad** (detalle en `spec-autopilot`, fase 3).
 - Preguntas, erratas y cambios solo de documentación no usan OpenSpec.
 - El hook `guard-edit` impide editar código de la app (`src/`, `src-tauri/src/`, `crates/`) sin un change activo. Para desactivarlo puntualmente: `BODYOS_SPEC_GUARD=off`.
 - `openspec/specs/` es la fuente de verdad del comportamiento actual.
@@ -47,6 +47,7 @@ data/exercises/     # catálogo de ejercicios versionado (JSON)
 - `settings.json`: plugins oficiales, permisos (allow/ask/deny), telemetría de OpenSpec desactivada y hooks.
 - `hooks/harness.mjs` (Node, sin dependencias): contexto al iniciar sesión y en cada prompt, bloqueo de comandos peligrosos, push/release con confirmación, guard de spec, formateo tras editar y aviso de seguridad, y en Stop impide terminar con changes completos sin archivar o con specs inválidas.
 - `agents/`: `spec-verifier`, `tauri-security-reviewer` y `fitness-evidence-reviewer`.
+- Puesta en marcha: `bash scripts/setup.sh` (idempotente; `--check` solo comprueba). `scripts/check-env.mjs` valida skills, subagentes, settings y hooks, también en CI.
 - CI (`.github/workflows/ci.yml`): OpenSpec validate siempre. Rust, frontend y build en macOS, Windows y Linux se activan cuando existan esos archivos.
 
 ## Skills del proyecto (`.claude/skills/`)
@@ -65,6 +66,7 @@ Plugins oficiales habilitados en `.claude/settings.json` (marketplace `claude-pl
 `frontend-design`, `feature-dev`, `pr-review-toolkit`, `plugin-dev`.
 
 ## Reglas generales
+0. El repo es **público**: nada de secretos, claves de firma ni datos personales en commits.
 1. **No inventar**: ni citas, ni DOIs, ni APIs, ni permisos de Tauri, ni versiones. Si no se puede verificar, decirlo.
 2. Citas científicas solo de `references.md` de cada skill o verificadas online; las marcadas **C** no se muestran al usuario sin comprobar.
 3. Seguridad Tauri: capabilities por ventana con mínimo privilegio, CSP estricta, sin asset scope comodín, sin contenido remoto.

@@ -42,19 +42,37 @@ Seguir `openspec-propose` paso a paso (CLI `openspec`; si no está en PATH, usar
 - Ejecutar `openspec validate <change> --strict` y corregir hasta que pase.
 
 Mostrar al usuario un resumen de **máximo 6 líneas** (qué, por qué, requisitos clave,
-suposiciones) y **continuar sin esperar**.
+suposiciones). Si no salta ninguna puerta de la fase 3, **continuar sin esperar**.
 
-## 3. Puertas de parada (preguntar antes de implementar)
+## 3. Puertas de parada (regla de Tito, 2026-12-10)
 
-Parar tras proponer y pedir confirmación solo si se cumple alguna:
-1. Ambigüedad que cambie el comportamiento visible o los criterios de aceptación.
-2. Cambio en seguridad: capabilities, CSP, permisos, comandos que tocan disco o red.
-3. Migración de datos destructiva o cambio incompatible del esquema SQLite.
-4. Nueva dependencia (crate o paquete npm) o servicio externo.
-5. Afirmación científica o fórmula sin referencia verificada en las skills de dominio.
-6. Más de ~15 tareas: proponer dividir en varios changes.
+Los cambios pequeños van solos. Parar tras proponer y esperar el OK de Tito **solo** si el
+change cumple alguna de estas condiciones:
 
-Al parar, una sola pregunta concreta con la opción recomendada.
+| # | Puerta | Cómo detectarla |
+|---|---|---|
+| 1 | **Más de 8 tareas** | Contar las casillas `- [ ]` de `tasks.md`. 9 o más → parar. |
+| 2 | **Datos** | Cambia el modelo de datos guardado: tablas, columnas, tipos, structs persistidos, formato de import/export, catálogo `data/exercises/` o cómo se leen o borran datos del usuario. |
+| 3 | **Migraciones** | Añade o modifica una migración SQLite, sea o no destructiva. |
+| 4 | **Permisos** | Toca `src-tauri/capabilities/`, permisos de plugins, comandos expuestos (`#[tauri::command]` nuevos o con firma distinta) o acceso a disco o red. |
+| 5 | **Seguridad** | Toca CSP, `tauri.conf.json` (`app.security`), asset protocol, navegación, secretos, firma, updater o dependencias con acceso nativo. |
+
+En caso de duda sobre si una puerta aplica, aplica.
+
+Al parar:
+1. Enseñar la spec: ruta del change, resumen de `proposal.md`, requisitos y escenarios
+   de las deltas, y la lista de tareas. Decir qué puerta(s) han saltado.
+2. Hacer una sola pregunta: "¿OK para implementar?", con la opción recomendada.
+3. No editar código hasta recibir el OK. Si Tito pide cambios, aplicarlos con
+   `openspec-update-change`, volver a validar y volver a enseñar la spec.
+
+Fuera de las puertas no se para. En particular:
+- Ambigüedad menor, dependencia nueva sin acceso nativo: asumir, registrarlo en
+  `proposal.md` y mencionarlo en el informe final.
+- Afirmación científica o fórmula sin referencia verificada: no implementarla con esa
+  fuente; dejarla como tarea pendiente y avisar en el informe (CLAUDE.md, regla 2).
+- Las decisiones de "Pendiente de decidir" de CLAUDE.md (framework UI, librería SQLite,
+  etc.) no se deciden en un change: se preguntan siempre, porque no son del change.
 
 ## 4. Implementar
 

@@ -17,6 +17,22 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # Job-level `if:` cannot read files, so this job detects which parts of the app exist.
+  detect:
+    name: Detect project parts
+    runs-on: ubuntu-latest
+    outputs:
+      rust: ${{ steps.parts.outputs.rust }}
+      frontend: ${{ steps.parts.outputs.frontend }}
+      tauri: ${{ steps.parts.outputs.tauri }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: parts
+        run: |
+          echo "rust=$([ -n "$(git ls-files '*Cargo.toml')" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "frontend=$([ -f package-lock.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "tauri=$([ -f src-tauri/tauri.conf.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   specs:
     name: OpenSpec
     runs-on: ubuntu-latest
@@ -25,13 +41,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Claude Code environment (skills, agents, settings, hooks)
+        run: node scripts/check-env.mjs
       - run: npx -y @fission-ai/openspec@2.3.0 validate --all --strict --no-interactive
       - name: Archived changes have all tasks done
         run: npx -y @fission-ai/openspec@2.3.0 validate --archived --no-interactive
 
   rust:
     name: Rust (fmt, clippy, test)
-    if: ${{ hashFiles('**/Cargo.toml') != '' }}
+    needs: detect
+    if: needs.detect.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +68,8 @@ jobs:
 
   frontend:
     name: Frontend (lint, typecheck, test)
-    if: ${{ hashFiles('package-lock.json') != '' }}
+    needs: detect
+    if: needs.detect.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,8 +84,8 @@ jobs:
 
   build:
     name: Tauri build (${{ matrix.os }})
-    needs: [rust, frontend]
-    if: ${{ github.event_name == 'push' && hashFiles('src-tauri/tauri.conf.json') != '' }}
+    needs: [detect, rust, frontend]
+    if: github.event_name == 'push' && needs.detect.outputs.tauri == 'true'
     strategy:
       fail-fast: false
       matrix:
