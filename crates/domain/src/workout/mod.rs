@@ -1,0 +1,740 @@
+//! Live workout logging: sessions, exercises and sets, their validation and the
+//! editing rules. Estimation (`e1rm`), history series (`progress`) and next-session
+//! recommendations (`progression`) are pure functions over these types.
+//!
+//! A session is `in-progress` until it is finished or cancelled; then it is a
+//! historical record that is never modified (storage also enforces it with
+//! triggers). Each session keeps a copy of the prescription it was started with, so
+//! later routine edits never change the past.
+
+pub mod e1rm;
+pub mod progress;
+pub mod progression;
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::exercise::{EquipmentKind, Exercise, LoadType, ValueRange};
+use crate::plan::RoutineItem;
+use crate::units::{to_kg, WeightUnit};
+use crate::ValidationError;
+
+vocabulary!(
+    WorkoutStatus { InProgress => "in-progress", Completed => "completed", Cancelled => "cancelled" }
+);
+
+vocabulary!(
+    /// How an exercise got into the session.
+    WorkoutItemOrigin { Planned => "planned", Substituted => "substituted", Improvised => "improvised" }
+);
+
+vocabulary!(WorkoutItemStatus { Pending => "pending", Done => "done", Skipped => "skipped" });
+
+pub const LOAD_MAX_KG: f64 = 1000.0;
+pub const SET_REPS_MAX: u32 = 100;
+pub const SET_RIR_MAX: u32 = 10;
+pub const RPE_MIN: f64 = 1.0;
+pub const RPE_MAX: f64 = 10.0;
+pub const SET_DURATION_MAX_S: u32 = 3600;
+pub const SET_REST_MAX_S: u32 = 3600;
+pub const PAIN_MAX: u32 = 10;
+pub const NOTE_MAX_CHARS: usize = 500;
+pub const MAX_SETS_PER_EXERCISE: usize = 20;
+pub const MAX_EXERCISES: usize = 30;
+pub const REST_ADJUST_STEP_S: i32 = 15;
+pub const REST_ADJUST_MAX_S: i32 = 600;
+pub const INCREMENT_MIN_KG: f64 = 0.25;
+pub const INCREMENT_MAX_KG: f64 = 20.0;
+/// Used when an exercise's equipment has no default (heuristic).
+pub const FALLBACK_INCREMENT_KG: f64 = 2.5;
+pub const FREE_WORKOUT_TITLE: &str = "Entrenamiento libre";
+
+/// Prescription copied into the session when it starts.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct PlannedPrescription {
+    pub sets: u32,
+    pub reps: Option<ValueRange>,
+    pub duration_s: Option<ValueRange>,
+    pub rir_target: Option<u32>,
+    pub rest_s: u32,
+    pub load_intent: Option<String>,
+}
+
+impl From<&RoutineItem> for PlannedPrescription {
+    fn from(i: &RoutineItem) -> Self {
+        Self {
+            sets: i.sets,
+            reps: i.reps,
+            duration_s: i.duration_s,
+            rir_target: i.rir_target,
+            rest_s: i.rest_s,
+            load_intent: i.load_intent.clone(),
+        }
+    }
+}
+
+/// Values of one set. Every field is optional: drafts may be half filled.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SetValues {
+    pub load_kg: Option<f64>,
+    pub reps: Option<u32>,
+    pub duration_s: Option<u32>,
+    pub rir: Option<u32>,
+    pub rpe: Option<f64>,
+    pub rest_s: Option<u32>,
+    pub pain: Option<u32>,
+    pub note: Option<String>,
+    pub is_warmup: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WorkoutSet {
+    pub id: u32,
+    pub set_index: u32,
+    pub values: SetValues,
+    /// The user typed the rest; the app does not overwrite it with the measured one.
+    pub rest_manual: bool,
+    /// UTC instant; `None` while the set is a draft.
+    pub completed_at: Option<String>,
+}
+
+impl WorkoutSet {
+    pub fn is_completed(&self) -> bool {
+        self.completed_at.is_some()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WorkoutExercise {
+    pub id: u32,
+    pub position: u32,
+    pub exercise_id: String,
+    /// Name when the session was logged, so history reads even if it is archived.
+    pub exercise_name: String,
+    pub origin: WorkoutItemOrigin,
+    pub replaced_exercise_id: Option<String>,
+    pub status: WorkoutItemStatus,
+    pub planned: PlannedPrescription,
+    pub sets: Vec<WorkoutSet>,
+    pub decision: Option<ProgressionDecision>,
+}
+
+vocabulary!(DecisionKind { Accepted => "accepted", Rejected => "rejected" });
+
+/// What the user did with a recommendation (kept with the session).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ProgressionDecision {
+    pub decision: DecisionKind,
+    pub load_kg: Option<f64>,
+    pub reps_target: Vec<u32>,
+    pub decided_at: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WorkoutSession {
+    pub id: u32,
+    pub calendar_entry_id: Option<u32>,
+    pub routine_id: Option<u32>,
+    pub routine_version_id: Option<u32>,
+    /// Version number of the routine used (`None` for a free workout).
+    pub routine_version: Option<u32>,
+    pub title: String,
+    pub planned_duration_s: Option<u32>,
+    pub status: WorkoutStatus,
+    pub started_at: String,
+    pub ended_at: Option<String>,
+    pub duration_s: Option<u32>,
+    pub note: Option<String>,
+    /// Set whose rest timer is running (`None` when skipped or none yet).
+    pub rest_timer_set_id: Option<u32>,
+    /// Seconds added to or removed from the planned rest of the running timer.
+    pub rest_adjust_s: i32,
+    pub exercises: Vec<WorkoutExercise>,
+}
+
+impl WorkoutSession {
+    pub fn is_open(&self) -> bool {
+        self.status == WorkoutStatus::InProgress
+    }
+
+    pub fn exercise(&self, id: u32) -> Option<&WorkoutExercise> {
+        self.exercises.iter().find(|e| e.id == id)
+    }
+
+    /// (completed, planned) sets, for the progress indicator. Planned counts the
+    /// sets of exercises not skipped; skipped exercises count their completed sets.
+    pub fn progress(&self) -> (u32, u32) {
+        let mut done = 0;
+        let mut total = 0;
+        for e in &self.exercises {
+            let completed = e.sets.iter().filter(|s| s.is_completed()).count() as u32;
+            done += completed;
+            total += if e.status == WorkoutItemStatus::Skipped {
+                completed
+            } else {
+                (e.sets.len() as u32).max(completed)
+            };
+        }
+        (done, total)
+    }
+}
+
+/// Set values as typed in the UI, with loads in the user's unit.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct SetInput {
+    pub load: Option<f64>,
+    pub unit: WeightUnit,
+    pub reps: Option<u32>,
+    pub duration_s: Option<u32>,
+    pub rir: Option<u32>,
+    pub rpe: Option<f64>,
+    pub rest_s: Option<u32>,
+    pub pain: Option<u32>,
+    pub note: Option<String>,
+    pub is_warmup: bool,
+}
+
+fn err(field: &str, msg: impl Into<String>) -> ValidationError {
+    ValidationError::new(field, msg)
+}
+
+fn check_max(v: Option<u32>, max: u32, field: &str, msg: &str) -> Result<(), ValidationError> {
+    match v {
+        Some(x) if x > max => Err(err(field, msg)),
+        _ => Ok(()),
+    }
+}
+
+pub fn validate_note(note: Option<String>) -> Result<Option<String>, ValidationError> {
+    let note = note.map(|n| n.trim().to_string()).filter(|n| !n.is_empty());
+    if note
+        .as_ref()
+        .is_some_and(|n| n.chars().count() > NOTE_MAX_CHARS)
+    {
+        return Err(err(
+            "note",
+            format!("La nota admite como máximo {NOTE_MAX_CHARS} caracteres."),
+        ));
+    }
+    Ok(note)
+}
+
+impl SetInput {
+    /// Validates ranges (spec "Registro de series") and converts the load to kg.
+    /// RIR and RPE are kept apart: one is never derived from the other.
+    pub fn validate(self) -> Result<SetValues, ValidationError> {
+        let load_kg = match self.load {
+            None => None,
+            Some(v) if !v.is_finite() || v < 0.0 => {
+                return Err(err("load", "La carga no puede ser negativa."))
+            }
+            Some(v) => {
+                let kg = to_kg(v, self.unit);
+                if kg > LOAD_MAX_KG {
+                    return Err(err("load", "La carga máxima es 1000 kg."));
+                }
+                Some(kg)
+            }
+        };
+        check_max(
+            self.reps,
+            SET_REPS_MAX,
+            "reps",
+            "Las repeticiones deben estar entre 0 y 100.",
+        )?;
+        check_max(
+            self.rir,
+            SET_RIR_MAX,
+            "rir",
+            "El RIR debe estar entre 0 y 10.",
+        )?;
+        if let Some(rpe) = self.rpe {
+            if !rpe.is_finite() || !(RPE_MIN..=RPE_MAX).contains(&rpe) || (rpe * 2.0).fract() != 0.0
+            {
+                return Err(err(
+                    "rpe",
+                    "El RPE debe estar entre 1 y 10, en pasos de 0,5.",
+                ));
+            }
+        }
+        if matches!(self.duration_s, Some(0)) {
+            return Err(err("duration_s", "La duración debe estar entre 1 s y 1 h."));
+        }
+        check_max(
+            self.duration_s,
+            SET_DURATION_MAX_S,
+            "duration_s",
+            "La duración debe estar entre 1 s y 1 h.",
+        )?;
+        check_max(
+            self.rest_s,
+            SET_REST_MAX_S,
+            "rest_s",
+            "El descanso debe estar entre 0 s y 1 h.",
+        )?;
+        check_max(self.pain, PAIN_MAX, "pain", "El dolor va de 0 a 10.")?;
+        Ok(SetValues {
+            load_kg,
+            reps: self.reps,
+            duration_s: self.duration_s,
+            rir: self.rir,
+            rpe: self.rpe,
+            rest_s: self.rest_s,
+            pain: self.pain,
+            note: validate_note(self.note)?,
+            is_warmup: self.is_warmup,
+        })
+    }
+}
+
+/// Every write needs the session to be open.
+pub fn ensure_open(session: &WorkoutSession) -> Result<(), ValidationError> {
+    if !session.is_open() {
+        return Err(err(
+            "session",
+            "Este entrenamiento ya está cerrado y no se puede modificar.",
+        ));
+    }
+    Ok(())
+}
+
+/// Only draft sets can be deleted (spec "Editar la sesión en curso").
+pub fn check_deletable(set: &WorkoutSet) -> Result<(), ValidationError> {
+    if set.is_completed() {
+        return Err(err(
+            "set",
+            "Una serie completada no se elimina; puedes corregir sus valores.",
+        ));
+    }
+    Ok(())
+}
+
+/// An exercise with completed sets is skipped and a new one added instead.
+pub fn check_substitutable(e: &WorkoutExercise) -> Result<(), ValidationError> {
+    if e.sets.iter().any(WorkoutSet::is_completed) {
+        return Err(err(
+            "exercise",
+            "Este ejercicio ya tiene series completadas: sáltalo y añade el nuevo.",
+        ));
+    }
+    Ok(())
+}
+
+pub fn check_set_capacity(e: &WorkoutExercise) -> Result<(), ValidationError> {
+    if e.sets.len() >= MAX_SETS_PER_EXERCISE {
+        return Err(err(
+            "set",
+            format!("Un ejercicio admite como máximo {MAX_SETS_PER_EXERCISE} series."),
+        ));
+    }
+    Ok(())
+}
+
+pub fn check_exercise_capacity(s: &WorkoutSession) -> Result<(), ValidationError> {
+    if s.exercises.len() >= MAX_EXERCISES {
+        return Err(err(
+            "exercise",
+            format!("Un entrenamiento admite como máximo {MAX_EXERCISES} ejercicios."),
+        ));
+    }
+    Ok(())
+}
+
+/// `order` must be a permutation of the session's exercise ids.
+pub fn validate_order(s: &WorkoutSession, order: &[u32]) -> Result<(), ValidationError> {
+    let mut a: Vec<u32> = s.exercises.iter().map(|e| e.id).collect();
+    let mut b = order.to_vec();
+    a.sort_unstable();
+    b.sort_unstable();
+    if a != b {
+        return Err(err(
+            "order",
+            "El nuevo orden debe incluir cada ejercicio una vez.",
+        ));
+    }
+    Ok(())
+}
+
+pub fn validate_increment(kg: f64) -> Result<f64, ValidationError> {
+    if !kg.is_finite() || !(INCREMENT_MIN_KG..=INCREMENT_MAX_KG).contains(&kg) {
+        return Err(err(
+            "increment",
+            "El incremento debe estar entre 0,25 y 20 kg.",
+        ));
+    }
+    Ok(crate::units::round_grams(kg))
+}
+
+/// Default minimum increments per equipment (professional heuristics, editable).
+pub const DEFAULT_INCREMENTS: &[(EquipmentKind, f64)] = &[
+    (EquipmentKind::Barbell, 2.5),
+    (EquipmentKind::Smith, 2.5),
+    (EquipmentKind::Dumbbell, 2.0),
+    (EquipmentKind::Machine, 5.0),
+    (EquipmentKind::Cable, 5.0),
+    (EquipmentKind::Kettlebell, 4.0),
+];
+
+/// Increment used for an exercise: user override, else the first loaded equipment
+/// of its first equipment option with an increment, else 2.5 kg.
+pub fn effective_increment(
+    exercise: Option<&Exercise>,
+    exercise_override: Option<f64>,
+    equipment: &[(EquipmentKind, f64)],
+) -> f64 {
+    if let Some(v) = exercise_override {
+        return v;
+    }
+    exercise
+        .and_then(|e| {
+            e.equipment.iter().flatten().find_map(|k| {
+                equipment
+                    .iter()
+                    .find(|(kind, _)| kind == k)
+                    .map(|(_, v)| *v)
+            })
+        })
+        .unwrap_or(FALLBACK_INCREMENT_KG)
+}
+
+/// Whether e1RM and load progression apply (external load only).
+pub fn is_external(e: Option<&Exercise>) -> bool {
+    e.is_some_and(|e| e.load_type == LoadType::External)
+}
+
+/// Values to pre-fill the draft sets of a new session: the accepted target if any,
+/// else the last working result of the same exercise, else empty.
+pub fn prefill(
+    planned: &PlannedPrescription,
+    target: Option<&ProgressionTarget>,
+    last_sets: &[SetValues],
+) -> Vec<SetValues> {
+    let working: Vec<&SetValues> = last_sets.iter().filter(|s| !s.is_warmup).collect();
+    (0..planned.sets as usize)
+        .map(|i| match target {
+            Some(t) => SetValues {
+                load_kg: t.load_kg,
+                reps: t.reps_target.get(i).or(t.reps_target.last()).copied(),
+                ..SetValues::default()
+            },
+            None => match working.get(i).or(working.last()) {
+                Some(s) => SetValues {
+                    load_kg: s.load_kg,
+                    reps: s.reps,
+                    duration_s: s.duration_s,
+                    ..SetValues::default()
+                },
+                None => SetValues::default(),
+            },
+        })
+        .collect()
+}
+
+/// One line of the history list.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WorkoutSummary {
+    pub id: u32,
+    pub title: String,
+    pub routine_version: Option<u32>,
+    pub status: WorkoutStatus,
+    pub started_at: String,
+    pub ended_at: Option<String>,
+    pub duration_s: Option<u32>,
+    pub completed_sets: u32,
+    /// Names of the exercises with completed sets, in session order.
+    pub exercises: Vec<String>,
+}
+
+pub const HISTORY_PAGE_MAX: u32 = 100;
+
+/// History query: closed sessions, newest first. `from`/`to` are UTC instants
+/// (the UI turns local days into them); `to` is exclusive.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct HistoryFilter {
+    pub from: Option<String>,
+    pub to: Option<String>,
+    pub exercise_id: Option<String>,
+    pub limit: u32,
+    pub offset: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct HistoryPage {
+    pub items: Vec<WorkoutSummary>,
+    pub total: u32,
+}
+
+/// Accepted recommendation for the next session of one exercise.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ProgressionTarget {
+    pub exercise_id: String,
+    pub load_kg: Option<f64>,
+    pub reps_target: Vec<u32>,
+    pub updated_at: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn input() -> SetInput {
+        SetInput {
+            load: Some(60.0),
+            unit: WeightUnit::Kg,
+            reps: Some(10),
+            rir: Some(2),
+            ..SetInput::default()
+        }
+    }
+
+    #[test]
+    fn valid_set_is_converted_to_kg() {
+        let v = SetInput {
+            load: Some(135.0),
+            unit: WeightUnit::Lb,
+            ..input()
+        }
+        .validate()
+        .unwrap();
+        assert_eq!(v.load_kg, Some(61.235));
+        assert_eq!(v.reps, Some(10));
+    }
+
+    #[test]
+    fn out_of_range_values_are_rejected() {
+        let cases: Vec<(SetInput, &str)> = vec![
+            (
+                SetInput {
+                    rir: Some(12),
+                    ..input()
+                },
+                "rir",
+            ),
+            (
+                SetInput {
+                    reps: Some(101),
+                    ..input()
+                },
+                "reps",
+            ),
+            (
+                SetInput {
+                    load: Some(-1.0),
+                    ..input()
+                },
+                "load",
+            ),
+            (
+                SetInput {
+                    load: Some(1000.5),
+                    ..input()
+                },
+                "load",
+            ),
+            (
+                SetInput {
+                    rpe: Some(8.3),
+                    ..input()
+                },
+                "rpe",
+            ),
+            (
+                SetInput {
+                    rpe: Some(0.5),
+                    ..input()
+                },
+                "rpe",
+            ),
+            (
+                SetInput {
+                    duration_s: Some(0),
+                    ..input()
+                },
+                "duration_s",
+            ),
+            (
+                SetInput {
+                    rest_s: Some(3601),
+                    ..input()
+                },
+                "rest_s",
+            ),
+            (
+                SetInput {
+                    pain: Some(11),
+                    ..input()
+                },
+                "pain",
+            ),
+            (
+                SetInput {
+                    note: Some("x".repeat(501)),
+                    ..input()
+                },
+                "note",
+            ),
+        ];
+        for (i, field) in cases {
+            assert_eq!(i.validate().unwrap_err().field, field);
+        }
+    }
+
+    #[test]
+    fn rir_and_rpe_are_kept_apart() {
+        let v = SetInput {
+            rir: None,
+            rpe: Some(8.5),
+            ..input()
+        }
+        .validate()
+        .unwrap();
+        assert_eq!(v.rir, None);
+        assert_eq!(v.rpe, Some(8.5));
+    }
+
+    fn set(id: u32, done: bool) -> WorkoutSet {
+        WorkoutSet {
+            id,
+            set_index: id,
+            values: SetValues::default(),
+            rest_manual: false,
+            completed_at: done.then(|| "2026-12-10T10:00:00Z".into()),
+        }
+    }
+
+    fn exercise(sets: Vec<WorkoutSet>) -> WorkoutExercise {
+        WorkoutExercise {
+            id: 1,
+            position: 0,
+            exercise_id: "barbell-back-squat".into(),
+            exercise_name: "Sentadilla".into(),
+            origin: WorkoutItemOrigin::Planned,
+            replaced_exercise_id: None,
+            status: WorkoutItemStatus::Pending,
+            planned: PlannedPrescription {
+                sets: 3,
+                reps: Some(ValueRange { min: 8, max: 12 }),
+                duration_s: None,
+                rir_target: Some(2),
+                rest_s: 150,
+                load_intent: None,
+            },
+            sets,
+            decision: None,
+        }
+    }
+
+    #[test]
+    fn only_drafts_are_deletable() {
+        assert!(check_deletable(&set(1, false)).is_ok());
+        assert!(check_deletable(&set(1, true)).is_err());
+    }
+
+    #[test]
+    fn substitution_needs_no_completed_sets() {
+        assert!(check_substitutable(&exercise(vec![set(1, false)])).is_ok());
+        assert!(check_substitutable(&exercise(vec![set(1, true), set(2, false)])).is_err());
+    }
+
+    #[test]
+    fn progress_counts_completed_over_planned() {
+        let mut skipped = exercise(vec![set(4, true), set(5, false)]);
+        skipped.id = 2;
+        skipped.status = WorkoutItemStatus::Skipped;
+        let s = WorkoutSession {
+            id: 1,
+            calendar_entry_id: None,
+            routine_id: None,
+            routine_version_id: None,
+            routine_version: None,
+            title: "A".into(),
+            planned_duration_s: None,
+            status: WorkoutStatus::InProgress,
+            started_at: "t".into(),
+            ended_at: None,
+            duration_s: None,
+            note: None,
+            rest_timer_set_id: None,
+            rest_adjust_s: 0,
+            exercises: vec![
+                exercise(vec![set(1, true), set(2, true), set(3, false)]),
+                skipped,
+            ],
+        };
+        assert_eq!(s.progress(), (3, 4));
+        assert!(validate_order(&s, &[2, 1]).is_ok());
+        assert!(validate_order(&s, &[1, 1]).is_err());
+    }
+
+    #[test]
+    fn prefill_prefers_target_then_last_result() {
+        let planned = exercise(vec![]).planned;
+        let last = vec![
+            SetValues {
+                load_kg: Some(20.0),
+                reps: Some(10),
+                is_warmup: true,
+                ..SetValues::default()
+            },
+            SetValues {
+                load_kg: Some(60.0),
+                reps: Some(10),
+                ..SetValues::default()
+            },
+            SetValues {
+                load_kg: Some(60.0),
+                reps: Some(9),
+                ..SetValues::default()
+            },
+        ];
+        let p = prefill(&planned, None, &last);
+        assert_eq!(p.len(), 3);
+        assert_eq!((p[0].load_kg, p[0].reps), (Some(60.0), Some(10)));
+        assert_eq!((p[2].load_kg, p[2].reps), (Some(60.0), Some(9)));
+        let target = ProgressionTarget {
+            exercise_id: "x".into(),
+            load_kg: Some(62.5),
+            reps_target: vec![8, 8, 8],
+            updated_at: "t".into(),
+        };
+        let p = prefill(&planned, Some(&target), &last);
+        assert!(p
+            .iter()
+            .all(|s| s.load_kg == Some(62.5) && s.reps == Some(8)));
+        assert!(prefill(&planned, None, &[])
+            .iter()
+            .all(|s| s.load_kg.is_none()));
+    }
+
+    #[test]
+    fn increments_resolve_override_then_equipment_then_fallback() {
+        let mut ex: Exercise = crate::exercise::ExerciseCatalog::bundled().exercises[0].clone();
+        ex.equipment = vec![vec![EquipmentKind::Bench, EquipmentKind::Dumbbell]];
+        assert_eq!(
+            effective_increment(Some(&ex), None, DEFAULT_INCREMENTS),
+            2.0
+        );
+        assert_eq!(
+            effective_increment(Some(&ex), Some(1.0), DEFAULT_INCREMENTS),
+            1.0
+        );
+        ex.equipment = vec![vec![EquipmentKind::Bodyweight]];
+        assert_eq!(
+            effective_increment(Some(&ex), None, DEFAULT_INCREMENTS),
+            2.5
+        );
+        assert!(validate_increment(0.1).is_err());
+        assert_eq!(validate_increment(1.0).unwrap(), 1.0);
+    }
+}

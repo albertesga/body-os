@@ -2,23 +2,23 @@
 
 ## 1. Evidencia y fase 2
 
-- [ ] 1.1 Añadir Reynolds 2006 y Nuzzo 2024 (V) a `fitness-assessments/references.md` y el criterio de comparabilidad a la skill; verificar con `node scripts/check-env.mjs`
-- [ ] 1.2 Actualizar `add-recovery-and-progression` (proposal y delta de `progression-rules`) para quitar doble progresión, incrementos y propuestas explicables; verificar con `openspec validate --all --strict`
+- [x] 1.1 Añadir Reynolds 2006 y Nuzzo 2024 (V) a `fitness-assessments/references.md` y el criterio de comparabilidad a la skill; verificar con `node scripts/check-env.mjs`
+- [x] 1.2 Actualizar `add-recovery-and-progression` (proposal y delta de `progression-rules`) para quitar doble progresión, incrementos y propuestas explicables; verificar con `openspec validate --all --strict`
 
 ## 2. Dominio (crates/domain)
 
-- [ ] 2.1 `units`: kg↔lb exacto, redondeo de guardado y de visualización, verificado con tests de ida y vuelta (escenario "Registrar en libras")
-- [ ] 2.2 `workout`: tipos, validación de serie (rangos, RIR/RPE separados) y reglas de edición (borrar solo borradores, sustituir sin series completadas), verificado con los escenarios de "Registro de series" y "Editar la sesión en curso"
-- [ ] 2.3 `e1rm`: Epley con criterio de validez, motivos de exclusión, redondeo al incremento y `metric_version`, verificado con los escenarios de `strength-estimation`
-- [ ] 2.4 `progress`: serie temporal por ejercicio y comparación de periodos con umbral de 3 sesiones, verificado con tests
-- [ ] 2.5 `progression`: resumen de marca, doble progresión, mantener por RIR, peso corporal, dolor, sin doble subida, incremento efectivo, verificado con los escenarios de `progression-rules`
+- [x] 2.1 `units`: kg↔lb exacto, redondeo de guardado y de visualización, verificado con tests de ida y vuelta (escenario "Registrar en libras")
+- [x] 2.2 `workout`: tipos, validación de serie (rangos, RIR/RPE separados) y reglas de edición (borrar solo borradores, sustituir sin series completadas), verificado con los escenarios de "Registro de series" y "Editar la sesión en curso"
+- [x] 2.3 `e1rm`: Epley con criterio de validez, motivos de exclusión, redondeo al incremento y `metric_version`, verificado con los escenarios de `strength-estimation`
+- [x] 2.4 `progress`: serie temporal por ejercicio y comparación de periodos con umbral de 3 sesiones, verificado con tests
+- [x] 2.5 `progression`: resumen de marca, doble progresión, mantener por RIR, peso corporal, dolor, sin doble subida, incremento efectivo, verificado con los escenarios de `progression-rules`
 
 ## 3. Almacenamiento (crates/storage)
 
-- [ ] 3.1 Migración `0004_workout_log.sql` con CHECKs, índice único de sesión en curso y triggers de inmutabilidad, verificada con tests de actualización desde versión 3 con datos y de UPDATE/DELETE rechazados
-- [ ] 3.2 Repositorio de sesión: iniciar con instantánea, upsert de series, completar con descanso real, ejercicios (añadir, sustituir, saltar, reordenar), verificado con tests de persistencia y recuperación
-- [ ] 3.3 Cierre transaccional (finalizar y cancelar, borrar borradores, calendario), historial paginado y filtrado, verificado con tests de "Finalizar y cancelar" e "Independencia de rutinas"
-- [ ] 3.4 Consultas de progreso, último resultado, objetivo aceptado, decisiones, ajustes e incrementos, verificado con tests
+- [x] 3.1 Migración `0004_workout_log.sql` con CHECKs, índice único de sesión en curso y triggers de inmutabilidad, verificada con tests de actualización desde versión 3 con datos y de UPDATE/DELETE rechazados
+- [x] 3.2 Repositorio de sesión: iniciar con instantánea, upsert de series, completar con descanso real, ejercicios (añadir, sustituir, saltar, reordenar), verificado con tests de persistencia y recuperación
+- [x] 3.3 Cierre transaccional (finalizar y cancelar, borrar borradores, calendario), historial paginado y filtrado, verificado con tests de "Finalizar y cancelar" e "Independencia de rutinas"
+- [x] 3.4 Consultas de progreso, último resultado, objetivo aceptado, decisiones, ajustes e incrementos, verificado con tests
 
 ## 4. Comandos Tauri
 

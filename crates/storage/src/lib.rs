@@ -8,6 +8,7 @@ mod migrations;
 mod plan;
 mod profile;
 mod selection;
+mod workout;
 
 use std::path::Path;
 use std::sync::{Mutex, MutexGuard};
@@ -15,6 +16,7 @@ use std::sync::{Mutex, MutexGuard};
 use rusqlite::Connection;
 
 pub use migrations::{CURRENT_SCHEMA_VERSION, MIGRATIONS};
+pub use workout::{CloseAs, NewWorkout, NewWorkoutExercise};
 
 #[derive(Debug, thiserror::Error)]
 pub enum StorageError {

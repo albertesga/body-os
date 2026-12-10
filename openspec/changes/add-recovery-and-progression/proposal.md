@@ -13,10 +13,10 @@ sin aplicarlos, y definir reglas de progresión configurables.
   actividad del calendario.
 - Recomendaciones explicables y marcadas como heurística; nunca reducen, mueven ni
   cancelan sesiones solas. Derivación a un profesional ante dolor alto o persistente.
-- Doble progresión, incrementos mínimos por equipamiento, bloques con RIR por semana y
-  descargas voluntarias. Motor en Rust con tests; se aplicará a datos reales cuando exista
-  el registro de series.
-- Migración `0004` aditiva y comandos IPC nuevos.
+- Bloques con RIR por semana y descargas voluntarias. La doble progresión, los incrementos
+  mínimos por equipamiento y aceptar o rechazar recomendaciones pasaron a
+  `add-workout-logging` (prompt 4), que crea la capability `progression-rules`.
+- Migración aditiva (el siguiente número libre tras `0004_workout_log`) y comandos IPC nuevos.
 
 **Afecta a**: esquema SQLite, comandos y permisos, y **datos de salud** (fatiga, dolor,
 sueño), solo en local.
@@ -25,21 +25,19 @@ sueño), solo en local.
 
 ### New Capabilities
 - `recovery-check-in`: registro de recuperación y recomendaciones no automáticas.
-- `progression-rules`: reglas de progresión, incrementos, bloques y descargas voluntarias.
 
 ### Modified Capabilities
-- Ninguna prevista (el diseño puede añadir deltas a `training-calendar`).
+- `progression-rules` (creada por `add-workout-logging`): añade bloques y descargas.
+- El diseño puede añadir deltas a `training-calendar`.
 
 ## Fuera de alcance
 
-- Registro de series en vivo. Predicción de lesiones o semáforos de riesgo.
+- Registro de series y doble progresión (en `add-workout-logging`). Predicción de lesiones o semáforos de riesgo.
 
 ## Suposiciones (sin preguntar)
 
 - Escalas: intensidad CR-10 (0–10), fatiga 1–5, dolor 0–10, sueño 1–5. Umbrales de
   recomendación (intensidad ≥7 en las 24 h previas, fatiga ≥4, sueño ≤2) son heurísticas.
-- Incrementos por defecto (heurísticos, editables): barra 2,5 kg, mancuernas 2 kg, máquina y
-  polea 5 kg, kettlebell 4 kg; peso corporal y bandas progresan por repeticiones.
 
 ## Impact
 
