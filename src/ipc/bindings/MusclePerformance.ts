@@ -2,12 +2,12 @@
 import type { ActiveSelection } from "./ActiveSelection";
 import type { ExerciseProgress } from "./ExerciseProgress";
 import type { LinkedAssessment } from "./LinkedAssessment";
+import type { MuscleTarget } from "./MuscleTarget";
 import type { PeriodRange } from "./PeriodRange";
-import type { TargetStatus } from "./TargetStatus";
 import type { WeekSets } from "./WeekSets";
 
 export type MusclePerformance = { muscle_id: string, period: PeriodRange, exercises: Array<ActiveSelection>, weeks: Array<WeekSets>, reference_exercise_id: string | null, 
 /**
  * e1RM progress of the reference exercise, points of the period only.
  */
-reference: ExerciseProgress | null, assessments: Array<LinkedAssessment>, targets: Array<TargetStatus>, };
+reference: ExerciseProgress | null, assessments: Array<LinkedAssessment>, targets: Array<MuscleTarget>, };

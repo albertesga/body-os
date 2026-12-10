@@ -4,12 +4,14 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use body_os_domain::assessment::compare::{threshold, Point};
+use body_os_domain::assessment::compare::{threshold, timing_differs, Point};
 use body_os_domain::assessment::{
     AssessmentCatalog, Direction, DisplayUnit, EvidenceClass, MetricSpec, Side, ValueKind,
 };
 use body_os_domain::civil_date::CivilDate;
-use body_os_domain::dashboard::card::{build_card, CardInput, MetricCard, SeriesPoint};
+use body_os_domain::dashboard::card::{
+    build_card, round_to, short_citation, step_si, CardInput, MetricCard, SeriesPoint,
+};
 use body_os_domain::dashboard::dimensions::{DimensionId, DimensionMap, CUSTOM_SUBDIMENSION};
 use body_os_domain::dashboard::muscle::{
     done_volume, primary_muscles, region_statuses, ReferenceSeries, RegionStatus, WeekSets,
@@ -75,6 +77,18 @@ pub struct LinkedAssessment {
     pub display_unit: DisplayUnit,
     pub evidence_class: EvidenceClass,
     pub latest: Option<SeriesPoint>,
+    /// Display step in SI (load increment for e1RM tests).
+    pub display_step_si: f64,
+}
+
+/// A target of the muscle with what is needed to show it.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct MuscleTarget {
+    pub name: String,
+    pub display_unit: DisplayUnit,
+    pub display_step_si: f64,
+    pub status: TargetStatus,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -88,7 +102,7 @@ pub struct MusclePerformance {
     /// e1RM progress of the reference exercise, points of the period only.
     pub reference: Option<ExerciseProgress>,
     pub assessments: Vec<LinkedAssessment>,
-    pub targets: Vec<TargetStatus>,
+    pub targets: Vec<MuscleTarget>,
 }
 
 fn series_key(source: CardSource, ref_id: &str, side: Side) -> String {
@@ -120,7 +134,7 @@ fn check_id(id: &str, field: &str) -> Result<(), ValidationError> {
 }
 
 /// Splits an assessment metric's points into one series per side, keeping the
-/// measurement source of the latest point (sources are never mixed). Returns
+/// measurement source and timing method of the latest point (never mixed). Returns
 /// (side, points, other sources excluded).
 fn assessment_series(points: &[Point]) -> Vec<(Side, Vec<SeriesPoint>, bool)> {
     let mut by_side: BTreeMap<Side, Vec<&Point>> = BTreeMap::new();
@@ -134,9 +148,12 @@ fn assessment_series(points: &[Point]) -> Vec<(Side, Vec<SeriesPoint>, bool)> {
                 .iter()
                 .max_by(|a, b| a.performed_at.cmp(&b.performed_at));
             let source = latest.map(|p| p.source);
+            // Same source and, when both carry one, the same timing or measuring
+            // method (as assessment comparison does): never mix them in one series.
             let kept: Vec<SeriesPoint> = pts
                 .iter()
                 .filter(|p| Some(p.source) == source)
+                .filter(|p| latest.is_none_or(|l| !timing_differs(l, p)))
                 .map(|p| to_series(p))
                 .collect();
             let excluded = kept.len() < pts.len();
@@ -245,16 +262,28 @@ impl AppState {
             };
             let t = catalog.metric(&spec.id).and_then(|d| threshold(d, catalog));
             let mut series = assessment_series(points.get(&spec.id).map_or(&[][..], |v| v));
-            if series.is_empty() {
-                let side = if spec.per_side {
-                    Side::Right
-                } else {
-                    Side::None
-                };
-                series.push((side, vec![], false));
+            if spec.per_side {
+                // A side without results still gets its card (and can get a target).
+                for side in [Side::Left, Side::Right] {
+                    if !series.iter().any(|(s, _, _)| *s == side) {
+                        series.push((side, vec![], false));
+                    }
+                }
+                series.sort_by_key(|(s, _, _)| *s);
+            } else if series.is_empty() {
+                series.push((Side::None, vec![], false));
             }
+            // e1RM tests are shown and compared at the exercise's load increment.
+            let increment = match catalog.metric(&spec.id) {
+                Some(m) if spec.display_unit == DisplayUnit::Kg => match &m.exercise_id {
+                    Some(ex) => Some(self.external_and_increment(ex)?.1),
+                    None => None,
+                },
+                _ => None,
+            };
+            let source = t.as_ref().and_then(|t| catalog.source(&t.source_id));
             for (side, pts, excluded) in series {
-                cards.push(build_card(
+                let mut card = build_card(
                     CardInput {
                         key: series_key(CardSource::Assessment, &spec.id, side),
                         source: CardSource::Assessment,
@@ -268,13 +297,15 @@ impl AppState {
                         evidence_class: spec.evidence_class,
                         points: pts,
                         threshold: t.clone(),
-                        increment_kg: None,
+                        increment_kg: increment,
                         target: target_for(TargetKind::Assessment, &spec.id, side),
                         other_sources_excluded: excluded,
                     },
                     &range,
                     prev_for_cards,
-                ));
+                );
+                card.threshold_source = source.map(|s| short_citation(&s.authors, s.year));
+                cards.push(card);
             }
         }
 
@@ -467,9 +498,8 @@ impl AppState {
         let mut weeks = Vec::new();
         for w in week_starts {
             let key = w.to_string();
-            let planned = self
-                .get_weekly_volume(&key)
-                .ok()
+            // Storage failures are propagated, never shown as "sin plan".
+            let planned = Some(self.get_weekly_volume(&key)?)
                 .filter(|v| v.basis == VolumeBasis::Scheduled)
                 .and_then(|v| v.muscles.into_iter().find(|m| m.muscle_id == muscle_id));
             let (d, i) = done.get(&key).copied().unwrap_or((0, 0));
@@ -521,6 +551,12 @@ impl AppState {
                 .filter(|p| range.contains(&p.performed_on))
                 .max_by(|a, b| a.performed_at.cmp(&b.performed_at));
             let spec = m.spec(catalog.version);
+            let increment = match &m.exercise_id {
+                Some(ex) if spec.display_unit == DisplayUnit::Kg => {
+                    Some(self.external_and_increment(ex)?.1)
+                }
+                _ => None,
+            };
             assessments.push(LinkedAssessment {
                 metric_id: m.id.clone(),
                 name: spec.name,
@@ -528,43 +564,65 @@ impl AppState {
                 display_unit: spec.display_unit,
                 evidence_class: spec.evidence_class,
                 latest: latest.map(to_series),
+                display_step_si: step_si(spec.display_unit, increment),
             });
         }
 
         let exercise_ids: BTreeSet<&str> =
             exercises.iter().map(|s| s.exercise_id.as_str()).collect();
-        let targets: Vec<TargetStatus> = db
-            .active_targets()?
-            .into_iter()
-            .filter(|t| match t.kind {
-                TargetKind::Assessment => linked.iter().any(|m| m.id == t.ref_id),
-                TargetKind::ExerciseE1rm => exercise_ids.contains(t.ref_id.as_str()),
-            })
-            .map(|t| {
-                let (current, dir, step) = match t.kind {
-                    TargetKind::Assessment => {
-                        let a = assessments.iter().find(|a| a.metric_id == t.ref_id);
-                        let dir = catalog
-                            .metric(&t.ref_id)
-                            .map_or(Direction::Neutral, |m| m.spec(catalog.version).direction);
-                        let unit = a.map_or(DisplayUnit::Kg, |a| a.display_unit);
-                        (
-                            a.and_then(|a| a.latest.as_ref()).map(|p| p.value),
-                            dir,
-                            body_os_domain::dashboard::card::step_si(unit, None),
-                        )
+        let mut targets: Vec<MuscleTarget> = Vec::new();
+        for t in db.active_targets()? {
+            let item = match t.kind {
+                TargetKind::Assessment => {
+                    let Some(a) = assessments.iter().find(|a| a.metric_id == t.ref_id) else {
+                        continue;
+                    };
+                    let dir = catalog
+                        .metric(&t.ref_id)
+                        .map_or(Direction::Neutral, |m| m.spec(catalog.version).direction);
+                    let current = a.latest.as_ref().map(|p| p.value);
+                    MuscleTarget {
+                        name: a.name.clone(),
+                        display_unit: a.display_unit,
+                        display_step_si: a.display_step_si,
+                        status: targets::status(t, current, dir, a.display_step_si),
                     }
-                    TargetKind::ExerciseE1rm => {
-                        let cur = reference
-                            .as_ref()
-                            .filter(|r| r.exercise_id == t.ref_id)
-                            .and_then(|r| r.points.iter().rev().find_map(|p| p.e1rm_kg));
-                        (cur, Direction::HigherBetter, 0.1)
+                }
+                TargetKind::ExerciseE1rm => {
+                    if !exercise_ids.contains(t.ref_id.as_str()) {
+                        continue;
                     }
-                };
-                targets::status(t, current, dir, step)
-            })
-            .collect();
+                    // Latest e1RM of that same exercise in the period (never another one).
+                    let progress = self.get_exercise_progress(&t.ref_id, None)?;
+                    let current = progress
+                        .points
+                        .iter()
+                        .rev()
+                        .filter(|p| {
+                            local_date(&p.started_at, offset)
+                                .is_some_and(|d| range.contains(&d.to_string()))
+                        })
+                        .find_map(|p| p.e1rm_kg);
+                    let inc = self.external_and_increment(&t.ref_id)?.1;
+                    let step = step_si(DisplayUnit::Kg, Some(inc));
+                    let name = self
+                        .with_library(|lib| Ok(lib.exercise(&t.ref_id).map(|e| e.name.es.clone())))?
+                        .unwrap_or_else(|| t.ref_id.clone());
+                    MuscleTarget {
+                        name: format!("1RM estimado · {name}"),
+                        display_unit: DisplayUnit::Kg,
+                        display_step_si: step,
+                        status: targets::status(
+                            t,
+                            current.map(|c| round_to(c, step)),
+                            Direction::HigherBetter,
+                            step,
+                        ),
+                    }
+                }
+            };
+            targets.push(item);
+        }
 
         Ok(MusclePerformance {
             muscle_id: muscle_id.to_string(),
@@ -589,7 +647,7 @@ impl AppState {
         let db = self.db()?;
         let (input, baseline) = match input.kind {
             TargetKind::Assessment => {
-                let spec = self.metric_spec(&input.ref_id, false)?;
+                let spec = self.metric_spec(&input.ref_id, true)?;
                 let input = input.validate(spec.range_si, spec.per_side, today)?;
                 let baseline = db
                     .comparison_points(Some(&spec.id))?
@@ -677,7 +735,7 @@ mod tests {
     use crate::plan::tests::state_with_profile;
     use crate::workout::StartWorkout;
     use body_os_domain::assessment::result::{AttemptInput, Conditions, ResultInput, SideInput};
-    use body_os_domain::assessment::MeasurementSource;
+    use body_os_domain::assessment::{MeasurementSource, TimingMethod};
     use body_os_domain::dashboard::card::ChangeClass;
     use body_os_domain::dashboard::muscle::{Activity, StrengthTrend};
     use body_os_domain::exercise::{SelectionEntry, SelectionRole};
@@ -689,6 +747,17 @@ mod tests {
     const NOW: &str = "2026-12-10T12:00:00Z";
 
     fn record(s: &AppState, metric: &str, on: &str, side: Side, v: f64) {
+        record_timed(s, metric, on, side, v, None);
+    }
+
+    fn record_timed(
+        s: &AppState,
+        metric: &str,
+        on: &str,
+        side: Side,
+        v: f64,
+        timing_method: Option<TimingMethod>,
+    ) {
         // Maximal tests need the day's pre-test check (assessment-safety).
         s.submit_readiness_check(on.into(), vec![], &format!("{on}T08:00:00Z"))
             .ok();
@@ -709,7 +778,7 @@ mod tests {
                 body_mass_kg: None,
                 external_load_kg: None,
                 grip_type: None,
-                timing_method: None,
+                timing_method,
                 conditions: Conditions::default(),
             },
             on.into(),
@@ -757,6 +826,37 @@ mod tests {
 
     fn region<'a>(v: &'a DashboardView, id: &str) -> &'a RegionStatus {
         v.regions.iter().find(|r| r.region_id == id).unwrap()
+    }
+
+    #[test]
+    fn timing_methods_are_not_mixed_and_sides_get_cards() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        record_timed(
+            &s,
+            "sprint-10m",
+            "2026-11-02",
+            Side::None,
+            1.90,
+            Some(TimingMethod::VideoApp),
+        );
+        record_timed(
+            &s,
+            "sprint-10m",
+            "2026-12-01",
+            Side::None,
+            1.80,
+            Some(TimingMethod::Photocells),
+        );
+        let v = s
+            .get_dashboard(PeriodKind::All, false, TODAY, 60, NOW)
+            .unwrap();
+        let c = card(&v, "assessment:sprint-10m:none");
+        assert_eq!(c.points.len(), 1);
+        assert!(c.other_sources_excluded);
+        assert_eq!(c.classification, ChangeClass::InsufficientData);
+        // A per-side metric without results has a card for each side.
+        card(&v, "assessment:side-plank:left");
+        card(&v, "assessment:side-plank:right");
     }
 
     #[test]

@@ -10,10 +10,10 @@ use crate::civil_date::CivilDate;
 
 vocabulary!(
     PeriodKind {
-        OneMonth => "1m",
-        ThreeMonths => "3m",
-        SixMonths => "6m",
-        OneYear => "1y",
+        OneMonth => "one-month",
+        ThreeMonths => "three-months",
+        SixMonths => "six-months",
+        OneYear => "one-year",
         All => "all",
     }
 );

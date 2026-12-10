@@ -8,4 +8,8 @@ export type MissingItem = { dimension: DimensionId, subdimension: string, subdim
 /**
  * None: the subdimension has no metric in the catalog.
  */
-metric_id: string | null, name: string, };
+metric_id: string | null, name: string, 
+/**
+ * Card that shows the metric (the first side for per-side metrics).
+ */
+card_key: string | null, };

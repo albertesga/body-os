@@ -106,6 +106,10 @@ pub struct MetricCard {
     pub period_compare: Option<PeriodDelta>,
     /// Results of other measurement sources exist and are not in this series.
     pub other_sources_excluded: bool,
+    /// Display and comparison step in SI (the load increment for e1RM).
+    pub display_step_si: f64,
+    /// Short citation of the threshold's source ("Markovic et al. 2004").
+    pub threshold_source: Option<String>,
 }
 
 pub struct CardInput {
@@ -225,8 +229,9 @@ pub fn build_card(
         })
         .flatten();
     let threshold = input.threshold;
-    let v = match (&current, &previous) {
-        (Some(c), Some(p)) => verdict(c.value - p.value, p.value, threshold.as_ref()),
+    // The verdict uses the same rounded difference that is shown.
+    let v = match (&change, &previous) {
+        (Some(ch), Some(p)) => verdict(ch.abs, p.value, threshold.as_ref()),
         _ => ErrorVerdict::Unknown,
     };
 
@@ -269,8 +274,10 @@ pub fn build_card(
             _ => None,
         };
         PeriodDelta {
-            verdict: match (&a, &b) {
-                (Some(a), Some(b)) => verdict(b.value - a.value, a.value, threshold.as_ref()),
+            verdict: match (&a, diff) {
+                (Some(a), Some(d)) if input.source == CardSource::Assessment => {
+                    verdict(d, a.value, threshold.as_ref())
+                }
                 _ => ErrorVerdict::Unknown,
             },
             previous: a,
@@ -307,7 +314,21 @@ pub fn build_card(
         target,
         period_compare,
         other_sources_excluded: input.other_sources_excluded,
+        display_step_si: step,
+        threshold_source: None,
     }
+}
+
+/// "Markovic et al. 2004" from the catalog's author list and year.
+/// An organisation ("American College of Sports Medicine") is kept whole.
+pub fn short_citation(authors: &str, year: u32) -> String {
+    let first_author = authors.split(',').next().unwrap_or("").trim();
+    let words: Vec<&str> = first_author.split_whitespace().collect();
+    let is_person =
+        words.len() == 2 && words[1].len() <= 3 && words[1].chars().all(|c| c.is_ascii_uppercase());
+    let name = if is_person { words[0] } else { first_author };
+    let many = authors.contains(',') || authors.contains("et al");
+    format!("{name}{} {year}", if many { " et al." } else { "" })
 }
 
 /// Stagnation rule on the e1RM sessions of the period (oldest first).
@@ -432,6 +453,20 @@ pub(crate) mod tests {
         );
         assert_eq!(c.classification, ChangeClass::Improved);
         assert_eq!(c.verdict, ErrorVerdict::Unknown);
+    }
+
+    #[test]
+    fn short_citation_names_first_author() {
+        assert_eq!(
+            short_citation("Markovic G, Dizdar D", 2004),
+            "Markovic et al. 2004"
+        );
+        assert_eq!(short_citation("Nuzzo JL", 2024), "Nuzzo 2024");
+        assert_eq!(short_citation("Riebe D, et al.", 2015), "Riebe et al. 2015");
+        assert_eq!(
+            short_citation("American College of Sports Medicine", 2021),
+            "American College of Sports Medicine 2021"
+        );
     }
 
     #[test]

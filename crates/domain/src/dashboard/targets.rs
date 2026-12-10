@@ -13,6 +13,9 @@ use crate::assessment::{Direction, Range, Side};
 use crate::civil_date::CivilDate;
 use crate::ValidationError;
 
+/// Upper bound for a target date (5 years of 366 days); product limit, not evidence.
+pub const MAX_DUE_DAYS: i64 = 5 * 366;
+
 pub const NEAR_TARGET_PCT: u32 = 80;
 /// Plausible e1RM range for a target (kg).
 pub const E1RM_TARGET_RANGE: Range = Range {
@@ -105,6 +108,12 @@ impl TargetInput {
                 return Err(ValidationError::new(
                     "due_date",
                     "La fecha del objetivo no puede ser pasada.",
+                ));
+            }
+            if d > today.add_days(MAX_DUE_DAYS) {
+                return Err(ValidationError::new(
+                    "due_date",
+                    "La fecha del objetivo es demasiado lejana (máximo 5 años).",
                 ));
             }
         }
@@ -266,6 +275,13 @@ mod tests {
         );
         assert_eq!(
             input(0.45, Side::None, Some("2026-12-09"))
+                .validate(r, false, today())
+                .unwrap_err()
+                .field,
+            "due_date"
+        );
+        assert_eq!(
+            input(0.45, Side::None, Some("2032-01-01"))
                 .validate(r, false, today())
                 .unwrap_err()
                 .field,

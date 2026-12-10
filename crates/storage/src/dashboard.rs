@@ -112,7 +112,8 @@ impl Db {
                     now
                 ],
             )?;
-            let id = tx.last_insert_rowid() as u32;
+            let id = u32::try_from(tx.last_insert_rowid())
+                .map_err(|_| StorageError::Corrupt("metric_target id".into()))?;
             tx.commit()?;
             id
         };

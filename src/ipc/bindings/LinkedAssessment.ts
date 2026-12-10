@@ -4,4 +4,8 @@ import type { EvidenceClass } from "./EvidenceClass";
 import type { SeriesPoint } from "./SeriesPoint";
 import type { Side } from "./Side";
 
-export type LinkedAssessment = { metric_id: string, name: string, side: Side, display_unit: DisplayUnit, evidence_class: EvidenceClass, latest: SeriesPoint | null, };
+export type LinkedAssessment = { metric_id: string, name: string, side: Side, display_unit: DisplayUnit, evidence_class: EvidenceClass, latest: SeriesPoint | null, 
+/**
+ * Display step in SI (load increment for e1RM tests).
+ */
+display_step_si: number, };

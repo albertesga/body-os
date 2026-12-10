@@ -38,4 +38,12 @@ best: SeriesPoint | null, classification: ChangeClass, verdict: ErrorVerdict, th
 /**
  * Results of other measurement sources exist and are not in this series.
  */
-other_sources_excluded: boolean, };
+other_sources_excluded: boolean, 
+/**
+ * Display and comparison step in SI (the load increment for e1RM).
+ */
+display_step_si: number, 
+/**
+ * Short citation of the threshold's source ("Markovic et al. 2004").
+ */
+threshold_source: string | null, };

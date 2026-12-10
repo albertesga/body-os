@@ -34,6 +34,8 @@ pub struct MissingItem {
     /// None: the subdimension has no metric in the catalog.
     pub metric_id: Option<String>,
     pub name: String,
+    /// Card that shows the metric (the first side for per-side metrics).
+    pub card_key: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -111,6 +113,7 @@ pub fn summarize(cards: &[MetricCard], map: &DimensionMap, catalog: &AssessmentC
                     subdimension_name: sub.name.clone(),
                     metric_id: None,
                     name: sub.name.clone(),
+                    card_key: None,
                 });
             }
             for m in &sub.metrics {
@@ -129,6 +132,10 @@ pub fn summarize(cards: &[MetricCard], map: &DimensionMap, catalog: &AssessmentC
                         subdimension_name: sub.name.clone(),
                         metric_id: Some(m.clone()),
                         name: def.name.es.clone(),
+                        card_key: cards
+                            .iter()
+                            .find(|c| c.ref_id == *m && c.source == super::CardSource::Assessment)
+                            .map(|c| c.key.clone()),
                     });
                 }
             }
@@ -194,13 +201,30 @@ mod tests {
 
     #[test]
     fn summary_type_has_no_score_field() {
+        let card = build_card(
+            input(
+                DisplayUnit::Cm,
+                Direction::HigherBetter,
+                vec![pt("2026-07-20", 0.38), pt("2026-11-18", 0.41)],
+            ),
+            &period(PeriodKind::All),
+            None,
+        );
         let json = serde_json::to_string(&summarize(
-            &[],
+            &[card],
             DimensionMap::bundled(),
             AssessmentCatalog::bundled(),
         ))
         .unwrap();
-        for word in ["score", "mean", "average", "rank", "total", "percent"] {
+        for word in [
+            "\"score",
+            "\"mean",
+            "\"average",
+            "\"rank",
+            "\"total",
+            "\"percent",
+            "\"overall",
+        ] {
             assert!(!json.contains(word), "{word}");
         }
     }
