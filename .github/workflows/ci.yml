@@ -26,7 +26,7 @@ jobs:
       frontend: ${{ steps.parts.outputs.frontend }}
       tauri: ${{ steps.parts.outputs.tauri }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: parts
         run: |
           echo "rust=$([ -n "$(git ls-files '*Cargo.toml')" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
@@ -37,7 +37,7 @@ jobs:
     name: OpenSpec
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -53,7 +53,7 @@ jobs:
     if: needs.detect.outputs.rust == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Tauri system dependencies
         run: |
           sudo apt-get update
@@ -72,7 +72,7 @@ jobs:
     if: needs.detect.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -92,7 +92,7 @@ jobs:
         os: [macos-latest, windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - if: startsWith(matrix.os, 'ubuntu')
         run: |
           sudo apt-get update
