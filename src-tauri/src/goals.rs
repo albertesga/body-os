@@ -10,6 +10,7 @@
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use body_os_domain::assessment::{Direction, DisplayUnit, Range, Side};
 use body_os_domain::civil_date::CivilDate;
@@ -420,7 +421,8 @@ impl AppState {
             .cloned();
         let (summary, milestones, series) = self.summarize(g, shared)?;
         Ok(GoalDetail {
-            stop_text: summary.demanding.then(|| STOP_TEXT.to_string()),
+            stop_text: (summary.demanding || summary.goal.kind == GoalKind::Performance)
+                .then(|| STOP_TEXT.to_string()),
             summary,
             stages,
             milestones,
@@ -918,6 +920,33 @@ impl AppState {
         self.get_goal(goal_id, today, utc_offset_min, now)
     }
 
+    /// Removes leftovers of interrupted imports or deletions: `.part` files and stored
+    /// names without a database row. Runs once at startup; only touches files whose
+    /// name matches the app's own naming scheme.
+    pub fn clean_media_dir(&self) {
+        let (Some(dir), Ok(db)) = (&self.media_dir, self.db()) else {
+            return;
+        };
+        let Ok(known) = db.media_file_names() else {
+            return;
+        };
+        let Ok(entries) = fs::read_dir(dir) else {
+            return;
+        };
+        for e in entries.flatten() {
+            let Some(name) = e.file_name().to_str().map(str::to_string) else {
+                continue;
+            };
+            let base = name.strip_suffix(".part").unwrap_or(&name);
+            let orphan = is_stored_name(base) && (name.ends_with(".part") || !known.contains(base));
+            if orphan && e.file_type().is_ok_and(|t| t.is_file()) {
+                if let Err(err) = fs::remove_file(e.path()) {
+                    eprintln!("[body-os] cannot remove orphan media: {err}");
+                }
+            }
+        }
+    }
+
     fn remove_media_files(&self, names: &[String]) {
         let Some(dir) = &self.media_dir else { return };
         for n in names.iter().filter(|n| is_stored_name(n)) {
@@ -1010,11 +1039,23 @@ impl AppState {
             let _ = fs::remove_file(&part);
             return Err(io(e));
         }
-        match self
-            .db()?
-            .insert_goal_media(attempt_id, t.kind(), t.mime(), &name, size, now)
-        {
-            Ok(id) => Ok(GoalMedia {
+        match self.db()?.insert_goal_media(
+            attempt_id,
+            t.mime(),
+            &name,
+            size,
+            MAX_MEDIA_PER_ATTEMPT,
+            now,
+        ) {
+            Ok(None) => {
+                // The limit is checked again inside the transaction (race-free).
+                let _ = fs::remove_file(&final_path);
+                Err(
+                    ValidationError::new("media", "Como máximo 5 fotos o vídeos por intento.")
+                        .into(),
+                )
+            }
+            Ok(Some(id)) => Ok(GoalMedia {
                 id,
                 attempt_id,
                 kind: t.kind(),
@@ -1079,6 +1120,9 @@ impl AppState {
             ("X-Content-Type-Options", "nosniff".to_string()),
         ];
         let (status, start, end) = match parse_range(range, len) {
+            // Never load more than one chunk: a large file without a usable range is
+            // answered with its first chunk as 206, so memory stays bounded.
+            ByteRange::Full if len > MAX_CHUNK => (206, 0, MAX_CHUNK - 1),
             ByteRange::Full => (200, 0, len.saturating_sub(1)),
             ByteRange::Partial { start, end } => (206, start, end.min(start + MAX_CHUNK - 1)),
             ByteRange::Unsatisfiable => {
@@ -1238,20 +1282,46 @@ pub fn delete_goal_attempt(
     state.delete_goal_attempt(attempt_id, &today, utc_offset_min, &now_utc())
 }
 
+static IMPORT_BUSY: AtomicBool = AtomicBool::new(false);
+
+/// Holds the single import slot until dropped.
+struct ImportGuard;
+
+impl ImportGuard {
+    fn acquire() -> Option<Self> {
+        IMPORT_BUSY
+            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+            .ok()
+            .map(|_| ImportGuard)
+    }
+}
+
+impl Drop for ImportGuard {
+    fn drop(&mut self) {
+        IMPORT_BUSY.store(false, Ordering::SeqCst);
+    }
+}
+
 /// Opens the native file dialog from Rust (async command: the blocking dialog must not
 /// run on the main thread) and imports the chosen file. `None` when cancelled.
 #[tauri::command]
 pub async fn attach_goal_media(
     app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
     state: State<'_, AppState>,
     attempt_id: u32,
 ) -> Result<Option<GoalMedia>, AppError> {
     use tauri_plugin_dialog::DialogExt;
+    // One import at a time: a second request while the dialog is open is refused.
+    let Some(_busy) = ImportGuard::acquire() else {
+        return Err(ValidationError::new("media", "Ya hay un archivo en proceso.").into());
+    };
     // Fail before showing the dialog when the attempt cannot take a file.
     state.media_slot(attempt_id)?;
     let picked = app
         .dialog()
         .file()
+        .set_parent(&window)
         .set_title("Añadir foto o vídeo")
         .add_filter("Foto o vídeo", DIALOG_EXTENSIONS)
         .blocking_pick_file();
@@ -1666,12 +1736,82 @@ mod tests {
             .any(|e| e.kind == GoalEventKind::TargetChanged
                 && e.from.as_deref() == Some("60")
                 && e.to.as_deref() == Some("50")));
+        // Performance attempts show the stop guideline (maximal efforts).
+        assert!(d
+            .stop_text
+            .as_deref()
+            .is_some_and(|t| t.contains("profesional")));
+        // Changing the target from Goals is the same operation as in the dashboard.
+        let d = s
+            .update_goal(
+                id,
+                GoalDetailsInput {
+                    title: "Dead hang 70 s".into(),
+                    priority: GoalPriority::High,
+                    due_date: None,
+                    target_si: Some(70.0),
+                },
+                TODAY,
+                60,
+                "2026-12-10T12:40:00Z",
+            )
+            .unwrap();
+        let active = s.db().unwrap().active_targets().unwrap();
+        assert_eq!(active.len(), 1);
+        assert_eq!(active[0].value_si, 70.0);
+        assert_eq!(d.summary.target_si, Some(70.0));
+        assert!(d
+            .events
+            .iter()
+            .any(|e| e.kind == GoalEventKind::TargetChanged
+                && e.from.as_deref() == Some("50")
+                && e.to.as_deref() == Some("70")));
+        assert!(d
+            .events
+            .iter()
+            .any(|e| e.kind == GoalEventKind::DetailsChanged));
         // Archived without replacement: "Sin target activo".
         let t = s.db().unwrap().active_targets().unwrap()[0].id;
         s.archive_metric_target(t, NOW).unwrap();
         let d = s.get_goal(id, TODAY, 60, NOW).unwrap();
         assert!(!d.summary.has_active_target);
         assert_eq!(d.summary.target_si, None);
+    }
+
+    #[test]
+    fn list_orders_by_priority_and_unmarking_a_stage_is_logged() {
+        let s = state();
+        let low = {
+            let mut i = base(GoalKind::Skill, "Front lever");
+            i.skill_id = Some("front-lever".into());
+            i.priority = GoalPriority::Low;
+            s.create_goal(i, TODAY, 60, NOW).unwrap()
+        };
+        let high = {
+            let mut i = base(GoalKind::Skill, "Pull-up");
+            i.skill_id = Some("pull-up".into());
+            i.priority = GoalPriority::High;
+            s.create_goal(i, TODAY, 60, NOW).unwrap()
+        };
+        let ids: Vec<u32> = s
+            .list_goals(TODAY, 60, NOW)
+            .unwrap()
+            .iter()
+            .map(|g| g.goal.id)
+            .collect();
+        assert_eq!(ids, vec![high.summary.goal.id, low.summary.goal.id]);
+        // Marking and unmarking a stage by hand both stay in the history.
+        let g = high.summary.goal.id;
+        let st = high.stages[0].id;
+        s.set_stage_reached(g, st, true, TODAY, 60, NOW).unwrap();
+        let d = s
+            .set_stage_reached(g, st, false, TODAY, 60, "2026-12-10T12:10:00Z")
+            .unwrap();
+        assert!(d.stages[0].reached_at.is_none());
+        assert!(d
+            .events
+            .iter()
+            .any(|e| e.kind == GoalEventKind::StageUnreached));
     }
 
     #[test]
@@ -1814,6 +1954,44 @@ mod tests {
     }
 
     #[test]
+    fn large_media_is_served_in_bounded_chunks_and_orphans_are_cleaned() {
+        let (s, tmp) = with_media();
+        let d = l_sit(&s);
+        let a = s
+            .record_goal_attempt(
+                attempt(d.summary.goal.id, Some(d.stages[2].id)),
+                TODAY,
+                60,
+                NOW,
+            )
+            .unwrap()
+            .attempt_id;
+        let src = jpeg(tmp.path(), "big.jpg", 6 * 1024 * 1024);
+        let m = s.import_media(a, &src, [0x33; 16], NOW).unwrap();
+        // Without a Range header a large file is never loaded whole.
+        for range in [None, Some("bytes=0-1,5-9"), Some("items=0-1")] {
+            let r = s.serve_media("GET", &format!("/{}", m.id), range);
+            assert_eq!((r.status, r.body.len() as u64), (206, MAX_CHUNK));
+            assert!(r.headers.contains(&(
+                "Content-Range",
+                format!("bytes 0-{}/{}", MAX_CHUNK - 1, 6 * 1024 * 1024)
+            )));
+        }
+        // Startup cleanup removes `.part` leftovers and unregistered stored names only.
+        let dir = tmp.path().join("goal-media");
+        let part = dir.join(format!("{}.mp4.part", "44".repeat(16)));
+        let orphan = dir.join(format!("{}.png", "55".repeat(16)));
+        let foreign = dir.join("notes.txt");
+        for p in [&part, &orphan, &foreign] {
+            fs::write(p, b"x").unwrap();
+        }
+        s.clean_media_dir();
+        assert!(!part.exists() && !orphan.exists());
+        assert!(foreign.exists());
+        assert!(dir.join(format!("{}.jpg", "33".repeat(16))).is_file());
+    }
+
+    #[test]
     fn deleting_an_attempt_removes_its_files_and_keeps_stages() {
         let (s, tmp) = with_media();
         let d = l_sit(&s);
@@ -1854,6 +2032,7 @@ mod tests {
         i.skill_id = Some("handstand-push-up".into());
         let d = s.create_goal(i, TODAY, 60, NOW).unwrap();
         assert!(d.summary.demanding);
-        assert!(d.stop_text.unwrap().contains("Detén el intento"));
+        let stop = d.stop_text.unwrap();
+        assert!(stop.contains("Detén el intento") && stop.contains("profesional sanitario"));
     }
 }

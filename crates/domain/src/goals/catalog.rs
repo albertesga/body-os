@@ -122,6 +122,9 @@ impl GoalCatalog {
                         .map_err(|e| format!("{id}: {}", e.message))?;
                 }
             }
+            if s.level == SkillLevel::Advanced && !s.demanding {
+                return Err(format!("{id}: una habilidad avanzada debe ser exigente"));
+            }
             if let Some(src) = &s.source {
                 let verified = assessments
                     .source(src)
@@ -248,6 +251,28 @@ mod tests {
                 value: 10.0
             })
         );
+    }
+
+    #[test]
+    fn advanced_skills_are_demanding() {
+        assert!(cat()
+            .skills
+            .iter()
+            .filter(|s| s.level == SkillLevel::Advanced)
+            .all(|s| s.demanding));
+        let mut bad = cat().clone();
+        assert!(bad
+            .check_integrity(AssessmentCatalog::bundled(), ExerciseCatalog::bundled())
+            .is_ok());
+        let s = bad
+            .skills
+            .iter_mut()
+            .find(|s| s.id == "side-split")
+            .unwrap();
+        s.demanding = false;
+        assert!(bad
+            .check_integrity(AssessmentCatalog::bundled(), ExerciseCatalog::bundled())
+            .is_err());
     }
 
     #[test]

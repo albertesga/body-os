@@ -184,6 +184,14 @@ describe("GoalsScreen", () => {
     const form = screen.getByRole("form", { name: "Registrar intento" });
     expect(within(form).getByRole("note")).toHaveTextContent(/Detén el intento.*sin referencia verificada/);
   });
+
+  it("shows the pain advice with referral before recording any other attempt", async () => {
+    const { user } = setup({ get_goal: () => lsitDetail(1) });
+    const art = await openLsit(user);
+    await user.click(within(art).getByRole("button", { name: "Registrar intento" }));
+    const form = screen.getByRole("form", { name: "Registrar intento" });
+    expect(within(form).getByRole("note")).toHaveTextContent(/para\. Si persiste, consulta a un profesional sanitario/);
+  });
 });
 
 describe("Stopwatch", () => {

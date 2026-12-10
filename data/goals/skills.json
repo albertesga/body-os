@@ -403,7 +403,7 @@
         },
         {
           "name": {
-            "es": "Pino libre",
+            "es": "Pino libre, sabiendo salir con rueda o paso",
             "en": "Freestanding handstand"
           },
           "criterion": null
@@ -576,7 +576,7 @@
       "stages": [
         {
           "name": {
-            "es": "Sentadilla a una pierna hasta banco",
+            "es": "Sentadilla a una pierna hasta banco (por pierna)",
             "en": "Box pistol squat"
           },
           "criterion": {
@@ -586,7 +586,7 @@
         },
         {
           "name": {
-            "es": "Pistol con apoyo de manos",
+            "es": "Pistol con apoyo de manos (por pierna)",
             "en": "Assisted pistol squat"
           },
           "criterion": {
@@ -596,7 +596,7 @@
         },
         {
           "name": {
-            "es": "Negativa de pistol",
+            "es": "Negativa de pistol (por pierna)",
             "en": "Pistol squat negative"
           },
           "criterion": {
@@ -606,7 +606,7 @@
         },
         {
           "name": {
-            "es": "Pistol",
+            "es": "Pistol (cada pierna)",
             "en": "Pistol squat"
           },
           "criterion": {
@@ -1046,7 +1046,7 @@
         "en": "Side split"
       },
       "level": "advanced",
-      "demanding": false,
+      "demanding": true,
       "description": "Piernas abiertas a los lados con la cadera hacia el suelo.",
       "source": null,
       "stages": [
@@ -1530,7 +1530,7 @@
       "stages": [
         {
           "name": {
-            "es": "Posición de cosaco con apoyo",
+            "es": "Posición de cosaco con apoyo (por lado)",
             "en": "Supported cossack hold"
           },
           "criterion": {
@@ -1540,7 +1540,7 @@
         },
         {
           "name": {
-            "es": "Sentadilla cosaca con apoyo",
+            "es": "Sentadilla cosaca con apoyo (por lado)",
             "en": "Assisted cossack squat"
           },
           "criterion": {
@@ -1550,7 +1550,7 @@
         },
         {
           "name": {
-            "es": "Sentadilla cosaca sin apoyo",
+            "es": "Sentadilla cosaca sin apoyo (por lado)",
             "en": "Cossack squat"
           },
           "criterion": {
@@ -1560,7 +1560,7 @@
         },
         {
           "name": {
-            "es": "Sentadilla cosaca con talón apoyado y recorrido completo",
+            "es": "Sentadilla cosaca con talón apoyado y recorrido completo (por lado)",
             "en": "Full-depth cossack squat, heel down"
           },
           "criterion": {
@@ -1594,7 +1594,7 @@
         },
         {
           "name": {
-            "es": "Sit-through lento a ambos lados",
+            "es": "Sit-through lento (por lado)",
             "en": "Slow sit-through both sides"
           },
           "criterion": {
@@ -1604,7 +1604,7 @@
         },
         {
           "name": {
-            "es": "Sit-through fluido",
+            "es": "Sit-through fluido (total, alternando)",
             "en": "Fluid sit-through"
           },
           "criterion": {
@@ -1638,7 +1638,7 @@
       "stages": [
         {
           "name": {
-            "es": "Sin peso, paso a paso",
+            "es": "Sin peso, paso a paso (por lado)",
             "en": "Unloaded, step by step"
           },
           "criterion": {
@@ -1648,7 +1648,7 @@
         },
         {
           "name": {
-            "es": "Con un zapato sobre el puño",
+            "es": "Con un zapato sobre el puño (por lado)",
             "en": "Shoe on fist"
           },
           "criterion": {
@@ -1658,7 +1658,7 @@
         },
         {
           "name": {
-            "es": "Con kettlebell ligera",
+            "es": "Con kettlebell ligera (por lado)",
             "en": "Light kettlebell"
           },
           "criterion": {
@@ -1668,7 +1668,7 @@
         },
         {
           "name": {
-            "es": "Con kettlebell moderada",
+            "es": "Con kettlebell moderada (por lado)",
             "en": "Moderate kettlebell"
           },
           "criterion": {

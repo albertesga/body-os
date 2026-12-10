@@ -24,8 +24,9 @@ sin etapas o criterios fuera de rango.
 Cada etapa SHALL tener nombre y un criterio opcional: segundos de mantenimiento,
 repeticiones o "logrado" (sin número). Las etapas de L-sit MUST ser: support hold, tuck
 L-sit, one-leg L-sit, full L-sit, L-sit de 10 s y L-sit de 20 s; las de handstand: pike
-hold, wall walk, chest-to-wall handstand, wall shoulder taps, freestanding handstand y
-handstand de 10 s.
+hold, wall walk, chest-to-wall handstand, wall shoulder taps, freestanding handstand (sabiendo
+salir con rueda o paso) y handstand de 10 s. En ejercicios unilaterales el nombre de la etapa
+MUST indicar si las repeticiones son por lado.
 
 #### Scenario: Etapa con criterio de tiempo
 - **WHEN** el usuario consulta la etapa 5 de L-sit
@@ -61,10 +62,20 @@ MUST NOT permitir quitar una etapa lograda.
 
 ### Requirement: Aviso de seguridad en habilidades exigentes
 Las habilidades marcadas como exigentes (nivel avanzado o carga alta en muñecas, hombros o
-columna) SHALL mostrar antes de registrar un intento la pauta de parada de la app (detener
-ante dolor, mareo o cualquier síntoma inusual y no reanudar ese día), rotulada "sin
-referencia verificada". El texto MUST NOT diagnosticar ni dar consejo médico.
+columna) y los objetivos de rendimiento SHALL mostrar antes de registrar un intento la pauta
+de parada de la app (detener ante dolor, mareo o cualquier síntoma inusual, no reanudar ese
+día y consultar a un profesional sanitario si persiste o se repite), rotulada "sin referencia
+verificada". El texto MUST NOT diagnosticar.
 
 #### Scenario: Aviso en handstand push-up
 - **WHEN** el usuario va a registrar un intento de handstand push-up
-- **THEN** ve la pauta de parada antes del botón de guardar
+- **THEN** ve la pauta de parada, con la derivación a un profesional, antes del botón de guardar
+
+### Requirement: Consejo de dolor en el resto de intentos
+Los intentos sin pauta de parada SHALL mostrar el consejo breve de dolor con derivación a un
+profesional sanitario. Toda habilidad avanzada del catálogo MUST estar marcada exigente; si
+no, la carga del catálogo falla.
+
+#### Scenario: Consejo de dolor en una habilidad no exigente
+- **WHEN** el usuario va a registrar un intento de L-sit
+- **THEN** ve "Si el dolor aparece al entrenar, para. Si persiste, consulta a un profesional sanitario."

@@ -4,6 +4,7 @@ import type { AttemptResult } from "../../ipc/bindings/AttemptResult";
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import { parseNumber } from "../../shared/units";
 import { nowTime, toUtcInstant } from "../assessment/labels";
+import { PAIN_ADVICE } from "../workout/labels";
 import { PRACTICE_NOTE, criterionText, fromUnit, unitLabel } from "./labels";
 import { Stopwatch } from "./Stopwatch";
 
@@ -67,9 +68,13 @@ export function AttemptForm(props: {
 
   return (
     <form className="attempt-form" onSubmit={(e) => void submit(e)} aria-label="Registrar intento">
-      {detail.stop_text && (
+      {detail.stop_text ? (
         <p className="banner banner-warn" role="note">
           {detail.stop_text} <span className="muted">(pauta de la app, sin referencia verificada)</span>
+        </p>
+      ) : (
+        <p className="muted small" role="note">
+          {PAIN_ADVICE}
         </p>
       )}
       {isPerf && (

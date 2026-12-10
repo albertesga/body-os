@@ -27,7 +27,7 @@ destino. El cálculo de progreso usa `dashboard::targets::status` tal cual.
 
 ### D2. Dominio en `crates/domain/src/goals/`
 - `catalog.rs`: carga y valida `data/goals/skills.json` (ids, categorías, etapas 2–20,
-  criterio `hold_s` 1–600 / `reps` 1–100 / `none`, `source` id de `sources` o `null`,
+  criterio `seconds` 1–600 / `reps` 1–100 / `none`, `source` id de `sources` o `null`,
   `demanding: bool`) y las 7 plantillas de rendimiento (ids de métrica existentes).
 - `goal.rs`: tipos `Goal`, `GoalInput`, `Stage`, `Milestone`, validación (título, unidad de
   la lista de evaluación + `stage`, rango por unidad, fecha ≤5 años con `MAX_DUE_DAYS`).
@@ -43,7 +43,7 @@ goal(id, kind skill|performance|free, title, category, skill_id NULL, target_kin
      ref_id NULL, side, unit, direction, start_si NULL, target_si NULL, due_date NULL,
      priority high|medium|low, status active|paused|completed|abandoned,
      completed_at NULL, created_at)
-goal_stage(id, goal_id, position, name, criterion_kind none|hold_s|reps,
+goal_stage(id, goal_id, position, name, criterion_kind none|seconds|reps,
            criterion_value NULL, reached_at NULL, removed_at NULL)
 goal_milestone(id, goal_id, value_si, reached_at NULL)
 goal_attempt(id, goal_id, stage_id NULL, performed_at, performed_on, success,

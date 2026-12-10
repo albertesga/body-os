@@ -16,6 +16,7 @@ use crate::ValidationError;
 /// Upper bound for a target date (5 years of 366 days); product limit, not evidence.
 pub const MAX_DUE_DAYS: i64 = 5 * 366;
 
+/// "Cerca del objetivo" from this share of the way: product threshold, no reference.
 pub const NEAR_TARGET_PCT: u32 = 80;
 /// Plausible e1RM range for a target (kg).
 pub const E1RM_TARGET_RANGE: Range = Range {

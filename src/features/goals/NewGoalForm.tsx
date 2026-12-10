@@ -232,7 +232,7 @@ export function NewGoalForm(props: { catalog: GoalCatalog; today: string; onCrea
                   <button type="button" className="chip" aria-pressed={skill?.id === s.id} onClick={() => chooseSkill(s)}>
                     <span>{s.name.es}</span>
                     <span className="chip-hint">
-                      {LEVEL_LABELS[s.level]} · {s.stages.length} etapas{s.demanding ? " · exigente" : ""}
+                      Nivel orientativo: {LEVEL_LABELS[s.level].toLowerCase()} · {s.stages.length} etapas{s.demanding ? " · exigente" : ""}
                     </span>
                   </button>
                 </li>

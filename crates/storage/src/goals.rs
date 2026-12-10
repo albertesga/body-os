@@ -749,12 +749,17 @@ impl Db {
     pub fn insert_goal_media(
         &self,
         attempt_id: u32,
-        kind: MediaKind,
         mime: &str,
         file_name: &str,
         size_bytes: u64,
+        max_per_attempt: usize,
         now: &str,
-    ) -> Result<u32> {
+    ) -> Result<Option<u32>> {
+        let kind = if mime.starts_with("video/") {
+            MediaKind::Video
+        } else {
+            MediaKind::Photo
+        };
         let mut conn = self.conn();
         let tx = conn.transaction()?;
         let goal_id: u32 = tx.query_row(
@@ -762,6 +767,14 @@ impl Db {
             [attempt_id],
             |r| r.get(0),
         )?;
+        let count: i64 = tx.query_row(
+            "SELECT count(*) FROM goal_media WHERE attempt_id = ?1",
+            [attempt_id],
+            |r| r.get(0),
+        )?;
+        if count as usize >= max_per_attempt {
+            return Ok(None);
+        }
         tx.execute(
             "INSERT INTO goal_media (attempt_id, kind, mime, file_name, size_bytes, created_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -786,7 +799,15 @@ impl Db {
             &NewEvent::new(GoalEventKind::MediaAdded).label(label),
         )?;
         tx.commit()?;
-        Ok(id)
+        Ok(Some(id))
+    }
+
+    /// File names of every registered media file (for orphan cleanup).
+    pub fn media_file_names(&self) -> Result<std::collections::HashSet<String>> {
+        let conn = self.conn();
+        let mut st = conn.prepare("SELECT file_name FROM goal_media")?;
+        let rows = st.query_map([], |r| r.get::<_, String>(0))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
     /// Removes a media record; returns its file name.
@@ -943,14 +964,28 @@ mod tests {
             .unwrap();
         db.insert_goal_media(
             a,
-            MediaKind::Video,
             "video/mp4",
             &format!("{}.mp4", "a".repeat(32)),
             1000,
+            1,
             NOW,
         )
-        .unwrap();
+        .unwrap()
+        .expect("slot");
         assert_eq!(db.count_attempt_media(a).unwrap(), 1);
+        // The per-attempt limit is enforced inside the transaction.
+        let full = db
+            .insert_goal_media(
+                a,
+                "image/jpeg",
+                &format!("{}.jpg", "b".repeat(32)),
+                10,
+                1,
+                NOW,
+            )
+            .unwrap();
+        assert!(full.is_none());
+        assert_eq!(db.media_file_names().unwrap().len(), 1);
         let st = db.goal_stages(id).unwrap();
         assert_eq!(st[1].reached_at.as_deref(), Some("2026-12-09T18:00:00Z"));
         let files = db

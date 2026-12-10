@@ -306,7 +306,11 @@ export function GoalDetailView(props: {
         <div>
           <dt>Progreso</dt>
           <dd>
-            <ProgressBar pct={s.progress_pct} label={`Progreso de ${g.title}`} /> <span className="muted small">{TARGET_STATE_LABELS[s.state]}</span>
+            <ProgressBar pct={s.progress_pct} label={`Progreso de ${g.title}`} />{" "}
+            <span className="muted small">
+              {TARGET_STATE_LABELS[s.state]}
+              {g.kind === "skill" ? " · etapas logradas sobre el total, no mide la dificultad" : ""}
+            </span>
           </dd>
         </div>
         <div>

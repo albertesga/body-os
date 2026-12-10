@@ -160,7 +160,7 @@ pub enum ByteRange {
 }
 
 /// Parses a single `bytes=` range (`a-b`, `a-`, `-n`). Multiple ranges or other units
-/// are served whole, which HTTP allows.
+/// fall back to `Full`; the server still caps the body at one chunk.
 pub fn parse_range(header: Option<&str>, len: u64) -> ByteRange {
     let Some(spec) = header.and_then(|h| h.trim().strip_prefix("bytes=")) else {
         return ByteRange::Full;

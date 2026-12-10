@@ -161,6 +161,7 @@ pub const MAX_REPS: f64 = 1000.0;
 pub const MAX_CRITERION_SECONDS: f64 = 600.0;
 pub const MAX_CRITERION_REPS: f64 = 100.0;
 
-/// Stop guideline shown before recording an attempt of a demanding skill. App
+/// Stop guideline shown before recording an attempt of a demanding skill or a
+/// performance goal (attempts there are usually maximal efforts), with referral. App
 /// guideline without a verified reference (as in assessment); never medical advice.
-pub const STOP_TEXT: &str = "Detén el intento ante dolor, mareo, dolor u opresión en el pecho, falta de aire desproporcionada, palpitaciones o cualquier síntoma inusual, y no lo repitas ese día.";
+pub const STOP_TEXT: &str = "Detén el intento ante dolor, mareo, dolor u opresión en el pecho, falta de aire desproporcionada, palpitaciones o cualquier síntoma inusual, y no lo repitas ese día. Si el dolor o los síntomas persisten o se repiten, consulta a un profesional sanitario.";

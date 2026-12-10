@@ -9,6 +9,8 @@ mod plan;
 mod workout;
 
 use body_os_storage::Db;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
 use tauri::Manager;
 
 use commands::AppState;
@@ -16,6 +18,15 @@ use commands::AppState;
 const DB_FILE: &str = "body-os.sqlite3";
 const MEDIA_DIR: &str = "goal-media";
 const MEDIA_SCHEME: &str = "bodyos-media";
+const MAX_MEDIA_REQUESTS: usize = 8;
+static MEDIA_REQUESTS: AtomicUsize = AtomicUsize::new(0);
+
+fn media_status(status: u16) -> tauri::http::Response<Vec<u8>> {
+    tauri::http::Response::builder()
+        .status(status)
+        .body(Vec::new())
+        .expect("static response")
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -25,6 +36,18 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         // Read-only goal media by numeric id: bodyos-media://localhost/<id>.
         .register_asynchronous_uri_scheme_protocol(MEDIA_SCHEME, |ctx, request, responder| {
+            // Only the main window may read media (defense in depth).
+            if ctx.webview_label() != "main" {
+                responder.respond(media_status(403));
+                return;
+            }
+            // Bounded concurrency: each request reads at most one chunk, and at most
+            // MAX_MEDIA_REQUESTS run at once.
+            if MEDIA_REQUESTS.fetch_add(1, Ordering::SeqCst) >= MAX_MEDIA_REQUESTS {
+                MEDIA_REQUESTS.fetch_sub(1, Ordering::SeqCst);
+                responder.respond(media_status(503));
+                return;
+            }
             let app = ctx.app_handle().clone();
             let method = request.method().as_str().to_string();
             let path = request.uri().path().to_string();
@@ -47,6 +70,7 @@ pub fn run() {
                         .body(Vec::new())
                         .expect("static response")
                 });
+                MEDIA_REQUESTS.fetch_sub(1, Ordering::SeqCst);
                 responder.respond(resp);
             });
         })
@@ -57,7 +81,9 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             let media = dir.join(MEDIA_DIR);
             std::fs::create_dir_all(&media)?;
-            app.manage(AppState::new(Db::open(&dir.join(DB_FILE))).with_media_dir(media));
+            let state = AppState::new(Db::open(&dir.join(DB_FILE))).with_media_dir(media);
+            state.clean_media_dir();
+            app.manage(state);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
