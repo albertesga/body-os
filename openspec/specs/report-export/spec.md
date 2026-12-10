@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-monthly-and-annual-reports. Update Purpose after archive.
+Exportación de un informe guardado a PDF, CSV o JSON desde la instantánea, con el diálogo de guardar abierto en Rust y sin dar rutas ni permisos a la WebView.
 
 ## Requirements
 

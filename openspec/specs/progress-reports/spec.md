@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-monthly-and-annual-reports. Update Purpose after archive.
+Informes mensuales y anuales generados desde el historial local: secciones de entrenamiento, adherencia, dimensiones físicas, objetivos, marcas, métricas que faltan y prioridades, guardados como instantánea inmutable.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-monthly-and-annual-reports. Update Purpose after archive.
+Comparaciones honestas de cada serie del informe con sus referencias (mes anterior, hace 3 y 12 meses; año anterior e inicio del año) y estado en texto que no afirma mejora dentro del error de medición.
 
 ## Requirements
 
