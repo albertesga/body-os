@@ -38,7 +38,7 @@ data/exercises/     # catálogo de ejercicios versionado (JSON)
 ## Flujo de trabajo: spec-driven automático (OpenSpec 2.3)
 - **Autorización permanente de Tito**: en este repo, una petición de cambio de comportamiento autoriza planificar **e implementar** en el mismo turno. No hace falta que diga propose, apply ni archive.
 - Toda petición así pasa por la skill `spec-autopilot`: explorar si hace falta → proponer (`openspec/changes/<change>/`) → implementar → verificar → archivar en `openspec/specs/`.
-- Se para a preguntar solo en las puertas de `spec-autopilot` (ambigüedad relevante, seguridad, migración destructiva, dependencia nueva, ciencia sin fuente, más de ~15 tareas).
+- Los cambios pequeños van solos. Se para, enseña la spec y espera el OK de Tito solo si el change tiene **más de 8 tareas** o toca **datos, migraciones, permisos o seguridad** (detalle en `spec-autopilot`, fase 3).
 - Preguntas, erratas y cambios solo de documentación no usan OpenSpec.
 - El hook `guard-edit` impide editar código de la app (`src/`, `src-tauri/src/`, `crates/`) sin un change activo. Para desactivarlo puntualmente: `BODYOS_SPEC_GUARD=off`.
 - `openspec/specs/` es la fuente de verdad del comportamiento actual.

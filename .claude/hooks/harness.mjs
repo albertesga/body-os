@@ -59,7 +59,8 @@ switch (mode) {
     readStdin();
     out({ hookSpecificOutput: { hookEventName: "UserPromptSubmit", additionalContext:
       `${summary(activeChanges())} Si la petición cambia comportamiento de la app, aplica spec-autopilot ` +
-      "sin esperar a que el usuario diga propose/apply. Si es pregunta o cambio trivial, no." } });
+      "sin esperar a que el usuario diga propose/apply. Para a pedir OK solo si el change tiene más de 8 tareas " +
+      "o toca datos, migraciones, permisos o seguridad. Si es pregunta o cambio trivial, no." } });
     break;
   }
   case "guard-bash": {
