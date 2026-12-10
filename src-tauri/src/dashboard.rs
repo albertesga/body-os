@@ -4,7 +4,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use body_os_domain::assessment::compare::{threshold, timing_differs, Point};
+use body_os_domain::assessment::compare::{threshold, timing_differs, Point, Threshold};
 use body_os_domain::assessment::{
     AssessmentCatalog, Direction, DisplayUnit, EvidenceClass, MetricSpec, Side, ValueKind,
 };
@@ -33,7 +33,7 @@ use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
 
 /// (exercise id, name, load increment, e1RM sessions).
-type TrainingSeries = (String, String, f64, Vec<SeriesPoint>);
+pub(crate) type TrainingSeries = (String, String, f64, Vec<SeriesPoint>);
 
 /// Weeks of done/planned volume shown in the muscle panel.
 const MUSCLE_WEEKS: i64 = 8;
@@ -105,7 +105,7 @@ pub struct MusclePerformance {
     pub targets: Vec<MuscleTarget>,
 }
 
-fn series_key(source: CardSource, ref_id: &str, side: Side) -> String {
+pub(crate) fn series_key(source: CardSource, ref_id: &str, side: Side) -> String {
     match source {
         CardSource::Assessment => format!("assessment:{ref_id}:{}", side.as_id()),
         CardSource::Training => format!("training:{ref_id}"),
@@ -136,7 +136,7 @@ fn check_id(id: &str, field: &str) -> Result<(), ValidationError> {
 /// Splits an assessment metric's points into one series per side, keeping the
 /// measurement source and timing method of the latest point (never mixed). Returns
 /// (side, points, other sources excluded).
-fn assessment_series(points: &[Point]) -> Vec<(Side, Vec<SeriesPoint>, bool)> {
+pub(crate) fn assessment_series(points: &[Point]) -> Vec<(Side, Vec<Point>, bool)> {
     let mut by_side: BTreeMap<Side, Vec<&Point>> = BTreeMap::new();
     for p in points {
         by_side.entry(p.side).or_default().push(p);
@@ -150,16 +150,38 @@ fn assessment_series(points: &[Point]) -> Vec<(Side, Vec<SeriesPoint>, bool)> {
             let source = latest.map(|p| p.source);
             // Same source and, when both carry one, the same timing or measuring
             // method (as assessment comparison does): never mix them in one series.
-            let kept: Vec<SeriesPoint> = pts
+            let kept: Vec<Point> = pts
                 .iter()
                 .filter(|p| Some(p.source) == source)
                 .filter(|p| latest.is_none_or(|l| !timing_differs(l, p)))
-                .map(|p| to_series(p))
+                .map(|p| (*p).clone())
                 .collect();
             let excluded = kept.len() < pts.len();
             (side, kept, excluded)
         })
         .collect()
+}
+
+/// One assessment series as the dashboard shows it (shared with reports).
+pub(crate) struct AssessmentSeries {
+    pub spec: MetricSpec,
+    pub dimension: DimensionId,
+    pub subdimension: String,
+    pub threshold: Option<Threshold>,
+    pub threshold_source: Option<String>,
+    pub increment_kg: Option<f64>,
+    pub side: Side,
+    pub points: Vec<Point>,
+    pub other_sources_excluded: bool,
+}
+
+/// e1RM sessions of one trained external-load exercise (shared with reports).
+pub(crate) struct TrainingE1rm {
+    pub exercise_id: String,
+    pub name: String,
+    pub increment_kg: f64,
+    /// (point, session id), oldest first.
+    pub points: Vec<(SeriesPoint, u32)>,
 }
 
 impl AppState {
@@ -189,8 +211,8 @@ impl AppState {
         Ok(specs)
     }
 
-    /// e1RM sessions (local date, value) of every trained external-load exercise.
-    fn training_series(&self, offset_min: i32) -> Result<Vec<TrainingSeries>, AppError> {
+    /// e1RM sessions of every trained external-load exercise, with their session ids.
+    pub(crate) fn training_e1rm(&self, offset_min: i32) -> Result<Vec<TrainingE1rm>, AppError> {
         let mut out = Vec::new();
         for id in self.db()?.trained_exercise_ids()? {
             let (external, increment) = self.external_and_increment(&id)?;
@@ -199,56 +221,56 @@ impl AppState {
             }
             let name = self.with_library(|lib| Ok(lib.exercise(&id).map(|e| e.name.es.clone())))?;
             let progress = self.get_exercise_progress(&id, None)?;
-            let points: Vec<SeriesPoint> = progress
+            let points: Vec<(SeriesPoint, u32)> = progress
                 .points
                 .iter()
                 .filter_map(|p| {
-                    Some(SeriesPoint {
-                        on: local_date(&p.started_at, offset_min)?.to_string(),
-                        at: p.started_at.clone(),
-                        value: p.e1rm_kg?,
-                        estimated: true,
-                    })
+                    Some((
+                        SeriesPoint {
+                            on: local_date(&p.started_at, offset_min)?.to_string(),
+                            at: p.started_at.clone(),
+                            value: p.e1rm_kg?,
+                            estimated: true,
+                        },
+                        p.session_id,
+                    ))
                 })
                 .collect();
             if !points.is_empty() {
-                out.push((id.clone(), name.unwrap_or(id), increment, points));
+                out.push(TrainingE1rm {
+                    exercise_id: id.clone(),
+                    name: name.unwrap_or(id),
+                    increment_kg: increment,
+                    points,
+                });
             }
         }
         Ok(out)
     }
 
-    pub fn get_dashboard(
+    /// e1RM sessions (local date, value) of every trained external-load exercise.
+    pub(crate) fn training_series(&self, offset_min: i32) -> Result<Vec<TrainingSeries>, AppError> {
+        Ok(self
+            .training_e1rm(offset_min)?
+            .into_iter()
+            .map(|t| {
+                let pts = t.points.into_iter().map(|(p, _)| p).collect();
+                (t.exercise_id, t.name, t.increment_kg, pts)
+            })
+            .collect())
+    }
+
+    /// Every assessment series of the dashboard: catalog metrics placed by the
+    /// dimension map, the user's own metrics by category, one per side, with the
+    /// verified threshold and the display increment.
+    pub(crate) fn all_assessment_series(
         &self,
-        period: PeriodKind,
-        compare_previous: bool,
-        today: &str,
-        utc_offset_min: i32,
-        now: &str,
-    ) -> Result<DashboardView, AppError> {
-        let offset = validate_offset(utc_offset_min)?;
-        let today = self.today(today, now)?;
-        let range = PeriodRange::current(period, today);
-        let previous = range.previous();
-        let prev_for_cards = previous.as_ref().filter(|_| compare_previous);
-        let db = self.db()?;
+        points: &BTreeMap<String, Vec<Point>>,
+    ) -> Result<Vec<AssessmentSeries>, AppError> {
         let catalog = AssessmentCatalog::bundled();
         let map = DimensionMap::bundled();
-        let targets = db.active_targets()?;
-        let target_for = |kind: TargetKind, id: &str, side: Side| {
-            targets
-                .iter()
-                .find(|t| t.kind == kind && t.ref_id == id && t.side == side)
-                .cloned()
-        };
-
-        let mut points: BTreeMap<String, Vec<Point>> = BTreeMap::new();
-        for (metric, p) in db.comparison_points(None)? {
-            points.entry(metric).or_default().push(p);
-        }
         let with_results: BTreeSet<String> = points.keys().cloned().collect();
-
-        let mut cards: Vec<MetricCard> = Vec::new();
+        let mut out = Vec::new();
         for spec in self.dashboard_specs(&with_results)? {
             let (dimension, sub) = match catalog.metric(&spec.id) {
                 Some(_) => match map.place(&spec.id) {
@@ -281,32 +303,143 @@ impl AppState {
                 },
                 _ => None,
             };
-            let source = t.as_ref().and_then(|t| catalog.source(&t.source_id));
+            let source = t
+                .as_ref()
+                .and_then(|t| catalog.source(&t.source_id))
+                .map(|s| short_citation(&s.authors, s.year));
             for (side, pts, excluded) in series {
-                let mut card = build_card(
-                    CardInput {
-                        key: series_key(CardSource::Assessment, &spec.id, side),
-                        source: CardSource::Assessment,
-                        ref_id: spec.id.clone(),
-                        side,
-                        name: spec.name.clone(),
-                        dimension,
-                        subdimension: sub.clone(),
-                        unit: spec.display_unit,
-                        direction: spec.direction,
-                        evidence_class: spec.evidence_class,
-                        points: pts,
-                        threshold: t.clone(),
-                        increment_kg: increment,
-                        target: target_for(TargetKind::Assessment, &spec.id, side),
-                        other_sources_excluded: excluded,
-                    },
-                    &range,
-                    prev_for_cards,
-                );
-                card.threshold_source = source.map(|s| short_citation(&s.authors, s.year));
-                cards.push(card);
+                out.push(AssessmentSeries {
+                    spec: spec.clone(),
+                    dimension,
+                    subdimension: sub.clone(),
+                    threshold: t.clone(),
+                    threshold_source: source.clone(),
+                    increment_kg: increment,
+                    side,
+                    points: pts,
+                    other_sources_excluded: excluded,
+                });
             }
+        }
+        Ok(out)
+    }
+
+    /// Activity and strength trend per region for the local dates `in_range` accepts
+    /// (shared by the dashboard and the reports).
+    pub(crate) fn regions_for(
+        &self,
+        in_range: &dyn Fn(&str) -> bool,
+        offset: i32,
+        points: &BTreeMap<String, Vec<Point>>,
+        training: &[TrainingSeries],
+    ) -> Result<Vec<RegionStatus>, AppError> {
+        let db = self.db()?;
+        let catalog = AssessmentCatalog::bundled();
+        let in_period =
+            |utc: &str| local_date(utc, offset).is_some_and(|d| in_range(&d.to_string()));
+        let sets = db.completed_working_sets(None)?;
+        let selection = db.get_active_exercise_selection()?;
+        self.with_library(|lib| {
+            let trained = primary_muscles(
+                sets.iter()
+                    .filter(|s| in_period(&s.started_at))
+                    .map(|s| s.exercise_id.as_str()),
+                lib,
+            );
+            let assessed_exercises: Vec<&str> = points
+                .iter()
+                .filter(|(_, pts)| pts.iter().any(|p| in_range(&p.performed_on)))
+                .filter_map(|(m, _)| catalog.metric(m)?.exercise_id.as_deref())
+                .collect();
+            let assessed = primary_muscles(assessed_exercises, lib);
+            let period_points: BTreeMap<&str, Vec<SeriesPoint>> = training
+                .iter()
+                .map(|(id, _, _, pts)| {
+                    (
+                        id.as_str(),
+                        pts.iter().filter(|p| in_range(&p.on)).cloned().collect(),
+                    )
+                })
+                .collect();
+            let mut refs: BTreeMap<String, ReferenceSeries> = BTreeMap::new();
+            for s in selection
+                .iter()
+                .filter(|s| s.role == body_os_domain::exercise::SelectionRole::Reference)
+            {
+                let external = body_os_domain::workout::is_external(lib.exercise(&s.exercise_id));
+                refs.insert(
+                    s.muscle_id.clone(),
+                    ReferenceSeries {
+                        exercise_id: &s.exercise_id,
+                        external,
+                        points: period_points.get(s.exercise_id.as_str()).map_or(&[], |v| v),
+                    },
+                );
+            }
+            let selected: BTreeSet<String> = db.get_muscle_selection()?.into_iter().collect();
+            Ok(region_statuses(
+                self.catalog,
+                &selected,
+                &trained,
+                &assessed,
+                &refs,
+            ))
+        })
+    }
+
+    pub fn get_dashboard(
+        &self,
+        period: PeriodKind,
+        compare_previous: bool,
+        today: &str,
+        utc_offset_min: i32,
+        now: &str,
+    ) -> Result<DashboardView, AppError> {
+        let offset = validate_offset(utc_offset_min)?;
+        let today = self.today(today, now)?;
+        let range = PeriodRange::current(period, today);
+        let previous = range.previous();
+        let prev_for_cards = previous.as_ref().filter(|_| compare_previous);
+        let db = self.db()?;
+        let catalog = AssessmentCatalog::bundled();
+        let map = DimensionMap::bundled();
+        let targets = db.active_targets()?;
+        let target_for = |kind: TargetKind, id: &str, side: Side| {
+            targets
+                .iter()
+                .find(|t| t.kind == kind && t.ref_id == id && t.side == side)
+                .cloned()
+        };
+
+        let mut points: BTreeMap<String, Vec<Point>> = BTreeMap::new();
+        for (metric, p) in db.comparison_points(None)? {
+            points.entry(metric).or_default().push(p);
+        }
+        let mut cards: Vec<MetricCard> = Vec::new();
+        for a in self.all_assessment_series(&points)? {
+            let mut card = build_card(
+                CardInput {
+                    key: series_key(CardSource::Assessment, &a.spec.id, a.side),
+                    source: CardSource::Assessment,
+                    ref_id: a.spec.id.clone(),
+                    side: a.side,
+                    name: a.spec.name.clone(),
+                    dimension: a.dimension,
+                    subdimension: a.subdimension,
+                    unit: a.spec.display_unit,
+                    direction: a.spec.direction,
+                    evidence_class: a.spec.evidence_class,
+                    points: a.points.iter().map(to_series).collect(),
+                    threshold: a.threshold,
+                    increment_kg: a.increment_kg,
+                    target: target_for(TargetKind::Assessment, &a.spec.id, a.side),
+                    other_sources_excluded: a.other_sources_excluded,
+                },
+                &range,
+                prev_for_cards,
+            );
+            card.threshold_source = a.threshold_source;
+            cards.push(card);
         }
 
         let (train_dim, train_sub) = map.training_place();
@@ -338,59 +471,7 @@ impl AppState {
         let summary = summarize(&cards, map, catalog);
 
         // Body map: activity and strength trend per region, for the period.
-        let in_period =
-            |utc: &str| local_date(utc, offset).is_some_and(|d| range.contains(&d.to_string()));
-        let sets = db.completed_working_sets(None)?;
-        let selection = db.get_active_exercise_selection()?;
-        let regions = self.with_library(|lib| {
-            let trained = primary_muscles(
-                sets.iter()
-                    .filter(|s| in_period(&s.started_at))
-                    .map(|s| s.exercise_id.as_str()),
-                lib,
-            );
-            let assessed_exercises: Vec<&str> = points
-                .iter()
-                .filter(|(_, pts)| pts.iter().any(|p| range.contains(&p.performed_on)))
-                .filter_map(|(m, _)| catalog.metric(m)?.exercise_id.as_deref())
-                .collect();
-            let assessed = primary_muscles(assessed_exercises, lib);
-            let period_points: BTreeMap<&str, Vec<SeriesPoint>> = training
-                .iter()
-                .map(|(id, _, _, pts)| {
-                    (
-                        id.as_str(),
-                        pts.iter()
-                            .filter(|p| range.contains(&p.on))
-                            .cloned()
-                            .collect(),
-                    )
-                })
-                .collect();
-            let mut refs: BTreeMap<String, ReferenceSeries> = BTreeMap::new();
-            for s in selection
-                .iter()
-                .filter(|s| s.role == body_os_domain::exercise::SelectionRole::Reference)
-            {
-                let external = body_os_domain::workout::is_external(lib.exercise(&s.exercise_id));
-                refs.insert(
-                    s.muscle_id.clone(),
-                    ReferenceSeries {
-                        exercise_id: &s.exercise_id,
-                        external,
-                        points: period_points.get(s.exercise_id.as_str()).map_or(&[], |v| v),
-                    },
-                );
-            }
-            let selected: BTreeSet<String> = db.get_muscle_selection()?.into_iter().collect();
-            Ok(region_statuses(
-                self.catalog,
-                &selected,
-                &trained,
-                &assessed,
-                &refs,
-            ))
-        })?;
+        let regions = self.regions_for(&|d: &str| range.contains(d), offset, &points, &training)?;
 
         let dimensions = map
             .dimensions
@@ -730,7 +811,7 @@ pub fn archive_metric_target(state: State<'_, AppState>, target_id: u32) -> Resu
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::plan::tests::state_with_profile;
     use crate::workout::StartWorkout;
@@ -789,7 +870,7 @@ mod tests {
     }
 
     /// One closed free session on `on` with `sets` sets of `exercise` at `load` × 5 RIR 1.
-    fn train(s: &AppState, on: &str, exercise: &str, load: f64, sets: usize) {
+    pub(crate) fn train(s: &AppState, on: &str, exercise: &str, load: f64, sets: usize) {
         s.start_workout(StartWorkout::Free, on, &format!("{on}T10:00:00Z"))
             .unwrap();
         let v = s.add_workout_exercise(exercise).unwrap();

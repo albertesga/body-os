@@ -1,23 +1,6 @@
+import geometry from "../../../../data/anatomy/body-map-geometry.json";
+import { toView } from "./shared";
 import type { ViewGeometry } from "./types";
 
 /** Anterior view, viewer-left half (the subject's right side), mirrored. */
-export const ANTERIOR: ViewGeometry = {
-  view: "anterior",
-  shapes: [
-    { regionId: "trapezius-upper", points: [[184, 136], [171, 150], [145, 158], [126, 166], [150, 166], [176, 160], [187, 150]] },
-    { regionId: "deltoid-lateral", points: [[110, 168], [97, 176], [90, 196], [88, 222], [92, 246], [99, 240], [100, 214], [104, 192], [115, 177]] },
-    { regionId: "deltoid-anterior", points: [[116, 175], [106, 191], [102, 214], [101, 238], [109, 246], [119, 228], [126, 202], [130, 182], [123, 170]] },
-    { regionId: "pectoralis-major-clavicular", points: [[197, 170], [172, 166], [143, 170], [129, 182], [127, 198], [152, 200], [176, 202], [197, 204]] },
-    { regionId: "pectoralis-major-sternocostal", points: [[197, 208], [176, 206], [151, 204], [126, 202], [122, 218], [126, 241], [142, 258], [166, 264], [188, 262], [197, 256]] },
-    { regionId: "biceps-brachii", points: [[113, 250], [104, 254], [98, 276], [97, 300], [100, 322], [107, 330], [112, 314], [115, 286], [116, 264]] },
-    { regionId: "brachialis", points: [[96, 284], [91, 302], [91, 324], [97, 340], [101, 326], [97, 304]] },
-    { regionId: "forearm-flexors", points: [[105, 340], [96, 346], [86, 376], [78, 410], [72, 444], [75, 462], [83, 460], [91, 426], [99, 392], [107, 356]] },
-    { regionId: "rectus-abdominis", points: [[197, 270], [181, 270], [175, 300], [173, 340], [175, 382], [181, 422], [190, 456], [197, 462]] },
-    { regionId: "obliques", points: [[171, 268], [150, 264], [133, 282], [129, 322], [131, 370], [135, 410], [151, 432], [176, 444], [172, 402], [168, 352], [168, 302]] },
-    { regionId: "transversus-abdominis", points: [[176, 302], [151, 300], [137, 330], [137, 382], [151, 420], [178, 440], [176, 382]] },
-    { regionId: "quadriceps", points: [[180, 470], [160, 452], [140, 452], [131, 492], [133, 542], [139, 592], [147, 630], [161, 640], [176, 628], [180, 600], [170, 580], [166, 540], [172, 502]] },
-    { regionId: "adductors", points: [[196, 490], [184, 488], [174, 502], [168, 540], [172, 580], [181, 598], [188, 560], [194, 522]] },
-    { regionId: "gastrocnemius", points: [[177, 668], [172, 700], [172, 740], [178, 762], [182, 722], [182, 682]] },
-    { regionId: "tibialis-anterior", points: [[151, 664], [143, 690], [143, 732], [147, 780], [153, 814], [160, 812], [160, 770], [160, 720], [163, 680]] },
-  ],
-};
+export const ANTERIOR: ViewGeometry = toView("anterior", geometry.views.anterior);

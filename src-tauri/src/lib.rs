@@ -6,6 +6,7 @@ mod error;
 mod exercises;
 mod goals;
 mod plan;
+mod report;
 mod workout;
 
 use body_os_storage::Db;
@@ -160,6 +161,12 @@ pub fn run() {
             goals::delete_goal_attempt,
             goals::attach_goal_media,
             goals::delete_goal_media,
+            report::generate_monthly_report,
+            report::generate_annual_report,
+            report::list_reports,
+            report::get_report,
+            report::delete_report,
+            report::export_report,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");

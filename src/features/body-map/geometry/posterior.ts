@@ -1,25 +1,6 @@
+import geometry from "../../../../data/anatomy/body-map-geometry.json";
+import { toView } from "./shared";
 import type { ViewGeometry } from "./types";
 
 /** Posterior view, viewer-left half (the subject's left side), mirrored. */
-export const POSTERIOR: ViewGeometry = {
-  view: "posterior",
-  shapes: [
-    { regionId: "trapezius-upper", points: [[198, 118], [186, 124], [182, 145], [160, 157], [130, 167], [150, 174], [180, 178], [198, 182]] },
-    { regionId: "trapezius-middle", points: [[198, 185], [178, 181], [150, 178], [131, 173], [141, 191], [166, 206], [198, 215]] },
-    { regionId: "rhomboids", points: [[197, 190], [176, 192], [161, 215], [163, 245], [179, 250], [197, 240]] },
-    { regionId: "trapezius-lower", points: [[198, 218], [167, 208], [159, 230], [170, 260], [186, 290], [198, 300]] },
-    { regionId: "deltoid-lateral", points: [[108, 169], [96, 177], [89, 197], [88, 224], [91, 243], [95, 236], [92, 210], [97, 188], [110, 176]] },
-    { regionId: "deltoid-posterior", points: [[128, 171], [111, 174], [99, 187], [94, 211], [97, 238], [106, 238], [113, 216], [124, 196], [134, 180]] },
-    { regionId: "latissimus-dorsi", points: [[151, 214], [133, 222], [123, 242], [121, 270], [127, 305], [137, 340], [151, 368], [166, 385], [178, 380], [176, 345], [170, 310], [164, 280], [158, 252], [156, 230]] },
-    { regionId: "triceps-brachii", points: [[115, 242], [101, 244], [93, 264], [91, 296], [95, 326], [104, 336], [112, 316], [116, 286], [118, 260]] },
-    { regionId: "forearm-extensors", points: [[105, 342], [93, 347], [83, 377], [75, 411], [70, 445], [74, 462], [82, 460], [90, 426], [98, 392], [108, 360]] },
-    { regionId: "erector-spinae", points: [[197, 300], [186, 302], [181, 332], [179, 372], [181, 410], [187, 440], [197, 450]] },
-    { regionId: "obliques", points: [[131, 346], [129, 382], [131, 410], [143, 420], [153, 396], [147, 370]] },
-    { regionId: "gluteus-medius", points: [[166, 400], [141, 405], [127, 425], [125, 445], [141, 441], [163, 431], [177, 421]] },
-    { regionId: "gluteus-maximus", points: [[196, 426], [176, 423], [150, 437], [129, 451], [127, 481], [135, 511], [161, 521], [186, 513], [198, 500]] },
-    { regionId: "adductors", points: [[196, 506], [188, 516], [186, 546], [190, 580], [194, 560], [198, 530]] },
-    { regionId: "hamstrings", points: [[185, 521], [160, 526], [137, 521], [133, 561], [139, 601], [147, 631], [161, 641], [176, 633], [184, 601], [186, 561]] },
-    { regionId: "gastrocnemius", points: [[177, 651], [157, 651], [145, 681], [143, 721], [151, 751], [165, 753], [177, 741], [183, 701]] },
-    { regionId: "soleus", points: [[151, 755], [145, 745], [143, 762], [147, 796], [153, 816], [165, 816], [177, 791], [179, 761], [165, 758]] },
-  ],
-};
+export const POSTERIOR: ViewGeometry = toView("posterior", geometry.views.posterior);

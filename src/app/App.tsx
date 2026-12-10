@@ -12,6 +12,7 @@ import { PlanScreen } from "../features/plan/PlanScreen";
 import { HistoryScreen } from "../features/history/HistoryScreen";
 import { AssessmentScreen } from "../features/assessment/AssessmentScreen";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
+import { ReportsScreen } from "../features/reports/ReportsScreen";
 import { TrainingSettingsPanel } from "../features/settings/TrainingSettingsPanel";
 import { StartWorkoutPanel } from "../features/workout/StartWorkoutPanel";
 import { WorkoutScreen } from "../features/workout/WorkoutScreen";
@@ -24,7 +25,7 @@ type State =
   | { kind: "onboarding" }
   | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null; metricId?: string | null };
 
-type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "goals" | "settings";
+type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "goals" | "reports" | "settings";
 
 /** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
 function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
@@ -127,6 +128,9 @@ export function App(props: { today?: string }) {
           <button type="button" className="nav-btn" aria-current={state.screen === "goals" ? "page" : undefined} onClick={() => go("goals")}>
             Objetivos
           </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "reports" ? "page" : undefined} onClick={() => go("reports")}>
+            Informes
+          </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             Ajustes
           </button>
@@ -192,6 +196,8 @@ export function App(props: { today?: string }) {
             t.kind === "assessment" ? setState({ ...state, screen: "assessment", metricId: t.ref_id }) : void goWorkout()
           }
         />
+      ) : state.screen === "reports" ? (
+        <ReportsScreen today={today} />
       ) : (
         <>
           <SettingsScreen

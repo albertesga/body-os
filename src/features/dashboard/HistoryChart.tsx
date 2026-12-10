@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { DisplayUnit } from "../../ipc/bindings/DisplayUnit";
 import type { SeriesPoint } from "../../ipc/bindings/SeriesPoint";
-import { formatNumber } from "../../shared/units";
+import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
+import { KG_PER_LB, formatNumber } from "../../shared/units";
 import { UNIT_LABELS, toUnit } from "../assessment/labels";
 import { niceStep } from "../history/ProgressChart";
 import { fmt, fmtDay } from "./labels";
@@ -23,6 +24,8 @@ export function HistoryChart(props: {
   step?: number;
   target?: number | null;
   compact?: boolean;
+  /** Shows kg series in pounds when "lb" (reports follow the training settings). */
+  weightUnit?: WeightUnit;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const { points, unit } = props;
@@ -30,8 +33,12 @@ export function HistoryChart(props: {
   const pad = props.compact ? { l: 4, r: 4, t: 6, b: 6 } : PAD;
   if (points.length === 0)
     return props.compact ? null : <p className="muted small chart-empty">Sin datos en este periodo.</p>;
-  const vals = points.map((p) => toUnit(p.value, unit));
-  const target = props.target === null || props.target === undefined ? null : toUnit(props.target, unit);
+  const lb = unit === "kg" && props.weightUnit === "lb";
+  const show = (si: number) => (lb ? si / KG_PER_LB : toUnit(si, unit));
+  const unitLabel = lb ? "lb" : UNIT_LABELS[unit];
+  const valueText = (si: number) => (lb ? `${formatNumber(Math.round(show(si) * 10) / 10)} lb` : fmt(si, unit, props.step));
+  const vals = points.map((p) => show(p.value));
+  const target = props.target === null || props.target === undefined ? null : show(props.target);
   const all = target === null ? vals : [...vals, target];
   const lo = Math.min(...all);
   const hi = Math.max(...all);
@@ -61,7 +68,7 @@ export function HistoryChart(props: {
   return (
     <figure className="chart">
       <figcaption>
-        {props.title} ({UNIT_LABELS[unit]}){dashed ? " · línea discontinua: estimación" : ""}
+        {props.title} ({unitLabel}){dashed ? " · línea discontinua: estimación" : ""}
       </figcaption>
       <div className="chart-wrap">
         <svg
@@ -105,7 +112,7 @@ export function HistoryChart(props: {
             <g className="chart-hover" pointerEvents="none">
               <line x1={x(hp.on)} x2={x(hp.on)} y1={pad.t} y2={h - pad.b} stroke="var(--line-strong)" />
               <text x={Math.min(x(hp.on) + 8, W - 150)} y={pad.t + 12} className="chart-label">
-                {fmtDay(hp.on)} · {fmt(hp.value, unit, props.step)}
+                {fmtDay(hp.on)} · {valueText(hp.value)}
               </text>
             </g>
           )}
@@ -126,7 +133,7 @@ export function HistoryChart(props: {
               <tr key={p.at}>
                 <td>{fmtDay(p.on)}</td>
                 <td>
-                  {fmt(p.value, unit, props.step)}
+                  {valueText(p.value)}
                   {p.estimated ? " (estimación)" : ""}
                 </td>
               </tr>
