@@ -454,16 +454,18 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .history-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .history-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px; }
 .history-item p { margin: 2px 0 0; }
+.inline-form fieldset { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 6px 10px 10px; margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.inline-form legend { font-size: 0.8rem; color: var(--text-dim); padding: 0 4px; }
 .comparison { display: flex; flex-direction: column; gap: 8px; }
 .chart { margin: 0; display: flex; flex-direction: column; gap: 8px; }
 .chart figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
 .chart .legend { display: inline-flex; gap: 14px; margin: 0; }
 .legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); }
-.chart-wrap { position: relative; }
+.chart-wrap { position: relative; max-width: 760px; }
 .chart-wrap svg { width: 100%; height: auto; display: block; }
 .chart-axis { fill: var(--text-faint); font-size: 11px; font-variant-numeric: tabular-nums; }
 .chart-label { fill: var(--text-dim); font-size: 11px; }
-.chart-tip { position: absolute; top: 6px; right: 6px; background: var(--bg-elev-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 0.82rem; pointer-events: none; }
+.chart-tip { display: flex; flex-direction: column; gap: 2px; position: absolute; top: 6px; right: 6px; background: var(--bg-elev-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 0.82rem; pointer-events: none; }
 .training-settings { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
 .training-settings .form-row label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--text-dim); }
 .training-settings .form-row input { width: 90px; }

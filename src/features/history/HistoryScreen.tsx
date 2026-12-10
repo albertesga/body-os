@@ -7,7 +7,7 @@ import type { PeriodComparison } from "../../ipc/bindings/PeriodComparison";
 import type { PeriodStats } from "../../ipc/bindings/PeriodStats";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
-import { addDays, addMonths, todayIso } from "../../shared/dates";
+import { addDays, todayIso } from "../../shared/dates";
 import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared/units";
 import { ExerciseCard } from "../workout/ExerciseCard";
 import { ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
@@ -118,8 +118,9 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
   const [progress, setProgress] = useState<ExerciseProgress>();
   const [cmp, setCmp] = useState<PeriodComparison>();
   const [error, setError] = useState<string>();
-  const [p1, setP1] = useState({ from: addMonths(props.today, -2), to: addMonths(props.today, -1) });
-  const [p2, setP2] = useState({ from: addMonths(props.today, -1), to: addDays(props.today, 1) });
+  // Default: the last four weeks against the four before them.
+  const [p1, setP1] = useState({ from: addDays(props.today, -55), to: addDays(props.today, -27) });
+  const [p2, setP2] = useState({ from: addDays(props.today, -27), to: addDays(props.today, 1) });
 
   const selectExercise = (id: string) => {
     setExerciseId(id);

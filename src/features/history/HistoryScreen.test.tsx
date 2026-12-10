@@ -70,3 +70,13 @@ describe("HistoryScreen", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("Dentro de la variabilidad normal o sin datos suficientes");
   });
 });
+
+describe("niceStep", () => {
+  it("rounds the tick step to 1, 2, 2.5 or 5 × 10^k", async () => {
+    const { niceStep } = await import("./ProgressChart");
+    expect(niceStep(7)).toBe(10);
+    expect(niceStep(2.2)).toBe(2.5);
+    expect(niceStep(0.3)).toBe(0.5);
+    expect(niceStep(40)).toBe(50);
+  });
+});

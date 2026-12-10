@@ -12,6 +12,13 @@ const W = 640;
 const H = 240;
 const PAD = { l: 48, r: 96, t: 16, b: 28 };
 
+/** Round tick step: 1, 2, 2.5 or 5 × 10^k. */
+export function niceStep(raw: number): number {
+  const p = 10 ** Math.floor(Math.log10(raw));
+  const m = raw / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+}
+
 type Series = { name: string; color: string; dashed: boolean; values: (number | null)[] };
 
 export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightUnit }) {
@@ -28,13 +35,13 @@ export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightU
   if (pts.length === 0 || all.length === 0) return <p className="muted">Sin registros de este ejercicio.</p>;
   const lo = Math.min(...all);
   const hi = Math.max(...all);
-  const span = hi - lo || Math.max(1, hi * 0.1);
-  const y0 = Math.max(0, lo - span * 0.15);
-  const y1 = hi + span * 0.15;
+  const step = niceStep((hi - lo || Math.max(1, hi * 0.1)) / 3);
+  const y0 = Math.max(0, Math.floor(lo / step) * step - (lo % step === 0 ? step : 0));
+  const y1 = Math.ceil(hi / step) * step + (hi % step === 0 ? step : 0);
   const x = (i: number) => PAD.l + (pts.length === 1 ? (W - PAD.l - PAD.r) / 2 : (i * (W - PAD.l - PAD.r)) / (pts.length - 1));
   const y = (v: number) => PAD.t + (1 - (v - y0) / (y1 - y0)) * (H - PAD.t - PAD.b);
-  const ticks = [y0, (y0 + y1) / 2, y1];
-  const yUnit = p.external_load ? unit : "reps";
+  const ticks: number[] = [];
+  for (let t = y0; t <= y1 + step / 2; t += step) ticks.push(Math.round(t * 100) / 100);
   const date = (s: string) => new Date(s).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
   const h = hover === null ? null : pts[hover];
 
@@ -79,9 +86,6 @@ export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightU
               </text>
             </g>
           ))}
-          <text x={PAD.l - 6} y={PAD.t - 4} textAnchor="end" className="chart-axis">
-            {yUnit}
-          </text>
           {pts.map((pt, i) =>
             i === 0 || i === pts.length - 1 ? (
               <text key={pt.session_id} x={x(i)} y={H - 8} textAnchor="middle" className="chart-axis">
