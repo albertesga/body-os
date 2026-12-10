@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Static checks of the Body OS Claude Code environment. No dependencies, read-only.
-// Usage: node scripts/check-env.mjs [--plugins]
+// Usage: node scripts/check-env.mjs [--plugins] [--live]
 //   --plugins  also check, with `claude plugin list --json`, that the 4 official
 //              plugins are installed and enabled for this project.
+//   --live     start Claude Code headless in this folder and read what it really
+//              loads (skills, subagents, plugins) from its `system/init` message.
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -74,6 +76,30 @@ if (process.argv.includes("--plugins")) {
       else ok(`${p} (${entry.scope}, v${entry.version})`);
     }
   } catch (e) { fail(`no se pudo ejecutar claude plugin list: ${e.message.split("\n")[0]}`); }
+}
+
+if (process.argv.includes("--live")) {
+  console.log("Lo que carga Claude Code de verdad (claude -p, mensaje init):");
+  let init = null, raw = "";
+  try {
+    raw = execFileSync("claude", ["-p", "--output-format", "stream-json", "--verbose", "--max-turns", "1", "Responde solo: ok"],
+      { cwd: ROOT, encoding: "utf8", timeout: 180_000, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (e) { raw = `${e.stdout || ""}`; } // auth errors still print the init message first
+  for (const line of raw.split("\n")) {
+    try { const d = JSON.parse(line); if (d.type === "system" && d.subtype === "init") { init = d; break; } } catch {}
+  }
+  if (!init) fail("claude -p no devolvió el mensaje init; ejecuta `claude` en esta carpeta para ver el error");
+  else {
+    const skills = (init.skills || []).map(String);
+    const missingSkills = [...DOMAIN_SKILLS, "openspec-propose"].filter((s) => !skills.includes(s));
+    missingSkills.length ? fail(`skills no cargadas: ${missingSkills.join(", ")}`) : ok(`${skills.length} skills cargadas, incluidas las ${DOMAIN_SKILLS.length} del proyecto y openspec-*`);
+    const agents = (init.agents || []).map(String);
+    const missingAgents = AGENTS.filter((a) => !agents.includes(a));
+    missingAgents.length ? fail(`subagentes no cargados: ${missingAgents.join(", ")}`) : ok("3 subagentes del proyecto cargados");
+    const plugins = (init.plugins || []).flatMap((p) => [p.name, String(p.source || "").split("@")[0]]);
+    const missingPlugins = PLUGINS.filter((p) => !plugins.includes(p));
+    missingPlugins.length ? fail(`plugins no cargados: ${missingPlugins.join(", ")}`) : ok("4 plugins oficiales cargados");
+  }
 }
 
 console.log(failures ? `\n${failures} fallo(s).` : "\nTodo correcto.");

@@ -6,6 +6,7 @@
 #   bash scripts/setup.sh            # pregunta antes de cada instalación
 #   bash scripts/setup.sh --yes      # instala sin preguntar
 #   bash scripts/setup.sh --check    # solo comprueba, no instala nada
+#   bash scripts/setup.sh --no-smoke # sin arrancar Claude Code para verificar
 #
 # Compatible con el bash 3.2 de macOS. Idempotente: lo que ya está instalado se deja como está. No lee ni escribe
 # secretos (.env, claves, tokens) y no usa sudo.
@@ -23,7 +24,7 @@ for arg in "$@"; do
     --check) CHECK_ONLY=1 ;;
     --no-smoke) SMOKE="no" ;;
     --smoke) SMOKE="yes" ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "Opción desconocida: $arg" >&2; exit 2 ;;
   esac
 done
@@ -65,7 +66,6 @@ if [[ "$OS" == "Darwin" ]]; then
     xcode-select --install || true
     echo "  Termina la instalación en la ventana de macOS y vuelve a ejecutar este script."; exit 0
   else warn "Faltan las Xcode Command Line Tools: xcode-select --install"; fi
-  if has brew; then ok "Homebrew"; else warn "Homebrew no está instalado (https://brew.sh). Se usa solo para instalar Node si falta."; fi
 elif [[ "$OS" == "Linux" ]]; then
   if has pkg-config && pkg-config --exists webkit2gtk-4.1 2>/dev/null; then ok "webkit2gtk-4.1"
   else warn "Faltan dependencias de Tauri. En Debian/Ubuntu: sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev"; fi
@@ -95,12 +95,10 @@ else warn "Rust no está instalado: https://rustup.rs"; fi
 
 bold "3. Node.js (>= $NODE_MIN)"
 node_ok() { has node && version_ge "$(node -v | sed 's/^v//')" "$NODE_MIN"; }
-if ! node_ok; then
-  if [[ "$OS" == "Darwin" ]] && has brew && confirm "Node $NODE_MIN o superior no está disponible. ¿Instalar Node con Homebrew?"; then
-    brew install node
-  fi
-fi
-if node_ok; then ok "Node $(node -v)"; else warn "Necesitas Node >= $NODE_MIN (https://nodejs.org). Los hooks y OpenSpec lo usan."; fi
+# No se instala Node con Homebrew a propósito: `brew install node` arrastra dependencias
+# (p. ej. openssl@4) que desenlazan otras versiones ya instaladas en el sistema.
+if node_ok; then ok "Node $(node -v)"
+else warn "Necesitas Node >= $NODE_MIN (hooks y OpenSpec). Instálalo con el instalador LTS de https://nodejs.org o con tu gestor de versiones (nvm, fnm, volta) y vuelve a ejecutar el script."; fi
 
 bold "4. OpenSpec $OPENSPEC_VERSION"
 openspec_version() { openspec --version 2>/dev/null | grep -Eo '[0-9]+\.[0-9]+\.[0-9]+' | head -n1; }
@@ -149,21 +147,12 @@ if node_ok; then
   fi
 fi
 
-bold "7. Prueba real con Claude (opcional, gasta unos pocos tokens)"
-run_smoke=0
-if [[ "$SMOKE" == "yes" ]]; then run_smoke=1
-elif [[ "$SMOKE" == "ask" && $CHECK_ONLY -eq 0 ]] && has claude && confirm "¿Pedir a Claude que liste las skills que detecta?"; then run_smoke=1; fi
-if [[ $run_smoke -eq 1 ]]; then
-  out="$(claude -p "Sin usar herramientas, lista solo los nombres de las skills que tienes disponibles en este proyecto, uno por línea." 2>&1 || true)"
-  missing=()
-  for s in tauri-desktop-engineering fitness-science exercise-library training-programming \
-           fitness-assessments performance-analytics spec-autopilot openspec-propose; do
-    grep -q "$s" <<<"$out" || missing+=("$s")
-  done
-  if [[ ${#missing[@]} -eq 0 ]]; then ok "Claude detecta las skills del proyecto"
-  else warn "Claude no menciona: ${missing[*]}. Abre 'claude' en esta carpeta, acepta la confianza y revisa /skills."; fi
+bold "7. Lo que carga Claude Code de verdad"
+if [[ "$SMOKE" != "no" ]] && has claude && node_ok; then
+  if node scripts/check-env.mjs --live | sed -n '/^Lo que carga/,$p'; then ok "Claude carga skills, subagentes y plugins"
+  else warn "Claude Code no carga todo lo esperado (ver arriba). Abre 'claude' aquí, acepta la confianza y revisa /skills y /plugin."; fi
 else
-  echo "  Omitida. Para hacerla: bash scripts/setup.sh --smoke"
+  echo "  Omitida (--no-smoke, o falta claude o Node)."
 fi
 
 bold "Resumen"
