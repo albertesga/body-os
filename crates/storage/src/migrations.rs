@@ -10,6 +10,7 @@ use crate::{Result, StorageError};
 pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0001_initial.sql"),
     include_str!("../migrations/0002_exercises.sql"),
+    include_str!("../migrations/0003_training_plan.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -122,7 +123,7 @@ mod tests {
             tx.commit().unwrap();
         }
         let db = Db::open(&path).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 2);
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
         assert_eq!(
             db.get_muscle_selection().unwrap(),
             vec!["quadriceps".to_string()]
@@ -145,6 +146,37 @@ mod tests {
             .is_err());
         assert!(db
             .execute_raw("INSERT INTO custom_exercise VALUES ('x', 'n', 'squat', 'beginner', 'compound', NULL, NULL, 't', 't', NULL)")
+            .is_err());
+    }
+
+    #[test]
+    fn upgrade_from_version_2_keeps_selection_and_adds_plan_tables() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v2.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            tx.execute_batch(MIGRATIONS[0]).unwrap();
+            tx.execute_batch(MIGRATIONS[1]).unwrap();
+            tx.pragma_update(None, "user_version", 2).unwrap();
+            tx.execute(
+                "INSERT INTO user_exercise_selection (muscle_id, exercise_id, role, started_at) VALUES ('quadriceps', 'leg-press', 'reference', 't')",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), 3);
+        assert_eq!(db.get_active_exercise_selection().unwrap().len(), 1);
+        assert_eq!(db.indirect_factor().unwrap(), 0.5);
+        assert!(db.weekly_pattern().unwrap().is_empty());
+        // Strength entries need a routine; other kinds must not have one.
+        assert!(db
+            .execute_raw("INSERT INTO calendar_entry (date, kind, title, status, from_pattern, moved_manually, created_at, updated_at) VALUES ('2026-12-07', 'strength', 'x', 'pending', 0, 0, 't', 't')")
+            .is_err());
+        assert!(db
+            .execute_raw("INSERT INTO calendar_entry (date, kind, title, status, from_pattern, moved_manually, created_at, updated_at) VALUES ('07/12/2026', 'sport', 'x', 'pending', 0, 0, 't', 't')")
             .is_err());
     }
 }

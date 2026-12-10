@@ -2,8 +2,10 @@
 //! repositories. Callers pass already-validated domain values; this crate re-checks
 //! nothing but integrity enforced by the schema.
 
+mod calendar;
 mod exercises;
 mod migrations;
+mod plan;
 mod profile;
 mod selection;
 

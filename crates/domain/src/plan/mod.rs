@@ -18,6 +18,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::exercise::{ExerciseLookup, ValueRange};
+use crate::profile::GoalId;
 use crate::ValidationError;
 
 pub use generate::{
@@ -68,6 +69,35 @@ pub struct RoutineItem {
     pub rest_s: u32,
     /// Load guidance in Spanish (e.g. "≥80 % 1RM").
     pub load_intent: Option<String>,
+}
+
+/// One immutable saved version of a routine.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RoutineVersion {
+    pub id: u32,
+    pub routine_id: u32,
+    pub version: u32,
+    pub name: String,
+    /// Primary goal the defaults were computed for.
+    pub goal: GoalId,
+    pub target_duration_s: u32,
+    pub note: Option<String>,
+    pub created_at: String,
+    pub items: Vec<RoutineItem>,
+}
+
+/// A routine with its current (latest) version.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RoutineSummary {
+    pub id: u32,
+    pub kind: RoutineKind,
+    pub variant_of: Option<u32>,
+    pub archived: bool,
+    pub created_at: String,
+    pub version_count: u32,
+    pub current: RoutineVersion,
 }
 
 /// What the UI sends to save a new version of a routine.
