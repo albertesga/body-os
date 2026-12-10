@@ -75,7 +75,7 @@ export function VolumePanel(props: { catalog: AnatomyCatalog; today: string; ref
           <p className="muted small">
             {volume.basis === "scheduled"
               ? "Series de las sesiones de fuerza programadas o completadas esa semana."
-              : "Esa semana no tiene sesiones: se cuenta cada rutina del patrón semanal una vez."}{" "}
+              : "Esa semana no tiene sesiones: se cuenta cada rutina activa del patrón semanal una vez."}{" "}
             Es volumen planificado, no realizado.
           </p>
           <div className="form-row factor-row">
@@ -106,14 +106,14 @@ export function VolumePanel(props: { catalog: AnatomyCatalog; today: string; ref
                   <td>{g.count.direct}</td>
                   <td>{g.count.indirect}</td>
                   <td>{fmt(g.count.weighted)}</td>
-                  <td className="muted">{g.reference_sets ? `~${g.reference_sets}/sem (ACSM 2026)` : "—"}</td>
+                  <td className="muted">{g.reference_sets ? `≥${g.reference_sets}/sem (ACSM 2026)` : "—"}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {volume.groups.some((g) => g.reference_sets) && (
             <p className="muted small">
-              La referencia de ~10 series semanales por grupo es una relación dosis-respuesta de la ACSM 2026, no una obligación: no hace falta el mismo volumen en todos los músculos.
+              10 o más series semanales por grupo se asocian a más hipertrofia (dosis-respuesta, ACSM 2026). Es una referencia, no una obligación: no hace falta el mismo volumen en todos los músculos.
             </p>
           )}
           <div className="volume-map">

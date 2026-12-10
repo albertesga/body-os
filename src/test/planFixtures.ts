@@ -47,7 +47,7 @@ export const PLAN_B: RoutineItem[] = [
 
 const estimate = (items: RoutineItem[]) => 300 + items.reduce((t, i) => t + i.sets * ((i.duration_s?.max ?? 40) + i.rest_s), 0);
 
-export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; today?: string } = {}) {
+export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; today?: string; previewNotes?: string[] } = {}) {
   const today = opts.today ?? "2026-12-08";
   const state = {
     routines: [] as { id: number; kind: "a" | "b" | "extra"; variant_of: number | null; archived: boolean; versions: RoutineVersion[] }[],
@@ -127,7 +127,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
               { field: "sets", text: "Al menos 2 series por ejercicio (ACSM 2026)", verified: true },
               { field: "reps", text: "La ACSM 2026 no da rangos de repeticiones. Heurística de práctica profesional, sin referencia verificada", verified: false },
             ],
-            notes: ["Llegar al fallo es opcional."],
+            notes: ["Llegar al fallo es opcional: entrenar al fallo no mejora de forma consistente fuerza, hipertrofia ni potencia (ACSM 2026; evidencia limitada para potencia)."],
           })),
           alternatives: current.items.map((i) => (i.exercise_id === "barbell-bench-press" ? ["dumbbell-bench-press", "machine-chest-press"] : [])),
         };
@@ -175,6 +175,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
       { kind: "b", name: "Workout B", target_duration_s: 3600, items: PLAN_B, empty_slots: [], estimated_duration_s: estimate(PLAN_B) },
     ],
     unused_exercises: ["wrist-curl"],
+    notes: opts.previewNotes ?? [],
   });
 
   const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {

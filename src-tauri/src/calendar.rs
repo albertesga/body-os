@@ -19,6 +19,8 @@ use crate::error::AppError;
 
 /// Longest range one `get_calendar` call may ask for (a month view plus margins).
 const MAX_RANGE_DAYS: i64 = 62;
+/// Most entries one day can hold (sessions, sport, cardio, mobility, tests).
+const MAX_ENTRIES_PER_DAY: u32 = 10;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
@@ -80,6 +82,17 @@ impl AppState {
         self.db()?
             .calendar_entry(id)?
             .ok_or_else(|| ValidationError::new("id", "La entrada no existe.").into())
+    }
+
+    fn check_day_capacity(&self, date: CivilDate) -> Result<(), AppError> {
+        if self.db()?.entries_on(date)? >= MAX_ENTRIES_PER_DAY {
+            return Err(ValidationError::new(
+                "date",
+                format!("Un día admite como máximo {MAX_ENTRIES_PER_DAY} actividades."),
+            )
+            .into());
+        }
+        Ok(())
     }
 
     /// Entries of the entry's ISO week, to apply the two-session rule.
@@ -153,6 +166,7 @@ impl AppState {
         now: &str,
     ) -> Result<CalendarEntry, AppError> {
         let date = CivilDate::parse_field(&input.date, "date")?;
+        self.check_day_capacity(date)?;
         let (routine_id, title) = validate_activity(
             input.kind,
             input.routine_id,
@@ -186,6 +200,9 @@ impl AppState {
             EntryAction::Move { date } => {
                 let to = CivilDate::parse_field(&date, "date")?;
                 check_movable(&entry)?;
+                if to.to_string() != entry.date {
+                    self.check_day_capacity(to)?;
+                }
                 if !confirmed
                     && needs_confirmation(
                         &self.week_entries(&entry.date)?,
@@ -198,6 +215,13 @@ impl AppState {
                 db.move_calendar_entry(id, to, now)?;
             }
             EntryAction::Skip => {
+                if entry.status == EntryStatus::Completed || entry.kind == EntryKind::Rest {
+                    return Err(ValidationError::new(
+                        "status",
+                        "Solo se omite una actividad pendiente; reabre antes una completada.",
+                    )
+                    .into());
+                }
                 if !confirmed
                     && needs_confirmation(
                         &self.week_entries(&entry.date)?,
@@ -259,7 +283,9 @@ pub fn get_calendar(
     to: String,
     today: String,
 ) -> Result<CalendarView, AppError> {
-    state.get_calendar(&from, &to, &today, &now_utc())
+    let now = now_utc();
+    CivilDate::parse_local_today(&today, &now)?;
+    state.get_calendar(&from, &to, &today, &now)
 }
 
 #[tauri::command]
@@ -268,7 +294,9 @@ pub fn save_weekly_pattern(
     slots: Vec<PatternSlot>,
     today: String,
 ) -> Result<Vec<PatternSlot>, AppError> {
-    state.save_weekly_pattern(slots, &today, &now_utc())
+    let now = now_utc();
+    CivilDate::parse_local_today(&today, &now)?;
+    state.save_weekly_pattern(slots, &today, &now)
 }
 
 #[tauri::command]
@@ -445,6 +473,36 @@ mod tests {
             )
             .is_err());
         assert!(s.delete_calendar_entry(a, true).is_err());
+        assert!(s
+            .update_calendar_entry(a, EntryAction::Skip, true, "t")
+            .is_err());
+    }
+
+    #[test]
+    fn rest_days_cannot_be_skipped_and_days_have_a_cap() {
+        let (s, _, _) = setup();
+        let entry = |kind: EntryKind, title: &str| NewCalendarEntry {
+            date: "2026-12-12".into(),
+            kind,
+            routine_id: None,
+            title: Some(title.into()),
+            planned_duration_s: None,
+            note: None,
+        };
+        let rest = s
+            .add_calendar_entry(entry(EntryKind::Rest, "Descanso"), "t")
+            .unwrap();
+        assert!(s
+            .update_calendar_entry(rest.id, EntryAction::Skip, true, "t")
+            .is_err());
+        for i in 1..10 {
+            s.add_calendar_entry(entry(EntryKind::Mobility, &format!("Movilidad {i}")), "t")
+                .unwrap();
+        }
+        let err = s
+            .add_calendar_entry(entry(EntryKind::Cardio, "Bici"), "t")
+            .unwrap_err();
+        assert_eq!(err.field.as_deref(), Some("date"));
     }
 
     #[test]

@@ -246,15 +246,20 @@ impl Db {
         Ok(())
     }
 
-    /// Sets the status. Completing a strength session fixes the routine's current
-    /// version; going back to pending or skipped clears it.
+    /// Sets the status. Completing a strength session fixes the routine version that
+    /// applied on the entry's date (the latest one created on or before it, else the
+    /// first one); going back to pending or skipped clears it. `created_at` is UTC and
+    /// the entry date is local, so the match is to the day, not to the hour.
     pub fn set_calendar_status(&self, id: u32, status: EntryStatus, now: &str) -> Result<()> {
         let completed = status == EntryStatus::Completed;
         self.conn().execute(
             "UPDATE calendar_entry SET status = ?2, updated_at = ?3,
                completed_at = CASE WHEN ?4 THEN ?3 ELSE NULL END,
                routine_version_id = CASE WHEN ?4 AND routine_id IS NOT NULL THEN
-                 (SELECT id FROM routine_version v WHERE v.routine_id = calendar_entry.routine_id ORDER BY version DESC LIMIT 1)
+                 (SELECT id FROM routine_version v WHERE v.routine_id = calendar_entry.routine_id
+                    ORDER BY substr(v.created_at, 1, 10) > calendar_entry.date,
+                      CASE WHEN substr(v.created_at, 1, 10) <= calendar_entry.date THEN -v.version ELSE v.version END
+                    LIMIT 1)
                  ELSE NULL END
              WHERE id = ?1",
             params![id, status.as_id(), now, completed],
@@ -271,10 +276,38 @@ impl Db {
     }
 
     pub fn delete_calendar_entry(&self, id: u32) -> Result<bool> {
-        Ok(self
-            .conn()
-            .execute("DELETE FROM calendar_entry WHERE id = ?1", [id])?
-            == 1)
+        Ok(self.conn().execute(
+            "DELETE FROM calendar_entry WHERE id = ?1 AND status <> 'completed'",
+            [id],
+        )? == 1)
+    }
+
+    /// Number of entries on one date (to cap them).
+    pub fn entries_on(&self, date: CivilDate) -> Result<u32> {
+        Ok(self.conn().query_row(
+            "SELECT count(*) FROM calendar_entry WHERE date = ?1",
+            [date.to_string()],
+            |r| r.get(0),
+        )?)
+    }
+
+    /// Takes an archived routine out of the weekly pattern and drops its future
+    /// pending sessions that came from the pattern and were not moved by hand.
+    /// Completed, skipped and manually placed entries are kept.
+    pub fn remove_routine_from_pattern(&self, routine_id: u32, today: CivilDate) -> Result<()> {
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        tx.execute(
+            "DELETE FROM weekly_pattern WHERE routine_id = ?1",
+            [routine_id],
+        )?;
+        tx.execute(
+            "DELETE FROM calendar_entry WHERE routine_id = ?1 AND from_pattern = 1 AND moved_manually = 0
+               AND status = 'pending' AND date >= ?2",
+            params![routine_id, today.to_string()],
+        )?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// Strength sessions of a routine that are still pending (to warn on archive).
@@ -429,6 +462,72 @@ mod tests {
             (e.status, e.routine_version_id, e.completed_at),
             (EntryStatus::Skipped, None, None)
         );
+    }
+
+    #[test]
+    fn completion_uses_the_version_of_the_entry_date() {
+        let db = Db::open_in_memory().unwrap();
+        let a = db
+            .create_routine(
+                RoutineKind::A,
+                None,
+                &crate::plan::tests::input(0, 3),
+                GoalId::Strength,
+                "2026-12-01T10:00:00Z",
+            )
+            .unwrap();
+        db.save_routine_version(
+            &crate::plan::tests::input(a, 4),
+            GoalId::Strength,
+            "2026-12-09T10:00:00Z",
+        )
+        .unwrap();
+        let sets_on = |date: &str| {
+            let id = db
+                .insert_calendar_entry(d(date), EntryKind::Strength, Some(a), "A", None, None, "t")
+                .unwrap();
+            db.set_calendar_status(id, EntryStatus::Completed, "t")
+                .unwrap();
+            let v = db.calendar_entry(id).unwrap().unwrap().routine_version_id;
+            db.routine_version(v.unwrap()).unwrap().unwrap().items[0].sets
+        };
+        assert_eq!(sets_on("2026-12-07"), 3);
+        assert_eq!(sets_on("2026-12-09"), 4);
+        // Before any version: the first one.
+        assert_eq!(sets_on("2026-11-20"), 3);
+    }
+
+    #[test]
+    fn completed_entries_are_not_deleted_and_archive_cleans_the_pattern() {
+        let (db, a, b) = setup();
+        db.save_weekly_pattern(
+            &[strength(Weekday::Monday, a), strength(Weekday::Thursday, b)],
+            d("2026-12-07"),
+            "t",
+        )
+        .unwrap();
+        let week = db
+            .calendar_entries(d("2026-12-07"), d("2026-12-14"))
+            .unwrap();
+        let first_a = week.iter().find(|e| e.routine_id == Some(a)).unwrap().id;
+        db.set_calendar_status(first_a, EntryStatus::Completed, "t")
+            .unwrap();
+        assert!(!db.delete_calendar_entry(first_a).unwrap());
+        assert_eq!(db.entries_on(d("2026-12-07")).unwrap(), 1);
+
+        db.remove_routine_from_pattern(a, d("2026-12-08")).unwrap();
+        assert!(db
+            .weekly_pattern()
+            .unwrap()
+            .iter()
+            .all(|p| p.routine_id == Some(b)));
+        let left = db
+            .calendar_entries(d("2026-12-07"), d("2027-03-01"))
+            .unwrap();
+        let of_a: Vec<_> = left.iter().filter(|e| e.routine_id == Some(a)).collect();
+        assert_eq!(of_a.len(), 1);
+        assert_eq!(of_a[0].status, EntryStatus::Completed);
+        assert!(left.iter().filter(|e| e.routine_id == Some(b)).count() >= 12);
     }
 
     #[test]

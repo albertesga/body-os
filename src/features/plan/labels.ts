@@ -70,7 +70,7 @@ export const GOAL_LABELS: Partial<Record<GoalId, string>> = {
 };
 
 export const FULL_BODY_NOTE =
-  "La ACSM 2026 recomienda al menos 2 sesiones semanales que trabajen todos los grandes grupos musculares. Que sean de cuerpo completo es una elección de tu plan, no un requisito de la ACSM.";
+  "La ACSM 2026 recomienda entrenar fuerza al menos 2 veces por semana, trabajando todos los grandes grupos musculares. No exige que cada sesión sea de cuerpo completo: esa es una elección de tu plan.";
 
 export const WEIGHTED_NOTE =
   "Estimación ponderada: directas + factor × indirectas. Es una convención de la app, no una equivalencia fisiológica.";

@@ -43,7 +43,8 @@ export const api = {
   saveRoutineVersion: (input: RoutineVersionInput) => invoke<PlanOverview>("save_routine_version", { input }),
   getRoutineVersions: (routineId: number) => invoke<RoutineVersion[]>("get_routine_versions", { routineId }),
   createRoutine: (input: NewRoutineInput) => invoke<PlanOverview>("create_routine", { input }),
-  setRoutineArchived: (routineId: number, archived: boolean) => invoke<PlanOverview>("set_routine_archived", { routineId, archived }),
+  setRoutineArchived: (routineId: number, archived: boolean, today: string) =>
+    invoke<PlanOverview>("set_routine_archived", { routineId, archived, today }),
   getWeeklyVolume: (weekStart: string) => invoke<WeeklyVolume>("get_weekly_volume", { weekStart }),
   savePlanSettings: (indirectFactor: number) => invoke<number>("save_plan_settings", { indirectFactor }),
   getCalendar: (from: string, to: string, today: string) => invoke<CalendarView>("get_calendar", { from, to, today }),

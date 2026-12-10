@@ -12,6 +12,13 @@ import { FULL_BODY_NOTE, GOAL_LABELS, SLOT_LABELS } from "./labels";
 import { RoutineEditor } from "./RoutineEditor";
 import { VolumePanel } from "./VolumePanel";
 
+/** "Workout A" → "Workout A2", "Workout A2" → "Workout A3". */
+export function nextVariantName(name: string): string {
+  const m = /^(.*?)(\d+)$/.exec(name);
+  if (!m) return `${name}2`;
+  return `${m[1]}${Number(m[2]) + 1}`;
+}
+
 function ItemLine({ ex, name, base }: { ex: RoutineView["routine"]["current"]["items"][number]; name: string; base?: RoutineView["suggestions"][number] }) {
   const dose = ex.reps ? `${ex.sets} × ${formatRange(ex.reps)} reps` : `${ex.sets} × ${formatRange(ex.duration_s ?? { min: 0, max: 0 }, " s")}`;
   return (
@@ -138,6 +145,13 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
       {preview && (
         <section className="sheet preview" aria-label="Vista previa del plan">
           <h2>Vista previa</h2>
+          {preview.notes.length > 0 && (
+            <ul className="banner plan-notes" aria-label="Avisos de salud">
+              {preview.notes.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ul>
+          )}
           {preview.routines.map((r) => (
             <div key={r.kind}>
               <h3>
@@ -203,7 +217,7 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
                 <button
                   type="button"
                   className="btn btn-ghost"
-                  onClick={() => run(() => api.createRoutine({ name: `${r.routine.current.name}2`, copy_of: r.routine.id, as_variant: true, first_exercise_id: null })).catch(() => {})}
+                  onClick={() => run(() => api.createRoutine({ name: nextVariantName(r.routine.current.name), copy_of: r.routine.id, as_variant: true, first_exercise_id: null })).catch(() => {})}
                 >
                   Crear variante
                 </button>
@@ -215,7 +229,7 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
                   Duplicar
                 </button>
                 {r.routine.kind === "extra" && (
-                  <button type="button" className="btn btn-ghost" onClick={() => run(() => api.setRoutineArchived(r.routine.id, true)).catch(() => {})}>
+                  <button type="button" className="btn btn-ghost" onClick={() => run(() => api.setRoutineArchived(r.routine.id, true, today)).catch(() => {})}>
                     Archivar
                   </button>
                 )}

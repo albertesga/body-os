@@ -7,6 +7,6 @@ export type GroupVolume = { group_id: string,
  */
 count: VolumeCount, 
 /**
- * Hypertrophy goal only: ~10 sets/week reference (ACSM 2026). Never an error.
+ * Hypertrophy goal only: ≥10 sets/week reference (ACSM 2026). Never an error.
  */
 reference_sets: number | null, };

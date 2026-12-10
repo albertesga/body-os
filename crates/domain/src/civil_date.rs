@@ -55,6 +55,24 @@ impl CivilDate {
         })
     }
 
+    /// Validates the local "today" sent by the UI against the current UTC instant
+    /// (RFC 3339). Local time is at most 14 h away from UTC, so a valid local date
+    /// is the UTC date or the day before or after; anything else is rejected so the
+    /// WebView cannot regenerate the pattern from an arbitrary date.
+    pub fn parse_local_today(today: &str, now_utc: &str) -> Result<Self, ValidationError> {
+        let t = Self::parse_field(today, "today")?;
+        let utc = now_utc.get(..10).and_then(Self::parse);
+        match utc {
+            Some(u) if t.days_until(u).abs() <= 1 => Ok(t),
+            Some(_) => Err(ValidationError::new(
+                "today",
+                "La fecha de hoy no coincide con el reloj del sistema.",
+            )),
+            // Clock unreadable: keep working with the UI's date.
+            None => Ok(t),
+        }
+    }
+
     pub fn ymd(self) -> (i32, u32, u32) {
         civil_from_days(self.days)
     }
@@ -142,6 +160,21 @@ mod tests {
 
     fn d(s: &str) -> CivilDate {
         CivilDate::parse(s).unwrap()
+    }
+
+    #[test]
+    fn local_today_must_be_within_a_day_of_utc() {
+        let now = "2026-12-10T23:30:00Z";
+        for ok in ["2026-12-09", "2026-12-10", "2026-12-11"] {
+            assert_eq!(CivilDate::parse_local_today(ok, now).unwrap(), d(ok));
+        }
+        for bad in ["2026-12-12", "2025-12-10", "2030-01-01"] {
+            assert_eq!(
+                CivilDate::parse_local_today(bad, now).unwrap_err().field,
+                "today"
+            );
+        }
+        assert!(CivilDate::parse_local_today("x", now).is_err());
     }
 
     #[test]

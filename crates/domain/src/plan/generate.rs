@@ -42,6 +42,8 @@ pub struct GeneratedPlan {
     pub routines: Vec<RoutineDraft>,
     /// Selected exercises that fit no slot of A or B.
     pub unused_exercises: Vec<String>,
+    /// Health notes (referral, minors) to show with the plan.
+    pub notes: Vec<String>,
 }
 
 pub struct PlanContext<'a> {
@@ -49,8 +51,10 @@ pub struct PlanContext<'a> {
     pub selection: &'a [ActiveSelection],
     pub equipment: &'a [EquipmentId],
     pub experience: TrainingExperience,
+    /// Goal after `effective_goal` (minors never get the strength/power tables).
     pub goal: GoalId,
     pub target_duration_s: u32,
+    pub notes: Vec<String>,
 }
 
 fn max_level(exp: TrainingExperience) -> ExerciseLevel {
@@ -232,6 +236,7 @@ pub fn generate_plan(ctx: &PlanContext<'_>) -> GeneratedPlan {
         goal: ctx.goal,
         routines: vec![a, b],
         unused_exercises: unused_exercises.into_iter().collect(),
+        notes: ctx.notes.clone(),
     }
 }
 
@@ -266,6 +271,7 @@ mod tests {
             experience: exp,
             goal: GoalId::Strength,
             target_duration_s: 3600,
+            notes: vec![],
         })
     }
 
@@ -356,6 +362,7 @@ mod tests {
             experience: TrainingExperience::Beginner,
             goal: GoalId::Strength,
             target_duration_s: 3600,
+            notes: vec![],
         };
         let alts = slot_alternatives(
             &ctx,
@@ -384,6 +391,10 @@ mod tests {
             .empty_slots
             .iter()
             .any(|e| e.slot == SlotId::VerticalPull && e.reason.contains("equipamiento")));
+        // Knee flexion: the Nordic curl is advanced and the ball curl needs other
+        // equipment, so the slot stays empty with a reason instead of a bad pick.
+        assert!(a.empty_slots.iter().any(|e| e.slot == SlotId::KneeFlexion));
+        assert!(a.items.iter().all(|i| i.slot != Some(SlotId::KneeFlexion)));
         assert!(!a.items.is_empty());
     }
 

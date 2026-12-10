@@ -84,6 +84,13 @@ No toca CSP, red ni el catálogo de ejercicios.
 - El aviso de "menos de 2 sesiones" no bloquea: borrar o mover una sesión que deja la semana
   en 1 pide confirmación.
 - Sin dependencias nuevas: aritmética de fechas civiles propia en el dominio.
+- Cribado y edad (regla 4 de CLAUDE.md; ACSM 2026 trata adultos de 18 años o más): con
+  objetivo de fuerza o potencia, el plan muestra un aviso de consultar a un profesional ante
+  síntomas, enfermedad o lesión. Si el perfil tiene menos de 18 años, el plan usa la tabla
+  general de salud (sin cargas máximas) y deriva a un profesional. El cribado completo
+  (PAR-Q+) queda para el módulo de evaluaciones.
+- El "hoy" local que envía la interfaz se acepta solo si está a ±1 día de la fecha UTC del
+  sistema; archivar una rutina la quita del patrón y de sus sesiones futuras del patrón.
 
 ## Impact
 

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { CATALOG, PROFILE, mockBackend } from "../../test/fixtures";
 import { mockPlanState } from "../../test/planFixtures";
-import { PlanScreen } from "./PlanScreen";
+import { PlanScreen, nextVariantName } from "./PlanScreen";
 
 async function setup(opts: Parameters<typeof mockPlanState>[0] = {}) {
   const user = userEvent.setup();
@@ -20,7 +20,7 @@ describe("PlanScreen", () => {
   it("previews A and B with proposed slots and saves them", async () => {
     const { user, backend } = await setup();
     expect(screen.getByRole("status")).toHaveTextContent("Aún no tienes rutinas");
-    expect(screen.getByText(/no un requisito de la ACSM/)).toBeInTheDocument();
+    expect(screen.getByText(/No exige que cada sesión sea de cuerpo completo/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Generar desde mi selección" }));
     const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
     expect(preview).toHaveTextContent("Remo a una mano con mancuerna");
@@ -34,6 +34,27 @@ describe("PlanScreen", () => {
     const names = [...a.querySelectorAll(".routine-item .ex-name")].map((n) => n.textContent);
     expect(names.indexOf("Sentadilla trasera con barra")).toBeLessThan(names.indexOf("Curl femoral tumbado"));
     expect(within(card("Workout B")).getByText("Propuesto")).toBeInTheDocument();
+  });
+
+  it("shows health notes (screening, minors) in the preview", async () => {
+    const note = "Eres menor de 18 años: el plan usa valores generales de salud, sin cargas máximas.";
+    const { user } = await setup({ previewNotes: [note] });
+    await user.click(screen.getByRole("button", { name: "Generar desde mi selección" }));
+    const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
+    expect(within(preview).getByRole("list", { name: "Avisos de salud" })).toHaveTextContent(note);
+  });
+
+  it("says that failure is optional", async () => {
+    const { user } = await setup({ withPlan: true });
+    const a = card("Workout A");
+    await user.click(within(a).getAllByText("Base de los valores")[0]!);
+    expect(within(a).getAllByText(/Llegar al fallo es opcional/)[0]).toBeInTheDocument();
+  });
+
+  it("numbers variants without stacking digits", () => {
+    expect(nextVariantName("Workout A")).toBe("Workout A2");
+    expect(nextVariantName("Workout A2")).toBe("Workout A3");
+    expect(nextVariantName("Brazos 9")).toBe("Brazos 10");
   });
 
   it("regenerating warns that a new version is saved", async () => {
@@ -115,7 +136,7 @@ describe("PlanScreen", () => {
     await waitFor(() => expect(within(vol).getByRole("table")).toBeInTheDocument());
     const chest = within(vol).getByRole("row", { name: /Pecho/ });
     expect(within(chest).getAllByRole("cell")[0]).toHaveTextContent("3");
-    expect(within(chest).getAllByRole("cell")[3]).toHaveTextContent("~10/sem (ACSM 2026)");
+    expect(within(chest).getAllByRole("cell")[3]).toHaveTextContent("≥10/sem (ACSM 2026)");
     expect(vol).toHaveTextContent("no una equivalencia fisiológica");
     expect(within(vol).getByRole("region", { name: "No incluidos" })).toHaveTextContent("Tibial anterior");
     const factor = within(vol).getByLabelText("Factor de series indirectas (0–1)");

@@ -5,8 +5,9 @@
 //! physiological equivalence; the UI always shows direct and indirect apart.
 //!
 //! ACSM 2026 (Currier et al., Med Sci Sports Exerc 58(4):851–872) defines volume as
-//! sets per exercise and reports a dose-response for hypertrophy up to ≥10
-//! sets/week; it does not address indirect or fractional set counting.
+//! sets per exercise and reports hypertrophy enhanced by higher volumes (≥10
+//! sets/muscle group/week, dose-response); it does not address indirect or
+//! fractional set counting.
 
 use std::collections::BTreeMap;
 
@@ -57,7 +58,7 @@ pub struct GroupVolume {
     pub group_id: String,
     /// An exercise counts once per group even if several of its muscles are in it.
     pub count: VolumeCount,
-    /// Hypertrophy goal only: ~10 sets/week reference (ACSM 2026). Never an error.
+    /// Hypertrophy goal only: ≥10 sets/week reference (ACSM 2026). Never an error.
     pub reference_sets: Option<u32>,
 }
 

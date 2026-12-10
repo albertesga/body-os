@@ -24,7 +24,7 @@ use crate::ValidationError;
 pub use generate::{
     generate_plan, slot_alternatives, EmptySlot, GeneratedPlan, PlanContext, RoutineDraft,
 };
-pub use prescribe::{item_prescription, ItemPrescription};
+pub use prescribe::{effective_goal, item_prescription, ItemPrescription, ADULT_AGE};
 pub use slots::{slot_spec, SlotRole, SlotSpec, ROUTINE_A, ROUTINE_B};
 
 vocabulary!(

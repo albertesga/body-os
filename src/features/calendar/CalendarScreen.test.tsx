@@ -42,6 +42,7 @@ describe("CalendarScreen", () => {
     await user.click(within(form).getByRole("button", { name: "Añadir" }));
     await waitFor(() => expect(within(day("miércoles 9")).getByText("Pádel")).toBeInTheDocument());
     expect(plan.state.entries.find((e) => e.title === "Pádel")).toMatchObject({ kind: "sport", planned_duration_s: 5400 });
+    expect(within(day("miércoles 9")).getByRole("listitem", { name: /Pádel/ })).toHaveTextContent("🎾");
   });
 
   it("moves a session by drag and drop", async () => {
@@ -72,6 +73,37 @@ describe("CalendarScreen", () => {
     await user.click(within(dialog).getByRole("button", { name: "Hacerlo igualmente" }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Fuerza 1/2"));
     expect(screen.getByRole("status")).toHaveTextContent("por debajo del mínimo");
+  });
+
+  it("offers moving the session to another day instead of skipping it", async () => {
+    const { user, plan } = await setup();
+    await user.click(screen.getByRole("button", { name: "Omitir Fuerza: Workout A" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Confirmar cambio" });
+    const form = within(dialog).getByRole("form", { name: "Mover a otro día" });
+    const date = within(form).getByLabelText("Otro día");
+    expect(date).toHaveValue("2026-12-08");
+    await user.click(within(form).getByRole("button", { name: "Moverla a ese día" }));
+    await waitFor(() => expect(within(day("martes 8")).getByText("Workout A")).toBeInTheDocument());
+    const a = plan.state.entries.find((e) => e.title === "Workout A" && e.date === "2026-12-08")!;
+    expect(a).toMatchObject({ status: "pending", moved_manually: true });
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+  });
+
+  it("edits the weekly pattern with padel and warns below two strength sessions", async () => {
+    const { user, backend } = await setup();
+    await user.click(screen.getByText("Patrón semanal"));
+    const rows = () => screen.getAllByRole("button", { name: /Quitar fila/ });
+    const before = rows().length;
+    await user.click(screen.getByRole("button", { name: "Añadir fila" }));
+    expect(rows()).toHaveLength(before + 1);
+    expect(screen.getByLabelText(`Título ${before + 1}`)).toHaveValue("Pádel");
+    await user.click(screen.getByRole("button", { name: "Quitar fila 1" }));
+    expect(screen.getByText(/el mínimo recomendado es 2/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Guardar patrón" }));
+    expect(await screen.findByText("Patrón guardado.")).toBeInTheDocument();
+    const slots = backend.callsTo("save_weekly_pattern")[0]!.args.slots as { kind: string; title: string | null }[];
+    expect(slots.some((s) => s.kind === "sport" && s.title === "Pádel")).toBe(true);
+    expect(slots.filter((s) => s.kind === "strength")).toHaveLength(1);
   });
 
   it("marks a session completed and counts it", async () => {

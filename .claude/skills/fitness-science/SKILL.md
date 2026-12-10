@@ -64,9 +64,9 @@ fuerza ≥2 días/semana.
 
 ## Ejemplos
 
-- "¿Cuántas series para hipertrofia ponemos por defecto?" → "10 series/grupo/semana
-  como mínimo eficaz para la mayoría; más volumen puede dar algo más, con rendimientos
-  decrecientes. Certeza moderada-alta. ACSM 2026; Schoenfeld et al. 2017."
+- "¿Cuántas series para hipertrofia ponemos por defecto?" → "≥10 series/grupo/semana
+  se asocian a más hipertrofia (dosis-respuesta); no es un mínimo obligatorio y más volumen
+  da rendimientos decrecientes. Certeza moderada-alta. ACSM 2026; Schoenfeld et al. 2017."
 - "¿Obligamos a ir al fallo?" → "No. El fallo es opcional (ACSM 2026; Refalo et al.
   2023). Por defecto, 0–3 RIR en ejercicios de hipertrofia."
 - "Texto para la app: 'el cardio mata las ganancias'" → rechazar: la evidencia de

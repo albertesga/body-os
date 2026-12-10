@@ -6,9 +6,9 @@ use body_os_domain::calendar::{propose_strength_days, EntryKind, EntryStatus, Pa
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::exercise::{ExerciseLookup, Library};
 use body_os_domain::plan::{
-    estimated_duration_s, generate_plan, item_prescription, slot_alternatives, slot_spec,
-    validate_name, validate_version, GeneratedPlan, ItemPrescription, PlanContext, RoutineItem,
-    RoutineKind, RoutineSummary, RoutineVersion, RoutineVersionInput, SlotRole,
+    effective_goal, estimated_duration_s, generate_plan, item_prescription, slot_alternatives,
+    slot_spec, validate_name, validate_version, GeneratedPlan, ItemPrescription, PlanContext,
+    RoutineItem, RoutineKind, RoutineSummary, RoutineVersion, RoutineVersionInput, SlotRole,
 };
 use body_os_domain::profile::{GoalId, UserProfile};
 use body_os_domain::volume::{validate_factor, weekly_volume, VolumeBasis, WeeklyVolume};
@@ -75,16 +75,18 @@ impl AppState {
             custom: &custom,
         };
         let selection = self.db()?.get_active_exercise_selection()?;
+        let (goal, notes) = effective_goal(profile.primary_goal, profile.age_years);
         let ctx = PlanContext {
             library: &lib,
             selection: &selection,
             equipment: &profile.equipment,
             experience: profile.training_experience,
-            goal: profile.primary_goal,
+            goal,
             target_duration_s: profile.preferred_session_duration_s.clamp(
                 body_os_domain::plan::TARGET_DURATION_MIN_S,
                 body_os_domain::plan::TARGET_DURATION_MAX_S,
             ),
+            notes,
         };
         Ok(f(&ctx, &profile))
     }
@@ -125,11 +127,15 @@ impl AppState {
             }
         }
         if db.weekly_pattern()?.is_empty() {
+            // A goes on the first proposed day and B on the second, whichever exists.
             let pattern: Vec<PatternSlot> = ids
                 .iter()
-                .zip([days.0, days.1])
-                .map(|((_, id), weekday)| PatternSlot {
-                    weekday,
+                .map(|(kind, id)| PatternSlot {
+                    weekday: if *kind == RoutineKind::B {
+                        days.1
+                    } else {
+                        days.0
+                    },
                     kind: EntryKind::Strength,
                     routine_id: Some(*id),
                     title: None,
@@ -195,12 +201,25 @@ impl AppState {
             .ok_or_else(|| ValidationError::new("routine_id", "La rutina no existe.").into())
     }
 
+    /// Archived routines are read-only: restore them before editing or copying.
+    fn active_routine_or_err(&self, id: u32) -> Result<RoutineSummary, AppError> {
+        let r = self.routine_or_err(id)?;
+        if r.archived {
+            return Err(ValidationError::new(
+                "routine_id",
+                "La rutina está archivada; recupérala antes de editarla o copiarla.",
+            )
+            .into());
+        }
+        Ok(r)
+    }
+
     pub fn save_routine_version(
         &self,
         input: RoutineVersionInput,
         now: &str,
     ) -> Result<PlanOverview, AppError> {
-        let current = self.routine_or_err(input.routine_id)?;
+        let current = self.active_routine_or_err(input.routine_id)?;
         let previous: Vec<String> = current
             .current
             .items
@@ -237,7 +256,7 @@ impl AppState {
         };
         let (items, target, goal, variant_of) = match input.copy_of {
             Some(id) => {
-                let src = self.routine_or_err(id)?;
+                let src = self.active_routine_or_err(id)?;
                 let variant_of = input.as_variant.then_some(src.variant_of.unwrap_or(id));
                 (
                     src.current.items,
@@ -285,14 +304,22 @@ impl AppState {
         self.get_plan()
     }
 
+    /// Archiving keeps history and completed sessions, and takes the routine out of
+    /// the weekly pattern and its future pattern sessions.
     pub fn set_routine_archived(
         &self,
         id: u32,
         archived: bool,
+        today: &str,
         now: &str,
     ) -> Result<PlanOverview, AppError> {
+        let today = CivilDate::parse_field(today, "today")?;
         self.routine_or_err(id)?;
-        self.db()?.set_routine_archived(id, archived, now)?;
+        let db = self.db()?;
+        db.set_routine_archived(id, archived, now)?;
+        if archived {
+            db.remove_routine_from_pattern(id, today)?;
+        }
         self.get_plan()
     }
 
@@ -325,8 +352,10 @@ impl AppState {
                     .map(|r| r.id)
                     .collect();
             }
+            routine_ids.sort_unstable();
+            routine_ids.dedup();
             for id in routine_ids {
-                if let Some(r) = db.routine(id)? {
+                if let Some(r) = db.routine(id)?.filter(|r| !r.archived) {
                     push(&r.current.items);
                 }
             }
@@ -376,7 +405,9 @@ pub fn apply_training_plan(
     state: State<'_, AppState>,
     today: String,
 ) -> Result<PlanOverview, AppError> {
-    state.apply_training_plan(&today, &now_utc())
+    let now = now_utc();
+    CivilDate::parse_local_today(&today, &now)?;
+    state.apply_training_plan(&today, &now)
 }
 
 #[tauri::command]
@@ -413,8 +444,11 @@ pub fn set_routine_archived(
     state: State<'_, AppState>,
     routine_id: u32,
     archived: bool,
+    today: String,
 ) -> Result<PlanOverview, AppError> {
-    state.set_routine_archived(routine_id, archived, &now_utc())
+    let now = now_utc();
+    CivilDate::parse_local_today(&today, &now)?;
+    state.set_routine_archived(routine_id, archived, &today, &now)
 }
 
 #[tauri::command]
@@ -615,8 +649,126 @@ pub(crate) mod tests {
                 "t"
             )
             .is_err());
-        let plan = s.set_routine_archived(a2.routine.id, true, "t4").unwrap();
+        // A variant can change an exercise without touching the original.
+        let mut items = a2.routine.current.items.clone();
+        items[0].exercise_id = "dumbbell-bench-press".into();
+        let plan = s
+            .save_routine_version(
+                RoutineVersionInput {
+                    routine_id: a2.routine.id,
+                    name: "Workout A2".into(),
+                    target_duration_s: a2.routine.current.target_duration_s,
+                    items,
+                    note: None,
+                },
+                "t3",
+            )
+            .unwrap();
+        let by_id = |id: u32| {
+            plan.routines
+                .iter()
+                .find(|r| r.routine.id == id)
+                .unwrap()
+                .routine
+                .current
+                .items[0]
+                .exercise_id
+                .clone()
+        };
+        assert_eq!(by_id(a2.routine.id), "dumbbell-bench-press");
+        assert_ne!(by_id(a), "dumbbell-bench-press");
+
+        let plan = s
+            .set_routine_archived(a2.routine.id, true, "2026-12-07", "t4")
+            .unwrap();
         assert_eq!(plan.routines.len(), 3);
+        // Archived routines are read-only and cannot be copied.
+        let input = RoutineVersionInput {
+            routine_id: a2.routine.id,
+            name: "Workout A2".into(),
+            target_duration_s: 3600,
+            items: a2.routine.current.items.clone(),
+            note: None,
+        };
+        assert!(s.save_routine_version(input, "t5").is_err());
+        assert!(s
+            .create_routine(
+                NewRoutineInput {
+                    name: "Copia".into(),
+                    copy_of: Some(a2.routine.id),
+                    as_variant: false,
+                    first_exercise_id: None
+                },
+                "t5"
+            )
+            .is_err());
+    }
+
+    #[test]
+    fn archiving_leaves_the_pattern_and_keeps_completed_sessions() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        let plan = s.apply_training_plan("2026-12-07", "t1").unwrap();
+        let a = plan
+            .routines
+            .iter()
+            .find(|r| r.routine.kind == RoutineKind::A)
+            .unwrap()
+            .routine
+            .id;
+        let db = s.db().unwrap();
+        let d = |x: &str| CivilDate::parse(x).unwrap();
+        let first = db
+            .calendar_entries(d("2026-12-07"), d("2026-12-14"))
+            .unwrap()
+            .into_iter()
+            .find(|e| e.routine_id == Some(a))
+            .unwrap();
+        db.set_calendar_status(first.id, EntryStatus::Completed, "t2")
+            .unwrap();
+        s.set_routine_archived(a, true, "2026-12-14", "t3").unwrap();
+        assert!(db
+            .weekly_pattern()
+            .unwrap()
+            .iter()
+            .all(|p| p.routine_id != Some(a)));
+        let of_a: Vec<_> = db
+            .calendar_entries(d("2026-12-07"), d("2027-04-01"))
+            .unwrap()
+            .into_iter()
+            .filter(|e| e.routine_id == Some(a))
+            .collect();
+        assert_eq!(of_a.len(), 1);
+        assert_eq!(of_a[0].status, EntryStatus::Completed);
+    }
+
+    #[test]
+    fn pattern_days_follow_routine_kind_and_screening_note() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        let plan = s.apply_training_plan("2026-12-07", "t1").unwrap();
+        let pattern = s.db().unwrap().weekly_pattern().unwrap();
+        let id_of = |k: RoutineKind| {
+            plan.routines
+                .iter()
+                .find(|r| r.routine.kind == k)
+                .unwrap()
+                .routine
+                .id
+        };
+        let profile = s.db().unwrap().get_profile().unwrap().unwrap();
+        let days = propose_strength_days(&profile.available_days);
+        let day_of = |id: u32| {
+            pattern
+                .iter()
+                .find(|p| p.routine_id == Some(id))
+                .unwrap()
+                .weekday
+        };
+        assert_eq!(day_of(id_of(RoutineKind::A)), days.0);
+        assert_eq!(day_of(id_of(RoutineKind::B)), days.1);
+        // Adults with a strength goal get the screening note in the preview.
+        let preview = s.preview_training_plan().unwrap();
+        assert_eq!(preview.goal, GoalId::Strength);
+        assert!(!preview.notes.is_empty());
     }
 
     #[test]

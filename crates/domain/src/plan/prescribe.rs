@@ -41,6 +41,31 @@ pub struct ItemPrescription {
     pub notes: Vec<String>,
 }
 
+/// The ACSM 2026 position stand covers adults (≥18). For minors, and until a
+/// pre-participation screening exists, strength and power goals fall back to the
+/// general table and the plan carries a referral note (CLAUDE.md, rule 4).
+pub const ADULT_AGE: u8 = 18;
+
+pub fn effective_goal(goal: GoalId, age_years: u8) -> (GoalId, Vec<String>) {
+    let mut notes = Vec::new();
+    let intense = matches!(goal, GoalId::Strength | GoalId::Power);
+    if age_years < ADULT_AGE {
+        notes.push("Eres menor de 18 años: el plan usa valores generales de salud, sin cargas máximas. Antes de entrenar con cargas altas, consulta a un profesional del deporte o sanitario.".to_string());
+        return (
+            if intense {
+                GoalId::HealthLongevity
+            } else {
+                goal
+            },
+            notes,
+        );
+    }
+    if intense {
+        notes.push("Antes de usar cargas altas, si tienes síntomas, una enfermedad o una lesión, consulta a un profesional sanitario. Body OS no diagnostica.".to_string());
+    }
+    (goal, notes)
+}
+
 fn basis(field: &str, text: impl Into<String>, verified: bool) -> PrescriptionBasis {
     PrescriptionBasis {
         field: field.into(),
@@ -70,35 +95,59 @@ pub fn item_prescription(goal: GoalId, exercise: &Exercise, role: SlotRole) -> I
     let mut bases = Vec::new();
     let mut notes = vec![
         "Valores orientativos y editables.".to_string(),
-        format!("Llegar al fallo es opcional: entrenar al fallo no mejora de forma consistente fuerza, hipertrofia ni potencia ({ACSM})."),
+        format!("Llegar al fallo es opcional: entrenar al fallo no mejora de forma consistente fuerza, hipertrofia ni potencia ({ACSM}; evidencia limitada para potencia)."),
     ];
 
-    // Sets.
+    // Sets: the verified floor and the default value are separate bases.
     let sets = if power_main {
-        bases.push(basis("sets", format!("3 series: {HEURISTIC}"), false));
+        bases.push(basis(
+            "sets",
+            format!("Volumen bajo-moderado: repeticiones × series ≤24 ({ACSM})"),
+            true,
+        ));
+        bases.push(basis(
+            "sets",
+            format!("3 series por defecto: {HEURISTIC}"),
+            false,
+        ));
         3
     } else if kind == PrescriptionKind::Isometric
         || base.goal == crate::exercise::PrescriptionGoal::General
     {
-        bases.push(basis("sets", format!("Fuerza ≥2 días/semana con todos los grandes grupos ({ACSM}). Series por ejercicio: {HEURISTIC}"), false));
-        base.sets.min
+        bases.push(basis(
+            "sets",
+            format!("Al menos 2 series por ejercicio ({ACSM})"),
+            true,
+        ));
+        bases.push(basis(
+            "sets",
+            format!("{} por defecto: {HEURISTIC}", base.sets.min),
+            false,
+        ));
+        base.sets.min.max(2)
     } else if goal == GoalId::Strength && compound {
         bases.push(basis(
             "sets",
             format!("2–3 series por ejercicio y sesión con ≥80 % 1RM ({ACSM})"),
             true,
         ));
+        bases.push(basis(
+            "sets",
+            format!("3 por defecto, dentro del rango: {HEURISTIC}"),
+            false,
+        ));
         3
     } else {
         bases.push(basis(
             "sets",
-            format!("Al menos 2 series por ejercicio ({ACSM}); 3 por defecto: {HEURISTIC}"),
+            format!("Al menos 2 series por ejercicio ({ACSM})"),
             true,
         ));
+        bases.push(basis("sets", format!("3 por defecto: {HEURISTIC}"), false));
         3
     };
     if goal == GoalId::Hypertrophy {
-        notes.push(format!("Unas 10 series semanales por grupo muscular son una referencia dosis-respuesta ({ACSM}), no una obligación individual."));
+        notes.push(format!("10 o más series semanales por grupo se asocian a más hipertrofia (dosis-respuesta, {ACSM}); no es una obligación individual."));
     }
 
     // Repetitions or time.
@@ -124,7 +173,7 @@ pub fn item_prescription(goal: GoalId, exercise: &Exercise, role: SlotRole) -> I
 
     // Effort.
     let rir_target = if power_main {
-        bases.push(basis("rir_target", format!("Lejos del fallo: los esfuerzos fatigantes no mejoran la potencia ({ACSM}). Valor 4: {HEURISTIC}"), false));
+        bases.push(basis("rir_target", format!("Lejos del fallo: los esfuerzos fatigantes no mejoran la potencia ({ACSM}; evidencia limitada). Valor 4: {HEURISTIC}"), false));
         Some(4)
     } else {
         base.rir.map(|r| {
@@ -236,7 +285,7 @@ mod tests {
             ex("lying-leg-curl"),
             SlotRole::Accessory,
         );
-        assert!(p.notes.iter().any(|n| n.contains("no una obligación")));
+        assert!(p.notes.iter().any(|n| n.contains("no es una obligación")));
         assert!(p.sets >= 2);
     }
 
@@ -255,6 +304,29 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn minors_get_the_general_table_and_a_referral() {
+        let (g, notes) = effective_goal(GoalId::Strength, 17);
+        assert_eq!(g, GoalId::HealthLongevity);
+        assert!(notes[0].contains("menor de 18"));
+        let p = item_prescription(g, ex("barbell-back-squat"), SlotRole::Main);
+        assert_ne!(p.load_intent.as_deref(), Some("≥80 % 1RM"));
+        let (g, notes) = effective_goal(GoalId::Strength, 30);
+        assert_eq!(g, GoalId::Strength);
+        assert!(notes[0].contains("profesional sanitario"));
+        assert!(effective_goal(GoalId::Hypertrophy, 30).1.is_empty());
+    }
+
+    #[test]
+    fn sets_floor_is_verified_and_default_is_heuristic() {
+        for goal in GoalId::ALL {
+            let p = item_prescription(*goal, ex("barbell-bench-press"), SlotRole::Main);
+            assert!(p.sets >= 2);
+            assert!(p.bases.iter().any(|b| b.field == "sets" && b.verified));
+            assert!(p.bases.iter().any(|b| b.field == "sets" && !b.verified));
         }
     }
 

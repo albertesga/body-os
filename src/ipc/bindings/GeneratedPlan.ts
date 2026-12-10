@@ -6,4 +6,8 @@ export type GeneratedPlan = { goal: GoalId, routines: Array<RoutineDraft>,
 /**
  * Selected exercises that fit no slot of A or B.
  */
-unused_exercises: Array<string>, };
+unused_exercises: Array<string>, 
+/**
+ * Health notes (referral, minors) to show with the plan.
+ */
+notes: Array<string>, };

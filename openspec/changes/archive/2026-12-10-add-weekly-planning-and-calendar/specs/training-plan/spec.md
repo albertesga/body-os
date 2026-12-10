@@ -17,6 +17,10 @@ usar primero un ejercicio seleccionado compatible (referencia > secundario > alt
 - **WHEN** el usuario tiene seleccionados press de banca (pectoral), dominada (dorsal), sentadilla trasera (cuádriceps), curl femoral (isquiotibiales) y elevación de talones (gemelo) y genera el plan
 - **THEN** Workout A contiene esos cinco ejercicios con la sentadilla y el press de banca antes que el curl femoral y la elevación de talones
 
+#### Scenario: Aviso de cribado y menores
+- **WHEN** el perfil tiene objetivo de fuerza y 16 años y el usuario genera el plan
+- **THEN** el plan usa los valores generales de salud sin cargas máximas y muestra un aviso para consultar a un profesional antes de usar cargas altas
+
 #### Scenario: Ejercicio que no encaja en ningún hueco
 - **WHEN** el usuario tiene seleccionado un ejercicio de antebrazo y ningún hueco lo pide
 - **THEN** el ejercicio no se añade y el resumen de generación lo lista como "no usado"
@@ -93,7 +97,13 @@ perfil, sin recortar nada por su cuenta.
 ### Requirement: Variantes y rutinas adicionales
 El usuario SHALL poder crear una variante de una rutina (copia vinculada, p. ej. "A2") y
 rutinas adicionales de fuerza desde cero o duplicando otra. Las rutinas SHALL poder
-archivarse; archivar MUST NOT borrar sesiones completadas que la usaron.
+archivarse; archivar MUST NOT borrar sesiones completadas que la usaron, SHALL quitar la
+rutina del patrón semanal y de sus sesiones futuras pendientes del patrón, y una rutina
+archivada MUST NOT editarse ni copiarse hasta recuperarla.
+
+#### Scenario: Archivar una rutina
+- **WHEN** el usuario archiva una rutina con una sesión completada y sesiones futuras del patrón
+- **THEN** la sesión completada se conserva y las futuras pendientes del patrón desaparecen
 
 #### Scenario: Variante de A
 - **WHEN** el usuario crea una variante de Workout A y cambia la sentadilla por la prensa
@@ -102,7 +112,8 @@ archivarse; archivar MUST NOT borrar sesiones completadas que la usaron.
 ### Requirement: Historial de versiones
 Cada guardado de una rutina SHALL crear una versión nueva e inmutable con fecha; las
 versiones anteriores MUST poder consultarse. Una sesión marcada como completada MUST quedar
-asociada a la versión que estaba vigente ese día.
+asociada a la versión que estaba vigente en la fecha de la sesión (la última creada ese día
+o antes; si no hay ninguna, la primera).
 
 #### Scenario: Versiones conservadas
 - **WHEN** el usuario edita Workout A dos veces

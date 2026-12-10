@@ -49,7 +49,7 @@ function EntryCard(props: {
               Completar
             </button>
           )}
-          {e.status === "pending" && (
+          {e.status === "pending" && e.kind !== "rest" && (
             <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "skip" })} aria-label={`Omitir ${label}`}>
               Omitir
             </button>
@@ -166,6 +166,7 @@ export function CalendarScreen(props: { today?: string }) {
   const [routines, setRoutines] = useState<RoutineSummary[]>([]);
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState<{ op: Pending; message: string }>();
+  const [altDate, setAltDate] = useState("");
   const [dropTarget, setDropTarget] = useState<string | null>(null);
 
   const days = useMemo(() => {
@@ -196,7 +197,11 @@ export function CalendarScreen(props: { today?: string }) {
   const apply = async (op: Pending, confirmed: boolean) => {
     try {
       const r = op.kind === "update" ? await api.updateCalendarEntry(op.id, op.action, confirmed) : await api.deleteCalendarEntry(op.id, confirmed);
-      if (r.needs_confirmation) setPending({ op, message: r.message ?? "" });
+      if (r.needs_confirmation) {
+        const entryDate = data?.entries.find((e) => e.id === op.id)?.date ?? today;
+        setAltDate(addDays(entryDate, 1));
+        setPending({ op, message: r.message ?? "" });
+      }
       else {
         setPending(undefined);
         load();
@@ -305,7 +310,24 @@ export function CalendarScreen(props: { today?: string }) {
               Hacerlo igualmente
             </button>
           </div>
-          <p className="muted small">Para cambiarla de día, cancela y usa «Mover» o arrástrala a otro día de la misma semana.</p>
+          {!(pending.op.kind === "update" && pending.op.action.type === "move") && (
+            <form
+              className="inline-form"
+              aria-label="Mover a otro día"
+              onSubmit={(ev) => {
+                ev.preventDefault();
+                void apply({ kind: "update", id: pending.op.id, action: { type: "move", date: altDate } }, false);
+              }}
+            >
+              <label>
+                Otro día
+                <input type="date" value={altDate} onChange={(ev) => setAltDate(ev.target.value)} required />
+              </label>
+              <button type="submit" className="btn btn-primary">
+                Moverla a ese día
+              </button>
+            </form>
+          )}
         </div>
       )}
 

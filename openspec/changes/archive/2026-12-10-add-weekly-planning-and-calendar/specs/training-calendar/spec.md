@@ -47,7 +47,8 @@ la semana frente al mínimo de 2.
 
 ### Requirement: Reprogramar
 El usuario SHALL poder mover una entrada a otro día arrastrando y soltando, y también con
-teclado o con un selector de fecha. Una sesión completada MUST NOT poder moverse.
+teclado o con un selector de fecha. Una sesión completada MUST NOT poder moverse, omitirse
+ni borrarse sin reabrirla antes, y un día MUST NOT tener más de 10 entradas.
 
 #### Scenario: Arrastrar
 - **WHEN** el usuario arrastra Workout B del miércoles al jueves
@@ -65,6 +66,10 @@ confirmación y ofrecer otro día. La app MUST NOT impedir la decisión del usua
 #### Scenario: Omitir con confirmación
 - **WHEN** el usuario omite Workout A en una semana con solo A y B
 - **THEN** se pide confirmación, se ofrece reprogramarla y, si confirma, la semana muestra "Fuerza 1/2" con aviso
+
+#### Scenario: Moverla en lugar de omitirla
+- **WHEN** en esa confirmación el usuario elige otro día de la misma semana
+- **THEN** la sesión se mueve a ese día, sigue pendiente y la semana mantiene 2/2
 
 ### Requirement: Marcar completada sin registro en vivo
 El usuario SHALL poder marcar una sesión como completada u omitida con una nota. No se
