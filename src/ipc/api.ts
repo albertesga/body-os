@@ -65,6 +65,12 @@ import type { GoalMedia } from "./bindings/GoalMedia";
 import type { GoalStatus } from "./bindings/GoalStatus";
 import type { GoalSummary } from "./bindings/GoalSummary";
 import type { StageInput } from "./bindings/StageInput";
+import type { DecisionInput } from "./bindings/DecisionInput";
+import type { RecommendationFeedback } from "./bindings/RecommendationFeedback";
+import type { RecommendationSettings } from "./bindings/RecommendationSettings";
+import type { RecommendationsView } from "./bindings/RecommendationsView";
+import type { VolumeTarget } from "./bindings/VolumeTarget";
+import type { VolumeTargetInput } from "./bindings/VolumeTargetInput";
 
 /** Minutes east of UTC of the user's zone (Rust converts workout instants to local days). */
 export const utcOffsetMin = () => -new Date().getTimezoneOffset();
@@ -170,6 +176,15 @@ export const api = {
   deleteReport: (reportId: number) => invoke<null>("delete_report", { reportId }),
   /** Opens the save dialog in Rust; the WebView only learns the file name. */
   exportReport: (reportId: number, format: ExportFormat) => invoke<ExportOutcome>("export_report", { reportId, format }),
+  // Recommendations: computed in Rust on demand; deciding only records the decision.
+  getRecommendations: (today: string) =>
+    invoke<RecommendationsView>("get_recommendations", { today, utcOffsetMin: utcOffsetMin() }),
+  decideRecommendation: (input: DecisionInput, today: string) =>
+    invoke<RecommendationsView>("decide_recommendation", { input, today, utcOffsetMin: utcOffsetMin() }),
+  getRecommendationFeedback: (page: number) => invoke<RecommendationFeedback>("get_recommendation_feedback", { page }),
+  saveRecommendationSettings: (settings: RecommendationSettings) =>
+    invoke<RecommendationSettings>("save_recommendation_settings", { settings }),
+  saveVolumeTargets: (targets: VolumeTargetInput[]) => invoke<VolumeTarget[]>("save_volume_targets", { targets }),
 };
 
 export function isAppError(e: unknown): e is AppError {

@@ -42,7 +42,7 @@ function GoalCard(props: { s: GoalSummary; onOpen: () => void }) {
 
 /** Goals: list by category (active and paused), completed challenges and abandoned
  * goals, a new-goal form and the detail of one goal. No points, streaks or rankings. */
-export function GoalsScreen(props: { today: string; onRecordResult?: (t: TargetRef) => void }) {
+export function GoalsScreen(props: { today: string; onRecordResult?: (t: TargetRef) => void; initialGoalId?: number | null }) {
   const [goals, setGoals] = useState<GoalSummary[]>();
   const [catalog, setCatalog] = useState<GoalCatalog>();
   const [view, setView] = useState<View>({ kind: "list" });
@@ -63,6 +63,12 @@ export function GoalsScreen(props: { today: string; onRecordResult?: (t: TargetR
       setError(errorMessage(e));
     }
   }
+  // Opened from a recommendation: show that goal's detail once.
+  const initialGoalId = props.initialGoalId;
+  useEffect(() => {
+    if (initialGoalId == null) return;
+    api.getGoal(initialGoalId, props.today).then((detail) => setView({ kind: "detail", detail }), (e) => setError(errorMessage(e)));
+  }, [initialGoalId, props.today]);
 
   if (error) return <p className="banner banner-error" role="alert">{error}</p>;
   if (!goals || !catalog) return <p className="loading">Cargando…</p>;

@@ -10,7 +10,11 @@ import { Stopwatch } from "./Stopwatch";
 
 const TODAY = "2026-12-10";
 
-function setup(extra: Record<string, (a: Record<string, unknown>) => unknown> = {}, onRecordResult?: (t: TargetRef) => void) {
+function setup(
+  extra: Record<string, (a: Record<string, unknown>) => unknown> = {},
+  onRecordResult?: (t: TargetRef) => void,
+  initialGoalId?: number,
+) {
   const user = userEvent.setup();
   const backend = mockBackend(
     {},
@@ -21,7 +25,7 @@ function setup(extra: Record<string, (a: Record<string, unknown>) => unknown> = 
       ...extra,
     },
   );
-  render(<GoalsScreen today={TODAY} onRecordResult={onRecordResult} />);
+  render(<GoalsScreen today={TODAY} onRecordResult={onRecordResult} initialGoalId={initialGoalId} />);
   return { user, backend };
 }
 
@@ -31,6 +35,12 @@ async function openLsit(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("GoalsScreen", () => {
+  it("opens the goal a recommendation points to", async () => {
+    const { backend } = setup({}, undefined, 3);
+    expect(await screen.findByRole("article", { name: "L-sit" })).toBeInTheDocument();
+    expect(backend.calls.find((c) => c.cmd === "get_goal")?.args).toMatchObject({ goalId: 3 });
+  });
+
   it("lists goals by category with level, next milestone, progress and completed challenges, without gamification", async () => {
     setup();
     const cal = await screen.findByRole("region", { name: "Calistenia" });

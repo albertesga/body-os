@@ -288,7 +288,7 @@ pub struct RecentSession {
     pub avg_rir: Option<f64>,
     pub avg_rir_target: Option<f64>,
     /// Whole days since the previous closed session (None for the first one).
-    pub rest_days_before: Option<i64>,
+    pub rest_days_before: Option<u32>,
     /// Mean recorded rest between sets, seconds.
     pub avg_rest_s: Option<u32>,
     pub pain_reported: bool,

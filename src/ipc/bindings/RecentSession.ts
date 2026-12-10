@@ -4,7 +4,7 @@ export type RecentSession = { session_id: number, on: string, cancelled: boolean
 /**
  * Whole days since the previous closed session (None for the first one).
  */
-rest_days_before: bigint | null, 
+rest_days_before: number | null, 
 /**
  * Mean recorded rest between sets, seconds.
  */

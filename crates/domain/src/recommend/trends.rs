@@ -339,7 +339,9 @@ pub fn recent_sessions(rows: &[SessionRow], today: CivilDate) -> Vec<RecentSessi
             .iter()
             .rev()
             .find(|p| !p.cancelled && p.on <= r.on);
-        let days = |a: &str, b: &str| Some(CivilDate::parse(a)?.days_until(CivilDate::parse(b)?));
+        let days = |a: &str, b: &str| {
+            u32::try_from(CivilDate::parse(a)?.days_until(CivilDate::parse(b)?)).ok()
+        };
         out.push(RecentSession {
             session_id: r.session_id,
             on: r.on.clone(),
