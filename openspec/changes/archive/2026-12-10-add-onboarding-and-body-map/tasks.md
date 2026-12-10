@@ -41,7 +41,7 @@
 
 ## 7. Verificación
 
-- [ ] 7.1 `openspec validate --strict`, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, lint/typecheck/test de frontend, y revisión con `spec-verifier`, `tauri-security-reviewer` y `fitness-evidence-reviewer` sin hallazgos bloqueantes
+- [x] 7.1 `openspec validate --strict`, `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test`, lint/typecheck/test de frontend, y revisión con `spec-verifier`, `tauri-security-reviewer` y `fitness-evidence-reviewer` sin hallazgos bloqueantes
 
 ## Workflow follow-up
 

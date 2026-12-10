@@ -66,7 +66,7 @@ jobs:
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo test --all
       - name: TS bindings are up to date (ts-rs writes them during cargo test)
-        run: git diff --exit-code -- src/ipc/bindings
+        run: test -z "$(git status --porcelain -- src/ipc/bindings)" || { git status --porcelain -- src/ipc/bindings; exit 1; }
 
   frontend:
     name: Frontend (lint, typecheck, test)

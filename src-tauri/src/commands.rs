@@ -65,8 +65,12 @@ impl AppState {
         self.catalog.clone()
     }
 
+    /// Regions retired from the catalog after being saved are left out, so the UI
+    /// never sends them back (they would make every later save fail validation).
     pub fn get_muscle_selection(&self) -> Result<Vec<String>, AppError> {
-        Ok(self.db()?.get_muscle_selection()?)
+        Ok(self
+            .catalog
+            .retain_active(self.db()?.get_muscle_selection()?))
     }
 
     pub fn set_muscle_selection(

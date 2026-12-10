@@ -26,12 +26,12 @@ describe("BodyMapScreen", () => {
 
   it("switches between anterior and posterior views keeping the selection", async () => {
     const { user } = await setup();
-    await user.click(region(/Gemelos/));
+    await user.click(region(/Gastrocnemio/));
     await user.click(screen.getByRole("radio", { name: "Posterior" }));
     expect(screen.getByRole("group", { name: /vista posterior/ })).toBeInTheDocument();
     expect(region(/Glúteo mayor/)).toBeInTheDocument();
     expect(within(map()).queryByRole("checkbox", { name: /Bíceps/ })).not.toBeInTheDocument();
-    expect(within(map()).getByRole("checkbox", { name: /Gemelos/ })).toHaveAttribute("aria-checked", "true");
+    expect(within(map()).getByRole("checkbox", { name: /Gastrocnemio/ })).toHaveAttribute("aria-checked", "true");
   });
 
   it("shows a tooltip with common and anatomical name on hover", async () => {
@@ -141,6 +141,25 @@ describe("BodyMapScreen", () => {
     expect(region(/Dorsal ancho/)).toHaveAttribute("aria-checked", "true");
     await user.click(region(/Glúteo medio/));
     await waitFor(() => expect(backend.state.selection).toEqual(["gluteus-medius", "latissimus-dorsi", "rhomboids"]));
+  });
+
+  it("keeps UI and storage in step when a failed save is followed by a successful one", async () => {
+    let calls = 0;
+    const { user, backend } = await setup({ selection: [] }, {
+      set_muscle_selection: (a) => {
+        calls += 1;
+        if (calls === 1) throw { kind: "internal", field: null, message: "x" };
+        backend.state.selection = [...(a.regionIds as string[])].sort();
+        return backend.state.selection;
+      },
+    });
+    await user.click(region(/Cuádriceps/));
+    await user.click(region(/Bíceps/));
+    await waitFor(() => expect(calls).toBe(2));
+    await waitFor(() => {
+      const shown = within(map()).getAllByRole("checkbox").filter((el) => el.getAttribute("aria-checked") === "true").map((el) => el.getAttribute("data-region-id")).sort();
+      expect(shown).toEqual(backend.state.selection);
+    });
   });
 
   it("reverts the selection if saving fails", async () => {

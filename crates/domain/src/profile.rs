@@ -107,8 +107,10 @@ impl Weekday {
 }
 
 /// Validation ranges. Mirrored in `src/features/onboarding/limits.ts` for instant UI
-/// feedback; Rust is authoritative. Ranges are plausibility bounds for adults, not
-/// physiological thresholds (no reference needed, none claimed).
+/// feedback; Rust is authoritative. Ranges are input plausibility bounds, not
+/// physiological thresholds (no reference needed, none claimed). Ages 16-17 are
+/// accepted; any future screening or intense plan must treat minors separately
+/// (CLAUDE.md, rule 4).
 pub mod limits {
     pub const NAME_MAX_CHARS: usize = 60;
     pub const AGE_MIN: u8 = 16;
@@ -191,6 +193,17 @@ impl UserProfileInput {
             return Err(ValidationError::new(
                 "display_name",
                 "El nombre es obligatorio.",
+            ));
+        }
+        let is_unsafe = |c: char| {
+            c.is_control()
+                || ('\u{202A}'..='\u{202E}').contains(&c)
+                || ('\u{2066}'..='\u{2069}').contains(&c)
+        };
+        if display_name.chars().any(is_unsafe) {
+            return Err(ValidationError::new(
+                "display_name",
+                "El nombre contiene caracteres no permitidos.",
             ));
         }
         if display_name.chars().count() > NAME_MAX_CHARS {
@@ -353,6 +366,11 @@ mod tests {
         let mut i = valid_input();
         i.display_name = "   ".into();
         assert_eq!(field_of(i.validate()), "display_name");
+        for bad in ["Al\u{0}ex", "Al\nex", "Alex\u{202E}gnp"] {
+            let mut i = valid_input();
+            i.display_name = bad.into();
+            assert_eq!(field_of(i.validate()), "display_name", "{bad:?}");
+        }
     }
 
     #[test]

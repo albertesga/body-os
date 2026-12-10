@@ -167,9 +167,25 @@ impl AnatomyCatalog {
         Ok(())
     }
 
+    /// Keeps only ids that exist and are not deprecated (used when reading a stored
+    /// selection, so a region retired later never blocks future saves).
+    pub fn retain_active(&self, ids: Vec<String>) -> Vec<String> {
+        ids.into_iter()
+            .filter(|id| self.region(id).is_some_and(|r| !r.is_deprecated()))
+            .collect()
+    }
+
     /// Validates a muscle selection: every id must exist and not be deprecated.
     /// Returns the ids sorted and de-duplicated.
     pub fn validate_selection(&self, ids: Vec<String>) -> Result<Vec<String>, ValidationError> {
+        // Bound the work done on untrusted input before sorting it.
+        const MAX_ID_BYTES: usize = 64;
+        if ids.len() > self.regions.len() * 2 || ids.iter().any(|id| id.len() > MAX_ID_BYTES) {
+            return Err(ValidationError::new(
+                "region_ids",
+                "Selección muscular no válida.",
+            ));
+        }
         let mut ids = ids;
         ids.sort();
         ids.dedup();
@@ -177,10 +193,11 @@ impl AnatomyCatalog {
             match self.region(id) {
                 Some(r) if !r.is_deprecated() => {}
                 _ => {
+                    // The id is not echoed back: it is untrusted input.
                     return Err(ValidationError::new(
                         "region_ids",
-                        format!("Región muscular desconocida: {id}"),
-                    ))
+                        "Región muscular desconocida.",
+                    ));
                 }
             }
         }
@@ -311,9 +328,33 @@ mod tests {
             .unwrap_err();
         assert_eq!(err.field, "region_ids");
 
+        let too_long = "x".repeat(65);
+        assert!(c.validate_selection(vec![too_long]).is_err());
+        let too_many = vec!["soleus".to_string(); c.regions.len() * 2 + 1];
+        assert!(c.validate_selection(too_many).is_err());
+
         let mut retired = c.clone();
         retired.regions[0].deprecated = Some(true);
         let id = retired.regions[0].id.clone();
-        assert!(retired.validate_selection(vec![id]).is_err());
+        assert!(retired.validate_selection(vec![id.clone()]).is_err());
+        assert_eq!(
+            retired.retain_active(vec![id, "soleus".into(), "x".into()]),
+            vec!["soleus"]
+        );
+    }
+
+    #[test]
+    fn new_regions_need_only_a_catalog_entry() {
+        let mut c = AnatomyCatalog::bundled().clone();
+        let mut new = c.regions[0].clone();
+        new.id = "serratus-anterior".into();
+        new.muscle_id = "serratus-anterior".into();
+        c.regions.push(new);
+        assert!(c.check_integrity().is_ok());
+        assert_eq!(
+            c.validate_selection(vec!["serratus-anterior".into()])
+                .unwrap(),
+            vec!["serratus-anterior"]
+        );
     }
 }

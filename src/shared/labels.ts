@@ -9,9 +9,9 @@ export const SEX_LABELS: Record<Sex, string> = { female: "Mujer", male: "Hombre"
 
 export const EXPERIENCE_OPTIONS: { id: TrainingExperience; label: string; hint: string }[] = [
   { id: "none", label: "Sin experiencia", hint: "Nunca he entrenado de forma regular" },
-  { id: "beginner", label: "Principiante", hint: "Menos de 6 meses" },
-  { id: "intermediate", label: "Intermedio", hint: "De 6 meses a 3 años" },
-  { id: "advanced", label: "Avanzado", hint: "Más de 3 años" },
+  { id: "beginner", label: "Principiante", hint: "Orientativo: menos de 6 meses" },
+  { id: "intermediate", label: "Intermedio", hint: "Orientativo: de 6 meses a 3 años" },
+  { id: "advanced", label: "Avanzado", hint: "Orientativo: más de 3 años" },
 ];
 
 export const EQUIPMENT_OPTIONS: { id: EquipmentId; label: string }[] = [

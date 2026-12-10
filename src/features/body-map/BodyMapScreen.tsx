@@ -18,7 +18,7 @@ type Tip = { id: string; x: number; y: number };
 export function BodyMapScreen() {
   const [catalog, setCatalog] = useState<AnatomyCatalog>();
   const [loadError, setLoadError] = useState<string>();
-  const { selected, update, error: saveError } = useMuscleSelection();
+  const { selected, update, loaded, error: saveError } = useMuscleSelection();
   const [view, setView] = useState<BodyView>("anterior");
   const [mode, setMode] = useState<SelectionMode>("multi");
   const [showDeep, setShowDeep] = useState(false);
@@ -100,7 +100,10 @@ export function BodyMapScreen() {
   }
 
   if (loadError) return <p className="banner banner-error" role="alert">{loadError}</p>;
-  if (!catalog) return <p className="loading">Cargando anatomía…</p>;
+  // Wait for the saved selection too: a change before it loads would overwrite it.
+  if (!catalog || !loaded) {
+    return saveError ? <p className="banner banner-error" role="alert">{saveError}</p> : <p className="loading">Cargando anatomía…</p>;
+  }
 
   const active = activeId ? regions.get(activeId) : undefined;
   const tipRegion = tip ? regions.get(tip.id) : undefined;

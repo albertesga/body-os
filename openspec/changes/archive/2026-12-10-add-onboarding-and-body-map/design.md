@@ -61,7 +61,7 @@ user_profile(id INTEGER PRIMARY KEY CHECK (id = 1), display_name TEXT NOT NULL,
   age_years INTEGER NOT NULL, age_recorded_at TEXT NOT NULL, sex TEXT NULL CHECK (sex IN ('female','male')),
   height_m REAL NOT NULL, body_mass_kg REAL NOT NULL, waist_circumference_m REAL NULL,
   training_experience TEXT NOT NULL, preferred_session_duration_s INTEGER NOT NULL,
-  max_session_duration_s INTEGER NOT NULL, onboarding_completed_at TEXT NULL,
+  max_session_duration_s INTEGER NOT NULL, onboarding_completed_at TEXT NOT NULL,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL)
 user_equipment(equipment_id TEXT PRIMARY KEY)
 user_goal(goal_id TEXT PRIMARY KEY, is_primary INTEGER NOT NULL CHECK (is_primary IN (0,1)))
@@ -104,13 +104,18 @@ Objetivos: `health-longevity`, `strength`, `hypertrophy`, `power`, `speed`,
 | `get_muscle_selection` | — | `Vec<RegionId>` |
 | `set_muscle_selection` | `Vec<RegionId>` | `Vec<RegionId>` (reemplaza el conjunto) |
 
-Error: `AppError { kind: "validation" | "not_found" | "internal", field?, message }`.
+Error: `AppError { kind: "validation" | "unavailable" | "internal", field?, message }`.
+`unavailable` = la base local no se pudo abrir (p. ej. esquema de una versión futura); el
+catálogo sigue disponible. `get_muscle_selection` omite ids retirados del catálogo.
+Entradas acotadas: nombre sin caracteres de control ni bidi; selección de como máximo
+2×(nº de regiones) ids de ≤64 bytes; los errores no repiten la entrada.
 
 ### D6. Seguridad (cambios de capabilities, permisos y CSP)
 
 - `src-tauri/capabilities/main.json`: ventana `main`, plataformas linux/macOS/windows,
-  `core:default` revisado y los 5 permisos `allow-*` de los comandos propios generados por
-  `tauri_build` con `AppManifest::commands`. Nada de `fs`, `shell`, `http` ni `sql`.
+  solo los 5 permisos `allow-*` de los comandos propios generados por `tauri_build` con
+  `AppManifest::commands` (sin `core:default`: la UI no lo usa). Nada de `fs`, `shell`,
+  `http` ni `sql`.
 - `tauri.conf.json`: CSP `default-src 'self'; img-src 'self' data:; style-src 'self';
   script-src 'self'; connect-src ipc: http://ipc.localhost`, `freezePrototype: true`,
   asset protocol desactivado, sin URLs remotas. La ruta de la base se resuelve en Rust con

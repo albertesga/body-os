@@ -36,4 +36,6 @@ El mapa corporal usa regiones más finas (p. ej. `pectoralis-major-clavicular`,
 ids con `muscle_id`, así que ejercicios y volumen siguen usando esta lista.
 
 ## Fuentes
+- **V** OpenStax, Anatomy and Physiology 2e, secciones 11.3–11.6 (consultadas 2026-12-10). URLs en `data/anatomy/regions.json`.
+- **V** StatPearls: Trapezius, Deltoid Muscle, Pectoralis Major (consultadas 2026-12-10). URLs en `data/anatomy/regions.json`.
 - **C** Haff GG, Triplett NT (eds.). NSCA Essentials of Strength Training and Conditioning, 4.ª ed. Human Kinetics, 2016 (técnica de ejercicios y anatomía funcional).
