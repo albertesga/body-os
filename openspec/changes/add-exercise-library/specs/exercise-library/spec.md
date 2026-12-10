@@ -1,0 +1,140 @@
+# Spec Delta
+
+## Purpose
+
+Catálogo de ejercicios de Body OS, versionado y con fuentes, más los ejercicios propios del
+usuario: fichas, participación muscular, prescripción orientativa, búsqueda y filtros.
+
+## ADDED Requirements
+
+### Requirement: Catálogo inicial versionado
+La app SHALL incluir un catálogo de ejercicios versionado con ejercicios para pectoral,
+espalda, hombros, bíceps, tríceps, antebrazos, abdominales, core, glúteos, cuádriceps,
+isquiotibiales, aductores, abductores, gemelos y tibial anterior, que use barra, mancuernas,
+máquinas, poleas, peso corporal, kettlebells y bandas. Cada ejercicio MUST tener un id
+kebab-case en inglés inmutable que no empiece por `custom-`.
+
+#### Scenario: Cobertura de grupos
+- **WHEN** se carga el catálogo
+- **THEN** cada uno de los 14 grupos del enunciado tiene al menos 3 ejercicios en los que uno de sus músculos es principal
+
+#### Scenario: Cobertura de equipamiento
+- **WHEN** se carga el catálogo
+- **THEN** hay al menos un ejercicio con cada equipamiento: barra, mancuernas, máquina, polea, peso corporal, kettlebell y banda
+
+#### Scenario: Integridad
+- **WHEN** se valida el catálogo
+- **THEN** los ids son únicos, los músculos, patrones, equipamientos y niveles pertenecen a sus vocabularios cerrados, y toda progresión, regresión o variante apunta a un id existente
+
+#### Scenario: Ejercicio retirado
+- **WHEN** un ejercicio deja de recomendarse
+- **THEN** se marca como obsoleto con su sustituto, su id no se reutiliza y las selecciones y el historial que lo usan siguen mostrándolo
+
+### Requirement: Ficha de ejercicio
+Cada ejercicio SHALL tener nombre en español e inglés, descripción, técnica en pasos breves,
+requisitos técnicos, patrón de movimiento, equipamiento, dificultad (principiante,
+intermedio, avanzado), músculos con su participación y función en el ejercicio,
+progresiones, regresiones, variantes y fuente. Si no hay fuente verificada, la ficha MUST
+indicarlo en vez de inventar una.
+
+#### Scenario: Ficha completa
+- **WHEN** el usuario abre la ficha del press de banca con barra
+- **THEN** ve imagen, nombre, músculos implicados por participación, descripción, técnica, equipamiento, dificultad, rangos de repeticiones, variantes, progresiones, regresiones y fuente
+
+#### Scenario: Sin fuente verificada
+- **WHEN** un ejercicio no tiene fuente verificada
+- **THEN** la ficha muestra "Sin fuente verificada" y no muestra ninguna cita
+
+### Requirement: Participación muscular sin pseudoprecisión
+Cada músculo de un ejercicio SHALL clasificarse como principal, secundario o estabilizador,
+con una frase sobre su función. La app MUST NOT mostrar porcentajes de activación EMG,
+puntuaciones de activación ni rankings de "mejor ejercicio", y SHALL explicar que la
+participación es una clasificación funcional, no una medida de activación.
+
+#### Scenario: Aviso de participación
+- **WHEN** el usuario consulta los músculos de un ejercicio
+- **THEN** ve los tres grupos de participación y un aviso de que no es una medida de activación EMG
+
+#### Scenario: Al menos un principal
+- **WHEN** se valida un ejercicio del catálogo o propio
+- **THEN** tiene al menos un músculo principal y ningún músculo aparece en dos participaciones a la vez
+
+### Requirement: Prescripción orientativa
+La ficha SHALL mostrar series, repeticiones y RIR orientativos según el objetivo principal del
+perfil y el tipo de ejercicio, cada valor con su base: una referencia verificada de las
+skills (ACSM 2026, Refalo 2023) o la etiqueta "heurística sin referencia verificada". Los
+valores MUST presentarse como orientativos y no obligatorios.
+
+#### Scenario: Objetivo hipertrofia
+- **WHEN** el objetivo principal es hipertrofia y el usuario abre un ejercicio de aislamiento
+- **THEN** ve rangos de series, repeticiones y RIR con su base y la nota de que el fallo muscular es opcional
+
+#### Scenario: Objetivo sin prescripción específica
+- **WHEN** el objetivo principal no tiene tabla propia (por ejemplo, agilidad)
+- **THEN** la ficha muestra la prescripción general de salud y lo indica
+
+#### Scenario: Ejercicio isométrico
+- **WHEN** el ejercicio se mide por tiempo, como la plancha
+- **THEN** la prescripción se expresa en segundos y no en repeticiones
+
+### Requirement: Imagen demostrativa propia
+Cada ficha SHALL mostrar una imagen generada por la app: el cuerpo con los músculos
+principales y secundarios resaltados de forma distinguible y un pictograma del patrón de
+movimiento. La app MUST NOT incluir imágenes, vídeos ni animaciones de terceros sin licencia
+compatible, ni cargar contenido remoto.
+
+#### Scenario: Imagen del ejercicio
+- **WHEN** se muestra la ficha de la sentadilla goblet
+- **THEN** la imagen resalta cuádriceps y glúteo mayor como principales y aductores como secundario con estilos distintos
+
+### Requirement: Ejercicios personalizados
+El usuario SHALL poder crear, editar y archivar ejercicios propios con nombre, patrón,
+equipamiento, dificultad, músculos por participación y notas opcionales, partiendo de cero o
+de un ejercicio del catálogo. Los ejercicios propios MUST guardarse separados del catálogo,
+con id `custom-…`, y MUST NOT modificarse ni borrarse al actualizar el catálogo.
+
+#### Scenario: Crear ejercicio propio
+- **WHEN** el usuario crea "Press en máquina del gimnasio X" con pectoral mayor como principal
+- **THEN** aparece en la biblioteca del pectoral marcado como propio y persiste tras reabrir la app
+
+#### Scenario: Validación
+- **WHEN** el usuario guarda un ejercicio propio sin nombre o sin músculo principal
+- **THEN** se rechaza con un error de validación por campo y no se guarda nada
+
+#### Scenario: Actualización del catálogo
+- **WHEN** una versión nueva de la app trae un catálogo distinto
+- **THEN** los ejercicios propios, sus selecciones y sus favoritos siguen intactos
+
+#### Scenario: Archivar
+- **WHEN** el usuario archiva un ejercicio propio que tiene historial de selección
+- **THEN** deja de aparecer en la biblioteca, el historial lo sigue mostrando y puede restaurarse
+
+### Requirement: Búsqueda y filtros
+La biblioteca SHALL permitir buscar por nombre en español o inglés sin distinguir mayúsculas
+ni tildes y filtrar, combinando filtros, por músculo, participación, patrón de movimiento,
+equipamiento, dificultad, favoritos, ejercicios propios y "solo mi equipamiento" del perfil.
+
+#### Scenario: Búsqueda sin tildes
+- **WHEN** el usuario escribe "biceps"
+- **THEN** aparecen los ejercicios cuyo nombre contiene "bíceps" o "biceps"
+
+#### Scenario: Filtros combinados
+- **WHEN** el usuario filtra por cuádriceps como principal y equipamiento kettlebell
+- **THEN** solo aparecen ejercicios con cuádriceps principal que usan kettlebell
+
+#### Scenario: Solo mi equipamiento
+- **WHEN** el perfil tiene solo mancuernas y peso corporal y el filtro está activo
+- **THEN** no aparecen ejercicios que requieran barra, máquina, polea, kettlebell o banda
+
+#### Scenario: Sin resultados
+- **WHEN** ningún ejercicio cumple los filtros
+- **THEN** se muestra un estado vacío con la opción de limpiar filtros o crear un ejercicio propio
+
+### Requirement: Historial de rendimiento en la ficha
+La ficha SHALL reservar una sección de historial de rendimiento que muestre los registros
+cuando existan y, mientras no haya registro de entrenamientos, un estado vacío rotulado. La
+sección MUST NOT mostrar datos ficticios.
+
+#### Scenario: Sin registros
+- **WHEN** el usuario abre la ficha de un ejercicio sin registros
+- **THEN** la sección "Historial de rendimiento" indica que aún no hay registros
