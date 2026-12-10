@@ -1,0 +1,37 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+  Proyecto: Body OS, app de escritorio de entrenamiento local-first con Tauri 2 (Rust + WebView).
+  Dominio en crates Rust sin dependencia de Tauri; la WebView solo llama a comandos tipados.
+  Datos en SQLite local gestionado desde Rust. Unidades internas SI (kg, m, s). Fechas ISO 8601 UTC.
+  Convenciones completas en CLAUDE.md. Skills de dominio en .claude/skills/.
+  El framework de UI está pendiente de decidir: no asumirlo en los artefactos.
+
+rules:
+  proposal:
+    - Indica qué queda fuera de alcance.
+    - Lista las suposiciones hechas sin preguntar al usuario.
+    - Si afecta a seguridad Tauri, datos de salud o esquema SQLite, dilo explícitamente.
+  specs:
+    - Cada requisito tiene al menos un escenario WHEN/THEN comprobable.
+    - Reglas de fitness (fórmulas, umbrales, valores por defecto) citan una referencia de las skills de dominio o marcan "sin referencia verificada".
+  design:
+    - Indica qué vive en Rust y qué en el frontend, y los comandos IPC nuevos o modificados.
+    - Lista cambios de capabilities, permisos y CSP, o "ninguno".
+    - Lista migraciones SQLite y si son reversibles.
+  tasks:
+    - Cada requisito tiene una tarea de test asociada.
+    - Tareas pequeñas (menos de 2 horas cada una).
+    - La última tarea es la verificación (validate --strict, checks del proyecto y revisión con spec-verifier).
+
+operations:
+  apply:
+    guidance:
+      - Marca cada tarea solo cuando su test pase.
+      - Si el plan resulta incorrecto, actualiza los artefactos antes de seguir.
+  archive:
+    guidance:
+      - Archiva solo tras la verificación de spec-verifier sin hallazgos bloqueantes.

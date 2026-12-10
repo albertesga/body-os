@@ -35,6 +35,20 @@ data/exercises/     # catálogo de ejercicios versionado (JSON)
 - Esfuerzo: RIR 0–10 (preferido) o RPE 1–10; no convertir uno en otro sin decirlo.
 - Métricas versionadas (`metric_version`) y calculadas en Rust.
 
+## Flujo de trabajo: spec-driven automático (OpenSpec 2.3)
+- **Autorización permanente de Tito**: en este repo, una petición de cambio de comportamiento autoriza planificar **e implementar** en el mismo turno. No hace falta que diga propose, apply ni archive.
+- Toda petición así pasa por la skill `spec-autopilot`: explorar si hace falta → proponer (`openspec/changes/<change>/`) → implementar → verificar → archivar en `openspec/specs/`.
+- Se para a preguntar solo en las puertas de `spec-autopilot` (ambigüedad relevante, seguridad, migración destructiva, dependencia nueva, ciencia sin fuente, más de ~15 tareas).
+- Preguntas, erratas y cambios solo de documentación no usan OpenSpec.
+- El hook `guard-edit` impide editar código de la app (`src/`, `src-tauri/src/`, `crates/`) sin un change activo. Para desactivarlo puntualmente: `BODYOS_SPEC_GUARD=off`.
+- `openspec/specs/` es la fuente de verdad del comportamiento actual.
+
+## Harness (`.claude/`)
+- `settings.json`: plugins oficiales, permisos (allow/ask/deny), telemetría de OpenSpec desactivada y hooks.
+- `hooks/harness.mjs` (Node, sin dependencias): contexto al iniciar sesión y en cada prompt, bloqueo de comandos peligrosos, push/release con confirmación, guard de spec, formateo tras editar y aviso de seguridad, y en Stop impide terminar con changes completos sin archivar o con specs inválidas.
+- `agents/`: `spec-verifier`, `tauri-security-reviewer` y `fitness-evidence-reviewer`.
+- CI (`.github/workflows/ci.yml`): OpenSpec validate siempre. Rust, frontend y build en macOS, Windows y Linux se activan cuando existan esos archivos.
+
 ## Skills del proyecto (`.claude/skills/`)
 | Skill | Cuándo |
 |---|---|
@@ -44,6 +58,8 @@ data/exercises/     # catálogo de ejercicios versionado (JSON)
 | `training-programming` | Planes, sesiones, progresión, descargas |
 | `fitness-assessments` | Cribado, tests, fórmulas (1RM, FC, composición) |
 | `performance-analytics` | Métricas, tendencias, gráficos, insights |
+| `spec-autopilot` | Orquesta OpenSpec automáticamente en cada cambio |
+| `openspec-*` | Skills oficiales de OpenSpec que usa `spec-autopilot` (no editar a mano; `openspec update`) |
 
 Plugins oficiales habilitados en `.claude/settings.json` (marketplace `claude-plugins-official`):
 `frontend-design`, `feature-dev`, `pr-review-toolkit`, `plugin-dev`.
