@@ -145,7 +145,7 @@ fn card_matches(c: &MetricCard, t: &TargetRef) -> bool {
 }
 
 /// Dashboard view of every series (period "all"), to share values with it.
-struct Shared {
+pub(crate) struct Shared {
     cards: Vec<MetricCard>,
     active_targets: Vec<MetricTarget>,
 }
@@ -167,7 +167,7 @@ impl AppState {
         GoalCatalog::bundled()
     }
 
-    fn shared(&self, today: &str, offset: i32, now: &str) -> Result<Shared, AppError> {
+    pub(crate) fn shared(&self, today: &str, offset: i32, now: &str) -> Result<Shared, AppError> {
         let dash = self.get_dashboard(PeriodKind::All, false, today, offset, now)?;
         let cards = dash
             .dimensions
@@ -214,7 +214,7 @@ impl AppState {
         }
     }
 
-    fn summarize(
+    pub(crate) fn summarize(
         &self,
         g: GoalRecord,
         shared: &Shared,

@@ -6,6 +6,7 @@ mod error;
 mod exercises;
 mod goals;
 mod plan;
+mod recommend;
 mod report;
 mod workout;
 
@@ -148,6 +149,11 @@ pub fn run() {
             dashboard::get_muscle_performance,
             dashboard::save_metric_target,
             dashboard::archive_metric_target,
+            recommend::get_recommendations,
+            recommend::decide_recommendation,
+            recommend::get_recommendation_feedback,
+            recommend::save_recommendation_settings,
+            recommend::save_volume_targets,
             goals::get_goal_catalog,
             goals::list_goals,
             goals::get_goal,

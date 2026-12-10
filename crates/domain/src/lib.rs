@@ -19,6 +19,7 @@ pub mod exercise;
 pub mod goals;
 pub mod plan;
 pub mod profile;
+pub mod recommend;
 pub mod report;
 pub mod units;
 pub mod volume;

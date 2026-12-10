@@ -80,6 +80,11 @@ const COMMANDS: &[&str] = &[
     "get_report",
     "delete_report",
     "export_report",
+    "get_recommendations",
+    "decide_recommendation",
+    "get_recommendation_feedback",
+    "save_recommendation_settings",
+    "save_volume_targets",
 ];
 
 fn main() {

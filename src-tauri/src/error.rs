@@ -13,6 +13,9 @@ pub enum AppErrorKind {
     Unavailable,
     /// Anything else. Never carries internal details (paths, SQL, traces).
     Internal,
+    /// What the UI showed is out of date (e.g. a recommendation whose data changed):
+    /// reload and try again.
+    Stale,
 }
 
 /// Error returned by every command. Serializable and free of internal details.
@@ -28,6 +31,14 @@ impl AppError {
     pub fn unavailable(message: impl Into<String>) -> Self {
         Self {
             kind: AppErrorKind::Unavailable,
+            field: None,
+            message: message.into(),
+        }
+    }
+
+    pub fn stale(message: impl Into<String>) -> Self {
+        Self {
+            kind: AppErrorKind::Stale,
             field: None,
             message: message.into(),
         }

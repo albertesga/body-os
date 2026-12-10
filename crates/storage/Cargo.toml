@@ -9,7 +9,12 @@ publish.workspace = true
 [dependencies]
 body-os-domain.workspace = true
 rusqlite.workspace = true
+serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[features]
+# Test helpers used by other crates' tests (never in the app build).
+test-util = []

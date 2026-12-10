@@ -28,3 +28,4 @@ getrandom = "0.4.4"
 
 [dev-dependencies]
 tempfile.workspace = true
+body-os-storage = { workspace = true, features = ["test-util"] }
