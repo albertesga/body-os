@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../ipc/api";
@@ -153,6 +153,44 @@ describe("WorkoutScreen", () => {
     await user.click(within(setRow(card("Press de banca con barra"), 1)).getByRole("button", { name: "Completar serie 1" }));
     await waitFor(() => expect(w.state.session!.exercises[0]!.sets[0]!.completed_at).not.toBeNull());
     expect(w.state.session!.exercises[0]!.sets[0]!.values.load_kg).toBeCloseTo(60.1, 1);
+  });
+
+  it("shows the referral advice when pain is logged", async () => {
+    const { user } = await setup();
+    const row = setRow(card("Press de banca con barra"), 1);
+    await user.click(within(row).getByRole("button", { name: "Más datos de serie 1" }));
+    await user.type(within(row).getByLabelText("Dolor o molestias (0–10)"), "4");
+    expect(within(row).getByRole("note")).toHaveTextContent(/profesional/i);
+  });
+
+  it("reorders exercises by drag and drop", async () => {
+    const { w } = await setup();
+    const data = new Map<string, string>();
+    const dataTransfer = { setData: (k: string, v: string) => data.set(k, v), getData: (k: string) => data.get(k) ?? "", effectAllowed: "" };
+    const from = card("Dominada prona");
+    const to = card("Press de banca con barra");
+    fireEvent(from, Object.assign(createEvent.dragStart(from), { dataTransfer }));
+    fireEvent(to, Object.assign(createEvent.dragOver(to), { dataTransfer }));
+    fireEvent(to, Object.assign(createEvent.drop(to), { dataTransfer }));
+    await waitFor(() => expect(w.state.session!.exercises.map((e) => e.exercise_id)).toEqual(["pull-up", "barbell-bench-press"]));
+  });
+
+  it("accepts an edited recommendation in the chosen unit", async () => {
+    const { user, w } = await setup();
+    const bench = card("Press de banca con barra");
+    for (const n of [1, 2]) {
+      await user.click(within(setRow(bench, n)).getByRole("button", { name: `Completar serie ${n}` }));
+      await waitFor(() => expect(w.state.session!.exercises[0]!.sets[n - 1]!.completed_at).not.toBeNull());
+    }
+    const summary = await screen.findByRole("region", { name: "Resumen de Press de banca con barra" });
+    await user.click(within(summary).getByRole("button", { name: "Editar" }));
+    const form = within(summary).getByRole("form", { name: "Editar objetivo" });
+    await user.clear(within(form).getByLabelText("Carga (kg)"));
+    await user.type(within(form).getByLabelText("Carga (kg)"), "61,25");
+    await user.clear(within(form).getByLabelText("Repeticiones por serie"));
+    await user.type(within(form).getByLabelText("Repeticiones por serie"), "9, 9");
+    await user.click(within(form).getByRole("button", { name: "Aceptar con cambios" }));
+    await waitFor(() => expect(w.state.targets["barbell-bench-press"]).toEqual({ load_kg: 61.25, reps_target: [9, 9] }));
   });
 
   it("shows the validation error of a set from Rust", async () => {

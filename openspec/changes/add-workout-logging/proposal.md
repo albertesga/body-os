@@ -66,7 +66,8 @@ change para quitar lo absorbido.
 ## Suposiciones (sin preguntar)
 
 - Una sola sesión en curso a la vez. Se inicia desde una sesión de fuerza del calendario o
-  como "entrenamiento libre" (crea la entrada de hoy al finalizar).
+  de una rutina (crea la entrada de hoy al empezar) o como "entrenamiento libre" (sin
+  entrada de calendario: solo aparece en el historial).
 - La versión de rutina usada es la vigente al empezar; se guarda con una copia de la
   prescripción de cada ejercicio.
 - Una serie completada se puede corregir mientras la sesión está en curso; solo las no

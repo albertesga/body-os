@@ -22,19 +22,19 @@
 
 ## 4. Comandos Tauri
 
-- [ ] 4.1 Comandos de sesión en curso con `AppError`, permisos en `build.rs`, capability `main` y bindings ts-rs, verificado con tests de comandos (sesión única, validación, sesión cerrada inmutable)
+- [x] 4.1 Comandos de sesión en curso con `AppError`, permisos en `build.rs`, capability `main` y bindings ts-rs, verificado con tests de comandos (sesión única, validación, sesión cerrada inmutable)
 - [ ] 4.2 Comandos de historial, progreso, progresión y ajustes; conflicto en `update/delete_calendar_entry` con sesión registrada, verificado con tests de comandos y revisión de `tauri-security-reviewer`
 
 ## 5. Interfaz
 
-- [ ] 5.1 Pantalla de entrenamiento: cabecera, progreso, ejercicios expandibles con músculos, prescripción y carga anterior, verificado con tests `mockIPC`
-- [ ] 5.2 Fila de serie: campos por tipo de ejercicio, controles rápidos, completar, autoguardado con debounce, dolor con texto de derivación, verificado con tests `mockIPC`
-- [ ] 5.3 Temporizador de descanso (±15 s, saltar, correcto tras reabrir), verificado con tests con reloj simulado
-- [ ] 5.4 Edición de la sesión (añadir y borrar series, cambiar, saltar, improvisar, reordenar con teclado y arrastre), finalizar, cancelar y banner de recuperación, verificado con tests `mockIPC`
-- [ ] 5.5 Resumen al completar ejercicio con marca, incremento y recomendación aceptable, rechazable o editable, verificado con tests `mockIPC`
-- [ ] 5.6 Historial (lista, filtros, detalle) y calendario (empezar, enlace al registro, registro parcial), verificado con tests `mockIPC`
-- [ ] 5.7 Progreso por ejercicio y comparación de periodos (e1RM discontinuo, "estimación", "solo mismo ejercicio"), siguiendo la skill `dataviz`, verificado con tests y capturas a 1440 y 900 px
-- [ ] 5.8 Ajustes de unidad (kg/lb) e incrementos, verificado con tests `mockIPC`
+- [x] 5.1 Pantalla de entrenamiento: cabecera, progreso, ejercicios expandibles con músculos, prescripción y carga anterior, verificado con tests `mockIPC`
+- [x] 5.2 Fila de serie: campos por tipo de ejercicio, controles rápidos, completar, autoguardado con debounce, dolor con texto de derivación, verificado con tests `mockIPC`
+- [x] 5.3 Temporizador de descanso (±15 s, saltar, correcto tras reabrir), verificado con tests con reloj simulado
+- [x] 5.4 Edición de la sesión (añadir y borrar series, cambiar, saltar, improvisar, reordenar con teclado y arrastre), finalizar, cancelar y banner de recuperación, verificado con tests `mockIPC`
+- [x] 5.5 Resumen al completar ejercicio con marca, incremento y recomendación aceptable, rechazable o editable, verificado con tests `mockIPC`
+- [x] 5.6 Historial (lista, filtros, detalle) y calendario (empezar, enlace al registro, registro parcial), verificado con tests `mockIPC`
+- [x] 5.7 Progreso por ejercicio y comparación de periodos (e1RM discontinuo, "estimación", "solo mismo ejercicio"), siguiendo la skill `dataviz`, verificado con tests y capturas a 1440 y 900 px
+- [x] 5.8 Ajustes de unidad (kg/lb) e incrementos, verificado con tests `mockIPC`
 
 ## 6. Verificación
 

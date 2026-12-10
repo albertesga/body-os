@@ -28,8 +28,8 @@ catálogo, o cambiar la unidad MUST NOT alterar ni ocultar registros históricos
 - **WHEN** el usuario archiva una rutina con tres sesiones registradas
 - **THEN** las tres siguen en el historial con su nombre y versión
 
-#### Scenario: Ejercicio propio borrado
-- **WHEN** el usuario borra un ejercicio propio que aparece en un registro
+#### Scenario: Ejercicio propio archivado
+- **WHEN** el usuario archiva un ejercicio propio que aparece en un registro
 - **THEN** el registro lo sigue mostrando con el nombre guardado y "ejercicio ya no disponible"
 
 ### Requirement: Consulta del historial

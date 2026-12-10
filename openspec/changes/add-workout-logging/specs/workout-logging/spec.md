@@ -120,8 +120,8 @@ El usuario SHALL poder finalizar la sesión (pide confirmación si quedan series
 completar) o cancelarla. Ambas MUST conservar todas las series completadas y cerrar la
 sesión como registro histórico (ver `workout-history`); las series no completadas se
 descartan. Finalizar SHALL marcar la entrada del calendario como completada con la versión
-usada; cancelar SHALL dejarla pendiente. Finalizar un entrenamiento libre SHALL crear una
-entrada de fuerza completada para hoy.
+usada; cancelar SHALL dejarla pendiente. Un entrenamiento libre no tiene entrada de
+calendario y solo aparece en el historial.
 
 #### Scenario: Cancelar conserva lo hecho
 - **WHEN** el usuario completa 4 series y cancela la sesión

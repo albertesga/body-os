@@ -195,10 +195,7 @@ pub fn compare_periods(
         exercise_id: exercise_id.to_string(),
         external_load: external,
         e1rm_delta_kg: a.best_e1rm_kg.zip(b.best_e1rm_kg).map(|(x, y)| y - x),
-        max_reps_delta: a
-            .max_reps
-            .zip(b.max_reps)
-            .map(|(x, y)| y as i32 - x as i32),
+        max_reps_delta: a.max_reps.zip(b.max_reps).map(|(x, y)| y as i32 - x as i32),
         conclusive: a.sessions >= MIN_SESSIONS_FOR_TREND && b.sessions >= MIN_SESSIONS_FOR_TREND,
         first: a,
         second: b,

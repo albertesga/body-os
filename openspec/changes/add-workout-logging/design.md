@@ -67,10 +67,12 @@ objetivo real: macOS (decisión de Tito); no se prueba en Windows ni Linux.
 
 ### 6. Calendario
 - `start_workout(calendar_entry_id)` exige entrada de fuerza pendiente. Finalizar marca la
-  entrada `completed` con la versión de la sesión. Libre: al finalizar se crea entrada de
-  hoy (fecha civil local enviada por la UI, validada) ya completada.
-- `update_calendar_entry` y `delete_calendar_entry` rechazan entradas con sesión registrada
-  completada (`AppError::Conflict`).
+  entrada `completed` con la versión de la sesión. Desde una rutina: se crea al empezar
+  una entrada de fuerza para hoy (fecha civil local enviada por la UI, validada). Libre: sin
+  entrada, porque `calendar_entry` exige rutina en las de fuerza; solo aparece en el historial.
+- `update_calendar_entry` rechaza con error de validación (campo `id`) toda acción salvo la
+  nota en entradas con sesión en curso o completada; `delete_calendar_entry` rechaza
+  cualquier entrada con registro, también cancelado.
 
 ## Rust y frontend
 
@@ -80,8 +82,7 @@ objetivo real: macOS (decisión de Tito); no se prueba en Windows ni Linux.
 | `crates/storage` | migración 0004, `workout.rs` (sesión, ejercicios, series, cierre transaccional, historial paginado, consultas de progreso), ajustes e incrementos |
 | `src-tauri` | comandos (abajo), permisos en `build.rs`, capability `main` |
 | `src/features/workout` | pantalla en curso, tarjeta de ejercicio, fila de serie, temporizador, resumen de ejercicio, banner de recuperación |
-| `src/features/history` | lista, filtros, detalle |
-| `src/features/progress` | gráfico por ejercicio y comparación de periodos (skill `dataviz`) |
+| `src/features/history` | lista, filtros, detalle, gráfico por ejercicio y comparación de periodos (skill `dataviz`) |
 | `src/features/settings` | unidad e incrementos |
 
 ## Comandos IPC nuevos
@@ -89,10 +90,11 @@ objetivo real: macOS (decisión de Tito); no se prueba en Windows ni Linux.
 `start_workout`, `get_active_workout`, `save_workout_set`, `complete_workout_set`,
 `delete_workout_set`, `add_workout_set`, `substitute_workout_exercise`,
 `skip_workout_exercise`, `add_workout_exercise`, `reorder_workout_exercises`,
-`adjust_rest_timer`, `finish_workout`, `cancel_workout`, `list_workout_history`,
+`control_rest_timer`, `set_workout_note`, `finish_workout`, `cancel_workout`, `list_workout_history`,
 `get_workout`, `get_exercise_progress`, `compare_exercise_periods`,
 `decide_progression`, `get_training_settings`, `save_training_settings`.
-Modificados: `update_calendar_entry` y `delete_calendar_entry` (nuevo error de conflicto).
+Modificados: `update_calendar_entry`, `delete_calendar_entry` y `get_calendar` (lista los
+registros de cada entrada).
 
 ## Capabilities, permisos y CSP
 

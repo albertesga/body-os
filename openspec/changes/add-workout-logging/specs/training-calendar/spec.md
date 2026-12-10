@@ -20,12 +20,14 @@ versión vigente. Una entrada con un entrenamiento cancelado sigue pendiente y S
 - **THEN** la entrada sigue pendiente con la marca "registro parcial" y cuenta como pendiente en el contador
 
 ### Requirement: Entradas con registro protegidas
-Una entrada con un entrenamiento registrado y finalizado MUST NOT poder reabrirse, moverse
-ni borrarse. Las entradas sin registro siguen las reglas de "Reprogramar".
+Una entrada con un entrenamiento en curso o finalizado MUST NOT poder reabrirse, moverse,
+omitirse ni completarse a mano (solo editar su nota). Una entrada con cualquier registro,
+también cancelado, MUST NOT poder borrarse. Las entradas sin registro siguen las reglas de
+"Reprogramar".
 
 #### Scenario: Borrar con registro
 - **WHEN** el usuario intenta borrar Workout A completada con registro
-- **THEN** se rechaza con "Esta sesión tiene un registro y no se puede borrar" y la entrada se conserva
+- **THEN** se rechaza con "Esta sesión tiene un registro y no se puede borrar." y la entrada se conserva
 
 ## REMOVED Requirements
 
