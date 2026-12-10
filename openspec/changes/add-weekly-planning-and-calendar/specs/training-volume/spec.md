@@ -1,0 +1,50 @@
+## Purpose
+
+Calcular y mostrar el volumen semanal planificado por músculo y grupo, separando estímulo
+directo e indirecto, sin imponer el mismo volumen a todos los músculos.
+
+## ADDED Requirements
+
+### Requirement: Volumen semanal planificado por músculo
+La app SHALL calcular en Rust, para cada músculo y cada semana del calendario, las series
+**directas** (ejercicios en los que el músculo es principal) y las **indirectas** (en los
+que es secundario) de las sesiones de fuerza programadas o completadas esa semana. Los
+estabilizadores MUST NOT contar. Si la semana no tiene sesiones, se usa una semana tipo con
+cada rutina activa del patrón semanal una vez. El resultado SHALL indicar que es volumen
+planificado, no realizado.
+
+#### Scenario: Directas e indirectas
+- **WHEN** la semana contiene 3 series de press de banca y nada más
+- **THEN** el pectoral mayor tiene 3 directas y 0 indirectas, y el tríceps y el deltoides anterior 0 directas y 3 indirectas
+
+#### Scenario: Estabilizador
+- **WHEN** la semana contiene press de banca, donde los romboides son estabilizadores
+- **THEN** los romboides tienen 0 directas y 0 indirectas
+
+### Requirement: Estimación ponderada configurable
+La app SHALL ofrecer una estimación ponderada = directas + factor × indirectas, con factor
+configurable entre 0 y 1 (0,5 por defecto) y guardado en ajustes. Directas e indirectas MUST
+mostrarse siempre por separado y la estimación MUST etiquetarse como "estimación ponderada,
+convención del producto, no equivalencia fisiológica".
+
+#### Scenario: Cambiar el factor
+- **WHEN** el tríceps tiene 6 directas y 4 indirectas y el usuario pone el factor en 0,25
+- **THEN** la estimación ponderada del tríceps es 7 y las cifras 6 y 4 siguen visibles
+
+### Requirement: Volumen por grupo y referencia sin imposición
+La app SHALL agregar el volumen por grupo muscular (vocabulario de `muscles.md`). Con
+objetivo de hipertrofia SHALL mostrar ~10 series semanales por grupo como referencia
+dosis-respuesta (ACSM 2026) sin marcar como error estar por debajo ni exigir el mismo
+volumen en todos los grupos.
+
+#### Scenario: Grupo por debajo de la referencia
+- **WHEN** el objetivo es hipertrofia y los gemelos suman 4 series directas
+- **THEN** se muestra "4 directas · referencia ~10/sem (ACSM 2026)" sin estado de error
+
+### Requirement: Músculos incluidos y no incluidos
+La app SHALL listar qué músculos tiene el programa de la semana como directos, cuáles solo
+como indirectos y cuáles no incluidos, y SHALL poder verlo en el mapa corporal.
+
+#### Scenario: Músculo no incluido
+- **WHEN** ningún ejercicio de la semana trabaja el tibial anterior como principal o secundario
+- **THEN** el tibial anterior aparece en "no incluidos"
