@@ -1,0 +1,94 @@
+---
+name: training-programming
+description: Diseño y progresión de programas de entrenamiento en Body OS - objetivos (fuerza, hipertrofia, potencia, salud, resistencia), divisiones semanales, series, repeticiones, cargas, RIR/RPE, progresión, descargas y ajustes por equipamiento o tiempo. Úsala al generar o revisar un plan, una sesión, una regla de progresión automática o la lógica que adapta cargas. Triggers - "programa", "rutina", "plan de entrenamiento", "split", "mesociclo", "periodización", "progresión", "descarga", "deload", "series y repeticiones", "doble progresión", "autorregulación", "cuánto peso subo".
+---
+
+# Training programming (Body OS)
+
+Convierte el perfil del usuario en un plan y define cómo progresa. Usa ids de
+exercise-library si existe; si no, nombres comunes y marca `exercise_id: null`.
+Los fundamentos están en fitness-science; aquí se aplican.
+
+## Entradas necesarias (preguntar si faltan)
+
+objetivo principal, nivel (principiante <6 meses, intermedio, avanzado), días/semana,
+minutos/sesión, equipamiento, limitaciones declaradas, resultado del cribado de
+fitness-assessments (si hay riesgo → no generar plan intenso, derivar).
+
+## Valores por defecto (adultos sanos)
+
+Basados en ACSM Position Stand 2026 (ver fitness-science/references.md).
+
+| Objetivo | Carga | Series | Reps | Esfuerzo | Frecuencia |
+|---|---|---|---|---|---|
+| Fuerza | ≥80 % 1RM | 2–3/ejercicio | 3–6 | 1–3 RIR | grupo ≥2×/sem |
+| Hipertrofia | 30–85 % 1RM | ≥10/grupo/sem | 6–20 | 0–3 RIR | 2×/sem/grupo |
+| Potencia | 30–70 % 1RM, máx. velocidad | 3–5 | 3–6 | lejos del fallo | 2×/sem |
+| Salud general | moderada | 1–3 | 8–15 | 2–4 RIR | todo el cuerpo ≥2×/sem |
+
+Los rangos de repeticiones son convenciones prácticas dentro de lo que permite la
+evidencia, no umbrales fisiológicos estrictos. Mostrarlos como editables.
+
+## Divisiones según días
+
+- 2–3 días: cuerpo completo.
+- 4 días: torso/pierna o cuerpo completo ×4.
+- 5–6 días: torso/pierna + extra, o empuje/tirón/pierna.
+Cada sesión: 1–2 multiarticulares primero, luego accesorios. Cubrir todos los patrones
+principales a lo largo de la semana.
+
+## Progresión
+
+1. **Doble progresión** (por defecto): rango 8–12. Al completar todas las series en el
+   tope del rango con el RIR objetivo, subir carga el menor incremento disponible
+   (p. ej. +2,5 kg multiarticular de tren inferior, +1–2,5 kg superior, o el mínimo del
+   equipo) y volver al fondo del rango.
+2. **Autorregulación por RIR**: si el RIR real es ≥2 por encima del objetivo en todas las
+   series, subir; si es ≥2 por debajo, mantener o bajar ~5 %.
+3. **Estancamiento** (sin mejora en e1RM o reps en 3 sesiones del mismo ejercicio):
+   revisar sueño/adherencia, cambiar variante o rango, o proponer descarga.
+4. **Descarga**: opcional; reducir volumen ~40–50 % una semana cada 4–8 semanas o
+   cuando la fatiga reportada sea alta. Es una heurística, no un requisito científico.
+
+Toda regla automática debe ser **explicable** al usuario ("subimos 2,5 kg porque hiciste
+3×12 a RIR 2").
+
+## Formato de salida
+
+```json
+{
+  "program_id": "uuid",
+  "goal": "hypertrophy",
+  "weeks": 6,
+  "days": [
+    { "day": 1, "name": "Torso A",
+      "items": [
+        { "exercise_id": "barbell-bench-press", "sets": 3, "reps": [8, 12],
+          "target_rir": 2, "rest_s": 120, "progression": "double" }
+      ] }
+  ],
+  "rationale": "Texto breve con la justificación y las fuentes"
+}
+```
+
+## Reglas anti-alucinación y seguridad
+
+- No inventes porcentajes "óptimos" con más precisión de la que da la evidencia.
+- No prescribas a menores, embarazadas ni personas con patologías: mensaje de
+  derivación y, como mucho, plan genérico de baja intensidad si el producto lo permite.
+- Nunca aumentes carga y volumen a la vez en la misma semana de forma automática.
+- No uses nombres de métodos comerciales con marca registrada como si fueran del
+  producto.
+- Comprueba que el volumen semanal resultante por grupo cuadra con el objetivo antes de
+  devolver el plan (sumar series por grupo según exercise-library/muscles.md).
+
+## Ejemplos
+
+- "Intermedio, 4 días, gimnasio completo, hipertrofia" → torso/pierna ×2, 12–16
+  series/grupo/sem, doble progresión, RIR 1–3, justificación con ACSM 2026.
+- "Principiante, 3 días, en casa con bandas" → cuerpo completo, 1–2 series, 10–15 reps,
+  RIR 3, progresión por reps y por banda.
+- "Llevo 3 semanas sin subir en sentadilla" → revisar datos, sugerir variante o descarga,
+  explicando el porqué.
+
+Referencias completas y estado de verificación: [references.md](references.md).

@@ -1,0 +1,65 @@
+# Body OS
+
+App de escritorio de entrenamiento y condición física, local-first, construida con Tauri 2.
+Estado: **entorno preparado, desarrollo no iniciado**. No generes código de la app hasta que
+se pida explícitamente.
+
+## Idioma y estilo
+- Conversación y documentación en español. Código, ids, nombres de tablas y commits en inglés.
+- Respuestas concisas. Si una decisión no está clara, pregunta antes de implementar.
+
+## Stack
+- Shell de escritorio: Tauri 2 (crate `tauri` 2.x; última verificada 2.13.0, nov-2026).
+- Núcleo: Rust stable. Dominio en crates sin dependencia de Tauri.
+- Frontend: TypeScript + Vite. **Framework UI pendiente de decidir** (no asumirlo).
+- Datos: SQLite local gestionado desde Rust, con migraciones versionadas.
+- Plataformas objetivo: macOS, Windows, Linux (confirmar si alguna sobra).
+
+## Arquitectura
+```
+src-tauri/          # binario Tauri: comandos, capabilities, setup
+crates/domain/      # modelos y reglas puras (e1RM, volumen, progresión) + tests
+crates/storage/     # SQLite, migraciones, repositorios
+src/                # frontend (UI, sin reglas de negocio ni SQL)
+data/exercises/     # catálogo de ejercicios versionado (JSON)
+```
+- La WebView solo llama a comandos tipados. Toda validación se repite en Rust.
+- Un comando = un caso de uso. Errores tipados y serializables, sin detalles internos.
+- Sin red por defecto. Cualquier integración remota requiere decisión explícita.
+
+## Contratos de dominio (compartidos por todas las skills)
+- Unidades internas SI: `load_kg`, `distance_m`, `duration_s`, `heart_rate_bpm`. La UI convierte.
+- Fechas: ISO 8601 en UTC al guardar; zona local solo en la UI.
+- Ejercicios: `exercise_id` kebab-case inglés, inmutable (ver skill `exercise-library`).
+- Serie registrada: `{ exercise_id, set_index, load_kg, reps, rir?, rpe?, is_warmup, performed_at }`.
+- Esfuerzo: RIR 0–10 (preferido) o RPE 1–10; no convertir uno en otro sin decirlo.
+- Métricas versionadas (`metric_version`) y calculadas en Rust.
+
+## Skills del proyecto (`.claude/skills/`)
+| Skill | Cuándo |
+|---|---|
+| `tauri-desktop-engineering` | Rust, IPC, capabilities, CSP, SQLite, build, tests |
+| `fitness-science` | Justificar reglas y textos con evidencia |
+| `exercise-library` | Fichas de ejercicios, ids, sustituciones |
+| `training-programming` | Planes, sesiones, progresión, descargas |
+| `fitness-assessments` | Cribado, tests, fórmulas (1RM, FC, composición) |
+| `performance-analytics` | Métricas, tendencias, gráficos, insights |
+
+Plugins oficiales habilitados en `.claude/settings.json` (marketplace `claude-plugins-official`):
+`frontend-design`, `feature-dev`, `pr-review-toolkit`, `plugin-dev`.
+
+## Reglas generales
+1. **No inventar**: ni citas, ni DOIs, ni APIs, ni permisos de Tauri, ni versiones. Si no se puede verificar, decirlo.
+2. Citas científicas solo de `references.md` de cada skill o verificadas online; las marcadas **C** no se muestran al usuario sin comprobar.
+3. Seguridad Tauri: capabilities por ventana con mínimo privilegio, CSP estricta, sin asset scope comodín, sin contenido remoto.
+4. Salud: la app no diagnostica ni sustituye a un profesional. Cribado antes de tests máximos o planes intensos; derivar ante síntomas o patologías.
+5. Privacidad: datos de salud solo en local; nada de telemetría sin consentimiento explícito.
+6. Tests: dominio con `cargo test`; frontend con `mockIPC`. Toda fórmula con test y comentario de referencia y rango de validez.
+7. No ejecutar builds de release, firmas, publicaciones, `git push` ni instalaciones globales sin permiso.
+8. Commits pequeños, mensaje en inglés en imperativo.
+
+## Pendiente de decidir
+- Framework UI (React, Svelte, Solid, Vue...).
+- Librería SQLite en Rust (`rusqlite` vs `sqlx`) y generación de tipos TS (`specta`/`ts-rs`).
+- Sincronización o backup en la nube (por defecto: no).
+- Idiomas de la UI (por defecto: es, en).
