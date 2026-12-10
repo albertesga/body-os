@@ -6,6 +6,7 @@ import type { WorkoutExercise } from "../../ipc/bindings/WorkoutExercise";
 import { formatNumber, parseNumber, toDisplay } from "../../shared/units";
 import {
   deltaText,
+  E1RM_EXCLUSION_LABELS,
   ESTIMATE_NOTE,
   markText,
   OPTIONAL_PROGRESS,
@@ -62,10 +63,11 @@ export function ExerciseSummaryPanel(props: {
         <div>
           <dt>Hoy</dt>
           <dd>{markText(s.current, unit)}</dd>
+          {s.current?.e1rm_excluded && <dd className="muted small">Sin 1RM estimado: {E1RM_EXCLUSION_LABELS[s.current.e1rm_excluded]}</dd>}
         </div>
         {delta && (
           <div>
-            <dt>Incremento</dt>
+            <dt>Diferencia</dt>
             <dd>
               {delta}
               {estimate && " (estimación)"}
@@ -73,7 +75,7 @@ export function ExerciseSummaryPanel(props: {
           </div>
         )}
       </dl>
-      {estimate && <p className="muted small">{ESTIMATE_NOTE} {s.current?.without_rir ? "Sin RIR: puede infraestimar." : ""}</p>}
+      {estimate && <p className="muted small">{ESTIMATE_NOTE} {s.current?.without_rir || s.previous_best?.without_rir ? "Sin RIR: puede infraestimar." : ""}</p>}
       <p className="muted small">{SAME_EXERCISE_NOTE}</p>
       {s.pain_reported && (
         <p className="banner banner-warn small" role="note">

@@ -62,7 +62,8 @@ describe("HistoryScreen", () => {
     await user.click(screen.getByRole("button", { name: "Progreso" }));
     await user.selectOptions(screen.getByLabelText("Ejercicio"), "barbell-bench-press");
     const table = await screen.findByRole("table", { name: "Sesiones del ejercicio" });
-    expect(within(table).getAllByRole("row")).toHaveLength(4);
+    expect(within(table).getAllByRole("row")).toHaveLength(5);
+    expect(within(table).getByText("Más de 10 repeticiones: estimación poco fiable")).toBeInTheDocument();
     expect(within(table).getByText("≈ 80 kg")).toBeInTheDocument();
     expect(screen.getByRole("figure")).toBeInTheDocument();
     expect(screen.getAllByText(/estimación/i).length).toBeGreaterThan(0);

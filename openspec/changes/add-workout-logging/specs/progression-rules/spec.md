@@ -7,7 +7,7 @@ recomendar, de forma explicable y opcional, la carga y el objetivo de la próxim
 
 ### Requirement: Resumen al completar un ejercicio
 Al completar la última serie planificada de un ejercicio (o al pulsar "Ejercicio
-terminado"), la app SHALL mostrar: mejor marca anterior, marca actual, incremento, carga
+terminado"), la app SHALL mostrar: mejor marca anterior, marca actual, diferencia entre ambas, carga
 recomendada para la próxima sesión y objetivo de repeticiones. La marca es el e1RM si hay
 series válidas (ver `strength-estimation`); si no, la mejor carga × repeticiones, o las
 mejores repeticiones en ejercicios de peso corporal. La comparación MUST usar solo sesiones

@@ -23,7 +23,7 @@
 ## 4. Comandos Tauri
 
 - [x] 4.1 Comandos de sesión en curso con `AppError`, permisos en `build.rs`, capability `main` y bindings ts-rs, verificado con tests de comandos (sesión única, validación, sesión cerrada inmutable)
-- [ ] 4.2 Comandos de historial, progreso, progresión y ajustes; conflicto en `update/delete_calendar_entry` con sesión registrada, verificado con tests de comandos y revisión de `tauri-security-reviewer`
+- [x] 4.2 Comandos de historial, progreso, progresión y ajustes; conflicto en `update/delete_calendar_entry` con sesión registrada, verificado con tests de comandos y revisión de `tauri-security-reviewer`
 
 ## 5. Interfaz
 
@@ -38,4 +38,4 @@
 
 ## 6. Verificación
 
-- [ ] 6.1 `openspec validate add-workout-logging --strict`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, lint, typecheck y tests de frontend en verde; revisión con `spec-verifier`, `fitness-evidence-reviewer` y `tauri-security-reviewer` sin hallazgos bloqueantes
+- [x] 6.1 `openspec validate add-workout-logging --strict`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, lint, typecheck y tests de frontend en verde; revisión con `spec-verifier`, `fitness-evidence-reviewer` y `tauri-security-reviewer` sin hallazgos bloqueantes

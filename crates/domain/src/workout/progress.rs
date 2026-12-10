@@ -28,6 +28,8 @@ pub struct ExercisePoint {
     /// Estimate rounded down to the increment; `None` without valid sets.
     pub e1rm_kg: Option<f64>,
     pub e1rm_without_rir: bool,
+    /// Why there is no e1RM (shown instead of a number).
+    pub e1rm_excluded: Option<e1rm::E1rmExclusion>,
     pub best_load_kg: Option<f64>,
     pub best_load_reps: Option<u32>,
     pub max_reps: Option<u32>,
@@ -66,6 +68,7 @@ pub fn point(d: &ExerciseSessionData, external: bool, increment_kg: f64) -> Exer
         started_at: d.started_at.clone(),
         e1rm_kg: est.map(|e| e1rm::floor_to(e.value_kg, increment_kg)),
         e1rm_without_rir: est.is_some_and(|e| e.without_rir),
+        e1rm_excluded: e1rm::exclusion(&d.sets, external),
         best_load_kg: best.map(|b| b.0),
         best_load_reps: best.map(|b| b.1),
         max_reps: working(&d.sets).filter_map(|s| s.reps).max(),

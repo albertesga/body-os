@@ -68,13 +68,12 @@ menos de 3 sesiones MUST indicarse que no hay datos suficientes para hablar de t
 - **THEN** se muestran los 2 puntos y "Aún no hay datos suficientes para ver una tendencia"
 
 ### Requirement: Comparar periodos
-El usuario SHALL poder comparar el mismo ejercicio en dos periodos de fechas y ver, por
-periodo: número de sesiones, mejor e1RM, mejor carga a cada número de repeticiones
-registrado, repeticiones totales y tonelaje (carga × reps, solo comparable dentro del
-ejercicio), y la diferencia entre periodos. Si algún periodo tiene menos de 3 sesiones, la
-diferencia MUST mostrarse como "dentro de la variabilidad normal o sin datos suficientes",
-sin afirmar mejora.
+El usuario SHALL poder comparar el mismo ejercicio en dos periodos y ver por periodo:
+sesiones, mejor e1RM, mejor carga por repeticiones, repeticiones totales, tonelaje y la
+diferencia. Con menos de 3 sesiones en algún periodo MUST decir "dentro de la variabilidad
+normal o sin datos suficientes" sin afirmar mejora; con 3 o más SHALL advertir que no se
+sabe si supera la variabilidad normal.
 
 #### Scenario: Comparación válida
 - **WHEN** el usuario compara el press de banca de septiembre (4 sesiones, mejor e1RM 100 kg) con noviembre (5 sesiones, 107,5 kg)
-- **THEN** ve +7,5 kg de e1RM estimado entre periodos, etiquetado como estimación
+- **THEN** ve +7,5 kg de e1RM estimado entre periodos, etiquetado como estimación y con el aviso de que no se sabe si supera la variabilidad normal

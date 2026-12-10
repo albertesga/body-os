@@ -108,8 +108,8 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
     const load = best.load_kg ?? 0;
     return {
       exercise_id: e.exercise_id,
-      previous_best: prev?.load_kg != null ? { kind: "load", value: prev.load_kg, reps: prev.reps, without_rir: false } : null,
-      current: { kind: "load", value: load, reps: best.reps, without_rir: false },
+      previous_best: prev?.load_kg != null ? { kind: "load", value: prev.load_kg, reps: prev.reps, without_rir: false, e1rm_excluded: null } : null,
+      current: { kind: "load", value: load, reps: best.reps, without_rir: false, e1rm_excluded: (best.reps ?? 0) + (best.rir ?? 0) > 10 ? "too-many-reps" : null },
       delta: prev?.load_kg != null ? load - prev.load_kg : null,
       recommendation: e.planned.reps
         ? {
@@ -299,8 +299,10 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
         ["2026-11-20T17:00:00Z", 60, 8, 74],
         ["2026-11-27T17:00:00Z", 62.5, 8, 77.5],
         ["2026-12-04T17:00:00Z", 65, 7, 80],
+        ["2026-12-08T17:00:00Z", 50, 15, null],
       ].map(([at, load, reps, e1rm], i) => ({
-        session_id: i + 1, started_at: at, e1rm_kg: e1rm, e1rm_without_rir: false, best_load_kg: load, best_load_reps: reps,
+        session_id: i + 1, started_at: at as string, e1rm_kg: e1rm as number | null, e1rm_without_rir: false,
+        e1rm_excluded: e1rm === null ? ("too-many-reps" as const) : null, best_load_kg: load as number, best_load_reps: reps as number,
         max_reps: reps, max_duration_s: null, total_reps: (reps as number) * 3, working_sets: 3,
       })),
     }),

@@ -1,3 +1,4 @@
+import type { E1rmExclusion } from "../../ipc/bindings/E1rmExclusion";
 // Spanish texts and formatting for workout logging. Ids and codes come from Rust.
 import type { ExerciseSummary } from "../../ipc/bindings/ExerciseSummary";
 import type { Mark } from "../../ipc/bindings/Mark";
@@ -11,6 +12,16 @@ import type { WorkoutStatus } from "../../ipc/bindings/WorkoutStatus";
 import { formatDelta, formatDuration, formatLoad, formatNumber, incrementInUnit } from "../../shared/units";
 
 export const PAIN_ADVICE = "Si el dolor aparece al entrenar, para. Si persiste, consulta a un profesional sanitario.";
+/** Shown instead of an e1RM number (strength-estimation spec). */
+export const E1RM_EXCLUSION_LABELS: Record<E1rmExclusion, string> = {
+  "too-many-reps": "Más de 10 repeticiones: estimación poco fiable",
+  "far-from-failure": "Lejos del fallo (RIR > 2)",
+  "no-load": "Sin carga registrada",
+  "no-reps": "Sin repeticiones registradas",
+  "not-external-load": "No aplica: sin carga externa",
+  warmup: "Solo series de calentamiento",
+};
+export const WITHOUT_RIR_NOTE = "sin RIR: puede infraestimar";
 export const ESTIMATE_NOTE = "Estimación con la fórmula de Epley, no es un test de 1RM.";
 export const SAME_EXERCISE_NOTE = "Solo se compara con el mismo ejercicio.";
 export const OPTIONAL_PROGRESS = "Heurística de doble progresión. Progresar es opcional: la ACSM (2026) no la considera imprescindible para obtener beneficios.";
@@ -115,7 +126,7 @@ export function recommendationReason(r: Recommendation, sets: SetValues[], plann
     case "missing-rir":
       return "Llegaste al tope del rango, pero sin RIR registrado no sabemos cuánto te quedaba: mantenemos la carga.";
     case "pain-reported":
-      return "Has registrado molestias: no subimos carga. Si persisten, consulta a un profesional sanitario.";
+      return "Has registrado molestias: no subimos carga ni repeticiones. Si el dolor aparece al entrenar, para; si persiste, consulta a un profesional sanitario.";
     case "bodyweight-top-reached":
       return `Llegaste al tope (${top}) en todas las series: puedes pasar a una variante más difícil o añadir lastre.`;
     case "bodyweight-below-top":

@@ -20,7 +20,7 @@ use body_os_domain::workout::{
 };
 use body_os_domain::workout::{
     progress::{ExerciseProgress, PeriodComparison},
-    MAX_SETS_PER_EXERCISE,
+    MAX_EXERCISES, MAX_SETS_PER_EXERCISE,
 };
 use body_os_domain::ValidationError;
 use body_os_storage::{CloseAs, NewWorkout, NewWorkoutExercise};
@@ -143,7 +143,10 @@ fn invalid(field: &str, msg: &str) -> AppError {
 }
 
 fn check_id(id: &str, field: &str) -> Result<(), AppError> {
-    if id.is_empty() || id.len() > MAX_ID_BYTES {
+    let kebab = id
+        .bytes()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
+    if id.is_empty() || id.len() > MAX_ID_BYTES || !kebab {
         return Err(invalid(field, "Identificador no válido."));
     }
     Ok(())
@@ -151,7 +154,9 @@ fn check_id(id: &str, field: &str) -> Result<(), AppError> {
 
 /// Accepts RFC 3339-like UTC instants (`YYYY-MM-DDTHH:MM:SSZ`, optional fraction).
 fn check_instant(s: &str, field: &str) -> Result<(), AppError> {
-    let ok = s.len() >= 20
+    // ASCII first: the byte slices below must fall on char boundaries.
+    let ok = s.is_ascii()
+        && s.len() >= 20
         && s.len() <= 30
         && s.ends_with('Z')
         && CivilDate::parse(&s[..10]).is_some()
@@ -289,7 +294,7 @@ impl AppState {
         });
         Ok(ExerciseDetail {
             workout_exercise_id: e.id,
-            available: ex.is_some(),
+            available: ex.is_some_and(|x| !x.is_hidden()),
             external_load: external,
             increment_kg: increment,
             last_sets: last
@@ -574,6 +579,12 @@ impl AppState {
     }
 
     pub fn reorder_workout_exercises(&self, order: Vec<u32>) -> Result<WorkoutView, AppError> {
+        if order.len() > MAX_EXERCISES {
+            return Err(invalid(
+                "order",
+                "El nuevo orden debe incluir cada ejercicio una vez.",
+            ));
+        }
         let s = self.open_session()?;
         validate_order(&s, &order)?;
         self.db()?.reorder_workout_exercises(s.id, &order)?;
@@ -1342,5 +1353,43 @@ mod tests {
             })
             .is_err());
         assert!(s.get_exercise_progress("", None).is_err());
+    }
+
+    #[test]
+    fn archived_custom_exercise_reads_as_unavailable_in_history() {
+        let s = state_with_profile(GoalId::Hypertrophy, 5400);
+        let custom = s
+            .save_custom_exercise(
+                None,
+                crate::exercises::tests::custom(),
+                "2026-12-07T08:00:00Z",
+            )
+            .unwrap();
+        s.start_workout(StartWorkout::Free, TODAY, "2026-12-07T10:00:00Z")
+            .unwrap();
+        let v = s.add_workout_exercise(&custom.id).unwrap();
+        assert!(v.details[0].available);
+        let id = v.session.exercises[0].sets[0].id;
+        s.complete_workout_set(id, set(40.0, 10, 2), "2026-12-07T10:05:00Z")
+            .unwrap();
+        let done = s.finish_workout(true, "2026-12-07T10:30:00Z").unwrap();
+        s.set_custom_exercise_archived(custom.id.clone(), true, "2026-12-08T08:00:00Z")
+            .unwrap();
+        let v = s.get_workout(done.session_id).unwrap();
+        assert_eq!(v.session.exercises[0].exercise_name, custom.name.es);
+        assert!(!v.details[0].available);
+    }
+
+    #[test]
+    fn non_ascii_instants_and_ids_are_validation_errors() {
+        let (s, _) = setup();
+        let err = s
+            .list_workout_history(HistoryFilter {
+                from: Some("2026-12-0ñT10:00:00Z".into()),
+                ..Default::default()
+            })
+            .unwrap_err();
+        assert_eq!(err.field.as_deref(), Some("from"));
+        assert!(s.get_exercise_progress("Bench Press", None).is_err());
     }
 }

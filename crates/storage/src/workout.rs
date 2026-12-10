@@ -362,7 +362,10 @@ impl Db {
     pub fn save_workout_set(&self, set_id: u32, v: &SetValues) -> Result<()> {
         self.conn().execute(
             "UPDATE workout_set SET is_warmup = ?2, load_kg = ?3, reps = ?4, duration_s = ?5, rir = ?6, rpe = ?7,
-               rest_s = ?8, rest_manual = ?9, pain = ?10, note = ?11
+               rest_s = ?8,
+               -- Resending the measured rest unchanged keeps it measured.
+               rest_manual = CASE WHEN ?8 IS rest_s THEN rest_manual ELSE ?9 END,
+               pain = ?10, note = ?11
              WHERE id = ?1",
             params![
                 set_id,
@@ -1093,6 +1096,16 @@ mod tests {
         assert_eq!(s.exercises[0].sets[0].values.rest_s, Some(200));
         assert_eq!(s.exercises[0].sets[1].values.rest_s, Some(45));
         assert_eq!(s.rest_timer_set_id, None);
+        assert!(s.exercises[0].sets[0].rest_manual);
+        assert!(!s.exercises[0].sets[1].rest_manual);
+        // Correcting the set resends the measured rest unchanged: still measured.
+        let mut again = values(62.5, 10);
+        again.rest_s = Some(45);
+        db.save_workout_set(b, &again).unwrap();
+        assert!(!db.workout(id).unwrap().unwrap().exercises[0].sets[1].rest_manual);
+        again.rest_s = Some(90);
+        db.save_workout_set(b, &again).unwrap();
+        assert!(db.workout(id).unwrap().unwrap().exercises[0].sets[1].rest_manual);
         db.adjust_rest_timer(id, 15, 600).unwrap();
         db.adjust_rest_timer(id, 1000, 600).unwrap();
         assert_eq!(db.workout(id).unwrap().unwrap().rest_adjust_s, 600);
@@ -1256,6 +1269,32 @@ mod tests {
         assert_eq!(after.routine_version, Some(1));
         assert_eq!(after.exercises[0].exercise_id, "barbell-back-squat");
         assert_eq!(after.exercises[0].planned.sets, 3);
+
+        // Moving a row of an open session into the closed one is refused too.
+        let open = db
+            .start_workout(&NewWorkout {
+                calendar_entry_id: None,
+                routine_id: None,
+                routine_version_id: None,
+                title: "Libre".into(),
+                planned_duration_s: None,
+                started_at: "2026-12-08T10:00:00Z".into(),
+                exercises: vec![ex("barbell-bench-press", 1)],
+            })
+            .unwrap();
+        let o = db.workout(open).unwrap().unwrap();
+        assert!(db
+            .execute_raw(&format!(
+                "UPDATE workout_set SET workout_exercise_id = {} WHERE id = {}",
+                after.exercises[0].id, o.exercises[0].sets[0].id
+            ))
+            .is_err());
+        assert!(db
+            .execute_raw(&format!(
+                "UPDATE workout_exercise SET session_id = {id} WHERE id = {}",
+                o.exercises[0].id
+            ))
+            .is_err());
     }
 
     #[test]

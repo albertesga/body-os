@@ -79,6 +79,7 @@ describe("WorkoutScreen", () => {
     expect(within(summary).getByText("60 kg × 10")).toBeInTheDocument();
     expect(within(summary).getByText("62,5 kg × 6, 6")).toBeInTheDocument();
     expect(within(summary).getByText(/Subimos 2,5 kg/)).toBeInTheDocument();
+    expect(within(summary).getByText(/Sin 1RM estimado: Más de 10 repeticiones/)).toBeInTheDocument();
     await user.click(within(summary).getByRole("button", { name: "Aceptar" }));
     await waitFor(() => expect(within(summary).getByRole("status")).toHaveTextContent("Objetivo aceptado: 62,5 kg × 6, 6"));
     expect(w.state.targets["barbell-bench-press"]).toEqual({ load_kg: 62.5, reps_target: [6, 6] });

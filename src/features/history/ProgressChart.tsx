@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ExerciseProgress } from "../../ipc/bindings/ExerciseProgress";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import { formatNumber, toDisplay } from "../../shared/units";
+import { E1RM_EXCLUSION_LABELS } from "../workout/labels";
 
 // Two series on one kg axis (dataviz skill: one axis, legend + direct labels,
 // estimate dashed). Colors validated for the dark surface (#111419) with the
@@ -118,7 +119,7 @@ export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightU
             {p.external_load ? (
               <>
                 <span>Mejor carga: {h.best_load_kg !== null ? `${formatNumber(toDisplay(h.best_load_kg, unit))} ${unit} × ${h.best_load_reps ?? "—"}` : "—"}</span>
-                <span>1RM estimado: {h.e1rm_kg !== null ? `≈ ${formatNumber(toDisplay(h.e1rm_kg, unit))} ${unit}` : "sin series válidas"}</span>
+                <span>1RM estimado: {h.e1rm_kg !== null ? `≈ ${formatNumber(toDisplay(h.e1rm_kg, unit))} ${unit}` : h.e1rm_excluded ? E1RM_EXCLUSION_LABELS[h.e1rm_excluded] : "—"}</span>
               </>
             ) : (
               <span>Máx. repeticiones: {h.max_reps ?? "—"}</span>

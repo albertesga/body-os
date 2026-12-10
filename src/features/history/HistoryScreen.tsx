@@ -10,7 +10,7 @@ import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { addDays, todayIso } from "../../shared/dates";
 import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared/units";
 import { ExerciseCard } from "../workout/ExerciseCard";
-import { ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
+import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
 import { ProgressChart } from "./ProgressChart";
 
 const PAGE = 20;
@@ -196,8 +196,8 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
                   <td>{new Date(pt.started_at).toLocaleDateString("es-ES")}</td>
                   <td>{pt.best_load_kg !== null ? `${formatLoad(pt.best_load_kg, unit)} × ${pt.best_load_reps ?? "—"}` : "—"}</td>
                   <td>
-                    {pt.e1rm_kg !== null ? `≈ ${formatLoad(pt.e1rm_kg, unit)}` : "—"}
-                    {pt.e1rm_without_rir ? " (sin RIR)" : ""}
+                    {pt.e1rm_kg !== null ? `≈ ${formatLoad(pt.e1rm_kg, unit)}` : pt.e1rm_excluded ? E1RM_EXCLUSION_LABELS[pt.e1rm_excluded] : "—"}
+                    {pt.e1rm_without_rir ? ` (${WITHOUT_RIR_NOTE})` : ""}
                   </td>
                   <td>{pt.total_reps}</td>
                   <td>{pt.working_sets}</td>
@@ -245,9 +245,9 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
               {cmp.conclusive ? (
                 <p role="status">
                   {cmp.e1rm_delta_kg !== null
-                    ? `${formatDelta(unit === "kg" ? cmp.e1rm_delta_kg : toDisplay(cmp.e1rm_delta_kg, "lb"), unit)} de 1RM estimado entre periodos (estimación).`
+                    ? `${formatDelta(unit === "kg" ? cmp.e1rm_delta_kg : toDisplay(cmp.e1rm_delta_kg, "lb"), unit)} de 1RM estimado entre periodos (estimación). No sabemos si supera la variabilidad normal.`
                     : cmp.max_reps_delta !== null
-                      ? `${formatDelta(cmp.max_reps_delta, "reps")} en la mejor serie entre periodos.`
+                      ? `${formatDelta(cmp.max_reps_delta, "reps")} en la mejor serie entre periodos. No sabemos si supera la variabilidad normal.`
                       : "Sin datos comparables."}
                 </p>
               ) : (

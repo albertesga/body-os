@@ -4,7 +4,9 @@
 //! Epley 1985 is a classic citation pending verification and is not shown to users).
 //! Validity: only external-load exercises, 1–10 effective repetitions
 //! (Reynolds, Gordon & Robergs 2006, J Strength Cond Res 20(3):584–592: "no more
-//! than 10 repetitions should be used in linear equations"), and sets close to
+//! than 10 repetitions should be used in linear equations"; studied with their own
+//! linear equations in bench and leg press, so applying the limit to Epley is a
+//! reasonable extrapolation, not a verified result), and sets close to
 //! failure (RIR ≤ 2, fitness-assessments). Without RIR the reps done are used and
 //! the estimate is flagged, since it may underestimate. RPE is never converted.
 //! Comparisons only within one `exercise_id`: the reps–%1RM relation differs
@@ -87,6 +89,36 @@ pub fn best<'a>(
     sets.into_iter()
         .filter_map(|s| estimate(s, external_load).ok())
         .max_by(|a, b| a.value_kg.total_cmp(&b.value_kg))
+}
+
+/// Why a session gives no e1RM (`None` when some set is valid or the exercise is
+/// not external load). Prefers the reasons the user can act on: too many reps or
+/// far from failure.
+pub fn exclusion<'a>(
+    sets: impl IntoIterator<Item = &'a SetValues>,
+    external_load: bool,
+) -> Option<E1rmExclusion> {
+    if !external_load {
+        return None;
+    }
+    let mut reasons = Vec::new();
+    for s in sets {
+        match estimate(s, true) {
+            Ok(_) => return None,
+            Err(E1rmExclusion::Warmup) => {}
+            Err(r) => reasons.push(r),
+        }
+    }
+    reasons
+        .iter()
+        .find(|r| {
+            matches!(
+                r,
+                E1rmExclusion::TooManyReps | E1rmExclusion::FarFromFailure
+            )
+        })
+        .or(reasons.first())
+        .copied()
 }
 
 /// Rounds down to the load increment: no more precision than the data has.
@@ -185,5 +217,28 @@ mod tests {
         // 102.5 × (1 + 5/30) = 119.58 < 120.
         assert!((b.value_kg - 120.0).abs() < 1e-9);
         assert_eq!(floor_to(121.3, 2.5), 120.0);
+    }
+
+    #[test]
+    fn exclusion_reason_when_no_set_is_valid() {
+        let set = |load: f64, reps: u32, rir: Option<u32>| SetValues {
+            load_kg: Some(load),
+            reps: Some(reps),
+            rir,
+            ..SetValues::default()
+        };
+        assert_eq!(
+            exclusion(&[set(60.0, 15, Some(1))], true),
+            Some(E1rmExclusion::TooManyReps)
+        );
+        assert_eq!(
+            exclusion(&[set(80.0, 5, Some(4))], true),
+            Some(E1rmExclusion::FarFromFailure)
+        );
+        assert_eq!(
+            exclusion(&[set(80.0, 5, Some(4)), set(80.0, 5, Some(2))], true),
+            None
+        );
+        assert_eq!(exclusion(&[set(80.0, 15, None)], false), None);
     }
 }

@@ -127,6 +127,7 @@ BEGIN SELECT RAISE(ABORT, 'workout session is closed'); END;
 
 CREATE TRIGGER workout_exercise_closed_update BEFORE UPDATE ON workout_exercise
 WHEN (SELECT status FROM workout_session WHERE id = OLD.session_id) <> 'in-progress'
+  OR (SELECT status FROM workout_session WHERE id = NEW.session_id) <> 'in-progress'
 BEGIN SELECT RAISE(ABORT, 'workout session is closed'); END;
 
 CREATE TRIGGER workout_exercise_closed_delete BEFORE DELETE ON workout_exercise
@@ -141,6 +142,8 @@ BEGIN SELECT RAISE(ABORT, 'workout session is closed'); END;
 CREATE TRIGGER workout_set_closed_update BEFORE UPDATE ON workout_set
 WHEN (SELECT s.status FROM workout_session s JOIN workout_exercise e ON e.session_id = s.id
       WHERE e.id = OLD.workout_exercise_id) <> 'in-progress'
+  OR (SELECT s.status FROM workout_session s JOIN workout_exercise e ON e.session_id = s.id
+      WHERE e.id = NEW.workout_exercise_id) <> 'in-progress'
 BEGIN SELECT RAISE(ABORT, 'workout session is closed'); END;
 
 CREATE TRIGGER workout_set_closed_delete BEFORE DELETE ON workout_set
@@ -156,6 +159,8 @@ BEGIN SELECT RAISE(ABORT, 'workout session is closed'); END;
 CREATE TRIGGER progression_decision_closed_update BEFORE UPDATE ON progression_decision
 WHEN (SELECT s.status FROM workout_session s JOIN workout_exercise e ON e.session_id = s.id
       WHERE e.id = OLD.workout_exercise_id) <> 'in-progress'
+  OR (SELECT s.status FROM workout_session s JOIN workout_exercise e ON e.session_id = s.id
+      WHERE e.id = NEW.workout_exercise_id) <> 'in-progress'
 BEGIN SELECT RAISE(ABORT, 'workout session is closed'); END;
 
 CREATE TRIGGER progression_decision_closed_delete BEFORE DELETE ON progression_decision

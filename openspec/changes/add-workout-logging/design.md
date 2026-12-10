@@ -45,7 +45,7 @@ objetivo real: macOS (decisión de Tito); no se prueba en Windows ni Linux.
 - Epley con `reps + RIR`, límite `≤ 10` repeticiones efectivas (Reynolds et al. 2006, JSCR
   20(3):584–592, verificada: "no more than 10 repetitions should be used in linear
   equations"; su mejor precisión fue con 5RM). RIR ≤ 2 (fitness-assessments: series cerca
-  del fallo). Sin RIR: se calcula con las reps hechas y se marca, porque infraestima.
+  del fallo). Sin RIR: se calcula con las reps hechas y se marca, porque puede infraestimar.
 - Comparación solo por `exercise_id`: Nuzzo et al. 2024 (Sports Med 54(2):303–321,
   verificada) muestran que la relación reps–%1RM difiere entre ejercicios (p. ej. más reps
   en prensa que en press de banca al mismo %1RM). Por eso no se fusionan variantes ni

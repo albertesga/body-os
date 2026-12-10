@@ -1,0 +1,7 @@
+# Revisiones (2026-12-10)
+
+| Revisor | Resultado | Correcciones aplicadas |
+|---|---|---|
+| `spec-verifier` | 3 bloqueantes | Motivo en lugar del e1RM ("Más de 10 repeticiones…", "Lejos del fallo…") en tabla, gráfico y resumen (`e1rm::exclusion`); ejercicio propio archivado se muestra "ya no disponible"; capturas en `evidence/`. Menores: dolor cuenta en cualquier serie; descanso medido reenviado sin cambios sigue como medido; textos "sin RIR: puede infraestimar". Quedan como notas: más tests de "Rutina archivada" con varias sesiones y del aviso de datos insuficientes en la interfaz |
+| `tauri-security-reviewer` | Sin bloqueantes (1 media, 4 bajas) | Media: `check_instant` exige ASCII antes de cortar por bytes (evita pánico). Bajas: triggers de UPDATE comprueban también `NEW` (no mover filas a sesiones cerradas); ids solo `[a-z0-9-]`; `order` limitado a 30. La baja 5 (texto en stderr) no aplica: no hay log en archivo |
+| `fitness-evidence-reviewer` | 2 bloqueantes | Dolor en cualquier serie completada (calentamiento incluido) bloquea subir; con dolor no se sube carga ni repeticiones (objetivo = lo hecho), también en peso corporal. Menores: "puede infraestimar"; etiqueta "Diferencia"; aviso sin RIR también por la marca anterior; comparación con ≥3 sesiones avisa de que no se sabe si supera la variabilidad normal; el límite de 10 reps de Reynolds aplicado a Epley se documenta como extrapolación |
