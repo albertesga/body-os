@@ -1,3 +1,4 @@
+mod assessment;
 mod calendar;
 mod commands;
 mod error;
@@ -70,6 +71,15 @@ pub fn run() {
             workout::compare_exercise_periods,
             workout::get_training_settings,
             workout::save_training_settings,
+            assessment::commands::get_assessment_library,
+            assessment::commands::save_custom_metric,
+            assessment::commands::set_custom_metric_archived,
+            assessment::commands::submit_readiness_check,
+            assessment::commands::get_readiness_check,
+            assessment::commands::record_assessment_result,
+            assessment::commands::get_metric_history,
+            assessment::commands::get_measurement_comparison,
+            assessment::commands::compare_assessment_months,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");

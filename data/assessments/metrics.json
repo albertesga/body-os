@@ -1,0 +1,1722 @@
+{
+ "version": 1,
+ "metrics": [
+  {
+   "id": "bench-press-e1rm",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Press banca (e1RM)",
+    "en": "Bench press (e1RM)"
+   },
+   "evidence_class": "estimate",
+   "display_unit": "kg",
+   "range_si": {
+    "min": 1,
+    "max": 600
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "load-reps",
+   "attempts": {
+    "min": 1,
+    "max": 3
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": "barbell-bench-press",
+   "text": {
+    "description": "Fuerza máxima estimada en press banca a partir de una serie estandarizada submáxima.",
+    "protocol": "Tras el calentamiento, una serie con una carga que permita 3–8 repeticiones con técnica constante, terminada con 1–2 repeticiones en reserva (RIR). No se exige llegar al fallo. Registra carga, repeticiones y RIR. El 1RM directo solo con comprobación previa favorable y experiencia intermedia o avanzada.",
+    "method": "e1RM con una fórmula lineal (referencia pendiente de verificar) sobre repeticiones efectivas (convención de la app: reps + RIR), solo si son 1–10 y RIR ≤2.",
+    "equipment": "Material del ejercicio y discos con incrementos conocidos.",
+    "warmup": "5–10 min de movilidad general y 2–3 series progresivas del ejercicio con cargas ligeras.",
+    "rest": "3–5 min entre series de aproximación y la serie de test.",
+    "limitations": "Es una estimación: el error crece con más repeticiones y depende del ejercicio. Compara solo dentro del mismo ejercicio y protocolo.",
+    "evidence": "Límite de 10 repeticiones para ecuaciones lineales (Reynolds et al. 2006, press de pecho y prensa). La relación repeticiones–%1RM depende del ejercicio (Nuzzo et al. 2024)."
+   },
+   "reliability": [],
+   "sources": [
+    "reynolds-2006",
+    "nuzzo-2024"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "leg-press-e1rm",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Prensa (e1RM)",
+    "en": "Leg press (e1RM)"
+   },
+   "evidence_class": "estimate",
+   "display_unit": "kg",
+   "range_si": {
+    "min": 1,
+    "max": 600
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "load-reps",
+   "attempts": {
+    "min": 1,
+    "max": 3
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": "leg-press",
+   "text": {
+    "description": "Fuerza máxima estimada en prensa a partir de una serie estandarizada submáxima.",
+    "protocol": "Tras el calentamiento, una serie con una carga que permita 3–8 repeticiones con técnica constante, terminada con 1–2 repeticiones en reserva (RIR). No se exige llegar al fallo. Registra carga, repeticiones y RIR. El 1RM directo solo con comprobación previa favorable y experiencia intermedia o avanzada.",
+    "method": "e1RM con una fórmula lineal (referencia pendiente de verificar) sobre repeticiones efectivas (convención de la app: reps + RIR), solo si son 1–10 y RIR ≤2.",
+    "equipment": "Material del ejercicio y discos con incrementos conocidos.",
+    "warmup": "5–10 min de movilidad general y 2–3 series progresivas del ejercicio con cargas ligeras.",
+    "rest": "3–5 min entre series de aproximación y la serie de test.",
+    "limitations": "Es una estimación: el error crece con más repeticiones y depende del ejercicio. Compara solo dentro del mismo ejercicio y protocolo.",
+    "evidence": "Límite de 10 repeticiones para ecuaciones lineales (Reynolds et al. 2006, press de pecho y prensa). La relación repeticiones–%1RM depende del ejercicio (Nuzzo et al. 2024)."
+   },
+   "reliability": [],
+   "sources": [
+    "reynolds-2006",
+    "nuzzo-2024"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "hip-thrust-e1rm",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Hip thrust (e1RM)",
+    "en": "Hip thrust (e1RM)"
+   },
+   "evidence_class": "estimate",
+   "display_unit": "kg",
+   "range_si": {
+    "min": 1,
+    "max": 600
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "load-reps",
+   "attempts": {
+    "min": 1,
+    "max": 3
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": "barbell-hip-thrust",
+   "text": {
+    "description": "Fuerza máxima estimada en hip thrust a partir de una serie estandarizada submáxima.",
+    "protocol": "Tras el calentamiento, una serie con una carga que permita 3–8 repeticiones con técnica constante, terminada con 1–2 repeticiones en reserva (RIR). No se exige llegar al fallo. Registra carga, repeticiones y RIR. El 1RM directo solo con comprobación previa favorable y experiencia intermedia o avanzada.",
+    "method": "e1RM con una fórmula lineal (referencia pendiente de verificar) sobre repeticiones efectivas (convención de la app: reps + RIR), solo si son 1–10 y RIR ≤2.",
+    "equipment": "Material del ejercicio y discos con incrementos conocidos.",
+    "warmup": "5–10 min de movilidad general y 2–3 series progresivas del ejercicio con cargas ligeras.",
+    "rest": "3–5 min entre series de aproximación y la serie de test.",
+    "limitations": "Es una estimación: el error crece con más repeticiones y depende del ejercicio. Compara solo dentro del mismo ejercicio y protocolo. Extrapolado: el estudio de Reynolds no incluye hip thrust.",
+    "evidence": "Límite de 10 repeticiones para ecuaciones lineales (Reynolds et al. 2006, press de pecho y prensa). La relación repeticiones–%1RM depende del ejercicio (Nuzzo et al. 2024)."
+   },
+   "reliability": [],
+   "sources": [
+    "reynolds-2006",
+    "nuzzo-2024"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "pull-up-max-reps",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Dominadas (repeticiones máximas)",
+    "en": "Pull-ups (max reps)"
+   },
+   "evidence_class": "personal",
+   "display_unit": "reps",
+   "range_si": {
+    "min": 0,
+    "max": 200
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "reps",
+   "attempts": {
+    "min": 1,
+    "max": 1
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "body-mass",
+    "external-load"
+   ],
+   "exercise_id": "pull-up",
+   "text": {
+    "description": "Máximo de repeticiones limpias de dominadas con rango de movimiento consistente.",
+    "protocol": "Una serie hasta que no puedas completar otra repetición limpia. Rango completo en cada repetición, sin balanceo ni impulso de piernas. Anota masa corporal y lastre (0 si no hay).",
+    "method": "Recuento de repeticiones válidas; las que no cumplen el rango no cuentan.",
+    "equipment": "Barra o paralelas; lastre opcional.",
+    "warmup": "5 min de movilidad de hombro y 2 series cortas submáximas.",
+    "rest": "Una sola serie de test.",
+    "limitations": "El criterio de repetición válida varía entre personas; mantén siempre el mismo. La masa corporal cambia el resultado.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "dip-max-reps",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Fondos (repeticiones máximas)",
+    "en": "Dips (max reps)"
+   },
+   "evidence_class": "personal",
+   "display_unit": "reps",
+   "range_si": {
+    "min": 0,
+    "max": 200
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "reps",
+   "attempts": {
+    "min": 1,
+    "max": 1
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "body-mass",
+    "external-load"
+   ],
+   "exercise_id": "parallel-bar-dip",
+   "text": {
+    "description": "Máximo de repeticiones limpias de fondos con rango de movimiento consistente.",
+    "protocol": "Una serie hasta que no puedas completar otra repetición limpia. Rango completo en cada repetición, sin balanceo ni impulso de piernas. Anota masa corporal y lastre (0 si no hay).",
+    "method": "Recuento de repeticiones válidas; las que no cumplen el rango no cuentan.",
+    "equipment": "Barra o paralelas; lastre opcional.",
+    "warmup": "5 min de movilidad de hombro y 2 series cortas submáximas.",
+    "rest": "Una sola serie de test.",
+    "limitations": "El criterio de repetición válida varía entre personas; mantén siempre el mismo. La masa corporal cambia el resultado.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "grip-strength",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Fuerza de prensión manual",
+    "en": "Grip strength"
+   },
+   "evidence_class": "personal",
+   "display_unit": "kg",
+   "range_si": {
+    "min": 1,
+    "max": 150
+   },
+   "direction": "higher-better",
+   "per_side": true,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 3
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Fuerza isométrica máxima de prensión con dinamómetro, por mano.",
+    "protocol": "Convención de la app (sin protocolo verificado): sentado, hombro junto al cuerpo, codo a 90° y muñeca neutra. 3 intentos por mano alternando, apretando al máximo unos 3 s. Mantén siempre la misma posición.",
+    "method": "Mejor intento de cada mano en kg.",
+    "equipment": "Dinamómetro de mano (anota el modelo y la posición del asa).",
+    "warmup": "1–2 apretones suaves de familiarización.",
+    "rest": "Convención de la app: 1 min entre intentos de la misma mano.",
+    "limitations": "Los valores dependen del dinamómetro y la posición; no compares entre aparatos. Es un marcador, no un diagnóstico.",
+    "evidence": "Revisión de protocolos de Roberts et al. 2011; sin valores de fiabilidad leídos: compara solo contigo con el mismo aparato y posición."
+   },
+   "reliability": [],
+   "sources": [
+    "roberts-2011"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "dead-hang",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Dead hang",
+    "en": "Dead hang"
+   },
+   "evidence_class": "personal",
+   "display_unit": "s",
+   "range_si": {
+    "min": 1,
+    "max": 900
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 1
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "body-mass",
+    "grip-type"
+   ],
+   "exercise_id": "dead-hang",
+   "text": {
+    "description": "Tiempo máximo colgado de una barra con brazos extendidos.",
+    "protocol": "Cuelga con brazos extendidos y pies sin tocar el suelo. El tiempo termina al soltar o al tocar el suelo. Anota tipo de agarre, masa corporal y molestias si las hay.",
+    "method": "Tiempo máximo válido en segundos.",
+    "equipment": "Barra fija y cronómetro.",
+    "warmup": "Movilidad de hombro y un colgado corto de 10–15 s.",
+    "rest": "Un intento de test.",
+    "limitations": "Depende del agarre, el grosor de la barra y la masa corporal. Detén la prueba ante dolor en hombro, codo o mano.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "front-plank",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Plancha frontal",
+    "en": "Front plank"
+   },
+   "evidence_class": "personal",
+   "display_unit": "s",
+   "range_si": {
+    "min": 1,
+    "max": 1800
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 1
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": "front-plank",
+   "text": {
+    "description": "Tiempo máximo en plancha sobre antebrazos con el cuerpo alineado.",
+    "protocol": "Antebrazos y puntas de los pies apoyados, cuerpo recto. El tiempo termina cuando la cadera cae o sube de forma clara y no se corrige.",
+    "method": "Tiempo en segundos.",
+    "equipment": "Esterilla y cronómetro.",
+    "warmup": "Movilidad general.",
+    "rest": "Un intento.",
+    "limitations": "El criterio de fin es subjetivo; usa siempre el mismo.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "side-plank",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Plancha lateral",
+    "en": "Side plank"
+   },
+   "evidence_class": "personal",
+   "display_unit": "s",
+   "range_si": {
+    "min": 1,
+    "max": 900
+   },
+   "direction": "higher-better",
+   "per_side": true,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 1
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": "side-plank",
+   "text": {
+    "description": "Tiempo máximo en plancha lateral, por lado.",
+    "protocol": "Apoyo sobre antebrazo y pies, cuerpo alineado. El tiempo termina cuando la cadera desciende. Haz los dos lados.",
+    "method": "Tiempo por lado en segundos.",
+    "equipment": "Esterilla y cronómetro.",
+    "warmup": "Movilidad general.",
+    "rest": "Al menos 5 min entre lados.",
+    "limitations": "Sin valores de fiabilidad leídos: compara solo contigo con el mismo protocolo.",
+    "evidence": "Prueba descrita por McGill et al. 1999 (valores de fiabilidad no leídos)."
+   },
+   "reliability": [],
+   "sources": [
+    "mcgill-1999"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "sorensen-hold",
+   "category": "strength-endurance",
+   "name": {
+    "es": "Sorensen (extensores del tronco)",
+    "en": "Sorensen hold"
+   },
+   "evidence_class": "personal",
+   "display_unit": "s",
+   "range_si": {
+    "min": 1,
+    "max": 900
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 1
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Tiempo manteniendo el tronco horizontal en voladizo, con piernas fijadas.",
+    "protocol": "Tumbado boca abajo con la pelvis en el borde del banco y las piernas sujetas. Mantén el tronco horizontal con brazos cruzados. El tiempo termina al perder la horizontal.",
+    "method": "Tiempo en segundos.",
+    "equipment": "Banco o camilla, sujeción para piernas y cronómetro.",
+    "warmup": "Movilidad general.",
+    "rest": "Un intento.",
+    "limitations": "Evítala con dolor lumbar actual.",
+    "evidence": "Variante descrita por McGill et al. 1999 (valores de fiabilidad no leídos)."
+   },
+   "reliability": [],
+   "sources": [
+    "mcgill-1999"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "countermovement-jump",
+   "category": "power-jumps",
+   "name": {
+    "es": "Salto con contramovimiento (CMJ)",
+    "en": "Countermovement jump"
+   },
+   "evidence_class": "validated",
+   "display_unit": "cm",
+   "range_si": {
+    "min": 0.01,
+    "max": 1.2
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best-and-mean",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "timing-method"
+   ],
+   "exercise_id": null,
+   "text": {
+    "description": "Altura de salto vertical con contramovimiento y manos en la cintura.",
+    "protocol": "De pie, flexión rápida y salto máximo. Convención de la app: manos en la cintura, piernas extendidas en el aire y aterrizaje en el mismo sitio. Tres intentos válidos.",
+    "method": "Altura en cm (plataforma, alfombra de contacto o app de vídeo; anota cuál).",
+    "equipment": "Plataforma o alfombra de contacto, o app de vídeo (anota cuál).",
+    "warmup": "5–10 min de actividad suave, movilidad de cadera y tobillo, y 2–3 saltos submáximos de prueba.",
+    "rest": "1–2 min entre intentos.",
+    "limitations": "Distintos métodos de medida no son comparables entre sí.",
+    "evidence": "Markovic et al. 2004: CV 2,4–4,6 % para el conjunto de saltos del estudio."
+   },
+   "reliability": [
+    {
+     "statistic": "cv-percent",
+     "value": null,
+     "low": 2.4,
+     "high": 4.6,
+     "population": "Participantes del estudio (población no leída en el resumen)",
+     "protocol_note": "Rango para el conjunto de saltos, no específico de esta prueba.",
+     "source_id": "markovic-2004"
+    }
+   ],
+   "sources": [
+    "markovic-2004"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "squat-jump",
+   "category": "power-jumps",
+   "name": {
+    "es": "Squat jump (SJ)",
+    "en": "Squat jump"
+   },
+   "evidence_class": "validated",
+   "display_unit": "cm",
+   "range_si": {
+    "min": 0.01,
+    "max": 1.2
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best-and-mean",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "timing-method"
+   ],
+   "exercise_id": null,
+   "text": {
+    "description": "Altura de salto vertical desde media sentadilla sin contramovimiento.",
+    "protocol": "Desde media sentadilla quieta, salta sin bajar antes. Convención de la app: manos en la cintura y 2–3 s de pausa. Tres intentos válidos.",
+    "method": "Altura en cm (plataforma, alfombra de contacto o app de vídeo; anota cuál).",
+    "equipment": "Plataforma o alfombra de contacto, o app de vídeo (anota cuál).",
+    "warmup": "5–10 min de actividad suave, movilidad de cadera y tobillo, y 2–3 saltos submáximos de prueba.",
+    "rest": "1–2 min entre intentos.",
+    "limitations": "Distintos métodos de medida no son comparables entre sí.",
+    "evidence": "Markovic et al. 2004: CV 2,4–4,6 % para el conjunto de saltos del estudio."
+   },
+   "reliability": [
+    {
+     "statistic": "cv-percent",
+     "value": null,
+     "low": 2.4,
+     "high": 4.6,
+     "population": "Participantes del estudio (población no leída en el resumen)",
+     "protocol_note": "Rango para el conjunto de saltos, no específico de esta prueba.",
+     "source_id": "markovic-2004"
+    }
+   ],
+   "sources": [
+    "markovic-2004"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "standing-broad-jump",
+   "category": "power-jumps",
+   "name": {
+    "es": "Salto horizontal a pies juntos",
+    "en": "Standing broad jump"
+   },
+   "evidence_class": "validated",
+   "display_unit": "cm",
+   "range_si": {
+    "min": 0.1,
+    "max": 4.0
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best-and-mean",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Distancia de salto horizontal desde parado con ambos pies.",
+    "protocol": "Pies a la anchura de cadera tras la línea. Salta hacia delante y mide hasta el talón más cercano. Tres intentos válidos.",
+    "method": "Distancia en cm.",
+    "equipment": "Cinta métrica y superficie no deslizante.",
+    "warmup": "5–10 min de actividad suave, movilidad de cadera y tobillo, y 2–3 saltos submáximos de prueba.",
+    "rest": "1–2 min entre intentos.",
+    "limitations": "Si caes hacia atrás el intento no es válido.",
+    "evidence": "Markovic et al. 2004: CV 2,4–4,6 % para el conjunto de saltos del estudio."
+   },
+   "reliability": [
+    {
+     "statistic": "cv-percent",
+     "value": null,
+     "low": 2.4,
+     "high": 4.6,
+     "population": "Participantes del estudio (población no leída en el resumen)",
+     "protocol_note": "Rango para el conjunto de saltos, no específico de esta prueba.",
+     "source_id": "markovic-2004"
+    }
+   ],
+   "sources": [
+    "markovic-2004"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "single-leg-hop",
+   "category": "power-jumps",
+   "name": {
+    "es": "Salto unipodal a distancia",
+    "en": "Single-leg hop for distance"
+   },
+   "evidence_class": "validated",
+   "display_unit": "cm",
+   "range_si": {
+    "min": 0.1,
+    "max": 3.5
+   },
+   "direction": "higher-better",
+   "per_side": true,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best-and-mean",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Distancia de un salto horizontal con una pierna, aterrizando con la misma.",
+    "protocol": "Sobre una pierna tras la línea, salta lo más lejos posible y aguanta el aterrizaje 2 s. Tres intentos válidos por pierna.",
+    "method": "Distancia por pierna en cm.",
+    "equipment": "Cinta métrica.",
+    "warmup": "5–10 min de actividad suave, movilidad de cadera y tobillo, y 2–3 saltos submáximos de prueba.",
+    "rest": "1 min entre intentos.",
+    "limitations": "Evítalo con dolor de rodilla o tobillo.",
+    "evidence": "Guía de Logerstedt et al. 2010 en personas sanas: ICC 0,92, SEM 4,61 cm, MDC95 12,78 cm."
+   },
+   "reliability": [
+    {
+     "statistic": "icc",
+     "value": 0.92,
+     "low": null,
+     "high": null,
+     "population": "Personas sanas (valor citado por la guía)",
+     "protocol_note": "Test-retest, ICC(2,3); dato secundario citado por la guía (ref. 136), original no verificado.",
+     "source_id": "logerstedt-2010"
+    },
+    {
+     "statistic": "sem",
+     "value": 0.0461,
+     "low": null,
+     "high": null,
+     "population": "Personas sanas (valor citado por la guía)",
+     "protocol_note": "Test-retest; dato secundario citado por la guía (ref. 136), original no verificado.",
+     "source_id": "logerstedt-2010"
+    },
+    {
+     "statistic": "mdc95",
+     "value": 0.1278,
+     "low": null,
+     "high": null,
+     "population": "Personas sanas (valor citado por la guía)",
+     "protocol_note": "Test-retest; dato secundario citado por la guía (ref. 136), original no verificado.",
+     "source_id": "logerstedt-2010"
+    }
+   ],
+   "sources": [
+    "logerstedt-2010"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "lateral-jump",
+   "category": "power-jumps",
+   "name": {
+    "es": "Salto lateral unipodal",
+    "en": "Lateral single-leg jump"
+   },
+   "evidence_class": "personal",
+   "display_unit": "cm",
+   "range_si": {
+    "min": 0.1,
+    "max": 3.0
+   },
+   "direction": "higher-better",
+   "per_side": true,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best-and-mean",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Distancia de salto lateral con una pierna.",
+    "protocol": "Sobre una pierna, salta hacia el lado de esa pierna y aterriza con la misma, aguantando 2 s. Tres intentos válidos por lado.",
+    "method": "Distancia por lado en cm.",
+    "equipment": "Cinta métrica.",
+    "warmup": "5–10 min de actividad suave, movilidad de cadera y tobillo, y 2–3 saltos submáximos de prueba.",
+    "rest": "1 min entre intentos.",
+    "limitations": "Protocolo sin estandarizar en la literatura verificada.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "medicine-ball-throw",
+   "category": "power-jumps",
+   "name": {
+    "es": "Lanzamiento de balón medicinal",
+    "en": "Medicine ball throw"
+   },
+   "evidence_class": "personal",
+   "display_unit": "m",
+   "range_si": {
+    "min": 0.1,
+    "max": 30
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best-and-mean",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Distancia de lanzamiento de balón medicinal desde el pecho, sentado.",
+    "protocol": "Sentado con la espalda en la pared, lanza el balón desde el pecho con las dos manos. Anota la masa del balón y mantenla. Tres intentos válidos.",
+    "method": "Distancia en m.",
+    "equipment": "Balón medicinal (masa fija) y cinta métrica.",
+    "warmup": "Movilidad de hombro y 2–3 lanzamientos suaves.",
+    "rest": "1 min entre intentos.",
+    "limitations": "Cambiar la masa del balón o la postura invalida la comparación.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "sprint-5m",
+   "category": "speed-agility",
+   "name": {
+    "es": "Sprint 5 m",
+    "en": "5 m sprint"
+   },
+   "evidence_class": "personal",
+   "display_unit": "s",
+   "range_si": {
+    "min": 0.5,
+    "max": 10
+   },
+   "direction": "lower-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "timing-method"
+   ],
+   "exercise_id": null,
+   "text": {
+    "description": "Tiempo en recorrer 5 m desde parado.",
+    "protocol": "Salida parada a una distancia fija detrás de la línea (anótala y mantenla). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
+    "method": "Mejor tiempo en segundos.",
+    "equipment": "Fotocélulas (preferible) o cronómetro; superficie y calzado constantes.",
+    "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
+    "rest": "2–3 min o más entre intentos, hasta recuperar del todo.",
+    "limitations": "El cronometraje manual y las fotocélulas no son comparables. Viento, superficie y calzado influyen.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "sprint-10m",
+   "category": "speed-agility",
+   "name": {
+    "es": "Sprint 10 m",
+    "en": "10 m sprint"
+   },
+   "evidence_class": "personal",
+   "display_unit": "s",
+   "range_si": {
+    "min": 0.5,
+    "max": 10
+   },
+   "direction": "lower-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "timing-method"
+   ],
+   "exercise_id": null,
+   "text": {
+    "description": "Tiempo en recorrer 10 m desde parado.",
+    "protocol": "Salida parada a una distancia fija detrás de la línea (anótala y mantenla). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
+    "method": "Mejor tiempo en segundos.",
+    "equipment": "Fotocélulas (preferible) o cronómetro; superficie y calzado constantes.",
+    "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
+    "rest": "2–3 min o más entre intentos, hasta recuperar del todo.",
+    "limitations": "El cronometraje manual y las fotocélulas no son comparables. Viento, superficie y calzado influyen.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "sprint-20m",
+   "category": "speed-agility",
+   "name": {
+    "es": "Sprint 20 m",
+    "en": "20 m sprint"
+   },
+   "evidence_class": "personal",
+   "display_unit": "s",
+   "range_si": {
+    "min": 0.5,
+    "max": 10
+   },
+   "direction": "lower-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "timing-method"
+   ],
+   "exercise_id": null,
+   "text": {
+    "description": "Tiempo en recorrer 20 m desde parado.",
+    "protocol": "Salida parada a una distancia fija detrás de la línea (anótala y mantenla). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
+    "method": "Mejor tiempo en segundos.",
+    "equipment": "Fotocélulas (preferible) o cronómetro; superficie y calzado constantes.",
+    "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
+    "rest": "2–3 min o más entre intentos, hasta recuperar del todo.",
+    "limitations": "El cronometraje manual y las fotocélulas no son comparables. Viento, superficie y calzado influyen.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "sprint-30m",
+   "category": "speed-agility",
+   "name": {
+    "es": "Sprint 30 m",
+    "en": "30 m sprint"
+   },
+   "evidence_class": "personal",
+   "display_unit": "s",
+   "range_si": {
+    "min": 0.5,
+    "max": 10
+   },
+   "direction": "lower-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "timing-method"
+   ],
+   "exercise_id": null,
+   "text": {
+    "description": "Tiempo en recorrer 30 m desde parado.",
+    "protocol": "Salida parada a una distancia fija detrás de la línea (anótala y mantenla). 3–5 intentos con recuperación completa. Anota el método de cronometraje.",
+    "method": "Mejor tiempo en segundos.",
+    "equipment": "Fotocélulas (preferible) o cronómetro; superficie y calzado constantes.",
+    "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
+    "rest": "2–3 min o más entre intentos, hasta recuperar del todo.",
+    "limitations": "El cronometraje manual y las fotocélulas no son comparables. Viento, superficie y calzado influyen.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "t-test",
+   "category": "speed-agility",
+   "name": {
+    "es": "T-test de agilidad",
+    "en": "T-test"
+   },
+   "evidence_class": "validated",
+   "display_unit": "s",
+   "range_si": {
+    "min": 5,
+    "max": 30
+   },
+   "direction": "lower-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "timing-method"
+   ],
+   "exercise_id": null,
+   "text": {
+    "description": "Tiempo en un recorrido en T con carrera frontal, desplazamientos laterales y carrera hacia atrás.",
+    "protocol": "Carrera de 9,14 m al cono central, desplazamiento lateral 4,57 m a la izquierda, 9,14 m a la derecha, 4,57 m de vuelta al centro y carrera hacia atrás a la salida. Mejor de 3 intentos válidos.",
+    "method": "Mejor tiempo en segundos.",
+    "equipment": "4 conos, cinta métrica y cronometraje.",
+    "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
+    "rest": "2–3 min entre intentos.",
+    "limitations": "Convención de la app: cruzar los pies en el desplazamiento lateral invalida el intento.",
+    "evidence": "Pauole et al. 2000: ICC 0,98 entre los 3 intentos de una sesión (no es fiabilidad entre días)."
+   },
+   "reliability": [
+    {
+     "statistic": "icc",
+     "value": 0.98,
+     "low": null,
+     "high": null,
+     "population": "Universitarios y universitarias",
+     "protocol_note": "Entre intentos de la misma sesión, no test-retest.",
+     "source_id": "pauole-2000"
+    }
+   ],
+   "sources": [
+    "pauole-2000"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "cod-505",
+   "category": "speed-agility",
+   "name": {
+    "es": "5-0-5",
+    "en": "5-0-5 change of direction"
+   },
+   "evidence_class": "validated",
+   "display_unit": "s",
+   "range_si": {
+    "min": 1.5,
+    "max": 6
+   },
+   "direction": "lower-better",
+   "per_side": true,
+   "intensity": "max",
+   "kind": "attempts",
+   "attempts": {
+    "min": 3,
+    "max": 5
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [
+    "timing-method"
+   ],
+   "exercise_id": null,
+   "text": {
+    "description": "Tiempo de 5 m de ida y 5 m de vuelta con un cambio de dirección de 180°, tras una carrera de impulso.",
+    "protocol": "Carrera de impulso de 10 m, cronometraje de los 5 m previos a la línea de giro y los 5 m de vuelta. Indica el pie de giro. En el estudio: mejor de 2 intentos con al menos 3 min de descanso; la app admite 3–5.",
+    "method": "Mejor tiempo en segundos, por pie de giro.",
+    "equipment": "Fotocélulas o cronometraje constante y conos.",
+    "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
+    "rest": "2–3 min entre intentos.",
+    "limitations": "Valores de fiabilidad obtenidos en futbolistas prepúberes; en adultos pueden ser distintos.",
+    "evidence": "Sammoud et al. 2021: ICC(3,1) 0,75, error típico 0,07 s, CV 2,59 % (futbolistas varones prepúberes, 11,7 años)."
+   },
+   "reliability": [
+    {
+     "statistic": "icc",
+     "value": 0.75,
+     "low": null,
+     "high": null,
+     "population": "Futbolistas varones prepúberes",
+     "protocol_note": "Test-retest a 7 días, fotocélulas, ICC(3,1), mejor de 2 intentos.",
+     "source_id": "sammoud-2021"
+    },
+    {
+     "statistic": "typical-error",
+     "value": 0.07,
+     "low": null,
+     "high": null,
+     "population": "Futbolistas varones prepúberes",
+     "protocol_note": "Test-retest a 7 días, fotocélulas, mejor de 2 intentos.",
+     "source_id": "sammoud-2021"
+    },
+    {
+     "statistic": "cv-percent",
+     "value": 2.59,
+     "low": null,
+     "high": null,
+     "population": "Futbolistas varones prepúberes",
+     "protocol_note": "Test-retest a 7 días, fotocélulas, mejor de 2 intentos.",
+     "source_id": "sammoud-2021"
+    }
+   ],
+   "sources": [
+    "sammoud-2021"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "vo2max-lab",
+   "category": "cardio",
+   "name": {
+    "es": "VO2max de laboratorio",
+    "en": "Laboratory VO2max"
+   },
+   "evidence_class": "validated",
+   "display_unit": "ml-kg-min",
+   "range_si": {
+    "min": 10,
+    "max": 95
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "quarterly",
+   "measurement_sources": [
+    "lab"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Consumo máximo de oxígeno medido con análisis de gases en una prueba de esfuerzo.",
+    "protocol": "Prueba incremental hasta el máximo en laboratorio, supervisada por profesionales. Introduce el valor del informe.",
+    "method": "Valor del informe en ml/kg/min.",
+    "equipment": "Laboratorio con analizador de gases.",
+    "warmup": "El del laboratorio.",
+    "rest": "—",
+    "limitations": "Solo con supervisión profesional. El protocolo (cinta o bici) cambia el resultado.",
+    "evidence": "Medición directa de referencia; protocolos en ACSM GETP 12.ª ed."
+   },
+   "reliability": [],
+   "sources": [
+    "acsm-getp-12"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "vo2max-wearable",
+   "category": "cardio",
+   "name": {
+    "es": "VO2max de wearable",
+    "en": "Wearable VO2max"
+   },
+   "evidence_class": "estimate",
+   "display_unit": "ml-kg-min",
+   "range_si": {
+    "min": 10,
+    "max": 95
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "non-fatiguing",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "wearable"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Estimación de VO2max que da un reloj o pulsera.",
+    "protocol": "Anota el valor que muestra el dispositivo y su modelo. No lo mezcles con el de laboratorio.",
+    "method": "Valor del dispositivo en ml/kg/min.",
+    "equipment": "Reloj o pulsera con estimación de VO2max.",
+    "warmup": "—",
+    "rest": "—",
+    "limitations": "Error individual grande: en la revisión de Molina-Garcia et al. 2022 los límites de acuerdo eran de unos ±10 ml/kg/min con algoritmos de ejercicio y mayores en reposo.",
+    "evidence": "Molina-Garcia et al. 2022 (INTERLIVE): sesgo −0,09 ml/kg/min con límites de −9,92 a 9,74 (ejercicio); sesgo 2,17 con límites de −13,07 a 17,41 (reposo)."
+   },
+   "reliability": [],
+   "sources": [
+    "molina-garcia-2022"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "cooper-12min",
+   "category": "cardio",
+   "name": {
+    "es": "Test de Cooper (12 min)",
+    "en": "Cooper 12-minute run"
+   },
+   "evidence_class": "personal",
+   "display_unit": "m",
+   "range_si": {
+    "min": 200,
+    "max": 6000
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "max",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "quarterly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Distancia máxima recorrida corriendo en 12 minutos.",
+    "protocol": "En pista o recorrido medido, recorre la máxima distancia en 12 min a ritmo sostenible. Solo con comprobación previa favorable.",
+    "method": "Distancia en m.",
+    "equipment": "Pista o GPS y cronómetro.",
+    "warmup": "10 min de carrera suave, movilidad dinámica y 2–3 aceleraciones progresivas.",
+    "rest": "—",
+    "limitations": "La app no calcula VO2max a partir de la distancia. Superficie, calor y viento influyen.",
+    "evidence": "Prueba descrita por Cooper 1968 (la fórmula a VO2max no se usa; valores de fiabilidad no leídos)."
+   },
+   "reliability": [],
+   "sources": [
+    "cooper-1968"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "six-minute-walk",
+   "category": "cardio",
+   "name": {
+    "es": "Test de 6 minutos marcha",
+    "en": "6-minute walk test"
+   },
+   "evidence_class": "personal",
+   "display_unit": "m",
+   "range_si": {
+    "min": 50,
+    "max": 1200
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "submax",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "quarterly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Distancia máxima caminando durante 6 minutos.",
+    "protocol": "En un pasillo recto de longitud conocida, camina durante 6 min cubriendo la mayor distancia posible, girando en los extremos. Sigue la guía de la ATS 2002 para el detalle.",
+    "method": "Distancia en m.",
+    "equipment": "Pasillo medido, conos y cronómetro.",
+    "warmup": "Ninguno específico; 10 min de reposo antes.",
+    "rest": "—",
+    "limitations": "Pensado sobre todo para población clínica. Sin valores de fiabilidad leídos: compara solo contigo.",
+    "evidence": "Guía de la ATS 2002 (valores de fiabilidad no leídos)."
+   },
+   "reliability": [],
+   "sources": [
+    "ats-2002"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "resting-heart-rate",
+   "category": "cardio",
+   "name": {
+    "es": "Frecuencia cardiaca en reposo",
+    "en": "Resting heart rate"
+   },
+   "evidence_class": "personal",
+   "display_unit": "bpm",
+   "range_si": {
+    "min": 25,
+    "max": 150
+   },
+   "direction": "neutral",
+   "per_side": false,
+   "intensity": "non-fatiguing",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "manual",
+    "wearable"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Pulsaciones por minuto en reposo.",
+    "protocol": "Por la mañana, tras despertar, tumbado y tranquilo 5 min. Mide 1 min o usa el valor del dispositivo. Anota el método.",
+    "method": "Latidos por minuto.",
+    "equipment": "Pulsómetro, reloj o pulso manual.",
+    "warmup": "—",
+    "rest": "—",
+    "limitations": "Sueño, estrés, cafeína y enfermedad la cambian. No es un diagnóstico.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "heart-rate-recovery",
+   "category": "cardio",
+   "name": {
+    "es": "Recuperación cardiaca (1 min)",
+    "en": "Heart rate recovery (1 min)"
+   },
+   "evidence_class": "personal",
+   "display_unit": "bpm",
+   "range_si": {
+    "min": 0,
+    "max": 100
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "submax",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "manual",
+    "wearable"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Descenso de pulsaciones en el primer minuto tras un esfuerzo.",
+    "protocol": "Al terminar un esfuerzo estandarizado (siempre el mismo), anota la FC final y la FC al minuto. Registra la diferencia.",
+    "method": "Diferencia en latidos por minuto.",
+    "equipment": "Pulsómetro con banda o reloj.",
+    "warmup": "El del esfuerzo estandarizado.",
+    "rest": "—",
+    "limitations": "Depende del esfuerzo previo y de si te detienes o caminas. Úsalo solo como tendencia personal.",
+    "evidence": "Estudiada en contexto clínico por Cole et al. 1999; en la app solo es tendencia personal."
+   },
+   "reliability": [],
+   "sources": [
+    "cole-1999"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "knee-to-wall",
+   "category": "mobility",
+   "name": {
+    "es": "Knee-to-wall (dorsiflexión de tobillo)",
+    "en": "Knee-to-wall"
+   },
+   "evidence_class": "validated",
+   "display_unit": "cm",
+   "range_si": {
+    "min": 0,
+    "max": 0.3
+   },
+   "direction": "higher-better",
+   "per_side": true,
+   "intensity": "non-fatiguing",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 5
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Distancia máxima del dedo gordo a la pared tocándola con la rodilla sin levantar el talón.",
+    "protocol": "Pie sobre una cinta perpendicular a la pared. Lleva la rodilla a la pared sin levantar el talón; aleja el pie hasta el máximo que lo permita. Hasta 5 intentos por lado.",
+    "method": "Mayor distancia dedo–pared por lado en cm.",
+    "equipment": "Cinta métrica en el suelo y pared.",
+    "warmup": "Ninguno o movilidad suave.",
+    "rest": "—",
+    "limitations": "Los valores de fiabilidad son de pacientes con lesión de tobillo.",
+    "evidence": "Chisholm et al. 2012: ICC 0,98, SEM 4,7 mm, MDC90 10,9 mm (miembro afectado, primera serie). El MDC95 de la comparación se deriva del SEM; no está publicado."
+   },
+   "reliability": [
+    {
+     "statistic": "icc",
+     "value": 0.98,
+     "low": null,
+     "high": null,
+     "population": "Adultos en fisioterapia por disfunción unilateral de tobillo",
+     "protocol_note": "Retest en ≤3 días, a las 4–8 semanas de rehabilitación; primera serie (hasta 5 intentos).",
+     "source_id": "chisholm-2012"
+    },
+    {
+     "statistic": "sem",
+     "value": 0.0047,
+     "low": null,
+     "high": null,
+     "population": "Adultos en fisioterapia por disfunción unilateral de tobillo",
+     "protocol_note": "Retest en ≤3 días, a las 4–8 semanas de rehabilitación; primera serie (hasta 5 intentos).",
+     "source_id": "chisholm-2012"
+    },
+    {
+     "statistic": "mdc90",
+     "value": 0.0109,
+     "low": null,
+     "high": null,
+     "population": "Adultos en fisioterapia por disfunción unilateral de tobillo",
+     "protocol_note": "Retest en ≤3 días, a las 4–8 semanas de rehabilitación; primera serie (hasta 5 intentos).",
+     "source_id": "chisholm-2012"
+    }
+   ],
+   "sources": [
+    "chisholm-2012",
+    "bennell-1998"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "hip-rotation",
+   "category": "mobility",
+   "name": {
+    "es": "Rotación de cadera",
+    "en": "Hip rotation"
+   },
+   "evidence_class": "personal",
+   "display_unit": "deg",
+   "range_si": {
+    "min": 0,
+    "max": 90
+   },
+   "direction": "higher-better",
+   "per_side": true,
+   "intensity": "non-fatiguing",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 3
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Ángulo de rotación interna o externa de cadera.",
+    "protocol": "Sentado con cadera y rodilla a 90°, gira la pierna sin mover la pelvis y mide el ángulo con goniómetro o inclinómetro. Anota si es rotación interna o externa y mantén siempre la misma.",
+    "method": "Ángulo por lado en grados.",
+    "equipment": "Goniómetro o app inclinómetro.",
+    "warmup": "Ninguno.",
+    "rest": "—",
+    "limitations": "Muy dependiente de quién mide y cómo.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "shoulder-mobility",
+   "category": "mobility",
+   "name": {
+    "es": "Movilidad de hombro",
+    "en": "Shoulder mobility"
+   },
+   "evidence_class": "personal",
+   "display_unit": "cm",
+   "range_si": {
+    "min": 0,
+    "max": 1.0
+   },
+   "direction": "lower-better",
+   "per_side": true,
+   "intensity": "non-fatiguing",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 3
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Distancia entre los puños con una mano por encima del hombro y la otra por la espalda.",
+    "protocol": "De pie, cierra los puños, lleva uno por encima y otro por debajo a la espalda e intenta acercarlos. Mide la distancia. El lado es el de la mano de arriba.",
+    "method": "Distancia por lado en cm (menos es mejor).",
+    "equipment": "Cinta métrica.",
+    "warmup": "Movilidad suave de hombro.",
+    "rest": "—",
+    "limitations": "Dolor durante la prueba: detente.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "thoracic-rotation",
+   "category": "mobility",
+   "name": {
+    "es": "Rotación torácica",
+    "en": "Thoracic rotation"
+   },
+   "evidence_class": "personal",
+   "display_unit": "deg",
+   "range_si": {
+    "min": 0,
+    "max": 90
+   },
+   "direction": "higher-better",
+   "per_side": true,
+   "intensity": "non-fatiguing",
+   "kind": "attempts",
+   "attempts": {
+    "min": 1,
+    "max": 3
+   },
+   "scoring": "best",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Ángulo de rotación del tronco con la pelvis fija.",
+    "protocol": "Sentado o en cuadrupedia con la pelvis fija, gira el tronco y mide el ángulo con inclinómetro. Mantén siempre la misma posición.",
+    "method": "Ángulo por lado en grados.",
+    "equipment": "App inclinómetro o goniómetro.",
+    "warmup": "Ninguno.",
+    "rest": "—",
+    "limitations": "Muy dependiente de la posición y del instrumento.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "bridge-progression",
+   "category": "mobility",
+   "name": {
+    "es": "Progresión de puente",
+    "en": "Bridge progression"
+   },
+   "evidence_class": "personal",
+   "display_unit": "level",
+   "range_si": {
+    "min": 0,
+    "max": 10
+   },
+   "direction": "higher-better",
+   "per_side": false,
+   "intensity": "non-fatiguing",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Nivel alcanzado en una progresión de puente de espalda definida por ti.",
+    "protocol": "Define los niveles en las notas (p. ej. 1 = puente de glúteo, 2 = puente con cabeza apoyada, 3 = puente completo) y registra el nivel que mantienes 5 s con buena técnica.",
+    "method": "Nivel entero.",
+    "equipment": "Esterilla.",
+    "warmup": "Movilidad de hombro, columna y cadera.",
+    "rest": "—",
+    "limitations": "Escala personal: no es comparable con otras personas.",
+    "evidence": "Sin fuente verificada de fiabilidad para este protocolo: úsala como métrica personal y compara solo contigo mismo con el mismo protocolo."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "body-mass",
+   "category": "body-composition",
+   "name": {
+    "es": "Peso",
+    "en": "Body mass"
+   },
+   "evidence_class": "personal",
+   "display_unit": "kg",
+   "range_si": {
+    "min": 20,
+    "max": 400
+   },
+   "direction": "neutral",
+   "per_side": false,
+   "intensity": "non-fatiguing",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field",
+    "manual"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Masa corporal.",
+    "protocol": "Por la mañana, tras ir al baño, con poca ropa y en la misma báscula.",
+    "method": "Valor en kg.",
+    "equipment": "Báscula.",
+    "warmup": "—",
+    "rest": "—",
+    "limitations": "Varía de un día a otro por agua y comida.",
+    "evidence": "Medición directa; sin fuente de fiabilidad verificada."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "waist-circumference",
+   "category": "body-composition",
+   "name": {
+    "es": "Cintura",
+    "en": "Waist circumference"
+   },
+   "evidence_class": "personal",
+   "display_unit": "cm",
+   "range_si": {
+    "min": 0.4,
+    "max": 2.0
+   },
+   "direction": "neutral",
+   "per_side": false,
+   "intensity": "non-fatiguing",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "field"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Perímetro de cintura.",
+    "protocol": "De pie, al final de una espiración normal, en el punto medio entre la última costilla y la cresta ilíaca, con cinta sin apretar.",
+    "method": "Perímetro en cm.",
+    "equipment": "Cinta métrica inextensible.",
+    "warmup": "—",
+    "rest": "—",
+    "limitations": "Otros puntos de medida dan valores distintos: usa siempre el mismo.",
+    "evidence": "Punto de medida del protocolo OMS (consulta de expertos de 2008), comprobado a través de una fuente secundaria; sin valores de fiabilidad leídos."
+   },
+   "reliability": [],
+   "sources": [
+    "who-waist-2008"
+   ],
+   "deprecated": false
+  },
+  {
+   "id": "fat-mass-estimated",
+   "category": "body-composition",
+   "name": {
+    "es": "Masa grasa estimada",
+    "en": "Estimated fat mass"
+   },
+   "evidence_class": "estimate",
+   "display_unit": "kg",
+   "range_si": {
+    "min": 1,
+    "max": 250
+   },
+   "direction": "neutral",
+   "per_side": false,
+   "intensity": "non-fatiguing",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "bia-scale",
+    "formula"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Masa grasa que estima una báscula de bioimpedancia o una fórmula.",
+    "protocol": "Mismas condiciones cada vez: mañana, en ayunas, tras ir al baño y sin ejercicio previo. Anota el aparato o la fórmula.",
+    "method": "Valor estimado en kg.",
+    "equipment": "Báscula de bioimpedancia u otra herramienta.",
+    "warmup": "—",
+    "rest": "—",
+    "limitations": "Es una estimación, no grasa real: la hidratación cambia mucho el resultado y aparatos distintos no son comparables.",
+    "evidence": "Sin fuente verificada sobre la precisión de estos aparatos."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  },
+  {
+   "id": "fat-free-mass-estimated",
+   "category": "body-composition",
+   "name": {
+    "es": "Masa libre de grasa estimada",
+    "en": "Estimated fat-free mass"
+   },
+   "evidence_class": "estimate",
+   "display_unit": "kg",
+   "range_si": {
+    "min": 10,
+    "max": 250
+   },
+   "direction": "neutral",
+   "per_side": false,
+   "intensity": "non-fatiguing",
+   "kind": "single",
+   "attempts": null,
+   "scoring": "single",
+   "default_frequency": "monthly",
+   "measurement_sources": [
+    "bia-scale",
+    "formula"
+   ],
+   "extras": [],
+   "exercise_id": null,
+   "text": {
+    "description": "Masa libre de grasa que estima una báscula de bioimpedancia o una fórmula.",
+    "protocol": "Mismas condiciones cada vez, como en la masa grasa.",
+    "method": "Valor estimado en kg.",
+    "equipment": "Báscula de bioimpedancia u otra herramienta.",
+    "warmup": "—",
+    "rest": "—",
+    "limitations": "Es una estimación con las mismas limitaciones que la masa grasa.",
+    "evidence": "Sin fuente verificada sobre la precisión de estos aparatos."
+   },
+   "reliability": [],
+   "sources": [],
+   "deprecated": false
+  }
+ ]
+}

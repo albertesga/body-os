@@ -1,6 +1,16 @@
 // Typed wrappers around the Tauri commands. The WebView has no other way to reach data.
 import { invoke } from "@tauri-apps/api/core";
 import type { AnatomyCatalog } from "./bindings/AnatomyCatalog";
+import type { AssessmentLibrary } from "./bindings/AssessmentLibrary";
+import type { CustomMetric } from "./bindings/CustomMetric";
+import type { CustomMetricInput } from "./bindings/CustomMetricInput";
+import type { MetricHistory } from "./bindings/MetricHistory";
+import type { MonthComparison } from "./bindings/MonthComparison";
+import type { ReadinessCheck } from "./bindings/ReadinessCheck";
+import type { ReadinessItem } from "./bindings/ReadinessItem";
+import type { RecordOutcome } from "./bindings/RecordOutcome";
+import type { ResultInput } from "./bindings/ResultInput";
+import type { SideComparison } from "./bindings/SideComparison";
 import type { CalendarEntry } from "./bindings/CalendarEntry";
 import type { CalendarView } from "./bindings/CalendarView";
 import type { EntryAction } from "./bindings/EntryAction";
@@ -90,6 +100,16 @@ export const api = {
     invoke<PeriodComparison>("compare_exercise_periods", { exerciseId, first, second }),
   getTrainingSettings: () => invoke<TrainingSettings>("get_training_settings"),
   saveTrainingSettings: (settings: TrainingSettings) => invoke<TrainingSettings>("save_training_settings", { settings }),
+  getAssessmentLibrary: () => invoke<AssessmentLibrary>("get_assessment_library"),
+  saveCustomMetric: (id: string | null, input: CustomMetricInput) => invoke<CustomMetric>("save_custom_metric", { id, input }),
+  setCustomMetricArchived: (id: string, archived: boolean) => invoke<CustomMetric>("set_custom_metric_archived", { id, archived }),
+  submitReadinessCheck: (today: string, flagged: ReadinessItem[]) => invoke<ReadinessCheck>("submit_readiness_check", { today, flagged }),
+  getReadinessCheck: (today: string) => invoke<ReadinessCheck | null>("get_readiness_check", { today }),
+  recordAssessmentResult: (input: ResultInput, today: string, supersedes: number | null) =>
+    invoke<RecordOutcome>("record_assessment_result", { input, today, supersedes }),
+  getMetricHistory: (metricId: string) => invoke<MetricHistory>("get_metric_history", { metricId }),
+  getMeasurementComparison: (measurementId: number) => invoke<SideComparison[]>("get_measurement_comparison", { measurementId }),
+  compareAssessmentMonths: (monthA: string, monthB: string) => invoke<MonthComparison>("compare_assessment_months", { monthA, monthB }),
 };
 
 export function isAppError(e: unknown): e is AppError {

@@ -29,7 +29,7 @@ data/anatomy/       # catálogo anatómico versionado (regiones musculares con i
 - Sin red por defecto. Cualquier integración remota requiere decisión explícita.
 
 ## Contratos de dominio (compartidos por todas las skills)
-- Unidades internas SI: `load_kg`, `distance_m`, `duration_s`, `heart_rate_bpm`. La UI convierte.
+- Unidades internas SI: `load_kg`, `distance_m`, `duration_s`, `heart_rate_bpm`. La UI convierte. Excepción: ángulos en grados (`deg`).
 - Fechas: ISO 8601 en UTC al guardar; zona local solo en la UI.
 - Ejercicios: `exercise_id` kebab-case inglés, inmutable (ver skill `exercise-library`).
 - Serie registrada: `{ exercise_id, set_index, load_kg, reps, rir?, rpe?, is_warmup, performed_at }`.

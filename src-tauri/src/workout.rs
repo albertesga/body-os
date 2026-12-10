@@ -1161,6 +1161,12 @@ mod tests {
         assert!(r.needs_confirmation && !r.finished && r.pending_sets > 0);
         let r = s.finish_workout(true, "2026-12-07T11:00:00Z").unwrap();
         assert!(r.finished);
+        // Training is not testing: finishing a session creates no assessment result.
+        assert!(s
+            .compare_assessment_months("2026-12".into(), "2026-12".into())
+            .unwrap()
+            .rows
+            .is_empty());
         let w = s.get_workout(r.session_id).unwrap();
         assert_eq!(w.session.status, WorkoutStatus::Completed);
         assert_eq!(w.session.duration_s, Some(3600));
