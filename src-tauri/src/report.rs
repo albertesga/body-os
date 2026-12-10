@@ -27,7 +27,6 @@ use body_os_domain::report::{
     SourceRecord, Span, Subsection, SummaryEntry, TrainingTotals, ValueRule, FORMAT_VERSION,
     MAX_SNAPSHOT_BYTES, MAX_STORED_REPORTS, METRIC_VERSION,
 };
-use body_os_domain::workout::WorkoutStatus;
 use body_os_domain::ValidationError;
 use serde::Serialize;
 use tauri::State;
