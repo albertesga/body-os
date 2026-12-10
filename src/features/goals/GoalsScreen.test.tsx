@@ -1,0 +1,210 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { mockBackend } from "../../test/fixtures";
+import { GOAL_CATALOG, completedSummary, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../../test/goalsFixtures";
+import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
+import type { TargetRef } from "../../ipc/bindings/TargetRef";
+import { GoalsScreen } from "./GoalsScreen";
+import { Stopwatch } from "./Stopwatch";
+
+const TODAY = "2026-12-10";
+
+function setup(extra: Record<string, (a: Record<string, unknown>) => unknown> = {}, onRecordResult?: (t: TargetRef) => void) {
+  const user = userEvent.setup();
+  const backend = mockBackend(
+    {},
+    {
+      get_goal_catalog: () => GOAL_CATALOG,
+      list_goals: () => [lsitSummary(3), sprintSummary(), completedSummary()],
+      get_goal: (a) => (a.goalId === 2 ? sprintDetail() : lsitDetail(3)),
+      ...extra,
+    },
+  );
+  render(<GoalsScreen today={TODAY} onRecordResult={onRecordResult} />);
+  return { user, backend };
+}
+
+async function openLsit(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Abrir L-sit" }));
+  return screen.findByRole("article", { name: "L-sit" });
+}
+
+describe("GoalsScreen", () => {
+  it("lists goals by category with level, next milestone, progress and completed challenges, without gamification", async () => {
+    setup();
+    const cal = await screen.findByRole("region", { name: "Calistenia" });
+    const card = within(cal).getByRole("button", { name: "Abrir L-sit" });
+    expect(card).toHaveTextContent("Nivel: L-sit con una pierna (3/6)");
+    expect(card).toHaveTextContent("Próximo hito: L-sit completo");
+    expect(within(card).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
+    const perf = screen.getByRole("region", { name: "Rendimiento" });
+    expect(within(perf).getByRole("button", { name: /Abrir 10 m/ })).toHaveTextContent("Próximo hito: 1,85 s");
+    const done = screen.getByRole("region", { name: "Retos completados" });
+    expect(within(done).getByRole("button", { name: /Pino/ })).toHaveTextContent(/Completado/);
+    // The intro says "Sin puntos ni rankings"; nothing else may award or rank.
+    expect(document.body.textContent?.replace("Sin puntos ni rankings", "")).not.toMatch(/\bpuntos\b|\branking|\bracha|\binsignia/i);
+  });
+
+  it("creates a skill goal from the catalog with an edited progression and an unverified-source label", async () => {
+    const { user, backend } = setup({ create_goal: () => lsitDetail(0) });
+    await user.click(await screen.findByRole("button", { name: "Nuevo objetivo" }));
+    const list = screen.getByRole("list", { name: "Habilidades de Calistenia" });
+    expect(within(list).getAllByRole("button")).toHaveLength(12);
+    await user.click(within(list).getByRole("button", { name: /^L-sit/ }));
+    expect(screen.getByText("Progresión orientativa, sin fuente verificada")).toBeInTheDocument();
+    expect(screen.getByLabelText("Nombre de la etapa 5")).toHaveValue("L-sit de 10 segundos");
+    await user.click(screen.getByRole("button", { name: "Añadir etapa" }));
+    await user.type(screen.getByLabelText("Nombre de la etapa 7"), "L-sit de 30 segundos");
+    await user.selectOptions(screen.getByLabelText("Ya domino"), "1");
+    await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
+    await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
+    const input = backend.callsTo("create_goal")[0]!.args.input as Record<string, unknown>;
+    expect(input).toMatchObject({ kind: "skill", skill_id: "l-sit", category: "calisthenics", initial_reached: 1, title: "L-sit" });
+    expect((input.stages as unknown[]).length).toBe(7);
+    expect(await screen.findByRole("article", { name: "L-sit" })).toBeInTheDocument();
+  });
+
+  it("creates a free goal with numeric milestones in SI", async () => {
+    const { user, backend } = setup({ create_goal: () => lsitDetail(0) });
+    await user.click(await screen.findByRole("button", { name: "Nuevo objetivo" }));
+    await user.click(screen.getByRole("radio", { name: "Libre" }));
+    await user.type(screen.getByLabelText("Título"), "Salto de longitud");
+    await user.selectOptions(screen.getByLabelText("Unidad"), "cm");
+    await user.type(screen.getByLabelText("Valor inicial"), "180");
+    await user.type(screen.getByLabelText("Objetivo"), "220");
+    await user.type(screen.getByLabelText(/Hitos/), "190; 200; 210");
+    await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
+    await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
+    const input = backend.callsTo("create_goal")[0]!.args.input as Record<string, unknown>;
+    expect(input).toMatchObject({ kind: "free", free: { unit: "cm", direction: "higher-better", start_si: 1.8, target_si: 2.2 } });
+    expect(input.milestones).toEqual([1.9, 2, 2.1]);
+  });
+
+  it("performance templates share the dashboard target and grip asks for the side", async () => {
+    const { user, backend } = setup({ create_goal: () => sprintDetail() });
+    await user.click(await screen.findByRole("button", { name: "Nuevo objetivo" }));
+    await user.click(screen.getByRole("radio", { name: "Rendimiento" }));
+    expect(within(screen.getByRole("list", { name: "Plantillas de rendimiento" })).getAllByRole("button")).toHaveLength(7);
+    await user.click(screen.getByRole("button", { name: "Objetivo de fuerza de prensión" }));
+    await user.selectOptions(screen.getByLabelText("Lado"), "left");
+    await user.type(screen.getByLabelText(/Valor objetivo/), "50");
+    expect(screen.getByText(/mismo objetivo que ves en el Dashboard/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
+    await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
+    expect(backend.callsTo("create_goal")[0]!.args.input).toMatchObject({
+      kind: "performance",
+      target_ref: { kind: "assessment", ref_id: "grip-strength", side: "left" },
+      target_value_si: 50,
+    });
+  });
+
+  it("shows the progression ladder and marks a stage", async () => {
+    const { user, backend } = setup({ set_stage_reached: () => lsitDetail(4) });
+    const art = await openLsit(user);
+    const ladder = within(art).getByRole("region", { name: "Progresión" });
+    const items = within(ladder).getAllByRole("listitem");
+    expect(items).toHaveLength(6);
+    expect(items[2]).toHaveAttribute("data-state", "reached");
+    expect(items[3]).toHaveAttribute("data-state", "next");
+    expect(items[3]).toHaveTextContent("Próximo hito");
+    expect(within(ladder).getByText("Progresión orientativa, sin fuente verificada")).toBeInTheDocument();
+    await user.click(within(ladder).getByRole("button", { name: "Marcar como lograda L-sit completo" }));
+    await waitFor(() => expect(backend.callsTo("set_stage_reached")[0]!.args).toMatchObject({ goalId: 1, stageId: 103, reached: true }));
+  });
+
+  it("records an attempt and explains an unmet criterion", async () => {
+    const { user, backend } = setup({
+      record_goal_attempt: () => ({ attempt_id: 8, outcome: { reaches_stage: false, unmet: { kind: "seconds", achieved: 7, required: 10 } }, detail: lsitDetail(3) }),
+    });
+    const art = await openLsit(user);
+    await user.click(within(art).getByRole("button", { name: "Registrar intento" }));
+    const form = screen.getByRole("form", { name: "Registrar intento" });
+    await user.selectOptions(within(form).getByLabelText("Etapa"), "104");
+    await user.type(within(form).getByLabelText("Duración (s)"), "7");
+    await user.type(within(form).getByLabelText("Notas"), "cadera baja");
+    await user.click(within(form).getByRole("button", { name: "Guardar intento" }));
+    await waitFor(() => expect(backend.callsTo("record_goal_attempt")).toHaveLength(1));
+    expect(backend.callsTo("record_goal_attempt")[0]!.args.input).toMatchObject({ goal_id: 1, stage_id: 104, success: true, duration_s: 7, notes: "cadera baja", performed_on: TODAY });
+    expect(await screen.findByText(/La etapa sigue pendiente: 7 s de 10 s/)).toBeInTheDocument();
+  });
+
+  it("shows attempts with local media, missing files and deletion with confirmation", async () => {
+    const after: GoalDetail = { ...lsitDetail(3), attempts: [] };
+    const { user, backend } = setup({ attach_goal_media: () => null, delete_goal_attempt: () => after });
+    const art = await openLsit(user);
+    const attempts = within(art).getByRole("region", { name: "Intentos" });
+    expect(within(attempts).getByLabelText("Vídeo del intento")).toHaveAttribute("src", "bodyos-media://localhost/31");
+    expect(within(attempts).getByText("Archivo no disponible")).toBeInTheDocument();
+    expect(within(attempts).getByText("codos bloqueados")).toBeInTheDocument();
+    expect(within(attempts).getByText(/puede contener metadatos como la ubicación/)).toBeInTheDocument();
+    await user.click(within(attempts).getByRole("button", { name: "Añadir foto o vídeo" }));
+    await waitFor(() => expect(backend.callsTo("attach_goal_media")[0]!.args).toEqual({ attemptId: 7 }));
+    await user.click(within(attempts).getByRole("button", { name: "Borrar intento" }));
+    expect(backend.callsTo("delete_goal_attempt")).toHaveLength(0);
+    await user.click(within(attempts).getByRole("button", { name: "Sí, borrar" }));
+    await waitFor(() => expect(backend.callsTo("delete_goal_attempt")[0]!.args).toMatchObject({ attemptId: 7 }));
+    expect(await within(art).findByText("Todavía no hay intentos.")).toBeInTheDocument();
+  });
+
+  it("completes a goal when proposed and keeps it read-only until reopened", async () => {
+    const done: GoalDetail = lsitDetail(6);
+    done.summary = { ...done.summary, suggest_complete: false, goal: { ...done.summary.goal, status: "completed", completed_at: "2026-12-10T12:00:00Z" } };
+    const { user, backend } = setup({ get_goal: () => lsitDetail(6), set_goal_status: () => done });
+    const art = await openLsit(user);
+    expect(within(art).getByText(/Has logrado la última etapa/)).toBeInTheDocument();
+    await user.click(within(art).getByRole("button", { name: "Marcar como completado" }));
+    await waitFor(() => expect(backend.callsTo("set_goal_status")[0]!.args).toMatchObject({ goalId: 1, status: "completed" }));
+    expect(await within(art).findByRole("button", { name: "Reabrir" })).toBeInTheDocument();
+    expect(within(art).queryByRole("button", { name: "Registrar intento" })).not.toBeInTheDocument();
+    expect(within(art).getAllByRole("listitem").length).toBeGreaterThan(6);
+  });
+
+  it("performance goal: practice note, record-result link, shared target history and milestones", async () => {
+    const onRecord = vi.fn();
+    const { user } = setup({}, onRecord);
+    await user.click(await screen.findByRole("button", { name: /Abrir 10 m/ }));
+    const art = await screen.findByRole("article", { name: "10 m en 1,80 s" });
+    expect(within(art).getByText("Resultado actual").nextSibling).toHaveTextContent("1,86 s");
+    const history = within(art).getByRole("region", { name: "Historial" });
+    expect(history).toHaveTextContent("Target cambiado: 1,85 s → 1,8 s");
+    expect(history).toHaveTextContent("Hito alcanzado: 1,9 s");
+    await user.click(within(art).getByRole("button", { name: "Registrar intento" }));
+    expect(screen.getByText(/Práctica, no cuenta para el objetivo/)).toBeInTheDocument();
+    await user.click(within(art).getAllByRole("button", { name: "Registrar resultado" })[0]!);
+    expect(onRecord).toHaveBeenCalledWith({ kind: "assessment", ref_id: "sprint-10m", side: "none" });
+  });
+
+  it("shows the stop guideline before recording a demanding skill", async () => {
+    const d = lsitDetail(1, { demanding: true });
+    d.stop_text = "Detén el intento ante dolor, mareo, dolor u opresión en el pecho, falta de aire desproporcionada, palpitaciones o cualquier síntoma inusual, y no lo repitas ese día.";
+    const { user } = setup({ get_goal: () => d });
+    const art = await openLsit(user);
+    await user.click(within(art).getByRole("button", { name: "Registrar intento" }));
+    const form = screen.getByRole("form", { name: "Registrar intento" });
+    expect(within(form).getByRole("note")).toHaveTextContent(/Detén el intento.*sin referencia verificada/);
+  });
+
+  it("shows the pain advice with referral before recording any other attempt", async () => {
+    const { user } = setup({ get_goal: () => lsitDetail(1) });
+    const art = await openLsit(user);
+    await user.click(within(art).getByRole("button", { name: "Registrar intento" }));
+    const form = screen.getByRole("form", { name: "Registrar intento" });
+    expect(within(form).getByRole("note")).toHaveTextContent(/para\. Si persiste, consulta a un profesional sanitario/);
+  });
+});
+
+describe("Stopwatch", () => {
+  it("hands the stopped time in tenths of a second", async () => {
+    const user = userEvent.setup();
+    const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
+    const onStop = vi.fn();
+    render(<Stopwatch onStop={onStop} />);
+    await user.click(screen.getByRole("button", { name: "Iniciar" }));
+    now.mockReturnValue(15_340);
+    await user.click(screen.getByRole("button", { name: "Parar" }));
+    expect(onStop).toHaveBeenCalledWith(14.3);
+    expect(screen.getByRole("group", { name: "Cronómetro" })).toHaveTextContent("14,3 s");
+    now.mockRestore();
+  });
+});

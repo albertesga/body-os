@@ -6,6 +6,7 @@ mod assessment;
 mod calendar;
 mod dashboard;
 mod exercises;
+mod goals;
 mod migrations;
 mod plan;
 mod profile;
@@ -18,6 +19,7 @@ use std::sync::{Mutex, MutexGuard};
 use rusqlite::Connection;
 
 pub use dashboard::SessionExerciseSets;
+pub use goals::{DetailsUpdate, MediaFile, NewEvent, NewGoal};
 pub use migrations::{CURRENT_SCHEMA_VERSION, MIGRATIONS};
 pub use workout::{CloseAs, NewWorkout, NewWorkoutExercise};
 

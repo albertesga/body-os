@@ -70,6 +70,19 @@
     "allow-get-dashboard",
     "allow-get-muscle-performance",
     "allow-save-metric-target",
-    "allow-archive-metric-target"
+    "allow-archive-metric-target",
+    "allow-get-goal-catalog",
+    "allow-list-goals",
+    "allow-get-goal",
+    "allow-create-goal",
+    "allow-update-goal",
+    "allow-set-goal-stages",
+    "allow-set-goal-milestones",
+    "allow-set-goal-status",
+    "allow-set-stage-reached",
+    "allow-record-goal-attempt",
+    "allow-delete-goal-attempt",
+    "allow-attach-goal-media",
+    "allow-delete-goal-media"
   ]
 }

@@ -1,0 +1,1802 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "id": "pull-up",
+      "category": "calisthenics",
+      "name": {
+        "es": "Dominada",
+        "en": "Pull-up"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "Primera dominada estricta desde colgado completo hasta barbilla por encima de la barra.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Colgado activo",
+            "en": "Active hang"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Retracción escapular colgado",
+            "en": "Scapular pull-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Remo invertido",
+            "en": "Inverted row"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Negativa de dominada de 5 s",
+            "en": "Pull-up negative (5 s)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Dominada con banda elástica",
+            "en": "Band-assisted pull-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Primera dominada",
+            "en": "First pull-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "ten-pull-ups",
+      "category": "calisthenics",
+      "name": {
+        "es": "10 dominadas",
+        "en": "10 pull-ups"
+      },
+      "level": "intermediate",
+      "demanding": false,
+      "description": "Diez dominadas estrictas seguidas, sin balanceo.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "1 dominada",
+            "en": "1 pull-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          }
+        },
+        {
+          "name": {
+            "es": "3 dominadas seguidas",
+            "en": "3 pull-ups in a row"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "5 dominadas seguidas",
+            "en": "5 pull-ups in a row"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "8 dominadas seguidas",
+            "en": "8 pull-ups in a row"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 8
+          }
+        },
+        {
+          "name": {
+            "es": "10 dominadas seguidas",
+            "en": "10 pull-ups in a row"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "muscle-up",
+      "category": "calisthenics",
+      "name": {
+        "es": "Muscle-up",
+        "en": "Muscle-up"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Pasar de colgado a apoyo por encima de la barra en un solo movimiento.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "8 dominadas estrictas",
+            "en": "8 strict pull-ups"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 8
+          }
+        },
+        {
+          "name": {
+            "es": "10 fondos en paralelas",
+            "en": "10 parallel bar dips"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Dominada al pecho",
+            "en": "Chest-to-bar pull-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Transición con banda elástica",
+            "en": "Band-assisted transition"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Negativa de muscle-up",
+            "en": "Muscle-up negative"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Muscle-up",
+            "en": "Muscle-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "l-sit",
+      "category": "calisthenics",
+      "name": {
+        "es": "L-sit",
+        "en": "L-sit"
+      },
+      "level": "intermediate",
+      "demanding": false,
+      "description": "Apoyo sobre manos con las piernas estiradas al frente, paralelas al suelo.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Apoyo con brazos extendidos",
+            "en": "Support hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 20
+          }
+        },
+        {
+          "name": {
+            "es": "Tuck L-sit",
+            "en": "Tuck L-sit"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "L-sit con una pierna",
+            "en": "One-leg L-sit"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "L-sit completo",
+            "en": "Full L-sit"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "L-sit de 10 segundos",
+            "en": "10-second L-sit"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "L-sit de 20 segundos",
+            "en": "20-second L-sit"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "v-sit",
+      "category": "calisthenics",
+      "name": {
+        "es": "V-sit",
+        "en": "V-sit"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Apoyo sobre manos con las piernas elevadas por encima de la horizontal.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "L-sit de 20 segundos",
+            "en": "20-second L-sit"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 20
+          }
+        },
+        {
+          "name": {
+            "es": "Elevaciones de compresión sentado",
+            "en": "Seated pike compression lifts"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "L-sit con cadera alta",
+            "en": "High L-sit"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "V-sit con piernas a 45°",
+            "en": "45° V-sit"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "V-sit",
+            "en": "V-sit"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "V-sit de 5 segundos",
+            "en": "5-second V-sit"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "handstand",
+      "category": "calisthenics",
+      "name": {
+        "es": "Pino (handstand)",
+        "en": "Handstand"
+      },
+      "level": "intermediate",
+      "demanding": true,
+      "description": "Equilibrio invertido sobre las manos, primero con pared y después sin ella.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Pike hold",
+            "en": "Pike hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Subida por la pared",
+            "en": "Wall walk"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Pino con el pecho a la pared",
+            "en": "Chest-to-wall handstand"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Toques de hombro en la pared",
+            "en": "Wall shoulder taps"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Pino libre, sabiendo salir con rueda o paso",
+            "en": "Freestanding handstand"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Pino de 10 segundos",
+            "en": "10-second handstand"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "freestanding-handstand",
+      "category": "calisthenics",
+      "name": {
+        "es": "Pino libre",
+        "en": "Freestanding handstand"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Pino sin pared mantenido de forma estable.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Pino con el pecho a la pared de 60 s",
+            "en": "60-second chest-to-wall handstand"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Subida en patada a la pared con control",
+            "en": "Controlled kick-up to wall"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Salida segura del pino (rueda o paso)",
+            "en": "Safe bail (cartwheel or step-down)"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Pino libre de 5 segundos",
+            "en": "5-second freestanding handstand"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Pino libre de 15 segundos",
+            "en": "15-second freestanding handstand"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 15
+          }
+        },
+        {
+          "name": {
+            "es": "Pino libre de 30 segundos",
+            "en": "30-second freestanding handstand"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "handstand-push-up",
+      "category": "calisthenics",
+      "name": {
+        "es": "Flexión en pino",
+        "en": "Handstand push-up"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Flexión vertical en pino, con pared y recorrido completo.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Flexión en pica",
+            "en": "Pike push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Flexión en pica con pies elevados",
+            "en": "Elevated pike push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 8
+          }
+        },
+        {
+          "name": {
+            "es": "Negativa de flexión en pino en pared",
+            "en": "Wall handstand push-up negative"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Flexión en pino en pared con recorrido parcial",
+            "en": "Partial-range wall handstand push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Flexión en pino en pared",
+            "en": "Wall handstand push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          }
+        },
+        {
+          "name": {
+            "es": "5 flexiones en pino en pared",
+            "en": "5 wall handstand push-ups"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "pistol-squat",
+      "category": "calisthenics",
+      "name": {
+        "es": "Sentadilla a una pierna (pistol)",
+        "en": "Pistol squat"
+      },
+      "level": "intermediate",
+      "demanding": false,
+      "description": "Sentadilla completa sobre una pierna con la otra estirada al frente.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Sentadilla a una pierna hasta banco (por pierna)",
+            "en": "Box pistol squat"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Pistol con apoyo de manos (por pierna)",
+            "en": "Assisted pistol squat"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Negativa de pistol (por pierna)",
+            "en": "Pistol squat negative"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Pistol (cada pierna)",
+            "en": "Pistol squat"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          }
+        },
+        {
+          "name": {
+            "es": "5 pistols por pierna",
+            "en": "5 pistol squats per leg"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "front-lever",
+      "category": "calisthenics",
+      "name": {
+        "es": "Front lever",
+        "en": "Front lever"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Cuerpo horizontal boca arriba colgado de la barra con los brazos estirados.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Tuck front lever",
+            "en": "Tuck front lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Tuck avanzado",
+            "en": "Advanced tuck front lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Front lever con una pierna",
+            "en": "One-leg front lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Front lever con piernas abiertas",
+            "en": "Straddle front lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Front lever completo",
+            "en": "Full front lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Front lever de 10 segundos",
+            "en": "10-second front lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "back-lever",
+      "category": "calisthenics",
+      "name": {
+        "es": "Back lever",
+        "en": "Back lever"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Cuerpo horizontal boca abajo colgado de la barra con los brazos por detrás.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Skin the cat",
+            "en": "Skin the cat"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "German hang",
+            "en": "German hang"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Tuck back lever",
+            "en": "Tuck back lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Tuck avanzado",
+            "en": "Advanced tuck back lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Back lever con piernas abiertas",
+            "en": "Straddle back lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Back lever completo",
+            "en": "Full back lever"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "human-flag",
+      "category": "calisthenics",
+      "name": {
+        "es": "Bandera humana",
+        "en": "Human flag"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Cuerpo horizontal de lado agarrado a una barra vertical.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Plancha lateral de 60 s",
+            "en": "60-second side plank"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Bandera con piernas encogidas",
+            "en": "Tuck human flag"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Bandera con una pierna",
+            "en": "One-leg human flag"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Bandera con piernas abiertas",
+            "en": "Straddle human flag"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Bandera humana",
+            "en": "Full human flag"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Bandera humana de 10 segundos",
+            "en": "10-second human flag"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-bridge",
+      "category": "mobility",
+      "name": {
+        "es": "Puente completo",
+        "en": "Full bridge"
+      },
+      "level": "intermediate",
+      "demanding": true,
+      "description": "Arco sobre manos y pies con brazos y piernas estirados en lo posible.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Mesa",
+            "en": "Table top"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Puente con manos elevadas en banco",
+            "en": "Elevated bridge"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 20
+          }
+        },
+        {
+          "name": {
+            "es": "Puente completo",
+            "en": "Full bridge"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Puente con brazos estirados",
+            "en": "Straight-arm bridge"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Puente de 30 segundos",
+            "en": "30-second bridge"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "bridge-walk-up",
+      "category": "mobility",
+      "name": {
+        "es": "Subir de puente a de pie",
+        "en": "Bridge walk-up"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Bajar a puente y volver a de pie caminando con las manos por una pared, y después sin ella.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Puente completo de 30 s",
+            "en": "30-second full bridge"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Bajar y subir caminando por la pared",
+            "en": "Wall walk-down and up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Bajar a puente con poca ayuda de la pared",
+            "en": "Walk-down with light wall support"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Subir de puente con poca ayuda de la pared",
+            "en": "Walk-up with light wall support"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Subir de puente sin ayuda",
+            "en": "Unassisted bridge walk-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "front-split",
+      "category": "mobility",
+      "name": {
+        "es": "Spagat frontal",
+        "en": "Front split"
+      },
+      "level": "intermediate",
+      "demanding": false,
+      "description": "Piernas abiertas adelante y atrás con la cadera hacia el suelo. Cada lado es un objetivo distinto si quieres seguirlos por separado.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Estocada baja con rodilla apoyada",
+            "en": "Low lunge"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Medio spagat",
+            "en": "Half split"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Spagat con bloques altos",
+            "en": "Split on high blocks"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Spagat con bloques bajos",
+            "en": "Split on low blocks"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Spagat frontal en el suelo",
+            "en": "Front split to the floor"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Spagat frontal de 30 segundos",
+            "en": "30-second front split"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "side-split",
+      "category": "mobility",
+      "name": {
+        "es": "Spagat lateral",
+        "en": "Side split"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Piernas abiertas a los lados con la cadera hacia el suelo.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Rana",
+            "en": "Frog stretch"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Sentado con piernas abiertas",
+            "en": "Seated straddle"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Spagat lateral con bloques altos",
+            "en": "Side split on high blocks"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Spagat lateral con bloques bajos",
+            "en": "Side split on low blocks"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Spagat lateral en el suelo",
+            "en": "Side split to the floor"
+          },
+          "criterion": null
+        }
+      ]
+    },
+    {
+      "id": "pancake",
+      "category": "mobility",
+      "name": {
+        "es": "Pancake",
+        "en": "Pancake"
+      },
+      "level": "intermediate",
+      "demanding": false,
+      "description": "Sentado con piernas abiertas, inclinar el tronco hacia el suelo con la espalda larga.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Sentado con piernas abiertas y espalda recta",
+            "en": "Seated straddle, tall back"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Pancake con manos lejos",
+            "en": "Pancake reaching forward"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Pecho sobre un bloque alto",
+            "en": "Chest to a high block"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Pecho sobre un bloque bajo",
+            "en": "Chest to a low block"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Pecho al suelo",
+            "en": "Chest to the floor"
+          },
+          "criterion": null
+        }
+      ]
+    },
+    {
+      "id": "deep-squat",
+      "category": "mobility",
+      "name": {
+        "es": "Sentadilla profunda",
+        "en": "Deep squat"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "Cuclillas con los talones en el suelo y la espalda cómoda.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Sentadilla profunda con apoyo de manos",
+            "en": "Supported deep squat"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Sentadilla profunda con talones en cuña",
+            "en": "Heel-elevated deep squat"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Sentadilla profunda sin apoyo",
+            "en": "Unsupported deep squat"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Sentadilla profunda de 2 minutos",
+            "en": "2-minute deep squat"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 120
+          }
+        },
+        {
+          "name": {
+            "es": "Sentadilla profunda de 5 minutos",
+            "en": "5-minute deep squat"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 300
+          }
+        }
+      ]
+    },
+    {
+      "id": "overhead-mobility",
+      "category": "mobility",
+      "name": {
+        "es": "Movilidad por encima de la cabeza",
+        "en": "Overhead mobility"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "Llevar los brazos por encima de la cabeza sin arquear la espalda.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Deslizamientos en pared",
+            "en": "Wall slides"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Colgado pasivo",
+            "en": "Passive hang"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Brazos arriba en pared con espalda plana",
+            "en": "Back-to-wall overhead reach"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Pasos de hombro con palo",
+            "en": "Stick shoulder pass-throughs"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Sentadilla con palo por encima de la cabeza",
+            "en": "Overhead stick squat"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "cartwheel",
+      "category": "movement",
+      "name": {
+        "es": "Rueda (cartwheel)",
+        "en": "Cartwheel"
+      },
+      "level": "beginner",
+      "demanding": true,
+      "description": "Giro lateral apoyando manos y pies en línea.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Saltos laterales con apoyo de manos",
+            "en": "Lateral bunny hops"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Rueda baja con rodillas dobladas",
+            "en": "Low bent-leg cartwheel"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Rueda sobre una línea",
+            "en": "Cartwheel on a line"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Rueda con piernas estiradas",
+            "en": "Straight-leg cartwheel"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "3 ruedas seguidas",
+            "en": "3 cartwheels in a row"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "bear-crawl",
+      "category": "movement",
+      "name": {
+        "es": "Bear crawl",
+        "en": "Bear crawl"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "Desplazamiento a cuatro apoyos con las rodillas cerca del suelo.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Cuadrupedia con rodillas despegadas",
+            "en": "Bear hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Bear crawl hacia delante",
+            "en": "Forward bear crawl"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Bear crawl hacia atrás",
+            "en": "Backward bear crawl"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Bear crawl lateral",
+            "en": "Lateral bear crawl"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Bear crawl continuo de 60 s",
+            "en": "60-second bear crawl"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "crab-walk",
+      "category": "movement",
+      "name": {
+        "es": "Crab walk",
+        "en": "Crab walk"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "Desplazamiento boca arriba sobre manos y pies con la cadera elevada.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Mesa",
+            "en": "Table top"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Crab walk hacia delante",
+            "en": "Forward crab walk"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Crab walk hacia atrás",
+            "en": "Backward crab walk"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Crab walk lateral",
+            "en": "Lateral crab walk"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Crab walk continuo de 60 s",
+            "en": "60-second crab walk"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        }
+      ]
+    },
+    {
+      "id": "ape",
+      "category": "movement",
+      "name": {
+        "es": "Ape",
+        "en": "Ape"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "Desplazamiento lateral desde cuclillas pasando el peso a las manos.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Sentadilla profunda",
+            "en": "Deep squat"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          }
+        },
+        {
+          "name": {
+            "es": "Pasar el peso a las manos en cuclillas",
+            "en": "Weight shift to hands from squat"
+          },
+          "criterion": null
+        },
+        {
+          "name": {
+            "es": "Ape lateral",
+            "en": "Lateral ape"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Ape continuo de 30 s",
+            "en": "30-second ape"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "cossack-squat",
+      "category": "movement",
+      "name": {
+        "es": "Sentadilla cosaca",
+        "en": "Cossack squat"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "Sentadilla lateral profunda sobre una pierna con la otra estirada.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Posición de cosaco con apoyo (por lado)",
+            "en": "Supported cossack hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Sentadilla cosaca con apoyo (por lado)",
+            "en": "Assisted cossack squat"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Sentadilla cosaca sin apoyo (por lado)",
+            "en": "Cossack squat"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Sentadilla cosaca con talón apoyado y recorrido completo (por lado)",
+            "en": "Full-depth cossack squat, heel down"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "sit-through",
+      "category": "movement",
+      "name": {
+        "es": "Sit-through",
+        "en": "Sit-through"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "Desde cuadrupedia, pasar una pierna por debajo del cuerpo girando hacia el lado contrario.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Cuadrupedia con rodillas despegadas",
+            "en": "Bear hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        },
+        {
+          "name": {
+            "es": "Sit-through lento (por lado)",
+            "en": "Slow sit-through both sides"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        },
+        {
+          "name": {
+            "es": "Sit-through fluido (total, alternando)",
+            "en": "Fluid sit-through"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          }
+        },
+        {
+          "name": {
+            "es": "Sit-through continuo de 30 s",
+            "en": "30-second sit-through flow"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "turkish-get-up",
+      "category": "movement",
+      "name": {
+        "es": "Levantamiento turco",
+        "en": "Turkish get-up"
+      },
+      "level": "intermediate",
+      "demanding": true,
+      "description": "Pasar de tumbado a de pie y volver con un brazo estirado hacia el techo.",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Sin peso, paso a paso (por lado)",
+            "en": "Unloaded, step by step"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Con un zapato sobre el puño (por lado)",
+            "en": "Shoe on fist"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Con kettlebell ligera (por lado)",
+            "en": "Light kettlebell"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "Con kettlebell moderada (por lado)",
+            "en": "Moderate kettlebell"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          }
+        },
+        {
+          "name": {
+            "es": "5 por lado alternando",
+            "en": "5 per side, alternating"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          }
+        }
+      ]
+    }
+  ],
+  "performance_templates": [
+    {
+      "id": "bench-press",
+      "name": {
+        "es": "Objetivo de press banca",
+        "en": "Bench press target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "bench-press-e1rm",
+          "label": "Test de evaluación (e1RM)"
+        },
+        {
+          "target_kind": "exercise-e1rm",
+          "ref_id": "barbell-bench-press",
+          "label": "e1RM de entrenamiento"
+        }
+      ]
+    },
+    {
+      "id": "pull-ups",
+      "name": {
+        "es": "Objetivo de dominadas",
+        "en": "Pull-up target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "pull-up-max-reps",
+          "label": "Máximo de repeticiones"
+        }
+      ]
+    },
+    {
+      "id": "dead-hang",
+      "name": {
+        "es": "Objetivo de dead hang",
+        "en": "Dead hang target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "dead-hang",
+          "label": "Tiempo colgado"
+        }
+      ]
+    },
+    {
+      "id": "sprint-10m",
+      "name": {
+        "es": "Objetivo de 10 m",
+        "en": "10 m sprint target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "sprint-10m",
+          "label": "Sprint 10 m"
+        }
+      ]
+    },
+    {
+      "id": "vertical-jump",
+      "name": {
+        "es": "Objetivo de salto vertical",
+        "en": "Vertical jump target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "countermovement-jump",
+          "label": "Salto con contramovimiento (CMJ)"
+        }
+      ]
+    },
+    {
+      "id": "vo2max",
+      "name": {
+        "es": "Objetivo de VO2max",
+        "en": "VO2max target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "vo2max-lab",
+          "label": "Laboratorio"
+        },
+        {
+          "target_kind": "assessment",
+          "ref_id": "vo2max-wearable",
+          "label": "Reloj o pulsera"
+        }
+      ]
+    },
+    {
+      "id": "grip-strength",
+      "name": {
+        "es": "Objetivo de fuerza de prensión",
+        "en": "Grip strength target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "grip-strength",
+          "label": "Dinamometría de mano"
+        }
+      ]
+    }
+  ]
+}

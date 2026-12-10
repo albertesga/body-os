@@ -16,6 +16,7 @@ pub mod civil_date;
 pub mod dashboard;
 pub mod error;
 pub mod exercise;
+pub mod goals;
 pub mod plan;
 pub mod profile;
 pub mod units;
