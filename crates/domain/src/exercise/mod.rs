@@ -28,7 +28,7 @@ pub use custom::{
 pub use prescription::{
     prescription, prescriptions_for, Prescription, PrescriptionBasis, PrescriptionGoal, ValueRange,
 };
-pub use search::{normalize, search, ExerciseFilters};
+pub use search::{available_with, normalize, search, ExerciseFilters};
 pub use selection::{
     validate_muscle_selection, ActiveSelection, SelectionEntry, SelectionPeriod, SelectionRole,
 };
