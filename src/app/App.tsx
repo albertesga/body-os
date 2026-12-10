@@ -10,6 +10,7 @@ import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { CalendarScreen } from "../features/calendar/CalendarScreen";
 import { PlanScreen } from "../features/plan/PlanScreen";
 import { HistoryScreen } from "../features/history/HistoryScreen";
+import { AssessmentScreen } from "../features/assessment/AssessmentScreen";
 import { TrainingSettingsPanel } from "../features/settings/TrainingSettingsPanel";
 import { StartWorkoutPanel } from "../features/workout/StartWorkoutPanel";
 import { WorkoutScreen } from "../features/workout/WorkoutScreen";
@@ -22,7 +23,7 @@ type State =
   | { kind: "onboarding" }
   | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null };
 
-type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "settings";
+type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "settings";
 
 /** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
 function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
@@ -119,6 +120,9 @@ export function App(props: { today?: string }) {
           <button type="button" className="nav-btn" aria-current={state.screen === "history" ? "page" : undefined} onClick={() => go("history")}>
             Historial
           </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "assessment" ? "page" : undefined} onClick={() => go("assessment")}>
+            Evaluación
+          </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             Ajustes
           </button>
@@ -173,6 +177,8 @@ export function App(props: { today?: string }) {
         )
       ) : state.screen === "history" ? (
         <HistoryScreen key={state.workoutId ?? "history"} today={today} initialWorkoutId={state.workoutId} />
+      ) : state.screen === "assessment" ? (
+        <AssessmentScreen today={today} />
       ) : (
         <>
           <SettingsScreen

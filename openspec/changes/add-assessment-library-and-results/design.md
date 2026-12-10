@@ -10,7 +10,7 @@ valor por defecto editable) y la función Epley de `strength-estimation`.
 
 | Capa | Contenido |
 |---|---|
-| `data/assessments/metrics.json` | Catálogo versionado (`catalog_version`), ~40 métricas, textos en es/en |
+| `data/assessments/metrics.json` | Catálogo versionado (`version`), ~40 métricas; nombre en es/en y textos en es, como el catálogo de ejercicios |
 | `data/assessments/sources.json` | Fuentes con estado V/C, fecha y nota de verificación |
 | `crates/domain/src/assessment/` | Tipos, carga y validación del catálogo (`include_str!`), unidades y rangos, puntuación de intentos, e1RM, referencias de comparación, veredicto de error de medición, reglas de la comprobación previa |
 | `crates/storage` | Migración nueva y repositorio (`assessment.rs`) |
@@ -47,9 +47,10 @@ de fiabilidad tiene fuente, un dato con fuente C no puede tener `verified: true`
 - Rangos agregados (p. ej. CV 2,4–4,6 % para varios saltos) se muestran, pero no sirven
   para el veredicto de error de medición.
 - Veredicto: con MDC95 puntual se compara directamente. Con error típico (TE) o SEM puntual
-  se usa MDC95 = SEM × 1,96 × √2 (Weir 2005). **La fórmula se comprobará en el PDF de Weir
-  antes de implementarla (tarea 1.1)**; si no se puede, solo se usa MDC95 publicado. Con CV
-  puntual, lo mismo en relativo.
+  se usa MDC95 = 1,96 × √2 × SEM (Mokkink et al. 2023, V; el error típico de Hopkins 2000
+  equivale al SEM). El PDF de Weir 2005 no fue accesible, así que no se cita para la
+  fórmula. Con CV puntual, lo mismo en relativo sobre el valor de referencia. MDC90 se
+  muestra pero no se usa para el veredicto.
 - Siempre se muestra "valor de la población del estudio; tu error puede ser distinto".
 
 ### Fuentes comprobadas para esta spec (2026-12-10)
@@ -79,47 +80,51 @@ salto lateral, lanzamiento de balón medicinal, 5-0-5, sprints 5–30 m, rotaci�
 movilidad de hombro, rotación torácica, progresión de puente, masa grasa por báscula. La
 tarea 1.2 busca fuentes V para cada una; lo que no se verifique se publica vacío.
 
-## Esquema SQLite (migración aditiva, siguiente número libre)
+### Datos de fiabilidad leídos en la implementación (tarea 1.2)
 
-```sql
-assessment_custom_metric(id TEXT PK, category, unit, direction, per_side, intensity,
-  scoring, archived_at, created_at)
-assessment_custom_metric_version(metric_id, version, name, protocol, notes, created_at,
-  PK(metric_id, version))
-assessment_result(id TEXT PK, metric_id, metric_origin CHECK IN ('catalog','custom'),
-  metric_version /* catalog_version o versión propia */, metric_name_snapshot, unit,
-  performed_at TEXT /* UTC */, value_kind CHECK IN ('measured','estimated'),
-  measurement_source CHECK IN ('lab','field','wearable','formula','bia_scale','manual'),
-  side CHECK IN ('none','left','right'), best_value REAL, mean_value REAL,
-  e1rm_kg REAL, e1rm_metric_version INT, body_mass_kg REAL, external_load_kg REAL,
-  grip_type, timing_method, warmup_done INT, sleep_quality INT, hard_training_24h INT,
-  discomfort INT, discomfort_area, notes, supersedes_result_id REFERENCES assessment_result,
-  created_at)
-assessment_attempt(result_id, attempt_index, value REAL, valid INT, stop_reason,
-  load_kg, reps, rir, PK(result_id, attempt_index))
-assessment_readiness_check(id, checked_on TEXT /* fecha local */, outcome
-  CHECK IN ('clear','caution','not_cleared'), flagged_item_ids TEXT /* JSON array */)
-```
+Chisholm 2012 (knee-to-wall: ICC 0,98, SEM 4,7 mm, MDC90 10,9 mm; lesión de tobillo),
+Logerstedt 2010 (salto unipodal en sanos: ICC 0,92, SEM 4,61 cm, MDC95 12,78 cm), Sammoud
+2021 (505: ICC 0,75, TEM 0,07 s, CV 2,59 %; prepúberes), Pauole 2000 (T-test: ICC 0,98
+entre intentos, no test-retest). Descartados: un estudio de prensión en Parkinson (población
+y SEM poco plausible) y uno de lanzamiento unilateral normalizado (otra prueba).
 
-- Un resultado por lado: knee-to-wall D/I son dos filas con el mismo `group_id`
-  (columna adicional) para mostrarlos juntos.
-- Triggers `BEFORE UPDATE`/`BEFORE DELETE` con `RAISE(ABORT)` en `assessment_result`,
-  `assessment_attempt` y `assessment_custom_metric_version`. Correcciones: un índice único
-  sobre `supersedes_result_id` impide dos correcciones del mismo resultado.
-- Reversible: solo tablas nuevas; bajar de versión = soltar estas tablas (no se automatiza).
-- No toca tablas existentes.
+## Fecha local
 
-## Comandos IPC nuevos
+Cada resultado guarda el instante UTC y la fecha local que envía la UI (validada a ±1 día
+del UTC, como `CivilDate::parse_local_today`). Meses y ventanas de "hace N meses" usan la
+fecha local.
 
-`list_assessment_metrics`, `get_assessment_metric`, `create_custom_metric`,
-`update_custom_metric`, `archive_custom_metric`, `record_assessment_result`,
-`correct_assessment_result`, `list_assessment_results`, `get_assessment_comparison`,
-`compare_assessment_months`, `submit_readiness_check`, `get_today_readiness`. Cada uno con
-permiso en `build.rs`, capability `main`, `AppError` tipado y tipos ts-rs.
+## Esquema SQLite (migración `0005_assessment.sql`, aditiva)
+
+- `assessment_custom_metric` (id `custom-<n>`, unidad, sentido, lados, `archived_at`) y
+  `assessment_custom_metric_version` (nombre, categoría, intensidad, protocolo, notas).
+  Unidad, sentido y lados no cambian (trigger); las versiones son inmutables.
+- `assessment_measurement`: una medición con snapshot de la métrica (id, origen, versión,
+  nombre, unidad, clase), instante UTC, fecha local, extras (masa corporal, lastre, agarre,
+  cronometraje) y condiciones.
+- `assessment_side_result` (una fila por lado: origen, medido/estimado, valor, mejor, media,
+  motivo de exclusión, incompleto) y `assessment_attempt` (valor, válido, motivo de parada,
+  carga, reps, RIR).
+- `assessment_correction` (`superseded_id` único → `by_id` único): una medición se corrige
+  una sola vez y nunca se borra.
+- `assessment_readiness_check`: fecha local, resultado e ids marcados (JSON), sin texto libre.
+- Triggers `BEFORE UPDATE/DELETE` con `RAISE(ABORT)` en mediciones, lados, intentos,
+  correcciones, versiones y comprobaciones. No toca tablas existentes ni las referencia.
+- Reversible: soltar estas tablas y volver a `user_version` 4 (no automatizado).
+
+## Comandos IPC nuevos (9)
+
+`get_assessment_library`, `save_custom_metric`, `set_custom_metric_archived`,
+`submit_readiness_check`, `get_readiness_check`, `record_assessment_result` (también
+corrige con `supersedes`), `get_metric_history`, `get_measurement_comparison`,
+`compare_assessment_months`. Cada uno con permiso en `build.rs`, capability `main`,
+`AppError` tipado y tipos ts-rs. Las pruebas máximas exigen la comprobación de hoy (la
+fecha local la envía la UI y Rust la valida contra el reloj); el 1RM directo exige además
+resultado "clear" y experiencia intermedia o avanzada del perfil.
 
 ## Capabilities, permisos y CSP
 
-Solo los permisos de los 12 comandos nuevos en la capability `main`. CSP, plugins, asset
+Solo los permisos de los 9 comandos nuevos en la capability `main`. CSP, plugins, asset
 protocol y red: **ninguno**.
 
 ## Interfaz

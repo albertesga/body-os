@@ -10,6 +10,7 @@
 mod vocab;
 
 pub mod anatomy;
+pub mod assessment;
 pub mod calendar;
 pub mod civil_date;
 pub mod error;

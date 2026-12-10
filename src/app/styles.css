@@ -475,3 +475,30 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
   .btn-complete { flex: 1; }
   .set-more { padding-left: 0; }
 }
+
+/* Monthly Assessment */
+.metric-group { margin: 18px 0 6px; }
+.metric-group h2 { font-size: 1rem; margin: 0 0 8px; }
+.metric-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+.metric-item { width: 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; text-align: left; background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; }
+.metric-item:hover { border-color: var(--text-faint); }
+.metric-item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.metric-name { flex: 1 1 100%; font-weight: 600; }
+.tag-class-validated { color: var(--ok); border-color: var(--ok); }
+.tag-class-estimate { color: var(--part-secondary); border-color: var(--part-secondary); border-style: dashed; }
+.tag-class-personal { color: var(--text-dim); }
+.metric-panel .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.metric-card { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; font-size: 0.88rem; margin: 14px 0; }
+.metric-card dt { color: var(--text-dim); }
+.metric-card dd { margin: 0; }
+.reliability, .sources { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 4px; }
+.result-form, .readiness { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg); }
+.attempts { display: flex; flex-direction: column; gap: 6px; }
+.attempt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.attempt-row input:not([type="checkbox"]) { width: 90px; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.conditions summary { cursor: pointer; color: var(--text-dim); font-size: 0.88rem; }
+.history-item.superseded { opacity: 0.55; }
+.side-value { display: block; font-size: 0.86rem; }
+.month-compare table, .comparison table { width: 100%; margin-top: 10px; }
+.comparison caption { text-align: left; font-weight: 600; padding: 6px 0; }

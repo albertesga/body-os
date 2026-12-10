@@ -57,6 +57,15 @@
     "allow-get-exercise-progress",
     "allow-compare-exercise-periods",
     "allow-get-training-settings",
-    "allow-save-training-settings"
+    "allow-save-training-settings",
+    "allow-get-assessment-library",
+    "allow-save-custom-metric",
+    "allow-set-custom-metric-archived",
+    "allow-submit-readiness-check",
+    "allow-get-readiness-check",
+    "allow-record-assessment-result",
+    "allow-get-metric-history",
+    "allow-get-measurement-comparison",
+    "allow-compare-assessment-months"
   ]
 }

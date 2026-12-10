@@ -48,6 +48,15 @@ const COMMANDS: &[&str] = &[
     "compare_exercise_periods",
     "get_training_settings",
     "save_training_settings",
+    "get_assessment_library",
+    "save_custom_metric",
+    "set_custom_metric_archived",
+    "submit_readiness_check",
+    "get_readiness_check",
+    "record_assessment_result",
+    "get_metric_history",
+    "get_measurement_comparison",
+    "compare_assessment_months",
 ];
 
 fn main() {

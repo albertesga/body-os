@@ -12,6 +12,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0002_exercises.sql"),
     include_str!("../migrations/0003_training_plan.sql"),
     include_str!("../migrations/0004_workout_log.sql"),
+    include_str!("../migrations/0005_assessment.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -201,7 +202,7 @@ mod tests {
             tx.commit().unwrap();
         }
         let db = Db::open(&path).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 4);
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
         assert_eq!(
             db.weight_unit().unwrap(),
             body_os_domain::units::WeightUnit::Kg
