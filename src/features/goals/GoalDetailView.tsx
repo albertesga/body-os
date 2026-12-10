@@ -293,7 +293,7 @@ export function GoalDetailView(props: {
       <dl className="metric-facts goal-facts">
         <div>
           <dt>Valor inicial</dt>
-          <dd>{g.kind === "skill" ? `${s.start_si ?? 0} etapas logradas` : valueText(s, s.start_si)}</dd>
+          <dd>{g.kind === "skill" ? `${s.start_si ?? 0} ${(s.start_si ?? 0) === 1 ? "etapa lograda" : "etapas logradas"}` : valueText(s, s.start_si)}</dd>
         </div>
         <div>
           <dt>Resultado actual</dt>
