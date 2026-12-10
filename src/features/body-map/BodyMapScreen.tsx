@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type WheelEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type WheelEvent } from "react";
+import type { MuscleRegion } from "../../ipc/bindings/MuscleRegion";
+import type { RegionStatus } from "../../ipc/bindings/RegionStatus";
+import { ACTIVITY_LABELS, MAP_LEGEND_NOTE, TREND_LABELS } from "../dashboard/labels";
 import { api, errorMessage } from "../../ipc/api";
 import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
 import type { BodyView } from "../../ipc/bindings/BodyView";
@@ -17,7 +20,18 @@ const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.roun
 
 type Tip = { id: string; x: number; y: number };
 
-export function BodyMapScreen(props: { initialHighlightId?: string | null; onOpenLibrary?: (muscleId: string) => void } = {}) {
+export function BodyMapScreen(
+  props: {
+    initialHighlightId?: string | null;
+    onOpenLibrary?: (muscleId: string) => void;
+    /** Performance layer (dashboard): region id → status. */
+    performance?: ReadonlyMap<string, RegionStatus>;
+    /** Content of the panel's "Métricas" section for a region. */
+    renderMetrics?: (region: MuscleRegion) => ReactNode;
+    /** Called after the saved selection changes (not on first load). */
+    onSelectionChange?: () => void;
+  } = {},
+) {
   const [catalog, setCatalog] = useState<AnatomyCatalog>();
   const [loadError, setLoadError] = useState<string>();
   const { selected, update, loaded, error: saveError } = useMuscleSelection();
@@ -31,20 +45,35 @@ export function BodyMapScreen(props: { initialHighlightId?: string | null; onOpe
   const lib = useExerciseLibrary();
   const [highlightId, setHighlightId] = useState<string | null>(props.initialHighlightId ?? null);
   const [coverageMode, setCoverageMode] = useState(false);
+  const [performanceMode, setPerformanceMode] = useState(true);
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     api.listMuscleRegions().then(setCatalog, (e) => setLoadError(errorMessage(e)));
   }, []);
 
+  const firstSelection = useRef(true);
+  const { onSelectionChange } = props;
+  useEffect(() => {
+    if (!loaded) return;
+    if (firstSelection.current) {
+      firstSelection.current = false;
+      return;
+    }
+    onSelectionChange?.();
+  }, [selected, loaded, onSelectionChange]);
+
   const regions = useMemo(() => new Map((catalog?.regions ?? []).map((r) => [r.id, r])), [catalog]);
 
+  // With the performance layer a click opens the muscle's data; selecting is done from
+  // the panel or the list, so looking at a muscle never changes the saved selection.
+  const inspectOnly = Boolean(props.performance) && performanceMode && !coverageMode;
   const activate = useCallback(
     ({ id, additive }: RegionEvent) => {
-      update(applyActivation(selected, id, mode, additive));
+      if (!inspectOnly) update(applyActivation(selected, id, mode, additive));
       setActiveId(id);
     },
-    [selected, mode, update],
+    [selected, mode, update, inspectOnly],
   );
 
   const toggleOne = useCallback((id: string) => update(applyActivation(selected, id, "multi", false)), [selected, update]);
@@ -160,6 +189,16 @@ export function BodyMapScreen(props: { initialHighlightId?: string | null; onOpe
               </button>
             ))}
           </div>
+          {props.performance && (
+            <button type="button" className="btn btn-ghost" aria-pressed={performanceMode && !coverageMode} onClick={() => {
+              if (coverageMode) {
+                setCoverageMode(false);
+                setPerformanceMode(true);
+              } else setPerformanceMode((m) => !m);
+            }}>
+              Rendimiento
+            </button>
+          )}
           <button type="button" className="btn btn-ghost" aria-pressed={coverageMode} disabled={!lib.library} onClick={() => setCoverageMode((c) => !c)}>
             Cobertura
           </button>
@@ -194,6 +233,7 @@ export function BodyMapScreen(props: { initialHighlightId?: string | null; onOpe
             showDeep={showDeep}
             highlight={highlight}
             coverage={highlight ? undefined : coverage}
+            performance={highlight || coverage || !performanceMode ? undefined : props.performance}
             zoom={zoom}
             onActivate={activate}
             onHover={onHover}
@@ -207,6 +247,21 @@ export function BodyMapScreen(props: { initialHighlightId?: string | null; onOpe
             </div>
           )}
         </div>
+        {!highlighted && !coverage && performanceMode && props.performance && (
+          <div className="map-legend" role="note" aria-label="Leyenda de rendimiento">
+            {(["unselected", "selected-untrained", "trained", "assessed"] as const).map((a) => (
+              <span key={a} className="legend-item">
+                <span className={`swatch swatch-activity-${a}`} aria-hidden="true" /> {ACTIVITY_LABELS[a]}
+              </span>
+            ))}
+            {(["improving", "stalled", "insufficient"] as const).map((t) => (
+              <span key={t} className="legend-item">
+                <span className={`swatch swatch-trend-${t}`} aria-hidden="true" /> {TREND_LABELS[t]}
+              </span>
+            ))}
+            <span className="muted">{MAP_LEGEND_NOTE} La trama indica la tendencia de fuerza del ejercicio de referencia.</span>
+          </div>
+        )}
         {(highlighted || coverage) && (
           <div className="map-legend" role="note">
             {highlighted ? (
@@ -250,6 +305,7 @@ export function BodyMapScreen(props: { initialHighlightId?: string | null; onOpe
           highlightId={highlightId}
           onHighlight={setHighlightId}
           onOpenLibrary={() => props.onOpenLibrary?.(active.muscle_id)}
+          metrics={props.renderMetrics?.(active)}
         />
       )}
     </div>
