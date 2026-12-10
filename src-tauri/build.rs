@@ -85,6 +85,17 @@ const COMMANDS: &[&str] = &[
     "get_recommendation_feedback",
     "save_recommendation_settings",
     "save_volume_targets",
+    "pick_import_file",
+    "set_import_mapping",
+    "check_import_duplicates",
+    "confirm_import",
+    "cancel_import",
+    "list_import_batches",
+    "delete_import_batch",
+    "get_imported_series",
+    "list_imported_activities",
+    "get_imported_comparison",
+    "list_integrations",
 ];
 
 fn main() {
