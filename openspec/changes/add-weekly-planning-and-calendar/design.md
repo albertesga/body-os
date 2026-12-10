@@ -54,24 +54,28 @@ calentamiento (heurística, editable en el futuro); solo para avisar.
 ### D3. Modelo de datos (migración `0003_training_plan.sql`, aditiva)
 
 ```sql
-routine(id TEXT PK, name TEXT, kind TEXT CHECK (kind IN ('a','b','extra')),
-  variant_of TEXT NULL REFERENCES routine(id), created_at, archived_at NULL)
-routine_version(id INTEGER PK, routine_id TEXT REFERENCES routine(id), version INTEGER,
-  target_duration_s INTEGER, goal TEXT, created_at, note TEXT NULL,
+routine(id INTEGER PK, kind TEXT CHECK (kind IN ('a','b','extra')),
+  variant_of INTEGER NULL REFERENCES routine(id), created_at, archived_at NULL)
+routine_version(id INTEGER PK, routine_id REFERENCES routine(id), version INTEGER,
+  name TEXT, goal TEXT, target_duration_s INTEGER CHECK (600..10800), note NULL, created_at,
   UNIQUE (routine_id, version))
-routine_item(version_id INTEGER REFERENCES routine_version(id), position INTEGER,
-  exercise_id TEXT, slot TEXT NULL, proposed INTEGER, sets INTEGER, reps_min INTEGER NULL,
-  reps_max INTEGER NULL, duration_min_s INTEGER NULL, duration_max_s INTEGER NULL,
-  rir_target INTEGER NULL, rest_s INTEGER, load_intent TEXT NULL,
-  PRIMARY KEY (version_id, position))
-weekly_pattern(weekday INTEGER, position INTEGER, entry_kind TEXT, routine_id TEXT NULL,
-  title TEXT NULL, duration_s INTEGER NULL, PRIMARY KEY (weekday, position))
-calendar_entry(id INTEGER PK, date TEXT /* YYYY-MM-DD civil */, entry_kind TEXT CHECK (...),
-  routine_id TEXT NULL, routine_version_id INTEGER NULL /* fijada al completar */,
-  title TEXT, planned_duration_s NULL, status TEXT CHECK (status IN ('pending','completed','skipped')),
-  from_pattern INTEGER, moved_manually INTEGER, note NULL, created_at, updated_at, completed_at NULL)
-plan_settings(id INTEGER PK CHECK (id = 1), indirect_factor REAL CHECK (... BETWEEN 0 AND 1))
+routine_item(version_id REFERENCES routine_version(id), position, exercise_id, slot NULL,
+  proposed, sets CHECK (1..10), reps_min/reps_max NULL CHECK (1..50),
+  duration_min_s/duration_max_s NULL CHECK (1..600), rir_target NULL CHECK (0..10),
+  rest_s CHECK (0..600), load_intent NULL, PRIMARY KEY (version_id, position),
+  CHECK reps xor duration)
+weekly_pattern(weekday 1..7, position, kind, routine_id NULL, title NULL, duration_s NULL,
+  PRIMARY KEY (weekday, position), CHECK ((kind = 'strength') = (routine_id IS NOT NULL)))
+calendar_entry(id INTEGER PK, date TEXT GLOB 'YYYY-MM-DD', kind, routine_id NULL,
+  routine_version_id NULL /* fijada al completar */, title, planned_duration_s NULL,
+  status CHECK (pending|completed|skipped), from_pattern, moved_manually,
+  pattern_date NULL /* día en que la puso el patrón */, note NULL, created_at, updated_at,
+  completed_at NULL, CHECK ((kind = 'strength') = (routine_id IS NOT NULL)))
+plan_settings(id = 1, indirect_factor REAL CHECK (0..1) DEFAULT 0.5,
+  pattern_horizon TEXT NULL /* último día materializado */)
 ```
+
+El nombre vive en `routine_version` para que renombrar también quede versionado.
 
 Las versiones nunca se editan: guardar = insertar versión + items en una transacción. Las
 entradas pendientes apuntan a la rutina (usan la última versión); al completarlas se fija
@@ -89,7 +93,10 @@ la valida. Los instantes siguen en UTC (RFC 3339) como hasta ahora.
 ### D5. Calendario y patrón
 
 Al guardar el patrón: borrar entradas futuras `pending` con `from_pattern = 1` y
-`moved_manually = 0`, y crear las de las próximas 12 semanas. `get_calendar(range)` devuelve
+`moved_manually = 0`, y crear las de las próximas 12 semanas salvo las que ya existan con la
+misma `pattern_date`, tipo, rutina y título (así una sesión movida, completada u omitida no se
+duplica). `get_calendar` amplía el horizonte al pasar el tiempo, solo con fechas posteriores
+al horizonte guardado, para que una entrada borrada no reaparezca. `get_calendar(range)` devuelve
 entradas, contador de fuerza por semana, próxima sesión, avisos y recomendaciones. Mover y
 omitir devuelven `needs_confirmation` si dejan la semana en <2 y el comando se repite con
 `confirmed: true`. Drag and drop con la API HTML nativa más un botón "Mover" con selector
@@ -101,15 +108,20 @@ de fecha accesible por teclado; sin librerías nuevas.
 weighted}`, por grupo (grupo de `muscles.md`) y listas incluidos / solo indirectos / no
 incluidos. Se calcula al vuelo, no se guarda (`metric_version = 1` en la respuesta).
 
-### Comandos IPC nuevos
+### Comandos IPC nuevos (14)
 
-`generate_training_plan`, `list_routines`, `get_routine` (con versiones),
-`save_routine_version`, `create_routine` (variante, duplicado o vacía),
-`set_routine_archived`, `get_weekly_pattern`, `save_weekly_pattern`, `get_calendar`,
-`add_calendar_entry`, `update_calendar_entry` (mover, completar, omitir, nota),
-`delete_calendar_entry`, `get_weekly_volume`, `get_plan_settings`, `save_plan_settings`.
+Plan (`src-tauri/src/plan.rs`): `preview_training_plan` (genera sin guardar),
+`apply_training_plan` (recalcula en Rust y guarda A/B como versión nueva; propone patrón si no
+hay), `get_plan`, `save_routine_version`, `get_routine_versions`, `create_routine` (variante,
+copia o desde un ejercicio), `set_routine_archived`, `get_weekly_volume`,
+`save_plan_settings`.
+
+Calendario (`src-tauri/src/calendar.rs`): `get_calendar` (rango ≤62 días, semanas, próxima
+sesión y patrón), `save_weekly_pattern`, `add_calendar_entry`, `update_calendar_entry`
+(mover, completar, omitir, reabrir, nota; devuelve `needs_confirmation` si la semana baja de
+2 y se repite con `confirmed: true`), `delete_calendar_entry`.
+
 Cada uno con `allow-*` en `build.rs` y `capabilities/main.json`; errores `AppError`.
-14 comandos: se agrupan en `src-tauri/src/plan.rs` y `calendar.rs`.
 
 ### Capabilities, permisos y CSP
 
@@ -122,6 +134,10 @@ Pantallas nuevas en la barra: "Plan" (rutinas A/B, edición, versiones, volumen 
 cobertura en mapa) y "Calendario" (semana y mes). Tests con `mockIPC`.
 
 ## Risks / Trade-offs
+
+- [El crate `src-tauri` no compila en el contenedor (faltan WebKitGTK y no se pueden instalar)]
+  → sus módulos se compilan y testean en un crate espejo sin Tauri (mismo código, `State`
+  simulado); la compilación real la hace la CI en macOS, Windows y Linux.
 
 - [Volumen planificado confundido con realizado] → etiqueta fija "planificado" y `metric_version`.
 - [Fechas civiles vs UTC] → excepción documentada; el día lo decide la UI en zona local.

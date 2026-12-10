@@ -29,6 +29,33 @@ Basados en ACSM Position Stand 2026 (ver fitness-science/references.md).
 Los rangos de repeticiones son convenciones prácticas dentro de lo que permite la
 evidencia, no umbrales fisiológicos estrictos. Mostrarlos como editables.
 
+## Lo que dice y no dice la ACSM 2026 (leído el 2026-12-10, PMC12965823)
+
+Dice: ≥2 sesiones/semana con todos los grandes grupos; fuerza con ≥80 % 1RM, 2–3 series por
+ejercicio y sesión y los ejercicios de fuerza al inicio; hipertrofia con más volumen (≥10
+series/semana, dosis-respuesta) y ≥2 series por ejercicio; potencia con 30–70 % 1RM y máxima
+velocidad intencional; el fallo no mejora de forma consistente fuerza, hipertrofia ni
+potencia; la progresión y la periodización no son imprescindibles para obtener beneficios.
+
+No dice: rangos de repeticiones, descansos (sin diferencias en fuerza entre <1 y >1 min),
+duración de sesión, recuento de series indirectas, reglas de progresión, descargas ni pautas
+para combinar con otros deportes (datos insuficientes sobre entrenamiento concurrente).
+**No exige sesiones de cuerpo completo.** Todo eso se etiqueta como heurística.
+
+## Plan A/B de Body OS (decisión de producto de Tito, prompt 3)
+
+- Workout A: empuje horizontal, tracción vertical, dominante de rodilla, flexión de rodilla,
+  pantorrilla, accesorio opcional.
+- Workout B: extensión de cadera, empuje horizontal o vertical, tracción horizontal,
+  extensión de rodilla, pantorrilla, hombros o brazos, core.
+- Huecos definidos por patrón **y** músculo principal (`crates/domain/src/plan/slots.rs`),
+  porque `isolation-lower` mezcla curl femoral, extensión y gemelo.
+- Selección del usuario primero (referencia > secundario > alternativa); si falta, propuesta
+  compatible con equipamiento y nivel, marcada «propuesto», sin tocar la selección.
+- RIR objetivo nunca 0 por defecto; descansos 150 s principales / 90 s accesorios (heurística).
+- Volumen: directas (principal) e indirectas (secundario) siempre por separado; ponderada con
+  factor configurable (0,5) como convención del producto.
+
 ## Divisiones según días
 
 - 2–3 días: cuerpo completo.

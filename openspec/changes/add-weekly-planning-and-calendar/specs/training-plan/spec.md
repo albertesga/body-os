@@ -35,7 +35,8 @@ Si el usuario no ha elegido ejercicio para un hueco, la app SHALL proponer un ej
 compatible del catálogo o propio (patrón y músculo principal del hueco, equipamiento del
 perfil, nivel no superior al del usuario) y lo MUST marcar como "propuesto", con hasta tres
 alternativas para cambiarlo. Las propuestas MUST NOT añadirse a la selección del mapa. Si no
-hay ninguno compatible, el hueco queda vacío con el motivo.
+hay ninguno compatible, el hueco queda vacío con el motivo. El accesorio opcional de A solo se
+rellena desde la selección.
 
 #### Scenario: Hueco propuesto
 - **WHEN** el usuario no ha elegido ningún ejercicio de tracción horizontal y tiene mancuernas
