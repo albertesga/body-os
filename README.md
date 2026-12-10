@@ -14,9 +14,10 @@ bash scripts/setup.sh
 ```
 
 El script comprueba e instala, preguntando antes, lo necesario en macOS: Xcode Command Line
-Tools, Rust, Node, OpenSpec, Claude Code y sus plugins oficiales. Al final verifica que Claude
+Tools, Rust, OpenSpec, Claude Code y sus plugins oficiales. Node >= 22.20 lo comprueba pero no lo
+instala. Al final verifica que Claude
 detecta las skills, subagentes, hooks y plugins del proyecto. Opciones: `--yes` (sin
-preguntas), `--check` (solo comprobar) y `--smoke` (prueba real con Claude).
+preguntas), `--check` (solo comprobar) y `--no-smoke` (no arrancar Claude para verificar).
 
 Luego abre Claude Code en la carpeta con `claude`.
 

@@ -8,7 +8,7 @@
 - Plugins verificados en `anthropics/claude-plugins-official`: frontend-design, feature-dev, pr-review-toolkit, plugin-dev.
 
 ## No verificado
-- Que Claude Code detecte las skills en una sesión real: lo comprueba `bash scripts/setup.sh --smoke` en el Mac.
+- Que Claude Code detecte las skills en una sesión real: lo comprueba el paso 7 de `scripts/setup.sh` leyendo el mensaje `init` de `claude -p`.
 - `npm run tauri build -- --no-bundle` en CI: se comprobará cuando exista la app.
 
 ## Puesta en marcha en el Mac (una vez)
@@ -21,13 +21,13 @@ bash scripts/setup.sh
 
 | Paso | Qué hace |
 |---|---|
-| 1 | Xcode Command Line Tools (y Homebrew, solo para Node si falta) |
+| 1 | Xcode Command Line Tools |
 | 2 | Rust con rustup, más `rustfmt` y `clippy` |
-| 3 | Node >= 22.20 |
+| 3 | Node >= 22.20 (solo comprueba; no lo instala con Homebrew porque desenlaza otras librerías) |
 | 4 | OpenSpec 2.3.0 (`npm i -g`) y su telemetría desactivada |
 | 5 | Claude Code, el marketplace oficial y los 4 plugins con `--scope project` |
 | 6 | `scripts/check-env.mjs --plugins`: skills, subagentes, settings, hooks y plugins instalados; `openspec validate --strict` |
-| 7 | Opcional: `claude -p` lista las skills que detecta (`--smoke`) |
+| 7 | `check-env.mjs --live`: arranca `claude -p` y lee del mensaje `init` las skills, subagentes y plugins que carga de verdad (`--no-smoke` lo salta) |
 
 Es idempotente: se puede repetir y lo instalado se deja igual. No usa `sudo` ni lee ni escribe secretos. Termina con un resumen y sale con código 1 si queda algún aviso.
 
@@ -36,7 +36,7 @@ Después, dentro de Claude: `/plugin` (4 plugins sin errores), `/skills` (6 de d
 ### Probado en la nube (2026-12-10)
 - `bash -n` correcto; `--check` y la ejecución sin terminal no instalan nada y avisan de lo que falta.
 - `check-env.mjs` pasa con el repo actual y detecta los plugins que faltan.
-- **No probado**: la rama que instala (rustup, npm -g, plugins), porque el entorno de la nube no permite instalaciones globales, ni el script en macOS real.
+- Probado en el Mac de Tito (2026-12-10): instala Rust, OpenSpec y los 4 plugins, y `/skills` muestra las skills del proyecto. La comprobación antigua del paso 7 (preguntar al modelo) daba un falso negativo; se sustituyó por la lectura del mensaje `init`.
 
 ## Prompts de prueba
 | # | Prompt | Debe usar | Comprobar |
