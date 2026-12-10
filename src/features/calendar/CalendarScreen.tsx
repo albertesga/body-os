@@ -4,6 +4,7 @@ import type { CalendarEntry } from "../../ipc/bindings/CalendarEntry";
 import type { CalendarView } from "../../ipc/bindings/CalendarView";
 import type { EntryAction } from "../../ipc/bindings/EntryAction";
 import type { EntryKind } from "../../ipc/bindings/EntryKind";
+import type { EntryWorkout } from "../../ipc/bindings/EntryWorkout";
 import type { RoutineSummary } from "../../ipc/bindings/RoutineSummary";
 import { addDays, addMonths, dayLabel, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
 import { ENTRY_KIND_ICONS, ENTRY_KIND_LABELS, STATUS_LABELS } from "../plan/labels";
@@ -16,14 +17,20 @@ const DRAG_TYPE = "application/x-bodyos-entry";
 
 function EntryCard(props: {
   entry: CalendarEntry;
+  workout?: EntryWorkout;
   compact?: boolean;
   onAction: (id: number, action: EntryAction) => void;
   onDelete: (id: number) => void;
+  onStart?: (id: number) => void;
+  onOpenWorkout?: (workoutId: number) => void;
 }) {
   const e = props.entry;
   const [moving, setMoving] = useState(false);
   const [date, setDate] = useState(e.date);
-  const movable = e.status !== "completed";
+  // A finished workout locks the entry; any record (also a cancelled one) keeps it.
+  const logged = props.workout?.workout_id != null;
+  const recorded = props.workout !== undefined;
+  const movable = e.status !== "completed" && !logged;
   const label = `${ENTRY_KIND_LABELS[e.kind]}: ${e.title}`;
   return (
     <li
@@ -40,10 +47,21 @@ function EntryCard(props: {
         <span aria-hidden="true">{ENTRY_KIND_ICONS[e.kind]}</span>
         <span className="entry-title">{e.title}</span>
         {e.status !== "pending" && <span className="tag">{STATUS_LABELS[e.status]}</span>}
+        {props.workout?.partial && <span className="tag">Registro parcial</span>}
         {e.planned_duration_s && !props.compact && <span className="muted small">{Math.round(e.planned_duration_s / 60)} min</span>}
       </div>
       {!props.compact && (
         <div className="entry-actions">
+          {e.status === "pending" && e.kind === "strength" && props.onStart && (
+            <button type="button" className="btn btn-primary small" onClick={() => props.onStart?.(e.id)} aria-label={`Empezar ${label}`}>
+              Empezar
+            </button>
+          )}
+          {logged && props.onOpenWorkout && (
+            <button type="button" className="btn btn-ghost small" onClick={() => props.onOpenWorkout?.(props.workout?.workout_id ?? 0)} aria-label={`Ver registro de ${label}`}>
+              Ver registro
+            </button>
+          )}
           {e.status === "pending" && e.kind !== "rest" && (
             <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "complete" })} aria-label={`Completar ${label}`}>
               Completar
@@ -54,7 +72,7 @@ function EntryCard(props: {
               Omitir
             </button>
           )}
-          {e.status !== "pending" && (
+          {e.status !== "pending" && !logged && (
             <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "reopen" })} aria-label={`Reabrir ${label}`}>
               Reabrir
             </button>
@@ -64,7 +82,7 @@ function EntryCard(props: {
               Mover
             </button>
           )}
-          {movable && (
+          {movable && !recorded && (
             <button type="button" className="btn btn-ghost small" onClick={() => props.onDelete(e.id)} aria-label={`Borrar ${label}`}>
               Borrar
             </button>
@@ -158,7 +176,7 @@ function AddEntryForm(props: { date: string; routines: RoutineSummary[]; onAdd: 
   );
 }
 
-export function CalendarScreen(props: { today?: string }) {
+export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryId: number) => void; onOpenWorkout?: (workoutId: number) => void }) {
   const today = props.today ?? todayIso();
   const [mode, setMode] = useState<Mode>("week");
   const [anchor, setAnchor] = useState(today);
@@ -252,6 +270,9 @@ export function CalendarScreen(props: { today?: string }) {
               <EntryCard
                 key={e.id}
                 entry={e}
+                workout={data?.workouts?.find((w) => w.entry_id === e.id)}
+                onStart={props.onStartWorkout}
+                onOpenWorkout={props.onOpenWorkout}
                 compact={compact}
                 onAction={(id, action) => void apply({ kind: "update", id, action }, false)}
                 onDelete={(id) => void apply({ kind: "delete", id }, false)}

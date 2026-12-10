@@ -5,7 +5,7 @@ export type PeriodComparison = { exercise_id: string, external_load: boolean, fi
 /**
  * second − first; `None` if either period has no estimate.
  */
-e1rm_delta_kg: number | null, max_reps_delta: bigint | null, 
+e1rm_delta_kg: number | null, max_reps_delta: number | null, 
 /**
  * Both periods have at least three sessions. Otherwise the UI must not claim
  * an improvement ("dentro de la variabilidad normal o sin datos suficientes").

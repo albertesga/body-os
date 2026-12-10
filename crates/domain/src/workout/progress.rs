@@ -126,7 +126,7 @@ pub struct PeriodComparison {
     pub second: PeriodStats,
     /// second − first; `None` if either period has no estimate.
     pub e1rm_delta_kg: Option<f64>,
-    pub max_reps_delta: Option<i64>,
+    pub max_reps_delta: Option<i32>,
     /// Both periods have at least three sessions. Otherwise the UI must not claim
     /// an improvement ("dentro de la variabilidad normal o sin datos suficientes").
     pub conclusive: bool,
@@ -198,7 +198,7 @@ pub fn compare_periods(
         max_reps_delta: a
             .max_reps
             .zip(b.max_reps)
-            .map(|(x, y)| i64::from(y) - i64::from(x)),
+            .map(|(x, y)| y as i32 - x as i32),
         conclusive: a.sessions >= MIN_SESSIONS_FOR_TREND && b.sessions >= MIN_SESSIONS_FOR_TREND,
         first: a,
         second: b,

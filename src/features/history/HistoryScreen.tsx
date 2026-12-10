@@ -1,0 +1,391 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { api, errorMessage } from "../../ipc/api";
+import type { Exercise } from "../../ipc/bindings/Exercise";
+import type { ExerciseProgress } from "../../ipc/bindings/ExerciseProgress";
+import type { HistoryPage } from "../../ipc/bindings/HistoryPage";
+import type { PeriodComparison } from "../../ipc/bindings/PeriodComparison";
+import type { PeriodStats } from "../../ipc/bindings/PeriodStats";
+import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
+import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { addDays, addMonths, todayIso } from "../../shared/dates";
+import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared/units";
+import { ExerciseCard } from "../workout/ExerciseCard";
+import { ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
+import { ProgressChart } from "./ProgressChart";
+
+const PAGE = 20;
+
+function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exercise>; onBack: () => void }) {
+  const { session: s, unit } = props.view;
+  return (
+    <section className="sheet" aria-label="Detalle del entrenamiento">
+      <button type="button" className="btn btn-ghost" onClick={props.onBack}>
+        ← Volver al historial
+      </button>
+      <h2>
+        {s.title}
+        {s.routine_version !== null ? ` · versión ${s.routine_version}` : " · libre"}
+      </h2>
+      <p className="muted">
+        {localDateTime(s.started_at)} · {WORKOUT_STATUS_LABELS[s.status]}
+        {s.duration_s !== null ? ` · ${formatDuration(s.duration_s)}` : ""}
+      </p>
+      {s.note && <p>{s.note}</p>}
+      <p className="muted small">Registro de solo lectura: cambiar la rutina después no lo modifica.</p>
+      <ol className="workout-exercises">
+        {s.exercises.map((e, i) => (
+          <ExerciseCard
+            key={e.id}
+            item={e}
+            detail={props.view.details.find((d) => d.workout_exercise_id === e.id)}
+            exercise={props.exercises.get(e.exercise_id)}
+            original={e.replaced_exercise_id ? props.exercises.get(e.replaced_exercise_id) : undefined}
+            alternatives={[]}
+            unit={unit}
+            index={i}
+            count={s.exercises.length}
+            readOnly
+            defaultOpen
+          />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+function StatsTable(props: { a: PeriodStats; b: PeriodStats; unit: WeightUnit; external: boolean }) {
+  const { a, b, unit } = props;
+  const load = (v: number | null) => (v === null ? "—" : `≈ ${formatLoad(v, unit)}`);
+  const reps = [...new Set([...a.best_load_by_reps, ...b.best_load_by_reps].map((x) => x.reps))].sort((x, y) => x - y);
+  const at = (s: PeriodStats, r: number) => {
+    const v = s.best_load_by_reps.find((x) => x.reps === r);
+    return v ? formatLoad(v.load_kg, unit) : "—";
+  };
+  return (
+    <table className="volume-table">
+      <thead>
+        <tr>
+          <th scope="col">Métrica</th>
+          <th scope="col">Periodo 1</th>
+          <th scope="col">Periodo 2</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Sesiones</th>
+          <td>{a.sessions}</td>
+          <td>{b.sessions}</td>
+        </tr>
+        {props.external && (
+          <tr>
+            <th scope="row">Mejor 1RM estimado</th>
+            <td>{load(a.best_e1rm_kg)}</td>
+            <td>{load(b.best_e1rm_kg)}</td>
+          </tr>
+        )}
+        {props.external &&
+          reps.map((r) => (
+            <tr key={r}>
+              <th scope="row">Mejor carga a {r} reps</th>
+              <td>{at(a, r)}</td>
+              <td>{at(b, r)}</td>
+            </tr>
+          ))}
+        <tr>
+          <th scope="row">Máx. repeticiones en una serie</th>
+          <td>{a.max_reps ?? "—"}</td>
+          <td>{b.max_reps ?? "—"}</td>
+        </tr>
+        <tr>
+          <th scope="row">Repeticiones totales</th>
+          <td>{a.total_reps}</td>
+          <td>{b.total_reps}</td>
+        </tr>
+        {props.external && (
+          <tr>
+            <th scope="row">Tonelaje (carga × reps)</th>
+            <td>{formatLoad(a.tonnage_kg, unit)}</td>
+            <td>{formatLoad(b.tonnage_kg, unit)}</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  );
+}
+
+function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initialExercise?: string; today: string }) {
+  const [exerciseId, setExerciseId] = useState(props.initialExercise ?? "");
+  const [progress, setProgress] = useState<ExerciseProgress>();
+  const [cmp, setCmp] = useState<PeriodComparison>();
+  const [error, setError] = useState<string>();
+  const [p1, setP1] = useState({ from: addMonths(props.today, -2), to: addMonths(props.today, -1) });
+  const [p2, setP2] = useState({ from: addMonths(props.today, -1), to: addDays(props.today, 1) });
+
+  const selectExercise = (id: string) => {
+    setExerciseId(id);
+    setCmp(undefined);
+    if (!id) setProgress(undefined);
+  };
+
+  useEffect(() => {
+    if (!exerciseId) return;
+    api.getExerciseProgress(exerciseId, null).then(
+      (p) => {
+        setProgress(p);
+        setError(undefined);
+      },
+      (e) => setError(errorMessage(e)),
+    );
+  }, [exerciseId]);
+
+  const compare = async () => {
+    try {
+      setCmp(
+        await api.compareExercisePeriods(
+          exerciseId,
+          { from: localDayStartUtc(p1.from), to: localDayStartUtc(p1.to) },
+          { from: localDayStartUtc(p2.from), to: localDayStartUtc(p2.to) },
+        ),
+      );
+      setError(undefined);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
+  const unit = props.unit;
+  return (
+    <section className="sheet" aria-label="Progreso por ejercicio">
+      <label className="field">
+        <span>Ejercicio</span>
+        <select value={exerciseId} onChange={(e) => selectExercise(e.target.value)}>
+          <option value="">Elige un ejercicio…</option>
+          {props.exercises.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name.es}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="muted small">
+        {SAME_EXERCISE_NOTE} {ESTIMATE_NOTE} Solo con series de carga externa, como mucho 10 repeticiones contando el RIR y RIR ≤ 2.
+      </p>
+      {error && (
+        <p className="banner banner-error" role="alert">
+          {error}
+        </p>
+      )}
+      {progress && (
+        <>
+          {!progress.enough_for_trend && <p className="banner banner-warn">Aún no hay datos suficientes para ver una tendencia (menos de 3 sesiones).</p>}
+          <ProgressChart progress={progress} unit={unit} />
+          <table className="volume-table" aria-label="Sesiones del ejercicio">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Mejor carga</th>
+                <th scope="col">1RM estimado</th>
+                <th scope="col">Reps totales</th>
+                <th scope="col">Series</th>
+              </tr>
+            </thead>
+            <tbody>
+              {progress.points.map((pt) => (
+                <tr key={pt.session_id}>
+                  <td>{new Date(pt.started_at).toLocaleDateString("es-ES")}</td>
+                  <td>{pt.best_load_kg !== null ? `${formatLoad(pt.best_load_kg, unit)} × ${pt.best_load_reps ?? "—"}` : "—"}</td>
+                  <td>
+                    {pt.e1rm_kg !== null ? `≈ ${formatLoad(pt.e1rm_kg, unit)}` : "—"}
+                    {pt.e1rm_without_rir ? " (sin RIR)" : ""}
+                  </td>
+                  <td>{pt.total_reps}</td>
+                  <td>{pt.working_sets}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <form
+            className="inline-form"
+            aria-label="Comparar periodos"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void compare();
+            }}
+          >
+            <fieldset>
+              <legend>Periodo 1</legend>
+              <label>
+                Desde
+                <input type="date" value={p1.from} onChange={(e) => setP1({ ...p1, from: e.target.value })} />
+              </label>
+              <label>
+                Hasta (sin incluir)
+                <input type="date" value={p1.to} onChange={(e) => setP1({ ...p1, to: e.target.value })} />
+              </label>
+            </fieldset>
+            <fieldset>
+              <legend>Periodo 2</legend>
+              <label>
+                Desde
+                <input type="date" value={p2.from} onChange={(e) => setP2({ ...p2, from: e.target.value })} />
+              </label>
+              <label>
+                Hasta (sin incluir)
+                <input type="date" value={p2.to} onChange={(e) => setP2({ ...p2, to: e.target.value })} />
+              </label>
+            </fieldset>
+            <button type="submit" className="btn">
+              Comparar
+            </button>
+          </form>
+          {cmp && (
+            <div className="comparison" aria-label="Resultado de la comparación">
+              <StatsTable a={cmp.first} b={cmp.second} unit={unit} external={cmp.external_load} />
+              {cmp.conclusive ? (
+                <p role="status">
+                  {cmp.e1rm_delta_kg !== null
+                    ? `${formatDelta(unit === "kg" ? cmp.e1rm_delta_kg : toDisplay(cmp.e1rm_delta_kg, "lb"), unit)} de 1RM estimado entre periodos (estimación).`
+                    : cmp.max_reps_delta !== null
+                      ? `${formatDelta(cmp.max_reps_delta, "reps")} en la mejor serie entre periodos.`
+                      : "Sin datos comparables."}
+                </p>
+              ) : (
+                <p role="status">Dentro de la variabilidad normal o sin datos suficientes: cada periodo necesita al menos 3 sesiones para comparar.</p>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+export function HistoryScreen(props: { today?: string; initialTab?: "records" | "progress"; initialWorkoutId?: number | null }) {
+  const today = props.today ?? todayIso();
+  const [tab, setTab] = useState(props.initialTab ?? "records");
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [unit, setUnit] = useState<WeightUnit>("kg");
+  const [page, setPage] = useState<HistoryPage>();
+  const [filter, setFilter] = useState({ from: "", to: "", exercise: "" });
+  const [detail, setDetail] = useState<WorkoutView>();
+  const [error, setError] = useState<string>();
+
+  useEffect(() => {
+    api.getExerciseLibrary().then((l) => setExercises(l.exercises), () => setExercises([]));
+    api.getTrainingSettings().then((s) => setUnit(s.weight_unit), () => setUnit("kg"));
+  }, []);
+  const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
+  const sorted = useMemo(() => [...exercises].sort((a, b) => a.name.es.localeCompare(b.name.es, "es")), [exercises]);
+
+  const load = useCallback(
+    (offset: number) => {
+      api
+        .listWorkoutHistory({
+          from: filter.from ? localDayStartUtc(filter.from) : null,
+          to: filter.to ? localDayStartUtc(addDays(filter.to, 1)) : null,
+          exercise_id: filter.exercise || null,
+          limit: PAGE,
+          offset,
+        })
+        .then(
+          (p) => {
+            setPage((prev) => (offset === 0 || !prev ? p : { total: p.total, items: [...prev.items, ...p.items] }));
+            setError(undefined);
+          },
+          (e) => setError(errorMessage(e)),
+        );
+    },
+    [filter],
+  );
+  useEffect(() => load(0), [load]);
+  const open = useCallback(async (id: number) => {
+    try {
+      setDetail(await api.getWorkout(id));
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  }, []);
+  const initialWorkoutId = useRef(props.initialWorkoutId);
+  useEffect(() => {
+    // Only the id given on mount: later navigation is the user's.
+    if (initialWorkoutId.current != null) void open(initialWorkoutId.current);
+  }, [open]);
+
+  return (
+    <main className="history">
+      <header className="plan-head">
+        <div>
+          <p className="eyebrow">Historial</p>
+          <h1>{tab === "records" ? "Entrenamientos registrados" : "Progreso"}</h1>
+        </div>
+        <div className="segmented" role="group" aria-label="Sección">
+          <button type="button" aria-pressed={tab === "records"} onClick={() => setTab("records")}>
+            Registros
+          </button>
+          <button type="button" aria-pressed={tab === "progress"} onClick={() => setTab("progress")}>
+            Progreso
+          </button>
+        </div>
+      </header>
+      {error && (
+        <p className="banner banner-error" role="alert">
+          {error}
+        </p>
+      )}
+      {tab === "progress" ? (
+        <ProgressPanel exercises={sorted} unit={unit} today={today} />
+      ) : detail ? (
+        <WorkoutDetail view={detail} exercises={byId} onBack={() => setDetail(undefined)} />
+      ) : (
+        <>
+          <form className="filters" aria-label="Filtrar historial" onSubmit={(e) => e.preventDefault()}>
+            <label className="field">
+              <span>Desde</span>
+              <input type="date" value={filter.from} onChange={(e) => setFilter({ ...filter, from: e.target.value })} />
+            </label>
+            <label className="field">
+              <span>Hasta</span>
+              <input type="date" value={filter.to} onChange={(e) => setFilter({ ...filter, to: e.target.value })} />
+            </label>
+            <label className="field grow">
+              <span>Ejercicio</span>
+              <select value={filter.exercise} onChange={(e) => setFilter({ ...filter, exercise: e.target.value })}>
+                <option value="">Todos</option>
+                {sorted.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    {x.name.es}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </form>
+          {page && page.items.length === 0 && <p className="muted">Todavía no hay entrenamientos registrados con estos filtros.</p>}
+          <ul className="history-list">
+            {page?.items.map((w) => (
+              <li key={w.id} className="history-item">
+                <div>
+                  <strong>{w.title}</strong>
+                  {w.routine_version !== null && <span className="muted small"> · v{w.routine_version}</span>}
+                  {w.status === "cancelled" && <span className="tag">Cancelado</span>}
+                  <p className="muted small">
+                    {localDateTime(w.started_at)}
+                    {w.duration_s !== null ? ` · ${formatDuration(w.duration_s)}` : ""} · {w.completed_sets} series
+                  </p>
+                  <p className="small">{w.exercises.join(" · ")}</p>
+                </div>
+                <button type="button" className="btn btn-ghost" onClick={() => void open(w.id)} aria-label={`Ver ${w.title} del ${localDateTime(w.started_at)}`}>
+                  Ver
+                </button>
+              </li>
+            ))}
+          </ul>
+          {page && page.items.length < page.total && (
+            <button type="button" className="btn btn-ghost" onClick={() => load(page.items.length)}>
+              Cargar más ({page.total - page.items.length})
+            </button>
+          )}
+        </>
+      )}
+    </main>
+  );
+}
