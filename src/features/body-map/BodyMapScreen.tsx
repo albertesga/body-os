@@ -3,6 +3,8 @@ import { api, errorMessage } from "../../ipc/api";
 import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
 import type { BodyView } from "../../ipc/bindings/BodyView";
 import { BodyMap, type RegionEvent } from "./BodyMap";
+import type { Coverage } from "../../ipc/bindings/Coverage";
+import { useExerciseLibrary } from "../exercises/useExerciseLibrary";
 import { MusclePanel } from "./MusclePanel";
 import { RegionList } from "./RegionList";
 import { applyActivation, type SelectionMode } from "./selection";
@@ -15,7 +17,7 @@ const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.roun
 
 type Tip = { id: string; x: number; y: number };
 
-export function BodyMapScreen() {
+export function BodyMapScreen(props: { initialHighlightId?: string | null; onOpenLibrary?: (muscleId: string) => void } = {}) {
   const [catalog, setCatalog] = useState<AnatomyCatalog>();
   const [loadError, setLoadError] = useState<string>();
   const { selected, update, loaded, error: saveError } = useMuscleSelection();
@@ -26,6 +28,9 @@ export function BodyMapScreen() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [tip, setTip] = useState<Tip | null>(null);
   const [listOpen, setListOpen] = useState(false);
+  const lib = useExerciseLibrary();
+  const [highlightId, setHighlightId] = useState<string | null>(props.initialHighlightId ?? null);
+  const [coverageMode, setCoverageMode] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -84,6 +89,7 @@ export function BodyMapScreen() {
       e.preventDefault();
       flipView();
     } else if (e.key === "Escape") {
+      setHighlightId(null);
       setActiveId(null);
       setListOpen(false);
     } else if ((e.key === "+" || e.key === "=") && !e.metaKey && !e.ctrlKey) {
@@ -106,6 +112,22 @@ export function BodyMapScreen() {
   }
 
   const active = activeId ? regions.get(activeId) : undefined;
+  const highlighted = highlightId ? lib.byId.get(highlightId) : undefined;
+  const highlight = highlighted
+    ? new Map(
+        highlighted.muscles
+          .filter((m) => m.participation !== "stabilizer")
+          .map((m) => [m.muscle_id, m.participation as "primary" | "secondary"] as const),
+      )
+    : undefined;
+  const coverage: ReadonlyMap<string, Coverage> | undefined =
+    coverageMode && lib.library ? new Map(lib.library.coverage.map((c) => [c.muscle_id, c.coverage] as const)) : undefined;
+  const panelExercises = active
+    ? lib.library
+      ? lib.library.selection.filter((s) => s.muscle_id === active.muscle_id).map((s) => ({ id: s.exercise_id, role: s.role, exercise: lib.byId.get(s.exercise_id) }))
+      : null
+    : null;
+  const panelCoverage = lib.library?.coverage.find((c) => c.muscle_id === active?.muscle_id)?.coverage ?? "none";
   const tipRegion = tip ? regions.get(tip.id) : undefined;
 
   return (
@@ -138,6 +160,9 @@ export function BodyMapScreen() {
               </button>
             ))}
           </div>
+          <button type="button" className="btn btn-ghost" aria-pressed={coverageMode} disabled={!lib.library} onClick={() => setCoverageMode((c) => !c)}>
+            Cobertura
+          </button>
           <button type="button" className="btn btn-ghost" aria-pressed={showDeep} onClick={() => setShowDeep((d) => !d)}>
             Capa profunda
           </button>
@@ -167,6 +192,8 @@ export function BodyMapScreen() {
             selected={selected}
             activeId={activeId}
             showDeep={showDeep}
+            highlight={highlight}
+            coverage={highlight ? undefined : coverage}
             zoom={zoom}
             onActivate={activate}
             onHover={onHover}
@@ -180,6 +207,27 @@ export function BodyMapScreen() {
             </div>
           )}
         </div>
+        {(highlighted || coverage) && (
+          <div className="map-legend" role="note">
+            {highlighted ? (
+              <>
+                <strong>{highlighted.name.es}</strong>
+                <span className="swatch swatch-primary" aria-hidden="true" /> Principal
+                <span className="swatch swatch-secondary" aria-hidden="true" /> Secundario
+                <button type="button" className="link-text" onClick={() => setHighlightId(null)}>
+                  Quitar resaltado
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="swatch swatch-covered" aria-hidden="true" /> Cubierto
+                <span className="swatch swatch-secondary" aria-hidden="true" /> Solo secundario
+                <span className="swatch swatch-none" aria-hidden="true" /> Sin cubrir
+              </>
+            )}
+            <span className="muted">Indica participación funcional, no activación medida (EMG).</span>
+          </div>
+        )}
         <p className="map-hint muted">
           Clic para seleccionar · Mayús/Cmd + clic para añadir · Tab y flechas para moverte · Espacio para marcar · F cambia de vista
         </p>
@@ -197,6 +245,11 @@ export function BodyMapScreen() {
           selected={selected.has(active.id)}
           onToggle={() => toggleOne(active.id)}
           onClose={() => setActiveId(null)}
+          exercises={panelExercises}
+          coverage={panelCoverage}
+          highlightId={highlightId}
+          onHighlight={setHighlightId}
+          onOpenLibrary={() => props.onOpenLibrary?.(active.muscle_id)}
         />
       )}
     </div>

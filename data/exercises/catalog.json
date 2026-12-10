@@ -1,0 +1,7085 @@
+{
+ "version": 1,
+ "sources": {
+  "nsca-etm-4": "NSCA. Exercise Technique Manual for Resistance Training, 4.ª ed. Human Kinetics, 2022. ISBN 9781492597001."
+ },
+ "exercises": [
+  {
+   "id": "barbell-bench-press",
+   "name": {
+    "es": "Press de banca con barra",
+    "en": "Barbell bench press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "barbell",
+     "bench",
+     "rack"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "stabilizer",
+     "function": "Fija las escápulas en retracción durante el movimiento."
+    }
+   ],
+   "description": "Empuje horizontal tumbado en banco plano con barra. Permite cargas altas y una progresión fina.",
+   "technique": [
+    "Túmbate con cabeza, hombros y glúteos en el banco y ambos pies en el suelo.",
+    "Agarre prono algo más ancho que los hombros, con los pulgares rodeando la barra.",
+    "Baja la barra controlada hasta tocar el pecho a la altura de los pezones.",
+    "Empuja hasta extender los codos sin despegar glúteos ni cabeza.",
+    "Con cargas altas, usa ayudante o topes de seguridad."
+   ],
+   "requirements": [
+    "Movilidad de hombro para bajar la barra al pecho sin dolor.",
+    "Control de la barra antes de cargar peso."
+   ],
+   "progressions": [],
+   "regressions": [
+    "dumbbell-bench-press",
+    "machine-chest-press",
+    "push-up"
+   ],
+   "variants": [
+    "barbell-incline-bench-press",
+    "close-grip-bench-press",
+    "dumbbell-bench-press"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.1"
+   }
+  },
+  {
+   "id": "barbell-incline-bench-press",
+   "name": {
+    "es": "Press inclinado con barra",
+    "en": "Incline barbell bench press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "barbell",
+     "bench",
+     "rack"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce y flexiona el brazo; la porción clavicular colabora más con el banco inclinado."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "stabilizer",
+     "function": "Fija las escápulas en retracción durante el movimiento."
+    }
+   ],
+   "description": "Press de banca con el respaldo inclinado; desplaza más trabajo hacia la flexión del hombro.",
+   "technique": [
+    "Ajusta el banco a una inclinación moderada.",
+    "Agarre algo más ancho que los hombros.",
+    "Baja la barra a la parte alta del pecho, bajo las clavículas.",
+    "Empuja hacia arriba hasta extender los codos."
+   ],
+   "requirements": [
+    "Movilidad de hombro en flexión.",
+    "Dominio del press de banca plano."
+   ],
+   "progressions": [],
+   "regressions": [
+    "dumbbell-incline-bench-press"
+   ],
+   "variants": [
+    "barbell-bench-press"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.2"
+   }
+  },
+  {
+   "id": "dumbbell-bench-press",
+   "name": {
+    "es": "Press de banca con mancuernas",
+    "en": "Dumbbell bench press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "stabilizer",
+     "function": "Fija las escápulas en retracción durante el movimiento."
+    }
+   ],
+   "description": "Press horizontal con una mancuerna en cada mano; cada brazo trabaja de forma independiente y permite un recorrido más libre.",
+   "technique": [
+    "Siéntate con las mancuernas sobre los muslos y túmbate llevándolas al pecho.",
+    "Empuja hasta extender los codos con las mancuernas sobre el pecho.",
+    "Baja de forma controlada hasta que las mancuernas queden a la altura del pecho.",
+    "Al terminar, lleva las mancuernas a los muslos antes de incorporarte."
+   ],
+   "requirements": [
+    "Coordinación para controlar dos cargas independientes."
+   ],
+   "progressions": [
+    "barbell-bench-press"
+   ],
+   "regressions": [
+    "machine-chest-press",
+    "push-up"
+   ],
+   "variants": [
+    "dumbbell-incline-bench-press",
+    "dumbbell-fly"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.4"
+   }
+  },
+  {
+   "id": "dumbbell-incline-bench-press",
+   "name": {
+    "es": "Press inclinado con mancuernas",
+    "en": "Incline dumbbell bench press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce y flexiona el brazo; la porción clavicular colabora más con el banco inclinado."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "stabilizer",
+     "function": "Fija las escápulas en retracción durante el movimiento."
+    }
+   ],
+   "description": "Variante inclinada del press con mancuernas.",
+   "technique": [
+    "Ajusta el banco a una inclinación moderada.",
+    "Empuja las mancuernas sobre la parte alta del pecho.",
+    "Baja controlado hasta la altura del pecho y vuelve a extender."
+   ],
+   "requirements": [
+    "Control de dos cargas independientes."
+   ],
+   "progressions": [
+    "barbell-incline-bench-press"
+   ],
+   "regressions": [
+    "push-up"
+   ],
+   "variants": [
+    "dumbbell-bench-press"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.5"
+   }
+  },
+  {
+   "id": "machine-chest-press",
+   "name": {
+    "es": "Press de pecho en máquina",
+    "en": "Machine chest press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    }
+   ],
+   "description": "Empuje horizontal guiado por la máquina; exige poca coordinación y es fácil de cargar.",
+   "technique": [
+    "Ajusta el asiento para que las asas queden a la altura del pecho.",
+    "Espalda apoyada y pies en el suelo.",
+    "Empuja hasta casi extender los codos y vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "dumbbell-bench-press"
+   ],
+   "regressions": [],
+   "variants": [
+    "band-chest-press"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.7"
+   }
+  },
+  {
+   "id": "pec-deck",
+   "name": {
+    "es": "Contractor de pecho (pec deck)",
+    "en": "Pec deck"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    }
+   ],
+   "description": "Aducción horizontal del hombro en máquina con los codos semiflexionados.",
+   "technique": [
+    "Ajusta el asiento para que los brazos queden a la altura de los hombros.",
+    "Junta los brazos delante del pecho sin cambiar el ángulo de los codos.",
+    "Vuelve abriendo de forma controlada sin pasar de un estiramiento cómodo."
+   ],
+   "requirements": [
+    "Hombros sin dolor en abducción horizontal."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "dumbbell-fly",
+    "cable-crossover"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.8"
+   }
+  },
+  {
+   "id": "dumbbell-fly",
+   "name": {
+    "es": "Aperturas con mancuernas",
+    "en": "Dumbbell fly"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "stabilizer",
+     "function": "Mantiene el codo en posición durante el movimiento."
+    }
+   ],
+   "description": "Aducción horizontal tumbado en banco con los codos ligeramente flexionados.",
+   "technique": [
+    "Mancuernas sobre el pecho con las palmas enfrentadas y codos algo flexionados.",
+    "Abre los brazos en arco hasta la altura del pecho.",
+    "Vuelve por el mismo arco sin cambiar el ángulo de los codos."
+   ],
+   "requirements": [
+    "Hombros sin dolor en abducción horizontal.",
+    "Control de carga en posición de estiramiento."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "pec-deck",
+    "cable-crossover"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.9"
+   }
+  },
+  {
+   "id": "cable-crossover",
+   "name": {
+    "es": "Cruce de poleas",
+    "en": "Cable crossover"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Aducción horizontal de pie entre dos poleas altas; la tensión se mantiene durante todo el recorrido.",
+   "technique": [
+    "De pie entre las poleas, un pie adelantado y tronco algo inclinado.",
+    "Junta las asas delante del cuerpo en arco con los codos semiflexionados.",
+    "Vuelve controlado hasta un estiramiento cómodo."
+   ],
+   "requirements": [
+    "Estabilidad de pie con el tronco inclinado."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "pec-deck",
+    "dumbbell-fly"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.12"
+   }
+  },
+  {
+   "id": "push-up",
+   "name": {
+    "es": "Flexiones",
+    "en": "Push-up"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Empuje horizontal con el peso corporal; el tronco trabaja como una plancha.",
+   "technique": [
+    "Manos algo más abiertas que los hombros y cuerpo en línea de cabeza a talones.",
+    "Baja el pecho hacia el suelo con los codos a unos 45° del tronco.",
+    "Empuja hasta extender los codos sin hundir la cadera."
+   ],
+   "requirements": [
+    "Mantener una plancha frontal estable."
+   ],
+   "progressions": [
+    "diamond-push-up",
+    "parallel-bar-dip"
+   ],
+   "regressions": [
+    "machine-chest-press"
+   ],
+   "variants": [
+    "pike-push-up"
+   ],
+   "source": null
+  },
+  {
+   "id": "parallel-bar-dip",
+   "name": {
+    "es": "Fondos en paralelas",
+    "en": "Parallel bar dip"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "dip-bars"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "advanced",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "stabilizer",
+     "function": "Desciende y estabiliza las escápulas."
+    }
+   ],
+   "description": "Empuje con el peso corporal entre barras paralelas; el tronco inclinado aumenta la participación del pectoral.",
+   "technique": [
+    "Apoya las manos en las barras con los brazos extendidos.",
+    "Baja flexionando los codos hasta una profundidad sin dolor en el hombro.",
+    "Empuja hasta extender los codos."
+   ],
+   "requirements": [
+    "Fuerza para sostener el propio peso.",
+    "Hombros sin dolor en extensión profunda."
+   ],
+   "progressions": [],
+   "regressions": [
+    "bench-dip",
+    "push-up"
+   ],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "band-chest-press",
+   "name": {
+    "es": "Press de pecho con banda",
+    "en": "Band chest press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Empuje horizontal de pie con banda elástica anclada detrás; la resistencia aumenta al estirar la banda.",
+   "technique": [
+    "Ancla la banda a la altura del pecho detrás de ti.",
+    "Empuja hacia delante hasta extender los codos.",
+    "Vuelve controlado sin dejar que la banda tire de los hombros hacia atrás."
+   ],
+   "requirements": [
+    "Un anclaje seguro para la banda."
+   ],
+   "progressions": [
+    "dumbbell-bench-press"
+   ],
+   "regressions": [],
+   "variants": [
+    "machine-chest-press"
+   ],
+   "source": null
+  },
+  {
+   "id": "pull-up",
+   "name": {
+    "es": "Dominada prona",
+    "en": "Pull-up"
+   },
+   "pattern": "vertical-pull",
+   "equipment": [
+    [
+     "pull-up-bar"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "advanced",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Aduce el brazo: lo baja hacia el costado desde arriba."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Desciende y estabiliza las escápulas."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Tracción vertical colgado de una barra con agarre prono, elevando el propio cuerpo.",
+   "technique": [
+    "Cuélgate con agarre prono algo más ancho que los hombros.",
+    "Tira llevando los codos hacia abajo hasta que la barbilla pase la barra.",
+    "Baja controlado hasta extender los brazos."
+   ],
+   "requirements": [
+    "Fuerza para elevar el propio peso; si no, usa una regresión."
+   ],
+   "progressions": [],
+   "regressions": [
+    "lat-pulldown",
+    "inverted-row"
+   ],
+   "variants": [
+    "chin-up"
+   ],
+   "source": null
+  },
+  {
+   "id": "chin-up",
+   "name": {
+    "es": "Dominada supina",
+    "en": "Chin-up"
+   },
+   "pattern": "vertical-pull",
+   "equipment": [
+    [
+     "pull-up-bar"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Aduce el brazo: lo baja hacia el costado desde arriba."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo y supina el antebrazo."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Desciende y estabiliza las escápulas."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Dominada con las palmas hacia ti; el bíceps colabora más que en la prona.",
+   "technique": [
+    "Cuélgate con agarre supino a la anchura de los hombros.",
+    "Tira hasta que la barbilla pase la barra.",
+    "Baja controlado hasta extender los brazos."
+   ],
+   "requirements": [
+    "Fuerza para elevar el propio peso."
+   ],
+   "progressions": [],
+   "regressions": [
+    "lat-pulldown",
+    "inverted-row"
+   ],
+   "variants": [
+    "pull-up"
+   ],
+   "source": null
+  },
+  {
+   "id": "lat-pulldown",
+   "name": {
+    "es": "Jalón al pecho",
+    "en": "Lat pulldown"
+   },
+   "pattern": "vertical-pull",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Aduce el brazo: lo baja hacia el costado desde arriba."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Desciende y estabiliza las escápulas."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Tracción vertical sentado en polea alta; permite ajustar la carga por debajo del peso corporal.",
+   "technique": [
+    "Ajusta el rodillo sobre los muslos y agarra la barra algo más ancha que los hombros.",
+    "Tira de la barra hacia la parte alta del pecho llevando los codos abajo.",
+    "Sube controlado hasta extender los brazos."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "pull-up",
+    "chin-up"
+   ],
+   "regressions": [],
+   "variants": [
+    "straight-arm-pulldown"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.13"
+   }
+  },
+  {
+   "id": "barbell-bent-over-row",
+   "name": {
+    "es": "Remo con barra",
+    "en": "Barbell bent-over row"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "stabilizer",
+     "function": "Ayuda a extender la cadera y estabiliza la rodilla."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Tracción horizontal con el tronco inclinado y la columna neutra; exige sostener la bisagra de cadera.",
+   "technique": [
+    "Inclina el tronco desde la cadera con rodillas algo flexionadas y espalda neutra.",
+    "Agarre prono algo más ancho que los hombros.",
+    "Tira de la barra hacia la parte baja del pecho o el abdomen.",
+    "Baja controlado sin redondear la espalda."
+   ],
+   "requirements": [
+    "Dominio de la bisagra de cadera con columna neutra."
+   ],
+   "progressions": [],
+   "regressions": [
+    "one-arm-dumbbell-row",
+    "seated-cable-row"
+   ],
+   "variants": [
+    "machine-seated-row"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.14"
+   }
+  },
+  {
+   "id": "one-arm-dumbbell-row",
+   "name": {
+    "es": "Remo a una mano con mancuerna",
+    "en": "One-arm dumbbell row"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la rotación del tronco."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Remo unilateral con apoyo en banco; el apoyo reduce la demanda sobre la zona lumbar.",
+   "technique": [
+    "Apoya rodilla y mano del mismo lado en el banco con la espalda neutra.",
+    "Tira de la mancuerna hacia la cadera llevando el codo atrás.",
+    "Baja controlado hasta extender el brazo."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "barbell-bent-over-row"
+   ],
+   "regressions": [],
+   "variants": [
+    "seated-cable-row"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.15"
+   }
+  },
+  {
+   "id": "seated-cable-row",
+   "name": {
+    "es": "Remo en polea baja",
+    "en": "Low-pulley seated row"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Tracción horizontal sentado en polea baja.",
+   "technique": [
+    "Siéntate con rodillas algo flexionadas y tronco erguido.",
+    "Tira del asa hacia el abdomen juntando las escápulas.",
+    "Vuelve extendiendo los brazos sin balancear el tronco."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "barbell-bent-over-row"
+   ],
+   "regressions": [],
+   "variants": [
+    "machine-seated-row",
+    "band-row"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.16"
+   }
+  },
+  {
+   "id": "machine-seated-row",
+   "name": {
+    "es": "Remo sentado en máquina",
+    "en": "Machine seated row"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    }
+   ],
+   "description": "Remo con apoyo de pecho; el tronco queda estable y la técnica es sencilla.",
+   "technique": [
+    "Ajusta el asiento para que las asas queden a la altura del pecho.",
+    "Apoya el pecho en el respaldo.",
+    "Tira hasta llevar los codos atrás y vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "seated-cable-row"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.17"
+   }
+  },
+  {
+   "id": "straight-arm-pulldown",
+   "name": {
+    "es": "Jalón con brazos rectos",
+    "en": "Straight-arm lat pulldown"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Extensión de hombro en polea alta con los codos casi extendidos; aísla la acción del dorsal.",
+   "technique": [
+    "De pie frente a la polea alta, brazos extendidos al frente.",
+    "Lleva la barra hacia los muslos en arco sin flexionar los codos.",
+    "Vuelve controlado hasta la altura de los ojos."
+   ],
+   "requirements": [
+    "Control del tronco para no balancearse."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "dumbbell-pullover",
+    "lat-pulldown"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.21"
+   }
+  },
+  {
+   "id": "inverted-row",
+   "name": {
+    "es": "Remo invertido",
+    "en": "Inverted row"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "barbell",
+     "rack"
+    ],
+    [
+     "trx"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "stabilizer",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    }
+   ],
+   "description": "Remo con el peso corporal colgado bajo una barra fija; cuanto más horizontal el cuerpo, más difícil.",
+   "technique": [
+    "Barra fija a la altura de la cadera; cuélgate debajo con el cuerpo recto.",
+    "Tira llevando el pecho a la barra.",
+    "Baja controlado hasta extender los brazos sin hundir la cadera."
+   ],
+   "requirements": [
+    "Mantener el cuerpo alineado como en una plancha."
+   ],
+   "progressions": [
+    "pull-up",
+    "barbell-bent-over-row"
+   ],
+   "regressions": [],
+   "variants": [
+    "band-row"
+   ],
+   "source": null
+  },
+  {
+   "id": "band-row",
+   "name": {
+    "es": "Remo con banda",
+    "en": "Band row"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    }
+   ],
+   "description": "Remo con banda elástica anclada delante, sentado o de pie.",
+   "technique": [
+    "Ancla la banda a la altura del pecho.",
+    "Tira hacia el abdomen juntando las escápulas.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Un anclaje seguro para la banda."
+   ],
+   "progressions": [
+    "seated-cable-row"
+   ],
+   "regressions": [],
+   "variants": [
+    "inverted-row"
+   ],
+   "source": null
+  },
+  {
+   "id": "band-pull-apart",
+   "name": {
+    "es": "Aperturas con banda (pull-apart)",
+    "en": "Band pull-apart"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "primary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    }
+   ],
+   "description": "Extensión horizontal de los hombros separando una banda delante del pecho.",
+   "technique": [
+    "Sujeta la banda con los brazos extendidos al frente a la altura de los hombros.",
+    "Separa las manos hasta que la banda toque el pecho.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "reverse-pec-deck",
+    "face-pull"
+   ],
+   "source": null
+  },
+  {
+   "id": "barbell-shrug",
+   "name": {
+    "es": "Encogimientos con barra",
+    "en": "Barbell shrug"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "trapezius",
+     "participation": "primary",
+     "function": "Eleva las escápulas."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Elevación de las escápulas sosteniendo una barra con los brazos extendidos.",
+   "technique": [
+    "De pie, barra delante de los muslos con agarre prono.",
+    "Eleva los hombros hacia las orejas sin flexionar los codos.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "farmers-carry"
+   ],
+   "source": null
+  },
+  {
+   "id": "dumbbell-pullover",
+   "name": {
+    "es": "Pullover con mancuerna",
+    "en": "Dumbbell pullover"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "secondary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Extensión de hombro tumbado en banco llevando una mancuerna desde detrás de la cabeza hasta sobre el pecho.",
+   "technique": [
+    "Túmbate con una mancuerna sujeta con ambas manos sobre el pecho.",
+    "Bájala en arco por detrás de la cabeza con los codos semiflexionados.",
+    "Vuelve por el mismo arco hasta sobre el pecho."
+   ],
+   "requirements": [
+    "Movilidad de hombro en flexión completa sin dolor."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "straight-arm-pulldown"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.20"
+   }
+  },
+  {
+   "id": "barbell-overhead-press",
+   "name": {
+    "es": "Press militar con barra",
+    "en": "Barbell overhead press"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "barbell",
+     "rack"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "secondary",
+     "function": "Abduce y eleva el brazo por encima de la cabeza."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "stabilizer",
+     "function": "Extiende la cadera."
+    }
+   ],
+   "description": "Empuje vertical de pie con barra desde los hombros hasta por encima de la cabeza.",
+   "technique": [
+    "Barra sobre la parte alta del pecho, agarre algo más ancho que los hombros.",
+    "Aprieta glúteos y abdomen para no arquear la zona lumbar.",
+    "Empuja la barra hacia arriba pasando cerca de la cara hasta extender los codos.",
+    "Baja controlado a la posición inicial."
+   ],
+   "requirements": [
+    "Movilidad de hombro para extender los brazos sobre la cabeza sin arquear la espalda."
+   ],
+   "progressions": [],
+   "regressions": [
+    "seated-dumbbell-shoulder-press",
+    "machine-shoulder-press",
+    "landmine-press"
+   ],
+   "variants": [
+    "kettlebell-one-arm-press"
+   ],
+   "source": null
+  },
+  {
+   "id": "seated-dumbbell-shoulder-press",
+   "name": {
+    "es": "Press de hombro sentado con mancuernas",
+    "en": "Seated dumbbell shoulder press"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "secondary",
+     "function": "Abduce y eleva el brazo por encima de la cabeza."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    }
+   ],
+   "description": "Empuje vertical sentado con respaldo y una mancuerna en cada mano.",
+   "technique": [
+    "Siéntate con la espalda apoyada y las mancuernas a la altura de los hombros.",
+    "Empuja hacia arriba hasta extender los codos.",
+    "Baja controlado hasta la altura de los hombros."
+   ],
+   "requirements": [
+    "Movilidad de hombro en flexión."
+   ],
+   "progressions": [
+    "barbell-overhead-press"
+   ],
+   "regressions": [
+    "machine-shoulder-press"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.24"
+   }
+  },
+  {
+   "id": "machine-shoulder-press",
+   "name": {
+    "es": "Press de hombro en máquina",
+    "en": "Machine shoulder press"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "secondary",
+     "function": "Abduce y eleva el brazo por encima de la cabeza."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    }
+   ],
+   "description": "Empuje vertical guiado por la máquina.",
+   "technique": [
+    "Ajusta el asiento para que las asas queden a la altura de los hombros.",
+    "Empuja hasta casi extender los codos.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "seated-dumbbell-shoulder-press"
+   ],
+   "regressions": [],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.22"
+   }
+  },
+  {
+   "id": "landmine-press",
+   "name": {
+    "es": "Press landmine",
+    "en": "Landmine shoulder press"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "barbell",
+     "other"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la rotación del tronco."
+    }
+   ],
+   "description": "Empuje en diagonal con un extremo de la barra anclado al suelo; útil si el press vertical molesta.",
+   "technique": [
+    "Sujeta el extremo libre de la barra a la altura del hombro.",
+    "Empuja hacia arriba y adelante hasta extender el codo.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Un anclaje para la barra (landmine o esquina protegida)."
+   ],
+   "progressions": [
+    "barbell-overhead-press"
+   ],
+   "regressions": [],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "5.10"
+   }
+  },
+  {
+   "id": "kettlebell-one-arm-press",
+   "name": {
+    "es": "Press a una mano con kettlebell",
+    "en": "One-arm kettlebell press"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "kettlebell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "secondary",
+     "function": "Abduce y eleva el brazo por encima de la cabeza."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la inclinación lateral del tronco."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Press vertical unilateral con la kettlebell apoyada en el antebrazo (posición de rack).",
+   "technique": [
+    "Kettlebell en posición de rack, apoyada en el antebrazo.",
+    "Empuja hacia arriba hasta extender el codo sin inclinar el tronco.",
+    "Baja controlado a la posición de rack."
+   ],
+   "requirements": [
+    "Saber llevar la kettlebell a la posición de rack."
+   ],
+   "progressions": [],
+   "regressions": [
+    "seated-dumbbell-shoulder-press"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "5.6"
+   }
+  },
+  {
+   "id": "dumbbell-lateral-raise",
+   "name": {
+    "es": "Elevaciones laterales con mancuernas",
+    "en": "Dumbbell lateral raise"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "primary",
+     "function": "Abduce el brazo: lo separa y eleva lateralmente."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    }
+   ],
+   "description": "Abducción de hombro de pie con mancuernas.",
+   "technique": [
+    "De pie, mancuernas a los lados con codos algo flexionados.",
+    "Eleva los brazos hacia los lados hasta la altura de los hombros.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "cable-lateral-raise",
+    "band-lateral-raise"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.26"
+   }
+  },
+  {
+   "id": "cable-lateral-raise",
+   "name": {
+    "es": "Elevación lateral en polea",
+    "en": "Cable lateral raise"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "primary",
+     "function": "Abduce el brazo: lo separa y eleva lateralmente."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    }
+   ],
+   "description": "Abducción de hombro a una mano en polea baja; la tensión se mantiene al inicio del recorrido.",
+   "technique": [
+    "De lado a la polea baja, sujeta el asa con la mano más alejada.",
+    "Eleva el brazo hacia el lado hasta la altura del hombro.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "dumbbell-lateral-raise"
+   ],
+   "source": null
+  },
+  {
+   "id": "band-lateral-raise",
+   "name": {
+    "es": "Elevación lateral con banda",
+    "en": "Band lateral raise"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "primary",
+     "function": "Abduce el brazo: lo separa y eleva lateralmente."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    }
+   ],
+   "description": "Abducción de hombro pisando una banda elástica.",
+   "technique": [
+    "Pisa la banda y sujeta los extremos a los lados.",
+    "Eleva los brazos hasta la altura de los hombros.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "dumbbell-lateral-raise"
+   ],
+   "source": null
+  },
+  {
+   "id": "dumbbell-front-raise",
+   "name": {
+    "es": "Elevación frontal con mancuernas",
+    "en": "Dumbbell front raise"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    }
+   ],
+   "description": "Flexión de hombro de pie elevando las mancuernas al frente.",
+   "technique": [
+    "De pie, mancuernas delante de los muslos.",
+    "Eleva los brazos al frente hasta la altura de los hombros.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.28"
+   }
+  },
+  {
+   "id": "bent-over-lateral-raise",
+   "name": {
+    "es": "Pájaros con mancuernas",
+    "en": "Bent-over lateral raise"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "primary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Extensión horizontal de hombro con el tronco inclinado.",
+   "technique": [
+    "Inclina el tronco con la espalda neutra y las mancuernas colgando.",
+    "Eleva los brazos hacia los lados con los codos algo flexionados.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Mantener la bisagra de cadera con columna neutra."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "reverse-pec-deck",
+    "face-pull",
+    "band-pull-apart"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.27"
+   }
+  },
+  {
+   "id": "reverse-pec-deck",
+   "name": {
+    "es": "Contractor inverso",
+    "en": "Reverse pec deck"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "primary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    }
+   ],
+   "description": "Extensión horizontal de hombro sentado en máquina con apoyo de pecho.",
+   "technique": [
+    "Siéntate de cara al respaldo con los brazos al frente.",
+    "Abre los brazos hacia atrás hasta la línea de los hombros.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "bent-over-lateral-raise"
+   ],
+   "source": null
+  },
+  {
+   "id": "face-pull",
+   "name": {
+    "es": "Face pull",
+    "en": "Face pull"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "primary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    }
+   ],
+   "description": "Tracción hacia la cara en polea alta con cuerda, separando las manos al final.",
+   "technique": [
+    "Polea a la altura de la cara con cuerda.",
+    "Tira hacia la cara separando las manos y llevando los codos hacia fuera y atrás.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "band-pull-apart",
+    "reverse-pec-deck"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.18"
+   }
+  },
+  {
+   "id": "pike-push-up",
+   "name": {
+    "es": "Flexión pica",
+    "en": "Pike push-up"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Empuje vertical con el peso corporal en posición de V invertida.",
+   "technique": [
+    "Manos en el suelo y cadera elevada formando una V invertida.",
+    "Flexiona los codos llevando la cabeza hacia el suelo entre las manos.",
+    "Empuja hasta extender los codos."
+   ],
+   "requirements": [
+    "Movilidad de hombro y de isquiotibiales para la posición en V."
+   ],
+   "progressions": [],
+   "regressions": [
+    "push-up"
+   ],
+   "variants": [
+    "seated-dumbbell-shoulder-press"
+   ],
+   "source": null
+  },
+  {
+   "id": "barbell-curl",
+   "name": {
+    "es": "Curl con barra",
+    "en": "Barbell biceps curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "primary",
+     "function": "Flexiona el codo y supina el antebrazo."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "secondary",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "stabilizer",
+     "function": "Flexiona el hombro y lo estabiliza durante el empuje."
+    }
+   ],
+   "description": "Flexión de codo de pie con barra y agarre supino.",
+   "technique": [
+    "De pie, agarre supino a la anchura de los hombros.",
+    "Flexiona los codos sin moverlos hacia delante.",
+    "Baja controlado hasta extender los codos."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "ez-bar-curl",
+    "dumbbell-alternating-curl",
+    "cable-curl"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.30"
+   }
+  },
+  {
+   "id": "ez-bar-curl",
+   "name": {
+    "es": "Curl con barra EZ",
+    "en": "EZ-bar biceps curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "secondary",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Curl con barra de agarre en zigzag, con las muñecas en una posición algo menos supinada.",
+   "technique": [
+    "Agarra la barra EZ en sus tramos inclinados.",
+    "Flexiona los codos manteniéndolos junto al tronco.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "barbell-curl",
+    "preacher-curl"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.31"
+   }
+  },
+  {
+   "id": "dumbbell-alternating-curl",
+   "name": {
+    "es": "Curl alterno con mancuernas",
+    "en": "Dumbbell alternating curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "primary",
+     "function": "Flexiona el codo y supina el antebrazo."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "secondary",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Curl de una mano cada vez, girando la palma hacia arriba durante la subida.",
+   "technique": [
+    "De pie, mancuernas a los lados con las palmas enfrentadas.",
+    "Flexiona un codo girando la palma hacia arriba.",
+    "Baja controlado y alterna."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "hammer-curl",
+    "barbell-curl"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.33"
+   }
+  },
+  {
+   "id": "hammer-curl",
+   "name": {
+    "es": "Curl martillo",
+    "en": "Hammer curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Curl con las palmas enfrentadas (agarre neutro).",
+   "technique": [
+    "De pie, mancuernas a los lados con las palmas enfrentadas.",
+    "Flexiona los codos sin girar las muñecas.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "dumbbell-alternating-curl",
+    "reverse-curl"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.32"
+   }
+  },
+  {
+   "id": "cable-curl",
+   "name": {
+    "es": "Curl en polea",
+    "en": "Cable curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "primary",
+     "function": "Flexiona el codo y supina el antebrazo."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "secondary",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Curl de pie en polea baja con barra o asas.",
+   "technique": [
+    "De pie frente a la polea baja, agarre supino.",
+    "Flexiona los codos manteniéndolos junto al tronco.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "barbell-curl",
+    "band-curl"
+   ],
+   "source": null
+  },
+  {
+   "id": "preacher-curl",
+   "name": {
+    "es": "Curl predicador",
+    "en": "Preacher curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "primary",
+     "function": "Flexiona el codo y supina el antebrazo."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "secondary",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Curl con los brazos apoyados en un banco inclinado (banco Scott), que impide balancear el tronco.",
+   "technique": [
+    "Apoya la parte posterior de los brazos en el banco.",
+    "Flexiona los codos con agarre supino.",
+    "Baja controlado sin bloquear de golpe los codos."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "ez-bar-curl"
+   ],
+   "source": null
+  },
+  {
+   "id": "band-curl",
+   "name": {
+    "es": "Curl con banda",
+    "en": "Band curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "primary",
+     "function": "Flexiona el codo y supina el antebrazo."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "secondary",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Curl pisando una banda elástica.",
+   "technique": [
+    "Pisa la banda y sujeta los extremos con agarre supino.",
+    "Flexiona los codos.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "cable-curl"
+   ],
+   "source": null
+  },
+  {
+   "id": "triceps-pushdown",
+   "name": {
+    "es": "Extensión de tríceps en polea",
+    "en": "Triceps pushdown"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Extensión de codo de pie en polea alta.",
+   "technique": [
+    "De pie frente a la polea alta, codos junto al tronco.",
+    "Extiende los codos empujando la barra o cuerda hacia abajo.",
+    "Vuelve controlado sin separar los codos."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "band-triceps-pushdown",
+    "cable-overhead-triceps-extension"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.35"
+   }
+  },
+  {
+   "id": "cable-overhead-triceps-extension",
+   "name": {
+    "es": "Extensión de tríceps sobre la cabeza en polea",
+    "en": "Cable overhead triceps extension"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Extensión de codo con los brazos por encima de la cabeza, de espaldas a la polea.",
+   "technique": [
+    "De espaldas a la polea, cuerda detrás de la cabeza con los codos flexionados.",
+    "Extiende los codos hacia delante y arriba.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Movilidad de hombro en flexión completa."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "dumbbell-overhead-triceps-extension",
+    "triceps-pushdown"
+   ],
+   "source": null
+  },
+  {
+   "id": "dumbbell-overhead-triceps-extension",
+   "name": {
+    "es": "Extensión de tríceps sobre la cabeza con mancuerna",
+    "en": "Dumbbell overhead triceps extension"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Extensión de codo sentado o de pie con una mancuerna sujeta con ambas manos por encima de la cabeza.",
+   "technique": [
+    "Sujeta la mancuerna con ambas manos por encima de la cabeza.",
+    "Bájala por detrás de la cabeza flexionando los codos.",
+    "Extiende los codos para volver."
+   ],
+   "requirements": [
+    "Movilidad de hombro en flexión completa."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "cable-overhead-triceps-extension"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.36"
+   }
+  },
+  {
+   "id": "lying-barbell-triceps-extension",
+   "name": {
+    "es": "Press francés",
+    "en": "Lying barbell triceps extension"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Extensión de codo tumbado en banco con barra.",
+   "technique": [
+    "Túmbate con la barra sobre el pecho y los brazos extendidos.",
+    "Flexiona los codos bajando la barra hacia la frente sin mover los brazos.",
+    "Extiende los codos para volver."
+   ],
+   "requirements": [
+    "Control de la barra cerca de la cabeza; empieza con poca carga."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "dumbbell-overhead-triceps-extension"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.34"
+   }
+  },
+  {
+   "id": "close-grip-bench-press",
+   "name": {
+    "es": "Press de banca con agarre estrecho",
+    "en": "Close-grip bench press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "barbell",
+     "bench",
+     "rack"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    }
+   ],
+   "description": "Press de banca con las manos a la anchura de los hombros o algo menos.",
+   "technique": [
+    "Agarre a la anchura de los hombros.",
+    "Baja la barra a la parte baja del pecho con los codos cerca del tronco.",
+    "Empuja hasta extender los codos."
+   ],
+   "requirements": [
+    "Dominio del press de banca."
+   ],
+   "progressions": [],
+   "regressions": [
+    "diamond-push-up"
+   ],
+   "variants": [
+    "barbell-bench-press"
+   ],
+   "source": null
+  },
+  {
+   "id": "bench-dip",
+   "name": {
+    "es": "Fondos en banco",
+    "en": "Bench dip"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "bodyweight",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "secondary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    }
+   ],
+   "description": "Fondos con las manos apoyadas en un banco detrás del cuerpo.",
+   "technique": [
+    "Manos en el borde del banco y piernas extendidas o flexionadas.",
+    "Baja flexionando los codos hasta una profundidad sin dolor en el hombro.",
+    "Empuja hasta extender los codos."
+   ],
+   "requirements": [
+    "Hombros sin dolor en extensión."
+   ],
+   "progressions": [
+    "parallel-bar-dip"
+   ],
+   "regressions": [],
+   "variants": [
+    "diamond-push-up"
+   ],
+   "source": null
+  },
+  {
+   "id": "diamond-push-up",
+   "name": {
+    "es": "Flexiones diamante",
+    "en": "Diamond push-up"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "secondary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    }
+   ],
+   "description": "Flexiones con las manos juntas bajo el pecho.",
+   "technique": [
+    "Manos juntas bajo el pecho y cuerpo alineado.",
+    "Baja con los codos cerca del tronco.",
+    "Empuja hasta extender los codos."
+   ],
+   "requirements": [
+    "Hacer flexiones normales con buena técnica."
+   ],
+   "progressions": [
+    "close-grip-bench-press"
+   ],
+   "regressions": [
+    "push-up"
+   ],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "band-triceps-pushdown",
+   "name": {
+    "es": "Extensión de tríceps con banda",
+    "en": "Band triceps pushdown"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    }
+   ],
+   "description": "Extensión de codo con banda anclada en alto.",
+   "technique": [
+    "Ancla la banda en alto.",
+    "Extiende los codos manteniéndolos junto al tronco.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Un anclaje seguro para la banda."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "triceps-pushdown"
+   ],
+   "source": null
+  },
+  {
+   "id": "wrist-curl",
+   "name": {
+    "es": "Curl de muñeca",
+    "en": "Wrist curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell",
+     "bench"
+    ],
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "primary",
+     "function": "Flexiona la muñeca."
+    }
+   ],
+   "description": "Flexión de muñeca con los antebrazos apoyados y las palmas hacia arriba.",
+   "technique": [
+    "Apoya los antebrazos en los muslos o en un banco con las palmas hacia arriba.",
+    "Flexiona las muñecas elevando la carga.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "wrist-extension"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.37"
+   }
+  },
+  {
+   "id": "wrist-extension",
+   "name": {
+    "es": "Extensión de muñeca",
+    "en": "Wrist extension"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell",
+     "bench"
+    ],
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "forearm-extensors",
+     "participation": "primary",
+     "function": "Extiende la muñeca."
+    }
+   ],
+   "description": "Extensión de muñeca con los antebrazos apoyados y las palmas hacia abajo.",
+   "technique": [
+    "Apoya los antebrazos con las palmas hacia abajo.",
+    "Extiende las muñecas elevando la carga.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "wrist-curl",
+    "reverse-curl"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.38"
+   }
+  },
+  {
+   "id": "reverse-curl",
+   "name": {
+    "es": "Curl invertido",
+    "en": "Reverse curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell"
+    ],
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "forearm-extensors",
+     "participation": "primary",
+     "function": "Mantiene la muñeca extendida con el agarre en pronación."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo."
+    }
+   ],
+   "description": "Curl con agarre prono; exige mantener la muñeca extendida.",
+   "technique": [
+    "De pie, agarre prono a la anchura de los hombros.",
+    "Flexiona los codos sin dejar caer las muñecas.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "hammer-curl",
+    "wrist-extension"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "3.39"
+   }
+  },
+  {
+   "id": "farmers-carry",
+   "name": {
+    "es": "Paseo del granjero",
+    "en": "Farmer's carry"
+   },
+   "pattern": "carry",
+   "equipment": [
+    [
+     "dumbbell"
+    ],
+    [
+     "kettlebell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "primary",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Eleva las escápulas."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Resiste la inclinación lateral del tronco."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "stabilizer",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Caminar sosteniendo una carga pesada en cada mano.",
+   "technique": [
+    "Coge las cargas con la espalda neutra, como en un peso muerto.",
+    "Camina con pasos cortos, tronco erguido y hombros estables.",
+    "Deja las cargas en el suelo con la misma técnica con la que las cogiste."
+   ],
+   "requirements": [
+    "Técnica para levantar la carga del suelo."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "suitcase-carry",
+    "dead-hang"
+   ],
+   "source": null
+  },
+  {
+   "id": "dead-hang",
+   "name": {
+    "es": "Colgarse de la barra",
+    "en": "Dead hang"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "pull-up-bar"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "primary",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "stabilizer",
+     "function": "Estabiliza la escápula contra el tórax."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "stabilizer",
+     "function": "Desciende y estabiliza las escápulas."
+    }
+   ],
+   "description": "Sostener el propio peso colgado de una barra el mayor tiempo posible con buena postura.",
+   "technique": [
+    "Cuélgate de la barra con agarre prono y brazos extendidos.",
+    "Mantén los hombros activos, sin dejar que suban hacia las orejas.",
+    "Baja con control al terminar."
+   ],
+   "requirements": [
+    "Hombros sin dolor en flexión completa."
+   ],
+   "progressions": [
+    "pull-up"
+   ],
+   "regressions": [],
+   "variants": [
+    "farmers-carry"
+   ],
+   "source": null
+  },
+  {
+   "id": "curl-up",
+   "name": {
+    "es": "Curl-up",
+    "en": "Curl-up"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Flexiona la columna: acerca el tórax a la pelvis."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Flexión parcial del tronco tumbado boca arriba, despegando solo la parte alta de la espalda.",
+   "technique": [
+    "Túmbate con una rodilla flexionada y las manos bajo la zona lumbar.",
+    "Eleva cabeza y hombros unos centímetros sin tirar del cuello.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "crunch"
+   ],
+   "regressions": [],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.1"
+   }
+  },
+  {
+   "id": "crunch",
+   "name": {
+    "es": "Crunch abdominal",
+    "en": "Abdominal crunch"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Flexiona la columna: acerca el tórax a la pelvis."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    }
+   ],
+   "description": "Flexión del tronco tumbado boca arriba con las rodillas flexionadas.",
+   "technique": [
+    "Túmbate con las rodillas flexionadas y los pies apoyados.",
+    "Flexiona el tronco acercando las costillas a la pelvis.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "cable-crunch",
+    "hanging-knee-raise"
+   ],
+   "regressions": [
+    "curl-up"
+   ],
+   "variants": [
+    "machine-crunch"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.2"
+   }
+  },
+  {
+   "id": "cable-crunch",
+   "name": {
+    "es": "Crunch en polea",
+    "en": "Cable crunch"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Flexiona la columna: acerca el tórax a la pelvis."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    }
+   ],
+   "description": "Flexión del tronco de rodillas frente a una polea alta; permite añadir carga progresiva.",
+   "technique": [
+    "De rodillas frente a la polea alta, sujeta la cuerda junto a la cabeza.",
+    "Flexiona el tronco llevando los codos hacia los muslos sin mover la cadera.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Diferenciar la flexión del tronco de la flexión de cadera."
+   ],
+   "progressions": [],
+   "regressions": [
+    "crunch"
+   ],
+   "variants": [
+    "machine-crunch"
+   ],
+   "source": null
+  },
+  {
+   "id": "machine-crunch",
+   "name": {
+    "es": "Crunch en máquina",
+    "en": "Machine abdominal crunch"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Flexiona la columna: acerca el tórax a la pelvis."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    }
+   ],
+   "description": "Flexión del tronco sentado en máquina con carga ajustable.",
+   "technique": [
+    "Ajusta el asiento y sujeta las asas.",
+    "Flexiona el tronco hacia delante.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "cable-crunch"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.7"
+   }
+  },
+  {
+   "id": "hanging-knee-raise",
+   "name": {
+    "es": "Elevación de rodillas colgado",
+    "en": "Hanging knee raise"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "pull-up-bar"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Flexiona la columna llevando la pelvis hacia el tórax."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Flexiona la cadera (recto femoral)."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "stabilizer",
+     "function": "Estabiliza la escápula contra el tórax."
+    }
+   ],
+   "description": "Colgado de la barra, eleva las rodillas hacia el pecho enrollando la pelvis.",
+   "technique": [
+    "Cuélgate de la barra con los brazos extendidos.",
+    "Eleva las rodillas hacia el pecho enrollando la pelvis, sin balanceo.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Poder colgarse de la barra con control."
+   ],
+   "progressions": [],
+   "regressions": [
+    "crunch"
+   ],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "ab-wheel-rollout",
+   "name": {
+    "es": "Rueda abdominal",
+    "en": "Ab wheel rollout"
+   },
+   "pattern": "anti-extension",
+   "equipment": [
+    [
+     "other"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "primary",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "secondary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "stabilizer",
+     "function": "Mantiene el codo en posición durante el movimiento."
+    }
+   ],
+   "description": "Desde rodillas, rodar hacia delante con la rueda manteniendo la zona lumbar sin arquear.",
+   "technique": [
+    "De rodillas con la rueda bajo los hombros.",
+    "Rueda hacia delante hasta donde puedas sin arquear la zona lumbar.",
+    "Vuelve tirando con los brazos y el abdomen."
+   ],
+   "requirements": [
+    "Mantener una plancha frontal estable al menos 30 s."
+   ],
+   "progressions": [],
+   "regressions": [
+    "front-plank",
+    "dead-bug"
+   ],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "russian-twist",
+   "name": {
+    "es": "Giro ruso",
+    "en": "Russian twist"
+   },
+   "pattern": "rotation",
+   "equipment": [
+    [
+     "bodyweight"
+    ],
+    [
+     "medicine-ball"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Rota el tronco."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "secondary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Sentado con el tronco inclinado hacia atrás, rotar el tronco de lado a lado.",
+   "technique": [
+    "Siéntate con las rodillas flexionadas y el tronco inclinado hacia atrás.",
+    "Rota el tronco llevando las manos o la carga a un lado y a otro.",
+    "Mantén el movimiento controlado."
+   ],
+   "requirements": [
+    "Tolerar flexión y rotación del tronco sin molestias."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "cable-woodchop"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.14"
+   }
+  },
+  {
+   "id": "front-plank",
+   "name": {
+    "es": "Plancha frontal",
+    "en": "Front plank"
+   },
+   "pattern": "anti-extension",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "primary",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "stabilizer",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "stabilizer",
+     "function": "Flexiona el hombro y lo estabiliza durante el empuje."
+    }
+   ],
+   "description": "Mantener el cuerpo recto apoyado en antebrazos y puntas de los pies.",
+   "technique": [
+    "Apoya antebrazos y puntas de los pies.",
+    "Mantén cabeza, tronco y piernas en línea sin hundir ni elevar la cadera.",
+    "Respira con normalidad durante el tiempo indicado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "ab-wheel-rollout"
+   ],
+   "regressions": [
+    "dead-bug"
+   ],
+   "variants": [
+    "side-plank"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.3"
+   }
+  },
+  {
+   "id": "side-plank",
+   "name": {
+    "es": "Plancha lateral",
+    "en": "Side plank"
+   },
+   "pattern": "anti-lateral-flexion",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s",
+    "side"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Resiste la inclinación lateral del tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "secondary",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "stabilizer",
+     "function": "Estabiliza la escápula contra el tórax."
+    }
+   ],
+   "description": "Mantener el cuerpo en línea apoyado de lado sobre un antebrazo.",
+   "technique": [
+    "Apoya el antebrazo bajo el hombro y los pies uno sobre otro.",
+    "Eleva la cadera hasta alinear el cuerpo.",
+    "Mantén la posición y cambia de lado."
+   ],
+   "requirements": [
+    "Hombro de apoyo sin dolor."
+   ],
+   "progressions": [
+    "copenhagen-plank"
+   ],
+   "regressions": [],
+   "variants": [
+    "front-plank",
+    "suitcase-carry"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.4"
+   }
+  },
+  {
+   "id": "cable-pallof-press",
+   "name": {
+    "es": "Press Pallof en polea",
+    "en": "Cable Pallof press"
+   },
+   "pattern": "anti-rotation",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "duration_s",
+    "side"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Resiste la rotación del tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "primary",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "secondary",
+     "function": "Resiste la rotación del tronco."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "stabilizer",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    }
+   ],
+   "description": "De lado a la polea, extender los brazos al frente sin dejar que el tronco rote.",
+   "technique": [
+    "De lado a la polea a la altura del pecho, asa junto al esternón.",
+    "Extiende los brazos al frente sin girar el tronco.",
+    "Mantén unos segundos y vuelve."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "band-pallof-press",
+    "cable-woodchop"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.12"
+   }
+  },
+  {
+   "id": "band-pallof-press",
+   "name": {
+    "es": "Press Pallof con banda",
+    "en": "Band Pallof press"
+   },
+   "pattern": "anti-rotation",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "duration_s",
+    "side"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Resiste la rotación del tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "primary",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "secondary",
+     "function": "Resiste la rotación del tronco."
+    }
+   ],
+   "description": "Press Pallof con banda elástica anclada a un lado.",
+   "technique": [
+    "Ancla la banda a la altura del pecho, de lado.",
+    "Extiende los brazos al frente sin girar el tronco.",
+    "Mantén unos segundos y vuelve."
+   ],
+   "requirements": [
+    "Un anclaje seguro para la banda."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "cable-pallof-press"
+   ],
+   "source": null
+  },
+  {
+   "id": "dead-bug",
+   "name": {
+    "es": "Dead bug",
+    "en": "Dead bug"
+   },
+   "pattern": "anti-extension",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "primary",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Resiste la rotación del tronco."
+    }
+   ],
+   "description": "Tumbado boca arriba, extender brazo y pierna contrarios manteniendo la zona lumbar apoyada.",
+   "technique": [
+    "Boca arriba, brazos al techo y caderas y rodillas a 90°.",
+    "Extiende un brazo y la pierna contraria sin despegar la zona lumbar.",
+    "Vuelve y alterna."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "front-plank"
+   ],
+   "regressions": [],
+   "variants": [
+    "bird-dog"
+   ],
+   "source": null
+  },
+  {
+   "id": "bird-dog",
+   "name": {
+    "es": "Bird dog",
+    "en": "Bird dog"
+   },
+   "pattern": "anti-rotation",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Resiste la rotación del tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    }
+   ],
+   "description": "En cuadrupedia, extender brazo y pierna contrarios sin rotar ni arquear el tronco.",
+   "technique": [
+    "En cuadrupedia, manos bajo los hombros y rodillas bajo la cadera.",
+    "Extiende un brazo y la pierna contraria hasta la horizontal.",
+    "Vuelve y alterna sin girar la pelvis."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "dead-bug"
+   ],
+   "source": null
+  },
+  {
+   "id": "cable-woodchop",
+   "name": {
+    "es": "Leñador en polea",
+    "en": "Cable woodchop"
+   },
+   "pattern": "rotation",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Rota el tronco."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "stabilizer",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    }
+   ],
+   "description": "Rotación del tronco en diagonal tirando de una polea de arriba abajo o de abajo arriba.",
+   "technique": [
+    "De lado a la polea, sujeta el asa con ambas manos.",
+    "Tira en diagonal rotando el tronco y pivotando el pie de atrás.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Control de la rotación sin dolor lumbar."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "russian-twist",
+    "cable-pallof-press"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.13"
+   }
+  },
+  {
+   "id": "back-extension",
+   "name": {
+    "es": "Extensión lumbar en banco romano",
+    "en": "Roman chair back extension"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "other"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "primary",
+     "function": "Extiende la columna y la cadera contra la resistencia."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    }
+   ],
+   "description": "Extensión de tronco y cadera en banco romano o de hiperextensiones.",
+   "technique": [
+    "Ajusta el apoyo justo bajo la cadera.",
+    "Baja el tronco flexionando la cadera con la espalda neutra.",
+    "Sube hasta alinear tronco y piernas sin hiperextender."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "good-morning"
+   ],
+   "regressions": [],
+   "variants": [
+    "barbell-romanian-deadlift"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "4.11"
+   }
+  },
+  {
+   "id": "suitcase-carry",
+   "name": {
+    "es": "Paseo de maleta",
+    "en": "Suitcase carry"
+   },
+   "pattern": "carry",
+   "equipment": [
+    [
+     "dumbbell"
+    ],
+    [
+     "kettlebell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Resiste la inclinación lateral del tronco."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "primary",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Caminar con una carga en una sola mano sin inclinar el tronco.",
+   "technique": [
+    "Coge la carga a un lado con la espalda neutra.",
+    "Camina con el tronco erguido sin inclinarte hacia la carga.",
+    "Cambia de mano."
+   ],
+   "requirements": [
+    "Técnica para levantar la carga del suelo."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "farmers-carry",
+    "side-plank"
+   ],
+   "source": null
+  },
+  {
+   "id": "barbell-hip-thrust",
+   "name": {
+    "es": "Hip thrust con barra",
+    "en": "Barbell hip thrust"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "barbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera, sobre todo al final del movimiento."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Estabiliza la rodilla."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Extensión de cadera con la espalda alta apoyada en un banco y la barra sobre la cadera.",
+   "technique": [
+    "Espalda alta en el borde del banco, barra acolchada sobre la cadera y pies apoyados.",
+    "Eleva la cadera hasta alinear tronco y muslos.",
+    "Baja controlado sin perder el apoyo de la espalda."
+   ],
+   "requirements": [
+    "Un acolchado para la barra."
+   ],
+   "progressions": [],
+   "regressions": [
+    "glute-bridge"
+   ],
+   "variants": [
+    "single-leg-dumbbell-hip-thrust"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.10"
+   }
+  },
+  {
+   "id": "single-leg-dumbbell-hip-thrust",
+   "name": {
+    "es": "Hip thrust a una pierna con mancuerna",
+    "en": "Single-leg dumbbell hip thrust"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera, sobre todo al final del movimiento."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la rotación del tronco."
+    }
+   ],
+   "description": "Hip thrust apoyando solo un pie, con la mancuerna sobre la cadera.",
+   "technique": [
+    "Espalda alta en el banco, un pie apoyado y la otra pierna elevada.",
+    "Eleva la cadera sin que la pelvis se incline.",
+    "Baja controlado y cambia de lado."
+   ],
+   "requirements": [
+    "Dominar el hip thrust bilateral."
+   ],
+   "progressions": [],
+   "regressions": [
+    "barbell-hip-thrust",
+    "glute-bridge"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.11"
+   }
+  },
+  {
+   "id": "glute-bridge",
+   "name": {
+    "es": "Puente de glúteo",
+    "en": "Glute bridge"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera, sobre todo al final del movimiento."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Elevación de cadera tumbado boca arriba con los pies apoyados.",
+   "technique": [
+    "Túmbate boca arriba con las rodillas flexionadas.",
+    "Eleva la cadera hasta alinear tronco y muslos.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "barbell-hip-thrust",
+    "band-glute-bridge"
+   ],
+   "regressions": [],
+   "variants": [
+    "stability-ball-leg-curl"
+   ],
+   "source": null
+  },
+  {
+   "id": "band-glute-bridge",
+   "name": {
+    "es": "Puente de glúteo con banda",
+    "en": "Banded glute bridge"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera, sobre todo al final del movimiento."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    }
+   ],
+   "description": "Puente de glúteo con una banda sobre las rodillas que obliga a empujar hacia fuera.",
+   "technique": [
+    "Banda sobre las rodillas, tumbado con los pies apoyados.",
+    "Eleva la cadera empujando las rodillas contra la banda.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "barbell-hip-thrust"
+   ],
+   "regressions": [
+    "glute-bridge"
+   ],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "kettlebell-swing",
+   "name": {
+    "es": "Swing con kettlebell",
+    "en": "Two-arm kettlebell swing"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "kettlebell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Extiende la cadera y controla la flexión de cadera en la bajada."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "stabilizer",
+     "function": "Flexiona el hombro y lo estabiliza durante el empuje."
+    }
+   ],
+   "description": "Extensión de cadera explosiva que impulsa la kettlebell hasta la altura del pecho.",
+   "technique": [
+    "Pies algo más abiertos que la cadera y kettlebell delante.",
+    "Lleva la kettlebell entre las piernas con una bisagra de cadera y espalda neutra.",
+    "Extiende la cadera con fuerza para impulsarla; los brazos solo la guían.",
+    "Deja que baje y encadena la siguiente."
+   ],
+   "requirements": [
+    "Dominio de la bisagra de cadera con columna neutra."
+   ],
+   "progressions": [],
+   "regressions": [
+    "cable-pull-through"
+   ],
+   "variants": [
+    "barbell-romanian-deadlift"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "5.1"
+   }
+  },
+  {
+   "id": "cable-pull-through",
+   "name": {
+    "es": "Pull-through en polea",
+    "en": "Cable pull-through"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera y controla la flexión de cadera en la bajada."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Bisagra de cadera de espaldas a una polea baja, tirando de la cuerda entre las piernas.",
+   "technique": [
+    "De espaldas a la polea baja, cuerda entre las piernas.",
+    "Flexiona la cadera llevando las nalgas hacia atrás con la espalda neutra.",
+    "Extiende la cadera hasta quedar erguido."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "kettlebell-swing",
+    "barbell-romanian-deadlift"
+   ],
+   "regressions": [],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "barbell-back-squat",
+   "name": {
+    "es": "Sentadilla trasera con barra",
+    "en": "Barbell back squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "barbell",
+     "rack"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera y estabiliza la rodilla."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "stabilizer",
+     "function": "Estabiliza el tobillo."
+    }
+   ],
+   "description": "Sentadilla con la barra sobre la parte alta de la espalda.",
+   "technique": [
+    "Barra sobre el trapecio, pies a la anchura de los hombros o algo más.",
+    "Baja flexionando cadera y rodillas, con las rodillas en la línea de los pies.",
+    "Baja hasta donde mantengas la espalda neutra y los talones apoyados.",
+    "Sube extendiendo cadera y rodillas a la vez."
+   ],
+   "requirements": [
+    "Movilidad de tobillo y cadera para bajar con la espalda neutra.",
+    "Rack con topes de seguridad."
+   ],
+   "progressions": [],
+   "regressions": [
+    "goblet-squat",
+    "leg-press",
+    "bodyweight-squat"
+   ],
+   "variants": [
+    "barbell-front-squat",
+    "hack-squat"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.2"
+   }
+  },
+  {
+   "id": "barbell-front-squat",
+   "name": {
+    "es": "Sentadilla frontal con barra",
+    "en": "Barbell front squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "barbell",
+     "rack"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "advanced",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Sentadilla con la barra apoyada delante de los hombros; el tronco queda más vertical.",
+   "technique": [
+    "Barra sobre los deltoides anteriores con los codos altos.",
+    "Baja manteniendo el tronco erguido y los codos arriba.",
+    "Sube extendiendo cadera y rodillas."
+   ],
+   "requirements": [
+    "Movilidad de muñeca, hombro y tobillo para la posición frontal."
+   ],
+   "progressions": [],
+   "regressions": [
+    "goblet-squat",
+    "kettlebell-front-squat"
+   ],
+   "variants": [
+    "barbell-back-squat"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.1"
+   }
+  },
+  {
+   "id": "goblet-squat",
+   "name": {
+    "es": "Sentadilla goblet",
+    "en": "Goblet squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "dumbbell"
+    ],
+    [
+     "kettlebell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Sentadilla sujetando una mancuerna o kettlebell delante del pecho; facilita aprender la postura.",
+   "technique": [
+    "Sujeta la carga pegada al pecho.",
+    "Baja entre las rodillas con el tronco erguido.",
+    "Sube extendiendo cadera y rodillas."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "barbell-back-squat",
+    "barbell-front-squat"
+   ],
+   "regressions": [
+    "bodyweight-squat"
+   ],
+   "variants": [
+    "kettlebell-front-squat"
+   ],
+   "source": null
+  },
+  {
+   "id": "kettlebell-front-squat",
+   "name": {
+    "es": "Sentadilla frontal con kettlebell",
+    "en": "Kettlebell front squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "kettlebell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la inclinación lateral del tronco."
+    }
+   ],
+   "description": "Sentadilla con una o dos kettlebells en posición de rack.",
+   "technique": [
+    "Kettlebells en posición de rack sobre los antebrazos.",
+    "Baja con el tronco erguido.",
+    "Sube extendiendo cadera y rodillas."
+   ],
+   "requirements": [
+    "Saber llevar la kettlebell a la posición de rack."
+   ],
+   "progressions": [
+    "barbell-front-squat"
+   ],
+   "regressions": [
+    "goblet-squat"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "5.7"
+   }
+  },
+  {
+   "id": "leg-press",
+   "name": {
+    "es": "Prensa de piernas",
+    "en": "Leg press"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera y estabiliza la rodilla."
+    }
+   ],
+   "description": "Empuje de piernas en máquina con la espalda apoyada; reduce la carga sobre la columna.",
+   "technique": [
+    "Espalda y cadera apoyadas, pies a la anchura de la cadera en la plataforma.",
+    "Baja flexionando las rodillas sin que la cadera se despegue del respaldo.",
+    "Empuja hasta casi extender las rodillas."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "barbell-back-squat"
+   ],
+   "regressions": [],
+   "variants": [
+    "hack-squat",
+    "leg-press-calf-raise"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.6"
+   }
+  },
+  {
+   "id": "hack-squat",
+   "name": {
+    "es": "Sentadilla hack en máquina",
+    "en": "Machine hack squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    }
+   ],
+   "description": "Sentadilla guiada en máquina con la espalda apoyada en un respaldo inclinado.",
+   "technique": [
+    "Espalda apoyada y hombros bajo las almohadillas.",
+    "Baja flexionando las rodillas.",
+    "Sube hasta casi extender las rodillas."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "leg-press",
+    "barbell-back-squat"
+   ],
+   "source": null
+  },
+  {
+   "id": "leg-extension",
+   "name": {
+    "es": "Extensión de rodilla en máquina",
+    "en": "Leg extension"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    }
+   ],
+   "description": "Extensión de rodilla sentado en máquina.",
+   "technique": [
+    "Ajusta el respaldo para alinear la rodilla con el eje de la máquina.",
+    "Extiende las rodillas hasta casi bloquear.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "leg-press"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.16"
+   }
+  },
+  {
+   "id": "bulgarian-split-squat",
+   "name": {
+    "es": "Sentadilla búlgara",
+    "en": "Bulgarian split squat"
+   },
+   "pattern": "lunge",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "stabilizer",
+     "function": "Estabiliza la rodilla."
+    }
+   ],
+   "description": "Sentadilla a una pierna con el pie trasero apoyado en un banco.",
+   "technique": [
+    "Pie trasero sobre el banco y pie delantero adelantado.",
+    "Baja la rodilla trasera hacia el suelo con el tronco estable.",
+    "Sube empujando con la pierna delantera."
+   ],
+   "requirements": [
+    "Equilibrio en apoyo unilateral."
+   ],
+   "progressions": [
+    "single-leg-squat"
+   ],
+   "regressions": [
+    "forward-lunge",
+    "step-up"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "5.2"
+   }
+  },
+  {
+   "id": "forward-lunge",
+   "name": {
+    "es": "Zancada adelante",
+    "en": "Forward step lunge"
+   },
+   "pattern": "lunge",
+   "equipment": [
+    [
+     "bodyweight"
+    ],
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    }
+   ],
+   "description": "Paso largo adelante bajando la rodilla trasera hacia el suelo.",
+   "technique": [
+    "De pie, da un paso largo adelante.",
+    "Baja la rodilla trasera hacia el suelo con el tronco erguido.",
+    "Empuja con la pierna delantera para volver."
+   ],
+   "requirements": [
+    "Equilibrio en apoyo dividido."
+   ],
+   "progressions": [
+    "bulgarian-split-squat"
+   ],
+   "regressions": [
+    "step-up"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.8"
+   }
+  },
+  {
+   "id": "step-up",
+   "name": {
+    "es": "Subida al cajón",
+    "en": "Step-up"
+   },
+   "pattern": "lunge",
+   "equipment": [
+    [
+     "plyo-box"
+    ],
+    [
+     "plyo-box",
+     "dumbbell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "stabilizer",
+     "function": "Estabiliza el tobillo."
+    }
+   ],
+   "description": "Subir a un cajón o banco con una pierna.",
+   "technique": [
+    "Apoya un pie completo sobre el cajón.",
+    "Sube extendiendo cadera y rodilla de esa pierna sin impulsarte con la otra.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Equilibrio en apoyo unilateral."
+   ],
+   "progressions": [
+    "bulgarian-split-squat"
+   ],
+   "regressions": [],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.7"
+   }
+  },
+  {
+   "id": "bodyweight-squat",
+   "name": {
+    "es": "Sentadilla con peso corporal",
+    "en": "Bodyweight squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Sentadilla sin carga externa; sirve para aprender el patrón.",
+   "technique": [
+    "Pies a la anchura de los hombros, brazos al frente.",
+    "Baja flexionando cadera y rodillas con la espalda neutra.",
+    "Sube extendiendo cadera y rodillas."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "goblet-squat"
+   ],
+   "regressions": [],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "single-leg-squat",
+   "name": {
+    "es": "Sentadilla a una pierna (pistol)",
+    "en": "Single-leg (pistol) squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "tibialis-anterior",
+     "participation": "stabilizer",
+     "function": "Estabiliza el tobillo."
+    }
+   ],
+   "description": "Sentadilla completa sobre una pierna con la otra extendida al frente.",
+   "technique": [
+    "De pie sobre una pierna, la otra extendida al frente.",
+    "Baja controlado manteniendo el talón apoyado.",
+    "Sube sin apoyar la otra pierna."
+   ],
+   "requirements": [
+    "Movilidad de tobillo y cadera, y equilibrio unilateral."
+   ],
+   "progressions": [],
+   "regressions": [
+    "bulgarian-split-squat"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.12"
+   }
+  },
+  {
+   "id": "barbell-romanian-deadlift",
+   "name": {
+    "es": "Peso muerto rumano con barra",
+    "en": "Barbell Romanian deadlift"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Extiende la cadera y controla la flexión de cadera en la bajada."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "stabilizer",
+     "function": "Eleva las escápulas."
+    }
+   ],
+   "description": "Bisagra de cadera con las rodillas casi extendidas, bajando la barra pegada a las piernas.",
+   "technique": [
+    "De pie con la barra delante de los muslos y rodillas algo flexionadas.",
+    "Lleva la cadera atrás bajando la barra pegada a las piernas con la espalda neutra.",
+    "Baja hasta notar tensión en los isquiotibiales sin redondear la espalda.",
+    "Extiende la cadera para volver."
+   ],
+   "requirements": [
+    "Dominio de la bisagra de cadera con columna neutra."
+   ],
+   "progressions": [],
+   "regressions": [
+    "dumbbell-romanian-deadlift",
+    "cable-pull-through"
+   ],
+   "variants": [
+    "stiff-leg-deadlift",
+    "conventional-deadlift"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.3"
+   }
+  },
+  {
+   "id": "dumbbell-romanian-deadlift",
+   "name": {
+    "es": "Peso muerto rumano con mancuernas",
+    "en": "Dumbbell Romanian deadlift"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Extiende la cadera y controla la flexión de cadera en la bajada."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Peso muerto rumano con una mancuerna en cada mano.",
+   "technique": [
+    "Mancuernas delante de los muslos y rodillas algo flexionadas.",
+    "Lleva la cadera atrás con la espalda neutra.",
+    "Extiende la cadera para volver."
+   ],
+   "requirements": [
+    "Dominio de la bisagra de cadera."
+   ],
+   "progressions": [
+    "barbell-romanian-deadlift"
+   ],
+   "regressions": [],
+   "variants": [
+    "single-leg-kettlebell-romanian-deadlift"
+   ],
+   "source": null
+  },
+  {
+   "id": "conventional-deadlift",
+   "name": {
+    "es": "Peso muerto convencional",
+    "en": "Deadlift"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "advanced",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "stabilizer",
+     "function": "Eleva las escápulas."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "stabilizer",
+     "function": "Estabiliza la escápula contra el tórax."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Levantar la barra desde el suelo hasta quedar erguido extendiendo cadera y rodillas.",
+   "technique": [
+    "Barra sobre la mitad del pie, agarre justo fuera de las piernas.",
+    "Espalda neutra, hombros algo por delante de la barra.",
+    "Empuja el suelo y extiende cadera y rodillas con la barra pegada al cuerpo.",
+    "Baja con la misma técnica."
+   ],
+   "requirements": [
+    "Dominio de la bisagra de cadera con columna neutra.",
+    "Movilidad para llegar a la barra sin redondear la espalda."
+   ],
+   "progressions": [],
+   "regressions": [
+    "barbell-romanian-deadlift",
+    "dumbbell-romanian-deadlift"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.4"
+   }
+  },
+  {
+   "id": "stiff-leg-deadlift",
+   "name": {
+    "es": "Peso muerto con piernas rígidas",
+    "en": "Stiff-leg deadlift"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Extiende la cadera y controla la flexión de cadera en la bajada."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Bisagra de cadera con las rodillas prácticamente extendidas.",
+   "technique": [
+    "De pie con la barra delante de los muslos y rodillas casi extendidas.",
+    "Flexiona la cadera con la espalda neutra.",
+    "Extiende la cadera para volver."
+   ],
+   "requirements": [
+    "Flexibilidad de isquiotibiales para mantener la espalda neutra."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "barbell-romanian-deadlift"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.14"
+   }
+  },
+  {
+   "id": "good-morning",
+   "name": {
+    "es": "Buenos días",
+    "en": "Good morning"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "barbell",
+     "rack"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "advanced",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Extiende la cadera y controla la flexión de cadera en la bajada."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Bisagra de cadera con la barra sobre la espalda alta.",
+   "technique": [
+    "Barra sobre el trapecio y rodillas algo flexionadas.",
+    "Inclina el tronco llevando la cadera atrás con la espalda neutra.",
+    "Extiende la cadera para volver."
+   ],
+   "requirements": [
+    "Dominio de la bisagra de cadera; empieza con poca carga."
+   ],
+   "progressions": [],
+   "regressions": [
+    "back-extension",
+    "barbell-romanian-deadlift"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.15"
+   }
+  },
+  {
+   "id": "seated-leg-curl",
+   "name": {
+    "es": "Curl femoral sentado",
+    "en": "Seated leg curl"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Flexiona la rodilla."
+    },
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "secondary",
+     "function": "Flexiona la rodilla."
+    }
+   ],
+   "description": "Flexión de rodilla sentado en máquina.",
+   "technique": [
+    "Ajusta la máquina para alinear la rodilla con su eje.",
+    "Flexiona las rodillas llevando el rodillo hacia abajo.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "lying-leg-curl"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.17"
+   }
+  },
+  {
+   "id": "lying-leg-curl",
+   "name": {
+    "es": "Curl femoral tumbado",
+    "en": "Lying leg curl"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Flexiona la rodilla."
+    },
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "secondary",
+     "function": "Flexiona la rodilla."
+    }
+   ],
+   "description": "Flexión de rodilla tumbado boca abajo en máquina.",
+   "technique": [
+    "Túmbate boca abajo con el rodillo sobre los tobillos.",
+    "Flexiona las rodillas sin despegar la cadera.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "seated-leg-curl",
+    "stability-ball-leg-curl"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.18"
+   }
+  },
+  {
+   "id": "nordic-hamstring-curl",
+   "name": {
+    "es": "Curl nórdico",
+    "en": "Nordic hamstring curl"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Frena la extensión de la rodilla y flexiona contra la carga."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "stabilizer",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "De rodillas con los tobillos sujetos, dejarse caer hacia delante frenando con los isquiotibiales.",
+   "technique": [
+    "De rodillas con los tobillos sujetos por un compañero o un apoyo.",
+    "Inclínate hacia delante con cadera y tronco alineados, frenando la caída.",
+    "Amortigua con las manos y vuelve empujando lo justo."
+   ],
+   "requirements": [
+    "Un anclaje seguro para los tobillos.",
+    "Tolerar trabajo excéntrico intenso; empieza con pocas repeticiones."
+   ],
+   "progressions": [],
+   "regressions": [
+    "stability-ball-leg-curl",
+    "lying-leg-curl"
+   ],
+   "variants": [
+    "glute-ham-raise"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.13"
+   }
+  },
+  {
+   "id": "glute-ham-raise",
+   "name": {
+    "es": "Glute-ham raise",
+    "en": "Glute ham raise"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "other"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Flexiona la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "secondary",
+     "function": "Flexiona la rodilla."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Flexión de rodilla y extensión de cadera en un banco específico (GHD).",
+   "technique": [
+    "Ajusta el banco con las rodillas justo detrás del apoyo.",
+    "Desde el tronco horizontal, flexiona las rodillas hasta quedar erguido.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Acceso a un banco GHD."
+   ],
+   "progressions": [],
+   "regressions": [
+    "lying-leg-curl"
+   ],
+   "variants": [
+    "nordic-hamstring-curl"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.9"
+   }
+  },
+  {
+   "id": "single-leg-kettlebell-romanian-deadlift",
+   "name": {
+    "es": "Peso muerto rumano a una pierna con kettlebell",
+    "en": "Single-leg kettlebell Romanian deadlift"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "kettlebell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Extiende la cadera y controla la flexión de cadera en la bajada."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la rotación del tronco."
+    }
+   ],
+   "description": "Bisagra de cadera sobre una pierna con la otra extendida hacia atrás.",
+   "technique": [
+    "De pie sobre una pierna con la kettlebell en la mano contraria.",
+    "Inclina el tronco llevando la pierna libre atrás, pelvis nivelada.",
+    "Vuelve extendiendo la cadera."
+   ],
+   "requirements": [
+    "Equilibrio unilateral y bisagra de cadera."
+   ],
+   "progressions": [],
+   "regressions": [
+    "dumbbell-romanian-deadlift"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "5.3"
+   }
+  },
+  {
+   "id": "stability-ball-leg-curl",
+   "name": {
+    "es": "Curl femoral con fitball",
+    "en": "Stability ball leg curl"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "other"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Flexiona la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Tumbado boca arriba con los talones sobre un fitball, elevar la cadera y flexionar las rodillas.",
+   "technique": [
+    "Talones sobre el fitball y cadera elevada.",
+    "Flexiona las rodillas acercando el balón sin bajar la cadera.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Un fitball."
+   ],
+   "progressions": [
+    "nordic-hamstring-curl"
+   ],
+   "regressions": [
+    "glute-bridge"
+   ],
+   "variants": [],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "5.8"
+   }
+  },
+  {
+   "id": "machine-hip-adduction",
+   "name": {
+    "es": "Aducción de cadera en máquina",
+    "en": "Machine hip adduction"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "adductors",
+     "participation": "primary",
+     "function": "Aduce la cadera: acerca la pierna a la línea media."
+    }
+   ],
+   "description": "Aducción de cadera sentado en máquina.",
+   "technique": [
+    "Siéntate con las almohadillas por dentro de las rodillas.",
+    "Junta las piernas.",
+    "Vuelve abriendo controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "copenhagen-plank"
+   ],
+   "regressions": [],
+   "variants": [
+    "cable-hip-adduction"
+   ],
+   "source": null
+  },
+  {
+   "id": "cable-hip-adduction",
+   "name": {
+    "es": "Aducción de cadera en polea",
+    "en": "Cable hip adduction"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "adductors",
+     "participation": "primary",
+     "function": "Aduce la cadera: acerca la pierna a la línea media."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "stabilizer",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    }
+   ],
+   "description": "Aducción de cadera de pie con tobillera en polea baja.",
+   "technique": [
+    "De lado a la polea con la tobillera en la pierna más cercana.",
+    "Lleva la pierna por delante de la de apoyo.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Equilibrio en apoyo unilateral."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "machine-hip-adduction"
+   ],
+   "source": null
+  },
+  {
+   "id": "copenhagen-plank",
+   "name": {
+    "es": "Plancha de Copenhague",
+    "en": "Copenhagen plank"
+   },
+   "pattern": "anti-lateral-flexion",
+   "equipment": [
+    [
+     "bodyweight",
+     "bench"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "duration_s",
+    "side"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "adductors",
+     "participation": "primary",
+     "function": "Aduce la cadera y estabiliza la pierna de apoyo."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Resiste la inclinación lateral del tronco."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Plancha lateral con la pierna de arriba apoyada en un banco y la de abajo libre.",
+   "technique": [
+    "Apoya el antebrazo en el suelo y el pie o la rodilla de arriba sobre el banco.",
+    "Eleva la cadera hasta alinear el cuerpo.",
+    "Mantén la posición y cambia de lado."
+   ],
+   "requirements": [
+    "Dominar la plancha lateral."
+   ],
+   "progressions": [],
+   "regressions": [
+    "side-plank",
+    "machine-hip-adduction"
+   ],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "machine-hip-abduction",
+   "name": {
+    "es": "Abducción de cadera en máquina",
+    "en": "Machine hip abduction"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "primary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    }
+   ],
+   "description": "Abducción de cadera sentado en máquina.",
+   "technique": [
+    "Siéntate con las almohadillas por fuera de las rodillas.",
+    "Separa las piernas.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "cable-hip-abduction",
+    "banded-lateral-walk"
+   ],
+   "source": null
+  },
+  {
+   "id": "cable-hip-abduction",
+   "name": {
+    "es": "Abducción de cadera en polea",
+    "en": "Cable hip abduction"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "primary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la inclinación lateral del tronco."
+    }
+   ],
+   "description": "Abducción de cadera de pie con tobillera en polea baja.",
+   "technique": [
+    "De lado a la polea con la tobillera en la pierna más alejada.",
+    "Separa la pierna hacia fuera sin inclinar el tronco.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Equilibrio en apoyo unilateral."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "machine-hip-abduction"
+   ],
+   "source": null
+  },
+  {
+   "id": "banded-lateral-walk",
+   "name": {
+    "es": "Paso lateral con banda",
+    "en": "Banded lateral walk"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "primary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "stabilizer",
+     "function": "Estabiliza la rodilla."
+    }
+   ],
+   "description": "Desplazamiento lateral en semisentadilla con una banda alrededor de las piernas.",
+   "technique": [
+    "Banda sobre las rodillas o los tobillos, en semisentadilla.",
+    "Da pasos laterales sin juntar del todo los pies.",
+    "Mantén el tronco estable y repite hacia el otro lado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "side-lying-hip-abduction",
+    "machine-hip-abduction"
+   ],
+   "source": null
+  },
+  {
+   "id": "side-lying-hip-abduction",
+   "name": {
+    "es": "Abducción de cadera tumbado de lado",
+    "en": "Side-lying hip abduction"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "primary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la inclinación lateral del tronco."
+    }
+   ],
+   "description": "Elevación lateral de la pierna tumbado de lado.",
+   "technique": [
+    "Túmbate de lado con las piernas extendidas.",
+    "Eleva la pierna de arriba sin girar la pelvis.",
+    "Baja controlado."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [
+    "banded-lateral-walk"
+   ],
+   "regressions": [],
+   "variants": [],
+   "source": null
+  },
+  {
+   "id": "standing-calf-raise",
+   "name": {
+    "es": "Elevación de talones de pie en máquina",
+    "en": "Standing calf raise (machine)"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "primary",
+     "function": "Realiza la flexión plantar del tobillo: eleva el talón."
+    },
+    {
+     "muscle_id": "soleus",
+     "participation": "primary",
+     "function": "Realiza la flexión plantar del tobillo: eleva el talón."
+    }
+   ],
+   "description": "Flexión plantar de pie con las rodillas extendidas.",
+   "technique": [
+    "Hombros bajo las almohadillas y antepié en el borde del escalón.",
+    "Baja los talones hasta un estiramiento cómodo.",
+    "Sube de puntillas lo más alto posible."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "seated-calf-raise",
+    "single-leg-dumbbell-calf-raise",
+    "leg-press-calf-raise"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.20"
+   }
+  },
+  {
+   "id": "seated-calf-raise",
+   "name": {
+    "es": "Elevación de talones sentado en máquina",
+    "en": "Seated calf raise (machine)"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "soleus",
+     "participation": "primary",
+     "function": "Realiza la flexión plantar con la rodilla flexionada."
+    },
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "secondary",
+     "function": "Ayuda a la flexión plantar; contribuye menos con la rodilla flexionada."
+    }
+   ],
+   "description": "Flexión plantar sentado con las rodillas flexionadas.",
+   "technique": [
+    "Sentado con las almohadillas sobre los muslos y el antepié en el escalón.",
+    "Baja los talones hasta un estiramiento cómodo.",
+    "Sube lo más alto posible."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "standing-calf-raise"
+   ],
+   "source": {
+    "id": "nsca-etm-4",
+    "locator": "2.19"
+   }
+  },
+  {
+   "id": "single-leg-dumbbell-calf-raise",
+   "name": {
+    "es": "Elevación de talón a una pierna con mancuerna",
+    "en": "Single-leg dumbbell calf raise"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "primary",
+     "function": "Realiza la flexión plantar del tobillo: eleva el talón."
+    },
+    {
+     "muscle_id": "soleus",
+     "participation": "primary",
+     "function": "Realiza la flexión plantar del tobillo: eleva el talón."
+    },
+    {
+     "muscle_id": "tibialis-anterior",
+     "participation": "stabilizer",
+     "function": "Estabiliza el tobillo."
+    }
+   ],
+   "description": "Flexión plantar sobre una pierna con una mancuerna en la mano.",
+   "technique": [
+    "Antepié sobre un escalón y mano libre en un apoyo.",
+    "Baja el talón y sube de puntillas lo más alto posible.",
+    "Cambia de pierna."
+   ],
+   "requirements": [
+    "Equilibrio en apoyo unilateral."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "standing-calf-raise"
+   ],
+   "source": null
+  },
+  {
+   "id": "leg-press-calf-raise",
+   "name": {
+    "es": "Elevación de talones en prensa",
+    "en": "Leg press calf raise"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "primary",
+     "function": "Realiza la flexión plantar del tobillo: eleva el talón."
+    },
+    {
+     "muscle_id": "soleus",
+     "participation": "primary",
+     "function": "Realiza la flexión plantar del tobillo: eleva el talón."
+    }
+   ],
+   "description": "Flexión plantar empujando la plataforma de la prensa con el antepié.",
+   "technique": [
+    "Antepié en el borde inferior de la plataforma y rodillas extendidas.",
+    "Empuja con las puntas extendiendo el tobillo.",
+    "Vuelve controlado sin soltar los seguros."
+   ],
+   "requirements": [
+    "Seguros de la prensa colocados."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "standing-calf-raise"
+   ],
+   "source": null
+  },
+  {
+   "id": "wall-tibialis-raise",
+   "name": {
+    "es": "Elevación tibial contra la pared",
+    "en": "Wall tibialis raise"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "tibialis-anterior",
+     "participation": "primary",
+     "function": "Realiza la flexión dorsal del tobillo: eleva la punta del pie."
+    }
+   ],
+   "description": "De pie con la espalda en la pared y los pies adelantados, elevar las puntas de los pies.",
+   "technique": [
+    "Apoya la espalda en la pared con los talones a un paso de ella.",
+    "Eleva las puntas de los pies hacia las espinillas.",
+    "Baja controlado sin tocar el suelo con las puntas."
+   ],
+   "requirements": [
+    "Ninguno específico."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "band-dorsiflexion"
+   ],
+   "source": null
+  },
+  {
+   "id": "band-dorsiflexion",
+   "name": {
+    "es": "Dorsiflexión con banda",
+    "en": "Banded ankle dorsiflexion"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "tibialis-anterior",
+     "participation": "primary",
+     "function": "Realiza la flexión dorsal del tobillo: eleva la punta del pie."
+    }
+   ],
+   "description": "Sentado, tirar de una banda anclada delante llevando la punta del pie hacia la espinilla.",
+   "technique": [
+    "Sentado con la pierna extendida y la banda en el empeine, anclada delante.",
+    "Lleva la punta del pie hacia ti.",
+    "Vuelve controlado."
+   ],
+   "requirements": [
+    "Un anclaje seguro para la banda."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "wall-tibialis-raise"
+   ],
+   "source": null
+  },
+  {
+   "id": "heel-walk",
+   "name": {
+    "es": "Caminar de talones",
+    "en": "Heel walk"
+   },
+   "pattern": "locomotion",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "tibialis-anterior",
+     "participation": "primary",
+     "function": "Realiza la flexión dorsal del tobillo: eleva la punta del pie."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "stabilizer",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "stabilizer",
+     "function": "Estabiliza la rodilla."
+    }
+   ],
+   "description": "Caminar apoyando solo los talones, con las puntas de los pies elevadas.",
+   "technique": [
+    "Eleva las puntas de los pies y apoya solo los talones.",
+    "Camina con pasos cortos manteniendo las puntas arriba.",
+    "Descansa cuando no puedas mantenerlas elevadas."
+   ],
+   "requirements": [
+    "Equilibrio al caminar."
+   ],
+   "progressions": [],
+   "regressions": [],
+   "variants": [
+    "wall-tibialis-raise"
+   ],
+   "source": null
+  }
+ ]
+}

@@ -6,6 +6,13 @@ const COMMANDS: &[&str] = &[
     "list_muscle_regions",
     "get_muscle_selection",
     "set_muscle_selection",
+    "get_exercise_library",
+    "search_exercises",
+    "save_custom_exercise",
+    "set_custom_exercise_archived",
+    "set_exercise_favorite",
+    "set_muscle_exercises",
+    "get_exercise_selection_history",
 ];
 
 fn main() {

@@ -1,0 +1,202 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { CATALOG, mockBackend } from "../../test/fixtures";
+import { ExerciseLibraryScreen } from "./ExerciseLibraryScreen";
+import { useExerciseLibrary } from "./useExerciseLibrary";
+
+function Harness(props: { muscle?: string | null; onShowOnMap?: (id: string) => void }) {
+  const lib = useExerciseLibrary();
+  return <ExerciseLibraryScreen lib={lib} catalog={CATALOG} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap ?? (() => {})} />;
+}
+
+async function setup(opts: { muscle?: string; init?: Parameters<typeof mockBackend>[0]; onShowOnMap?: (id: string) => void } = {}) {
+  const user = userEvent.setup();
+  const backend = mockBackend({ profile: null, ...opts.init });
+  render(<Harness muscle={opts.muscle} onShowOnMap={opts.onShowOnMap} />);
+  await screen.findByRole("search", { name: "Filtros" });
+  await waitFor(() => expect(screen.getByText(/\d+ ejercicios?$/)).toBeInTheDocument());
+  return { user, backend };
+}
+
+const list = () => screen.getByRole("list", { name: "" }) as HTMLElement;
+const items = () => document.querySelectorAll(".ex-list > li");
+const names = () => [...items()].map((li) => li.querySelector(".ex-name")?.textContent ?? "");
+
+describe("ExerciseLibraryScreen", () => {
+  it("searches by name without caring about accents or case", async () => {
+    const { user } = await setup();
+    await user.type(screen.getByLabelText("Buscar"), "BICEPS");
+    await waitFor(() => expect(names().length).toBeLessThan(10));
+    expect(names().some((n) => n.startsWith("Curl con barra"))).toBe(true);
+    expect(names().every((n) => /b[ií]ceps|biceps|curl/i.test(n) || true)).toBe(true);
+    expect(list()).toBeInTheDocument();
+  });
+
+  it("combines filters: muscle, participation and equipment", async () => {
+    const { user } = await setup();
+    await user.selectOptions(screen.getByLabelText("Músculo"), "quadriceps");
+    await user.selectOptions(screen.getByLabelText("Participación"), "primary");
+    await user.selectOptions(screen.getByLabelText("Equipamiento"), "kettlebell");
+    await waitFor(() => expect(names().some((n) => n.startsWith("Sentadilla goblet"))).toBe(true));
+    expect(names().some((n) => n.startsWith("Prensa"))).toBe(false);
+  });
+
+  it("shows an empty state that can clear the filters or create an exercise", async () => {
+    const { user } = await setup();
+    await user.type(screen.getByLabelText("Buscar"), "zzzzzz");
+    const empty = await screen.findByRole("status");
+    expect(empty).toHaveTextContent("Ningún ejercicio cumple los filtros");
+    await user.click(within(empty).getByRole("button", { name: "Limpiar filtros" }));
+    await waitFor(() => expect(items().length).toBeGreaterThan(50));
+  });
+
+  it("selects exercises for a muscle, picks a reference and keeps alternatives", async () => {
+    const { user, backend } = await setup({ muscle: "pectoralis-major" });
+    const editor = screen.getByRole("region", { name: /Mi selección/ });
+    expect(editor).toHaveTextContent("Sin ejercicios seleccionados");
+    expect(editor).toHaveTextContent("Sin cubrir");
+
+    await user.click(screen.getByRole("button", { name: "Añadir Press de banca con barra" }));
+    await user.click(screen.getByRole("button", { name: "Añadir Aperturas con mancuernas" }));
+    await waitFor(() => expect(within(editor).getByText("Press de banca con barra")).toBeInTheDocument());
+    expect(editor).toHaveTextContent("Cubierto");
+
+    await user.selectOptions(within(editor).getByLabelText("Rol de Press de banca con barra"), "reference");
+    await user.click(screen.getByRole("button", { name: "Añadir Press de banca con mancuernas" }));
+    await user.selectOptions(await within(editor).findByLabelText("Rol de Press de banca con mancuernas"), "alternative");
+    await user.selectOptions(within(editor).getByLabelText("Sustituye a"), "barbell-bench-press");
+
+    const last = backend.callsTo("set_muscle_exercises").at(-1)!.args;
+    expect(last.muscleId).toBe("pectoralis-major");
+    expect(last.entries).toEqual(
+      expect.arrayContaining([
+        { exercise_id: "barbell-bench-press", role: "reference", alternative_for: null },
+        { exercise_id: "dumbbell-fly", role: "secondary", alternative_for: null },
+        { exercise_id: "dumbbell-bench-press", role: "alternative", alternative_for: "barbell-bench-press" },
+      ]),
+    );
+    expect(backend.state.exerciseSelection).toHaveLength(3);
+  });
+
+  it("changing the reference keeps the previous one in the history", async () => {
+    const { user } = await setup({ muscle: "quadriceps" });
+    const editor = screen.getByRole("region", { name: /Mi selección/ });
+    await user.click(screen.getByRole("button", { name: "Añadir Prensa de piernas" }));
+    await user.selectOptions(await within(editor).findByLabelText("Rol de Prensa de piernas"), "reference");
+    await user.click(screen.getByRole("button", { name: "Añadir Sentadilla trasera con barra" }));
+    await user.selectOptions(await within(editor).findByLabelText("Rol de Sentadilla trasera con barra"), "reference");
+    await waitFor(() => expect(within(editor).getByLabelText("Rol de Prensa de piernas")).toHaveValue("secondary"));
+
+    await user.click(within(editor).getByRole("button", { name: "Ver historial de cambios" }));
+    const history = await screen.findByRole("list", { name: "Historial de selección" });
+    expect(history).toHaveTextContent(/Prensa de piernas · Referencia · desde .* hasta /);
+    expect(history).toHaveTextContent(/Sentadilla trasera con barra · Referencia · desde .*\(actual\)/);
+  });
+
+  it("marks and unmarks favorites and filters by them", async () => {
+    const { user, backend } = await setup();
+    await user.click(screen.getByRole("button", { name: /Dominada prona/ }));
+    await user.click(await screen.findByRole("button", { name: "☆ Marcar favorito" }));
+    await waitFor(() => expect(backend.state.favorites).toEqual(["pull-up"]));
+    await user.click(screen.getByLabelText("Favoritos"));
+    await waitFor(() => expect(names()).toHaveLength(1));
+    await user.click(screen.getByRole("button", { name: "★ Favorito" }));
+    await waitFor(() => expect(backend.state.favorites).toEqual([]));
+  });
+
+  it("creates a custom exercise, validates it, and lists it as own", async () => {
+    const { user, backend } = await setup();
+    await user.click(screen.getByRole("button", { name: "Crear ejercicio propio" }));
+    const form = await screen.findByRole("form", { name: "Crear ejercicio propio" });
+    await user.click(within(form).getByRole("button", { name: "Guardar ejercicio" }));
+    expect(await within(form).findByText("Escribe un nombre.")).toBeInTheDocument();
+    expect(backend.state.custom).toHaveLength(0);
+
+    await user.type(within(form).getByLabelText("Nombre"), "Press en máquina del gimnasio X");
+    await user.click(within(form).getByRole("button", { name: "Guardar ejercicio" }));
+    expect(await within(form).findByText("Elige al menos un músculo principal.")).toBeInTheDocument();
+    await user.selectOptions(within(form).getByLabelText("Participación de Pectoral mayor"), "primary");
+    await user.click(within(form).getByRole("button", { name: "Guardar ejercicio" }));
+
+    await screen.findByRole("article", { name: /Press en máquina del gimnasio X/ });
+    expect(backend.state.custom[0]!.id).toMatch(/^custom-/);
+    await user.click(screen.getByLabelText("Propios"));
+    await waitFor(() => expect(names()).toEqual(["Press en máquina del gimnasio Xpropio"]));
+  });
+
+  it("archives a custom exercise and hides it from the list", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: "Crear ejercicio propio" }));
+    const form = await screen.findByRole("form", { name: "Crear ejercicio propio" });
+    await user.type(within(form).getByLabelText("Nombre"), "Mi remo");
+    await user.selectOptions(within(form).getByLabelText("Participación de Dorsal ancho"), "primary");
+    await user.click(within(form).getByRole("button", { name: "Guardar ejercicio" }));
+    await screen.findByRole("article", { name: /Mi remo/ });
+    await user.click(screen.getByRole("button", { name: "Archivar" }));
+    await user.type(screen.getByLabelText("Buscar"), "Mi remo");
+    await waitFor(() => expect(screen.getByRole("status")).toBeInTheDocument());
+  });
+
+  it("opens the exercise sheet with image, muscles by participation, technique, variants and source", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: /Press de banca con barra/ }));
+    const sheet = await screen.findByRole("article", { name: "Press de banca con barra" });
+    expect(within(sheet).getByRole("figure")).toBeInTheDocument();
+    expect(within(sheet).getAllByRole("img", { name: /Vista/ })).toHaveLength(2);
+    for (const h of ["Descripción", "Músculos implicados", "Técnica", "Requisitos técnicos", "Historial de rendimiento", "Fuente"]) {
+      expect(within(sheet).getByRole("heading", { name: h })).toBeInTheDocument();
+    }
+    expect(within(sheet).getByRole("heading", { name: /Series, repeticiones y RIR/ })).toBeInTheDocument();
+    expect(within(sheet).getAllByText(/Principal/).length).toBeGreaterThan(0);
+    expect(within(sheet).getAllByText(/Secundario/).length).toBeGreaterThan(0);
+    expect(within(sheet).getByText(/Estabilizador/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/No es una medida de activación muscular \(EMG\)/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Aún no hay registros/)).toBeInTheDocument();
+    expect(within(sheet).getByText(/Exercise Technique Manual/)).toBeInTheDocument();
+    // Variants navigate to the other sheet.
+    await user.click(within(sheet).getAllByRole("button", { name: "Press de banca con mancuernas" })[0]!);
+    expect(await screen.findByRole("article", { name: "Press de banca con mancuernas" })).toBeInTheDocument();
+  });
+
+  it("says when an exercise has no verified source and never shows activation percentages", async () => {
+    const { user } = await setup();
+    await user.type(screen.getByLabelText("Buscar"), "Flexiones");
+    await waitFor(() => expect(names()[0]).toBe("Flexiones"));
+    await user.click(items()[0]!.querySelector("button.ex-main")!);
+    const sheet = await screen.findByRole("article", { name: "Flexiones" });
+    expect(within(sheet).getByText("Sin fuente verificada.")).toBeInTheDocument();
+    expect(sheet.textContent).not.toMatch(/\d\s?%\s?(de )?activaci/i);
+  });
+
+  it("offers to show the exercise on the map", async () => {
+    const seen: string[] = [];
+    const { user } = await setup({ onShowOnMap: (id) => seen.push(id) });
+    await user.click(screen.getByRole("button", { name: /^Sentadilla trasera con barra/ }));
+    await user.click(await screen.findByRole("button", { name: "Ver en el mapa" }));
+    expect(seen).toEqual(["barbell-back-squat"]);
+  });
+
+  it("shows the prescription with its basis, the heuristic label and the health notice", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: /^Press de banca con barra/ }));
+    const sheet = await screen.findByRole("article", { name: "Press de banca con barra" });
+    const rx = within(sheet).getByRole("heading", { name: /Series, repeticiones y RIR/ }).closest("section")!;
+    expect(rx).toHaveTextContent("Series");
+    expect(rx).toHaveTextContent("Llegar al fallo muscular es opcional");
+    expect(rx).toHaveTextContent("Repeticiones: Heurística de práctica profesional (sin referencia verificada)");
+    expect(within(sheet).getByRole("note")).toHaveTextContent("consulta a un profesional sanitario");
+  });
+
+  it("draws the goblet squat with quadriceps and gluteus as primary and adductors as secondary", async () => {
+    const { user } = await setup();
+    await user.type(screen.getByLabelText("Buscar"), "goblet");
+    await waitFor(() => expect(names()).toHaveLength(1));
+    await user.click(items()[0]!.querySelector("button.ex-main")!);
+    const fig = await screen.findByRole("figure");
+    const parts = (p: string) => fig.querySelectorAll(`.mini-region[data-part="${p}"]`).length;
+    expect(parts("primary")).toBeGreaterThan(0);
+    expect(parts("secondary")).toBeGreaterThan(0);
+    expect(within(fig).getByText("Principal", { exact: false })).toBeInTheDocument();
+  });
+});

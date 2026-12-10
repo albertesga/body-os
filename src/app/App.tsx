@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "../ipc/api";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
+import { ExerciseLibraryScreen } from "../features/exercises/ExerciseLibraryScreen";
+import { useExerciseLibrary } from "../features/exercises/useExerciseLibrary";
+import type { AnatomyCatalog } from "../ipc/bindings/AnatomyCatalog";
 import { BodyMapScreen } from "../features/body-map/BodyMapScreen";
 import { OnboardingWizard } from "../features/onboarding/OnboardingWizard";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
@@ -9,7 +12,22 @@ type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "onboarding" }
-  | { kind: "ready"; profile: UserProfile; screen: "map" | "settings" };
+  | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null };
+
+type Screen = "map" | "library" | "settings";
+
+/** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
+function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
+  const lib = useExerciseLibrary();
+  const [catalog, setCatalog] = useState<AnatomyCatalog>();
+  const [error, setError] = useState<string>();
+  useEffect(() => {
+    api.listMuscleRegions().then(setCatalog, (e) => setError(errorMessage(e)));
+  }, []);
+  if (error) return <p className="banner banner-error" role="alert">{error}</p>;
+  if (!catalog) return <p className="loading">Cargando…</p>;
+  return <ExerciseLibraryScreen lib={lib} catalog={catalog} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap} />;
+}
 
 export function App() {
   const [state, setState] = useState<State>({ kind: "loading" });
@@ -32,7 +50,7 @@ export function App() {
   if (state.kind === "onboarding")
     return <OnboardingWizard onComplete={(profile) => setState({ kind: "ready", profile, screen: "map" })} />;
 
-  const go = (screen: "map" | "settings") => setState({ ...state, screen });
+  const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null });
   return (
     <div className="shell">
       <header className="topbar">
@@ -43,6 +61,9 @@ export function App() {
           <button type="button" className="nav-btn" aria-current={state.screen === "map" ? "page" : undefined} onClick={() => go("map")}>
             Mapa
           </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "library" ? "page" : undefined} onClick={() => go("library")}>
+            Ejercicios
+          </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             Ajustes
           </button>
@@ -50,11 +71,21 @@ export function App() {
         <span className="greeting muted">Hola, {state.profile.display_name}</span>
       </header>
       {state.screen === "map" ? (
-        <BodyMapScreen />
+        <BodyMapScreen
+          key={state.highlightId ?? "map"}
+          initialHighlightId={state.highlightId}
+          onOpenLibrary={(muscle) => setState({ ...state, screen: "library", libraryMuscle: muscle, highlightId: null })}
+        />
+      ) : state.screen === "library" ? (
+        <LibraryRoute
+          key={state.libraryMuscle ?? "all"}
+          muscle={state.libraryMuscle}
+          onShowOnMap={(id) => setState({ ...state, screen: "map", highlightId: id })}
+        />
       ) : (
         <SettingsScreen
           profile={state.profile}
-          onSaved={(profile) => setState({ kind: "ready", profile, screen: "settings" })}
+          onSaved={(profile) => setState({ ...state, profile, screen: "settings" })}
           onClose={() => go("map")}
         />
       )}

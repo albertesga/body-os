@@ -19,3 +19,9 @@
 - **V** Zourdos MC, et al. Novel resistance training-specific rating of perceived exertion scale measuring repetitions in reserve. *J Strength Cond Res*. 2016;30(1):267–275.
 - **C** Morton RW, et al. A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains... *Br J Sports Med*. 2018;52(6):376–384.
 - **C** Milanović Z, Sporiš G, Weston M. Effectiveness of HIIT vs continuous training for VO2max improvements. *Sports Med*. 2015;45(10):1469–1481.
+- **V** Kassiano W, Nunes JP, Costa B, Ribeiro AS, Schoenfeld BJ, Cyrino ES. Does varying resistance exercises promote superior muscle hypertrophy and strength gains? A systematic review. *J Strength Cond Res*. 2022;36(6):1753–1762. doi:10.1519/JSC.0000000000004258
+- **V** Lopes JSS, Machado AF, Micheletti JK, et al. Effects of training with elastic resistance versus conventional resistance on muscular strength: a systematic review and meta-analysis. *SAGE Open Med*. 2019;7:2050312119831116. doi:10.1177/2050312119831116
+- **V** Vigotsky AD, et al. Interpreting signal amplitudes in surface electromyography studies in sport and rehabilitation sciences. *Front Physiol*. 2018;8:985. doi:10.3389/fphys.2017.00985
+- **V** NSCA. Exercise Technique Manual for Resistance Training, 4.ª ed. Human Kinetics, 2022. ISBN 9781492597001.
+
+Nota (verificado 2026-12-10): la ACSM 2026 no da rangos de repeticiones; para fuerza indica 2–3 series y ≥80 % 1RM, y para hipertrofia ≥10 series/semana con cargas del 30 % al 100 % 1RM. Existe una 5.ª ed. de NSCA Essentials (©2027).

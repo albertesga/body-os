@@ -7,7 +7,10 @@ use rusqlite::Connection;
 use crate::{Result, StorageError};
 
 /// Append-only. Never edit a published migration: add a new one.
-pub const MIGRATIONS: &[&str] = &[include_str!("../migrations/0001_initial.sql")];
+pub const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/0001_initial.sql"),
+    include_str!("../migrations/0002_exercises.sql"),
+];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
 
@@ -50,7 +53,7 @@ mod tests {
     fn first_start_creates_schema() {
         let db = Db::open_in_memory().unwrap();
         assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
-        assert_eq!(table_count(&db.conn()), 5);
+        assert_eq!(table_count(&db.conn()), 6);
     }
 
     #[test]
@@ -99,6 +102,49 @@ mod tests {
             .unwrap();
         assert!(db
             .execute_raw("INSERT INTO user_goal VALUES ('mobility', 1)")
+            .is_err());
+    }
+
+    #[test]
+    fn upgrade_from_version_1_keeps_existing_data() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v1.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            tx.execute_batch(MIGRATIONS[0]).unwrap();
+            tx.pragma_update(None, "user_version", 1).unwrap();
+            tx.execute(
+                "INSERT INTO user_muscle_selection VALUES ('quadriceps', 't0')",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), 2);
+        assert_eq!(
+            db.get_muscle_selection().unwrap(),
+            vec!["quadriceps".to_string()]
+        );
+        db.execute_raw("INSERT INTO exercise_favorite VALUES ('pull-up', 't1')")
+            .unwrap();
+    }
+
+    #[test]
+    fn schema_enforces_one_active_reference_per_muscle() {
+        let db = Db::open_in_memory().unwrap();
+        db.execute_raw(
+            "INSERT INTO user_exercise_selection (muscle_id, exercise_id, role, started_at) VALUES ('quadriceps', 'leg-press', 'reference', 't')",
+        )
+        .unwrap();
+        assert!(db
+            .execute_raw(
+                "INSERT INTO user_exercise_selection (muscle_id, exercise_id, role, started_at) VALUES ('quadriceps', 'goblet-squat', 'reference', 't')",
+            )
+            .is_err());
+        assert!(db
+            .execute_raw("INSERT INTO custom_exercise VALUES ('x', 'n', 'squat', 'beginner', 'compound', NULL, NULL, 't', 't', NULL)")
             .is_err());
     }
 }

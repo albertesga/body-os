@@ -8,31 +8,51 @@ description: Catálogo de ejercicios de Body OS - esquema de datos, IDs estables
 Define cómo se describe un ejercicio para que programación, analítica y UI usen la misma
 fuente. No prescribe series ni cargas (training-programming).
 
-## Esquema de una ficha
+Catálogo: `data/exercises/catalog.json` (embebido en `crates/domain`, validado en tests).
+Los ejercicios propios del usuario viven en SQLite con id `custom-<hex>`; el catálogo nunca
+usa ese prefijo y actualizarlo no toca datos del usuario.
+
+## Esquema de una ficha (catálogo)
 
 ```json
 {
-  "id": "barbell-back-squat",
-  "name": { "es": "Sentadilla trasera con barra", "en": "Barbell back squat" },
+  "id": "goblet-squat",
+  "name": { "es": "Sentadilla goblet", "en": "Goblet squat" },
   "pattern": "squat",
-  "primary_muscles": ["quadriceps", "gluteus-maximus"],
-  "secondary_muscles": ["adductors", "erector-spinae"],
-  "equipment": ["barbell", "rack"],
+  "equipment": ["dumbbell", "kettlebell"],
   "laterality": "bilateral",
   "load_type": "external",
-  "level": "intermediate",
+  "level": "beginner",
   "tracking": ["load_kg", "reps", "rir"],
-  "cues": { "es": ["Pies a la anchura de hombros", "Rodillas siguen la línea de los pies"] },
-  "substitutes": ["goblet-squat", "leg-press", "hack-squat"],
-  "source": "NSCA Essentials 4.ª ed., cap. técnica de ejercicios"
+  "prescription_kind": "compound",
+  "muscles": [
+    { "muscle_id": "quadriceps", "participation": "primary", "function": "Extiende la rodilla." },
+    { "muscle_id": "erector-spinae", "participation": "stabilizer", "function": "Mantiene la columna neutra." }
+  ],
+  "description": "…", "technique": ["…"], "requirements": ["…"],
+  "progressions": ["barbell-front-squat"], "regressions": ["bodyweight-squat"], "variants": [],
+  "source": { "id": "nsca-etm-4", "locator": "5.7" }
 }
 ```
+
+- `participation`: `primary` (motor principal del patrón), `secondary` (contribuye al
+  movimiento), `stabilizer` (sostiene una articulación o el tronco sin ser motor). Se
+  asigna por **anatomía funcional** (acción articular del patrón, OpenStax/StatPearls) y
+  técnica NSCA, nunca por amplitud EMG: la sEMG no mide activación ni predice hipertrofia
+  (Vigotsky et al. 2018). Ante la duda, `secondary`. Un músculo, una sola participación.
+- `prescription_kind`: `compound-free` (multiarticular con peso libre y alta demanda
+  técnica), `compound`, `isolation`, `isometric` (se mide en segundos). La prescripción
+  orientativa por objetivo vive en Rust (`crates/domain`), no en la ficha.
+- `source`: `{ id, locator }` con `id` en `sources` del catálogo, o `null` (la UI muestra
+  "Sin fuente verificada").
+- `progressions`, `regressions`, `variants`: ids existentes del catálogo.
 
 Reglas del esquema:
 - `id`: kebab-case en inglés, **inmutable** una vez publicado. Renombrar = cambiar
   `name`, nunca `id`. Para eliminar, marcar `deprecated: true` con `replaced_by`.
 - Vocabularios cerrados (amplíalos solo con un cambio explícito en este archivo):
   - `pattern`: squat, hinge, lunge, horizontal-push, vertical-push, horizontal-pull,
+    trunk-flexion, anti-lateral-flexion,
     vertical-pull, carry, rotation, anti-rotation, anti-extension, isolation-upper,
     isolation-lower, locomotion, cardio-machine, mobility.
   - `equipment`: bodyweight, barbell, dumbbell, kettlebell, cable, machine, band,
@@ -44,6 +64,8 @@ Reglas del esquema:
   - `level`: beginner, intermediate, advanced.
   - `tracking`: subconjunto de load_kg, reps, rir, rpe, duration_s, distance_m,
     heart_rate_bpm, side.
+  - `participation`: primary, secondary, stabilizer.
+  - `prescription_kind`: compound-free, compound, isolation, isometric.
 - Músculos: usar la lista de [muscles.md](muscles.md). Un músculo solo es `primary` si es motor
   principal del patrón según la fuente; ante la duda, `secondary`.
 - Unidades internas SI (kg, m, s). La UI convierte a lb/mi.

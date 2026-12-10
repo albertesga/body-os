@@ -1,5 +1,9 @@
 import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
+import type { Coverage } from "../../ipc/bindings/Coverage";
+import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { MuscleRegion } from "../../ipc/bindings/MuscleRegion";
+import type { SelectionRole } from "../../ipc/bindings/SelectionRole";
+import { COVERAGE_LABELS, ROLE_LABELS } from "../exercises/labels";
 
 const VIEW_LABEL = { anterior: "anterior", posterior: "posterior" } as const;
 
@@ -9,6 +13,12 @@ export function MusclePanel(props: {
   selected: boolean;
   onToggle: () => void;
   onClose: () => void;
+  /** Exercises selected for this muscle; `null` while the library is unavailable. */
+  exercises: { id: string; role: SelectionRole; exercise?: Exercise }[] | null;
+  coverage: Coverage;
+  highlightId: string | null;
+  onHighlight: (exerciseId: string | null) => void;
+  onOpenLibrary: () => void;
 }) {
   const { region, catalog } = props;
   const group = catalog.groups.find((g) => g.id === region.group_id);
@@ -61,9 +71,39 @@ export function MusclePanel(props: {
         </div>
       </dl>
 
-      <section className="placeholder" aria-labelledby="ph-exercises">
+      <section className="panel-exercises" aria-labelledby="ph-exercises">
         <h3 id="ph-exercises">Ejercicios</h3>
-        <p className="muted">Aún no hay ejercicios vinculados. Llegarán con la biblioteca de ejercicios.</p>
+        {props.exercises === null ? (
+          <p className="muted">La biblioteca no está disponible.</p>
+        ) : (
+          <>
+            <p className="small">
+              Cobertura: <strong data-coverage={props.coverage}>{COVERAGE_LABELS[props.coverage]}</strong>
+            </p>
+            {props.exercises.length === 0 ? (
+              <p className="muted">Sin ejercicios seleccionados.</p>
+            ) : (
+              <ul className="sel-list">
+                {props.exercises.map((x) => (
+                  <li key={x.id}>
+                    <button
+                      type="button"
+                      className="link-text"
+                      aria-pressed={props.highlightId === x.id}
+                      onClick={() => props.onHighlight(props.highlightId === x.id ? null : x.id)}
+                    >
+                      {x.exercise?.name.es ?? "Ejercicio no disponible"}
+                    </button>
+                    <span className="tag tag-role">{ROLE_LABELS[x.role]}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <button type="button" className="btn" onClick={props.onOpenLibrary}>
+              Ver ejercicios
+            </button>
+          </>
+        )}
       </section>
       <section className="placeholder" aria-labelledby="ph-metrics">
         <h3 id="ph-metrics">Métricas</h3>
