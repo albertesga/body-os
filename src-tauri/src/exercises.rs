@@ -62,11 +62,11 @@ fn new_custom_id(attempt: u32) -> String {
 }
 
 impl AppState {
-    fn catalog_ex(&self) -> &'static ExerciseCatalog {
+    pub(crate) fn catalog_ex(&self) -> &'static ExerciseCatalog {
         ExerciseCatalog::bundled()
     }
 
-    fn custom_exercises(&self) -> Result<Vec<Exercise>, AppError> {
+    pub(crate) fn custom_exercises(&self) -> Result<Vec<Exercise>, AppError> {
         Ok(self
             .db()?
             .list_custom_exercises()?

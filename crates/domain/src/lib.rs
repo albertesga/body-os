@@ -10,8 +10,12 @@
 mod vocab;
 
 pub mod anatomy;
+pub mod calendar;
+pub mod civil_date;
 pub mod error;
 pub mod exercise;
+pub mod plan;
 pub mod profile;
+pub mod volume;
 
 pub use error::ValidationError;

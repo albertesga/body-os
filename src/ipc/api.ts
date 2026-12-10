@@ -1,6 +1,18 @@
 // Typed wrappers around the Tauri commands. The WebView has no other way to reach data.
 import { invoke } from "@tauri-apps/api/core";
 import type { AnatomyCatalog } from "./bindings/AnatomyCatalog";
+import type { CalendarEntry } from "./bindings/CalendarEntry";
+import type { CalendarView } from "./bindings/CalendarView";
+import type { EntryAction } from "./bindings/EntryAction";
+import type { EntryChangeResult } from "./bindings/EntryChangeResult";
+import type { GeneratedPlan } from "./bindings/GeneratedPlan";
+import type { NewCalendarEntry } from "./bindings/NewCalendarEntry";
+import type { NewRoutineInput } from "./bindings/NewRoutineInput";
+import type { PatternSlot } from "./bindings/PatternSlot";
+import type { PlanOverview } from "./bindings/PlanOverview";
+import type { RoutineVersion } from "./bindings/RoutineVersion";
+import type { RoutineVersionInput } from "./bindings/RoutineVersionInput";
+import type { WeeklyVolume } from "./bindings/WeeklyVolume";
 import type { AppError } from "./bindings/AppError";
 import type { CustomExerciseInput } from "./bindings/CustomExerciseInput";
 import type { Exercise } from "./bindings/Exercise";
@@ -25,6 +37,22 @@ export const api = {
   setExerciseFavorite: (exerciseId: string, favorite: boolean) => invoke<string[]>("set_exercise_favorite", { exerciseId, favorite }),
   setMuscleExercises: (muscleId: string, entries: SelectionEntry[]) => invoke<SelectionUpdate>("set_muscle_exercises", { muscleId, entries }),
   getExerciseSelectionHistory: (muscleId: string) => invoke<SelectionPeriod[]>("get_exercise_selection_history", { muscleId }),
+  previewTrainingPlan: () => invoke<GeneratedPlan>("preview_training_plan"),
+  applyTrainingPlan: (today: string) => invoke<PlanOverview>("apply_training_plan", { today }),
+  getPlan: () => invoke<PlanOverview>("get_plan"),
+  saveRoutineVersion: (input: RoutineVersionInput) => invoke<PlanOverview>("save_routine_version", { input }),
+  getRoutineVersions: (routineId: number) => invoke<RoutineVersion[]>("get_routine_versions", { routineId }),
+  createRoutine: (input: NewRoutineInput) => invoke<PlanOverview>("create_routine", { input }),
+  setRoutineArchived: (routineId: number, archived: boolean, today: string) =>
+    invoke<PlanOverview>("set_routine_archived", { routineId, archived, today }),
+  getWeeklyVolume: (weekStart: string) => invoke<WeeklyVolume>("get_weekly_volume", { weekStart }),
+  savePlanSettings: (indirectFactor: number) => invoke<number>("save_plan_settings", { indirectFactor }),
+  getCalendar: (from: string, to: string, today: string) => invoke<CalendarView>("get_calendar", { from, to, today }),
+  saveWeeklyPattern: (slots: PatternSlot[], today: string) => invoke<PatternSlot[]>("save_weekly_pattern", { slots, today }),
+  addCalendarEntry: (entry: NewCalendarEntry) => invoke<CalendarEntry>("add_calendar_entry", { entry }),
+  updateCalendarEntry: (id: number, action: EntryAction, confirmed: boolean) =>
+    invoke<EntryChangeResult>("update_calendar_entry", { id, action, confirmed }),
+  deleteCalendarEntry: (id: number, confirmed: boolean) => invoke<EntryChangeResult>("delete_calendar_entry", { id, confirmed }),
 };
 
 export function isAppError(e: unknown): e is AppError {

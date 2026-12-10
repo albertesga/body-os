@@ -45,6 +45,13 @@ pub fn normalize(s: &str) -> String {
         .collect()
 }
 
+/// Whether the exercise can be done with the profile's equipment (bench, rack and
+/// bodyweight are assumed).
+pub fn available_with(e: &Exercise, user_equipment: &[EquipmentId]) -> bool {
+    let owned: HashSet<&str> = user_equipment.iter().map(|e| e.as_id()).collect();
+    available(e, &owned, user_equipment.contains(&EquipmentId::FullGym))
+}
+
 fn available(e: &Exercise, owned: &HashSet<&str>, full_gym: bool) -> bool {
     full_gym
         || e.equipment.iter().any(|set| {

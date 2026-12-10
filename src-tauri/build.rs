@@ -13,6 +13,20 @@ const COMMANDS: &[&str] = &[
     "set_exercise_favorite",
     "set_muscle_exercises",
     "get_exercise_selection_history",
+    "preview_training_plan",
+    "apply_training_plan",
+    "get_plan",
+    "save_routine_version",
+    "get_routine_versions",
+    "create_routine",
+    "set_routine_archived",
+    "get_weekly_volume",
+    "save_plan_settings",
+    "get_calendar",
+    "save_weekly_pattern",
+    "add_calendar_entry",
+    "update_calendar_entry",
+    "delete_calendar_entry",
 ];
 
 fn main() {

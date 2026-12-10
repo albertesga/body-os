@@ -20,7 +20,7 @@ import { PATTERN_LABELS } from "./labels";
 const SILHOUETTE_PATH = smoothClosedPath(mirroredOutline(SILHOUETTE_LEFT, MIDLINE_X), 0.7);
 const MIRROR = `translate(${VIEWBOX.width} 0) scale(-1 1)`;
 
-function MiniBody(props: { view: BodyView; catalog: AnatomyCatalog; primary: ReadonlySet<string>; secondary: ReadonlySet<string> }) {
+export function MiniBody(props: { view: BodyView; catalog: AnatomyCatalog; primary: ReadonlySet<string>; secondary: ReadonlySet<string> }) {
   const regionMuscle = useMemo(() => new Map(props.catalog.regions.map((r) => [r.id, r.muscle_id])), [props.catalog]);
   const label = props.view === "anterior" ? "Vista anterior" : "Vista posterior";
   return (
