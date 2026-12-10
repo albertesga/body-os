@@ -22,6 +22,20 @@
     "allow-set-custom-exercise-archived",
     "allow-set-exercise-favorite",
     "allow-set-muscle-exercises",
-    "allow-get-exercise-selection-history"
+    "allow-get-exercise-selection-history",
+    "allow-preview-training-plan",
+    "allow-apply-training-plan",
+    "allow-get-plan",
+    "allow-save-routine-version",
+    "allow-get-routine-versions",
+    "allow-create-routine",
+    "allow-set-routine-archived",
+    "allow-get-weekly-volume",
+    "allow-save-plan-settings",
+    "allow-get-calendar",
+    "allow-save-weekly-pattern",
+    "allow-add-calendar-entry",
+    "allow-update-calendar-entry",
+    "allow-delete-calendar-entry"
   ]
 }
