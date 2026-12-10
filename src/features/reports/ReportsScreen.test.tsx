@@ -79,6 +79,8 @@ describe("ReportsScreen", () => {
     expect(within(sprint).getByRole("row", { name: /Hace 1 año/ })).toHaveTextContent("Sin datos suficientes");
     const cmj = screen.getByRole("article", { name: /Salto con contramovimiento/ });
     expect(within(cmj).getByRole("row", { name: /Mes anterior/ })).toHaveTextContent("Cambio posiblemente no significativo");
+    // A CV-based threshold says the MDC95 is derived, with its source and population.
+    expect(cmj).toHaveTextContent("MDC95 9,7 % del valor derivado del CV (fuente simulada, datos de prueba; simulada)");
     const weight = screen.getByRole("article", { name: "Peso corporal" });
     expect(within(weight).getByRole("row", { name: /Mes anterior/ })).toHaveTextContent("Cambio observado, sin valoración");
     expect(within(weight).queryByText(/Mejora|Deterioro/)).toBeNull();
@@ -110,7 +112,7 @@ describe("ReportsScreen", () => {
     const acc = screen.getByRole("region", { name: "2. Entrenamiento acumulado" });
     expect(within(acc).getAllByRole("row")).toHaveLength(13);
     const cmj = screen.getByRole("article", { name: /Salto con contramovimiento/ });
-    expect(cmj).toHaveTextContent(/Tendencia del año \(4 medidas\)/);
+    expect(cmj).toHaveTextContent(/Inicio → final del año \(4 medidas\)/);
     expect(screen.queryByRole("link", { name: "Adherencia semanal" })).toBeNull();
   });
 

@@ -45,7 +45,10 @@ pub fn count(entries: &[PlannedEntry], span: Span, data_until: CivilDate) -> Wee
         .iter()
         .filter(|e| e.kind != EntryKind::Rest && e.date >= span.from && e.date <= span.to)
     {
-        if e.date > data_until && e.status != EntryStatus::Completed {
+        // Still pending today: it can be done later today, so it is not missed yet.
+        let not_yet = (e.date > data_until && e.status != EntryStatus::Completed)
+            || (e.date == data_until && e.status == EntryStatus::Pending);
+        if not_yet {
             w.upcoming += 1;
             continue;
         }
@@ -110,6 +113,7 @@ mod tests {
         let entries = vec![
             e("2026-12-08", EntryKind::Strength, EntryStatus::Completed),
             e("2026-12-12", EntryKind::Cardio, EntryStatus::Pending),
+            e("2026-12-10", EntryKind::Strength, EntryStatus::Pending),
         ];
         let w = weekly_adherence(
             &entries,
@@ -117,6 +121,6 @@ mod tests {
             CivilDate::parse("2026-12-10").unwrap(),
         );
         let week = w.iter().find(|w| w.from == "2026-12-07").unwrap();
-        assert_eq!((week.planned, week.completed, week.upcoming), (1, 1, 1));
+        assert_eq!((week.planned, week.completed, week.upcoming), (1, 1, 2));
     }
 }

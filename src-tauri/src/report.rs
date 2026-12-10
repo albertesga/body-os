@@ -25,7 +25,7 @@ use body_os_domain::report::{
     MuscleRow, PlannedEntry, RecordItem, Report, ReportKind, ReportMeta, ReportPoint,
     ReportSectionId, ReportSeries, ReportSummary, SeriesInput, SeriesMeta, SessionRow,
     SourceRecord, Span, Subsection, SummaryEntry, TrainingTotals, ValueRule, FORMAT_VERSION,
-    MAX_SNAPSHOT_BYTES, METRIC_VERSION,
+    MAX_SNAPSHOT_BYTES, MAX_STORED_REPORTS, METRIC_VERSION,
 };
 use body_os_domain::workout::WorkoutStatus;
 use body_os_domain::ValidationError;
@@ -122,6 +122,13 @@ impl AppState {
     }
 
     fn save_report(&self, report: &Report) -> Result<ReportMeta, AppError> {
+        if self.db()?.count_reports()? >= MAX_STORED_REPORTS {
+            return Err(ValidationError::new(
+                "report",
+                format!("Hay {MAX_STORED_REPORTS} informes guardados, el máximo. Borra alguno para generar otro."),
+            )
+            .into());
+        }
         let json = serde_json::to_string(report).map_err(|_| AppError::internal())?;
         if json.len() > MAX_SNAPSHOT_BYTES {
             return Err(ValidationError::new(
@@ -799,22 +806,37 @@ fn series_title(s: &ReportSeries) -> String {
     }
 }
 
-/// Ensures the chosen path ends with the format's extension.
-fn with_extension(mut path: PathBuf, format: ExportFormat) -> PathBuf {
-    let ok = path
-        .extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| e.eq_ignore_ascii_case(format.extension()));
-    if !ok {
-        let mut name = path
-            .file_name()
-            .map(|n| n.to_os_string())
-            .unwrap_or_default();
-        name.push(".");
-        name.push(format.extension());
-        path.set_file_name(name);
+/// The path to write: the one confirmed in the dialog. A name without extension gets
+/// the format's one only if that file does not exist yet, so nothing is overwritten
+/// that the dialog did not confirm; any other extension is refused.
+fn export_path(mut path: PathBuf, format: ExportFormat) -> Result<PathBuf, ValidationError> {
+    match path.extension().and_then(|e| e.to_str()) {
+        Some(e) if e.eq_ignore_ascii_case(format.extension()) => Ok(path),
+        Some(_) => Err(ValidationError::new(
+            "export",
+            format!(
+                "El nombre del archivo debe terminar en .{}.",
+                format.extension()
+            ),
+        )),
+        None => {
+            let mut name = path
+                .file_name()
+                .map(|n| n.to_os_string())
+                .unwrap_or_default();
+            name.push(".");
+            name.push(format.extension());
+            path.set_file_name(name);
+            if path.exists() {
+                Err(ValidationError::new(
+                    "export",
+                    "Ya existe un archivo con ese nombre: elige otro.",
+                ))
+            } else {
+                Ok(path)
+            }
+        }
     }
-    path
 }
 
 /// Writes to a temporary file in the same folder and renames it: no half-written file
@@ -867,7 +889,8 @@ fn format_label(f: ExportFormat) -> &'static str {
 }
 
 // --- tauri commands (begin) ---
-#[tauri::command]
+// Off the main thread: building or reading a snapshot can take a moment.
+#[tauri::command(async)]
 pub fn generate_monthly_report(
     state: State<'_, AppState>,
     month: String,
@@ -877,7 +900,8 @@ pub fn generate_monthly_report(
     state.generate_monthly_report(&month, &today, utc_offset_min, &now_utc())
 }
 
-#[tauri::command]
+// Off the main thread: building or reading a snapshot can take a moment.
+#[tauri::command(async)]
 pub fn generate_annual_report(
     state: State<'_, AppState>,
     year: i32,
@@ -892,7 +916,8 @@ pub fn list_reports(state: State<'_, AppState>) -> Result<Vec<ReportMeta>, AppEr
     state.list_reports()
 }
 
-#[tauri::command]
+// Off the main thread: building or reading a snapshot can take a moment.
+#[tauri::command(async)]
 pub fn get_report(state: State<'_, AppState>, report_id: u32) -> Result<Report, AppError> {
     state.get_report(report_id)
 }
@@ -932,7 +957,7 @@ pub async fn export_report(
     let path = picked
         .into_path()
         .map_err(|_| AppError::from(ValidationError::new("export", "Ubicación no admitida.")))?;
-    let path = with_extension(path, format);
+    let path = export_path(path, format)?;
     let mut random = [0u8; 8];
     getrandom::fill(&mut random).map_err(|_| AppError::internal())?;
     write_atomic(&path, &bytes, random).map_err(|e| {
@@ -955,7 +980,7 @@ mod tests {
     use crate::error::AppErrorKind;
     use crate::plan::tests::state_with_profile;
     use body_os_domain::assessment::result::{AttemptInput, Conditions, ResultInput, SideInput};
-    use body_os_domain::assessment::MeasurementSource;
+    use body_os_domain::assessment::{MeasurementSource, TimingMethod};
     use body_os_domain::profile::GoalId;
     use body_os_domain::report::series::ReferenceId;
     use body_os_domain::report::status::ReportStatus;
@@ -964,6 +989,18 @@ mod tests {
     const NOW: &str = "2026-12-10T12:00:00Z";
 
     fn measure(s: &AppState, metric: &str, on: &str, v: f64, supersedes: Option<u32>) -> u32 {
+        measure_side(s, metric, on, Side::None, v, supersedes, None)
+    }
+
+    fn measure_side(
+        s: &AppState,
+        metric: &str,
+        on: &str,
+        side: Side,
+        v: f64,
+        supersedes: Option<u32>,
+        timing_method: Option<TimingMethod>,
+    ) -> u32 {
         s.submit_readiness_check(on.into(), vec![], &format!("{on}T08:00:00Z"))
             .ok();
         s.record_assessment_result(
@@ -973,7 +1010,7 @@ mod tests {
                 performed_on: on.into(),
                 measurement_source: MeasurementSource::Field,
                 sides: vec![SideInput {
-                    side: Side::None,
+                    side,
                     attempts: vec![AttemptInput {
                         value: Some(v),
                         valid: true,
@@ -983,7 +1020,7 @@ mod tests {
                 body_mass_kg: None,
                 external_load_kg: None,
                 grip_type: None,
-                timing_method: None,
+                timing_method,
                 conditions: Conditions::default(),
             },
             on.into(),
@@ -1147,18 +1184,170 @@ mod tests {
     }
 
     #[test]
-    fn with_extension_forces_the_format() {
+    fn sections_cover_training_muscles_goals_and_missing_metrics() {
+        use body_os_domain::goals::{GoalCategory, GoalInput, GoalKind, GoalPriority, GoalStatus};
+        let s = state_with_profile(GoalId::Strength, 5400);
+        train(&s, "2026-12-02", "barbell-bench-press", 80.0, 4);
+        train(&s, "2026-12-05", "barbell-bench-press", 82.5, 4);
+        measure_side(
+            &s,
+            "grip-strength",
+            "2026-12-03",
+            Side::Left,
+            46.0,
+            None,
+            None,
+        );
+        let g = s
+            .create_goal(
+                GoalInput {
+                    kind: GoalKind::Skill,
+                    title: "L-sit".into(),
+                    category: GoalCategory::Other,
+                    priority: GoalPriority::Medium,
+                    due_date: None,
+                    skill_id: Some("l-sit".into()),
+                    stages: vec![],
+                    initial_reached: 2,
+                    target_ref: None,
+                    target_value_si: None,
+                    free: None,
+                    milestones: vec![],
+                },
+                TODAY,
+                60,
+                NOW,
+            )
+            .unwrap();
+        s.set_goal_status(g.summary.goal.id, GoalStatus::Completed, TODAY, 60, NOW)
+            .unwrap();
+        let meta = s
+            .generate_monthly_report("2026-12", TODAY, 60, NOW)
+            .unwrap();
+        let r = s.get_report(meta.id).unwrap();
+        // Current month: data up to today, sessions listed with their local date.
+        assert_eq!(r.data_until, TODAY);
+        let days: Vec<&str> = r.sessions.iter().map(|x| x.on.as_str()).collect();
+        assert_eq!(days, ["2026-12-02", "2026-12-05"]);
+        assert_eq!(r.summary.training.working_sets, 8);
+        // Strength from two origins, never mixed: the test and the training e1RM.
+        let strength = r
+            .sections
+            .iter()
+            .find(|x| x.id == ReportSectionId::Strength)
+            .unwrap();
+        let keys: Vec<&str> = strength
+            .subsections
+            .iter()
+            .flat_map(|x| &x.series)
+            .map(|x| x.meta.key.as_str())
+            .collect();
+        assert!(
+            keys.iter()
+                .any(|k| k.starts_with("training:barbell-bench-press")),
+            "{keys:?}"
+        );
+        assert!(
+            keys.iter()
+                .any(|k| k.starts_with("assessment:grip-strength")),
+            "{keys:?}"
+        );
+        // The chest gets its direct sets of the month.
+        let chest = r
+            .muscles
+            .iter()
+            .find(|m| m.muscle_id == "pectoralis-major")
+            .unwrap();
+        assert_eq!(chest.direct_sets, 8);
+        // Goal completed in the period.
+        let goal = r.goals.iter().find(|x| x.title == "L-sit").unwrap();
+        assert!(goal.completed_in_period);
+        assert_eq!(r.summary.goals_completed, 1);
+        // VO2max was never measured: listed as missing; a subdimension without a
+        // catalog metric is listed with no metric.
+        assert!(r.missing.iter().any(|m| m
+            .metric_id
+            .as_deref()
+            .is_some_and(|id| id.starts_with("vo2max"))));
+        for sub in r
+            .sections
+            .iter()
+            .flat_map(|x| &x.subsections)
+            .filter(|x| !x.in_catalog)
+        {
+            assert!(sub.series.is_empty());
+            assert!(r
+                .missing
+                .iter()
+                .any(|m| m.metric_id.is_none() && m.subdimension_name == sub.name));
+        }
+        // An empty month says so per section and has nothing to compare.
+        let e = s
+            .generate_monthly_report("2025-03", TODAY, 60, NOW)
+            .unwrap();
+        let e = s.get_report(e.id).unwrap();
+        assert!(e.sessions.is_empty());
+        assert!(e.sections.iter().all(|x| !x.has_data()));
+        assert!(e.records.is_empty());
+    }
+
+    #[test]
+    fn timing_methods_are_not_mixed() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        let sprint = |on, v, t| measure_side(&s, "sprint-10m", on, Side::None, v, None, Some(t));
+        sprint("2026-10-08", 1.95, TimingMethod::Photocells);
+        sprint("2026-11-12", 1.88, TimingMethod::VideoApp);
+        let meta = s
+            .generate_monthly_report("2026-11", TODAY, 60, NOW)
+            .unwrap();
+        let r = s.get_report(meta.id).unwrap();
+        let sp = series(&r, "assessment:sprint-10m:none");
+        assert_eq!(sp.points.len(), 1);
+        assert!(sp.meta.other_sources_excluded);
+        assert!(sp
+            .comparisons
+            .iter()
+            .all(|c| c.assessed.status == ReportStatus::InsufficientData));
+    }
+
+    #[test]
+    fn stored_reports_are_capped() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        for _ in 0..MAX_STORED_REPORTS {
+            s.db()
+                .unwrap()
+                .insert_report(ReportKind::Monthly, "2026-11", NOW, 1, 1, "{}")
+                .unwrap();
+        }
+        let e = s
+            .generate_monthly_report("2026-11", TODAY, 60, NOW)
+            .unwrap_err();
+        assert_eq!(e.kind, AppErrorKind::Validation);
+    }
+
+    #[test]
+    fn export_path_never_overwrites_an_unconfirmed_file() {
+        let dir = std::env::temp_dir().join(format!("bodyos-export-path-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
         assert_eq!(
-            with_extension(PathBuf::from("/a/informe"), ExportFormat::Pdf),
-            PathBuf::from("/a/informe.pdf")
+            export_path(dir.join("informe.PDF"), ExportFormat::Pdf).unwrap(),
+            dir.join("informe.PDF")
         );
         assert_eq!(
-            with_extension(PathBuf::from("/a/informe.txt"), ExportFormat::Csv),
-            PathBuf::from("/a/informe.txt.csv")
+            export_path(dir.join("informe"), ExportFormat::Csv).unwrap(),
+            dir.join("informe.csv")
         );
-        assert_eq!(
-            with_extension(PathBuf::from("/a/informe.JSON"), ExportFormat::Json),
-            PathBuf::from("/a/informe.JSON")
-        );
+        assert!(export_path(dir.join("informe.txt"), ExportFormat::Csv).is_err());
+        std::fs::write(dir.join("informe.json"), b"x").unwrap();
+        assert!(export_path(dir.join("informe"), ExportFormat::Json).is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn one_export_at_a_time() {
+        let g = ExportGuard::acquire().expect("free");
+        assert!(ExportGuard::acquire().is_none());
+        drop(g);
+        assert!(ExportGuard::acquire().is_some());
     }
 }

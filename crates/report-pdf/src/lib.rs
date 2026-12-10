@@ -113,6 +113,16 @@ mod tests {
         if let Ok(dir) = std::env::var("BODYOS_PDF_OUT") {
             std::fs::write(format!("{dir}/sample-empty.pdf"), &pdf).unwrap();
         }
+        // Every metric section says so in words, with no chart drawn.
+        let v = view::build(&r);
+        assert!(!v.files.iter().any(|(name, _)| name.starts_with("/charts/")));
+        let sections = v.data["sections"].as_array().unwrap();
+        assert_eq!(sections.len(), 8);
+        for sec in sections {
+            assert_eq!(sec["empty"], "Sin datos en este mes.", "{}", sec["title"]);
+        }
+        let text = String::from_utf8_lossy(&pdf).to_string();
+        assert!(!text.contains("score"));
     }
 
     #[test]

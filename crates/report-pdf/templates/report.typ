@@ -109,7 +109,7 @@
       status("improved", "Mejora observada"), [Cambio en el sentido de mejora que supera el error de medición verificado. Sin dato de fiabilidad se indica «sin dato de fiabilidad».],
       status("nsig", "Posiblemente no significativo"), [El cambio no supera el error de medición conocido (MDC95).],
       status("same", "Sin variación"), [Igual a la precisión mostrada.],
-      status("worsened", "Deterioro observado"), [Cambio en el sentido contrario a la mejora.],
+      status("worsened", "Deterioro observado"), [Cambio en el sentido contrario a la mejora que supera el error de medición verificado. Sin dato de fiabilidad se indica «sin dato de fiabilidad».],
       status("neutral", "Sin valoración"), [Métrica sin sentido de mejora (peso, cintura…) y sin objetivo.],
       status("toward", "Hacia / lejos de tu objetivo"), [Métrica sin sentido de mejora con objetivo activo: solo dice si se acerca o se aleja de él.],
       status("nodata", "Sin datos suficientes"), [Falta uno de los dos valores: no se concluye nada.],
@@ -156,7 +156,7 @@
   )
   if s.trend != none {
     v(2pt)
-    [Tendencia del año (#s.points_in_period medidas): #status(s.trend_tag, s.trend)]
+    [Inicio → final del año (#s.points_in_period medidas): #status(s.trend_tag, s.trend)]
   }
 })
 

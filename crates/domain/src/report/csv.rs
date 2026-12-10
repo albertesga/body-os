@@ -32,7 +32,20 @@ pub const HEADER: [&str; 16] = [
 
 /// Quoted text field, neutralised against formulas.
 pub fn text(s: &str) -> String {
-    let dangerous = matches!(s.chars().next(), Some('=' | '+' | '-' | '@' | '\t' | '\r'));
+    // First character, and first one after leading blanks (some spreadsheets trim),
+    // including the full-width forms of the formula signs.
+    let formula = |c: Option<char>| {
+        matches!(
+            c,
+            Some('=' | '+' | '-' | '@' | '\t' | '\r' | '\n' | '＝' | '＋' | '－' | '＠')
+        )
+    };
+    let dangerous = formula(s.chars().next())
+        || formula(
+            s.trim_start_matches([' ', '\u{a0}', '\u{3000}', '\n', '\r', '\t'])
+                .chars()
+                .next(),
+        );
     let body = if dangerous {
         format!("'{s}")
     } else {
@@ -306,7 +319,9 @@ mod tests {
             text("=HYPERLINK(\"http://x\")"),
             "\"'=HYPERLINK(\"\"http://x\"\")\""
         );
-        for s in ["+1", "-1", "@SUM(A1)", "\tx", "\rx"] {
+        for s in [
+            "+1", "-1", "@SUM(A1)", "\tx", "\rx", " =1+1", "\n=1", "＝1+1", "＠x",
+        ] {
             assert!(text(s).starts_with("\"'"), "{s}");
         }
         assert_eq!(text("Peso"), "\"Peso\"");

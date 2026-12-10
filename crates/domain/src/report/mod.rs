@@ -52,6 +52,8 @@ pub const FORMAT_VERSION: u32 = 1;
 pub const METRIC_VERSION: u32 = 1;
 /// Largest snapshot stored (bytes of JSON); product limit.
 pub const MAX_SNAPSHOT_BYTES: usize = 8 * 1024 * 1024;
+/// Saved reports at most (product limit: bounds the disk used; delete old ones).
+pub const MAX_STORED_REPORTS: u32 = 500;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]

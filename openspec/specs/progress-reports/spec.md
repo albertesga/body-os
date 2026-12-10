@@ -1,4 +1,10 @@
-## ADDED Requirements
+# progress-reports Specification
+
+## Purpose
+
+TBD - created by archiving change add-monthly-and-annual-reports. Update Purpose after archive.
+
+## Requirements
 
 ### Requirement: Informe mensual con quince secciones
 La app SHALL generar, para un mes natural `AAAA-MM` en fechas locales, un informe con estas
@@ -28,9 +34,11 @@ en el catálogo ni métricas propias MUST decir "sin métrica en el catálogo".
 - **THEN** la sección Equilibrio dice "sin métrica en el catálogo"
 
 ### Requirement: Entrenamientos realizados
-La sección de entrenamientos SHALL listar las sesiones finalizadas del periodo (fecha local,
-rutina, duración, series de trabajo y ejercicios) y sus totales de sesiones, duración y
-series de trabajo. El tonelaje MUST NOT sumarse entre ejercicios distintos.
+La sección de entrenamientos SHALL listar las sesiones finalizadas y canceladas del periodo
+(fecha local, rutina, duración, series de trabajo y ejercicios) y sus totales: sesiones
+completadas y canceladas por separado, duración de las completadas y series de trabajo
+completadas en ambas, como en el dashboard. El tonelaje MUST NOT sumarse entre ejercicios
+distintos.
 
 #### Scenario: Totales sin tonelaje mezclado
 - **WHEN** el mes tiene sesiones de press banca y sentadilla
@@ -52,12 +60,14 @@ planificadas. Una semana sin sesiones planificadas MUST mostrarse "sin plan", nu
 ### Requirement: Dimensiones sin mezclar indicadores
 Las secciones de fuerza, potencia, velocidad, cardio y VO2max, movilidad, equilibrio y
 composición corporal SHALL tomar sus métricas del mapa versionado de dimensiones del
-dashboard y de las métricas propias por categoría. Cada serie (métrica, origen, lado y
-método de cronometraje) SHALL mostrarse aparte con su unidad, gráfico y tabla.
+dashboard y de las métricas propias por categoría. Cada serie (métrica, origen y lado)
+SHALL mostrarse aparte con su unidad, gráfico y tabla. Como en el dashboard, una serie usa
+solo el origen y el método de cronometraje de su último resultado y SHALL avisar de que hay
+resultados de otro origen o método que no se mezclan.
 
 #### Scenario: Cronometrajes distintos no se mezclan
 - **WHEN** el sprint de 10 m se midió con fotocélulas en octubre y con cronómetro en noviembre
-- **THEN** el informe de noviembre muestra series separadas y no compara una con otra
+- **THEN** el informe de noviembre usa solo el resultado con cronómetro, no lo compara con el de fotocélulas y avisa de que hay resultados de otro método excluidos
 
 ### Requirement: Fuerza de entrenamiento separada
 La sección de fuerza SHALL mostrar el e1RM de entrenamiento por ejercicio como series

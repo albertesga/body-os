@@ -2,7 +2,7 @@
 //! formatted here (Spanish numbers, units, states with their reliability tag), so the
 //! template does no arithmetic and shows nothing that is not in the snapshot.
 
-use body_os_domain::assessment::{DisplayUnit, Side};
+use body_os_domain::assessment::{DisplayUnit, ReliabilityStatistic, Side};
 use body_os_domain::dashboard::muscle::{Activity, StrengthTrend, TrendReason};
 use body_os_domain::dashboard::CardSource;
 use body_os_domain::dashboard::TargetState;
@@ -29,6 +29,17 @@ fn side_text(s: Side) -> &'static str {
         Side::None => "",
         Side::Left => " · izquierdo",
         Side::Right => " · derecho",
+    }
+}
+
+/// MDC95 not published as such is derived (×1,96·√2) and says from what.
+fn derived_from(st: ReliabilityStatistic) -> &'static str {
+    match st {
+        ReliabilityStatistic::Mdc95 => "",
+        ReliabilityStatistic::Sem => " derivado del SEM",
+        ReliabilityStatistic::CvPercent => " derivado del CV",
+        ReliabilityStatistic::TypicalError => " derivado del error típico",
+        ReliabilityStatistic::Icc | ReliabilityStatistic::Mdc90 => " derivado",
     }
 }
 
@@ -124,13 +135,16 @@ fn series_view(r: &Report, s: &ReportSeries, files: &mut Vec<(String, Vec<u8>)>)
     });
     match (&m.threshold, &m.threshold_source) {
         (Some(t), src) => notes.push(format!(
-            "Error de medición: MDC95 {}{}",
+            "Error de medición: MDC95 {}{}{}",
             if t.relative {
                 format!("{} % del valor", number(t.mdc95, 1))
             } else {
                 value(t.mdc95, m.unit, m.display_step_si, wu)
             },
-            src.as_ref().map(|s| format!(" ({s})")).unwrap_or_default()
+            derived_from(t.statistic),
+            src.as_ref()
+                .map(|s| format!(" ({s}; {})", t.population))
+                .unwrap_or_default()
         )),
         (None, _) => notes.push("Sin dato de fiabilidad verificado".into()),
     }
@@ -220,7 +234,19 @@ pub(crate) fn build(r: &Report) -> View {
         "Resultados de evaluación",
         r.summary.results.to_string()
     ]));
-    facts.push(json!(["Marcas personales", r.summary.records.to_string()]));
+    let within = r
+        .records
+        .iter()
+        .filter(|x| x.assessed.status == ReportStatus::PossiblyNotSignificant)
+        .count();
+    facts.push(json!([
+        "Marcas personales",
+        if within > 0 {
+            format!("{} ({within} dentro del error)", r.summary.records)
+        } else {
+            r.summary.records.to_string()
+        }
+    ]));
     facts.push(json!([
         "Objetivos completados",
         r.summary.goals_completed.to_string()
@@ -441,7 +467,16 @@ pub(crate) fn build(r: &Report) -> View {
         .iter()
         .map(|x| {
             json!([
-                format!("{}{}", x.name, side_text(x.side)),
+                format!(
+                    "{}{}{}",
+                    x.name,
+                    side_text(x.side),
+                    if x.source == CardSource::Training {
+                        " · 1RM estimado"
+                    } else {
+                        ""
+                    }
+                ),
                 format!(
                     "{} ({})",
                     value(x.value.value, x.unit, x.display_step_si, wu),
@@ -521,7 +556,7 @@ pub(crate) fn build(r: &Report) -> View {
         "compare_text": if monthly {
             "Cada serie se compara con su valor del mes anterior, de hace 3 meses y de hace un año. Valor del mes: último resultado válido (evaluación) o mejor 1RM estimado de sesión (entrenamiento)."
         } else {
-            "Cada serie se compara con el último valor del año anterior y con su primer valor del año. La tendencia anual necesita al menos 3 medidas en el año."
+            "Cada serie se compara con el último valor del año anterior y con su primer valor del año. La comparación del inicio con el final del año necesita al menos 3 medidas en el año; no es una regresión."
         },
     });
     View { data, files }

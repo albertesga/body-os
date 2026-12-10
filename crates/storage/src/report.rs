@@ -72,6 +72,13 @@ impl Db {
         })
     }
 
+    pub fn count_reports(&self) -> Result<u32> {
+        let n: i64 = self
+            .conn()
+            .query_row("SELECT COUNT(*) FROM report", [], |r| r.get(0))?;
+        Ok(n as u32)
+    }
+
     /// Newest first.
     pub fn list_reports(&self) -> Result<Vec<ReportMeta>> {
         let conn = self.conn();

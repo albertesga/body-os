@@ -4,6 +4,7 @@ import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
 import type { Assessed } from "../../ipc/bindings/Assessed";
 import type { GoalRow } from "../../ipc/bindings/GoalRow";
 import type { MetricSection } from "../../ipc/bindings/MetricSection";
+import type { ReliabilityStatistic } from "../../ipc/bindings/ReliabilityStatistic";
 import type { Report } from "../../ipc/bindings/Report";
 import type { ReportSeries } from "../../ipc/bindings/ReportSeries";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
@@ -31,6 +32,16 @@ import {
 } from "./labels";
 
 const noop = () => {};
+
+/** An MDC95 not published as such is derived (×1,96·√2) and says from what. */
+const DERIVED_FROM: Record<ReliabilityStatistic, string> = {
+  mdc95: "",
+  sem: " derivado del SEM",
+  "cv-percent": " derivado del CV",
+  "typical-error": " derivado del error típico",
+  icc: " derivado",
+  mdc90: " derivado",
+};
 const EMPTY_SET: ReadonlySet<string> = new Set();
 
 /** Status as text plus a symbol: readable without colour. */
@@ -49,7 +60,12 @@ function SeriesBlock(props: { s: ReportSeries; wu: WeightUnit; annual: boolean }
   const m = s.meta;
   const fmt = (si: number | null | undefined) => valueText(si, m.unit, m.display_step_si, wu);
   const notes: string[] = [m.source === "training" ? "Entrenamiento · 1RM estimado (Epley)" : `Evaluación · ${EVIDENCE_LABELS[m.evidence_class].toLowerCase()}`];
-  notes.push(m.threshold ? `Error de medición: MDC95${m.threshold_source ? ` (${m.threshold_source})` : ""}` : "Sin dato de fiabilidad verificado");
+  if (m.threshold) {
+    const t = m.threshold;
+    const size = t.relative ? `${formatNumber(Math.round(t.mdc95 * 10) / 10)} % del valor` : fmt(t.mdc95);
+    const src = m.threshold_source ? ` (${m.threshold_source}; ${t.population})` : "";
+    notes.push(`Error de medición: MDC95 ${size}${DERIVED_FROM[t.statistic]}${src}`);
+  } else notes.push("Sin dato de fiabilidad verificado");
   if (m.other_sources_excluded) notes.push("Hay resultados de otro origen o método que no se mezclan aquí");
   if (m.target_si !== null) notes.push(`Objetivo ${fmt(m.target_si)}${m.target_due ? ` para el ${formatDay(m.target_due)}` : ""}`);
   const title = seriesTitle(m);
@@ -106,7 +122,7 @@ function SeriesBlock(props: { s: ReportSeries; wu: WeightUnit; annual: boolean }
       </table>
       {s.trend && (
         <p className="small">
-          Tendencia del año ({s.points_in_period} {s.points_in_period === 1 ? "medida" : "medidas"}): <StatusTag a={s.trend} />
+          Inicio → final del año ({s.points_in_period} {s.points_in_period === 1 ? "medida" : "medidas"}): <StatusTag a={s.trend} />
         </p>
       )}
     </article>
@@ -225,6 +241,7 @@ export function ReportView(props: { report: Report }) {
   const wu = r.weight_unit;
   const sections: { id: string; title: string; body: ReactNode }[] = [];
   const t = r.summary.training;
+  const within = r.records.filter((x) => x.assessed.status === "possibly-not-significant").length;
   sections.push({
     id: "summary",
     title: annual ? "Resumen del año" : "Resumen del mes",
@@ -259,7 +276,10 @@ export function ReportView(props: { report: Report }) {
           </div>
           <div>
             <dt>Marcas personales</dt>
-            <dd>{r.summary.records}</dd>
+            <dd>
+              {r.summary.records}
+              {within > 0 && <span className="muted small"> ({within} dentro del error)</span>}
+            </dd>
           </div>
           <div>
             <dt>Objetivos completados</dt>
@@ -463,7 +483,10 @@ export function ReportView(props: { report: Report }) {
             <tbody>
               {r.records.map((x) => (
                 <tr key={x.series_key}>
-                  <th scope="row">{seriesTitle(x)}</th>
+                  <th scope="row">
+                    {seriesTitle(x)}
+                    {x.source === "training" ? " · 1RM estimado" : ""}
+                  </th>
                   <td>
                     {valueText(x.value.value, x.unit, x.display_step_si, wu)} ({formatDay(x.value.on)})
                   </td>

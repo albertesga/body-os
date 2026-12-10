@@ -82,10 +82,11 @@ fn inputs() -> Vec<SeriesInput> {
         datum: 3.5,
         mdc95: 3.5 * 1.96 * std::f64::consts::SQRT_2,
         relative: true,
-        population: "adultos activos".into(),
-        source_id: "markovic-2004".into(),
+        population: "simulada".into(),
+        source_id: "sample".into(),
     });
-    cmj.threshold_source = Some("Markovic et al. 2004".into());
+    // Simulated test threshold: not a published value.
+    cmj.threshold_source = Some("fuente simulada, datos de prueba".into());
     let mut bench = meta(
         "training:barbell-bench-press",
         "Press de banca con barra",

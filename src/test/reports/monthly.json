@@ -590,10 +590,10 @@
                   "datum": 3.5,
                   "mdc95": 9.701505037879432,
                   "relative": true,
-                  "population": "adultos activos",
-                  "source_id": "markovic-2004"
+                  "population": "simulada",
+                  "source_id": "sample"
                 },
-                "threshold_source": "Markovic et al. 2004",
+                "threshold_source": "fuente simulada, datos de prueba",
                 "target_si": null,
                 "target_due": null,
                 "other_sources_excluded": false
