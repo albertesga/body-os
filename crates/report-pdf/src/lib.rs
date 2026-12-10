@@ -95,6 +95,12 @@ mod tests {
         assert!(pdf.starts_with(b"%PDF-"));
         if let Ok(dir) = std::env::var("BODYOS_PDF_OUT") {
             std::fs::write(format!("{dir}/sample-monthly.pdf"), &pdf).unwrap();
+            // Same snapshot as JSON: the frontend tests use it as their fixture.
+            std::fs::write(
+                format!("{dir}/sample-monthly.json"),
+                serde_json::to_vec_pretty(&r).unwrap(),
+            )
+            .unwrap();
         }
         assert!(pages(&pdf) >= 8, "{} pages", pages(&pdf));
     }
@@ -116,6 +122,12 @@ mod tests {
         assert!(pdf.starts_with(b"%PDF-"));
         if let Ok(dir) = std::env::var("BODYOS_PDF_OUT") {
             std::fs::write(format!("{dir}/sample-annual.pdf"), &pdf).unwrap();
+            // Same snapshot as JSON: the frontend tests use it as their fixture.
+            std::fs::write(
+                format!("{dir}/sample-annual.json"),
+                serde_json::to_vec_pretty(&r).unwrap(),
+            )
+            .unwrap();
         }
     }
 

@@ -118,9 +118,14 @@ pub fn status_label(s: ReportStatus) -> &'static str {
     }
 }
 
-/// Status with the reliability tag where it applies.
+/// Status with the reliability tag where it applies. Neutral metrics judged against
+/// their target say "Hacia/Lejos de tu objetivo", never improvement.
 pub fn assessed_label(a: &Assessed) -> String {
-    let base = status_label(a.status);
+    let base = match (a.status, a.toward_target) {
+        (ReportStatus::Improved, true) => "Hacia tu objetivo",
+        (ReportStatus::Worsened, true) => "Lejos de tu objetivo",
+        (s, _) => status_label(s),
+    };
     match a.status {
         ReportStatus::Improved | ReportStatus::Worsened if !a.reliability_known => {
             format!("{base} · sin dato de fiabilidad")
@@ -230,6 +235,7 @@ mod tests {
             abs: Some(2.0),
             pct: Some(5),
             reliability_known: false,
+            toward_target: false,
         };
         assert_eq!(
             assessed_label(&a),
@@ -240,6 +246,13 @@ mod tests {
             ..a
         };
         assert_eq!(assessed_label(&b), "Cambio posiblemente no significativo");
+        let c = Assessed {
+            status: ReportStatus::Worsened,
+            reliability_known: true,
+            toward_target: true,
+            ..b
+        };
+        assert_eq!(assessed_label(&c), "Lejos de tu objetivo");
     }
 
     #[test]

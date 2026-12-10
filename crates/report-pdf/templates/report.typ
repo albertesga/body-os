@@ -16,6 +16,8 @@
   nsig: (sym: "≈", fill: rgb("#f4f1e6"), stroke: rgb("#8a7a3d")),
   same: (sym: "=", fill: soft, stroke: rgb("#7b8794")),
   neutral: (sym: "~", fill: soft, stroke: rgb("#7b8794")),
+  toward: (sym: "→", fill: soft, stroke: rgb("#7b8794")),
+  away: (sym: "←", fill: soft, stroke: rgb("#7b8794")),
   nodata: (sym: "–", fill: white, stroke: rgb("#b8c0c8")),
 )
 
@@ -109,6 +111,7 @@
       status("same", "Sin variación"), [Igual a la precisión mostrada.],
       status("worsened", "Deterioro observado"), [Cambio en el sentido contrario a la mejora.],
       status("neutral", "Sin valoración"), [Métrica sin sentido de mejora (peso, cintura…) y sin objetivo.],
+      status("toward", "Hacia / lejos de tu objetivo"), [Métrica sin sentido de mejora con objetivo activo: solo dice si se acerca o se aleja de él.],
       status("nodata", "Sin datos suficientes"), [Falta uno de los dos valores: no se concluye nada.],
     )
   })

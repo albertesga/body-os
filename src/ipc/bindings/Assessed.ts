@@ -16,4 +16,9 @@ pct: number | null,
 /**
  * A verified threshold gave the verdict. False: "sin dato de fiabilidad".
  */
-reliability_known: boolean, };
+reliability_known: boolean, 
+/**
+ * Neutral metric (weight, waist…) judged only against its target: it reads
+ * "Hacia/Lejos de tu objetivo", never improvement or deterioration.
+ */
+toward_target: boolean, };

@@ -10,6 +10,7 @@ use body_os_domain::goals::{GoalKind, GoalStatus};
 use body_os_domain::report::format::{
     assessed_label, day, delta, duration, month_short, number, pct, period, unit_label, value,
 };
+use body_os_domain::report::status::Assessed;
 use body_os_domain::report::{
     ReferenceId, Report, ReportKind, ReportSectionId, ReportSeries, ReportStatus,
 };
@@ -42,8 +43,10 @@ fn reference_text(r: ReferenceId, label: &str) -> String {
 }
 
 /// Short status tag used for the table's mark column (readable without colour).
-fn status_tag(s: ReportStatus) -> &'static str {
-    match s {
+fn status_tag(a: &Assessed) -> &'static str {
+    match a.status {
+        ReportStatus::Improved if a.toward_target => "toward",
+        ReportStatus::Worsened if a.toward_target => "away",
         ReportStatus::Improved => "improved",
         ReportStatus::Worsened => "worsened",
         ReportStatus::PossiblyNotSignificant => "nsig",
@@ -155,7 +158,7 @@ fn series_view(r: &Report, s: &ReportSeries, files: &mut Vec<(String, Vec<u8>)>)
                 "abs": c.assessed.abs.map(|a| delta(a, m.unit, m.display_step_si, wu)).unwrap_or_else(|| "—".into()),
                 "pct": c.assessed.pct.filter(|_| m.unit != DisplayUnit::Level).map(pct).unwrap_or_else(|| "—".into()),
                 "status": assessed_label(&c.assessed),
-                "tag": status_tag(c.assessed.status),
+                "tag": status_tag(&c.assessed),
             })
         })
         .collect();
@@ -178,7 +181,7 @@ fn series_view(r: &Report, s: &ReportSeries, files: &mut Vec<(String, Vec<u8>)>)
         "chart": chart_file,
         "comparisons": comparisons,
         "trend": s.trend.as_ref().map(assessed_label),
-        "trend_tag": s.trend.as_ref().map(|t| status_tag(t.status)),
+        "trend_tag": s.trend.as_ref().map(status_tag),
         "monthly": monthly,
     })
 }
@@ -224,33 +227,28 @@ pub(crate) fn build(r: &Report) -> View {
     ]));
 
     let groups = [
-        (ReportStatus::Improved, "Mejora observada"),
-        (
-            ReportStatus::PossiblyNotSignificant,
-            "Cambio posiblemente no significativo",
-        ),
-        (ReportStatus::NoChange, "Sin variación"),
-        (ReportStatus::Worsened, "Deterioro observado"),
-        (
-            ReportStatus::NeutralChange,
-            "Cambio observado, sin valoración",
-        ),
-        (
-            ReportStatus::InsufficientData,
-            "Sin datos suficientes para comparar",
-        ),
+        ("improved", "Mejora observada"),
+        ("toward", "Hacia tu objetivo"),
+        ("nsig", "Cambio posiblemente no significativo"),
+        ("same", "Sin variación"),
+        ("worsened", "Deterioro observado"),
+        ("away", "Lejos de tu objetivo"),
+        ("neutral", "Cambio observado, sin valoración"),
+        ("nodata", "Sin datos suficientes para comparar"),
     ];
     let changes: Vec<Value> = groups
         .iter()
-        .filter_map(|(st, label)| {
+        .filter_map(|(key, label)| {
             let items: Vec<String> = r
                 .summary
                 .changes
                 .iter()
-                .filter(|c| c.assessed.status == *st)
+                .filter(|c| status_tag(&c.assessed) == *key)
                 .map(|c| {
-                    let tag = matches!(st, ReportStatus::Improved | ReportStatus::Worsened)
-                        && !c.assessed.reliability_known;
+                    let tag = matches!(
+                        c.assessed.status,
+                        ReportStatus::Improved | ReportStatus::Worsened
+                    ) && !c.assessed.reliability_known;
                     format!(
                         "{}{}",
                         c.name,
@@ -258,8 +256,7 @@ pub(crate) fn build(r: &Report) -> View {
                     )
                 })
                 .collect();
-            (!items.is_empty())
-                .then(|| json!({ "label": label, "tag": status_tag(*st), "items": items }))
+            (!items.is_empty()).then(|| json!({ "label": label, "tag": key, "items": items }))
         })
         .collect();
 

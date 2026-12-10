@@ -1,0 +1,1530 @@
+{
+  "format_version": 1,
+  "metric_version": 1,
+  "kind": "annual",
+  "period": "2026",
+  "period_from": "2026-01-01",
+  "period_to": "2026-12-31",
+  "data_until": "2026-12-10",
+  "generated_at": "2026-12-01T09:30:00Z",
+  "utc_offset_min": 60,
+  "weight_unit": "kg",
+  "summary": {
+    "training": {
+      "sessions": 89,
+      "cancelled": 11,
+      "duration_s": 358680,
+      "working_sets": 1493
+    },
+    "planned": 110,
+    "completed_planned": 88,
+    "results": 40,
+    "goals_completed": 1,
+    "records": 1,
+    "changes": [
+      {
+        "series_key": "assessment:body-mass:none",
+        "name": "Peso corporal",
+        "section": "body-composition",
+        "assessed": {
+          "status": "neutral-change",
+          "abs": -1.8,
+          "pct": -2,
+          "reliability_known": false,
+          "toward_target": false
+        }
+      },
+      {
+        "series_key": "assessment:countermovement-jump:none",
+        "name": "Salto con contramovimiento (CMJ)",
+        "section": "power",
+        "assessed": {
+          "status": "insufficient-data",
+          "abs": null,
+          "pct": null,
+          "reliability_known": false,
+          "toward_target": false
+        }
+      },
+      {
+        "series_key": "assessment:sprint-10m:none",
+        "name": "Sprint 10 m",
+        "section": "speed",
+        "assessed": {
+          "status": "insufficient-data",
+          "abs": null,
+          "pct": null,
+          "reliability_known": false,
+          "toward_target": false
+        }
+      },
+      {
+        "series_key": "assessment:grip-strength:left",
+        "name": "Dinamometría de prensión manual",
+        "section": "strength",
+        "assessed": {
+          "status": "insufficient-data",
+          "abs": null,
+          "pct": null,
+          "reliability_known": false,
+          "toward_target": false
+        }
+      },
+      {
+        "series_key": "assessment:knee-to-wall:right",
+        "name": "Rodilla a la pared",
+        "section": "mobility",
+        "assessed": {
+          "status": "insufficient-data",
+          "abs": null,
+          "pct": null,
+          "reliability_known": false,
+          "toward_target": false
+        }
+      },
+      {
+        "series_key": "training:barbell-bench-press",
+        "name": "Press de banca con barra",
+        "section": "strength",
+        "assessed": {
+          "status": "improved",
+          "abs": 12.5,
+          "pct": 15,
+          "reliability_known": false,
+          "toward_target": false
+        }
+      }
+    ]
+  },
+  "sessions": [],
+  "adherence": [],
+  "months": [
+    {
+      "month": "2026-01",
+      "totals": {
+        "sessions": 8,
+        "cancelled": 1,
+        "duration_s": 32160,
+        "working_sets": 135
+      },
+      "planned": 10,
+      "completed": 8
+    },
+    {
+      "month": "2026-02",
+      "totals": {
+        "sessions": 9,
+        "cancelled": 1,
+        "duration_s": 36720,
+        "working_sets": 149
+      },
+      "planned": 10,
+      "completed": 9
+    },
+    {
+      "month": "2026-03",
+      "totals": {
+        "sessions": 7,
+        "cancelled": 1,
+        "duration_s": 27720,
+        "working_sets": 119
+      },
+      "planned": 10,
+      "completed": 7
+    },
+    {
+      "month": "2026-04",
+      "totals": {
+        "sessions": 8,
+        "cancelled": 1,
+        "duration_s": 32160,
+        "working_sets": 135
+      },
+      "planned": 10,
+      "completed": 8
+    },
+    {
+      "month": "2026-05",
+      "totals": {
+        "sessions": 9,
+        "cancelled": 1,
+        "duration_s": 36720,
+        "working_sets": 149
+      },
+      "planned": 10,
+      "completed": 9
+    },
+    {
+      "month": "2026-06",
+      "totals": {
+        "sessions": 7,
+        "cancelled": 1,
+        "duration_s": 27720,
+        "working_sets": 119
+      },
+      "planned": 10,
+      "completed": 7
+    },
+    {
+      "month": "2026-07",
+      "totals": {
+        "sessions": 8,
+        "cancelled": 1,
+        "duration_s": 32160,
+        "working_sets": 135
+      },
+      "planned": 10,
+      "completed": 8
+    },
+    {
+      "month": "2026-08",
+      "totals": {
+        "sessions": 9,
+        "cancelled": 1,
+        "duration_s": 36720,
+        "working_sets": 149
+      },
+      "planned": 10,
+      "completed": 9
+    },
+    {
+      "month": "2026-09",
+      "totals": {
+        "sessions": 7,
+        "cancelled": 1,
+        "duration_s": 27720,
+        "working_sets": 119
+      },
+      "planned": 10,
+      "completed": 7
+    },
+    {
+      "month": "2026-10",
+      "totals": {
+        "sessions": 8,
+        "cancelled": 1,
+        "duration_s": 32160,
+        "working_sets": 135
+      },
+      "planned": 10,
+      "completed": 8
+    },
+    {
+      "month": "2026-11",
+      "totals": {
+        "sessions": 9,
+        "cancelled": 1,
+        "duration_s": 36720,
+        "working_sets": 149
+      },
+      "planned": 10,
+      "completed": 9
+    },
+    {
+      "month": "2026-12",
+      "totals": {
+        "sessions": 0,
+        "cancelled": 0,
+        "duration_s": 0,
+        "working_sets": 0
+      },
+      "planned": 0,
+      "completed": 0
+    }
+  ],
+  "sections": [
+    {
+      "id": "strength",
+      "title": "Evolución de fuerza",
+      "subsections": [
+        {
+          "id": "strength",
+          "name": "Fuerza",
+          "in_catalog": true,
+          "series": [
+            {
+              "meta": {
+                "key": "assessment:grip-strength:left",
+                "source": "assessment",
+                "ref_id": "assessment:grip-strength:left",
+                "side": "left",
+                "name": "Dinamometría de prensión manual",
+                "section": "strength",
+                "subdimension": "strength",
+                "subdimension_name": "Fuerza",
+                "unit": "kg",
+                "direction": "higher-better",
+                "evidence_class": "personal",
+                "value_rule": "latest",
+                "display_step_si": 0.1,
+                "threshold": null,
+                "threshold_source": null,
+                "target_si": null,
+                "target_due": null,
+                "other_sources_excluded": false
+              },
+              "points": [
+                {
+                  "on": "2026-08-02",
+                  "at": "2026-08-02T08:00:00Z",
+                  "value": 44.0,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-08-02"
+                },
+                {
+                  "on": "2026-11-25",
+                  "at": "2026-11-25T08:00:00Z",
+                  "value": 46.0,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-11-25"
+                }
+              ],
+              "points_in_period": 2,
+              "value": {
+                "on": "2026-11-25",
+                "at": "2026-11-25T08:00:00Z",
+                "value": 46.0,
+                "estimated": false,
+                "record": "assessment_measurement:2026-11-25"
+              },
+              "comparisons": [
+                {
+                  "reference": "previous-year",
+                  "label": "2025",
+                  "point": null,
+                  "assessed": {
+                    "status": "insufficient-data",
+                    "abs": null,
+                    "pct": null,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                },
+                {
+                  "reference": "start-of-year",
+                  "label": "2026",
+                  "point": {
+                    "on": "2026-08-02",
+                    "at": "2026-08-02T08:00:00Z",
+                    "value": 44.0,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-08-02"
+                  },
+                  "assessed": {
+                    "status": "improved",
+                    "abs": 2.0,
+                    "pct": 5,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                }
+              ],
+              "monthly_values": [
+                {
+                  "month": "2026-01",
+                  "point": null
+                },
+                {
+                  "month": "2026-02",
+                  "point": null
+                },
+                {
+                  "month": "2026-03",
+                  "point": null
+                },
+                {
+                  "month": "2026-04",
+                  "point": null
+                },
+                {
+                  "month": "2026-05",
+                  "point": null
+                },
+                {
+                  "month": "2026-06",
+                  "point": null
+                },
+                {
+                  "month": "2026-07",
+                  "point": null
+                },
+                {
+                  "month": "2026-08",
+                  "point": {
+                    "on": "2026-08-02",
+                    "at": "2026-08-02T08:00:00Z",
+                    "value": 44.0,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-08-02"
+                  }
+                },
+                {
+                  "month": "2026-09",
+                  "point": null
+                },
+                {
+                  "month": "2026-10",
+                  "point": null
+                },
+                {
+                  "month": "2026-11",
+                  "point": {
+                    "on": "2026-11-25",
+                    "at": "2026-11-25T08:00:00Z",
+                    "value": 46.0,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-11-25"
+                  }
+                },
+                {
+                  "month": "2026-12",
+                  "point": null
+                }
+              ],
+              "trend": {
+                "status": "insufficient-data",
+                "abs": null,
+                "pct": null,
+                "reliability_known": false,
+                "toward_target": false
+              },
+              "best_in_period": {
+                "on": "2026-11-25",
+                "at": "2026-11-25T08:00:00Z",
+                "value": 46.0,
+                "estimated": false,
+                "record": "assessment_measurement:2026-11-25"
+              }
+            }
+          ]
+        },
+        {
+          "id": "training-e1rm",
+          "name": "1RM estimado en entrenamiento",
+          "in_catalog": true,
+          "series": [
+            {
+              "meta": {
+                "key": "training:barbell-bench-press",
+                "source": "training",
+                "ref_id": "training:barbell-bench-press",
+                "side": "none",
+                "name": "Press de banca con barra",
+                "section": "strength",
+                "subdimension": "training-e1rm",
+                "subdimension_name": "1RM estimado en entrenamiento",
+                "unit": "kg",
+                "direction": "higher-better",
+                "evidence_class": "estimate",
+                "value_rule": "best-of-month",
+                "display_step_si": 2.5,
+                "threshold": null,
+                "threshold_source": null,
+                "target_si": 100.0,
+                "target_due": "2027-03-01",
+                "other_sources_excluded": false
+              },
+              "points": [
+                {
+                  "on": "2026-08-05",
+                  "at": "2026-08-05T08:00:00Z",
+                  "value": 90.0,
+                  "estimated": true,
+                  "record": "workout_e1rm:2026-08-05:barbell-bench-press"
+                },
+                {
+                  "on": "2026-10-07",
+                  "at": "2026-10-07T08:00:00Z",
+                  "value": 92.5,
+                  "estimated": true,
+                  "record": "workout_e1rm:2026-10-07:barbell-bench-press"
+                },
+                {
+                  "on": "2026-10-21",
+                  "at": "2026-10-21T08:00:00Z",
+                  "value": 95.0,
+                  "estimated": true,
+                  "record": "workout_e1rm:2026-10-21:barbell-bench-press"
+                },
+                {
+                  "on": "2026-11-04",
+                  "at": "2026-11-04T08:00:00Z",
+                  "value": 95.0,
+                  "estimated": true,
+                  "record": "workout_e1rm:2026-11-04:barbell-bench-press"
+                },
+                {
+                  "on": "2026-11-11",
+                  "at": "2026-11-11T08:00:00Z",
+                  "value": 97.5,
+                  "estimated": true,
+                  "record": "workout_e1rm:2026-11-11:barbell-bench-press"
+                },
+                {
+                  "on": "2026-11-25",
+                  "at": "2026-11-25T08:00:00Z",
+                  "value": 97.5,
+                  "estimated": true,
+                  "record": "workout_e1rm:2026-11-25:barbell-bench-press"
+                }
+              ],
+              "points_in_period": 6,
+              "value": {
+                "on": "2026-11-11",
+                "at": "2026-11-11T08:00:00Z",
+                "value": 97.5,
+                "estimated": true,
+                "record": "workout_e1rm:2026-11-11:barbell-bench-press"
+              },
+              "comparisons": [
+                {
+                  "reference": "previous-year",
+                  "label": "2025",
+                  "point": {
+                    "on": "2025-11-12",
+                    "at": "2025-11-12T08:00:00Z",
+                    "value": 85.0,
+                    "estimated": true,
+                    "record": "workout_e1rm:2025-11-12:barbell-bench-press"
+                  },
+                  "assessed": {
+                    "status": "improved",
+                    "abs": 12.5,
+                    "pct": 15,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                },
+                {
+                  "reference": "start-of-year",
+                  "label": "2026",
+                  "point": {
+                    "on": "2026-08-05",
+                    "at": "2026-08-05T08:00:00Z",
+                    "value": 90.0,
+                    "estimated": true,
+                    "record": "workout_e1rm:2026-08-05:barbell-bench-press"
+                  },
+                  "assessed": {
+                    "status": "improved",
+                    "abs": 7.5,
+                    "pct": 8,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                }
+              ],
+              "monthly_values": [
+                {
+                  "month": "2026-01",
+                  "point": null
+                },
+                {
+                  "month": "2026-02",
+                  "point": null
+                },
+                {
+                  "month": "2026-03",
+                  "point": null
+                },
+                {
+                  "month": "2026-04",
+                  "point": null
+                },
+                {
+                  "month": "2026-05",
+                  "point": null
+                },
+                {
+                  "month": "2026-06",
+                  "point": null
+                },
+                {
+                  "month": "2026-07",
+                  "point": null
+                },
+                {
+                  "month": "2026-08",
+                  "point": {
+                    "on": "2026-08-05",
+                    "at": "2026-08-05T08:00:00Z",
+                    "value": 90.0,
+                    "estimated": true,
+                    "record": "workout_e1rm:2026-08-05:barbell-bench-press"
+                  }
+                },
+                {
+                  "month": "2026-09",
+                  "point": null
+                },
+                {
+                  "month": "2026-10",
+                  "point": {
+                    "on": "2026-10-21",
+                    "at": "2026-10-21T08:00:00Z",
+                    "value": 95.0,
+                    "estimated": true,
+                    "record": "workout_e1rm:2026-10-21:barbell-bench-press"
+                  }
+                },
+                {
+                  "month": "2026-11",
+                  "point": {
+                    "on": "2026-11-11",
+                    "at": "2026-11-11T08:00:00Z",
+                    "value": 97.5,
+                    "estimated": true,
+                    "record": "workout_e1rm:2026-11-11:barbell-bench-press"
+                  }
+                },
+                {
+                  "month": "2026-12",
+                  "point": null
+                }
+              ],
+              "trend": {
+                "status": "improved",
+                "abs": 7.5,
+                "pct": 8,
+                "reliability_known": false,
+                "toward_target": false
+              },
+              "best_in_period": {
+                "on": "2026-11-11",
+                "at": "2026-11-11T08:00:00Z",
+                "value": 97.5,
+                "estimated": true,
+                "record": "workout_e1rm:2026-11-11:barbell-bench-press"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muscular",
+      "title": "Evolución muscular",
+      "subsections": []
+    },
+    {
+      "id": "power",
+      "title": "Potencia",
+      "subsections": [
+        {
+          "id": "power",
+          "name": "Potencia",
+          "in_catalog": true,
+          "series": [
+            {
+              "meta": {
+                "key": "assessment:countermovement-jump:none",
+                "source": "assessment",
+                "ref_id": "assessment:countermovement-jump:none",
+                "side": "none",
+                "name": "Salto con contramovimiento (CMJ)",
+                "section": "power",
+                "subdimension": "power",
+                "subdimension_name": "Potencia",
+                "unit": "cm",
+                "direction": "higher-better",
+                "evidence_class": "validated",
+                "value_rule": "latest",
+                "display_step_si": 0.001,
+                "threshold": {
+                  "statistic": "cv-percent",
+                  "datum": 3.5,
+                  "mdc95": 9.701505037879432,
+                  "relative": true,
+                  "population": "adultos activos",
+                  "source_id": "markovic-2004"
+                },
+                "threshold_source": "Markovic et al. 2004",
+                "target_si": null,
+                "target_due": null,
+                "other_sources_excluded": false
+              },
+              "points": [
+                {
+                  "on": "2026-05-10",
+                  "at": "2026-05-10T08:00:00Z",
+                  "value": 0.372,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-05-10"
+                },
+                {
+                  "on": "2026-08-10",
+                  "at": "2026-08-10T08:00:00Z",
+                  "value": 0.381,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-08-10"
+                },
+                {
+                  "on": "2026-10-09",
+                  "at": "2026-10-09T08:00:00Z",
+                  "value": 0.384,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-10-09"
+                },
+                {
+                  "on": "2026-11-14",
+                  "at": "2026-11-14T08:00:00Z",
+                  "value": 0.391,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-11-14"
+                }
+              ],
+              "points_in_period": 4,
+              "value": {
+                "on": "2026-11-14",
+                "at": "2026-11-14T08:00:00Z",
+                "value": 0.391,
+                "estimated": false,
+                "record": "assessment_measurement:2026-11-14"
+              },
+              "comparisons": [
+                {
+                  "reference": "previous-year",
+                  "label": "2025",
+                  "point": null,
+                  "assessed": {
+                    "status": "insufficient-data",
+                    "abs": null,
+                    "pct": null,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                },
+                {
+                  "reference": "start-of-year",
+                  "label": "2026",
+                  "point": {
+                    "on": "2026-05-10",
+                    "at": "2026-05-10T08:00:00Z",
+                    "value": 0.372,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-05-10"
+                  },
+                  "assessed": {
+                    "status": "possibly-not-significant",
+                    "abs": 0.019,
+                    "pct": 5,
+                    "reliability_known": true,
+                    "toward_target": false
+                  }
+                }
+              ],
+              "monthly_values": [
+                {
+                  "month": "2026-01",
+                  "point": null
+                },
+                {
+                  "month": "2026-02",
+                  "point": null
+                },
+                {
+                  "month": "2026-03",
+                  "point": null
+                },
+                {
+                  "month": "2026-04",
+                  "point": null
+                },
+                {
+                  "month": "2026-05",
+                  "point": {
+                    "on": "2026-05-10",
+                    "at": "2026-05-10T08:00:00Z",
+                    "value": 0.372,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-05-10"
+                  }
+                },
+                {
+                  "month": "2026-06",
+                  "point": null
+                },
+                {
+                  "month": "2026-07",
+                  "point": null
+                },
+                {
+                  "month": "2026-08",
+                  "point": {
+                    "on": "2026-08-10",
+                    "at": "2026-08-10T08:00:00Z",
+                    "value": 0.381,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-08-10"
+                  }
+                },
+                {
+                  "month": "2026-09",
+                  "point": null
+                },
+                {
+                  "month": "2026-10",
+                  "point": {
+                    "on": "2026-10-09",
+                    "at": "2026-10-09T08:00:00Z",
+                    "value": 0.384,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-10-09"
+                  }
+                },
+                {
+                  "month": "2026-11",
+                  "point": {
+                    "on": "2026-11-14",
+                    "at": "2026-11-14T08:00:00Z",
+                    "value": 0.391,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-11-14"
+                  }
+                },
+                {
+                  "month": "2026-12",
+                  "point": null
+                }
+              ],
+              "trend": {
+                "status": "possibly-not-significant",
+                "abs": 0.019,
+                "pct": 5,
+                "reliability_known": true,
+                "toward_target": false
+              },
+              "best_in_period": {
+                "on": "2026-11-14",
+                "at": "2026-11-14T08:00:00Z",
+                "value": 0.391,
+                "estimated": false,
+                "record": "assessment_measurement:2026-11-14"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "speed",
+      "title": "Velocidad",
+      "subsections": [
+        {
+          "id": "sprint",
+          "name": "Sprint",
+          "in_catalog": true,
+          "series": [
+            {
+              "meta": {
+                "key": "assessment:sprint-10m:none",
+                "source": "assessment",
+                "ref_id": "assessment:sprint-10m:none",
+                "side": "none",
+                "name": "Sprint 10 m",
+                "section": "speed",
+                "subdimension": "sprint",
+                "subdimension_name": "Sprint",
+                "unit": "s",
+                "direction": "lower-better",
+                "evidence_class": "personal",
+                "value_rule": "latest",
+                "display_step_si": 0.01,
+                "threshold": null,
+                "threshold_source": null,
+                "target_si": null,
+                "target_due": null,
+                "other_sources_excluded": false
+              },
+              "points": [
+                {
+                  "on": "2026-10-09",
+                  "at": "2026-10-09T08:00:00Z",
+                  "value": 1.88,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-10-09"
+                },
+                {
+                  "on": "2026-11-14",
+                  "at": "2026-11-14T08:00:00Z",
+                  "value": 1.93,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-11-14"
+                }
+              ],
+              "points_in_period": 2,
+              "value": {
+                "on": "2026-11-14",
+                "at": "2026-11-14T08:00:00Z",
+                "value": 1.93,
+                "estimated": false,
+                "record": "assessment_measurement:2026-11-14"
+              },
+              "comparisons": [
+                {
+                  "reference": "previous-year",
+                  "label": "2025",
+                  "point": null,
+                  "assessed": {
+                    "status": "insufficient-data",
+                    "abs": null,
+                    "pct": null,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                },
+                {
+                  "reference": "start-of-year",
+                  "label": "2026",
+                  "point": {
+                    "on": "2026-10-09",
+                    "at": "2026-10-09T08:00:00Z",
+                    "value": 1.88,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-10-09"
+                  },
+                  "assessed": {
+                    "status": "worsened",
+                    "abs": 0.05,
+                    "pct": 3,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                }
+              ],
+              "monthly_values": [
+                {
+                  "month": "2026-01",
+                  "point": null
+                },
+                {
+                  "month": "2026-02",
+                  "point": null
+                },
+                {
+                  "month": "2026-03",
+                  "point": null
+                },
+                {
+                  "month": "2026-04",
+                  "point": null
+                },
+                {
+                  "month": "2026-05",
+                  "point": null
+                },
+                {
+                  "month": "2026-06",
+                  "point": null
+                },
+                {
+                  "month": "2026-07",
+                  "point": null
+                },
+                {
+                  "month": "2026-08",
+                  "point": null
+                },
+                {
+                  "month": "2026-09",
+                  "point": null
+                },
+                {
+                  "month": "2026-10",
+                  "point": {
+                    "on": "2026-10-09",
+                    "at": "2026-10-09T08:00:00Z",
+                    "value": 1.88,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-10-09"
+                  }
+                },
+                {
+                  "month": "2026-11",
+                  "point": {
+                    "on": "2026-11-14",
+                    "at": "2026-11-14T08:00:00Z",
+                    "value": 1.93,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-11-14"
+                  }
+                },
+                {
+                  "month": "2026-12",
+                  "point": null
+                }
+              ],
+              "trend": {
+                "status": "insufficient-data",
+                "abs": null,
+                "pct": null,
+                "reliability_known": false,
+                "toward_target": false
+              },
+              "best_in_period": {
+                "on": "2026-10-09",
+                "at": "2026-10-09T08:00:00Z",
+                "value": 1.88,
+                "estimated": false,
+                "record": "assessment_measurement:2026-10-09"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cardio",
+      "title": "Cardio y VO2max",
+      "subsections": []
+    },
+    {
+      "id": "mobility",
+      "title": "Movilidad",
+      "subsections": [
+        {
+          "id": "ankle",
+          "name": "Tobillo",
+          "in_catalog": true,
+          "series": [
+            {
+              "meta": {
+                "key": "assessment:knee-to-wall:right",
+                "source": "assessment",
+                "ref_id": "assessment:knee-to-wall:right",
+                "side": "right",
+                "name": "Rodilla a la pared",
+                "section": "mobility",
+                "subdimension": "ankle",
+                "subdimension_name": "Tobillo",
+                "unit": "cm",
+                "direction": "higher-better",
+                "evidence_class": "personal",
+                "value_rule": "latest",
+                "display_step_si": 0.001,
+                "threshold": null,
+                "threshold_source": null,
+                "target_si": null,
+                "target_due": null,
+                "other_sources_excluded": false
+              },
+              "points": [
+                {
+                  "on": "2026-10-20",
+                  "at": "2026-10-20T08:00:00Z",
+                  "value": 0.112,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-10-20"
+                },
+                {
+                  "on": "2026-11-20",
+                  "at": "2026-11-20T08:00:00Z",
+                  "value": 0.112,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-11-20"
+                }
+              ],
+              "points_in_period": 2,
+              "value": {
+                "on": "2026-11-20",
+                "at": "2026-11-20T08:00:00Z",
+                "value": 0.112,
+                "estimated": false,
+                "record": "assessment_measurement:2026-11-20"
+              },
+              "comparisons": [
+                {
+                  "reference": "previous-year",
+                  "label": "2025",
+                  "point": null,
+                  "assessed": {
+                    "status": "insufficient-data",
+                    "abs": null,
+                    "pct": null,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                },
+                {
+                  "reference": "start-of-year",
+                  "label": "2026",
+                  "point": {
+                    "on": "2026-10-20",
+                    "at": "2026-10-20T08:00:00Z",
+                    "value": 0.112,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-10-20"
+                  },
+                  "assessed": {
+                    "status": "no-change",
+                    "abs": 0.0,
+                    "pct": 0,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                }
+              ],
+              "monthly_values": [
+                {
+                  "month": "2026-01",
+                  "point": null
+                },
+                {
+                  "month": "2026-02",
+                  "point": null
+                },
+                {
+                  "month": "2026-03",
+                  "point": null
+                },
+                {
+                  "month": "2026-04",
+                  "point": null
+                },
+                {
+                  "month": "2026-05",
+                  "point": null
+                },
+                {
+                  "month": "2026-06",
+                  "point": null
+                },
+                {
+                  "month": "2026-07",
+                  "point": null
+                },
+                {
+                  "month": "2026-08",
+                  "point": null
+                },
+                {
+                  "month": "2026-09",
+                  "point": null
+                },
+                {
+                  "month": "2026-10",
+                  "point": {
+                    "on": "2026-10-20",
+                    "at": "2026-10-20T08:00:00Z",
+                    "value": 0.112,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-10-20"
+                  }
+                },
+                {
+                  "month": "2026-11",
+                  "point": {
+                    "on": "2026-11-20",
+                    "at": "2026-11-20T08:00:00Z",
+                    "value": 0.112,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-11-20"
+                  }
+                },
+                {
+                  "month": "2026-12",
+                  "point": null
+                }
+              ],
+              "trend": {
+                "status": "insufficient-data",
+                "abs": null,
+                "pct": null,
+                "reliability_known": false,
+                "toward_target": false
+              },
+              "best_in_period": {
+                "on": "2026-10-20",
+                "at": "2026-10-20T08:00:00Z",
+                "value": 0.112,
+                "estimated": false,
+                "record": "assessment_measurement:2026-10-20"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "balance",
+      "title": "Equilibrio",
+      "subsections": [
+        {
+          "id": "balance",
+          "name": "Equilibrio",
+          "in_catalog": false,
+          "series": []
+        }
+      ]
+    },
+    {
+      "id": "body-composition",
+      "title": "Composición corporal",
+      "subsections": [
+        {
+          "id": "weight",
+          "name": "Peso",
+          "in_catalog": true,
+          "series": [
+            {
+              "meta": {
+                "key": "assessment:body-mass:none",
+                "source": "assessment",
+                "ref_id": "assessment:body-mass:none",
+                "side": "none",
+                "name": "Peso corporal",
+                "section": "body-composition",
+                "subdimension": "weight",
+                "subdimension_name": "Peso",
+                "unit": "kg",
+                "direction": "neutral",
+                "evidence_class": "personal",
+                "value_rule": "latest",
+                "display_step_si": 0.1,
+                "threshold": null,
+                "threshold_source": null,
+                "target_si": null,
+                "target_due": null,
+                "other_sources_excluded": false
+              },
+              "points": [
+                {
+                  "on": "2026-03-02",
+                  "at": "2026-03-02T08:00:00Z",
+                  "value": 75.6,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-03-02"
+                },
+                {
+                  "on": "2026-08-15",
+                  "at": "2026-08-15T08:00:00Z",
+                  "value": 75.1,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-08-15"
+                },
+                {
+                  "on": "2026-10-12",
+                  "at": "2026-10-12T08:00:00Z",
+                  "value": 74.8,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-10-12"
+                },
+                {
+                  "on": "2026-11-03",
+                  "at": "2026-11-03T08:00:00Z",
+                  "value": 74.9,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-11-03"
+                },
+                {
+                  "on": "2026-11-28",
+                  "at": "2026-11-28T08:00:00Z",
+                  "value": 74.2,
+                  "estimated": false,
+                  "record": "assessment_measurement:2026-11-28"
+                }
+              ],
+              "points_in_period": 5,
+              "value": {
+                "on": "2026-11-28",
+                "at": "2026-11-28T08:00:00Z",
+                "value": 74.2,
+                "estimated": false,
+                "record": "assessment_measurement:2026-11-28"
+              },
+              "comparisons": [
+                {
+                  "reference": "previous-year",
+                  "label": "2025",
+                  "point": {
+                    "on": "2025-11-20",
+                    "at": "2025-11-20T08:00:00Z",
+                    "value": 76.0,
+                    "estimated": false,
+                    "record": "assessment_measurement:2025-11-20"
+                  },
+                  "assessed": {
+                    "status": "neutral-change",
+                    "abs": -1.8,
+                    "pct": -2,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                },
+                {
+                  "reference": "start-of-year",
+                  "label": "2026",
+                  "point": {
+                    "on": "2026-03-02",
+                    "at": "2026-03-02T08:00:00Z",
+                    "value": 75.6,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-03-02"
+                  },
+                  "assessed": {
+                    "status": "neutral-change",
+                    "abs": -1.4,
+                    "pct": -2,
+                    "reliability_known": false,
+                    "toward_target": false
+                  }
+                }
+              ],
+              "monthly_values": [
+                {
+                  "month": "2026-01",
+                  "point": null
+                },
+                {
+                  "month": "2026-02",
+                  "point": null
+                },
+                {
+                  "month": "2026-03",
+                  "point": {
+                    "on": "2026-03-02",
+                    "at": "2026-03-02T08:00:00Z",
+                    "value": 75.6,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-03-02"
+                  }
+                },
+                {
+                  "month": "2026-04",
+                  "point": null
+                },
+                {
+                  "month": "2026-05",
+                  "point": null
+                },
+                {
+                  "month": "2026-06",
+                  "point": null
+                },
+                {
+                  "month": "2026-07",
+                  "point": null
+                },
+                {
+                  "month": "2026-08",
+                  "point": {
+                    "on": "2026-08-15",
+                    "at": "2026-08-15T08:00:00Z",
+                    "value": 75.1,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-08-15"
+                  }
+                },
+                {
+                  "month": "2026-09",
+                  "point": null
+                },
+                {
+                  "month": "2026-10",
+                  "point": {
+                    "on": "2026-10-12",
+                    "at": "2026-10-12T08:00:00Z",
+                    "value": 74.8,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-10-12"
+                  }
+                },
+                {
+                  "month": "2026-11",
+                  "point": {
+                    "on": "2026-11-28",
+                    "at": "2026-11-28T08:00:00Z",
+                    "value": 74.2,
+                    "estimated": false,
+                    "record": "assessment_measurement:2026-11-28"
+                  }
+                },
+                {
+                  "month": "2026-12",
+                  "point": null
+                }
+              ],
+              "trend": {
+                "status": "neutral-change",
+                "abs": -1.4,
+                "pct": -2,
+                "reliability_known": false,
+                "toward_target": false
+              },
+              "best_in_period": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "muscles": [
+    {
+      "region_id": "pectoralis-major-sternocostal",
+      "muscle_id": "pectoralis-major",
+      "name": "Pectoral mayor (esternocostal)",
+      "direct_sets": 24,
+      "indirect_sets": 6,
+      "activity": "trained",
+      "trend": "improving",
+      "trend_reason": null,
+      "reference_exercise_id": "barbell-bench-press",
+      "reference_sessions": 4
+    },
+    {
+      "region_id": "quadriceps",
+      "muscle_id": "quadriceps",
+      "name": "Cuádriceps",
+      "direct_sets": 20,
+      "indirect_sets": 0,
+      "activity": "assessed",
+      "trend": "stalled",
+      "trend_reason": null,
+      "reference_exercise_id": "back-squat",
+      "reference_sessions": 4
+    }
+  ],
+  "regions": [
+    {
+      "region_id": "pectoralis-major-sternocostal",
+      "muscle_id": "pectoralis-major",
+      "activity": "trained",
+      "trend": "improving",
+      "trend_reason": null,
+      "reference_exercise_id": null,
+      "sessions": 4
+    },
+    {
+      "region_id": "pectoralis-major-clavicular",
+      "muscle_id": "pectoralis-major",
+      "activity": "trained",
+      "trend": "improving",
+      "trend_reason": null,
+      "reference_exercise_id": null,
+      "sessions": 4
+    },
+    {
+      "region_id": "quadriceps",
+      "muscle_id": "quadriceps",
+      "activity": "assessed",
+      "trend": "stalled",
+      "trend_reason": null,
+      "reference_exercise_id": null,
+      "sessions": 4
+    },
+    {
+      "region_id": "gluteus-maximus",
+      "muscle_id": "gluteus-maximus",
+      "activity": "trained",
+      "trend": null,
+      "trend_reason": null,
+      "reference_exercise_id": null,
+      "sessions": 4
+    },
+    {
+      "region_id": "latissimus-dorsi",
+      "muscle_id": "latissimus-dorsi",
+      "activity": "selected-untrained",
+      "trend": null,
+      "trend_reason": null,
+      "reference_exercise_id": null,
+      "sessions": 4
+    },
+    {
+      "region_id": "deltoid-anterior",
+      "muscle_id": "deltoid-anterior",
+      "activity": "trained",
+      "trend": null,
+      "trend_reason": null,
+      "reference_exercise_id": null,
+      "sessions": 4
+    }
+  ],
+  "goals": [
+    {
+      "goal_id": 1,
+      "title": "Press de banca 100 kg",
+      "kind": "performance",
+      "priority": "high",
+      "status": "active",
+      "state": "near",
+      "progress_pct": 83,
+      "display_unit": "kg",
+      "display_step_si": 2.5,
+      "start_si": 85.0,
+      "current_si": 97.5,
+      "target_si": 100.0,
+      "stages_reached": null,
+      "stages_total": null,
+      "due_date": "2026-12-20",
+      "created_at": "2026-06-01T10:00:00Z",
+      "completed_at": null,
+      "completed_in_period": false,
+      "attempts_in_period": 0,
+      "successful_attempts_in_period": 0,
+      "stages_reached_in_period": [],
+      "record": "goal:1"
+    },
+    {
+      "goal_id": 2,
+      "title": "Dominada estricta",
+      "kind": "skill",
+      "priority": "medium",
+      "status": "completed",
+      "state": "reached",
+      "progress_pct": 100,
+      "display_unit": null,
+      "display_step_si": null,
+      "start_si": null,
+      "current_si": null,
+      "target_si": null,
+      "stages_reached": 5,
+      "stages_total": 5,
+      "due_date": null,
+      "created_at": "2026-03-01T10:00:00Z",
+      "completed_at": "2026-11-20T18:00:00Z",
+      "completed_in_period": true,
+      "attempts_in_period": 6,
+      "successful_attempts_in_period": 3,
+      "stages_reached_in_period": [
+        "Dominada estricta"
+      ],
+      "record": "goal:2"
+    }
+  ],
+  "records": [
+    {
+      "series_key": "training:barbell-bench-press",
+      "name": "Press de banca con barra",
+      "section": "strength",
+      "source": "training",
+      "side": "none",
+      "unit": "kg",
+      "display_step_si": 2.5,
+      "value": {
+        "on": "2026-11-11",
+        "at": "2026-11-11T08:00:00Z",
+        "value": 97.5,
+        "estimated": true,
+        "record": "workout_e1rm:2026-11-11:barbell-bench-press"
+      },
+      "previous_best": {
+        "on": "2025-11-12",
+        "at": "2025-11-12T08:00:00Z",
+        "value": 85.0,
+        "estimated": true,
+        "record": "workout_e1rm:2025-11-12:barbell-bench-press"
+      },
+      "assessed": {
+        "status": "improved",
+        "abs": 12.5,
+        "pct": 15,
+        "reliability_known": false,
+        "toward_target": false
+      }
+    }
+  ],
+  "missing": [],
+  "priorities": [],
+  "sources": []
+}

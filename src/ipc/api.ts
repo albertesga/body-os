@@ -47,6 +47,10 @@ import type { TrainingSettings } from "./bindings/TrainingSettings";
 import type { WeightUnit } from "./bindings/WeightUnit";
 import type { WorkoutView } from "./bindings/WorkoutView";
 import type { DashboardView } from "./bindings/DashboardView";
+import type { ExportFormat } from "./bindings/ExportFormat";
+import type { ExportOutcome } from "./bindings/ExportOutcome";
+import type { Report } from "./bindings/Report";
+import type { ReportMeta } from "./bindings/ReportMeta";
 import type { MetricTarget } from "./bindings/MetricTarget";
 import type { MusclePerformance } from "./bindings/MusclePerformance";
 import type { PeriodKind } from "./bindings/PeriodKind";
@@ -156,6 +160,16 @@ export const api = {
   attachGoalMedia: (attemptId: number) => invoke<GoalMedia | null>("attach_goal_media", { attemptId }),
   deleteGoalMedia: (mediaId: number, today: string) =>
     invoke<GoalDetail>("delete_goal_media", { mediaId, today, utcOffsetMin: utcOffsetMin() }),
+  // Reports: an immutable snapshot is stored when generated; reads never recompute.
+  generateMonthlyReport: (month: string, today: string) =>
+    invoke<ReportMeta>("generate_monthly_report", { month, today, utcOffsetMin: utcOffsetMin() }),
+  generateAnnualReport: (year: number, today: string) =>
+    invoke<ReportMeta>("generate_annual_report", { year, today, utcOffsetMin: utcOffsetMin() }),
+  listReports: () => invoke<ReportMeta[]>("list_reports"),
+  getReport: (reportId: number) => invoke<Report>("get_report", { reportId }),
+  deleteReport: (reportId: number) => invoke<null>("delete_report", { reportId }),
+  /** Opens the save dialog in Rust; the WebView only learns the file name. */
+  exportReport: (reportId: number, format: ExportFormat) => invoke<ExportOutcome>("export_report", { reportId, format }),
 };
 
 export function isAppError(e: unknown): e is AppError {

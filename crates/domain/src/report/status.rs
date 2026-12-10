@@ -33,6 +33,10 @@ pub struct Assessed {
     pub pct: Option<i32>,
     /// A verified threshold gave the verdict. False: "sin dato de fiabilidad".
     pub reliability_known: bool,
+    /// Neutral metric (weight, waist…) judged only against its target: it reads
+    /// "Hacia/Lejos de tu objetivo", never improvement or deterioration.
+    #[serde(default)]
+    pub toward_target: bool,
 }
 
 impl Assessed {
@@ -42,6 +46,7 @@ impl Assessed {
             abs: None,
             pct: None,
             reliability_known: false,
+            toward_target: false,
         }
     }
 }
@@ -74,6 +79,7 @@ pub fn classify(
         abs: Some(ch.abs),
         pct: ch.pct,
         reliability_known: v != ErrorVerdict::Unknown,
+        toward_target: false,
     }
 }
 

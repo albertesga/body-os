@@ -12,7 +12,7 @@ use ts_rs::TS;
 
 use super::period::Month;
 use super::sections::ReportSectionId;
-use super::status::{classify, Assessed};
+use super::status::{classify, Assessed, ReportStatus};
 use crate::assessment::compare::Threshold;
 use crate::assessment::{Direction, DisplayUnit, EvidenceClass, Side};
 use crate::dashboard::card::{better, effective_direction};
@@ -228,14 +228,18 @@ fn compare(
     let assessed = match point {
         Some(p) => {
             let dir = effective_direction(meta.direction, target, Some(p.value));
-            classify(
+            let mut a = classify(
                 current.value,
                 p.value,
                 meta.unit,
                 meta.display_step_si,
                 dir,
                 meta.threshold.as_ref(),
-            )
+            );
+            // A neutral metric only gets a direction from its target (dashboard rule).
+            a.toward_target = meta.direction == Direction::Neutral
+                && matches!(a.status, ReportStatus::Improved | ReportStatus::Worsened);
+            a
         }
         None => Assessed::insufficient(),
     };
@@ -576,6 +580,11 @@ pub(crate) mod tests {
         )
         .unwrap();
         assert_eq!(s.comparisons[0].assessed.status, ReportStatus::Improved);
+        assert!(s.comparisons[0].assessed.toward_target);
+        assert_eq!(
+            crate::report::format::assessed_label(&s.comparisons[0].assessed),
+            "Hacia tu objetivo · sin dato de fiabilidad"
+        );
     }
 
     #[test]

@@ -7,7 +7,7 @@ use ts_rs::TS;
 
 use super::adherence::WeekAdherence;
 use super::sections::{ReportSectionId, METRIC_SECTIONS};
-use super::status::ReportStatus;
+use super::status::{Assessed, ReportStatus};
 use super::SummaryEntry;
 use crate::civil_date::CivilDate;
 
@@ -36,7 +36,9 @@ impl PriorityRule {
             PriorityRule::TargetDue => {
                 "Objetivo de métrica que vence en los próximos 60 días (umbral de producto)"
             }
-            PriorityRule::Worsened => "Deterioro observado frente a la referencia principal",
+            PriorityRule::Worsened => {
+                "Deterioro observado, o lejos de tu objetivo, frente a la referencia principal"
+            }
             PriorityRule::SectionUnmeasured => {
                 "Sin ninguna medida en los últimos 3 meses (umbral de producto)"
             }
@@ -112,7 +114,7 @@ pub fn priorities(i: &PriorityInput) -> Vec<Priority> {
             subject: c.name.clone(),
             date: None,
             reference: Some(c.series_key.clone()),
-            detail: (!c.assessed.reliability_known).then(|| "sin dato de fiabilidad".to_string()),
+            detail: worsened_detail(&c.assessed),
         });
     }
     let cutoff =
@@ -146,6 +148,18 @@ pub fn priorities(i: &PriorityInput) -> Vec<Priority> {
         });
     }
     out
+}
+
+/// "Lejos de tu objetivo" for neutral metrics, plus the reliability tag.
+fn worsened_detail(a: &Assessed) -> Option<String> {
+    let mut parts = Vec::new();
+    if a.toward_target {
+        parts.push("lejos de tu objetivo");
+    }
+    if !a.reliability_known {
+        parts.push("sin dato de fiabilidad");
+    }
+    (!parts.is_empty()).then(|| parts.join(" · "))
 }
 
 #[cfg(test)]
@@ -215,6 +229,7 @@ mod tests {
                 abs: Some(0.05),
                 pct: Some(3),
                 reliability_known: false,
+                toward_target: false,
             },
         }];
         let weeks = vec![WeekAdherence {
