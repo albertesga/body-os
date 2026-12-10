@@ -3,6 +3,7 @@ mod commands;
 mod error;
 mod exercises;
 mod plan;
+mod workout;
 
 use body_os_storage::Db;
 use tauri::Manager;
@@ -48,6 +49,27 @@ pub fn run() {
             calendar::add_calendar_entry,
             calendar::update_calendar_entry,
             calendar::delete_calendar_entry,
+            workout::get_active_workout,
+            workout::get_workout,
+            workout::start_workout,
+            workout::save_workout_set,
+            workout::complete_workout_set,
+            workout::delete_workout_set,
+            workout::add_workout_set,
+            workout::substitute_workout_exercise,
+            workout::skip_workout_exercise,
+            workout::add_workout_exercise,
+            workout::reorder_workout_exercises,
+            workout::control_rest_timer,
+            workout::set_workout_note,
+            workout::finish_workout,
+            workout::cancel_workout,
+            workout::decide_progression,
+            workout::list_workout_history,
+            workout::get_exercise_progress,
+            workout::compare_exercise_periods,
+            workout::get_training_settings,
+            workout::save_training_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");

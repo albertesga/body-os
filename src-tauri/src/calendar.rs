@@ -31,7 +31,21 @@ pub struct CalendarView {
     /// Next pending strength session from today (may be outside the range).
     pub next_session: Option<CalendarEntry>,
     pub pattern: Vec<PatternSlot>,
+    /// Entries of the range with a workout record.
+    pub workouts: Vec<EntryWorkout>,
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct EntryWorkout {
+    pub entry_id: u32,
+    /// Completed workout to open from the calendar.
+    pub workout_id: Option<u32>,
+    /// Only a cancelled workout: partial record, the entry stays pending.
+    pub partial: bool,
+}
+
+const LOGGED: &str = "Esta sesión tiene un registro de entrenamiento: no se puede mover, omitir, reabrir ni completar a mano.";
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -139,11 +153,30 @@ impl AppState {
         });
         let (fs, ts) = (from.to_string(), to.to_string());
         all.retain(|e| e.date >= fs && e.date < ts);
+        let ids: Vec<u32> = all
+            .iter()
+            .filter(|e| e.kind == EntryKind::Strength)
+            .map(|e| e.id)
+            .collect();
+        let partial = db.entries_with_partial_record(&ids)?;
+        let mut workouts = Vec::new();
+        for id in ids {
+            let workout_id = db.entry_completed_workout(id)?;
+            let is_partial = workout_id.is_none() && partial.contains(&id);
+            if workout_id.is_some() || is_partial {
+                workouts.push(EntryWorkout {
+                    entry_id: id,
+                    workout_id,
+                    partial: is_partial,
+                });
+            }
+        }
         Ok(CalendarView {
             entries: all,
             weeks,
             next_session: next,
             pattern: db.weekly_pattern()?,
+            workouts,
         })
     }
 
@@ -196,6 +229,10 @@ impl AppState {
     ) -> Result<EntryChangeResult, AppError> {
         let entry = self.entry_or_err(id)?;
         let db = self.db()?;
+        let (_, logged) = db.calendar_entry_workouts(id)?;
+        if logged && !matches!(action, EntryAction::Note { .. }) {
+            return Err(ValidationError::new("id", LOGGED).into());
+        }
         match action {
             EntryAction::Move { date } => {
                 let to = CivilDate::parse_field(&date, "date")?;
@@ -255,6 +292,13 @@ impl AppState {
         confirmed: bool,
     ) -> Result<EntryChangeResult, AppError> {
         let entry = self.entry_or_err(id)?;
+        if self.db()?.calendar_entry_workouts(id)?.0 {
+            return Err(ValidationError::new(
+                "id",
+                "Esta sesión tiene un registro y no se puede borrar.",
+            )
+            .into());
+        }
         if entry.status == EntryStatus::Completed {
             return Err(ValidationError::new(
                 "id",

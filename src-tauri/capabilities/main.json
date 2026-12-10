@@ -36,6 +36,27 @@
     "allow-save-weekly-pattern",
     "allow-add-calendar-entry",
     "allow-update-calendar-entry",
-    "allow-delete-calendar-entry"
+    "allow-delete-calendar-entry",
+    "allow-get-active-workout",
+    "allow-get-workout",
+    "allow-start-workout",
+    "allow-save-workout-set",
+    "allow-complete-workout-set",
+    "allow-delete-workout-set",
+    "allow-add-workout-set",
+    "allow-substitute-workout-exercise",
+    "allow-skip-workout-exercise",
+    "allow-add-workout-exercise",
+    "allow-reorder-workout-exercises",
+    "allow-control-rest-timer",
+    "allow-set-workout-note",
+    "allow-finish-workout",
+    "allow-cancel-workout",
+    "allow-decide-progression",
+    "allow-list-workout-history",
+    "allow-get-exercise-progress",
+    "allow-compare-exercise-periods",
+    "allow-get-training-settings",
+    "allow-save-training-settings"
   ]
 }
