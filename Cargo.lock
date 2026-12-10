@@ -273,6 +273,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "body-os-import-service"
+version = "0.1.0"
+dependencies = [
+ "body-os-domain",
+ "body-os-import",
+ "body-os-storage",
+ "getrandom 0.4.4",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "ts-rs",
+]
+
+[[package]]
 name = "body-os-report-pdf"
 version = "0.1.0"
 dependencies = [

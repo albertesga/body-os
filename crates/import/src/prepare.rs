@@ -95,10 +95,10 @@ impl Prepared {
     }
 }
 
-struct Collector {
+struct Collector<'a> {
     p: Prepared,
     agg: BTreeMap<(Kind, String, String), DailyAgg>,
-    cancel: &'static AtomicBool,
+    cancel: &'a AtomicBool,
 }
 
 fn fmt_value(v: f64) -> String {
@@ -106,7 +106,7 @@ fn fmt_value(v: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
-impl Collector {
+impl Collector<'_> {
     fn note_time(&mut self, t: &str) {
         if self.p.first_utc.as_deref().is_none_or(|f| t < f) {
             self.p.first_utc = Some(t.to_string());
@@ -137,7 +137,7 @@ impl Collector {
     }
 }
 
-impl Sink for Collector {
+impl Sink for Collector<'_> {
     fn push(&mut self, item: Item) -> Result<(), ImportError> {
         match item {
             Item::Rejected { reason, at } => {
@@ -239,7 +239,7 @@ pub fn analyze<R: Read>(
     src: R,
     default_offset_min: i32,
     mapping: Option<&Mapping>,
-    cancel: &'static AtomicBool,
+    cancel: &AtomicBool,
 ) -> Result<Prepared, ImportError> {
     let adapter = detect(head, file_name).ok_or(ImportError::UnsupportedFormat)?;
     run(adapter, src, file_name, default_offset_min, mapping, cancel)
@@ -251,7 +251,7 @@ fn run<R: Read>(
     file_name: &str,
     default_offset_min: i32,
     mapping: Option<&Mapping>,
-    cancel: &'static AtomicBool,
+    cancel: &AtomicBool,
 ) -> Result<Prepared, ImportError> {
     let fail = Cell::new(None);
     let limit = adapter.max_bytes().min(MAX_FILE_BYTES);
@@ -329,4 +329,28 @@ fn run<R: Read>(
 
 fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
+fn key_hash(s: &str) -> String {
+    hex(Sha256::digest(s.as_bytes()).as_slice())
+}
+
+/// Natural keys decide what counts as the same record. They never include the value:
+/// the same key with another value is a conflict, not a new row.
+pub fn sample_key(s: &SampleIn) -> String {
+    key_hash(&format!(
+        "s|{}|{}|{}|{}",
+        s.kind.as_str(),
+        s.hrv_method.map(HrvMethod::as_str).unwrap_or(""),
+        s.start_utc,
+        s.source_name
+    ))
+}
+
+pub fn daily_key(d: &DailyAgg) -> String {
+    key_hash(&format!("d|{}|{}|{}", d.kind.as_str(), d.local_day, d.source_name))
+}
+
+pub fn activity_key(a: &ActivityIn) -> String {
+    key_hash(&format!("a|{}|{}|{}", a.sport, a.start_utc, a.source_name))
 }

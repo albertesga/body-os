@@ -17,6 +17,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0007_goals.sql"),
     include_str!("../migrations/0008_reports.sql"),
     include_str!("../migrations/0009_recommendations.sql"),
+    include_str!("../migrations/0010_imports.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -272,6 +273,28 @@ mod tests {
         assert!(db
             .execute_raw("INSERT INTO metric_target (target_kind, ref_id, value_si, created_at) VALUES ('other', 'x', 1, 't')")
             .is_err());
+    }
+
+    #[test]
+    fn upgrade_from_version_9_keeps_data_and_adds_imports() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v9.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..9] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 9).unwrap();
+            tx.execute("INSERT INTO report (kind, period, generated_at, format_version, metric_version, snapshot_json) VALUES ('monthly', '2026-11', 't', 1, 1, '{}')", []).unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
+        assert_eq!(CURRENT_SCHEMA_VERSION, 10);
+        assert_eq!(db.list_reports().unwrap().len(), 1);
+        assert_eq!(db.count_imported_rows().unwrap(), 0);
+        assert!(db.list_import_batches().unwrap().is_empty());
     }
 
     #[test]

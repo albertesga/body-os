@@ -7,6 +7,7 @@ mod calendar;
 mod dashboard;
 mod exercises;
 mod goals;
+mod imports;
 mod migrations;
 mod plan;
 mod profile;
@@ -22,6 +23,10 @@ use rusqlite::Connection;
 
 pub use dashboard::SessionExerciseSets;
 pub use goals::{DetailsUpdate, MediaFile, NewEvent, NewGoal};
+pub use imports::{
+    ActivityRow, BatchRow, CommitOutcome, Conflict, DailyRow, KindTally, NewActivity, NewBatch,
+    NewDaily, NewSample, SampleRow,
+};
 pub use migrations::{CURRENT_SCHEMA_VERSION, MIGRATIONS};
 pub use recommend::{DecisionInsert, SessionSummaryRow};
 pub use report::ReportSession;
