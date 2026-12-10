@@ -16,6 +16,8 @@ pub mod error;
 pub mod exercise;
 pub mod plan;
 pub mod profile;
+pub mod units;
 pub mod volume;
+pub mod workout;
 
 pub use error::ValidationError;

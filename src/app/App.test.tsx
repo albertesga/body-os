@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { mockBackend, PROFILE } from "../test/fixtures";
+import { mockWorkoutState } from "../test/workoutFixtures";
 import { App } from "./App";
 
 describe("App routing", () => {
@@ -72,5 +73,23 @@ describe("App routing", () => {
     await screen.findByRole("group", { name: /Mapa corporal/ });
     await user.click(screen.getByRole("button", { name: "Ejercicios" }));
     expect(await screen.findByRole("heading", { name: "Ejercicios" })).toBeInTheDocument();
+  });
+
+  it("offers to resume an open workout and keeps what was logged when leaving the screen", async () => {
+    const user = userEvent.setup();
+    const w = mockWorkoutState({ active: true });
+    mockBackend({ profile: PROFILE }, w.handlers);
+    render(<App today="2026-12-08" />);
+    const banner = await screen.findByText(/Tienes un entrenamiento en curso: Workout A/);
+    await user.click(within(banner).getByRole("button", { name: "Continuar" }));
+    const row = within(await screen.findByRole("listitem", { name: "Press de banca con barra" })).getByRole("listitem", { name: /^Serie 1/ });
+    await user.type(within(row).getByLabelText("Reps"), "8");
+    await user.type(within(row).getByLabelText("Peso (kg)"), "50");
+    await user.click(within(row).getByRole("button", { name: "Completar serie 1" }));
+    await waitFor(() => expect(w.state.session!.exercises[0]!.sets[0]!.completed_at).not.toBeNull());
+    await user.click(screen.getByRole("button", { name: "Historial" }));
+    await user.click(screen.getByRole("button", { name: "Entrenar" }));
+    const again = within(await screen.findByRole("listitem", { name: "Press de banca con barra" })).getByRole("listitem", { name: /^Serie 1/ });
+    expect(again).toHaveAccessibleName("Serie 1, completada");
   });
 });

@@ -228,7 +228,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
         weeks.push({ week_start: w, strength_planned: inWeek.length, strength_completed: inWeek.filter((e) => e.status === "completed").length, minimum: 2, below_minimum: inWeek.length < 2 });
       }
       const next = state.entries.filter((e) => e.kind === "strength" && e.status === "pending" && e.date >= (a.today as string)).sort((x, y) => x.date.localeCompare(y.date))[0] ?? null;
-      return { entries, weeks, next_session: next, pattern: state.pattern };
+      return { entries, weeks, next_session: next, pattern: state.pattern, workouts: [] };
     },
     save_weekly_pattern: (a) => {
       state.pattern = a.slots as PatternSlot[];

@@ -323,7 +323,7 @@ pub fn get_exercise_selection_history(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::error::AppErrorKind;
     use body_os_domain::exercise::{
@@ -336,7 +336,7 @@ mod tests {
         AppState::new(Db::open_in_memory())
     }
 
-    fn custom() -> CustomExerciseInput {
+    pub(crate) fn custom() -> CustomExerciseInput {
         CustomExerciseInput {
             name: "Press en máquina del gimnasio X".into(),
             pattern: MovementPattern::HorizontalPush,

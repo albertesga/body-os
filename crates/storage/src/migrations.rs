@@ -11,6 +11,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0001_initial.sql"),
     include_str!("../migrations/0002_exercises.sql"),
     include_str!("../migrations/0003_training_plan.sql"),
+    include_str!("../migrations/0004_workout_log.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -167,7 +168,7 @@ mod tests {
             tx.commit().unwrap();
         }
         let db = Db::open(&path).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 3);
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
         assert_eq!(db.get_active_exercise_selection().unwrap().len(), 1);
         assert_eq!(db.indirect_factor().unwrap(), 0.5);
         assert!(db.weekly_pattern().unwrap().is_empty());
@@ -178,5 +179,51 @@ mod tests {
         assert!(db
             .execute_raw("INSERT INTO calendar_entry (date, kind, title, status, from_pattern, moved_manually, created_at, updated_at) VALUES ('07/12/2026', 'sport', 'x', 'pending', 0, 0, 't', 't')")
             .is_err());
+    }
+
+    #[test]
+    fn upgrade_from_version_3_keeps_plan_and_adds_workout_log() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v3.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..3] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 3).unwrap();
+            tx.execute(
+                "INSERT INTO calendar_entry (date, kind, title, status, from_pattern, moved_manually, created_at, updated_at)
+                 VALUES ('2026-12-08', 'sport', 'Pádel', 'pending', 0, 0, 't', 't')",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), 4);
+        assert_eq!(
+            db.weight_unit().unwrap(),
+            body_os_domain::units::WeightUnit::Kg
+        );
+        assert!(db.active_workout().unwrap().is_none());
+        let n: u32 = db
+            .conn()
+            .query_row("SELECT count(*) FROM calendar_entry", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(n, 1);
+        // Schema checks: rpe in 0.5 steps, a single open session.
+        db.execute_raw("INSERT INTO workout_session (title, status, started_at) VALUES ('x', 'in-progress', 't')")
+            .unwrap();
+        assert!(db
+            .execute_raw("INSERT INTO workout_session (title, status, started_at) VALUES ('y', 'in-progress', 't')")
+            .is_err());
+        db.execute_raw("INSERT INTO workout_exercise (session_id, position, exercise_id, exercise_name, origin, status, sets_planned, rest_s) VALUES (1, 0, 'a', 'a', 'planned', 'pending', 3, 90)")
+            .unwrap();
+        assert!(db
+            .execute_raw("INSERT INTO workout_set (workout_exercise_id, set_index, is_warmup, rpe) VALUES (1, 0, 0, 8.3)")
+            .is_err());
+        db.execute_raw("INSERT INTO workout_set (workout_exercise_id, set_index, is_warmup, rpe) VALUES (1, 0, 0, 8.5)")
+            .unwrap();
     }
 }

@@ -23,6 +23,19 @@ import type { SelectionPeriod } from "./bindings/SelectionPeriod";
 import type { SelectionUpdate } from "./bindings/SelectionUpdate";
 import type { UserProfile } from "./bindings/UserProfile";
 import type { UserProfileInput } from "./bindings/UserProfileInput";
+import type { DecisionKind } from "./bindings/DecisionKind";
+import type { ExerciseProgress } from "./bindings/ExerciseProgress";
+import type { FinishResult } from "./bindings/FinishResult";
+import type { HistoryFilter } from "./bindings/HistoryFilter";
+import type { HistoryPage } from "./bindings/HistoryPage";
+import type { Period } from "./bindings/Period";
+import type { PeriodComparison } from "./bindings/PeriodComparison";
+import type { RestTimerAction } from "./bindings/RestTimerAction";
+import type { SetInput } from "./bindings/SetInput";
+import type { StartWorkout } from "./bindings/StartWorkout";
+import type { TrainingSettings } from "./bindings/TrainingSettings";
+import type { WeightUnit } from "./bindings/WeightUnit";
+import type { WorkoutView } from "./bindings/WorkoutView";
 
 export const api = {
   getUserProfile: () => invoke<UserProfile | null>("get_user_profile"),
@@ -53,6 +66,30 @@ export const api = {
   updateCalendarEntry: (id: number, action: EntryAction, confirmed: boolean) =>
     invoke<EntryChangeResult>("update_calendar_entry", { id, action, confirmed }),
   deleteCalendarEntry: (id: number, confirmed: boolean) => invoke<EntryChangeResult>("delete_calendar_entry", { id, confirmed }),
+  getActiveWorkout: () => invoke<WorkoutView | null>("get_active_workout"),
+  getWorkout: (id: number) => invoke<WorkoutView>("get_workout", { id }),
+  startWorkout: (input: StartWorkout, today: string) => invoke<WorkoutView>("start_workout", { input, today }),
+  saveWorkoutSet: (setId: number, input: SetInput) => invoke<WorkoutView>("save_workout_set", { setId, input }),
+  completeWorkoutSet: (setId: number, input: SetInput) => invoke<WorkoutView>("complete_workout_set", { setId, input }),
+  deleteWorkoutSet: (setId: number) => invoke<WorkoutView>("delete_workout_set", { setId }),
+  addWorkoutSet: (workoutExerciseId: number) => invoke<WorkoutView>("add_workout_set", { workoutExerciseId }),
+  substituteWorkoutExercise: (workoutExerciseId: number, exerciseId: string) =>
+    invoke<WorkoutView>("substitute_workout_exercise", { workoutExerciseId, exerciseId }),
+  skipWorkoutExercise: (workoutExerciseId: number, skipped: boolean) => invoke<WorkoutView>("skip_workout_exercise", { workoutExerciseId, skipped }),
+  addWorkoutExercise: (exerciseId: string) => invoke<WorkoutView>("add_workout_exercise", { exerciseId }),
+  reorderWorkoutExercises: (order: number[]) => invoke<WorkoutView>("reorder_workout_exercises", { order }),
+  controlRestTimer: (action: RestTimerAction) => invoke<WorkoutView>("control_rest_timer", { action }),
+  setWorkoutNote: (note: string | null) => invoke<WorkoutView>("set_workout_note", { note }),
+  finishWorkout: (confirmed: boolean) => invoke<FinishResult>("finish_workout", { confirmed }),
+  cancelWorkout: () => invoke<number>("cancel_workout"),
+  decideProgression: (workoutExerciseId: number, decision: DecisionKind, load: number | null, unit: WeightUnit, repsTarget: number[]) =>
+    invoke<WorkoutView>("decide_progression", { workoutExerciseId, decision, load, unit, repsTarget }),
+  listWorkoutHistory: (filter: HistoryFilter) => invoke<HistoryPage>("list_workout_history", { filter }),
+  getExerciseProgress: (exerciseId: string, period: Period | null) => invoke<ExerciseProgress>("get_exercise_progress", { exerciseId, period }),
+  compareExercisePeriods: (exerciseId: string, first: Period, second: Period) =>
+    invoke<PeriodComparison>("compare_exercise_periods", { exerciseId, first, second }),
+  getTrainingSettings: () => invoke<TrainingSettings>("get_training_settings"),
+  saveTrainingSettings: (settings: TrainingSettings) => invoke<TrainingSettings>("save_training_settings", { settings }),
 };
 
 export function isAppError(e: unknown): e is AppError {

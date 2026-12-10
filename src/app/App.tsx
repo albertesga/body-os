@@ -9,14 +9,20 @@ import { OnboardingWizard } from "../features/onboarding/OnboardingWizard";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { CalendarScreen } from "../features/calendar/CalendarScreen";
 import { PlanScreen } from "../features/plan/PlanScreen";
+import { HistoryScreen } from "../features/history/HistoryScreen";
+import { TrainingSettingsPanel } from "../features/settings/TrainingSettingsPanel";
+import { StartWorkoutPanel } from "../features/workout/StartWorkoutPanel";
+import { WorkoutScreen } from "../features/workout/WorkoutScreen";
+import type { WorkoutView } from "../ipc/bindings/WorkoutView";
+import { todayIso } from "../shared/dates";
 
 type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "onboarding" }
-  | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null };
+  | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null };
 
-type Screen = "map" | "library" | "plan" | "calendar" | "settings";
+type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "settings";
 
 /** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
 function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
@@ -43,14 +49,19 @@ function PlanRoute() {
   return <PlanScreen catalog={catalog} />;
 }
 
-export function App() {
+export function App(props: { today?: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [active, setActive] = useState<WorkoutView | null>(null);
+  const [startError, setStartError] = useState<string>();
+  const today = props.today ?? todayIso();
 
   useEffect(() => {
     api.getUserProfile().then(
       (profile) => setState(profile ? { kind: "ready", profile, screen: "map" } : { kind: "onboarding" }),
       (e) => setState({ kind: "error", message: errorMessage(e) }),
     );
+    // A session left open (app closed mid-workout) is offered back.
+    api.getActiveWorkout().then(setActive, () => setActive(null));
   }, []);
 
   if (state.kind === "loading") return <p className="loading">Cargando…</p>;
@@ -64,7 +75,25 @@ export function App() {
   if (state.kind === "onboarding")
     return <OnboardingWizard onComplete={(profile) => setState({ kind: "ready", profile, screen: "map" })} />;
 
-  const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null });
+  const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null, workoutId: null });
+  // The workout screen keeps its own copy while open: reload it on every visit.
+  const goWorkout = async () => {
+    try {
+      setActive(await api.getActiveWorkout());
+    } catch {
+      setActive(null);
+    }
+    go("workout");
+  };
+  const startFromCalendar = async (entryId: number) => {
+    try {
+      setActive(await api.startWorkout({ type: "calendar_entry", entry_id: entryId }, today));
+      setStartError(undefined);
+      go("workout");
+    } catch (e) {
+      setStartError(errorMessage(e));
+    }
+  };
   return (
     <div className="shell">
       <header className="topbar">
@@ -84,12 +113,31 @@ export function App() {
           <button type="button" className="nav-btn" aria-current={state.screen === "calendar" ? "page" : undefined} onClick={() => go("calendar")}>
             Calendario
           </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "workout" ? "page" : undefined} onClick={() => void goWorkout()}>
+            Entrenar
+          </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "history" ? "page" : undefined} onClick={() => go("history")}>
+            Historial
+          </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             Ajustes
           </button>
         </nav>
         <span className="greeting muted">Hola, {state.profile.display_name}</span>
       </header>
+      {active && state.screen !== "workout" && (
+        <div className="banner banner-warn resume" role="status">
+          Tienes un entrenamiento en curso: {active.session.title}.{" "}
+          <button type="button" className="btn btn-primary small" onClick={() => void goWorkout()}>
+            Continuar
+          </button>
+        </div>
+      )}
+      {startError && (
+        <p className="banner banner-error" role="alert">
+          {startError}
+        </p>
+      )}
       {state.screen === "map" ? (
         <BodyMapScreen
           key={state.highlightId ?? "map"}
@@ -105,13 +153,35 @@ export function App() {
       ) : state.screen === "plan" ? (
         <PlanRoute />
       ) : state.screen === "calendar" ? (
-        <CalendarScreen />
-      ) : (
-        <SettingsScreen
-          profile={state.profile}
-          onSaved={(profile) => setState({ ...state, profile, screen: "settings" })}
-          onClose={() => go("map")}
+        <CalendarScreen
+          today={today}
+          onStartWorkout={(id) => void startFromCalendar(id)}
+          onOpenWorkout={(id) => setState({ ...state, screen: "history", workoutId: id })}
         />
+      ) : state.screen === "workout" ? (
+        active ? (
+          <WorkoutScreen
+            key={active.session.id}
+            initial={active}
+            onClosed={(id) => {
+              setActive(null);
+              setState({ ...state, screen: "history", workoutId: id });
+            }}
+          />
+        ) : (
+          <StartWorkoutPanel today={today} onStarted={setActive} />
+        )
+      ) : state.screen === "history" ? (
+        <HistoryScreen key={state.workoutId ?? "history"} today={today} initialWorkoutId={state.workoutId} />
+      ) : (
+        <>
+          <SettingsScreen
+            profile={state.profile}
+            onSaved={(profile) => setState({ ...state, profile, screen: "settings" })}
+            onClose={() => go("map")}
+          />
+          <TrainingSettingsPanel />
+        </>
       )}
     </div>
   );

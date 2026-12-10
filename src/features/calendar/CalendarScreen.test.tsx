@@ -119,4 +119,33 @@ describe("CalendarScreen", () => {
     expect(await screen.findByRole("heading", { name: "diciembre 2026" })).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Sesiones de fuerza por semana" })).toHaveTextContent("Semana del 7: fuerza 2/2");
   });
+
+  it("starts a pending strength session and links logged ones", async () => {
+    const user = userEvent.setup();
+    const plan = mockPlanState({ withPlan: true, today: "2026-12-08" });
+    const a = plan.state.entries.find((e) => e.title === "Workout A" && e.date === "2026-12-07")!;
+    const b = plan.state.entries.find((e) => e.title === "Workout B" && e.date === "2026-12-10")!;
+    a.status = "completed";
+    const getCalendar = plan.handlers.get_calendar!;
+    mockBackend({ profile: PROFILE }, {
+      ...plan.handlers,
+      get_calendar: (args) => ({
+        ...(getCalendar(args) as object),
+        workouts: [{ entry_id: a.id, workout_id: 42, partial: false }, { entry_id: b.id, workout_id: null, partial: true }],
+      }),
+    });
+    const started: number[] = [];
+    const opened: number[] = [];
+    render(<CalendarScreen today="2026-12-08" onStartWorkout={(id) => started.push(id)} onOpenWorkout={(id) => opened.push(id)} />);
+    await screen.findByText(/Próxima:/);
+    const done = within(day("lunes 7")).getByRole("listitem", { name: /Workout A/ });
+    expect(within(done).queryByRole("button", { name: /Reabrir/ })).not.toBeInTheDocument();
+    expect(within(done).queryByRole("button", { name: /Borrar/ })).not.toBeInTheDocument();
+    await user.click(within(done).getByRole("button", { name: "Ver registro de Fuerza: Workout A" }));
+    expect(opened).toEqual([42]);
+    const partial = within(day("jueves 10")).getByRole("listitem", { name: /Workout B/ });
+    expect(partial).toHaveTextContent("Registro parcial");
+    await user.click(within(partial).getByRole("button", { name: "Empezar Fuerza: Workout B" }));
+    expect(started).toEqual([b.id]);
+  });
 });

@@ -31,6 +31,13 @@ como mediciones; las tendencias las analiza performance-analytics.
 - Mostrar como estimación redondeada al incremento de carga, nunca con decimales falsos.
 - Elegir **una** fórmula por defecto (Epley) y mantenerla para que las tendencias sean
   comparables.
+- Límite de 10 repeticiones efectivas: Reynolds et al. 2006 (V). Solo ejercicios de carga
+  externa; peso corporal y asistidos se siguen por repeticiones.
+- **Comparar solo dentro del mismo `exercise_id`**: la relación reps–%1RM cambia entre
+  ejercicios (Nuzzo et al. 2024, V). No mezclar variantes ni sustitutos en tendencias ni
+  récords.
+- Sin RIR registrado: calcular con las reps hechas y marcar que puede infraestimar. No
+  convertir RPE en RIR.
 
 ```rust
 pub fn e1rm_epley(load_kg: f64, reps: u32, rir: u32) -> Option<f64> {

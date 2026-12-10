@@ -162,7 +162,7 @@ impl Db {
             )?;
         }
         tx.execute(
-            "DELETE FROM calendar_entry WHERE from_pattern = 1 AND moved_manually = 0 AND status = 'pending' AND date >= ?1",
+            "DELETE FROM calendar_entry WHERE from_pattern = 1 AND moved_manually = 0 AND status = 'pending' AND date >= ?1 AND NOT EXISTS (SELECT 1 FROM workout_session w WHERE w.calendar_entry_id = calendar_entry.id)",
             [today.to_string()],
         )?;
         expand(&tx, slots, today, horizon_for(today), now)?;
@@ -277,7 +277,7 @@ impl Db {
 
     pub fn delete_calendar_entry(&self, id: u32) -> Result<bool> {
         Ok(self.conn().execute(
-            "DELETE FROM calendar_entry WHERE id = ?1 AND status <> 'completed'",
+            "DELETE FROM calendar_entry WHERE id = ?1 AND status <> 'completed' AND NOT EXISTS (SELECT 1 FROM workout_session w WHERE w.calendar_entry_id = calendar_entry.id)",
             [id],
         )? == 1)
     }
@@ -303,7 +303,7 @@ impl Db {
         )?;
         tx.execute(
             "DELETE FROM calendar_entry WHERE routine_id = ?1 AND from_pattern = 1 AND moved_manually = 0
-               AND status = 'pending' AND date >= ?2",
+               AND status = 'pending' AND date >= ?2 AND NOT EXISTS (SELECT 1 FROM workout_session w WHERE w.calendar_entry_id = calendar_entry.id)",
             params![routine_id, today.to_string()],
         )?;
         tx.commit()?;
