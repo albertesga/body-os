@@ -89,6 +89,11 @@
     "allow-list-reports",
     "allow-get-report",
     "allow-delete-report",
-    "allow-export-report"
+    "allow-export-report",
+    "allow-get-recommendations",
+    "allow-decide-recommendation",
+    "allow-get-recommendation-feedback",
+    "allow-save-recommendation-settings",
+    "allow-save-volume-targets"
   ]
 }

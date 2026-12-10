@@ -44,8 +44,8 @@ objetivo, las series directas planificadas esa semana.
 ### Requirement: Contenido de déficit de volumen
 La recomendación de volumen SHALL mostrar el déficit por semana, las series directas e
 indirectas por separado y la referencia usada, y sugerir hasta 3 ejercicios alternativos con
-músculo principal en el grupo que no estén en el plan activo, sumar 1–2 series a un ejercicio
-actual o mantener el volumen. MUST NOT añadir series ni ejercicios por sí misma.
+músculo principal en el grupo que no estén en el plan activo ni se hayan hecho en esas semanas,
+sumar 1–2 series a un ejercicio actual o mantener el volumen. MUST NOT añadir series ni ejercicios por sí misma.
 
 #### Scenario: Déficit mostrado
 - **WHEN** la espalda tiene objetivo 10 y se hicieron 6 y 7 directas

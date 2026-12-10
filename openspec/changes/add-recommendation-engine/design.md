@@ -88,7 +88,7 @@ Detalles:
   reciente; valorar una semana más ligera (descarga opcional, heurística de
   training-programming); si hay dolor, mareo u otros síntomas, consultar a un profesional.
 - **Volumen – alternativas**: hasta 3 ejercicios del catálogo y propios con músculo principal
-  en el grupo, que no estén en el plan activo, priorizando seleccionados del usuario y
+  en el grupo, que no estén en el plan activo ni se hayan hecho en las semanas leídas, priorizando seleccionados del usuario y
   favoritos y filtrando por su equipamiento. Opciones: sumar 1–2 series a un ejercicio que
   ya hace, añadir un ejercicio, o mantener el volumen (ACSM 2026 no exige el mismo volumen en
   todos los grupos). Directas e indirectas se muestran por separado.
