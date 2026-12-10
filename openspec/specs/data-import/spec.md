@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-external-data-import. Update Purpose after archive.
+Importar archivos de otras apps y dispositivos paso a paso (elegir, analizar, previsualizar, mapear, duplicados, confirmar) sin guardar nada antes de confirmar, con límites de tamaño, cancelación y sin red.
 
 ## Requirements
 

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-external-data-import. Update Purpose after archive.
+Proteger los datos de salud importados: consentimiento granular por tipo de dato, nada transmitido, sin credenciales, registros sin contenido y avisos de que no diagnostican.
 
 ## Requirements
 

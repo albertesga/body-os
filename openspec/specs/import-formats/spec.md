@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-external-data-import. Update Purpose after archive.
+Leer CSV, JSON, GPX, TCX y FIT de forma robusta y segura (detección por contenido, XML sin entidades, CRC de FIT), cada formato con su adapter.
 
 ## Requirements
 

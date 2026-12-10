@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-external-data-import. Update Purpose after archive.
+Guardar los datos importados aparte de los manuales, con valor original y normalizado, procedencia por lote, sin sobrescribir nunca y con borrado por lote.
 
 ## Requirements
 

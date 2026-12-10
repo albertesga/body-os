@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-external-data-import. Update Purpose after archive.
+Mostrar los valores importados junto a las mediciones manuales con su origen, sin combinarlos ni declarar cuál es el correcto, y sin que alteren el dashboard ni los informes.
 
 ## Requirements
 

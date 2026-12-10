@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-external-data-import. Update Purpose after archive.
+Listar las fuentes de datos con su estado real (qué funciona hoy y por qué las demás no), con sincronización desactivada y desacopladas del resto de la app.
 
 ## Requirements
 
