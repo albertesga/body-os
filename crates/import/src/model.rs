@@ -124,7 +124,7 @@ impl DataKind {
     }
 }
 
-/// HRV is not one metric: SDNN (HealthKit) and RMSSD (most wearables) never compare.
+/// HRV is not one metric: SDNN (what HealthKit exposes) and RMSSD never compare; the method is stored with each value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "snake_case")]

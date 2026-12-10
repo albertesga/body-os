@@ -17,7 +17,7 @@ ese sistema, con procedencia, sin sobrescribir nada y sin acoplar el dashboard.
   entidades y sin red.
 - **Flujo** seleccionar → analizar → previsualizar → mapear → duplicados → confirmar →
   resultado. El archivo lo elige un diálogo nativo abierto desde Rust; la WebView nunca ve
-  rutas ni lee el archivo. Dos pasadas por streaming (sin guardar el archivo en memoria).
+  rutas ni lee el archivo. Una pasada por streaming que calcula el hash y deja en memoria, acotado, solo lo que se guardaría; confirmar inserta exactamente eso.
 - **Almacenamiento separado** (migración `0010_imports.sql`): lotes con procedencia (hash,
   adaptador, fechas), muestras importadas, actividades importadas y agregados diarios. Valor
   original y valor normalizado a SI guardados a la vez. Nunca se escribe en tablas de
@@ -63,8 +63,8 @@ Ninguna: el dashboard, informes y recomendaciones no cambian.
 
 ## Suposiciones (registradas sin preguntar)
 
-- Límites de producto (no científicos): archivo ≤ 2 GiB, CSV ≤ 256 MiB, JSON ≤ 64 MiB, FIT ≤
-  64 MiB, GPX/TCX ≤ 256 MiB, ≤ 20 M de registros por archivo, XML con profundidad ≤ 64.
+- Límites de producto (no científicos): archivo ≤ 2 GiB, CSV ≤ 256 MiB, JSON ≤ 32 MiB, FIT ≤
+  16 MiB, GPX/TCX ≤ 256 MiB, ≤ 20 M de registros por archivo, XML con profundidad ≤ 64.
 - Tipos densos (FC continua, pasos, distancia, energía, tiempo de ejercicio) se guardan como
   **agregados diarios por fuente**; los dispersos (FC en reposo, VO2max, HRV, peso,
   actividades) se guardan **una fila por registro**. Pendiente de confirmar por Tito.

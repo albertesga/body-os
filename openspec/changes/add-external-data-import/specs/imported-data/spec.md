@@ -27,7 +27,7 @@ referenciar su lote y la fuente declarada (`source_name`).
 - **THEN** ve el lote, el archivo (solo nombre), la fecha y la fuente
 
 ### Requirement: Duplicados sin sobrescribir
-El sistema SHALL calcular `dedup_key` por fila, omitir duplicados exactos y conservar el valor
+El sistema SHALL calcular una clave natural (`natural_key`, SHA-256 de tipo, instante o día, origen; sin el valor) por fila, omitir duplicados exactos y conservar el valor
 existente ante conflictos, informándolos. Nunca SHALL usar `REPLACE` ni `UPDATE` sobre filas
 importadas.
 

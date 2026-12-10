@@ -54,6 +54,16 @@ describe("ImportsScreen", () => {
     expect(screen.getByText(/2 nuevos/)).toBeInTheDocument();
   });
 
+  it("keeps the health notice visible on every tab", async () => {
+    const { user } = setup({ get_imported_comparison: () => ({ metric: "body_mass", unit: "kg", max_days_apart: 3, pairs: [], manual_only: [], imported_only: [], notes: [] }) });
+    const notice = /No diagnostica ni sustituye a un profesional de la salud; ante síntomas, consulta a uno/;
+    expect(screen.getByRole("note")).toHaveTextContent(notice);
+    await user.click(screen.getByRole("tab", { name: "Lotes y procedencia" }));
+    expect(screen.getByRole("note")).toHaveTextContent(notice);
+    await user.click(screen.getByRole("tab", { name: "Comparar" }));
+    expect(screen.getByRole("note")).toHaveTextContent(notice);
+  });
+
   it("does nothing when the file dialog is cancelled", async () => {
     const { user, backend } = setup({ pick_import_file: () => null });
     await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));

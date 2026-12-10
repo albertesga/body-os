@@ -28,24 +28,26 @@ del proceso. La WebView SHALL enviar únicamente un token de importación, nunca
 
 ### Requirement: Lectura por streaming con límites
 El sistema SHALL leer los archivos sin cargarlos enteros en memoria (salvo JSON, limitado) y
-SHALL rechazar los que superen los límites: archivo 2 GiB, CSV 256 MiB, JSON 64 MiB, FIT
-64 MiB, GPX/TCX 256 MiB, 20 millones de registros, profundidad XML 64, texto de campo 1 000
+SHALL rechazar los que superen los límites: archivo 2 GiB, CSV 256 MiB, JSON 32 MiB, FIT
+16 MiB, GPX/TCX 256 MiB, 20 millones de registros, profundidad XML 64, texto de campo 1 000
 caracteres.
 
 #### Scenario: Archivo demasiado grande
 - **WHEN** el archivo supera el límite de su formato
 - **THEN** el análisis se rechaza con un error que indica el límite, sin leer más
 
-#### Scenario: Memoria constante
-- **WHEN** se analiza un CSV de 5 millones de filas
-- **THEN** la memoria usada no crece con el número de filas (test con contador de registros en el sink)
+#### Scenario: Memoria acotada
+- **WHEN** se analiza un CSV de 1 millón de filas de datos densos (pasos, FC)
+- **THEN** se pliegan en agregados diarios y las filas que se guardarían quedan acotadas (máximo 500 000; si se superan, se rechaza con un error que lo indica), sin crecer con el número de registros leídos
 
-### Requirement: Confirmación atómica y verificada
-El sistema SHALL volver a calcular el hash SHA-256 del archivo al confirmar y SHALL abortar si
-difiere del analizado. La escritura SHALL ocurrir en una sola transacción.
+### Requirement: Confirmación atómica de lo analizado
+El sistema SHALL calcular el hash SHA-256 durante el análisis, mantener en memoria (un solo
+archivo a la vez, 30 min) exactamente lo analizado y SHALL insertar eso y nada más al
+confirmar, en una sola transacción. No se vuelve a leer el archivo al confirmar, de modo que
+lo guardado es siempre lo que el usuario vio en la vista previa.
 
-#### Scenario: Archivo modificado entre análisis y confirmación
-- **WHEN** el archivo cambia tras el análisis
+#### Scenario: Importación caducada o cancelada
+- **WHEN** el token caducó, se canceló o ya se confirmó
 - **THEN** la confirmación falla con `stale` y no se inserta nada
 
 #### Scenario: Fallo a mitad

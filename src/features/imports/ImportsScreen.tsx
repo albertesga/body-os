@@ -29,6 +29,9 @@ export function ImportsScreen() {
           </button>
         </div>
       </div>
+      <p className="banner banner-warn" role="note">
+        Dato importado de otra app o dispositivo, no medido por ti en Body OS. No diagnostica ni sustituye a un profesional de la salud; ante síntomas, consulta a uno.
+      </p>
       {tab === "import" ? (
         <>
           <ImportWizard onImported={() => setRefresh((r) => r + 1)} />

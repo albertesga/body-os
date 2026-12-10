@@ -28,8 +28,8 @@ pub use prepare::{activity_key, analyze, daily_key, sample_key, DailyAgg, Prepar
 pub mod limits {
     pub const MAX_FILE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
     pub const MAX_CSV_BYTES: u64 = 256 * 1024 * 1024;
-    pub const MAX_JSON_BYTES: u64 = 64 * 1024 * 1024;
-    pub const MAX_FIT_BYTES: u64 = 64 * 1024 * 1024;
+    pub const MAX_JSON_BYTES: u64 = 32 * 1024 * 1024;
+    pub const MAX_FIT_BYTES: u64 = 16 * 1024 * 1024;
     pub const MAX_XML_BYTES: u64 = 256 * 1024 * 1024;
     /// Records read from one file (dense samples included).
     pub const MAX_RECORDS: u64 = 20_000_000;

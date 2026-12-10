@@ -110,23 +110,34 @@ pub async fn set_import_mapping(
     .map_err(Into::into)
 }
 
+/// Both run off the main thread: they query the history for every row of the file.
 #[tauri::command]
-pub fn check_import_duplicates(
-    state: State<'_, AppState>,
+pub async fn check_import_duplicates(
+    app: tauri::AppHandle,
     token: String,
 ) -> Result<DuplicateReport, AppError> {
-    Ok(state.imports.check_duplicates(state.db()?, &token)?)
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        Ok(state.imports.check_duplicates(state.db()?, &token)?)
+    })
+    .await
+    .map_err(|_| AppError::internal())?
 }
 
 #[tauri::command]
-pub fn confirm_import(
-    state: State<'_, AppState>,
+pub async fn confirm_import(
+    app: tauri::AppHandle,
     token: String,
     input: ConfirmInput,
 ) -> Result<ImportResult, AppError> {
-    Ok(state
-        .imports
-        .confirm(state.db()?, &token, input, &now_utc())?)
+    tauri::async_runtime::spawn_blocking(move || {
+        let state = app.state::<AppState>();
+        Ok(state
+            .imports
+            .confirm(state.db()?, &token, input, &now_utc())?)
+    })
+    .await
+    .map_err(|_| AppError::internal())?
 }
 
 /// Cancels a running analysis and discards the staged import.

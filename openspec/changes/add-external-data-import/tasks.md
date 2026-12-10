@@ -2,7 +2,7 @@
 
 ## 1. Crate `crates/import`
 
-- [ ] 1.1 Tipos (`Record`, `SampleIn`, `ActivityIn`, `Limits`, `ImportError`), conversión de unidades por lista blanca y `dedup_key`; test de "Dato original y normalizado" y de claves
+- [ ] 1.1 Tipos (`Record`, `SampleIn`, `ActivityIn`, `Limits`, `ImportError`), conversión de unidades por lista blanca y `natural_key`; test de "Dato original y normalizado" y de claves
 - [ ] 1.2 Interfaz `FormatAdapter`, detección por contenido y registro; test de "Adapters de formato extensibles"
 - [ ] 1.3 CSV con mapeo, decimal, desfase y límites; tests de "CSV con mapeo de campos"
 - [ ] 1.4 JSON v1 y genérico; tests de "JSON propio y genérico"
@@ -14,7 +14,7 @@
 
 - [ ] 2.1 Migración `0010_imports.sql` (lotes, muestras, agregados, actividades, triggers) y repositorio; tests de actualización desde v9, aislamiento y borrado
 - [ ] 2.2 Servicio de importación: análisis, duplicados (exactos, conflictos, posibles) y confirmación atómica con hash; tests de "Confirmación atómica" y "Duplicados"
-- [ ] 2.3 Diez comandos con `AppError`, permisos en `build.rs` y capability `main`, bindings ts-rs; tests de comandos, de token `stale` y de capability; revisión de `tauri-security-reviewer`
+- [ ] 2.3 Once comandos con `AppError`, permisos en `build.rs` y capability `main`, bindings ts-rs; tests de comandos, de token `stale` y de capability; revisión de `tauri-security-reviewer`
 - [ ] 2.4 Comparación importado vs manual y registro de adapters; tests de `imported-vs-manual` e `integration-adapters`, incluido el de arquitectura
 
 ## 3. Interfaz (src/features/imports)

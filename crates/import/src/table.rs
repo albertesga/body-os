@@ -283,6 +283,11 @@ pub fn drive_table<I>(
 where
     I: Iterator<Item = Result<Vec<String>, ImportError>>,
 {
+    if headers.len() > 200 {
+        return Err(ImportError::InvalidMapping {
+            reason: "hay demasiadas columnas (máximo 200)".into(),
+        });
+    }
     let mut seen = std::collections::HashSet::new();
     if headers.iter().any(|h| !seen.insert(h.as_str())) {
         return Err(ImportError::InvalidMapping {

@@ -11,7 +11,7 @@ pub fn accepted_units(kind: Kind) -> &'static [&'static str] {
         Kind::BodyMass => &["kg", "lb", "g"],
         Kind::Steps => &["count", "steps"],
         Kind::DistanceWalkRun => &["m", "km", "mi", "ft", "yd"],
-        Kind::ActiveEnergy => &["kj", "j", "kcal", "cal"],
+        Kind::ActiveEnergy => &["kj", "j", "kcal"],
         Kind::ExerciseTime => &["s", "min", "h"],
     }
 }
@@ -36,7 +36,7 @@ pub fn to_si(kind: Kind, unit: &str, v: f64) -> Option<f64> {
         (Kind::DistanceWalkRun, "ft") => 0.3048,
         (Kind::DistanceWalkRun, "yd") => 0.9144,
         (Kind::ActiveEnergy, "j") => 0.001,
-        (Kind::ActiveEnergy, "kcal") | (Kind::ActiveEnergy, "cal") => 4.184,
+        (Kind::ActiveEnergy, "kcal") => 4.184,
         (Kind::ExerciseTime, "min") => 60.0,
         (Kind::ExerciseTime, "h") => 3600.0,
         _ => 1.0,
@@ -70,7 +70,9 @@ mod tests {
     #[test]
     fn conversions() {
         assert!((to_si(Kind::BodyMass, "lb", 176.4).unwrap() - 80.01).abs() < 0.01);
-        assert_eq!(to_si(Kind::DistanceWalkRun, "mi", 10.0), Some(16093.44));
+        assert!((to_si(Kind::DistanceWalkRun, "mi", 10.0).unwrap() - 16093.44).abs() < 1e-9);
+        // "cal" (small calorie) and "Cal" (food) cannot be told apart once lowercased: not accepted.
+        assert_eq!(to_si(Kind::ActiveEnergy, "cal", 100.0), None);
         assert!((to_si(Kind::ActiveEnergy, "kcal", 100.0).unwrap() - 418.4).abs() < 1e-9);
         assert_eq!(to_si(Kind::ExerciseTime, "min", 2.0), Some(120.0));
     }

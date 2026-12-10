@@ -300,6 +300,15 @@ impl Workspace {
         }
         let _busy = Busy(&self.busy);
         self.cancel.store(false, Ordering::SeqCst);
+        // An expired staged import is released now; a valid one survives a failed attempt.
+        {
+            let mut g = self.staged.lock().unwrap_or_else(|e| e.into_inner());
+            if g.as_ref()
+                .is_some_and(|s| s.created.elapsed().as_secs() > STAGE_TTL_S)
+            {
+                *g = None;
+            }
+        }
         let file_name = Self::base_name(path);
         let run = |m: Option<&Mapping>| -> Result<Prepared, ServiceError> {
             let (mut f, _) = Self::open(path)?;
@@ -362,6 +371,9 @@ impl Workspace {
             prepared,
             created: std::time::Instant::now(),
         };
+        if self.cancel.load(Ordering::SeqCst) {
+            return Err(ServiceError::Import(ImportError::Cancelled));
+        }
         let v = view(&staged);
         *self.staged.lock().unwrap_or_else(|e| e.into_inner()) = Some(staged);
         Ok(v)

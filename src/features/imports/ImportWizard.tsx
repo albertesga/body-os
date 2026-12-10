@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { DataKind } from "../../ipc/bindings/DataKind";
 import type { DuplicateReport } from "../../ipc/bindings/DuplicateReport";
@@ -26,6 +26,14 @@ export function ImportWizard(props: { onImported: () => void }) {
   const [result, setResult] = useState<ImportResult>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+
+  // Leaving the screen discards a staged file that was never confirmed.
+  useEffect(
+    () => () => {
+      void api.cancelImport().catch(() => undefined);
+    },
+    [],
+  );
 
   const reset = () => {
     setAnalysis(undefined);
@@ -120,7 +128,7 @@ export function ImportWizard(props: { onImported: () => void }) {
             <li key={k.kind}>
               <strong>{KIND_LABEL[k.kind]}</strong>:{" "}
               {[
-                `${n(k.inserted)} nuevos`,
+                `${n(k.inserted)} ${n(k.inserted) === 1 ? "nuevo" : "nuevos"}`,
                 n(k.exact) ? `${n(k.exact)} ya estaban` : null,
                 n(k.conflicts) ? `${n(k.conflicts)} con otro valor (se conserva el que ya tenías)` : null,
                 n(k.probable_skipped) ? `${n(k.probable_skipped)} posibles duplicados sin importar` : null,
@@ -162,8 +170,7 @@ export function ImportWizard(props: { onImported: () => void }) {
           </p>
         )}
         <p className="small muted">
-          Son datos de salud: se guardan solo en tu equipo. Un dato importado no sustituye a un profesional de la salud ni se usa en el panel, los informes ni las
-          recomendaciones.
+          Son datos de salud: se guardan solo en tu equipo y no se usan en el panel, los informes ni las recomendaciones.
         </p>
       </section>
     );
@@ -261,11 +268,11 @@ export function ImportWizard(props: { onImported: () => void }) {
                   <input type="checkbox" checked={consent.has(k.kind)} onChange={(e) => setConsent((c) => toggle(c, k.kind, e.target.checked))} />
                   <span>
                     <strong>{KIND_LABEL[k.kind]}</strong> · {formatNumber(n(k.records))} {n(k.records) === 1 ? "registro" : "registros"}
-                    {k.daily && n(k.records) !== n(k.rows) ? ` → ${formatNumber(n(k.rows))} resúmenes diarios` : ""}
+                    {k.daily && n(k.records) !== n(k.rows) ? ` → ${formatNumber(n(k.rows))} ${n(k.rows) === 1 ? "resumen diario" : "resúmenes diarios"}` : ""}
                     {d && (
                       <span className="muted small">
                         {" "}
-                        ({n(d.new)} nuevos · {n(d.exact)} ya importados · {n(d.conflicts)} con otro valor)
+                        ({n(d.new)} {n(d.new) === 1 ? "nuevo" : "nuevos"} · {n(d.exact)} ya {n(d.exact) === 1 ? "importado" : "importados"} · {n(d.conflicts)} con otro valor)
                       </span>
                     )}
                   </span>

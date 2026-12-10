@@ -52,8 +52,9 @@ Consulta: 2026-12-10. Solo fuentes oficiales salvo que se indique. Marcas:
   [vo2Max](https://developer.apple.com/documentation/healthkit/hkquantitytypeidentifier/vo2max).
   Body OS lo trata como **estimación de wearable**, nunca como VO2max de laboratorio (ya
   existe `vo2max-wearable` separado de `vo2max-lab` en evaluaciones).
-- **V** La HRV de HealthKit es **SDNN**; no es comparable con RMSSD (Oura, Whoop, Polar). Se
-  guarda el tipo de HRV con cada dato y no se mezclan.
+- **V** HealthKit expone la HRV como **SDNN** (`HeartRateVariabilitySDNN`).
+- **NV** Qué método usa cada otro dispositivo (se suele citar RMSSD en varios wearables, sin
+  verificar aquí). Por eso Body OS guarda el método con cada dato y nunca mezcla SDNN con RMSSD.
 
 ### 1.3 App iOS complementaria con HealthKit (opción B)
 

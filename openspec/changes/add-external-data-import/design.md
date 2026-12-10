@@ -13,7 +13,7 @@ rotula cada valor con su origen. Dashboard, informes y recomendaciones no consul
 
 ## Crate `crates/import`
 
-Sin Tauri ni SQL. Dependencias: `csv`, `quick-xml`, `fitparser`, `zip` (fase 2), `sha2`.
+Sin Tauri ni SQL. Dependencias: `csv`, `quick-xml`, `fitparser`, `zip` (fase 2), `sha2`. La orquestación (staging, duplicados, consentimiento, comparación) vive en `crates/import-service`, sin Tauri, para poder probarla sin compilar `src-tauri`.
 ```rust
 pub trait FormatAdapter {            // un adapter por formato
     fn descriptor(&self) -> AdapterDescriptor;
@@ -32,13 +32,13 @@ texto, cancelación (`AtomicBool`). Los registros inválidos no abortan: se cuen
   UTF-8 estricto (si no, error claro). Mapeo columna → campo de destino con unidad de origen.
 - **JSON**: esquema `body-os-import/v1` (`{schema, source:{name}, samples:[], activities:[]}`,
   pensado también como salida de una futura app iOS) o genérico: array de objetos, mapeado
-  como CSV. Límite 64 MiB porque se lee como árbol.
+  como CSV. Límite 32 MiB porque se lee como árbol.
 - **GPX / TCX**: `quick-xml` por eventos. DOCTYPE y entidades definidas por el archivo se
   **ignoran** (solo las 5 predefinidas); nunca se resuelve nada externo. Se extrae resumen:
   deporte, inicio, duración, distancia, FC media y máxima, desnivel. Sin puntos de ruta.
-- **FIT**: `fitparser` 0.12.0 sobre archivo ≤ 64 MiB; mensajes `session`/`lap`/`record` →
+- **FIT**: `fitparser` 0.12.0 sobre archivo ≤ 16 MiB; mensajes `session`/`lap`/`record` →
   resumen. CRC y cabecera verificados; archivos encadenados se leen uno a uno.
-  Una pasada de `fitparser` valida el CRC antes de aceptar (error de CRC = rechazo).
+  Se valida la envoltura (cabecera, tamaño, CRC de cabecera y de datos, sin bytes sobrantes) antes de decodificar y la decodificación va protegida con `catch_unwind` (un archivo corrupto fue capaz de hacer entrar en pánico a la librería).
 
 ### Tipos importables (`kind`) y unidades internas
 | kind | unidad SI | granularidad |
@@ -56,28 +56,30 @@ Energía en kJ internos (SI); la UI muestra kcal. Conversión con whitelist en R
 
 ## Flujo y estado (sin guardar el archivo)
 
-1. `pick_import_file` (async): diálogo nativo en Rust → abre → **hash SHA-256 y análisis en
-   una pasada** (formato, adaptador, columnas, conteos por kind, rango de fechas, 20 filas
-   de vista previa, avisos). Guarda en memoria solo `StagedImport { token, path, sha256,
-   size, mapping, analysis }` (uno a la vez; caduca a los 30 min o al cerrar).
-2. `set_import_mapping(token, mapping)`: solo CSV/JSON genérico; reanaliza.
-3. `check_import_duplicates(token)`: segunda pasada; consulta `dedup_key` por lotes de 1 000
-   contra la base. Devuelve nuevos, duplicados exactos, **conflictos** (misma clave natural,
-   valor distinto) y **posibles duplicados de actividad** (inicio ±120 s y duración ±5 %
-   frente a otra fuente). Máx. 200 ejemplos.
-4. `confirm_import(token, consent, decisions)`: recalcula el hash; si cambió, aborta. Tercera
-   lectura en streaming con **una transacción** `BEGIN IMMEDIATE`; inserta lote + filas.
-   Cancelar o fallar = rollback, nada queda a medias.
-5. `cancel_import(token)` y `cancel` cooperativo durante lecturas.
+1. `pick_import_file` (async): diálogo nativo en Rust → una pasada de lectura que calcula el
+   **SHA-256**, detecta formato y adaptador, y construye en memoria el conjunto acotado
+   `Prepared` (≤ 500 000 filas a guardar; los datos densos se pliegan en agregados diarios),
+   conteos por tipo, rango de fechas, 20 filas de vista previa y avisos. Un solo `Staged
+   { token, path, prepared }` a la vez; caduca a los 30 min, al cancelar, al confirmar o al
+   salir de la pantalla.
+2. `set_import_mapping(token, mapping)`: solo CSV/JSON genérico; relee y reanaliza.
+3. `check_import_duplicates(token)`: compara las claves naturales de lo analizado con la base
+   por lotes. Devuelve nuevos, duplicados exactos, **conflictos** (misma clave, valor
+   distinto) y **posibles duplicados de actividad** (inicio ±120 s y duración ±5 % frente a
+   otra fuente). Máx. 200 ejemplos.
+4. `confirm_import(token, consent, decisions)`: **no relee el archivo**; inserta lo analizado
+   que el usuario marcó, en **una transacción**; fallar o cancelar = rollback.
+5. `cancel_import` y cancelación cooperativa durante la lectura.
 
 La WebView solo envía token, mapeo y decisiones; **nunca rutas**. El nombre de archivo
 guardado es solo el *basename*.
 
 ## Duplicados y no sobrescritura
-- `dedup_key = sha256(kind | start_utc | end_utc | value_normalizado | source_name)` para
-  registros; para agregados `(kind, day, source_name)`; actividades
-  `(sport, start_utc al segundo, duration_s redondeada, source_name)`.
-- `UNIQUE(dedup_key)` en tablas `imported_*`; insertar con `INSERT … ON CONFLICT DO NOTHING`
+- `natural_key` = SHA-256 hex de `s|kind|hrv_method|start_utc|source` (muestras),
+  `d|kind|day|source` (agregados diarios) y `a|sport|start_utc|source` (actividades). **No
+  incluye el valor**: misma clave y mismo valor = duplicado exacto; mismo clave y otro valor =
+  conflicto (se conserva el original).
+- `UNIQUE(natural_key)` en tablas `imported_*`; insertar con `INSERT … ON CONFLICT DO NOTHING`
   nunca `REPLACE`/`UPDATE`. Conflicto de valor distinto = se conserva el original y se informa.
 - Posible duplicado entre fuentes: omitido por defecto; el usuario puede incluirlo.
 - Pasos de iPhone y Apple Watch no se suman: cada fuente es una serie.
@@ -99,21 +101,21 @@ wearable se rotulan "estimación de dispositivo". VO2max importado nunca se comp
 ## Comandos IPC (nuevos)
 `pick_import_file`, `set_import_mapping`, `check_import_duplicates`, `confirm_import`,
 `cancel_import`, `list_import_batches`, `delete_import_batch`, `get_imported_series`,
-`get_imported_comparison`, `list_integrations`. Todos con `AppError` tipado; validación
+`list_imported_activities`, `get_imported_comparison`, `list_integrations` (11). Todos con `AppError` tipado; validación
 repetida en Rust (token, enums, rangos, tamaños).
 
 ## Capabilities, CSP y migraciones
-- Capability `main`: +10 permisos `allow-*` propios. Sin plugins nuevos de Tauri ni scopes
+- Capability `main`: +11 permisos `allow-*` propios. Sin plugins nuevos de Tauri ni scopes
   de archivos. CSP sin cambios.
 - Migración `0010_imports.sql` aditiva y reversible (ver proposal).
 
 ## Frontend (`src/features/imports`)
 Pantalla **Datos importados** con tres pestañas: Importar (asistente de 7 pasos con
 consentimiento por tipo), Lotes y procedencia (detalle y borrado con confirmación), Comparar.
-Textos: "dato importado, no medido por ti en Body OS", "estimación de dispositivo", sin
+Un aviso fijo en las tres pestañas dice: dato importado de otro dispositivo, no medido por ti en Body OS; no diagnostica; ante síntomas, consulta a un profesional. Textos: "dato importado, no medido por ti en Body OS", "estimación de dispositivo", sin
 diagnósticos.
 
 ## Riesgos
 - Formato de Apple Health no documentado (fase 2; se contrastará con su exportación real).
 - `fitparser` no cubre todos los campos de fabricantes; se leen solo los estándar.
-- Procesar 2 GiB en tres pasadas tarda; se informa con progreso y se puede cancelar.
+- Procesar un archivo grande tarda; se puede cancelar. Un FIT o JSON hostil dentro de su límite puede ocupar bastante memoria al decodificarse: por eso los límites de esos formatos son bajos (16 y 32 MiB).
