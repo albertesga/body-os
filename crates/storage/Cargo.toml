@@ -1,0 +1,15 @@
+[package]
+name = "body-os-storage"
+description = "Body OS local SQLite storage, migrations and repositories"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+body-os-domain.workspace = true
+rusqlite.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

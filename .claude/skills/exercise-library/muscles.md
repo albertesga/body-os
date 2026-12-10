@@ -16,8 +16,10 @@ Ids en kebab-case inglés; etiqueta española para la UI. Ampliar solo con revis
 | brachialis | Braquial | arms |
 | triceps-brachii | Tríceps braquial | arms |
 | forearm-flexors | Flexores del antebrazo | forearms |
+| forearm-extensors | Extensores del antebrazo | forearms |
 | rectus-abdominis | Recto abdominal | core |
 | obliques | Oblicuos | core |
+| transversus-abdominis | Transverso abdominal | core |
 | quadriceps | Cuádriceps | quads |
 | hamstrings | Isquiotibiales | hamstrings |
 | gluteus-maximus | Glúteo mayor | glutes |
@@ -25,8 +27,13 @@ Ids en kebab-case inglés; etiqueta española para la UI. Ampliar solo con revis
 | adductors | Aductores | adductors |
 | gastrocnemius | Gastrocnemio | calves |
 | soleus | Sóleo | calves |
+| tibialis-anterior | Tibial anterior | shins |
 
 El campo "grupo" es el que usa performance-analytics para contar series por grupo muscular.
+
+El mapa corporal usa regiones más finas (p. ej. `pectoralis-major-clavicular`,
+`trapezius-upper`) definidas en `data/anatomy/regions.json`; cada región apunta a uno de estos
+ids con `muscle_id`, así que ejercicios y volumen siguen usando esta lista.
 
 ## Fuentes
 - **C** Haff GG, Triplett NT (eds.). NSCA Essentials of Strength Training and Conditioning, 4.ª ed. Human Kinetics, 2016 (técnica de ejercicios y anatomía funcional).

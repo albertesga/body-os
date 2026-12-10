@@ -128,8 +128,13 @@ Error: `AppError { kind: "validation" | "not_found" | "internal", field?, messag
 - Zoom: transformación sobre el `viewBox` (botones +/−/restablecer y rueda con Ctrl/Cmd).
 - Teclado: orden de foco anatómico (de arriba abajo), flechas mueven el foco, Enter/Espacio
   alterna, `F` cambia de vista, `Escape` cierra el panel.
-- Persistencia: cada cambio llama a `set_muscle_selection` con el conjunto completo
-  (debounce 200 ms); actualización optimista con reversión si falla.
+- Persistencia: cada cambio llama a `set_muscle_selection` con el conjunto completo, en
+  orden (cola de promesas, sin debounce para no perder el último cambio al cerrar);
+  actualización optimista con reversión si falla.
+- El foco causado por un clic no abre el panel (solo el foco de teclado): si el panel se
+  abriera en `mousedown`, el mapa se movería antes del `mouseup` y el clic se perdería.
+- Ventana estrecha (≤1180 px): la lista de músculos pasa a un cajón y el panel se superpone
+  a la derecha; el mapa se desplaza para no quedar tapado.
 
 ## Risks / Trade-offs
 
@@ -137,8 +142,8 @@ Error: `AppError { kind: "validation" | "not_found" | "internal", field?, messag
   referencia, revisión visual con capturas; mejoras posteriores sin tocar ids.
 - [Build de Tauri no probado en macOS desde la nube] → CI compila en macOS, Windows y Linux
   al hacer push a main; Tito prueba `npm run tauri dev` en su Mac.
-- [Textos anatómicos sin fuente] → fuente OpenStax verificada o "sin referencia verificada";
-  revisión con `fitness-evidence-reviewer`.
+- [Textos anatómicos sin fuente] → cada región cita OpenStax 2e o StatPearls (consultados
+  el 2026-12-10); textos propios, no copiados; revisión con `fitness-evidence-reviewer`.
 - [Edad que caduca] → se guarda la fecha de declaración.
 
 ## Migration Plan

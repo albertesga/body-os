@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = ["crates/domain", "crates/storage", "src-tauri"]
+
+[workspace.package]
+edition = "2021"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+ts-rs = "12.0.1"
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+time = { version = "0.3.55", features = ["formatting", "macros"] }
+tempfile = "3.27.0"
+body-os-domain = { path = "crates/domain" }
+body-os-storage = { path = "crates/storage" }

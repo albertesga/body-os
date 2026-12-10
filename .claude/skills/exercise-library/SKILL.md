@@ -36,7 +36,9 @@ Reglas del esquema:
     vertical-pull, carry, rotation, anti-rotation, anti-extension, isolation-upper,
     isolation-lower, locomotion, cardio-machine, mobility.
   - `equipment`: bodyweight, barbell, dumbbell, kettlebell, cable, machine, band,
-    smith, rack, bench, pull-up-bar, trx, sled, bike, rower, treadmill, other.
+    smith, rack, bench, pull-up-bar, dip-bars, medicine-ball, plyo-box, trx, sled, bike,
+    rower, treadmill, other. El perfil de usuario añade `full-gym` (gimnasio completo), que
+    no es equipo de una ficha sino un atajo del onboarding.
   - `laterality`: bilateral, unilateral, alternating.
   - `load_type`: external, bodyweight, assisted, time, distance.
   - `level`: beginner, intermediate, advanced.

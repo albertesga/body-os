@@ -69,5 +69,6 @@ cintura) guardados solo en local, y seguridad Tauri (capabilities, CSP, comandos
   una capa "profunda" conmutable en lugar de dibujarse encima de los superficiales.
 - La ilustración es esquemática y propia (sin assets de terceros); sigue la anatomía real
   de forma simplificada y no sirve como referencia médica.
-- Textos de función y ubicación de cada músculo con fuente verificada online (OpenStax
-  Anatomy and Physiology, CC BY) o marcados "sin referencia verificada".
+- Textos de función y ubicación de cada músculo redactados en español a partir de fuentes
+  verificadas online (OpenStax Anatomy and Physiology 2e y StatPearls), citadas en el
+  catálogo. No se copia texto de las fuentes (OpenStax es CC BY-NC-SA).
