@@ -100,6 +100,14 @@ corregidos MUST excluirse.
 - **WHEN** no hay registros de VO2max entre marzo y junio
 - **THEN** la línea une los puntos guardados y no añade puntos en esos meses
 
+### Requirement: Series sin mezclar métodos de medida
+Una serie de evaluación MUST NOT mezclar orígenes de medida ni métodos de cronometraje o
+medida distintos: se queda con los del último resultado y avisa de que hay otros.
+
+#### Scenario: Cronometraje distinto
+- **WHEN** el sprint de 10 m tiene un resultado con vídeo en noviembre y otro con fotocélulas en diciembre
+- **THEN** la serie solo muestra el de fotocélulas, no clasifica el cambio y avisa de que hay otro método que no se mezcla
+
 ### Requirement: Filtros de periodo
 La app SHALL ofrecer los periodos 1 mes, 3 meses, 6 meses, 1 año y todo el histórico,
 aplicados a gráficos, cambios del periodo, estado del mapa y resumen. El periodo elegido
@@ -135,7 +143,8 @@ no, MUST mostrar "sin dato de fiabilidad: no se sabe si supera el error".
 
 ### Requirement: Casos especiales de la clasificación
 Métricas de sentido neutro sin objetivo MUST clasificarse como "cambio sin sentido de
-mejora" (sube o baja); con objetivo, el sentido lo marca el objetivo. El e1RM de
+mejora" (sube o baja); con objetivo, el sentido lo marca el objetivo y la UI MUST decir
+"Hacia tu objetivo" o "Lejos de tu objetivo", nunca que la persona ha mejorado. El e1RM de
 entrenamiento MUST requerir 4 o más sesiones en el periodo; con menos, "sin datos
 suficientes".
 
@@ -143,9 +152,13 @@ suficientes".
 - **WHEN** el press de banca tiene 3 sesiones con e1RM en el periodo
 - **THEN** su tarjeta de entrenamiento aparece como "sin datos suficientes" y no en mejorado ni empeorado
 
+#### Scenario: Peso con objetivo
+- **WHEN** el objetivo de peso es 73 kg y el peso baja de 78 a 74 kg
+- **THEN** la tarjeta dice "Hacia tu objetivo" y no "Ha mejorado"
+
 #### Scenario: Peso sin objetivo
 - **WHEN** el peso baja de 75 kg a 74,2 kg sin objetivo
-- **THEN** aparece como "cambio sin sentido de mejora: baja 0,8 kg"
+- **THEN** aparece como "Cambio sin sentido de mejora" con "−0,8 kg", sin decir mejorado ni empeorado
 
 ### Requirement: Resumen descriptivo
 La app SHALL mostrar un resumen con cinco listas: qué ha mejorado, qué se ha mantenido, qué

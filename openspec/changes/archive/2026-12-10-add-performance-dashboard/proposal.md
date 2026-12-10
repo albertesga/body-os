@@ -63,17 +63,18 @@ ya guardados, solo en local. Sin cambios de CSP, plugins ni red.
 - El dashboard sustituye al mapa como pantalla de inicio; el mapa conserva selección,
   cobertura y resaltado como modos.
 - Músculo "evaluado": tiene un resultado válido en el periodo de una métrica ligada a un
-  ejercicio cuyo músculo principal es ese (hoy: e1RM de press banca, prensa, hip thrust,
-  dominadas, fondos, dead hang y planchas). El resto de métricas no se asignan a músculos.
+  ejercicio cuyo músculo principal es ese (hoy: e1RM de press banca, prensa y hip thrust;
+  repeticiones de dominadas y fondos; tiempo de dead hang y planchas). El resto de métricas no se asignan a músculos.
 - Tendencia de un músculo = la del e1RM de entrenamiento de su **ejercicio de referencia**
   (no se mezclan ejercicios, `strength-estimation`). "Estancado" = sin mejora del e1RM en
   las 3 últimas sesiones frente a la mejor anterior (performance-analytics); hace falta ≥4
-  sesiones con e1RM en el periodo, si no "sin datos suficientes".
+  sesiones con e1RM en el periodo, si no "sin datos suficientes". El mínimo de 4 y la
+  comparación con la mejor anterior son convención de producto, no un umbral de la evidencia.
 - "Cerca del objetivo": se ha recorrido ≥80 % del camino desde el valor al fijarlo hasta el
   objetivo. Umbral de producto, sin referencia, etiquetado así y configurable más adelante.
 - Cambio % no se muestra para unidades ordinales (nivel de progresión) ni si el valor
   anterior es 0.
-- Volumen realizado: series completadas no de calentamiento de entrenamientos finalizados,
+- Volumen realizado: series completadas no de calentamiento de entrenamientos finalizados o cancelados,
   con la misma regla directo/indirecto que `training-volume`.
 - **Regla de mejorado/empeorado** (decidida por Tito, 2026-12-10): por dirección del último
   cambio en el sentido de mejora, con aviso de fiabilidad en cada elemento.

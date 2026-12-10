@@ -1,15 +1,28 @@
-## ADDED Requirements
+# performance-targets Specification
+
+## Purpose
+
+Objetivos por métrica (o por e1RM de entrenamiento de un ejercicio) fijados por la persona,
+con punto de partida, fecha opcional, progreso y estado, conservando el historial al
+cambiarlos.
+
+## Requirements
 
 ### Requirement: Objetivo por métrica
 El usuario SHALL poder fijar un objetivo para una métrica de evaluación (y lado, si se
 mide por lado) o para el e1RM de entrenamiento de un ejercicio, con valor en la unidad de
 la métrica (guardado en SI) y fecha límite opcional. Rust MUST validar el rango plausible
-de la unidad, que la fecha no sea pasada y que el destino exista. Solo puede haber un
+de la unidad, que la fecha no sea pasada ni esté a más de 5 años (límite de la app) y que
+el destino exista y esté vigente (no archivado ni retirado del catálogo). Solo puede haber un
 objetivo activo por destino.
 
 #### Scenario: Fijar objetivo de sprint
 - **WHEN** el usuario fija 1,80 s para el 10 m con fecha 30 de marzo de 2027
 - **THEN** se guarda `value_si` 1,80, la fecha, el valor actual como punto de partida y la tarjeta muestra "Objetivo 1,80 s · 30 mar 2027"
+
+#### Scenario: Fecha demasiado lejana
+- **WHEN** el usuario fija un objetivo con fecha dentro de 6 años
+- **THEN** el comando devuelve un error de validación en la fecha
 
 #### Scenario: Valor fuera de rango
 - **WHEN** el usuario fija un CMJ objetivo de 300 cm

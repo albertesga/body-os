@@ -19,15 +19,16 @@ Falta: objetivos numéricos y una vista que lo agregue sin inventar ni puntuar.
   origen y lado, como `assessment-comparison`; entrenamiento: e1RM del día por ejercicio).
   Tarjeta: actual, anterior, Δ absoluto, Δ % (regla de unidades), mejor por sentido de
   mejora (no aplica en sentido neutro), objetivo activo y puntos del periodo.
-- `period.rs`: periodos `1m|3m|6m|1y|all` sobre fechas locales; periodo anterior de igual
+- `period.rs`: periodos `one-month|three-months|six-months|one-year|all` (1 mes, 3 meses, 6 meses, 1 año, todo) sobre fechas locales; periodo anterior de igual
   duración; último valor de cada periodo y diferencia.
-- `change.rs`: clasificación del cambio (mejorado, mantenido, empeorado, sin veredicto o
+- `card.rs` (clasificación): clasificación del cambio (mejorado, mantenido, empeorado, sin veredicto o
   neutro) con la regla elegida; reutiliza `assessment::compare::threshold/verdict`.
 - `summary.rs`: agrupa tarjetas en mejorado / mantenido / empeorado / falta por medir /
   objetivos cerca. Nunca suma ni promedia entre métricas; el tipo no tiene campo de puntuación.
 - `muscle.rs`: estado de actividad y tendencia por músculo, volumen realizado por semana.
-- `targets.rs`: validación de objetivos (rango plausible por unidad de `assessment`, el
-  objetivo distinto del valor de partida, fecha futura opcional) y progreso.
+- `targets.rs`: validación de objetivos (rango plausible por unidad de `assessment`,
+  fecha futura opcional de hasta 5 años) y progreso. Un objetivo igual al valor de partida no se rechaza:
+  si ya se cumple cuenta como alcanzado y, si no, queda en curso con 0 %.
 
 **Rust, `crates/storage`**: migración 0006 y repositorio de objetivos; consultas de lectura
 del dashboard sobre tablas existentes.
@@ -49,19 +50,19 @@ Permisos en `build.rs` y capability `main` (solo estos cuatro). Errores `AppErro
 Migración `0006_metric_targets.sql`, aditiva y reversible (solo crea tabla e índices):
 
 ```sql
-CREATE TABLE metric_targets (
-  id INTEGER PRIMARY KEY,
-  target_kind TEXT NOT NULL CHECK (target_kind IN ('assessment','exercise_e1rm')),
-  ref_id TEXT NOT NULL,              -- metric_id o exercise_id
-  side TEXT CHECK (side IN ('left','right')),
-  value_si REAL NOT NULL,
-  baseline_si REAL,                  -- valor actual al fijarlo, si existía
-  due_date TEXT,                     -- YYYY-MM-DD local, opcional
-  created_at TEXT NOT NULL,          -- UTC
-  archived_at TEXT
-);
-CREATE UNIQUE INDEX one_active_target ON metric_targets(target_kind, ref_id, IFNULL(side,''))
-  WHERE archived_at IS NULL;
+CREATE TABLE metric_target (
+  id          INTEGER PRIMARY KEY,
+  target_kind TEXT NOT NULL CHECK (target_kind IN ('assessment', 'exercise-e1rm')),
+  ref_id      TEXT NOT NULL CHECK (length(ref_id) BETWEEN 1 AND 64), -- metric_id o exercise_id
+  side        TEXT NOT NULL DEFAULT 'none' CHECK (side IN ('none', 'left', 'right')),
+  value_si    REAL NOT NULL,
+  baseline_si REAL NULL,       -- último valor de la serie al fijarlo, si existía
+  due_date    TEXT NULL CHECK (due_date IS NULL OR length(due_date) = 10), -- local, opcional, ≤5 años
+  created_at  TEXT NOT NULL,   -- UTC
+  archived_at TEXT NULL
+) STRICT;
+CREATE UNIQUE INDEX metric_target_one_active
+  ON metric_target (target_kind, ref_id, side) WHERE archived_at IS NULL;
 ```
 
 Los objetivos son datos del usuario editables (no históricos inmutables): editar = archivar
