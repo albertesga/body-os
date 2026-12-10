@@ -15,7 +15,7 @@ el motivo, sin código de conexión ficticio.
 
 #### Scenario: HealthKit en Mac
 - **WHEN** se lista Apple Health
-- **THEN** el método disponible es `file` y se indica que HealthKit no está accesible en macOS
+- **THEN** la conexión directa (HealthKit) figura `not_available` con el motivo de que no está accesible en macOS, y la importación del archivo exportado (`export.xml`) figura `not_available` hasta la fase 2
 
 ### Requirement: Desacoplamiento
 El dashboard, informes, recomendaciones y objetivos SHALL no depender de `crates/import` ni de

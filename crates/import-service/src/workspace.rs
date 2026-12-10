@@ -163,8 +163,18 @@ fn data_kind_of(id: &str) -> Option<DataKind> {
     Kind::parse(id).map(DataKind::of)
 }
 
-fn notices(p: &Prepared) -> Vec<String> {
+fn notices(p: &Prepared, file_name: &str) -> Vec<String> {
     let mut n = Vec::new();
+    let ext = std::path::Path::new(file_name)
+        .extension()
+        .map(|e| e.to_string_lossy().to_lowercase());
+    if ext.as_deref() != Some(p.adapter_id) {
+        n.push(format!(
+            "El archivo se ha reconocido como {} por su contenido, no por su extensión{}.",
+            p.adapter_id.to_uppercase(),
+            ext.map(|e| format!(" (.{e})")).unwrap_or_default()
+        ));
+    }
     if p.rejects
         .iter()
         .any(|r| r.reason == RejectReason::EntityIgnored)
@@ -236,7 +246,7 @@ fn view(s: &Staged) -> ImportAnalysis {
             })
             .collect(),
         rejects: p.rejects.clone(),
-        notices: notices(p),
+        notices: notices(p, &s.file_name),
     }
 }
 

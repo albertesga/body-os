@@ -615,3 +615,12 @@ fn a_million_dense_rows_fold_into_one_daily_row() {
     assert_eq!(p.daily[0].n, 1_000_000);
     assert_eq!(p.preview.len(), 20);
 }
+
+#[test]
+fn a_file_over_its_format_limit_is_refused_with_the_limit() {
+    // JSON is read as a tree: 32 MiB. Whitespace padding keeps the test fast.
+    let mut body = br#"{"schema":"body-os-import/v1","source":{"name":"x"},"samples":[]}"#.to_vec();
+    body.resize(33 * 1024 * 1024, b' ');
+    let e = run("big.json", &body, None).unwrap_err();
+    assert_eq!(e, ImportError::TooLarge { limit_mib: 32 });
+}

@@ -1,5 +1,5 @@
 //! JSON adapter: `body-os-import/v1` (own schema) or a generic array of flat objects
-//! mapped like a CSV. Read as a tree, so the file is limited to 64 MiB.
+//! mapped like a CSV. Read as a tree, so the file is limited to 32 MiB.
 
 use std::io::Read;
 use std::sync::atomic::Ordering;

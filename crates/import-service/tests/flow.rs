@@ -717,3 +717,69 @@ fn migration_stores_no_credentials() {
         assert!(!code.contains(bad), "{bad}");
     }
 }
+
+#[test]
+fn a_file_recognized_by_content_warns_about_its_extension() {
+    let dir = tempfile::tempdir().unwrap();
+    let ws = Workspace::new();
+    let a = ws
+        .analyze_file(
+            &write(
+                dir.path(),
+                "notas.txt",
+                &tcx("Garmin", "2026-03-01T06:00:00Z", 1800),
+            ),
+            0,
+            None,
+        )
+        .unwrap();
+    assert_eq!(a.adapter_id, "tcx");
+    assert!(a
+        .notices
+        .iter()
+        .any(|n| n.contains("TCX") && n.contains("por su contenido") && n.contains(".txt")));
+    let ok = ws
+        .analyze_file(
+            &write(
+                dir.path(),
+                "bien.tcx",
+                &tcx("Garmin", "2026-03-01T06:00:00Z", 1800),
+            ),
+            0,
+            None,
+        )
+        .unwrap();
+    assert!(ok.notices.iter().all(|n| !n.contains("por su contenido")));
+}
+
+#[test]
+fn daily_totals_of_two_sources_stay_separate() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Db::open_in_memory().unwrap();
+    let ws = Workspace::new();
+    for (name, v) in [("iPhone", 4000), ("Watch", 3000)] {
+        let json = format!(
+            r#"{{"schema":"body-os-import/v1","source":{{"name":"{name}"}},"samples":[
+              {{"kind":"steps","start":"2026-03-01T08:00:00Z","value":{v},"unit":"count"}}]}}"#
+        );
+        let a = ws
+            .analyze_file(&write(dir.path(), &format!("{name}.json"), &json), 0, None)
+            .unwrap();
+        confirm_all(&ws, &db, &a);
+    }
+    let s = imported_series(&db, DataKind::Steps, None).unwrap();
+    let mut got: Vec<(String, f64)> = s
+        .points
+        .iter()
+        .map(|p| (p.source_name.clone(), p.value))
+        .collect();
+    got.sort_by(|a, b| a.0.cmp(&b.0));
+    assert_eq!(
+        got,
+        vec![
+            ("Watch".to_string(), 3000.0),
+            ("iPhone".to_string(), 4000.0)
+        ],
+        "never summed"
+    );
+}
