@@ -83,6 +83,24 @@ impl Db {
         row.map(into_target).transpose()
     }
 
+    /// Every target (active and archived) of one destination, oldest first.
+    pub fn targets_for(
+        &self,
+        kind: TargetKind,
+        ref_id: &str,
+        side: Side,
+    ) -> Result<Vec<MetricTarget>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {TARGET_COLS} FROM metric_target
+             WHERE target_kind = ?1 AND ref_id = ?2 AND side = ?3 ORDER BY created_at, id"
+        ))?;
+        let rows = stmt
+            .query_map(params![kind.as_id(), ref_id, side.as_id()], target_row)?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        rows.into_iter().map(into_target).collect()
+    }
+
     /// Archives the active target of the same destination and inserts the new one,
     /// in one transaction. `input` must already be validated.
     pub fn save_target(

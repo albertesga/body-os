@@ -4,6 +4,7 @@ mod commands;
 mod dashboard;
 mod error;
 mod exercises;
+mod goals;
 mod plan;
 mod workout;
 
@@ -13,15 +14,50 @@ use tauri::Manager;
 use commands::AppState;
 
 const DB_FILE: &str = "body-os.sqlite3";
+const MEDIA_DIR: &str = "goal-media";
+const MEDIA_SCHEME: &str = "bodyos-media";
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // Dialog plugin used only from Rust (attach_goal_media); the capability grants
+        // the WebView no `dialog:*` permission.
+        .plugin(tauri_plugin_dialog::init())
+        // Read-only goal media by numeric id: bodyos-media://localhost/<id>.
+        .register_asynchronous_uri_scheme_protocol(MEDIA_SCHEME, |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            let method = request.method().as_str().to_string();
+            let path = request.uri().path().to_string();
+            let range = request
+                .headers()
+                .get("range")
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string);
+            std::thread::spawn(move || {
+                let r = app
+                    .state::<AppState>()
+                    .serve_media(&method, &path, range.as_deref());
+                let mut b = tauri::http::Response::builder().status(r.status);
+                for (k, v) in r.headers {
+                    b = b.header(k, v);
+                }
+                let resp = b.body(r.body).unwrap_or_else(|_| {
+                    tauri::http::Response::builder()
+                        .status(500)
+                        .body(Vec::new())
+                        .expect("static response")
+                });
+                responder.respond(resp);
+            });
+        })
         .setup(|app| {
-            // The database path is resolved in Rust and never exposed to the WebView.
+            // The database and media paths are resolved in Rust and never exposed to
+            // the WebView.
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            app.manage(AppState::new(Db::open(&dir.join(DB_FILE))));
+            let media = dir.join(MEDIA_DIR);
+            std::fs::create_dir_all(&media)?;
+            app.manage(AppState::new(Db::open(&dir.join(DB_FILE))).with_media_dir(media));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -85,6 +121,19 @@ pub fn run() {
             dashboard::get_muscle_performance,
             dashboard::save_metric_target,
             dashboard::archive_metric_target,
+            goals::get_goal_catalog,
+            goals::list_goals,
+            goals::get_goal,
+            goals::create_goal,
+            goals::update_goal,
+            goals::set_goal_stages,
+            goals::set_goal_milestones,
+            goals::set_goal_status,
+            goals::set_stage_reached,
+            goals::record_goal_attempt,
+            goals::delete_goal_attempt,
+            goals::attach_goal_media,
+            goals::delete_goal_media,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");

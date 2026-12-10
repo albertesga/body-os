@@ -14,6 +14,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0004_workout_log.sql"),
     include_str!("../migrations/0005_assessment.sql"),
     include_str!("../migrations/0006_metric_targets.sql"),
+    include_str!("../migrations/0007_goals.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -249,7 +250,7 @@ mod tests {
             tx.commit().unwrap();
         }
         let db = Db::open(&path).unwrap();
-        assert_eq!(db.schema_version().unwrap(), 6);
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
         let n: u32 = db
             .conn()
             .query_row("SELECT count(*) FROM calendar_entry", [], |r| r.get(0))
@@ -268,6 +269,44 @@ mod tests {
             .unwrap();
         assert!(db
             .execute_raw("INSERT INTO metric_target (target_kind, ref_id, value_si, created_at) VALUES ('other', 'x', 1, 't')")
+            .is_err());
+    }
+
+    #[test]
+    fn upgrade_from_version_6_keeps_targets_and_adds_goals() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v6.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..6] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 6).unwrap();
+            tx.execute(
+                "INSERT INTO metric_target (target_kind, ref_id, value_si, created_at) VALUES ('assessment', 'sprint-10m', 1.8, 't')",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), 7);
+        assert_eq!(db.active_targets().unwrap().len(), 1);
+        assert!(db.list_goals().unwrap().is_empty());
+        // Schema checks: completed needs its date, media names have a fixed length.
+        assert!(db
+            .execute_raw("INSERT INTO goal (kind, title, category, priority, status, created_at) VALUES ('skill', 'x', 'calisthenics', 'low', 'completed', 't')")
+            .is_err());
+        db.execute_raw("INSERT INTO goal (kind, title, category, priority, status, created_at) VALUES ('skill', 'x', 'calisthenics', 'low', 'active', 't')")
+            .unwrap();
+        db.execute_raw("INSERT INTO goal_attempt (goal_id, performed_at, performed_on, success, practice, created_at) VALUES (1, '2026-12-10T10:00:00Z', '2026-12-10', 1, 0, 't')")
+            .unwrap();
+        assert!(db
+            .execute_raw("INSERT INTO goal_media (attempt_id, kind, mime, file_name, size_bytes, created_at) VALUES (1, 'photo', 'image/jpeg', '../../etc/passwd', 1, 't')")
+            .is_err());
+        assert!(db
+            .execute_raw("INSERT INTO goal_media (attempt_id, kind, mime, file_name, size_bytes, created_at) VALUES (1, 'photo', 'application/x-sh', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg', 1, 't')")
             .is_err());
     }
 }

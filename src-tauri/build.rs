@@ -61,6 +61,19 @@ const COMMANDS: &[&str] = &[
     "get_muscle_performance",
     "save_metric_target",
     "archive_metric_target",
+    "get_goal_catalog",
+    "list_goals",
+    "get_goal",
+    "create_goal",
+    "update_goal",
+    "set_goal_stages",
+    "set_goal_milestones",
+    "set_goal_status",
+    "set_stage_reached",
+    "record_goal_attempt",
+    "delete_goal_attempt",
+    "attach_goal_media",
+    "delete_goal_media",
 ];
 
 fn main() {

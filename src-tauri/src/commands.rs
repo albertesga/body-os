@@ -1,6 +1,8 @@
 //! Tauri commands: one per use case. Thin wrappers over `AppState` methods so the
 //! logic is testable without a WebView. Every input is validated here in Rust.
 
+use std::path::PathBuf;
+
 use body_os_domain::anatomy::AnatomyCatalog;
 use body_os_domain::profile::{UserProfile, UserProfileInput};
 use body_os_storage::{Db, StorageError};
@@ -15,6 +17,9 @@ use crate::error::AppError;
 pub struct AppState {
     db: Result<Db, String>,
     pub(crate) catalog: &'static AnatomyCatalog,
+    /// Folder of goal photos and videos inside the app data folder. Never sent to the
+    /// WebView.
+    pub(crate) media_dir: Option<PathBuf>,
 }
 
 pub(crate) fn now_utc() -> String {
@@ -39,7 +44,13 @@ impl AppState {
         Self {
             db,
             catalog: AnatomyCatalog::bundled(),
+            media_dir: None,
         }
+    }
+
+    pub fn with_media_dir(mut self, dir: PathBuf) -> Self {
+        self.media_dir = Some(dir);
+        self
     }
 
     pub(crate) fn db(&self) -> Result<&Db, AppError> {
