@@ -1,0 +1,90 @@
+import { createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { PROFILE, mockBackend } from "../../test/fixtures";
+import { mockPlanState } from "../../test/planFixtures";
+import { CalendarScreen } from "./CalendarScreen";
+
+async function setup() {
+  const user = userEvent.setup();
+  const plan = mockPlanState({ withPlan: true, today: "2026-12-08" });
+  const backend = mockBackend({ profile: PROFILE }, plan.handlers);
+  render(<CalendarScreen today="2026-12-08" />);
+  await screen.findByText(/Próxima:/);
+  return { user, plan, backend };
+}
+
+const day = (label: string) => screen.getByRole("region", { name: label });
+
+function drag(from: HTMLElement, to: HTMLElement) {
+  const data = new Map<string, string>();
+  const dataTransfer = { setData: (k: string, v: string) => data.set(k, v), getData: (k: string) => data.get(k) ?? "", effectAllowed: "" };
+  fireEvent(from, Object.assign(createEvent.dragStart(from), { dataTransfer }));
+  fireEvent(to, Object.assign(createEvent.dragOver(to), { dataTransfer }));
+  fireEvent(to, Object.assign(createEvent.drop(to), { dataTransfer }));
+}
+
+describe("CalendarScreen", () => {
+  it("shows the week with the two strength sessions, free days and the next session", async () => {
+    await setup();
+    expect(screen.getByText("Próxima: Workout B, jueves 10")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Fuerza 2/2");
+    expect(within(day("lunes 7")).getByText("Workout A")).toBeInTheDocument();
+    expect(within(day("martes 8")).getByText("Libre")).toBeInTheDocument();
+  });
+
+  it("adds padel and shows it on its day", async () => {
+    const { user, plan } = await setup();
+    const form = screen.getByRole("form", { name: "Añadir actividad" });
+    const date = within(form).getByLabelText("Fecha");
+    await user.clear(date);
+    await user.type(date, "2026-12-09");
+    await user.click(within(form).getByRole("button", { name: "Añadir" }));
+    await waitFor(() => expect(within(day("miércoles 9")).getByText("Pádel")).toBeInTheDocument());
+    expect(plan.state.entries.find((e) => e.title === "Pádel")).toMatchObject({ kind: "sport", planned_duration_s: 5400 });
+  });
+
+  it("moves a session by drag and drop", async () => {
+    const { plan } = await setup();
+    const b = within(day("jueves 10")).getByRole("listitem", { name: /Workout B/ });
+    drag(b, day("viernes 11"));
+    await waitFor(() => expect(within(day("viernes 11")).getByText("Workout B")).toBeInTheDocument());
+    expect(within(day("jueves 10")).getByText("Libre")).toBeInTheDocument();
+    expect(plan.state.entries.find((e) => e.title === "Workout B" && e.date === "2026-12-11")?.moved_manually).toBe(true);
+  });
+
+  it("moves a session with the keyboard and a date field", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: "Mover Fuerza: Workout B" }));
+    const input = screen.getByLabelText("Nueva fecha");
+    await user.clear(input);
+    await user.type(input, "2026-12-11");
+    await user.click(screen.getByRole("button", { name: "Mover aquí" }));
+    await waitFor(() => expect(within(day("viernes 11")).getByText("Workout B")).toBeInTheDocument());
+  });
+
+  it("asks before leaving the week below two strength sessions and never blocks", async () => {
+    const { user, plan } = await setup();
+    await user.click(screen.getByRole("button", { name: "Omitir Fuerza: Workout A" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "Confirmar cambio" });
+    expect(dialog).toHaveTextContent("menos de 2 sesiones");
+    expect(plan.state.entries.find((e) => e.date === "2026-12-07")!.status).toBe("pending");
+    await user.click(within(dialog).getByRole("button", { name: "Hacerlo igualmente" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Fuerza 1/2"));
+    expect(screen.getByRole("status")).toHaveTextContent("por debajo del mínimo");
+  });
+
+  it("marks a session completed and counts it", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: "Completar Fuerza: Workout A" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("1 completada"));
+    expect(screen.queryByRole("button", { name: "Mover Fuerza: Workout A" })).not.toBeInTheDocument();
+  });
+
+  it("switches to the month view with weekly counters", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: "Mes" }));
+    expect(await screen.findByRole("heading", { name: "diciembre 2026" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Sesiones de fuerza por semana" })).toHaveTextContent("Semana del 7: fuerza 2/2");
+  });
+});

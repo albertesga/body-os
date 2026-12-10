@@ -7,6 +7,8 @@ import type { AnatomyCatalog } from "../ipc/bindings/AnatomyCatalog";
 import { BodyMapScreen } from "../features/body-map/BodyMapScreen";
 import { OnboardingWizard } from "../features/onboarding/OnboardingWizard";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
+import { CalendarScreen } from "../features/calendar/CalendarScreen";
+import { PlanScreen } from "../features/plan/PlanScreen";
 
 type State =
   | { kind: "loading" }
@@ -14,7 +16,7 @@ type State =
   | { kind: "onboarding" }
   | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null };
 
-type Screen = "map" | "library" | "settings";
+type Screen = "map" | "library" | "plan" | "calendar" | "settings";
 
 /** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
 function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
@@ -27,6 +29,18 @@ function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string)
   if (error) return <p className="banner banner-error" role="alert">{error}</p>;
   if (!catalog) return <p className="loading">Cargando…</p>;
   return <ExerciseLibraryScreen lib={lib} catalog={catalog} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap} />;
+}
+
+/** Loads the anatomy catalog (mini maps of the volume panel) and the plan screen. */
+function PlanRoute() {
+  const [catalog, setCatalog] = useState<AnatomyCatalog>();
+  const [error, setError] = useState<string>();
+  useEffect(() => {
+    api.listMuscleRegions().then(setCatalog, (e) => setError(errorMessage(e)));
+  }, []);
+  if (error) return <p className="banner banner-error" role="alert">{error}</p>;
+  if (!catalog) return <p className="loading">Cargando…</p>;
+  return <PlanScreen catalog={catalog} />;
 }
 
 export function App() {
@@ -64,6 +78,12 @@ export function App() {
           <button type="button" className="nav-btn" aria-current={state.screen === "library" ? "page" : undefined} onClick={() => go("library")}>
             Ejercicios
           </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "plan" ? "page" : undefined} onClick={() => go("plan")}>
+            Plan
+          </button>
+          <button type="button" className="nav-btn" aria-current={state.screen === "calendar" ? "page" : undefined} onClick={() => go("calendar")}>
+            Calendario
+          </button>
           <button type="button" className="nav-btn" aria-current={state.screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
             Ajustes
           </button>
@@ -82,6 +102,10 @@ export function App() {
           muscle={state.libraryMuscle}
           onShowOnMap={(id) => setState({ ...state, screen: "map", highlightId: id })}
         />
+      ) : state.screen === "plan" ? (
+        <PlanRoute />
+      ) : state.screen === "calendar" ? (
+        <CalendarScreen />
       ) : (
         <SettingsScreen
           profile={state.profile}
