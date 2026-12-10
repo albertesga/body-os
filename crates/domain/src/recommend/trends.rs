@@ -176,14 +176,20 @@ pub fn recovery(
         .filter(|s| !s.power)
         .filter_map(|s| Some((s, declines(s, st.recovery_declines, &from)?)))
         .collect();
-    if (found.len() as u32) < st.recovery_min_series {
+    // Both sides of one test (or two series of one metric) count as one metric.
+    let metrics = found
+        .iter()
+        .map(|(s, _)| (s.source.as_id(), s.ref_id.as_str()))
+        .collect::<std::collections::BTreeSet<_>>()
+        .len() as u32;
+    if metrics < st.recovery_min_series {
         return None;
     }
     let mut q: Vec<ConfidenceReason> = Vec::new();
     for (s, v) in &found {
         q.extend(quality(s, st.recovery_declines, v));
     }
-    let conf = confidence(found.len() as u32, st.recovery_min_series, &q);
+    let conf = confidence(metrics, st.recovery_min_series, &q);
     let key: Vec<String> = found
         .iter()
         .map(|(s, _)| format!("{}@{}", s.key, last_at(s)))
@@ -269,8 +275,10 @@ pub fn power(
                 })
             })
             .collect();
+        // Only the measurements inside the rule's window count as data used.
+        let in_window = s.points.iter().filter(|p| p.on >= from).count() as u32;
         let conf = confidence(
-            s.points.len() as u32,
+            in_window,
             st.power_declines + 1,
             &quality(s, st.power_declines, &v),
         );

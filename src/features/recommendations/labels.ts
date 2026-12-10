@@ -73,7 +73,8 @@ export const REASON_LABELS: Record<ConfidenceReason, string> = {
 
 export const ORIGIN_LABELS: Record<ParamOrigin, string> = {
   product: "criterio de producto, sin fuente",
-  "skill-heuristic": "heurística de skill",
+  "skill-heuristic": "heurística de práctica habitual, sin estudio que fije el número",
+  user: "valor que has elegido",
 };
 
 export const CONFIDENCE_NOTE =
@@ -85,7 +86,7 @@ export const EMPTY_TEXT = "Sin recomendaciones con tus datos actuales.";
 export const POWER_WARNING =
   "Puede deberse a fatiga o a cambios en las condiciones del test. No indica por sí solo falta de fuerza.";
 export const SIDES_WARNING =
-  "No es un diagnóstico. Las diferencias entre lados son frecuentes; si hay dolor o molestias, consulta a un profesional sanitario.";
+  "No es un diagnóstico. Una diferencia entre lados no indica por sí sola un problema; si hay dolor o molestias, consulta a un profesional sanitario.";
 export const RECOVERY_NOTE =
   "Una tendencia no explica por sí sola la causa. Si hay dolor, mareo u otros síntomas, consulta a un profesional sanitario.";
 export const FATIGUE_QUESTION = "¿Cómo de cansado te notas estos días? (opcional)";
@@ -97,7 +98,7 @@ export const ACTION_LABELS: Record<ActionCode, string> = {
   "review-technique": "Revisar la técnica en la ficha del ejercicio.",
   "review-recovery": "Revisar la recuperación: días entre sesiones, sueño y estrés.",
   "review-volume": "Revisar las series del ejercicio y de su grupo en el plan.",
-  "add-sets-to-existing": "Sumar 1–2 series a un ejercicio que ya haces del grupo (lo decides tú en el plan).",
+  "add-sets-to-existing": "Sumar 1–2 series (criterio de producto) a un ejercicio que ya haces del grupo; lo decides tú en el plan.",
   "add-exercise": "Añadir uno de los ejercicios alternativos (lo decides tú).",
   "keep-volume": "Mantener el volumen actual si encaja con tu momento.",
   "review-sleep-and-stress": "Revisar sueño, estrés y descanso entre sesiones.",
@@ -110,7 +111,7 @@ export const ACTION_LABELS: Record<ActionCode, string> = {
   "add-intermediate-stage": "Añadir el escalón intermedio como etapa propia (lo decides tú).",
   "log-attempts": "Registrar intentos para poder ver si hay progreso.",
   "review-progression": "Revisar la progresión del objetivo.",
-  "review-rest-before-test": "Llegar descansado al próximo test, sin entrenamiento intenso en las 24 h previas.",
+  "review-rest-before-test": "Hacer el próximo test en las mismas condiciones que los anteriores (por ejemplo, sin entrenamiento intenso el día previo).",
   "compare-with-strength": "Comparar con la evolución de tu fuerza en entrenamiento.",
 };
 
@@ -197,7 +198,7 @@ export function markText(v: number, kind: MarkKind, step: number, wu: WeightUnit
 }
 
 /** Subject name; the global recovery recommendation has none. */
-export const subjectName = (r: RuleRecommendation) => r.subject.name || "Recuperación general";
+export const subjectName = (r: RuleRecommendation) => r.subject.name || "Varias métricas";
 
 export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

@@ -54,11 +54,12 @@ pub struct Confidence {
 /// `quality`: reasons present besides the amount of data (duplicates are ignored).
 pub fn confidence(data_used: u32, minimum: u32, quality: &[ConfidenceReason]) -> Confidence {
     let mut reasons: Vec<ConfidenceReason> = Vec::new();
+    // Below the minimum: low; from the minimum: moderate; from twice it: high.
     let mut level = if data_used >= minimum.saturating_mul(2).max(1) {
         2
     } else {
         reasons.push(ConfidenceReason::FewData);
-        1
+        u32::from(data_used >= minimum)
     };
     for r in quality {
         if reasons.contains(r) || *r == ConfidenceReason::FewData {
@@ -85,6 +86,13 @@ pub fn confidence(data_used: u32, minimum: u32, quality: &[ConfidenceReason]) ->
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn below_the_minimum_is_low() {
+        let c = confidence(1, 2, &[]);
+        assert_eq!(c.level, ConfidenceLevel::Low);
+        assert_eq!(c.reasons, vec![ConfidenceReason::FewData]);
+    }
     use ConfidenceReason::*;
 
     #[test]

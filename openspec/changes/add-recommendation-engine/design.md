@@ -65,7 +65,7 @@ sin fuente).
 
 | Regla | Disparo | Parámetros (defecto, rango, origen) |
 |---|---|---|
-| `exercise-stagnation` | En las últimas `weeks` semanas hay ≥ `min_sessions` sesiones cerradas del ejercicio y ≥1 anterior; la mejor marca de la ventana no supera la mejor anterior (mismo tipo de marca, a la precisión mostrada: e1RM al incremento; carga, luego repeticiones a esa carga) | `stagnation_weeks` 3, 2–12, product; `stagnation_min_sessions` 3, 2–10, skill-heuristic |
+| `exercise-stagnation` | En las últimas `weeks` semanas hay ≥ `min_sessions` sesiones cerradas del ejercicio y ≥1 en las 2 × `weeks` semanas anteriores (criterio de producto: una marca antigua antes de un parón no cuenta); la mejor marca de la ventana no supera la mejor de ese periodo (mismo tipo de marca, a la precisión mostrada: e1RM al incremento; carga, luego repeticiones a esa carga) | `stagnation_weeks` 3, 2–12, product; `stagnation_min_sessions` 3, 2–10, skill-heuristic |
 | `volume-deficit` | Para un grupo con referencia (objetivo propio o, si no hay, series directas planificadas), las series directas hechas quedan por debajo en cada una de las últimas `volume_weeks` semanas completas (lunes–domingo local) | `volume_weeks` 2, 1–8, product |
 | `recovery-decline` | ≥ `recovery_min_series` series empeoran en sus últimos `recovery_declines` cambios consecutivos, con el último dato en los últimos `recovery_window_days` días | `recovery_declines` 2, 2–5; `recovery_min_series` 2, 1–5; `recovery_window_days` 28, 7–90; todos product |
 | `side-difference` | Último resultado con ambos lados: \|D−I\| / max(D, I) ≥ `asymmetry_pct` y diferencia mayor que la precisión mostrada | `asymmetry_pct` 10, 5–50, product |
@@ -89,9 +89,8 @@ Detalles:
   training-programming); si hay dolor, mareo u otros síntomas, consultar a un profesional.
 - **Volumen – alternativas**: hasta 3 ejercicios del catálogo y propios con músculo principal
   en el grupo, que no estén en el plan activo ni se hayan hecho en las semanas leídas, priorizando seleccionados del usuario y
-  favoritos y filtrando por su equipamiento. Opciones: sumar 1–2 series a un ejercicio que
-  ya hace, añadir un ejercicio, o mantener el volumen (ACSM 2026 no exige el mismo volumen en
-  todos los grupos). Directas e indirectas se muestran por separado.
+  favoritos y filtrando por su equipamiento. Opciones: sumar 1–2 series (criterio de producto) a un ejercicio que
+  ya hace, añadir un ejercicio, o mantener el volumen (ACSM 2026 no fija un volumen por grupo; mantenerlo es una opción de producto). Directas e indirectas se muestran por separado.
 - **Diferencia entre lados**: muestra ambos lados y la diferencia del último resultado y la
   evolución de cada lado en los últimos ≤4 resultados con ambos lados; la tendencia de la
   diferencia ("se reduce", "se amplía", "estable") solo con ≥3 resultados. Si existe MDC95
@@ -112,7 +111,9 @@ Detalles:
 
 ## Confianza (criterio de producto, `confidence_version` 1)
 
-1. Base: **alta** si los puntos usados ≥ 2 × mínimo de la regla; si no, **moderada**.
+1. Base: **alta** si los puntos usados ≥ 2 × mínimo de la regla; **moderada** si llegan al mínimo;
+   **baja** por debajo. En recuperación cuentan métricas distintas (los dos lados de un test son una);
+   en potencia, las medidas dentro de la ventana.
 2. Baja un nivel (mínimo **baja**) por cada motivo presente:
    - algún valor estimado (e1RM sin RIR, resultado de evaluación estimado);
    - sin dato de fiabilidad verificado en algún cambio usado (veredicto `unknown`);

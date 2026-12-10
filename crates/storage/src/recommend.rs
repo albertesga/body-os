@@ -3,13 +3,25 @@
 
 use std::collections::BTreeMap;
 
-use body_os_domain::recommend::feedback::{Decision, DismissReason};
+use body_os_domain::recommend::feedback::{
+    Decision, DismissReason, MAX_DECISIONS, MAX_SNAPSHOT_BYTES,
+};
 use body_os_domain::recommend::{
     ConfidenceLevel, DecisionRecord, RecommendationSettings, RuleId, RuleRecommendation,
 };
 use rusqlite::params;
 
 use crate::{Db, Result, StorageError};
+
+/// Outcome of appending a decision to the log.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DecisionInsert {
+    Inserted(u32),
+    /// The log already holds `MAX_DECISIONS` rows.
+    Full,
+    /// The snapshot is over `MAX_SNAPSHOT_BYTES`.
+    TooLarge,
+}
 
 /// One closed session with what the recovery rule shows of it.
 #[derive(Debug, Clone, PartialEq)]
@@ -173,6 +185,8 @@ impl Db {
     }
 
     /// Appends one decision with the recommendation's snapshot. Returns its id.
+    /// Appends a decision unless the log already holds `MAX_DECISIONS` rows or the
+    /// snapshot is over `MAX_SNAPSHOT_BYTES`; the count and the insert are one statement.
     pub fn insert_recommendation_decision(
         &self,
         rec: &RuleRecommendation,
@@ -180,13 +194,17 @@ impl Db {
         reason: Option<DismissReason>,
         fatigue: Option<u32>,
         now: &str,
-    ) -> Result<u32> {
+    ) -> Result<DecisionInsert> {
         let snapshot = serde_json::to_string(rec).map_err(|_| corrupt("instantánea"))?;
+        if snapshot.len() > MAX_SNAPSHOT_BYTES {
+            return Ok(DecisionInsert::TooLarge);
+        }
         let conn = self.conn();
-        conn.execute(
+        let n = conn.execute(
             "INSERT INTO recommendation_decision (rec_key, rule_id, rule_version, evidence_key,
                  decision, reason, fatigue, confidence, snapshot, decided_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+             SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10
+             WHERE (SELECT count(*) FROM recommendation_decision) < ?11",
             params![
                 rec.key,
                 rec.rule.id.as_id(),
@@ -197,10 +215,15 @@ impl Db {
                 fatigue,
                 rec.confidence.level.as_id(),
                 snapshot,
-                now
+                now,
+                MAX_DECISIONS
             ],
         )?;
-        u32::try_from(conn.last_insert_rowid()).map_err(|_| corrupt("id de decisión"))
+        if n == 0 {
+            return Ok(DecisionInsert::Full);
+        }
+        let id = u32::try_from(conn.last_insert_rowid()).map_err(|_| corrupt("id de decisión"))?;
+        Ok(DecisionInsert::Inserted(id))
     }
 
     /// Latest decision of each key.
@@ -381,6 +404,16 @@ mod tests {
             "2026-12-01T10:00:00Z",
         )
         .unwrap();
+        assert!(matches!(
+            db.insert_recommendation_decision(
+                &rec("a"),
+                Decision::Accepted,
+                None,
+                None,
+                "2026-12-01T11:00:00Z"
+            ),
+            Ok(DecisionInsert::Inserted(_))
+        ));
         db.insert_recommendation_decision(
             &rec("a"),
             Decision::Dismissed,
@@ -394,10 +427,10 @@ mod tests {
         assert_eq!(d.decision, Decision::Dismissed);
         assert_eq!(d.snapshot, rec("a"));
         let all = db.recommendation_decisions(50, 0).unwrap();
-        assert_eq!(all.len(), 2);
-        assert_eq!(all[1].fatigue, Some(4));
-        assert_eq!(db.count_recommendation_decisions().unwrap(), 2);
-        assert_eq!(db.recommendation_decision_counts().unwrap().len(), 2);
+        assert_eq!(all.len(), 3);
+        assert_eq!(all[2].fatigue, Some(4));
+        assert_eq!(db.count_recommendation_decisions().unwrap(), 3);
+        assert_eq!(db.recommendation_decision_counts().unwrap().len(), 3);
         assert!(db
             .execute_raw("UPDATE recommendation_decision SET decision = 'accepted'")
             .is_err());

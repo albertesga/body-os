@@ -14,3 +14,7 @@ thiserror.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+
+[features]
+# Test helpers used by other crates' tests (never in the app build).
+test-util = []

@@ -5,8 +5,8 @@
 //! (an exercise counts once per group; stabilizers never count).
 //!
 //! Nothing is imposed: the options are to add sets to an exercise already done, add
-//! an exercise, or keep the volume (ACSM 2026, Currier et al., does not ask for the
-//! same volume in every group). The number of weeks is a product criterion.
+//! an exercise, or keep the volume (ACSM 2026, Currier et al., does not set a volume
+//! per group, so keeping it is a product option; "1–2 sets" is a product criterion). The number of weeks is a product criterion.
 
 use std::collections::{BTreeMap, BTreeSet};
 

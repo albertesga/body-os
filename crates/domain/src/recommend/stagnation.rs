@@ -74,7 +74,16 @@ pub fn evaluate(
     let kind = all.last()?.mark.kind;
     let same: Vec<&Marked> = all.iter().filter(|m| m.mark.kind == kind).collect();
     let window: Vec<&Marked> = same.iter().copied().filter(|m| *m.on >= from).collect();
-    let before: Vec<&Marked> = same.iter().copied().filter(|m| *m.on < from).collect();
+    // The comparison only reaches back twice the window (criterio de producto): an old
+    // best before a break or a deload is not "stagnation".
+    let prior_from = window_from
+        .add_days(-14 * i64::from(s.stagnation_weeks))
+        .to_string();
+    let before: Vec<&Marked> = same
+        .iter()
+        .copied()
+        .filter(|m| *m.on < from && *m.on >= prior_from)
+        .collect();
     if (window.len() as u32) < s.stagnation_min_sessions || before.is_empty() {
         return None;
     }
@@ -89,9 +98,14 @@ pub fn evaluate(
         return None;
     }
 
-    let sessions: Vec<StagnationSession> = same
+    let shown: Vec<&Marked> = same
         .iter()
-        .skip(same.len().saturating_sub(SHOWN_SESSIONS))
+        .copied()
+        .filter(|m| *m.on >= prior_from)
+        .collect();
+    let sessions: Vec<StagnationSession> = shown
+        .iter()
+        .skip(shown.len().saturating_sub(SHOWN_SESSIONS))
         .map(|m| {
             let work: Vec<_> = m.data.sets.iter().filter(|x| !x.is_warmup).collect();
             let rirs: Vec<u32> = work.iter().filter_map(|x| x.rir).collect();
@@ -272,6 +286,18 @@ pub(crate) mod tests {
     fn two_sessions_in_the_window_are_not_enough() {
         let h = history(vec![
             session(1, "2026-11-12", vec![set(70.0, 5, Some(2))]),
+            session(3, "2026-11-30", vec![set(70.0, 5, Some(2))]),
+            session(4, "2026-12-07", vec![set(67.5, 5, Some(2))]),
+        ]);
+        assert!(evaluate(&h, &RecommendationSettings::default(), today()).is_none());
+    }
+
+    #[test]
+    fn an_old_best_before_a_break_is_not_compared() {
+        // Prior window: 6 weeks before the 3-week window (from 2026-10-09).
+        let h = history(vec![
+            session(1, "2026-09-01", vec![set(80.0, 5, Some(2))]),
+            session(2, "2026-11-23", vec![set(70.0, 5, Some(2))]),
             session(3, "2026-11-30", vec![set(70.0, 5, Some(2))]),
             session(4, "2026-12-07", vec![set(67.5, 5, Some(2))]),
         ]);

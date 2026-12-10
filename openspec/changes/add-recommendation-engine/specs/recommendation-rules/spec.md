@@ -3,8 +3,9 @@
 ### Requirement: Disparo de estancamiento
 La regla `exercise-stagnation` SHALL activarse para un ejercicio cuando en las últimas
 `stagnation_weeks` semanas (3, criterio de producto) hay al menos `stagnation_min_sessions`
-sesiones cerradas (3, heurística de skill) y al menos una anterior, y la mejor marca de la
-ventana no supera la mejor anterior del mismo tipo a la precisión mostrada.
+sesiones cerradas (3, heurística de práctica habitual) y al menos una en las 2 × `stagnation_weeks`
+semanas anteriores (criterio de producto), y la mejor marca de la ventana no supera la mejor
+de ese periodo anterior del mismo tipo a la precisión mostrada.
 
 #### Scenario: Press de banca estancado
 - **WHEN** las 3 sesiones de las últimas 3 semanas tienen e1RM 80, 80 y 77,5 kg y la mejor anterior es 80 kg
@@ -45,15 +46,15 @@ objetivo, las series directas planificadas esa semana.
 La recomendación de volumen SHALL mostrar el déficit por semana, las series directas e
 indirectas por separado y la referencia usada, y sugerir hasta 3 ejercicios alternativos con
 músculo principal en el grupo que no estén en el plan activo ni se hayan hecho en esas semanas,
-sumar 1–2 series a un ejercicio actual o mantener el volumen. MUST NOT añadir series ni ejercicios por sí misma.
+sumar 1–2 series a un ejercicio actual (criterio de producto) o mantener el volumen. MUST NOT añadir series ni ejercicios por sí misma.
 
 #### Scenario: Déficit mostrado
 - **WHEN** la espalda tiene objetivo 10 y se hicieron 6 y 7 directas
 - **THEN** se muestra "déficit de 4 y 3 series", las indirectas aparte y hasta 3 alternativas
 
 ### Requirement: Disparo de deterioro repetido
-La regla `recovery-decline` SHALL activarse cuando al menos `recovery_min_series` series (2)
-empeoran en sus últimos `recovery_declines` cambios consecutivos (2), con el último dato en
+La regla `recovery-decline` SHALL activarse cuando series de al menos `recovery_min_series`
+métricas distintas (2; los dos lados de un test cuentan como una) empeoran en sus últimos `recovery_declines` cambios consecutivos (2), con el último dato en
 los últimos `recovery_window_days` días (28); criterio de producto. Cuentan las métricas de
 evaluación con sentido de mejora fuera de potencia y velocidad, y el e1RM de entrenamiento.
 
@@ -96,9 +97,8 @@ La regla `side-difference` SHALL activarse para una métrica por lados no ordina
 ### Requirement: Contenido de diferencia entre lados
 La recomendación SHALL mostrar ambos lados, la diferencia, la evolución de cada lado en hasta
 4 resultados y la tendencia de la diferencia solo con 3 o más; si hay error verificado y no
-se supera, lo dirá. MUST NOT diagnosticar ni atribuirla a una lesión, y SHALL incluir "No es
-un diagnóstico. Las diferencias entre lados son frecuentes; si hay dolor o molestias,
-consulta a un profesional sanitario."
+se supera, lo dirá. MUST NOT diagnosticar ni atribuirla a una lesión, y SHALL incluir "No es un diagnóstico. Una
+diferencia entre lados no indica por sí sola un problema; si hay dolor o molestias, consulta a un profesional sanitario."
 
 #### Scenario: Comparar tendencias
 - **WHEN** hay 3 resultados con ambos lados
@@ -149,4 +149,4 @@ periodo se mantiene o mejora, SHALL mostrarse como dato.
 
 #### Scenario: Advertencia con condiciones
 - **WHEN** se abre la recomendación del CMJ
-- **THEN** se ven las tres medidas con hora, calentamiento y superficie, y la advertencia sin mencionar falta de fuerza
+- **THEN** se ven las tres medidas con hora, calentamiento y superficie, y la advertencia, sin concluir falta de fuerza

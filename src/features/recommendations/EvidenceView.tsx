@@ -234,7 +234,7 @@ function Sides(props: { e: SideEvidence; wu: WeightUnit }) {
       <p className="small">
         {e.diff_trend ? `Con ${plural(e.pairs.length, "resultado", "resultados")}: ${DIFF_TREND_LABELS[e.diff_trend]}.` : "Tendencia de la diferencia: hacen falta 3 resultados con ambos lados."}{" "}
         Último resultado: {VERDICT_SHORT[e.verdict]}
-        {e.threshold_source && ` (${e.threshold_source})`}.
+        {e.threshold_source && ` (${e.threshold_source}; comparado con el error test-retest del test, que se mide en un solo lado)`}.
       </p>
       <p className="small banner banner-warn">{SIDES_WARNING}</p>
     </>

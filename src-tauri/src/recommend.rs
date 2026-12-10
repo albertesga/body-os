@@ -35,6 +35,7 @@ use ts_rs::TS;
 use crate::commands::{now_utc, AppState};
 use crate::dashboard::series_key;
 use crate::error::AppError;
+use body_os_storage::DecisionInsert;
 
 /// Decisions per page of the history.
 pub const HISTORY_PAGE: u32 = 50;
@@ -485,13 +486,6 @@ impl AppState {
         let offset = validate_offset(utc_offset_min)?;
         let day = CivilDate::parse_local_today(today, now)?;
         let db = self.db()?;
-        if db.count_recommendation_decisions()? >= MAX_DECISIONS {
-            return Err(ValidationError::new(
-                "decision",
-                "Se ha alcanzado el máximo de decisiones guardadas.",
-            )
-            .into());
-        }
         let latest = db.latest_recommendation_decisions()?;
         let (all, _) = self.compute_recommendations(day, offset, today, now)?;
         let current = all.into_iter().find(|r| r.key == input.key);
@@ -514,13 +508,29 @@ impl AppState {
                 )),
             }
         };
-        db.insert_recommendation_decision(
+        match db.insert_recommendation_decision(
             &snapshot,
             input.decision,
             input.reason,
             input.fatigue,
             now,
-        )?;
+        )? {
+            DecisionInsert::Inserted(_) => {}
+            DecisionInsert::Full => {
+                return Err(ValidationError::new(
+                    "decision",
+                    "Se ha alcanzado el máximo de decisiones guardadas.",
+                )
+                .into())
+            }
+            DecisionInsert::TooLarge => {
+                return Err(ValidationError::new(
+                    "decision",
+                    "Esta recomendación es demasiado grande para guardarla.",
+                )
+                .into())
+            }
+        }
         self.recommendations_view(day, offset, today, now)
     }
 
@@ -932,6 +942,15 @@ mod tests {
         ] {
             record(&s, "countermovement-jump", on, &[(Side::None, v)]);
         }
+        // Both grip sides are one metric: not enough for the rule (minimum 2).
+        assert!(find(&view(&s), "recovery-decline:recovery").is_none());
+        for (on, load) in [
+            ("2026-11-20", 100.0),
+            ("2026-11-27", 95.0),
+            ("2026-12-04", 90.0),
+        ] {
+            train(&s, on, "barbell-back-squat", load, 3);
+        }
         let v = view(&s);
         let rec = find(&v, "recovery-decline:recovery").expect("recovery");
         assert_eq!(
@@ -941,7 +960,8 @@ mod tests {
         let Evidence::RecoveryDecline(e) = &rec.evidence else {
             panic!()
         };
-        assert_eq!(e.series.len(), 2);
+        assert_eq!(e.series.len(), 3);
+        assert_eq!(rec.confidence.data_used, 2);
         let sides = find(&v, "side-difference:grip-strength").expect("sides");
         let Evidence::SideDifference(e) = &sides.evidence else {
             panic!()

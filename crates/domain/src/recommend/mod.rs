@@ -56,7 +56,7 @@ impl RuleId {
 }
 
 vocabulary!(
-    ParamOrigin { SkillHeuristic => "skill-heuristic", Product => "product" }
+    ParamOrigin { SkillHeuristic => "skill-heuristic", Product => "product", User => "user" }
 );
 
 vocabulary!(

@@ -23,7 +23,7 @@ use rusqlite::Connection;
 pub use dashboard::SessionExerciseSets;
 pub use goals::{DetailsUpdate, MediaFile, NewEvent, NewGoal};
 pub use migrations::{CURRENT_SCHEMA_VERSION, MIGRATIONS};
-pub use recommend::SessionSummaryRow;
+pub use recommend::{DecisionInsert, SessionSummaryRow};
 pub use report::ReportSession;
 pub use workout::{CloseAs, NewWorkout, NewWorkoutExercise};
 
@@ -76,7 +76,7 @@ impl Db {
 
     /// Read-only text dump of every table except `skip` (and SQLite's own), in rowid
     /// order. Used by tests to prove that a command left the rest of the data intact.
-    #[doc(hidden)]
+    #[cfg(any(test, feature = "test-util"))]
     pub fn dump_tables_except(&self, skip: &[&str]) -> Result<String> {
         let conn = self.conn();
         let names: Vec<String> = conn

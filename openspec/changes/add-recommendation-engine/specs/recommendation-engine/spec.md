@@ -28,8 +28,8 @@ puede actuar a mano.
 ### Requirement: Transparencia de cada recomendación
 Cada recomendación SHALL incluir: qué se ha detectado; los datos concretos que la justifican
 (fechas locales, valores con unidad y número de datos usados); la regla que la activó con su
-id, versión y los umbrales usados con su rótulo de origen ("heurística de skill" o "criterio
-de producto, sin fuente"); qué podría hacer el usuario; y el nivel de confianza con sus
+id, versión y los umbrales usados con su rótulo de origen ("heurística de práctica habitual, sin estudio que
+fije el número", "criterio de producto, sin fuente" o "valor que has elegido"); qué podría hacer el usuario; y el nivel de confianza con sus
 motivos.
 
 #### Scenario: Estancamiento explicado
@@ -37,12 +37,11 @@ motivos.
 - **THEN** la tarjeta lista las sesiones con su marca, nombra la regla `exercise-stagnation` v1 con "3 semanas" y "3 sesiones" y sus rótulos, propone opciones y muestra la confianza con motivos
 
 ### Requirement: Nivel de confianza basado en los datos
-La confianza SHALL ser baja, moderada o alta y calcularse en Rust: alta si los datos usados
-son al menos el doble del mínimo de la regla, moderada en otro caso, y un nivel menos (mínimo
-baja) por cada motivo de calidad: valores estimados, cambios sin dato de fiabilidad
-verificado, condiciones o método distintos entre medidas comparadas, o más de la mitad de las
-series sin RIR. La UI MUST mostrar los motivos y el rótulo "criterio de producto". MUST NOT
-mostrarse como porcentaje ni probabilidad.
+La confianza SHALL ser baja, moderada o alta, calculada en Rust: alta con al menos el doble
+del mínimo de datos de la regla, moderada desde el mínimo y baja por debajo; cada motivo de
+calidad baja un nivel (mínimo baja): valores estimados, sin fiabilidad verificada,
+condiciones distintas, mayoría de series sin RIR o diferencia dentro del error. La UI MUST
+mostrar los motivos y el rótulo "criterio de producto", nunca como porcentaje.
 
 #### Scenario: Pocos datos y estimados
 - **WHEN** una regla de mínimo 3 usa 4 sesiones y una tiene e1RM sin RIR

@@ -208,15 +208,25 @@ impl RecommendationSettings {
     }
 
     /// Thresholds a rule used, with their origin, for the recommendation card.
+    /// A value the user changed from its default is labelled as theirs, not as the
+    /// default's origin.
     pub fn params_of(&self, rule: RuleId) -> Vec<RuleParam> {
+        let defaults = Self::default();
         SPECS
             .iter()
             .filter(|row| row.1 == Some(rule))
-            .map(|(id, _, _, _, unit, origin)| RuleParam {
-                id: id.to_string(),
-                value: self.value(id).unwrap_or(0),
-                unit: *unit,
-                origin: *origin,
+            .map(|(id, _, _, _, unit, origin)| {
+                let value = self.value(id).unwrap_or(0);
+                RuleParam {
+                    id: id.to_string(),
+                    value,
+                    unit: *unit,
+                    origin: if Some(value) == defaults.value(id) {
+                        *origin
+                    } else {
+                        ParamOrigin::User
+                    },
+                }
             })
             .collect()
     }
@@ -225,6 +235,17 @@ impl RecommendationSettings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_changed_value_is_labelled_as_the_users() {
+        let s = RecommendationSettings {
+            stagnation_min_sessions: 4,
+            ..Default::default()
+        };
+        let p = s.params_of(RuleId::ExerciseStagnation);
+        assert_eq!(p[0].origin, ParamOrigin::Product);
+        assert_eq!(p[1].origin, ParamOrigin::User);
+    }
 
     #[test]
     fn defaults_are_valid_and_inside_their_ranges() {

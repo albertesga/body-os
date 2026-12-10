@@ -84,6 +84,8 @@ pub fn evaluate(m: &SidePairsInput, s: &RecommendationSettings) -> Option<RuleRe
             DiffTrend::Stable
         }
     });
+    // The verified error is test-retest of one side; using it for right − left is an
+    // approximation that assumes the same error on both sides (said in the UI).
     let v = verdict(
         current.diff_abs,
         current.right.max(current.left),

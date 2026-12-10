@@ -24,6 +24,8 @@ pub const MAX_KEY_LEN: usize = 160;
 pub const MAX_EVIDENCE_KEY_LEN: usize = 2000;
 /// Product limit of stored decisions; beyond it new ones are refused, never deleted.
 pub const MAX_DECISIONS: u32 = 20_000;
+/// Largest stored snapshot (JSON bytes); the table checks the same limit.
+pub const MAX_SNAPSHOT_BYTES: usize = 65_536;
 
 vocabulary!(
     Decision {

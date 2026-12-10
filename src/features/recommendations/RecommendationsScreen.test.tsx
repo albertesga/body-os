@@ -58,7 +58,7 @@ describe("RecommendationsScreen", () => {
     expect(rows[3]).toHaveTextContent("1,5");
     expect(within(c).getByText("exercise-stagnation")).toBeInTheDocument();
     expect(within(c).getByText(/Semanas sin mejora: 3 semanas/)).toHaveTextContent("criterio de producto, sin fuente");
-    expect(within(c).getByText(/Sesiones mínimas en esas semanas: 3 sesiones/)).toHaveTextContent("heurística de skill");
+    expect(within(c).getByText(/Sesiones mínimas en esas semanas: 3 sesiones/)).toHaveTextContent("heurística de práctica habitual");
     const options = within(within(c).getByRole("region", { name: "Qué podrías hacer" })).getAllByRole("listitem");
     expect(options).toHaveLength(5);
     const conf = within(c).getByRole("region", { name: "Confianza" });
@@ -136,9 +136,11 @@ describe("RecommendationsScreen", () => {
     setup([SIDES]);
     const c = await card(/Diferencia entre lados/);
     expect(c).toHaveTextContent("diferencia 20 cm (13 %)");
+    const evolution = within(c).getByRole("columnheader", { name: "Derecho" }).closest("table")!;
+    expect(within(evolution).getAllByRole("row")).toHaveLength(4);
     expect(c).toHaveTextContent("la diferencia aumenta");
     expect(c).toHaveTextContent(
-      "No es un diagnóstico. Las diferencias entre lados son frecuentes; si hay dolor o molestias, consulta a un profesional sanitario.",
+      "No es un diagnóstico. Una diferencia entre lados no indica por sí sola un problema; si hay dolor o molestias, consulta a un profesional sanitario.",
     );
   });
 
@@ -179,9 +181,13 @@ describe("RecommendationsScreen", () => {
       const text = t.replace("No indica por sí solo falta de fuerza.", "");
       expect(text).not.toMatch(FORBIDDEN);
     }
-    for (const t of ALL_FIXED_TEXTS.filter((x) => /dolor/i.test(x))) expect(t).toMatch(/profesional sanitario/);
+    const SYMPTOMS = /dolor|molesti|mareo|s[ií]ntoma/i;
+    for (const t of ALL_FIXED_TEXTS.filter((x) => SYMPTOMS.test(x))) expect(t).toMatch(/profesional sanitario/);
     for (const a of screen.getAllByRole("article")) {
-      if (/dolor/i.test(a.textContent ?? "")) expect(a).toHaveTextContent("profesional sanitario");
+      // Every card carries the fixed notices, and a professional whenever symptoms appear.
+      expect(a).toHaveTextContent("No es un diagnóstico médico.");
+      expect(a).toHaveTextContent("No se ha cambiado nada de tu plan.");
+      if (SYMPTOMS.test(a.textContent ?? "")) expect(a).toHaveTextContent("profesional sanitario");
     }
   });
 });
