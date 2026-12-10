@@ -1,0 +1,644 @@
+{
+  "version": 1,
+  "sources": {
+    "openstax-11-3": "OpenStax, Anatomy and Physiology 2e, 11.3 Axial Muscles of the Head, Neck, and Back. https://openstax.org/books/anatomy-and-physiology/pages/11-3-axial-muscles-of-the-head-neck-and-back (consultado 2026-12-10)",
+    "openstax-11-4": "OpenStax, Anatomy and Physiology 2e, 11.4 Axial Muscles of the Abdominal Wall and Thorax. https://openstax.org/books/anatomy-and-physiology/pages/11-4-axial-muscles-of-the-abdominal-wall-and-thorax (consultado 2026-12-10)",
+    "openstax-11-5": "OpenStax, Anatomy and Physiology 2e, 11.5 Muscles of the Pectoral Girdle and Upper Limbs. https://openstax.org/books/anatomy-and-physiology/pages/11-5-muscles-of-the-pectoral-girdle-and-upper-limbs (consultado 2026-12-10)",
+    "openstax-11-6": "OpenStax, Anatomy and Physiology 2e, 11.6 Appendicular Muscles of the Pelvic Girdle and Lower Limbs. https://openstax.org/books/anatomy-and-physiology/pages/11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs (consultado 2026-12-10)",
+    "statpearls-trapezius": "StatPearls, Anatomy, Back, Trapezius (statpearls.com). https://statpearls.com/point-of-care/30528 (consultado 2026-12-10)",
+    "statpearls-deltoid": "StatPearls (NCBI Bookshelf), Anatomy, Shoulder and Upper Limb, Deltoid Muscle. https://www.ncbi.nlm.nih.gov/books/NBK537056/ (consultado 2026-12-10)",
+    "statpearls-pectoralis": "StatPearls (NCBI Bookshelf), Anatomy, Thorax, Pectoralis Major. https://www.ncbi.nlm.nih.gov/books/NBK525991/ (consultado 2026-12-10)"
+  },
+  "groups": [
+    {
+      "id": "chest",
+      "section": "upper-body",
+      "name": {
+        "es": "Pecho",
+        "en": "Chest"
+      }
+    },
+    {
+      "id": "shoulders",
+      "section": "upper-body",
+      "name": {
+        "es": "Hombros",
+        "en": "Shoulders"
+      }
+    },
+    {
+      "id": "back",
+      "section": "upper-body",
+      "name": {
+        "es": "Espalda",
+        "en": "Back"
+      }
+    },
+    {
+      "id": "arms",
+      "section": "upper-body",
+      "name": {
+        "es": "Brazos",
+        "en": "Arms"
+      }
+    },
+    {
+      "id": "forearms",
+      "section": "upper-body",
+      "name": {
+        "es": "Antebrazos",
+        "en": "Forearms"
+      }
+    },
+    {
+      "id": "core",
+      "section": "core",
+      "name": {
+        "es": "Abdomen",
+        "en": "Abs"
+      }
+    },
+    {
+      "id": "lower-back",
+      "section": "core",
+      "name": {
+        "es": "Zona lumbar",
+        "en": "Lower back"
+      }
+    },
+    {
+      "id": "glutes",
+      "section": "lower-body",
+      "name": {
+        "es": "Glúteos",
+        "en": "Glutes"
+      }
+    },
+    {
+      "id": "adductors",
+      "section": "lower-body",
+      "name": {
+        "es": "Aductores",
+        "en": "Adductors"
+      }
+    },
+    {
+      "id": "quads",
+      "section": "lower-body",
+      "name": {
+        "es": "Cuádriceps",
+        "en": "Quads"
+      }
+    },
+    {
+      "id": "hamstrings",
+      "section": "lower-body",
+      "name": {
+        "es": "Isquiotibiales",
+        "en": "Hamstrings"
+      }
+    },
+    {
+      "id": "calves",
+      "section": "lower-body",
+      "name": {
+        "es": "Pantorrilla",
+        "en": "Calves"
+      }
+    },
+    {
+      "id": "shins",
+      "section": "lower-body",
+      "name": {
+        "es": "Tibiales",
+        "en": "Shins"
+      }
+    }
+  ],
+  "regions": [
+    {
+      "id": "pectoralis-major-clavicular",
+      "muscle_id": "pectoralis-major",
+      "group_id": "chest",
+      "anatomical_name": "Pectoralis major, pars clavicularis",
+      "common_name": {
+        "es": "Pectoral superior",
+        "en": "Upper chest"
+      },
+      "function": "Flexiona el brazo desde una posición extendida. Junto con el resto del pectoral, aproxima el brazo al tronco y lo rota hacia dentro.",
+      "location": "Parte alta del pecho, desde la mitad interna de la clavícula hasta el húmero.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "statpearls-pectoralis",
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "pectoralis-major-sternocostal",
+      "muscle_id": "pectoralis-major",
+      "group_id": "chest",
+      "anatomical_name": "Pectoralis major, pars sternocostalis",
+      "common_name": {
+        "es": "Pectoral inferior",
+        "en": "Lower chest"
+      },
+      "function": "Extiende el brazo desde una posición flexionada. Junto con el resto del pectoral, aproxima el brazo al tronco y lo rota hacia dentro.",
+      "location": "Parte media e inferior del pecho, desde el esternón y los cartílagos costales hasta el húmero.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "statpearls-pectoralis",
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "latissimus-dorsi",
+      "muscle_id": "latissimus-dorsi",
+      "group_id": "back",
+      "anatomical_name": "Latissimus dorsi",
+      "common_name": {
+        "es": "Dorsal ancho",
+        "en": "Lats"
+      },
+      "function": "Extiende el brazo, llevando el codo hacia atrás, como al tirar hacia abajo o hacia atrás.",
+      "location": "Mitad inferior y lateral de la espalda, desde la columna torácica baja y lumbar, las últimas costillas y la cresta ilíaca hasta la axila.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "trapezius-upper",
+      "muscle_id": "trapezius",
+      "group_id": "back",
+      "anatomical_name": "Trapezius, pars descendens",
+      "common_name": {
+        "es": "Trapecio superior",
+        "en": "Upper traps"
+      },
+      "function": "Eleva la escápula, ayuda a rotarla hacia arriba y extiende la cabeza y el cuello.",
+      "location": "Parte posterior del cuello hasta la clavícula y el acromion.",
+      "views": [
+        "anterior",
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "statpearls-trapezius",
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "trapezius-middle",
+      "muscle_id": "trapezius",
+      "group_id": "back",
+      "anatomical_name": "Trapezius, pars transversa",
+      "common_name": {
+        "es": "Trapecio medio",
+        "en": "Middle traps"
+      },
+      "function": "Retrae las escápulas, acercándolas a la columna.",
+      "location": "Parte alta de la espalda, entre la columna torácica superior y las escápulas.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "statpearls-trapezius"
+      ]
+    },
+    {
+      "id": "trapezius-lower",
+      "muscle_id": "trapezius",
+      "group_id": "back",
+      "anatomical_name": "Trapezius, pars ascendens",
+      "common_name": {
+        "es": "Trapecio inferior",
+        "en": "Lower traps"
+      },
+      "function": "Desciende la escápula y colabora con el trapecio superior en su rotación hacia arriba.",
+      "location": "Parte media de la espalda, desde la columna torácica media e inferior hasta la espina de la escápula.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "statpearls-trapezius"
+      ]
+    },
+    {
+      "id": "rhomboids",
+      "muscle_id": "rhomboids",
+      "group_id": "back",
+      "anatomical_name": "Musculi rhomboidei (major et minor)",
+      "common_name": {
+        "es": "Romboides",
+        "en": "Rhomboids"
+      },
+      "function": "Retraen la escápula, la rotan hacia abajo y la estabilizan.",
+      "location": "Entre la columna y el borde interno de la escápula, por debajo del trapecio.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "deep",
+      "sources": [
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "deltoid-anterior",
+      "muscle_id": "deltoid-anterior",
+      "group_id": "shoulders",
+      "anatomical_name": "Deltoideus, pars clavicularis",
+      "common_name": {
+        "es": "Deltoides anterior",
+        "en": "Front delts"
+      },
+      "function": "Flexiona el brazo (lo eleva hacia delante) y ayuda a estabilizarlo durante la abducción.",
+      "location": "Parte frontal del hombro, desde el tercio externo de la clavícula.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "statpearls-deltoid",
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "deltoid-lateral",
+      "muscle_id": "deltoid-lateral",
+      "group_id": "shoulders",
+      "anatomical_name": "Deltoideus, pars acromialis",
+      "common_name": {
+        "es": "Deltoides lateral",
+        "en": "Side delts"
+      },
+      "function": "Ayuda a elevar el brazo hacia el lado (abducción), aproximadamente entre 15° y 100°.",
+      "location": "Parte externa del hombro, desde el acromion.",
+      "views": [
+        "anterior",
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "statpearls-deltoid",
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "deltoid-posterior",
+      "muscle_id": "deltoid-posterior",
+      "group_id": "shoulders",
+      "anatomical_name": "Deltoideus, pars spinalis",
+      "common_name": {
+        "es": "Deltoides posterior",
+        "en": "Rear delts"
+      },
+      "function": "Extiende el brazo (lo lleva hacia atrás) y ayuda a estabilizarlo durante la abducción.",
+      "location": "Parte posterior del hombro, desde la espina de la escápula.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "statpearls-deltoid",
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "biceps-brachii",
+      "muscle_id": "biceps-brachii",
+      "group_id": "arms",
+      "anatomical_name": "Biceps brachii",
+      "common_name": {
+        "es": "Bíceps",
+        "en": "Biceps"
+      },
+      "function": "Flexiona el codo, supina el antebrazo y ayuda a flexionar el hombro.",
+      "location": "Cara anterior del brazo, entre el hombro y el codo.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "brachialis",
+      "muscle_id": "brachialis",
+      "group_id": "arms",
+      "anatomical_name": "Brachialis",
+      "common_name": {
+        "es": "Braquial",
+        "en": "Brachialis"
+      },
+      "function": "Flexiona el codo.",
+      "location": "Mitad inferior de la cara anterior del brazo, por debajo y a los lados del bíceps.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "triceps-brachii",
+      "muscle_id": "triceps-brachii",
+      "group_id": "arms",
+      "anatomical_name": "Triceps brachii",
+      "common_name": {
+        "es": "Tríceps",
+        "en": "Triceps"
+      },
+      "function": "Extiende el codo.",
+      "location": "Cara posterior del brazo, entre el hombro y el codo.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "forearm-flexors",
+      "muscle_id": "forearm-flexors",
+      "group_id": "forearms",
+      "anatomical_name": "Flexores del carpo (flexor carpi radialis, palmaris longus, flexor carpi ulnaris)",
+      "common_name": {
+        "es": "Flexores del antebrazo",
+        "en": "Forearm flexors"
+      },
+      "function": "Flexionan la muñeca; los flexores radial y cubital también la inclinan hacia los lados.",
+      "location": "Cara anterior (palmar) del antebrazo, desde el codo hasta la muñeca.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "forearm-extensors",
+      "muscle_id": "forearm-extensors",
+      "group_id": "forearms",
+      "anatomical_name": "Extensores del carpo (extensor carpi radialis longus et brevis, extensor carpi ulnaris)",
+      "common_name": {
+        "es": "Extensores del antebrazo",
+        "en": "Forearm extensors"
+      },
+      "function": "Extienden la muñeca y la inclinan hacia los lados.",
+      "location": "Cara posterior (dorsal) del antebrazo, desde el codo hasta la muñeca.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-5"
+      ]
+    },
+    {
+      "id": "rectus-abdominis",
+      "muscle_id": "rectus-abdominis",
+      "group_id": "core",
+      "anatomical_name": "Rectus abdominis",
+      "common_name": {
+        "es": "Recto abdominal",
+        "en": "Abs"
+      },
+      "function": "Flexiona la columna, como al incorporarse desde tumbado.",
+      "location": "Parte central y anterior del abdomen, a ambos lados de la línea alba, desde el pubis hasta las costillas.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-4"
+      ]
+    },
+    {
+      "id": "obliques",
+      "muscle_id": "obliques",
+      "group_id": "core",
+      "anatomical_name": "Musculi obliqui externus et internus abdominis",
+      "common_name": {
+        "es": "Oblicuos",
+        "en": "Obliques"
+      },
+      "function": "Rotan el tronco a la altura de la cintura y lo inclinan hacia el lado.",
+      "location": "Pared lateral del abdomen; el oblicuo externo es superficial y el interno está debajo.",
+      "views": [
+        "anterior",
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-4"
+      ]
+    },
+    {
+      "id": "transversus-abdominis",
+      "muscle_id": "transversus-abdominis",
+      "group_id": "core",
+      "anatomical_name": "Transversus abdominis",
+      "common_name": {
+        "es": "Transverso abdominal",
+        "en": "Transverse abdominis"
+      },
+      "function": "Comprime la cavidad abdominal, por ejemplo en la espiración forzada.",
+      "location": "Capa más profunda de la pared abdominal, rodeando el abdomen en horizontal.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "deep",
+      "sources": [
+        "openstax-11-4"
+      ]
+    },
+    {
+      "id": "erector-spinae",
+      "muscle_id": "erector-spinae",
+      "group_id": "lower-back",
+      "anatomical_name": "Erector spinae (iliocostalis, longissimus, spinalis)",
+      "common_name": {
+        "es": "Erectores espinales",
+        "en": "Spinal erectors"
+      },
+      "function": "Extienden la columna y controlan su flexión, inclinación y rotación; ayudan a mantener la curva lumbar.",
+      "location": "A ambos lados de la columna, desde la zona lumbar hasta la cabeza; más visibles en la zona lumbar.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-3"
+      ]
+    },
+    {
+      "id": "gluteus-maximus",
+      "muscle_id": "gluteus-maximus",
+      "group_id": "glutes",
+      "anatomical_name": "Gluteus maximus",
+      "common_name": {
+        "es": "Glúteo mayor",
+        "en": "Glutes"
+      },
+      "function": "Extiende la cadera (lleva el muslo hacia atrás).",
+      "location": "Nalga, desde la pelvis y el sacro hasta el fémur.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-6"
+      ]
+    },
+    {
+      "id": "gluteus-medius",
+      "muscle_id": "gluteus-medius",
+      "group_id": "glutes",
+      "anatomical_name": "Gluteus medius",
+      "common_name": {
+        "es": "Glúteo medio",
+        "en": "Glute medius"
+      },
+      "function": "Abduce el muslo (lo separa hacia el lado).",
+      "location": "Parte alta y lateral de la cadera; su porción superior queda a la vista y el resto está bajo el glúteo mayor.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-6"
+      ]
+    },
+    {
+      "id": "adductors",
+      "muscle_id": "adductors",
+      "group_id": "adductors",
+      "anatomical_name": "Adductores (longus, brevis, magnus)",
+      "common_name": {
+        "es": "Aductores",
+        "en": "Adductors"
+      },
+      "function": "Aproximan los muslos entre sí; el aductor mayor también ayuda a extender la cadera.",
+      "location": "Cara interna del muslo, desde el pubis hasta el fémur.",
+      "views": [
+        "anterior",
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-6"
+      ]
+    },
+    {
+      "id": "quadriceps",
+      "muscle_id": "quadriceps",
+      "group_id": "quads",
+      "anatomical_name": "Quadriceps femoris",
+      "common_name": {
+        "es": "Cuádriceps",
+        "en": "Quads"
+      },
+      "function": "Extiende y estabiliza la rodilla.",
+      "location": "Cara anterior del muslo, desde la cadera hasta la rótula.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-6"
+      ]
+    },
+    {
+      "id": "hamstrings",
+      "muscle_id": "hamstrings",
+      "group_id": "hamstrings",
+      "anatomical_name": "Musculi ischiocrurales (biceps femoris, semitendinosus, semimembranosus)",
+      "common_name": {
+        "es": "Isquiotibiales",
+        "en": "Hamstrings"
+      },
+      "function": "Flexionan la rodilla y extienden la cadera.",
+      "location": "Cara posterior del muslo, desde el isquion hasta la parte alta de la pierna.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-6"
+      ]
+    },
+    {
+      "id": "gastrocnemius",
+      "muscle_id": "gastrocnemius",
+      "group_id": "calves",
+      "anatomical_name": "Gastrocnemius",
+      "common_name": {
+        "es": "Gastrocnemio (gemelos)",
+        "en": "Calves"
+      },
+      "function": "Realiza la flexión plantar del tobillo (ponerse de puntillas) y ayuda a flexionar la rodilla.",
+      "location": "Parte superficial de la pantorrilla, desde encima de la rodilla hasta el tendón de Aquiles.",
+      "views": [
+        "anterior",
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-6"
+      ]
+    },
+    {
+      "id": "soleus",
+      "muscle_id": "soleus",
+      "group_id": "calves",
+      "anatomical_name": "Soleus",
+      "common_name": {
+        "es": "Sóleo",
+        "en": "Soleus"
+      },
+      "function": "Realiza la flexión plantar del tobillo y ayuda a mantener la postura al caminar.",
+      "location": "Pantorrilla, por debajo de los gemelos; asoma a los lados en la mitad inferior de la pierna.",
+      "views": [
+        "posterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-6"
+      ]
+    },
+    {
+      "id": "tibialis-anterior",
+      "muscle_id": "tibialis-anterior",
+      "group_id": "shins",
+      "anatomical_name": "Tibialis anterior",
+      "common_name": {
+        "es": "Tibial anterior",
+        "en": "Tibialis anterior"
+      },
+      "function": "Realiza la flexión dorsal del tobillo (levantar la punta del pie) y la inversión del pie.",
+      "location": "Cara anterior y externa de la pierna, junto a la tibia.",
+      "views": [
+        "anterior"
+      ],
+      "layer": "superficial",
+      "sources": [
+        "openstax-11-6"
+      ]
+    }
+  ]
+}

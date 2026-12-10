@@ -1,8 +1,7 @@
 # Body OS
 
 App de escritorio de entrenamiento y condición física, local-first, construida con Tauri 2.
-Estado: **entorno preparado, desarrollo no iniciado**. No generes código de la app hasta que
-se pida explícitamente.
+Estado: **primer módulo en desarrollo** (onboarding y mapa corporal).
 
 ## Idioma y estilo
 - Conversación y documentación en español. Código, ids, nombres de tablas y commits en inglés.
@@ -11,7 +10,8 @@ se pida explícitamente.
 ## Stack
 - Shell de escritorio: Tauri 2 (crate `tauri` 2.x; última verificada 2.13.0, nov-2026).
 - Núcleo: Rust stable. Dominio en crates sin dependencia de Tauri.
-- Frontend: TypeScript + Vite. **Framework UI pendiente de decidir** (no asumirlo).
+- Frontend: TypeScript + Vite + **React 19** (decidido por Tito, 2026-12-10).
+- SQLite: **`rusqlite` (`bundled`)** con migraciones propias sobre `PRAGMA user_version`; tipos TS generados con **`ts-rs`** en `src/ipc/bindings/` al ejecutar `cargo test`.
 - Datos: SQLite local gestionado desde Rust, con migraciones versionadas.
 - Plataformas objetivo: macOS, Windows, Linux (confirmar si alguna sobra).
 
@@ -22,6 +22,7 @@ crates/domain/      # modelos y reglas puras (e1RM, volumen, progresión) + test
 crates/storage/     # SQLite, migraciones, repositorios
 src/                # frontend (UI, sin reglas de negocio ni SQL)
 data/exercises/     # catálogo de ejercicios versionado (JSON)
+data/anatomy/       # catálogo anatómico versionado (regiones musculares con ids estables)
 ```
 - La WebView solo llama a comandos tipados. Toda validación se repite en Rust.
 - Un comando = un caso de uso. Errores tipados y serializables, sin detalles internos.
@@ -77,7 +78,5 @@ Plugins oficiales habilitados en `.claude/settings.json` (marketplace `claude-pl
 8. Commits pequeños, mensaje en inglés en imperativo.
 
 ## Pendiente de decidir
-- Framework UI (React, Svelte, Solid, Vue...).
-- Librería SQLite en Rust (`rusqlite` vs `sqlx`) y generación de tipos TS (`specta`/`ts-rs`).
 - Sincronización o backup en la nube (por defecto: no).
 - Idiomas de la UI (por defecto: es, en).
