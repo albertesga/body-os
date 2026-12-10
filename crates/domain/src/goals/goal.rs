@@ -180,7 +180,7 @@ pub struct GoalDetailsInput {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct AttemptInput {
+pub struct GoalAttemptInput {
     pub goal_id: u32,
     pub stage_id: Option<u32>,
     /// `YYYY-MM-DDTHH:MM:SSZ`.
@@ -303,7 +303,7 @@ pub fn check_notes(notes: Option<String>) -> Result<Option<String>, ValidationEr
     }
 }
 
-impl AttemptInput {
+impl GoalAttemptInput {
     /// Checks that do not depend on the goal: instant, local day, notes and ranges of
     /// duration. The goal-dependent checks live in `progress::check_attempt_value`.
     pub fn validate(mut self, now_utc: &str) -> Result<Self, ValidationError> {
@@ -538,8 +538,8 @@ mod tests {
         assert!(check_milestones(vec![2.0; 11], 1.0, 10.0).is_err());
     }
 
-    fn attempt() -> AttemptInput {
-        AttemptInput {
+    fn attempt() -> GoalAttemptInput {
+        GoalAttemptInput {
             goal_id: 1,
             stage_id: None,
             performed_at: "2026-12-10T10:00:00Z".into(),

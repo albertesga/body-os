@@ -30,7 +30,7 @@ use body_os_domain::goals::progress::{
     AttemptOutcome, MilestoneStatus, SkillProgress,
 };
 use body_os_domain::goals::{
-    AttemptInput, GoalAttempt, GoalCatalog, GoalCategory, GoalDetailsInput, GoalEvent,
+    GoalAttempt, GoalAttemptInput, GoalCatalog, GoalCategory, GoalDetailsInput, GoalEvent,
     GoalEventKind, GoalInput, GoalKind, GoalMedia, GoalRecord, GoalStage, GoalStatus, SkillDef,
     StageInput, TargetRef, STOP_TEXT,
 };
@@ -836,7 +836,7 @@ impl AppState {
 
     pub fn record_goal_attempt(
         &self,
-        input: AttemptInput,
+        input: GoalAttemptInput,
         today: &str,
         utc_offset_min: i32,
         now: &str,
@@ -1221,7 +1221,7 @@ pub fn set_stage_reached(
 #[tauri::command]
 pub fn record_goal_attempt(
     state: State<'_, AppState>,
-    input: AttemptInput,
+    input: GoalAttemptInput,
     today: String,
     utc_offset_min: i32,
 ) -> Result<AttemptResult, AppError> {
@@ -1324,8 +1324,8 @@ mod tests {
         s.create_goal(i, TODAY, 60, NOW).unwrap()
     }
 
-    fn attempt(goal: u32, stage: Option<u32>) -> AttemptInput {
-        AttemptInput {
+    fn attempt(goal: u32, stage: Option<u32>) -> GoalAttemptInput {
+        GoalAttemptInput {
             goal_id: goal,
             stage_id: stage,
             performed_at: "2026-12-10T11:00:00Z".into(),

@@ -17,7 +17,7 @@ pub mod progress;
 
 pub use catalog::{GoalCatalog, PerformanceOption, PerformanceTemplate, SkillDef, StageDef};
 pub use goal::{
-    AttemptInput, Criterion, FreeTarget, GoalAttempt, GoalDetailsInput, GoalEvent, GoalInput,
+    Criterion, FreeTarget, GoalAttempt, GoalAttemptInput, GoalDetailsInput, GoalEvent, GoalInput,
     GoalMedia, GoalMilestone, GoalRecord, GoalStage, StageInput, TargetRef,
 };
 

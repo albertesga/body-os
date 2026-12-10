@@ -4,7 +4,7 @@
 
 use body_os_domain::assessment::{Direction, DisplayUnit, Side};
 use body_os_domain::dashboard::TargetKind;
-use body_os_domain::goals::goal::{AttemptInput, StageInput};
+use body_os_domain::goals::goal::{GoalAttemptInput, StageInput};
 use body_os_domain::goals::{
     Criterion, CriterionKind, FreeTarget, GoalAttempt, GoalCategory, GoalEvent, GoalEventKind,
     GoalKind, GoalMedia, GoalMilestone, GoalPriority, GoalRecord, GoalStage, GoalStatus, MediaKind,
@@ -630,7 +630,7 @@ impl Db {
     /// attempt's instant (if it was not yet). Returns the attempt id.
     pub fn insert_goal_attempt(
         &self,
-        a: &AttemptInput,
+        a: &GoalAttemptInput,
         practice: bool,
         reach_stage: bool,
         label: &str,
@@ -851,8 +851,8 @@ mod tests {
         .unwrap()
     }
 
-    fn attempt(goal_id: u32, stage_id: Option<u32>, at: &str) -> AttemptInput {
-        AttemptInput {
+    fn attempt(goal_id: u32, stage_id: Option<u32>, at: &str) -> GoalAttemptInput {
+        GoalAttemptInput {
             goal_id,
             stage_id,
             performed_at: at.into(),
