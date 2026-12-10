@@ -20,11 +20,11 @@ está en esa lista se etiqueta como heurística.
 
 ## Goals / Non-Goals
 
-**Goals:** todas las reglas (generación, prescripción, volumen, reprogramación, avisos,
-recomendaciones, progresión) en Rust puro y testeadas; UI sin lógica de negocio; rutinas
+**Goals:** todas las reglas (generación, prescripción, volumen, reprogramación, avisos)
+en Rust puro y testeadas; UI sin lógica de negocio; rutinas
 versionadas e inmutables por versión; calendario por fechas civiles.
 
-**Non-Goals:** registro de series, sincronización externa, notificaciones, i18n completa.
+**Non-Goals:** recuperación y progresión (fase 2), registro de series, sincronización externa, notificaciones, i18n completa.
 
 ## Decisions
 
@@ -63,27 +63,20 @@ routine_item(version_id INTEGER REFERENCES routine_version(id), position INTEGER
   exercise_id TEXT, slot TEXT NULL, proposed INTEGER, sets INTEGER, reps_min INTEGER NULL,
   reps_max INTEGER NULL, duration_min_s INTEGER NULL, duration_max_s INTEGER NULL,
   rir_target INTEGER NULL, rest_s INTEGER, load_intent TEXT NULL,
-  progression TEXT NULL /* JSON de la regla */, PRIMARY KEY (version_id, position))
+  PRIMARY KEY (version_id, position))
 weekly_pattern(weekday INTEGER, position INTEGER, entry_kind TEXT, routine_id TEXT NULL,
   title TEXT NULL, duration_s INTEGER NULL, PRIMARY KEY (weekday, position))
 calendar_entry(id INTEGER PK, date TEXT /* YYYY-MM-DD civil */, entry_kind TEXT CHECK (...),
   routine_id TEXT NULL, routine_version_id INTEGER NULL /* fijada al completar */,
   title TEXT, planned_duration_s NULL, status TEXT CHECK (status IN ('pending','completed','skipped')),
-  from_pattern INTEGER, moved_manually INTEGER, intensity_cr10 INTEGER NULL,
-  actual_duration_s INTEGER NULL, note NULL, created_at, updated_at, completed_at NULL)
-recovery_check_in(date TEXT PK, fatigue INTEGER NULL, pain INTEGER NULL, pain_region TEXT NULL,
-  pain_note NULL, sleep_quality INTEGER NULL, availability TEXT NULL, available_s INTEGER NULL,
-  updated_at)
-training_block(id INTEGER PK, start_date TEXT, weeks INTEGER, goal TEXT, rir_by_week TEXT /* JSON */,
-  created_at, ended_at NULL)
-deload_week(week_start TEXT PK, created_at)
-plan_settings(id INTEGER PK CHECK (id = 1), indirect_factor REAL CHECK (... BETWEEN 0 AND 1),
-  increments TEXT /* JSON por equipamiento */)
+  from_pattern INTEGER, moved_manually INTEGER, note NULL, created_at, updated_at, completed_at NULL)
+plan_settings(id INTEGER PK CHECK (id = 1), indirect_factor REAL CHECK (... BETWEEN 0 AND 1))
 ```
 
 Las versiones nunca se editan: guardar = insertar versión + items en una transacción. Las
 entradas pendientes apuntan a la rutina (usan la última versión); al completarlas se fija
-`routine_version_id`. Rangos con `CHECK` iguales a la validación Rust. Reversible: borrar
+`routine_version_id`. Rangos con `CHECK` iguales a la validación Rust. La fase 2 añadirá sus tablas en una
+migración 0004. Reversible: borrar
 estas tablas y volver `user_version` a 2.
 
 ### D4. Fechas civiles
@@ -102,31 +95,21 @@ omitir devuelven `needs_confirmation` si dejan la semana en <2 y el comando se r
 `confirmed: true`. Drag and drop con la API HTML nativa más un botón "Mover" con selector
 de fecha accesible por teclado; sin librerías nuevas.
 
-### D6. Volumen y recomendaciones
+### D6. Volumen
 
 `volume::weekly(entries, routines, library, factor)` → por músculo `{direct, indirect,
 weighted}`, por grupo (grupo de `muscles.md`) y listas incluidos / solo indirectos / no
 incluidos. Se calcula al vuelo, no se guarda (`metric_version = 1` en la respuesta).
-`recovery::recommendations(date, entries, check_ins)` → lista de recomendaciones con
-`reason` y `heuristic: true`. No escriben en la base.
-
-### D7. Progresión
-
-`progression::next(rule, last_session_sets, increment)` → propuesta y explicación en
-español. Incrementos por equipamiento en `plan_settings`; el del ejercicio se elige por su
-equipamiento principal. Sin consumo real en esta fase: la UI muestra la regla y una vista
-previa con un ejemplo.
 
 ### Comandos IPC nuevos
 
 `generate_training_plan`, `list_routines`, `get_routine` (con versiones),
 `save_routine_version`, `create_routine` (variante, duplicado o vacía),
 `set_routine_archived`, `get_weekly_pattern`, `save_weekly_pattern`, `get_calendar`,
-`add_calendar_entry`, `update_calendar_entry` (mover, completar, omitir, intensidad),
-`delete_calendar_entry`, `get_weekly_volume`, `save_recovery_check_in`,
-`get_plan_settings`, `save_plan_settings`, `save_training_block`, `set_deload_week`.
+`add_calendar_entry`, `update_calendar_entry` (mover, completar, omitir, nota),
+`delete_calendar_entry`, `get_weekly_volume`, `get_plan_settings`, `save_plan_settings`.
 Cada uno con `allow-*` en `build.rs` y `capabilities/main.json`; errores `AppError`.
-18 comandos: se agrupan en `src-tauri/src/plan.rs` y `calendar.rs`.
+14 comandos: se agrupan en `src-tauri/src/plan.rs` y `calendar.rs`.
 
 ### Capabilities, permisos y CSP
 
@@ -136,12 +119,11 @@ red, sin cambios de CSP ni de `tauri.conf.json`.
 ### Frontend
 
 Pantallas nuevas en la barra: "Plan" (rutinas A/B, edición, versiones, volumen y
-cobertura en mapa) y "Calendario" (semana, mes, recuperación). Tests con `mockIPC`.
+cobertura en mapa) y "Calendario" (semana y mes). Tests con `mockIPC`.
 
 ## Risks / Trade-offs
 
 - [Volumen planificado confundido con realizado] → etiqueta fija "planificado" y `metric_version`.
-- [Recomendaciones percibidas como médicas] → texto de heurística, sin diagnóstico, derivación ante dolor (regla 4).
 - [Fechas civiles vs UTC] → excepción documentada; el día lo decide la UI en zona local.
 - [Cambio grande] → tareas por capa con tests en cada grupo; commits pequeños.
 - [Ejercicio del catálogo retirado en una rutina] → se muestra "Ejercicio no disponible" como en la selección.

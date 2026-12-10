@@ -29,16 +29,13 @@ actividades, y muestra el volumen semanal real por músculo sin imponer cifras.
   programados. Patrón semanal que rellena las próximas semanas. Arrastrar y soltar,
   cambiar de día y reprogramar, con alternativa por teclado. Contador visible de sesiones de
   fuerza (mínimo 2) y aviso si una semana baja de 2.
-- **Recuperación**: registro de intensidad de actividades (CR-10), fatiga, dolor o molestias
-  (con zona opcional), sueño opcional y disponibilidad. Recomendaciones explicables tras
-  actividad intensa o fatiga alta; nunca reducen ni cancelan nada automáticamente.
-- **Progresión configurable**: doble progresión, cambios de RIR por semana del bloque,
-  incrementos mínimos por equipamiento, descargas voluntarias y bloques con objetivo.
-  Motor en Rust con tests; se aplicará con datos reales cuando exista el registro de series.
+- **Fase 2 (change aparte, `add-recovery-and-progression`)**: registro de recuperación con
+  recomendaciones no automáticas y reglas de progresión configurables. Decisión de Tito
+  (2026-12-10): dividir el prompt 3 en dos fases.
 - Migración `0003_training_plan.sql` (aditiva) y comandos IPC nuevos.
 
 **Afecta a**: esquema SQLite (migración nueva, aditiva), comandos expuestos y capability
-`main-window` (permisos nuevos), **datos de salud** (fatiga, dolor, sueño: solo en local).
+`main-window` (permisos nuevos). No guarda datos de salud nuevos (eso es la fase 2).
 No toca CSP, red ni el catálogo de ejercicios.
 
 ## Capabilities
@@ -50,9 +47,6 @@ No toca CSP, red ni el catálogo de ejercicios.
   ponderado configurable) y cobertura del programa.
 - `training-calendar`: calendario semanal y mensual, sesiones de fuerza y otras actividades,
   patrón semanal, reprogramación y mínimo de dos sesiones de fuerza.
-- `recovery-check-in`: registro de recuperación y recomendaciones no automáticas.
-- `progression-rules`: reglas de progresión configurables, incrementos, descargas voluntarias
-  y bloques.
 
 ### Modified Capabilities
 - Ninguna. La selección de ejercicios (`exercise-selection`) se lee, no cambia.
@@ -61,8 +55,8 @@ No toca CSP, red ni el catálogo de ejercicios.
 
 - Interfaz de registro en vivo de series (siguiente fase). "Completada" es un marcado manual
   de la sesión, sin series; por eso el volumen es **planificado**, no realizado.
-- Aplicar la progresión con datos reales (no hay registros todavía): solo configuración,
-  motor testeado y vista previa explicada.
+- Recuperación (intensidad, fatiga, dolor, sueño, disponibilidad), recomendaciones y reglas
+  de progresión: fase 2.
 - Protocolos de tests (cribado, 1RM, etc.): el calendario solo reserva el hueco "test".
 - Sincronizar con calendarios externos, notificaciones y recordatorios.
 - Planes de cardio o movilidad detallados: entradas de calendario con título, duración y nota.
@@ -89,17 +83,11 @@ No toca CSP, red ni el catálogo de ejercicios.
   al cambiar el patrón.
 - El aviso de "menos de 2 sesiones" no bloquea: borrar o mover una sesión que deja la semana
   en 1 pide confirmación.
-- Escalas: intensidad de actividad CR-10 (0–10); fatiga 1–5; dolor 0–10; sueño 1–5.
-  Umbrales de recomendación (p. ej. intensidad ≥7 en las 24 h previas) son heurísticas.
-- Incrementos mínimos por defecto (heurísticos, editables): barra 2,5 kg, mancuernas 2 kg,
-  máquina o polea 5 kg, kettlebell 4 kg; peso corporal y bandas progresan por repeticiones.
 - Sin dependencias nuevas: aritmética de fechas civiles propia en el dominio.
 
 ## Impact
 
-- Código nuevo en `crates/domain` (módulos `plan`, `volume`, `calendar`, `recovery`,
-  `progression`, `civil_date`), `crates/storage` (repositorios y migración 0003),
-  `src-tauri` (comandos), `src/features/plan`, `src/features/calendar`,
-  `src/features/recovery` y navegación de `src/app`.
+- Código nuevo en `crates/domain` (módulos `plan`, `volume`, `calendar`, `civil_date`), `crates/storage` (repositorios y migración 0003),
+  `src-tauri` (comandos), `src/features/plan`, `src/features/calendar` y navegación de `src/app`.
 - Skills: `training-programming` (huecos A/B, valores ACSM 2026 verificados, heurísticas),
   `fitness-science/references.md` (nota sobre lo que ACSM 2026 dice y no dice).
