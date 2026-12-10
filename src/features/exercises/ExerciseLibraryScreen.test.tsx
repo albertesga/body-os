@@ -176,4 +176,27 @@ describe("ExerciseLibraryScreen", () => {
     await user.click(await screen.findByRole("button", { name: "Ver en el mapa" }));
     expect(seen).toEqual(["barbell-back-squat"]);
   });
+
+  it("shows the prescription with its basis, the heuristic label and the health notice", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: /^Press de banca con barra/ }));
+    const sheet = await screen.findByRole("article", { name: "Press de banca con barra" });
+    const rx = within(sheet).getByRole("heading", { name: /Series, repeticiones y RIR/ }).closest("section")!;
+    expect(rx).toHaveTextContent("Series");
+    expect(rx).toHaveTextContent("Llegar al fallo muscular es opcional");
+    expect(rx).toHaveTextContent("Repeticiones: Heurística de práctica profesional (sin referencia verificada)");
+    expect(within(sheet).getByRole("note")).toHaveTextContent("consulta a un profesional sanitario");
+  });
+
+  it("draws the goblet squat with quadriceps and gluteus as primary and adductors as secondary", async () => {
+    const { user } = await setup();
+    await user.type(screen.getByLabelText("Buscar"), "goblet");
+    await waitFor(() => expect(names()).toHaveLength(1));
+    await user.click(items()[0]!.querySelector("button.ex-main")!);
+    const fig = await screen.findByRole("figure");
+    const parts = (p: string) => fig.querySelectorAll(`.mini-region[data-part="${p}"]`).length;
+    expect(parts("primary")).toBeGreaterThan(0);
+    expect(parts("secondary")).toBeGreaterThan(0);
+    expect(within(fig).getByText("Principal", { exact: false })).toBeInTheDocument();
+  });
 });

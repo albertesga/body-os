@@ -31,4 +31,4 @@
 
 ## 6. Verificación
 
-- [ ] 6.1 `openspec validate add-exercise-library --strict`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, lint, typecheck y tests de frontend en verde; revisión con `spec-verifier` y `fitness-evidence-reviewer` sin hallazgos bloqueantes
+- [x] 6.1 `openspec validate add-exercise-library --strict`, `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo test`, lint, typecheck y tests de frontend en verde; revisión con `spec-verifier` y `fitness-evidence-reviewer` sin hallazgos bloqueantes

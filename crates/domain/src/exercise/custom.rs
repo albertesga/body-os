@@ -97,6 +97,12 @@ impl CustomExerciseInput {
             ));
         }
 
+        if self.equipment.len() > EquipmentKind::ALL.len() {
+            return Err(ValidationError::new(
+                "equipment",
+                "Demasiados equipamientos.",
+            ));
+        }
         self.equipment.sort();
         self.equipment.dedup();
         if self.equipment.is_empty() {

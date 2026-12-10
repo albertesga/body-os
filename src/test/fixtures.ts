@@ -81,8 +81,11 @@ export function mockBackend(
       reps: kind === "isometric" ? null : { min: 6, max: 15 },
       duration_s: kind === "isometric" ? { min: 20, max: 60 } : null,
       rir: kind === "isometric" ? null : { min: 0, max: 3 },
-      notes: ["Valores orientativos: puedes ajustarlos a tu criterio."],
-      bases: [{ field: "sets", text: "ACSM 2026", verified: true }],
+      notes: ["Valores orientativos: puedes ajustarlos a tu criterio.", "Llegar al fallo muscular es opcional."],
+      bases: [
+        { field: "sets", text: "ACSM 2026", verified: true },
+        { field: "reps", text: "Heurística de práctica profesional", verified: false },
+      ],
     })),
     primary_goal: "hypertrophy",
   });

@@ -115,7 +115,7 @@ pub fn prescription(goal: Option<GoalId>, kind: PrescriptionKind) -> Prescriptio
         PrescriptionGoal::Strength if compound => {
             bases.push(basis(
                 "sets",
-                format!("2–3 series por ejercicio y sesión con ≥80 % 1RM: {ACSM}"),
+                format!("2–3 series por sesión con ≥80 % 1RM: {ACSM}. Aplicado por ejercicio: {HEURISTIC}"),
                 true,
             ));
             bases.push(basis(
@@ -130,10 +130,10 @@ pub fn prescription(goal: Option<GoalId>, kind: PrescriptionKind) -> Prescriptio
             if table == PrescriptionGoal::Strength {
                 notes.push("En ejercicios de aislamiento se usa la tabla de hipertrofia.".into());
             }
-            bases.push(basis("sets", format!("≥10 series semanales por grupo muscular: {ACSM}. Series por sesión: {HEURISTIC}"), true));
-            bases.push(basis("reps", format!("Cargas del 30 % al 100 % 1RM dan hipertrofia similar con esfuerzo alto: {ACSM}. Este rango concreto: {HEURISTIC}"), true));
+            bases.push(basis("sets", format!("Contexto: ≥10 series semanales por grupo muscular ({ACSM}). Series por ejercicio y sesión: {HEURISTIC}"), false));
+            bases.push(basis("reps", format!("Contexto: la ACSM no da rangos de repeticiones y no halló diferencias de hipertrofia entre cargas del 30 % al 100 % 1RM ({ACSM}). Este rango: {HEURISTIC}"), false));
             let rir = if kind == PrescriptionKind::CompoundFree {
-                bases.push(basis("rir", format!("Fallo opcional: {REFALO}. Margen extra en básicos con peso libre por seguridad técnica: {HEURISTIC}"), true));
+                bases.push(basis("rir", format!("Contexto: el fallo muscular es opcional ({REFALO}). Estos márgenes de RIR, y el extra en básicos con peso libre por seguridad técnica: {HEURISTIC}"), false));
                 r(1, 3)
             } else {
                 bases.push(basis(
@@ -147,7 +147,7 @@ pub fn prescription(goal: Option<GoalId>, kind: PrescriptionKind) -> Prescriptio
             (r(2, 4), r(6, 15), rir)
         }
         PrescriptionGoal::General => {
-            bases.push(basis("sets", format!("Fuerza ≥2 días/semana con todos los grandes grupos: {ACSM}. Series y repeticiones: {HEURISTIC}"), true));
+            bases.push(basis("sets", format!("Contexto: fuerza ≥2 días/semana con todos los grandes grupos ({ACSM}). Series y repeticiones: {HEURISTIC}"), false));
             bases.push(basis("reps", HEURISTIC, false));
             bases.push(basis("rir", HEURISTIC, false));
             (r(2, 3), r(8, 15), r(2, 4))

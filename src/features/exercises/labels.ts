@@ -108,3 +108,6 @@ export const PARTICIPATION_DISCLAIMER =
 export function formatRange(r: { min: number; max: number }, unit = ""): string {
   return r.min === r.max ? `${r.min}${unit}` : `${r.min}–${r.max}${unit}`;
 }
+
+export const HEALTH_NOTICE =
+  "Si notas dolor o síntomas, detén el ejercicio y consulta a un profesional sanitario. Body OS no diagnostica ni sustituye a un profesional.";

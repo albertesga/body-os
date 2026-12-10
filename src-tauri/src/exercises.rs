@@ -43,6 +43,8 @@ pub struct SelectionUpdate {
 }
 
 const MAX_ID_BYTES: usize = 64;
+/// Cap on custom exercises: every library call loads them all.
+const MAX_CUSTOM_EXERCISES: usize = 500;
 
 fn check_id(id: &str, field: &str) -> Result<(), ValidationError> {
     if id.is_empty() || id.len() > MAX_ID_BYTES {
@@ -151,6 +153,13 @@ impl AppState {
                 id
             }
             None => {
+                if db.list_custom_exercises()?.len() >= MAX_CUSTOM_EXERCISES {
+                    return Err(ValidationError::new(
+                        "name",
+                        "Has alcanzado el máximo de ejercicios propios.",
+                    )
+                    .into());
+                }
                 let mut attempt = 0;
                 loop {
                     let id = new_custom_id(attempt);

@@ -9,6 +9,7 @@ import { ExerciseFigure } from "./ExerciseFigure";
 import {
   EQUIPMENT_KIND_LABELS,
   formatRange,
+  HEALTH_NOTICE,
   KIND_LABELS,
   LEVEL_LABELS,
   muscleLabel,
@@ -199,6 +200,9 @@ export function ExerciseSheet(props: {
       )}
 
       {rx && <PrescriptionBlock p={rx} />}
+      <p className="muted small" role="note">
+        {HEALTH_NOTICE}
+      </p>
 
       {rel.some(([, list]) => list.length > 0) && (
         <section aria-labelledby="sheet-rel">
