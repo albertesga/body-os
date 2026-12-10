@@ -74,6 +74,12 @@ const COMMANDS: &[&str] = &[
     "delete_goal_attempt",
     "attach_goal_media",
     "delete_goal_media",
+    "generate_monthly_report",
+    "generate_annual_report",
+    "list_reports",
+    "get_report",
+    "delete_report",
+    "export_report",
 ];
 
 fn main() {

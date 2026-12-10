@@ -33,7 +33,7 @@ use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
 
 /// (exercise id, name, load increment, e1RM sessions).
-type TrainingSeries = (String, String, f64, Vec<SeriesPoint>);
+pub(crate) type TrainingSeries = (String, String, f64, Vec<SeriesPoint>);
 
 /// Weeks of done/planned volume shown in the muscle panel.
 const MUSCLE_WEEKS: i64 = 8;
@@ -249,7 +249,7 @@ impl AppState {
     }
 
     /// e1RM sessions (local date, value) of every trained external-load exercise.
-    fn training_series(&self, offset_min: i32) -> Result<Vec<TrainingSeries>, AppError> {
+    pub(crate) fn training_series(&self, offset_min: i32) -> Result<Vec<TrainingSeries>, AppError> {
         Ok(self
             .training_e1rm(offset_min)?
             .into_iter()
@@ -322,6 +322,69 @@ impl AppState {
             }
         }
         Ok(out)
+    }
+
+    /// Activity and strength trend per region for the local dates `in_range` accepts
+    /// (shared by the dashboard and the reports).
+    pub(crate) fn regions_for(
+        &self,
+        in_range: &dyn Fn(&str) -> bool,
+        offset: i32,
+        points: &BTreeMap<String, Vec<Point>>,
+        training: &[TrainingSeries],
+    ) -> Result<Vec<RegionStatus>, AppError> {
+        let db = self.db()?;
+        let catalog = AssessmentCatalog::bundled();
+        let in_period =
+            |utc: &str| local_date(utc, offset).is_some_and(|d| in_range(&d.to_string()));
+        let sets = db.completed_working_sets(None)?;
+        let selection = db.get_active_exercise_selection()?;
+        self.with_library(|lib| {
+            let trained = primary_muscles(
+                sets.iter()
+                    .filter(|s| in_period(&s.started_at))
+                    .map(|s| s.exercise_id.as_str()),
+                lib,
+            );
+            let assessed_exercises: Vec<&str> = points
+                .iter()
+                .filter(|(_, pts)| pts.iter().any(|p| in_range(&p.performed_on)))
+                .filter_map(|(m, _)| catalog.metric(m)?.exercise_id.as_deref())
+                .collect();
+            let assessed = primary_muscles(assessed_exercises, lib);
+            let period_points: BTreeMap<&str, Vec<SeriesPoint>> = training
+                .iter()
+                .map(|(id, _, _, pts)| {
+                    (
+                        id.as_str(),
+                        pts.iter().filter(|p| in_range(&p.on)).cloned().collect(),
+                    )
+                })
+                .collect();
+            let mut refs: BTreeMap<String, ReferenceSeries> = BTreeMap::new();
+            for s in selection
+                .iter()
+                .filter(|s| s.role == body_os_domain::exercise::SelectionRole::Reference)
+            {
+                let external = body_os_domain::workout::is_external(lib.exercise(&s.exercise_id));
+                refs.insert(
+                    s.muscle_id.clone(),
+                    ReferenceSeries {
+                        exercise_id: &s.exercise_id,
+                        external,
+                        points: period_points.get(s.exercise_id.as_str()).map_or(&[], |v| v),
+                    },
+                );
+            }
+            let selected: BTreeSet<String> = db.get_muscle_selection()?.into_iter().collect();
+            Ok(region_statuses(
+                self.catalog,
+                &selected,
+                &trained,
+                &assessed,
+                &refs,
+            ))
+        })
     }
 
     pub fn get_dashboard(
@@ -408,59 +471,7 @@ impl AppState {
         let summary = summarize(&cards, map, catalog);
 
         // Body map: activity and strength trend per region, for the period.
-        let in_period =
-            |utc: &str| local_date(utc, offset).is_some_and(|d| range.contains(&d.to_string()));
-        let sets = db.completed_working_sets(None)?;
-        let selection = db.get_active_exercise_selection()?;
-        let regions = self.with_library(|lib| {
-            let trained = primary_muscles(
-                sets.iter()
-                    .filter(|s| in_period(&s.started_at))
-                    .map(|s| s.exercise_id.as_str()),
-                lib,
-            );
-            let assessed_exercises: Vec<&str> = points
-                .iter()
-                .filter(|(_, pts)| pts.iter().any(|p| range.contains(&p.performed_on)))
-                .filter_map(|(m, _)| catalog.metric(m)?.exercise_id.as_deref())
-                .collect();
-            let assessed = primary_muscles(assessed_exercises, lib);
-            let period_points: BTreeMap<&str, Vec<SeriesPoint>> = training
-                .iter()
-                .map(|(id, _, _, pts)| {
-                    (
-                        id.as_str(),
-                        pts.iter()
-                            .filter(|p| range.contains(&p.on))
-                            .cloned()
-                            .collect(),
-                    )
-                })
-                .collect();
-            let mut refs: BTreeMap<String, ReferenceSeries> = BTreeMap::new();
-            for s in selection
-                .iter()
-                .filter(|s| s.role == body_os_domain::exercise::SelectionRole::Reference)
-            {
-                let external = body_os_domain::workout::is_external(lib.exercise(&s.exercise_id));
-                refs.insert(
-                    s.muscle_id.clone(),
-                    ReferenceSeries {
-                        exercise_id: &s.exercise_id,
-                        external,
-                        points: period_points.get(s.exercise_id.as_str()).map_or(&[], |v| v),
-                    },
-                );
-            }
-            let selected: BTreeSet<String> = db.get_muscle_selection()?.into_iter().collect();
-            Ok(region_statuses(
-                self.catalog,
-                &selected,
-                &trained,
-                &assessed,
-                &refs,
-            ))
-        })?;
+        let regions = self.regions_for(&|d: &str| range.contains(d), offset, &points, &training)?;
 
         let dimensions = map
             .dimensions
@@ -800,7 +811,7 @@ pub fn archive_metric_target(state: State<'_, AppState>, target_id: u32) -> Resu
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::plan::tests::state_with_profile;
     use crate::workout::StartWorkout;
@@ -859,7 +870,7 @@ mod tests {
     }
 
     /// One closed free session on `on` with `sets` sets of `exercise` at `load` × 5 RIR 1.
-    fn train(s: &AppState, on: &str, exercise: &str, load: f64, sets: usize) {
+    pub(crate) fn train(s: &AppState, on: &str, exercise: &str, load: f64, sets: usize) {
         s.start_workout(StartWorkout::Free, on, &format!("{on}T10:00:00Z"))
             .unwrap();
         let v = s.add_workout_exercise(exercise).unwrap();

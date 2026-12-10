@@ -83,6 +83,12 @@
     "allow-record-goal-attempt",
     "allow-delete-goal-attempt",
     "allow-attach-goal-media",
-    "allow-delete-goal-media"
+    "allow-delete-goal-media",
+    "allow-generate-monthly-report",
+    "allow-generate-annual-report",
+    "allow-list-reports",
+    "allow-get-report",
+    "allow-delete-report",
+    "allow-export-report"
   ]
 }
