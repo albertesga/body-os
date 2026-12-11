@@ -2,6 +2,7 @@
 import type { Direction } from "./Direction";
 import type { DisplayUnit } from "./DisplayUnit";
 import type { GoalRecord } from "./GoalRecord";
+import type { GoalRemaining } from "./GoalRemaining";
 import type { SkillProgress } from "./SkillProgress";
 import type { TargetState } from "./TargetState";
 
@@ -25,4 +26,8 @@ suggest_complete: boolean, attempts: number, last_attempt_at: string | null,
 /**
  * Show the stop guideline before recording an attempt.
  */
-demanding: boolean, };
+demanding: boolean, 
+/**
+ * Phase k of n, phases left, distance to the target and pace estimate.
+ */
+remaining: GoalRemaining, };

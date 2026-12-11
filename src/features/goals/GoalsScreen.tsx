@@ -4,9 +4,10 @@ import type { GoalCatalog } from "../../ipc/bindings/GoalCatalog";
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
 import type { TargetRef } from "../../ipc/bindings/TargetRef";
+import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { formatDay } from "../assessment/labels";
 import { GoalDetailView, ProgressBar } from "./GoalDetailView";
-import { CATEGORY_LABELS, CATEGORY_ORDER, KIND_LABELS, PRIORITY_LABELS, STATUS_LABELS, instantText, levelText, nextText } from "./labels";
+import { CATEGORY_LABELS, CATEGORY_ORDER, KIND_LABELS, PRIORITY_LABELS, STATUS_LABELS, instantText, levelText, nextText, remainingText } from "./labels";
 import { NewGoalForm } from "./NewGoalForm";
 import { EmptyState } from "../../app/EmptyState";
 
@@ -33,6 +34,7 @@ function GoalCard(props: { s: GoalSummary; onOpen: () => void }) {
           {level && <span>Nivel: {level}</span>}
           {g.kind !== "skill" && s.target_name && <span>{s.target_name}</span>}
           {next && <span>Próximo hito: {next}</span>}
+          {g.status !== "completed" && g.status !== "abandoned" && s.remaining.current_phase !== null && <span>{remainingText(s.remaining)}</span>}
           {g.status === "completed" && g.completed_at && <span>Completado {instantText(g.completed_at)}</span>}
           {s.due_date && g.status !== "completed" && <span>Fecha {formatDay(s.due_date)}</span>}
         </span>
@@ -43,7 +45,12 @@ function GoalCard(props: { s: GoalSummary; onOpen: () => void }) {
 
 /** Goals: list by category (active and paused), completed challenges and abandoned
  * goals, a new-goal form and the detail of one goal. No points, streaks or rankings. */
-export function GoalsScreen(props: { today: string; onRecordResult?: (t: TargetRef) => void; initialGoalId?: number | null }) {
+export function GoalsScreen(props: {
+  today: string;
+  onRecordResult?: (t: TargetRef) => void;
+  initialGoalId?: number | null;
+  onWorkoutStarted?: (w: WorkoutView) => void;
+}) {
   const [goals, setGoals] = useState<GoalSummary[]>();
   const [catalog, setCatalog] = useState<GoalCatalog>();
   const [view, setView] = useState<View>({ kind: "list" });
@@ -94,6 +101,7 @@ export function GoalsScreen(props: { today: string; onRecordResult?: (t: TargetR
         <GoalDetailView
           detail={view.detail}
           today={props.today}
+          onWorkoutStarted={props.onWorkoutStarted}
           onChange={(d) => setView({ kind: "detail", detail: d })}
           onBack={() => {
             load();

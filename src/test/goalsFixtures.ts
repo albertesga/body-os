@@ -4,6 +4,8 @@ import type { GoalCatalog } from "../ipc/bindings/GoalCatalog";
 import type { GoalDetail } from "../ipc/bindings/GoalDetail";
 import type { GoalStage } from "../ipc/bindings/GoalStage";
 import type { GoalSummary } from "../ipc/bindings/GoalSummary";
+import type { GoalPhaseView } from "../ipc/bindings/GoalPhaseView";
+import type { GoalRemaining } from "../ipc/bindings/GoalRemaining";
 
 export const GOAL_CATALOG = skillsJson as unknown as GoalCatalog;
 
@@ -17,6 +19,67 @@ export function lsitStages(reached: number): GoalStage[] {
     criterion: s.criterion,
     reached_at: i < reached ? `2026-11-0${i + 1}T10:00:00Z` : null,
   }));
+}
+
+const NO_ESTIMATE = { status: "not-enough-data", days_per_phase: null, days_left: null, weeks_left: null, after_due: false } as const;
+
+export function lsitRemaining(reached: number): GoalRemaining {
+  return {
+    current_phase: reached < 6 ? reached + 1 : null,
+    total_phases: 6,
+    phases_left: 6 - reached,
+    left_si: null,
+    estimate: reached === 6 ? { ...NO_ESTIMATE, status: "done" } : NO_ESTIMATE,
+  };
+}
+
+/** Phases of the L-sit fixture with the catalog plan; support doses are fake. */
+export function lsitPhases(reached: number, best: number | null = null): GoalPhaseView[] {
+  return lsitStages(reached).map((st, i) => {
+    const def = lsit.stages[i]!;
+    const state = st.reached_at ? "reached" : i === reached ? "current" : "pending";
+    const crit = st.criterion;
+    const withBest = state === "current" && crit !== null && best !== null;
+    return {
+      phase: {
+        key: { type: "stage", stage_id: st.id },
+        position: st.position,
+        name: st.name,
+        state,
+        reached_at: st.reached_at,
+        criterion: crit,
+        from_si: null,
+        to_si: null,
+        best: withBest ? best : null,
+        left: state === "reached" ? (crit ? 0 : null) : withBest ? Math.max(0, crit!.value - best!) : null,
+        pct: state === "reached" ? 100 : withBest ? Math.round((best! / crit!.value) * 100) : null,
+      },
+      practice: {
+        item: { id: 500 + i * 10, role: "practice", exercise_id: null, name: null, dose: def.plan.practice.dose, rir_target: null, cues: def.plan.practice.cues, basis: "catalog", updated_at: "2026-11-01T09:00:00Z" },
+        name: st.name,
+        basis_text: "Pauta orientativa, sin referencia verificada",
+      },
+      support: def.plan.support.map((sup, j) => ({
+        item: {
+          id: 501 + i * 10 + j,
+          role: "support",
+          exercise_id: sup.exercise_id,
+          name: null,
+          dose: { sets: { min: 3, max: 3 }, reps: { min: 8, max: 15 }, seconds: null, per_side: false, rest_s: 90, days_per_week: sup.days_per_week },
+          rir_target: 3,
+          cues: [],
+          basis: "prescription",
+          updated_at: "2026-11-01T09:00:00Z",
+        },
+        exercise_name: sup.exercise_id === "hanging-knee-raise" ? "Elevación de rodillas colgado" : sup.exercise_id,
+        available: true,
+        basis_text: "Días por semana: pauta orientativa, sin referencia verificada.",
+        bases: [{ field: "reps", text: "Heurística de práctica profesional, sin referencia verificada", verified: false }],
+      })),
+      has_catalog_plan: true,
+      can_train: def.plan.support.length > 0,
+    };
+  });
 }
 
 export function lsitSummary(reached = 3, overrides: Partial<GoalSummary> = {}): GoalSummary {
@@ -64,6 +127,7 @@ export function lsitSummary(reached = 3, overrides: Partial<GoalSummary> = {}): 
     attempts: 1,
     last_attempt_at: "2026-12-09T18:00:00Z",
     demanding: false,
+    remaining: lsitRemaining(reached),
     ...overrides,
   };
 }
@@ -100,6 +164,7 @@ export function lsitDetail(reached = 3, overrides: Partial<GoalSummary> = {}): G
     series: [],
     skill_def: lsit,
     stop_text: null,
+    phases: lsitPhases(reached),
   };
 }
 
@@ -137,6 +202,7 @@ export function sprintSummary(overrides: Partial<GoalSummary> = {}): GoalSummary
     attempts: 0,
     last_attempt_at: null,
     demanding: false,
+    remaining: { current_phase: 2, total_phases: 3, phases_left: 2, left_si: 0.06, estimate: { ...NO_ESTIMATE, status: "not-applicable" } },
     ...overrides,
   };
 }
@@ -161,6 +227,29 @@ export function sprintDetail(overrides: Partial<GoalSummary> = {}): GoalDetail {
     ],
     skill_def: null,
     stop_text: null,
+    phases: [
+      [{ type: "milestone", milestone_id: 1 }, 1.93, 1.9, "reached", "2026-11-15T10:00:00Z", 0, 100],
+      [{ type: "milestone", milestone_id: 2 }, 1.9, 1.85, "current", null, 0.01, 80],
+      [{ type: "final" }, 1.85, 1.8, "pending", null, 0.06, 0],
+    ].map(([key, from, to, state, at, left, pct], i) => ({
+      phase: {
+        key: key as GoalPhaseView["phase"]["key"],
+        position: i + 1,
+        name: "",
+        state: state as GoalPhaseView["phase"]["state"],
+        reached_at: at as string | null,
+        criterion: null,
+        from_si: from as number,
+        to_si: to as number,
+        best: 1.86,
+        left: left as number,
+        pct: pct as number,
+      },
+      practice: null,
+      support: [],
+      has_catalog_plan: false,
+      can_train: false,
+    })),
   };
 }
 

@@ -16,13 +16,15 @@ export function AttemptForm(props: {
   onSaved: (r: AttemptResult) => void;
   onCancel: () => void;
   onRecordResult?: () => void;
+  /** Stage chosen from its phase. */
+  initialStageId?: number | null;
 }) {
   const { detail } = props;
   const s = detail.summary;
   const isSkill = s.goal.kind === "skill";
   const isPerf = s.goal.kind === "performance";
   const firstOpen = detail.stages.find((st) => !st.reached_at) ?? detail.stages[detail.stages.length - 1];
-  const [stageId, setStageId] = useState<number | null>(firstOpen?.id ?? null);
+  const [stageId, setStageId] = useState<number | null>(props.initialStageId ?? firstOpen?.id ?? null);
   const [success, setSuccess] = useState(true);
   const [day, setDay] = useState(props.today);
   const [time, setTime] = useState(nowTime());

@@ -41,8 +41,11 @@ use serde::Serialize;
 use tauri::State;
 use ts_rs::TS;
 
+use body_os_domain::goals::phases::{not_applicable, GoalRemaining};
+
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
+use crate::goal_plans::{phases_of, remaining_of, GoalPhaseView};
 
 /// Largest body of one partial (206) response; players ask for the rest.
 const MAX_CHUNK: u64 = 4 * 1024 * 1024;
@@ -73,6 +76,8 @@ pub struct GoalSummary {
     pub last_attempt_at: Option<String>,
     /// Show the stop guideline before recording an attempt.
     pub demanding: bool,
+    /// Phase k of n, phases left, distance to the target and pace estimate.
+    pub remaining: GoalRemaining,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -90,6 +95,8 @@ pub struct GoalDetail {
     /// Catalog skill this goal was created from (description, level, source).
     pub skill_def: Option<SkillDef>,
     pub stop_text: Option<String>,
+    /// Phases in order with their plan and what is left.
+    pub phases: Vec<GoalPhaseView>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -148,6 +155,7 @@ fn card_matches(c: &MetricCard, t: &TargetRef) -> bool {
 pub(crate) struct Shared {
     cards: Vec<MetricCard>,
     active_targets: Vec<MetricTarget>,
+    today: CivilDate,
 }
 
 impl Shared {
@@ -178,7 +186,12 @@ impl AppState {
         Ok(Shared {
             cards,
             active_targets: self.db()?.active_targets()?,
+            today: CivilDate::parse_local_today(today, now)?,
         })
+    }
+
+    pub(crate) fn open_goal_pub(&self, id: u32) -> Result<GoalRecord, AppError> {
+        self.open_goal(id)
     }
 
     fn open_goal(&self, id: u32) -> Result<GoalRecord, AppError> {
@@ -248,6 +261,13 @@ impl AppState {
             attempts: n_attempts,
             last_attempt_at,
             demanding,
+            remaining: GoalRemaining {
+                current_phase: None,
+                total_phases: 0,
+                phases_left: 0,
+                left_si: None,
+                estimate: not_applicable(),
+            },
             goal: g.clone(),
         };
         let mut series: Vec<SeriesPoint> = vec![];
@@ -341,6 +361,13 @@ impl AppState {
             .iter()
             .find(|m| m.reached_at.is_none())
             .map(|m| m.milestone.value_si);
+        let stages = if g.kind == GoalKind::Skill {
+            db.goal_stages(g.id)?
+        } else {
+            vec![]
+        };
+        let phases = phases_of(&s, &stages, &attempts, &ms_status);
+        s.remaining = remaining_of(&s, &phases, shared.today);
         Ok((s, ms_status, series))
     }
 
@@ -419,8 +446,11 @@ impl AppState {
             .as_deref()
             .and_then(|id| self.goal_catalog().skill(id))
             .cloned();
-        let (summary, milestones, series) = self.summarize(g, shared)?;
+        let (summary, milestones, series) = self.summarize(g.clone(), shared)?;
+        let phase_list = phases_of(&summary, &stages, &attempts, &milestones);
+        let phases = self.phase_views(&g, &stages, phase_list)?;
         Ok(GoalDetail {
+            phases,
             stop_text: (summary.demanding || summary.goal.kind == GoalKind::Performance)
                 .then(|| STOP_TEXT.to_string()),
             summary,
@@ -605,6 +635,10 @@ impl AppState {
             }
         }
         let id = db.create_goal(&new, &stages, initial, &milestones, now)?;
+        // The goal exists already; a failed copy is retried at the next start.
+        if let Err(e) = self.seed_goal_plan(id, now) {
+            eprintln!("goal plan seed failed for goal {id}: {e:?}");
+        }
         self.get_goal(id, today, utc_offset_min, now)
     }
 

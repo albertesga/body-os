@@ -79,6 +79,8 @@
     "allow-create-goal",
     "allow-update-goal",
     "allow-set-goal-stages",
+    "allow-set-goal-phase-plan",
+    "allow-reset-goal-phase-plan",
     "allow-set-goal-milestones",
     "allow-set-goal-status",
     "allow-set-stage-reached",

@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::goal::Criterion;
+use super::plan::{check_support_defs, StagePlanDef, SupportDef};
 use super::{SkillCategory, SkillLevel, MAX_NAME_CHARS, MAX_STAGES, MIN_STAGES};
 use crate::anatomy::LocalizedName;
 use crate::assessment::{is_kebab_case, AssessmentCatalog, SourceStatus};
@@ -22,6 +23,8 @@ const SKILLS_JSON: &str = include_str!("../../../../data/goals/skills.json");
 pub struct StageDef {
     pub name: LocalizedName,
     pub criterion: Option<Criterion>,
+    /// What to train in this stage (phase): practice and support exercises.
+    pub plan: StagePlanDef,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -54,6 +57,9 @@ pub struct PerformanceTemplate {
     pub id: String,
     pub name: LocalizedName,
     pub options: Vec<PerformanceOption>,
+    /// Support exercises of the library for this kind of target (may be empty).
+    #[serde(default)]
+    pub support: Vec<SupportDef>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -67,6 +73,15 @@ pub struct GoalCatalog {
 fn name_ok(n: &LocalizedName) -> bool {
     let ok = |s: &str| !s.trim().is_empty() && s.chars().count() <= MAX_NAME_CHARS;
     ok(&n.es) && ok(&n.en)
+}
+
+fn check_support_ids(support: &[SupportDef], exercises: &dyn ExerciseLookup) -> Result<(), String> {
+    for s in support {
+        if exercises.exercise(&s.exercise_id).is_none() {
+            return Err(format!("apoyo desconocido {}", s.exercise_id));
+        }
+    }
+    Ok(())
 }
 
 impl GoalCatalog {
@@ -121,6 +136,11 @@ impl GoalCatalog {
                     c.validate("stages")
                         .map_err(|e| format!("{id}: {}", e.message))?;
                 }
+                st.plan
+                    .check()
+                    .map_err(|e| format!("{id} / {}: {e}", st.name.es))?;
+                check_support_ids(&st.plan.support, exercises)
+                    .map_err(|e| format!("{id} / {}: {e}", st.name.es))?;
             }
             if s.level == SkillLevel::Advanced && !s.demanding {
                 return Err(format!("{id}: una habilidad avanzada debe ser exigente"));
@@ -157,6 +177,8 @@ impl GoalCatalog {
                     return Err(format!("{}: opción desconocida {}", t.id, o.ref_id));
                 }
             }
+            check_support_defs(&t.support).map_err(|e| format!("{}: {e}", t.id))?;
+            check_support_ids(&t.support, exercises).map_err(|e| format!("{}: {e}", t.id))?;
         }
         Ok(())
     }
@@ -339,5 +361,68 @@ mod tests {
         let mut v: serde_json::Value = serde_json::from_str(SKILLS_JSON).unwrap();
         v["performance_templates"][0]["options"][0]["ref_id"] = "nope".into();
         assert!(reload(&v.to_string()).is_err());
+    }
+
+    #[test]
+    fn every_stage_has_a_plan_with_library_support() {
+        let mut stages = 0;
+        for s in &cat().skills {
+            for st in &s.stages {
+                stages += 1;
+                assert!((2..=4).contains(&st.plan.practice.cues.len()), "{}", s.id);
+                assert!(st.plan.support.len() <= 3);
+                for sup in &st.plan.support {
+                    assert!(ExerciseCatalog::bundled()
+                        .exercise(&sup.exercise_id)
+                        .is_some());
+                }
+            }
+        }
+        assert_eq!(stages, 138);
+        // Unilateral stages say "por lado" and their dose is per side.
+        let pistol = cat().skill("pistol-squat").unwrap();
+        assert!(pistol.stages[..4]
+            .iter()
+            .all(|s| s.plan.practice.dose.per_side));
+        let bench = &cat().performance_templates[0];
+        assert_eq!(bench.support[0].exercise_id, "barbell-bench-press");
+    }
+
+    #[test]
+    fn invalid_plans_fail() {
+        let mut v: serde_json::Value = serde_json::from_str(SKILLS_JSON).unwrap();
+        v["skills"][3]["stages"][1]["plan"]["support"][0]["exercise_id"] =
+            "tuck-l-sit-machine".into();
+        assert!(reload(&v.to_string())
+            .unwrap_err()
+            .contains("tuck-l-sit-machine"));
+
+        let mut v: serde_json::Value = serde_json::from_str(SKILLS_JSON).unwrap();
+        v["skills"][0]["stages"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("plan");
+        assert!(reload(&v.to_string()).is_err());
+
+        let mut v: serde_json::Value = serde_json::from_str(SKILLS_JSON).unwrap();
+        v["skills"][0]["stages"][0]["plan"]["practice"]["dose"]["sets"] =
+            serde_json::json!({"min": 0, "max": 3});
+        assert!(reload(&v.to_string()).is_err());
+
+        let mut v: serde_json::Value = serde_json::from_str(SKILLS_JSON).unwrap();
+        v["skills"][0]["stages"][0]["plan"]["practice"]["cues"] = serde_json::json!(["Una"]);
+        assert!(reload(&v.to_string()).is_err());
+
+        let mut v: serde_json::Value = serde_json::from_str(SKILLS_JSON).unwrap();
+        let sup =
+            serde_json::json!({"exercise_id": "push-up", "days_per_week": {"min": 2, "max": 3}});
+        let list = v["skills"][0]["stages"][0]["plan"]["support"]
+            .as_array_mut()
+            .unwrap();
+        list.push(sup.clone());
+        list.push(
+            serde_json::json!({"exercise_id": "chin-up", "days_per_week": {"min": 2, "max": 3}}),
+        );
+        assert!(reload(&v.to_string()).unwrap_err().contains("3"));
     }
 }

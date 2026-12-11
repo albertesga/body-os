@@ -5,6 +5,8 @@
 //! - `catalog`: bundled skills and performance templates (`data/goals/skills.json`).
 //! - `goal`: stored records and input validation.
 //! - `progress`: level, next milestone, progress and completion hint.
+//! - `plan`: what to train in each phase (practice and support exercises, doses).
+//! - `phases`: phases, what is left per phase and in total, pace estimate.
 //! - `media`: photo and video checks (signature, size, stored names, byte ranges).
 
 use serde::{Deserialize, Serialize};
@@ -13,6 +15,8 @@ use ts_rs::TS;
 pub mod catalog;
 pub mod goal;
 pub mod media;
+pub mod phases;
+pub mod plan;
 pub mod progress;
 
 pub use catalog::{GoalCatalog, PerformanceOption, PerformanceTemplate, SkillDef, StageDef};
