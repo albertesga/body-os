@@ -20,8 +20,8 @@ interfaz tiene fallos de uso y de coherencia que no detectan los tests:
 
 - Navegación lateral agrupada (Hoy · Entrenamiento · Progreso · Ajustes) que a menos de
   1100 px se pliega a un carril de iconos con nombre accesible y tooltip; atajos ⌘1…⌘9.
-- Componente común de página (`PageHeader` + contenedor) con la misma tipografía,
-  márgenes y ancho máximo de lectura en todas las pantallas.
+- Estructura común de página (reglas CSS compartidas, sin componente nuevo) con la misma
+  tipografía, márgenes y ancho máximo de lectura en todas las pantallas.
 - Ajustes integra "Entrenamiento" como una sección más de su menú lateral.
 - Componente común `EmptyState` (qué falta y una acción) en Informes, Objetivos, Historial,
   Entrenar y Recomendaciones.
@@ -45,9 +45,9 @@ Sin cambios en datos, migraciones, comandos, permisos, CSP ni textos de salud o 
 
 ## Impact
 
-- `src/app/` (App, estilos, nuevo `Sidebar`, `PageHeader`, `EmptyState`), cabeceras y
+- `src/app/` (App, estilos, nuevo `Sidebar`, `EmptyState`), cabeceras y
   estados vacíos de `src/features/*`, `SettingsScreen` y `TrainingSettingsPanel`.
-- Tests de navegación que buscan los botones del menú por nombre (se mantienen los nombres).
+- Tests de navegación y estados vacíos en `src/app/App.test.tsx`.
 - `preview/` nuevo (solo desarrollo) y script `preview:demo` en `package.json`.
 
 ## Suposiciones

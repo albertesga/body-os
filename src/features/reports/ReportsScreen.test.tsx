@@ -126,7 +126,7 @@ describe("ReportsScreen", () => {
     await user.click(screen.getByRole("button", { name: "Sí, borrar" }));
     expect(callsOf(backend, "delete_report")[0]?.args).toMatchObject({ reportId: 1 });
     expect(await screen.findByText("Aún no has generado ningún informe.")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+    expect(screen.queryByRole("heading", { level: 1, name: /noviembre/i })).toBeNull();
   });
 
   it("exports through the Rust save dialog and only learns the file name", async () => {

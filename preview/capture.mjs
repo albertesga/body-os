@@ -25,8 +25,7 @@ for (const width of [1440, 900]) {
   await page.goto(base);
   await page.waitForTimeout(800);
   for (const [i, name] of NAV.entries()) {
-    const nav = page.getByRole("navigation", { name: "Principal" });
-    await nav.getByRole("button", { name, exact: true }).or(nav.getByRole("link", { name, exact: true })).first().click();
+    await page.locator(".sidebar").getByRole("button", { name, exact: true }).click();
     await page.waitForTimeout(700);
     const slug = name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
     await page.screenshot({ path: `${out}/${String(i).padStart(2, "0")}-${slug}-${width}.png`, fullPage: true });

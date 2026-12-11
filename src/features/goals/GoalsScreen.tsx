@@ -8,6 +8,7 @@ import { formatDay } from "../assessment/labels";
 import { GoalDetailView, ProgressBar } from "./GoalDetailView";
 import { CATEGORY_LABELS, CATEGORY_ORDER, KIND_LABELS, PRIORITY_LABELS, STATUS_LABELS, instantText, levelText, nextText } from "./labels";
 import { NewGoalForm } from "./NewGoalForm";
+import { EmptyState } from "../../app/EmptyState";
 
 type View = { kind: "list" } | { kind: "new" } | { kind: "detail"; detail: GoalDetail };
 
@@ -120,7 +121,11 @@ export function GoalsScreen(props: { today: string; onRecordResult?: (t: TargetR
           Nuevo objetivo
         </button>
       </div>
-      {openGoals.length === 0 && <p className="muted">No tienes objetivos activos. Crea uno a partir de una habilidad, una métrica o con tus propios valores.</p>}
+      {openGoals.length === 0 && (
+        <EmptyState title="Aún no tienes objetivos" action={{ label: "Nuevo objetivo", onClick: () => setView({ kind: "new" }) }}>
+          No tienes objetivos activos. Crea uno a partir de una habilidad, una métrica o con tus propios valores.
+        </EmptyState>
+      )}
       {CATEGORY_ORDER.map((c) => {
         const list = openGoals.filter((g) => g.goal.category === c);
         if (list.length === 0) return null;

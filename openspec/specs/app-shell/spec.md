@@ -1,4 +1,10 @@
-## ADDED Requirements
+# app-shell Specification
+
+## Purpose
+
+TBD - created by archiving change refine-app-shell-and-design. Update Purpose after archive.
+
+## Requirements
 
 ### Requirement: Navegación principal agrupada y accesible
 La app SHALL mostrar la navegación principal en una barra lateral con los destinos agrupados
@@ -20,8 +26,9 @@ marcado con `aria-current="page"` y todos los destinos visibles sin scroll horiz
 - **THEN** la app abre el destino de esa posición del menú
 
 ### Requirement: Estructura común de pantalla
-Cada pantalla principal SHALL abrirse con una cabecera común (título de nivel 1, descripción
-opcional y acciones) y usar los mismos márgenes y escala tipográfica.
+Cada pantalla principal SHALL tener un único encabezado de nivel 1 (contextual: puede ser el nombre del destino o un título propio como "Rutinas de fuerza"; visible en
+las pantallas de contenido; solo para lectores de pantalla en las de lienzo como Inicio, e
+Informes sin informe abierto) y usar los mismos márgenes y escala tipográfica.
 
 #### Scenario: Título único por pantalla
 - **WHEN** se abre cualquier destino del menú

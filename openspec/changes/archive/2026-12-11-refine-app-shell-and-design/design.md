@@ -19,9 +19,11 @@ con URLs; librería de componentes o de iconos.
    importación. A < 1100 px se pliega a 64 px de iconos (`aria-label` + `title`), porque a
    900 px el mapa ya usa tres columnas y no cabe una barra de 200 px.
    Los botones mantienen su nombre accesible para no romper tests ni lectores de pantalla.
-2. **`PageHeader`** (eyebrow opcional, título h1, descripción, acciones) y clase `.page`
-   (padding 24/32, `max-width` 1200 salvo pantallas de lienzo: Inicio, Ejercicios,
-   Informes). Las pantallas cambian su marcado de cabecera, no su lógica.
+2. **Estructura común por CSS**: las cabeceras existentes (`plan-head`, `settings-head`…)
+   se mantienen y comparten padding 24/32, escala del h1 y ancho máximo de lectura
+   (`--space-*`, `--fs-*`). Se descartó un componente `PageHeader`: no aportaba nada sobre
+   las reglas compartidas y obligaba a reescribir cada pantalla. El h1 puede ser contextual
+   (p. ej. "Rutinas de fuerza" en Plan, el mes en Calendario).
 3. **Ajustes**: `TrainingSettingsPanel` pasa a ser la sección "Entrenamiento" del menú de
    Ajustes; la ventana vuelve a tener dos filas (contenido + aviso dentro del contenido).
 4. **`EmptyState`** con título, texto y acción opcional; las acciones solo navegan (nada se
