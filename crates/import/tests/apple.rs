@@ -205,12 +205,9 @@ fn bad_records_are_rejected_one_by_one() {
 
 #[test]
 fn declared_entities_are_not_expanded() {
-    let xml = format!(
-        "{}",
-        r#"<?xml version="1.0"?><!DOCTYPE HealthData [<!ENTITY lol "lol"><!ENTITY lol2 "&lol;&lol;&lol;">]><HealthData>
+    let xml = r#"<?xml version="1.0"?><!DOCTYPE HealthData [<!ENTITY lol "lol"><!ENTITY lol2 "&lol;&lol;&lol;">]><HealthData>
  <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="&lol2;" unit="kg" startDate="2026-03-01 08:00:00 +0100" endDate="2026-03-01 08:00:00 +0100" value="80"/>
-</HealthData>"#
-    );
+</HealthData>"#;
     let p = run("export.xml", xml.as_bytes()).unwrap();
     assert!(p
         .rejects
