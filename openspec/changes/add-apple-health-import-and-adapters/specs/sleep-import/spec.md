@@ -1,15 +1,14 @@
 ## ADDED Requirements
 
 ### Requirement: Sueño por noche y fuente
-El sistema SHALL agrupar las muestras `SleepAnalysis` en sesiones (hueco ≤ 2 h entre muestras
-consecutivas de una fuente) y guardar por noche y fuente los segundos en cama, dormido, por
-etapa (`core`, `deep`, `rem`, `unspecified`), despierto y el número de sesiones. La noche
-SHALL ser el día local del fin de la sesión. El tiempo dormido SHALL ser core + deep + REM +
-unspecified y no SHALL contar dos veces intervalos repetidos de la misma categoría.
+El sistema SHALL agrupar las muestras `SleepAnalysis` en sesiones por fuente (hueco ≤ 2 h) y
+guardar por noche y fuente los segundos en cama, dormido, por etapa, despierto y el número de
+sesiones. La noche SHALL ser el día local del fin de la sesión y el dormido SHALL ser la unión
+de los intervalos de sueño, sin contar dos veces los repetidos o solapados.
 
 #### Scenario: Noche con etapas
 - **WHEN** una noche trae muestras de en cama y de etapas de un Apple Watch
-- **THEN** se guarda una fila con en cama, dormido y cada etapa, y el dormido es la suma de las etapas de sueño
+- **THEN** se guarda una fila con en cama, dormido y cada etapa, y el dormido es el tiempo cubierto por las etapas de sueño
 
 #### Scenario: Muestras repetidas
 - **WHEN** la misma muestra de etapa aparece dos veces en el archivo
