@@ -1,10 +1,11 @@
-// Detailed exercise sheet: image, muscles by participation, technique, prescription,
-// variants and (when it exists) performance history.
+// Detailed exercise sheet: muscle figure, execution images with technique, muscles by
+// participation, prescription, variants and (when it exists) performance history.
 import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { ExerciseLibrary } from "../../ipc/bindings/ExerciseLibrary";
 import type { Participation } from "../../ipc/bindings/Participation";
 import type { Prescription } from "../../ipc/bindings/Prescription";
+import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseFigure } from "./ExerciseFigure";
 import {
   EQUIPMENT_KIND_LABELS,
@@ -81,6 +82,7 @@ export function ExerciseSheet(props: {
   onShowOnMap?: (id: string) => void;
   onEdit?: () => void;
   onArchive?: (archived: boolean) => void;
+  onOpenCredits?: () => void;
   onClose: () => void;
 }) {
   const { exercise: e, library } = props;
@@ -178,25 +180,8 @@ export function ExerciseSheet(props: {
         <p className="muted small">{PARTICIPATION_DISCLAIMER}</p>
       </section>
 
-      {e.technique.length > 0 && (
-        <section aria-labelledby="sheet-tech">
-          <h3 id="sheet-tech">Técnica</h3>
-          <ol>
-            {e.technique.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ol>
-        </section>
-      )}
-      {e.requirements.length > 0 && (
-        <section aria-labelledby="sheet-req">
-          <h3 id="sheet-req">Requisitos técnicos</h3>
-          <ul>
-            {e.requirements.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </section>
+      {(e.technique.length > 0 || e.requirements.length > 0 || (e.media?.length ?? 0) > 0) && (
+        <ExerciseDemo exercise={e} onOpenCredits={props.onOpenCredits} />
       )}
 
       {rx && <PrescriptionBlock p={rx} />}

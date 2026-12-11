@@ -26,10 +26,10 @@ type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "onboarding" }
-  | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null; metricId?: string | null; goalId?: number | null; historyTab?: "records" | "progress" };
+  | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null; metricId?: string | null; goalId?: number | null; historyTab?: "records" | "progress"; settingsSection?: "credits" };
 
 /** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
-function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
+function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void; onOpenCredits: () => void }) {
   const lib = useExerciseLibrary();
   const [catalog, setCatalog] = useState<AnatomyCatalog>();
   const [error, setError] = useState<string>();
@@ -38,7 +38,7 @@ function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string)
   }, []);
   if (error) return <p className="banner banner-error" role="alert">{error}</p>;
   if (!catalog) return <p className="loading">Cargando…</p>;
-  return <ExerciseLibraryScreen lib={lib} catalog={catalog} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap} />;
+  return <ExerciseLibraryScreen lib={lib} catalog={catalog} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap} onOpenCredits={props.onOpenCredits} />;
 }
 
 /** Loads the anatomy catalog (mini maps of the volume panel) and the plan screen. */
@@ -79,7 +79,7 @@ export function App(props: { today?: string }) {
   if (state.kind === "onboarding")
     return <OnboardingWizard onComplete={(profile) => setState({ kind: "ready", profile, screen: "map" })} />;
 
-  const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null, workoutId: null, metricId: null, goalId: null, historyTab: undefined });
+  const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null, workoutId: null, metricId: null, goalId: null, historyTab: undefined, settingsSection: undefined });
   // The workout screen keeps its own copy while open: reload it on every visit.
   const goWorkout = async () => {
     try {
@@ -139,6 +139,7 @@ export function App(props: { today?: string }) {
           key={state.libraryMuscle ?? "all"}
           muscle={state.libraryMuscle}
           onShowOnMap={(id) => setState({ ...state, screen: "map", highlightId: id })}
+          onOpenCredits={() => setState({ ...state, screen: "settings", settingsSection: "credits" })}
         />
       ) : state.screen === "plan" ? (
         <PlanRoute />
@@ -192,6 +193,8 @@ export function App(props: { today?: string }) {
         <ImportsScreen />
       ) : (
         <SettingsScreen
+          key={state.settingsSection ?? "profile"}
+          initialSection={state.settingsSection}
           profile={state.profile}
           onSaved={(profile) => setState({ ...state, profile, screen: "settings" })}
           onClose={() => go("map")}

@@ -1,0 +1,1445 @@
+{
+ "barbell-bench-press": {
+  "source": "everkinetic",
+  "source_id": "0042",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-incline-bench-press": {
+  "source": "everkinetic",
+  "source_id": "0043",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-bench-press": {
+  "source": "everkinetic",
+  "source_id": "0055",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-incline-bench-press": {
+  "source": "everkinetic",
+  "source_id": "0061",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "machine-chest-press": {
+  "source": "everkinetic",
+  "source_id": "0066",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "pec-deck": {
+  "source": "workout-guide",
+  "source_id": "pec-deck",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-fly": {
+  "source": "everkinetic",
+  "source_id": "0056",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-crossover": {
+  "source": "everkinetic",
+  "source_id": "0048",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "push-up": {
+  "source": "everkinetic",
+  "source_id": "0077",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "parallel-bar-dip": {
+  "source": "everkinetic",
+  "source_id": "0054",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "pull-up": {
+  "source": "everkinetic",
+  "source_id": "0087",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "chin-up": {
+  "source": "workout-guide",
+  "source_id": "chin-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "lat-pulldown": {
+  "source": "workout-guide",
+  "source_id": "lat-pulldown",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-bent-over-row": {
+  "source": "workout-guide",
+  "source_id": "barbell-row",
+  "frames": [
+   [
+    "start",
+    2
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "one-arm-dumbbell-row": {
+  "source": "workout-guide",
+  "source_id": "one-arm-dumbbell-row",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "seated-cable-row": {
+  "source": "everkinetic",
+  "source_id": "0025",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "machine-seated-row": {
+  "source": "workout-guide",
+  "source_id": "machine-row",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "straight-arm-pulldown": {
+  "source": "everkinetic",
+  "source_id": "0092",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "inverted-row": {
+  "source": "everkinetic",
+  "source_id": "0086",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "band-row": {
+  "source": "workout-guide",
+  "source_id": "banded-row",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "band-pull-apart": {
+  "source": "workout-guide",
+  "source_id": "band-pull-apart",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-shrug": {
+  "source": "everkinetic",
+  "source_id": "0030",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-pullover": {
+  "source": "everkinetic",
+  "source_id": "0046",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-overhead-press": {
+  "source": "workout-guide",
+  "source_id": "overhead-press",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "seated-dumbbell-shoulder-press": {
+  "source": "workout-guide",
+  "source_id": "seated-dumbbell-press",
+  "frames": [
+   [
+    "start",
+    2
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "machine-shoulder-press": {
+  "source": "workout-guide",
+  "source_id": "machine-shoulder-press",
+  "frames": [
+   [
+    "start",
+    2
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "landmine-press": {
+  "source": "workout-guide",
+  "source_id": "landmine-press",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-lateral-raise": {
+  "source": "everkinetic",
+  "source_id": "0018",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-lateral-raise": {
+  "source": "workout-guide",
+  "source_id": "cable-lateral-raise",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-front-raise": {
+  "source": "everkinetic",
+  "source_id": "0033",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "bent-over-lateral-raise": {
+  "source": "workout-guide",
+  "source_id": "bent-over-rear-delt-raise",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "reverse-pec-deck": {
+  "source": "workout-guide",
+  "source_id": "reverse-pec-deck",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "face-pull": {
+  "source": "workout-guide",
+  "source_id": "face-pull",
+  "frames": [
+   [
+    "start",
+    2
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "pike-push-up": {
+  "source": "workout-guide",
+  "source_id": "pike-push-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-curl": {
+  "source": "everkinetic",
+  "source_id": "0211",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "ez-bar-curl": {
+  "source": "everkinetic",
+  "source_id": "0226",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-alternating-curl": {
+  "source": "everkinetic",
+  "source_id": "0223",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "hammer-curl": {
+  "source": "everkinetic",
+  "source_id": "0227",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-curl": {
+  "source": "everkinetic",
+  "source_id": "0212",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "preacher-curl": {
+  "source": "everkinetic",
+  "source_id": "0239",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "band-curl": {
+  "source": "everkinetic",
+  "source_id": "0261",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "triceps-pushdown": {
+  "source": "everkinetic",
+  "source_id": "0205",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-overhead-triceps-extension": {
+  "source": "workout-guide",
+  "source_id": "overhead-tricep-extension",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-overhead-triceps-extension": {
+  "source": "workout-guide",
+  "source_id": "dumbbell-overhead-tricep-extension",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "lying-barbell-triceps-extension": {
+  "source": "everkinetic",
+  "source_id": "0183",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "close-grip-bench-press": {
+  "source": "everkinetic",
+  "source_id": "0049",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "bench-dip": {
+  "source": "everkinetic",
+  "source_id": "0162",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "diamond-push-up": {
+  "source": "everkinetic",
+  "source_id": "0188",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "reverse-curl": {
+  "source": "workout-guide",
+  "source_id": "reverse-curl",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "farmers-carry": {
+  "source": "workout-guide",
+  "source_id": "farmer-carry",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dead-hang": {
+  "source": "workout-guide",
+  "source_id": "dead-hang",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "crunch": {
+  "source": "everkinetic",
+  "source_id": "0291",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "similar",
+  "note_es": "Con las piernas apoyadas en un banco; el movimiento del tronco es el mismo."
+ },
+ "cable-crunch": {
+  "source": "everkinetic",
+  "source_id": "0288",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "hanging-knee-raise": {
+  "source": "workout-guide",
+  "source_id": "hanging-knee-raise",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "ab-wheel-rollout": {
+  "source": "workout-guide",
+  "source_id": "ab-wheel",
+  "frames": [
+   [
+    "single",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "russian-twist": {
+  "source": "workout-guide",
+  "source_id": "russian-twist",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "front-plank": {
+  "source": "workout-guide",
+  "source_id": "plank",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "side-plank": {
+  "source": "everkinetic",
+  "source_id": "0113",
+  "frames": [
+   [
+    "single",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-pallof-press": {
+  "source": "workout-guide",
+  "source_id": "pallof-press",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "band-pallof-press": {
+  "source": "workout-guide",
+  "source_id": "banded-pallof-press",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dead-bug": {
+  "source": "workout-guide",
+  "source_id": "dead-bug",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "bird-dog": {
+  "source": "workout-guide",
+  "source_id": "bird-dog",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-woodchop": {
+  "source": "workout-guide",
+  "source_id": "cable-woodchop",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "back-extension": {
+  "source": "everkinetic",
+  "source_id": "0103",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-hip-thrust": {
+  "source": "workout-guide",
+  "source_id": "hip-thrust",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "glute-bridge": {
+  "source": "everkinetic",
+  "source_id": "0109",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "band-glute-bridge": {
+  "source": "workout-guide",
+  "source_id": "banded-glute-bridge",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "kettlebell-swing": {
+  "source": "workout-guide",
+  "source_id": "kettlebell-swing",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-pull-through": {
+  "source": "workout-guide",
+  "source_id": "cable-pull-through",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-back-squat": {
+  "source": "workout-guide",
+  "source_id": "squat",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-front-squat": {
+  "source": "workout-guide",
+  "source_id": "front-squat",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "goblet-squat": {
+  "source": "workout-guide",
+  "source_id": "goblet-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "leg-press": {
+  "source": "everkinetic",
+  "source_id": "0127",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "hack-squat": {
+  "source": "everkinetic",
+  "source_id": "0123",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "leg-extension": {
+  "source": "everkinetic",
+  "source_id": "0142",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "bulgarian-split-squat": {
+  "source": "workout-guide",
+  "source_id": "bulgarian-split-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "forward-lunge": {
+  "source": "workout-guide",
+  "source_id": "forward-lunge",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "step-up": {
+  "source": "everkinetic",
+  "source_id": "0137",
+  "frames": [
+   [
+    "single",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "bodyweight-squat": {
+  "source": "workout-guide",
+  "source_id": "bodyweight-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "single-leg-squat": {
+  "source": "workout-guide",
+  "source_id": "pistol-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-romanian-deadlift": {
+  "source": "everkinetic",
+  "source_id": "0118",
+  "frames": [
+   [
+    "start",
+    "tension"
+   ],
+   [
+    "end",
+    "relaxation"
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-romanian-deadlift": {
+  "source": "workout-guide",
+  "source_id": "dumbbell-romanian-deadlift",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "conventional-deadlift": {
+  "source": "everkinetic",
+  "source_id": "0099",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "good-morning": {
+  "source": "everkinetic",
+  "source_id": "0101",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "seated-leg-curl": {
+  "source": "everkinetic",
+  "source_id": "0119",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "lying-leg-curl": {
+  "source": "everkinetic",
+  "source_id": "0117",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "nordic-hamstring-curl": {
+  "source": "workout-guide",
+  "source_id": "nordic-hamstring-curl",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "single-leg-kettlebell-romanian-deadlift": {
+  "source": "workout-guide",
+  "source_id": "single-leg-romanian-deadlift",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "similar",
+  "note_es": "Con dos mancuernas en lugar de una kettlebell."
+ },
+ "stability-ball-leg-curl": {
+  "source": "workout-guide",
+  "source_id": "stability-ball-hamstring-curl",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "machine-hip-adduction": {
+  "source": "everkinetic",
+  "source_id": "0157",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-hip-adduction": {
+  "source": "workout-guide",
+  "source_id": "cable-standing-hip-adduction",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "copenhagen-plank": {
+  "source": "workout-guide",
+  "source_id": "copenhagen-plank",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "machine-hip-abduction": {
+  "source": "everkinetic",
+  "source_id": "0156",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-hip-abduction": {
+  "source": "workout-guide",
+  "source_id": "cable-standing-hip-abduction",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "banded-lateral-walk": {
+  "source": "workout-guide",
+  "source_id": "banded-lateral-walk",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "side-lying-hip-abduction": {
+  "source": "workout-guide",
+  "source_id": "side-lying-hip-abduction",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "standing-calf-raise": {
+  "source": "everkinetic",
+  "source_id": "0282",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "seated-calf-raise": {
+  "source": "everkinetic",
+  "source_id": "0279",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ },
+ "single-leg-dumbbell-calf-raise": {
+  "source": "workout-guide",
+  "source_id": "single-leg-calf-raise",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "similar",
+  "note_es": "Sin mancuerna y con apoyo de la mano."
+ },
+ "leg-press-calf-raise": {
+  "source": "everkinetic",
+  "source_id": "0273",
+  "frames": [
+   [
+    "start",
+    "relaxation"
+   ],
+   [
+    "end",
+    "tension"
+   ]
+  ],
+  "match": "exact"
+ }
+}

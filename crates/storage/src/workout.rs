@@ -1,14 +1,15 @@
 //! Workout logging repository. Values arrive validated from the domain; the
 //! schema re-checks ranges and, with triggers, refuses any write on a closed
-//! session (completed or cancelled), so history is immutable even against bugs.
+//! session (completed or cancelled) except inside `update_workout_record` and
+//! `delete_workout_record`, which unlock that one session for their transaction.
 
 use body_os_domain::exercise::ValueRange;
 use body_os_domain::units::WeightUnit;
 use body_os_domain::workout::progress::ExerciseSessionData;
 use body_os_domain::workout::{
     DecisionKind, HistoryFilter, HistoryPage, PlannedPrescription, ProgressionDecision,
-    ProgressionTarget, SetValues, WorkoutExercise, WorkoutItemOrigin, WorkoutItemStatus,
-    WorkoutSession, WorkoutSet, WorkoutStatus, WorkoutSummary,
+    ProgressionTarget, SetValues, ValidRecordEdit, WorkoutExercise, WorkoutItemOrigin,
+    WorkoutItemStatus, WorkoutSession, WorkoutSet, WorkoutStatus, WorkoutSummary,
 };
 use rusqlite::{params, Connection, OptionalExtension, Row, Transaction};
 
@@ -234,7 +235,7 @@ fn exercises_of(conn: &Connection, session_id: u32) -> Result<Vec<WorkoutExercis
 }
 
 const SESSION_COLS: &str = "s.id, s.calendar_entry_id, s.routine_id, s.routine_version_id, v.version, s.title,
-    s.planned_duration_s, s.status, s.started_at, s.ended_at, s.duration_s, s.note, s.rest_timer_set_id, s.rest_adjust_s";
+    s.planned_duration_s, s.status, s.started_at, s.ended_at, s.duration_s, s.note, s.rest_timer_set_id, s.rest_adjust_s, s.edited_at";
 
 fn read_session(conn: &Connection, id: u32) -> Result<Option<WorkoutSession>> {
     let row = conn
@@ -261,6 +262,7 @@ fn read_session(conn: &Connection, id: u32) -> Result<Option<WorkoutSession>> {
                         note: r.get(11)?,
                         rest_timer_set_id: r.get(12)?,
                         rest_adjust_s: r.get(13)?,
+                        edited_at: r.get(14)?,
                         exercises: Vec::new(),
                     },
                     r.get::<_, String>(7)?,
@@ -638,6 +640,189 @@ impl Db {
         Ok(())
     }
 
+    /// Applies a validated edit of a closed record in one transaction (spec "Editar
+    /// un entrenamiento registrado"): sets listed with an id are updated, new ones
+    /// inserted, the rest deleted; exercises left out are removed. Moving the start
+    /// shifts the completion instants of its sets by the same amount. Returns false
+    /// if the session is not closed (nothing changes).
+    pub fn update_workout_record(&self, id: u32, e: &ValidRecordEdit, now: &str) -> Result<bool> {
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        let closed: bool = tx
+            .query_row(
+                "SELECT status <> 'in-progress' FROM workout_session WHERE id = ?1",
+                [id],
+                |r| r.get(0),
+            )
+            .optional()?
+            .unwrap_or(false);
+        if !closed {
+            return Ok(false);
+        }
+        tx.execute(
+            "INSERT INTO workout_record_unlock (session_id) VALUES (?1)",
+            [id],
+        )?;
+        let kept: Vec<u32> = e.exercises.iter().map(|(x, _)| *x).collect();
+        let current: Vec<u32> = {
+            let mut stmt = tx.prepare("SELECT id FROM workout_exercise WHERE session_id = ?1")?;
+            let rows = stmt
+                .query_map([id], |r| r.get(0))?
+                .collect::<rusqlite::Result<Vec<u32>>>()?;
+            rows
+        };
+        for ex in current.iter().filter(|x| !kept.contains(x)) {
+            tx.execute(
+                "DELETE FROM progression_decision WHERE workout_exercise_id = ?1",
+                [ex],
+            )?;
+            tx.execute(
+                "DELETE FROM workout_set WHERE workout_exercise_id = ?1",
+                [ex],
+            )?;
+            tx.execute("DELETE FROM workout_exercise WHERE id = ?1", [ex])?;
+        }
+        // Shift completion instants with the start, then set the new times.
+        tx.execute(
+            "UPDATE workout_set SET completed_at = strftime('%Y-%m-%dT%H:%M:%SZ',
+               julianday(completed_at) + julianday(?2) - (SELECT julianday(started_at) FROM workout_session WHERE id = ?1))
+             WHERE completed_at IS NOT NULL
+               AND workout_exercise_id IN (SELECT id FROM workout_exercise WHERE session_id = ?1)
+               AND (SELECT started_at FROM workout_session WHERE id = ?1) <> ?2",
+            params![id, e.started_at],
+        )?;
+        tx.execute(
+            "UPDATE workout_session SET started_at = ?2, duration_s = ?3, note = ?4, edited_at = ?5,
+               ended_at = strftime('%Y-%m-%dT%H:%M:%SZ', julianday(?2) + ?3 / 86400.0)
+             WHERE id = ?1",
+            params![id, e.started_at, e.duration_s, e.note, now],
+        )?;
+        let ended_at: String = tx.query_row(
+            "SELECT ended_at FROM workout_session WHERE id = ?1",
+            [id],
+            |r| r.get(0),
+        )?;
+        for (ex, sets) in &e.exercises {
+            let keep: Vec<u32> = sets.iter().filter_map(|(sid, _)| *sid).collect();
+            let existing: Vec<u32> = {
+                let mut stmt =
+                    tx.prepare("SELECT id FROM workout_set WHERE workout_exercise_id = ?1")?;
+                let rows = stmt
+                    .query_map([ex], |r| r.get(0))?
+                    .collect::<rusqlite::Result<Vec<u32>>>()?;
+                rows
+            };
+            for sid in existing.iter().filter(|x| !keep.contains(x)) {
+                tx.execute("DELETE FROM workout_set WHERE id = ?1", [sid])?;
+            }
+            for (index, (sid, v)) in sets.iter().enumerate() {
+                let set_id = match sid {
+                    Some(sid) => {
+                        tx.execute(
+                            "UPDATE workout_set SET set_index = ?2, is_warmup = ?3, load_kg = ?4, reps = ?5,
+                               duration_s = ?6, rir = ?7, rpe = ?8, rest_s = ?9,
+                               rest_manual = CASE WHEN ?9 IS rest_s THEN rest_manual ELSE ?10 END,
+                               pain = ?11, note = ?12
+                             WHERE id = ?1 AND workout_exercise_id = ?13",
+                            params![
+                                sid,
+                                index as u32,
+                                v.is_warmup,
+                                v.load_kg,
+                                v.reps,
+                                v.duration_s,
+                                v.rir,
+                                v.rpe,
+                                v.rest_s,
+                                v.rest_s.is_some(),
+                                v.pain,
+                                v.note,
+                                ex
+                            ],
+                        )?;
+                        *sid
+                    }
+                    None => insert_set(&tx, *ex, index as u32, v)?,
+                };
+                tx.execute(
+                    "UPDATE workout_set SET completed_at = coalesce(completed_at, ?2)
+                     WHERE id = ?1 AND workout_exercise_id = ?3",
+                    params![set_id, ended_at, ex],
+                )?;
+            }
+            tx.execute(
+                "UPDATE workout_exercise SET status = CASE
+                   WHEN EXISTS (SELECT 1 FROM workout_set WHERE workout_exercise_id = ?1) THEN 'done'
+                   ELSE 'skipped' END
+                 WHERE id = ?1",
+                [ex],
+            )?;
+        }
+        tx.execute(
+            "DELETE FROM workout_record_unlock WHERE session_id = ?1",
+            [id],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+
+    /// Deletes a closed record for good (spec "Eliminar un entrenamiento
+    /// registrado"): its sets, exercises, progression decisions and the load target
+    /// accepted in it. A calendar entry it completed goes back to pending unless
+    /// another completed record of that entry remains. Returns false if the session
+    /// does not exist or is still open (nothing changes).
+    pub fn delete_workout_record(&self, id: u32, now: &str) -> Result<bool> {
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        let row: Option<(String, Option<u32>)> = tx
+            .query_row(
+                "SELECT status, calendar_entry_id FROM workout_session WHERE id = ?1",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        let Some((status, entry)) = row else {
+            return Ok(false);
+        };
+        if status == WorkoutStatus::InProgress.as_id() {
+            return Ok(false);
+        }
+        tx.execute(
+            "INSERT INTO workout_record_unlock (session_id) VALUES (?1)",
+            [id],
+        )?;
+        tx.execute(
+            "DELETE FROM exercise_target WHERE source_session_id = ?1",
+            [id],
+        )?;
+        tx.execute(
+            "DELETE FROM progression_decision WHERE workout_exercise_id IN
+               (SELECT id FROM workout_exercise WHERE session_id = ?1)",
+            [id],
+        )?;
+        tx.execute(
+            "DELETE FROM workout_set WHERE workout_exercise_id IN
+               (SELECT id FROM workout_exercise WHERE session_id = ?1)",
+            [id],
+        )?;
+        tx.execute("DELETE FROM workout_exercise WHERE session_id = ?1", [id])?;
+        tx.execute("DELETE FROM workout_session WHERE id = ?1", [id])?;
+        if let (Some(entry), true) = (entry, status == WorkoutStatus::Completed.as_id()) {
+            tx.execute(
+                "UPDATE calendar_entry SET status = 'pending', completed_at = NULL, updated_at = ?2
+                 WHERE id = ?1 AND status = 'completed'
+                   AND NOT EXISTS (SELECT 1 FROM workout_session WHERE calendar_entry_id = ?1 AND status = 'completed')",
+                params![entry, now],
+            )?;
+        }
+        tx.execute(
+            "DELETE FROM workout_record_unlock WHERE session_id = ?1",
+            [id],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
+
     /// Records the decision on a recommendation. Accepting stores it as the target
     /// of the exercise's next session; rejecting drops any previous target.
     #[allow(clippy::too_many_arguments)]
@@ -788,7 +973,8 @@ impl Db {
                   WHERE e.session_id = w.id AND st.completed_at IS NOT NULL),
                (SELECT group_concat(name, char(31)) FROM (SELECT e.exercise_name AS name FROM workout_exercise e
                   WHERE e.session_id = w.id AND EXISTS (SELECT 1 FROM workout_set st WHERE st.workout_exercise_id = e.id)
-                  ORDER BY e.position))
+                  ORDER BY e.position)),
+               w.edited_at
              FROM workout_session w LEFT JOIN routine_version v ON v.id = w.routine_version_id
              WHERE {filter}
              ORDER BY w.started_at DESC, w.id DESC LIMIT ?4 OFFSET ?5"
@@ -811,6 +997,7 @@ impl Db {
                                 .get::<_, Option<String>>(8)?
                                 .map(|s| s.split('\u{1f}').map(str::to_string).collect())
                                 .unwrap_or_default(),
+                            edited_at: r.get(9)?,
                         },
                         r.get::<_, String>(3)?,
                     ))
@@ -1442,5 +1629,256 @@ mod tests {
             .unwrap();
         assert!(db.calendar_entry(entry).unwrap().is_some());
         assert!(db.workout(id).unwrap().is_some());
+    }
+
+    /// Finished record: squat 3×(60 kg × 10) and bench 1×(40 kg × 8), with an
+    /// accepted squat target.
+    fn finished() -> (Db, u32, u32) {
+        let (db, id, entry, _) = setup();
+        let s = db.workout(id).unwrap().unwrap();
+        for (i, set) in s.exercises[0].sets.iter().enumerate() {
+            db.complete_workout_set(
+                set.id,
+                &values(60.0, 10),
+                &format!("2026-12-07T10:1{i}:00Z"),
+            )
+            .unwrap();
+        }
+        db.complete_workout_set(
+            s.exercises[1].sets[0].id,
+            &values(40.0, 8),
+            "2026-12-07T10:20:00Z",
+        )
+        .unwrap();
+        db.decide_progression(
+            s.exercises[0].id,
+            "barbell-back-squat",
+            id,
+            DecisionKind::Accepted,
+            Some(62.5),
+            &[10, 10, 10],
+            "2026-12-07T10:21:00Z",
+        )
+        .unwrap();
+        db.close_workout(id, CloseAs::Completed, "2026-12-07T11:00:00Z")
+            .unwrap();
+        (db, id, entry)
+    }
+
+    #[test]
+    fn edit_record_updates_inserts_deletes_and_keeps_record_locked() {
+        let (db, id, _) = finished();
+        let s = db.workout(id).unwrap().unwrap();
+        let squat = &s.exercises[0];
+        let edit = ValidRecordEdit {
+            started_at: "2026-12-06T17:00:00Z".into(),
+            duration_s: 3600,
+            note: Some("corregido".into()),
+            exercises: vec![(
+                squat.id,
+                vec![
+                    (Some(squat.sets[0].id), values(6.0, 10)),
+                    (Some(squat.sets[2].id), values(60.0, 9)),
+                    (None, values(50.0, 12)),
+                ],
+            )],
+        };
+        assert!(db
+            .update_workout_record(id, &edit, "2026-12-11T09:00:00Z")
+            .unwrap());
+        let after = db.workout(id).unwrap().unwrap();
+        assert_eq!(after.status, WorkoutStatus::Completed);
+        assert_eq!(after.edited_at.as_deref(), Some("2026-12-11T09:00:00Z"));
+        assert_eq!(after.started_at, "2026-12-06T17:00:00Z");
+        assert_eq!(after.ended_at.as_deref(), Some("2026-12-06T18:00:00Z"));
+        assert_eq!(after.duration_s, Some(3600));
+        assert_eq!(after.note.as_deref(), Some("corregido"));
+        // Scenario "Quitar un ejercicio": bench is gone.
+        assert_eq!(after.exercises.len(), 1);
+        let sets = &after.exercises[0].sets;
+        assert_eq!(sets.len(), 3);
+        assert_eq!(
+            sets.iter()
+                .map(|x| (x.set_index, x.values.load_kg, x.values.reps))
+                .collect::<Vec<_>>(),
+            vec![
+                (0, Some(6.0), Some(10)),
+                (1, Some(60.0), Some(9)),
+                (2, Some(50.0), Some(12))
+            ]
+        );
+        // Completion instants moved with the start (17 h earlier);
+        // the new set is completed at the new end.
+        assert_eq!(
+            sets[0].completed_at.as_deref(),
+            Some("2026-12-06T17:10:00Z")
+        );
+        assert_eq!(
+            sets[2].completed_at.as_deref(),
+            Some("2026-12-06T18:00:00Z")
+        );
+        // The calendar entry keeps its date and stays completed.
+        let entry = db
+            .calendar_entry(after.calendar_entry_id.unwrap())
+            .unwrap()
+            .unwrap();
+        assert_eq!(entry.date.to_string(), "2026-12-07");
+        assert_eq!(entry.status, EntryStatus::Completed);
+        // The prescription and version are kept.
+        assert_eq!(after.routine_version, s.routine_version);
+        assert_eq!(after.exercises[0].planned, squat.planned);
+        // Outside an edit the record is still locked.
+        assert!(db
+            .execute_raw(&format!(
+                "UPDATE workout_set SET load_kg = 1 WHERE id = {}",
+                sets[0].id
+            ))
+            .is_err());
+        let n: u32 = db
+            .conn()
+            .query_row("SELECT count(*) FROM workout_record_unlock", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(n, 0);
+    }
+
+    #[test]
+    fn edit_record_without_sets_skips_exercise_and_refuses_open_session() {
+        let (db, id, _) = finished();
+        let s = db.workout(id).unwrap().unwrap();
+        let edit = ValidRecordEdit {
+            started_at: s.started_at.clone(),
+            duration_s: 3600,
+            note: None,
+            exercises: vec![
+                (s.exercises[0].id, vec![]),
+                (
+                    s.exercises[1].id,
+                    vec![(Some(s.exercises[1].sets[0].id), values(40.0, 8))],
+                ),
+            ],
+        };
+        db.update_workout_record(id, &edit, "2026-12-11T09:00:00Z")
+            .unwrap();
+        let after = db.workout(id).unwrap().unwrap();
+        assert_eq!(after.exercises[0].status, WorkoutItemStatus::Skipped);
+        assert!(after.exercises[0].sets.is_empty());
+        assert_eq!(after.exercises[1].status, WorkoutItemStatus::Done);
+        // Unchanged start keeps the completion instant.
+        assert_eq!(
+            after.exercises[1].sets[0].completed_at.as_deref(),
+            Some("2026-12-07T10:20:00Z")
+        );
+
+        let open = db
+            .start_workout(&NewWorkout {
+                calendar_entry_id: None,
+                routine_id: None,
+                routine_version_id: None,
+                title: "Libre".into(),
+                planned_duration_s: None,
+                started_at: "2026-12-08T10:00:00Z".into(),
+                exercises: vec![ex("barbell-bench-press", 1)],
+            })
+            .unwrap();
+        let o = db.workout(open).unwrap().unwrap();
+        let edit = ValidRecordEdit {
+            started_at: o.started_at.clone(),
+            duration_s: 60,
+            note: None,
+            exercises: vec![],
+        };
+        assert!(!db.update_workout_record(open, &edit, "t").unwrap());
+        assert!(!db.delete_workout_record(open, "t").unwrap());
+        assert_eq!(db.workout(open).unwrap().unwrap().exercises.len(), 1);
+    }
+
+    #[test]
+    fn closed_session_never_reopens() {
+        let (db, id, _) = finished();
+        assert!(db
+            .execute_raw(&format!("UPDATE workout_session SET status = 'in-progress', ended_at = NULL WHERE id = {id}"))
+            .is_err());
+        assert!(db
+            .execute_raw(&format!(
+                "UPDATE workout_session SET status = 'cancelled' WHERE id = {id}"
+            ))
+            .is_err());
+        // Not even while unlocked.
+        let res = db.execute_raw(&format!(
+            "INSERT INTO workout_record_unlock VALUES ({id});
+             UPDATE workout_session SET status = 'cancelled' WHERE id = {id};"
+        ));
+        assert!(res.is_err());
+        assert_eq!(
+            db.workout(id).unwrap().unwrap().status,
+            WorkoutStatus::Completed
+        );
+    }
+
+    #[test]
+    fn delete_record_cascades_and_reopens_calendar_entry() {
+        let (db, id, entry) = finished();
+        assert!(db.exercise_target("barbell-back-squat").unwrap().is_some());
+        assert_eq!(
+            db.calendar_entry(entry).unwrap().unwrap().status,
+            EntryStatus::Completed
+        );
+        assert!(db
+            .delete_workout_record(id, "2026-12-11T09:00:00Z")
+            .unwrap());
+        assert!(db.workout(id).unwrap().is_none());
+        for table in [
+            "workout_exercise",
+            "workout_set",
+            "progression_decision",
+            "workout_session",
+        ] {
+            let n: u32 = db
+                .conn()
+                .query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))
+                .unwrap();
+            assert_eq!(n, 0, "{table}");
+        }
+        // Scenario "Objetivo de carga propuesto".
+        assert!(db.exercise_target("barbell-back-squat").unwrap().is_none());
+        assert!(db
+            .last_exercise_sets("barbell-back-squat")
+            .unwrap()
+            .is_empty());
+        // Scenario "Entrada del calendario": pending again, and now deletable.
+        let e = db.calendar_entry(entry).unwrap().unwrap();
+        assert_eq!(e.status, EntryStatus::Pending);
+        assert_eq!(e.completed_at, None);
+        assert_eq!(db.calendar_entry_workouts(entry).unwrap(), (false, false));
+        assert!(db.delete_calendar_entry(entry).unwrap());
+        assert!(!db.delete_workout_record(id, "t").unwrap());
+    }
+
+    #[test]
+    fn delete_cancelled_record_clears_partial_mark() {
+        let (db, id, entry, _) = setup();
+        let s = db.workout(id).unwrap().unwrap();
+        db.complete_workout_set(
+            s.exercises[0].sets[0].id,
+            &values(60.0, 10),
+            "2026-12-07T10:10:00Z",
+        )
+        .unwrap();
+        db.close_workout(id, CloseAs::Cancelled, "2026-12-07T10:30:00Z")
+            .unwrap();
+        assert_eq!(
+            db.entries_with_partial_record(&[entry]).unwrap(),
+            vec![entry]
+        );
+        assert!(db
+            .delete_workout_record(id, "2026-12-11T09:00:00Z")
+            .unwrap());
+        assert!(db.entries_with_partial_record(&[entry]).unwrap().is_empty());
+        assert_eq!(
+            db.calendar_entry(entry).unwrap().unwrap().status,
+            EntryStatus::Pending
+        );
     }
 }

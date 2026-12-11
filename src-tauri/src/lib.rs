@@ -137,6 +137,8 @@ pub fn run() {
             workout::cancel_workout,
             workout::decide_progression,
             workout::list_workout_history,
+            workout::update_workout_record,
+            workout::delete_workout_record,
             workout::get_exercise_progress,
             workout::compare_exercise_periods,
             workout::get_training_settings,

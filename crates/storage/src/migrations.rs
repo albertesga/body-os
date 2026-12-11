@@ -19,7 +19,8 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0009_recommendations.sql"),
     include_str!("../migrations/0010_imports.sql"),
     include_str!("../migrations/0011_imported_sleep.sql"),
-    include_str!("../migrations/0012_goal_plans.sql"),
+    include_str!("../migrations/0012_editable_workouts.sql"),
+    include_str!("../migrations/0013_goal_plans.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -412,16 +413,16 @@ mod tests {
     }
 
     #[test]
-    fn upgrade_from_version_11_keeps_goals_and_adds_plans() {
+    fn upgrade_from_version_12_keeps_goals_and_adds_plans() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("v11.sqlite3");
+        let path = dir.path().join("v12.sqlite3");
         {
             let mut conn = Connection::open(&path).unwrap();
             let tx = conn.transaction().unwrap();
-            for m in &MIGRATIONS[..11] {
+            for m in &MIGRATIONS[..12] {
                 tx.execute_batch(m).unwrap();
             }
-            tx.pragma_update(None, "user_version", 11).unwrap();
+            tx.pragma_update(None, "user_version", 12).unwrap();
             tx.execute(
                 "INSERT INTO goal (kind, title, category, skill_id, start_si, priority, status, created_at) VALUES ('skill', 'x', 'calisthenics', 'l-sit', 0, 'low', 'active', 't')",
                 [],
@@ -437,7 +438,7 @@ mod tests {
         let db = Db::open(&path).unwrap();
         assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
         assert_eq!(db.goal_stages(1).unwrap().len(), 1);
-        assert_eq!(CURRENT_SCHEMA_VERSION, 12);
+        assert_eq!(CURRENT_SCHEMA_VERSION, 13);
         assert!(db.goal_plan_items(1).unwrap().is_empty());
         assert_eq!(db.unseeded_goals().unwrap(), vec![1]);
     }
@@ -476,5 +477,50 @@ mod tests {
         assert!(db
             .execute_raw("INSERT INTO import_batch (adapter_id, file_name, file_sha256, file_bytes, source_name, consent, counts, imported_at) VALUES ('other', 'e.zip', 'x', 1, 'Health', '[]', '{}', 't')")
             .is_err());
+    }
+
+    #[test]
+    fn upgrade_from_version_11_keeps_records_editable_only_when_unlocked() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v11.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..11] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 11).unwrap();
+            tx.execute_batch(
+                "INSERT INTO workout_session (id, title, status, started_at) VALUES (1, 'A', 'in-progress', '2026-12-07T10:00:00Z');
+                 INSERT INTO workout_exercise (id, session_id, position, exercise_id, exercise_name, origin, status, sets_planned, rest_s) VALUES (1, 1, 0, 'pull-up', 'x', 'planned', 'done', 1, 90);
+                 INSERT INTO workout_set (id, workout_exercise_id, set_index, is_warmup, reps, completed_at) VALUES (1, 1, 0, 0, 8, '2026-12-07T10:10:00Z');
+                 UPDATE workout_session SET status = 'completed', ended_at = '2026-12-07T11:00:00Z' WHERE id = 1;",
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
+        let s = db.workout(1).unwrap().unwrap();
+        assert_eq!(s.edited_at, None);
+        assert_eq!(s.exercises[0].sets[0].values.reps, Some(8));
+        assert!(db
+            .execute_raw("UPDATE workout_set SET reps = 9 WHERE id = 1")
+            .is_err());
+        assert!(db
+            .execute_raw("DELETE FROM workout_session WHERE id = 1")
+            .is_err());
+        db.execute_raw(
+            "BEGIN; INSERT INTO workout_record_unlock VALUES (1);
+             UPDATE workout_set SET reps = 9 WHERE id = 1;
+             DELETE FROM workout_record_unlock; COMMIT;",
+        )
+        .unwrap();
+        assert_eq!(
+            db.workout(1).unwrap().unwrap().exercises[0].sets[0]
+                .values
+                .reps,
+            Some(9)
+        );
     }
 }

@@ -54,6 +54,8 @@
     "allow-cancel-workout",
     "allow-decide-progression",
     "allow-list-workout-history",
+    "allow-update-workout-record",
+    "allow-delete-workout-record",
     "allow-get-exercise-progress",
     "allow-compare-exercise-periods",
     "allow-get-training-settings",

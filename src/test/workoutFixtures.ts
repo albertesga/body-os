@@ -12,6 +12,7 @@ import type { StartWorkout } from "../ipc/bindings/StartWorkout";
 import type { TrainingSettings } from "../ipc/bindings/TrainingSettings";
 import type { WeightUnit } from "../ipc/bindings/WeightUnit";
 import type { WorkoutExercise } from "../ipc/bindings/WorkoutExercise";
+import type { WorkoutRecordEdit } from "../ipc/bindings/WorkoutRecordEdit";
 import type { WorkoutSession } from "../ipc/bindings/WorkoutSession";
 import type { WorkoutView } from "../ipc/bindings/WorkoutView";
 import { EXERCISES } from "./fixtures";
@@ -92,6 +93,7 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
       note: null,
       rest_timer_set_id: null,
       rest_adjust_s: 0,
+      edited_at: null,
       exercises: items.map((it, i) => newExercise(it.exercise_id, it.planned, "planned", i)),
     };
   };
@@ -278,6 +280,38 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
       else delete state.targets[e.exercise_id];
       return view(open());
     },
+    update_workout_record: (a) => {
+      const s = state.closed.find((x) => x.id === a.id);
+      if (!s) throw { kind: "not_found", message: "El entrenamiento no existe." };
+      const edit = a.edit as WorkoutRecordEdit;
+      const exercises = edit.exercises.map((ee, ei) => {
+        const e = s.exercises.find((x) => x.id === ee.workout_exercise_id)!;
+        const sets = ee.sets.map((se, si) => {
+          let values: SetValues;
+          try {
+            values = toValues(se.input);
+          } catch (err) {
+            const f = err as { field: string; message: string };
+            throw { kind: "validation", field: `exercises.${ei}.sets.${si}.${f.field}`, message: f.message };
+          }
+          return { id: se.id ?? state.nextId++, set_index: si, values, rest_manual: false, completed_at: edit.started_at };
+        });
+        return { ...e, sets, status: sets.length > 0 ? ("done" as const) : ("skipped" as const) };
+      });
+      s.exercises = exercises;
+      s.started_at = edit.started_at;
+      s.duration_s = edit.duration_s;
+      s.ended_at = new Date(Date.parse(edit.started_at) + edit.duration_s * 1000).toISOString();
+      s.note = edit.note;
+      s.edited_at = iso();
+      return view(s);
+    },
+    delete_workout_record: (a) => {
+      const i = state.closed.findIndex((x) => x.id === a.id);
+      if (i < 0) throw { kind: "not_found", message: "El entrenamiento no existe." };
+      state.closed.splice(i, 1);
+      return null;
+    },
     list_workout_history: (a) => {
       const f = a.filter as HistoryFilter;
       const items = state.closed
@@ -286,6 +320,7 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
           id: s.id, title: s.title, routine_version: s.routine_version, status: s.status, started_at: s.started_at, ended_at: s.ended_at, duration_s: s.duration_s,
           completed_sets: s.exercises.reduce((n, e) => n + e.sets.length, 0),
           exercises: s.exercises.filter((e) => e.sets.length > 0).map((e) => e.exercise_name),
+          edited_at: s.edited_at,
         }));
       return { items: items.slice(f.offset, f.offset + f.limit), total: items.length };
     },

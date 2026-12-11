@@ -58,6 +58,7 @@ import type { SetInput } from "./bindings/SetInput";
 import type { StartWorkout } from "./bindings/StartWorkout";
 import type { TrainingSettings } from "./bindings/TrainingSettings";
 import type { WeightUnit } from "./bindings/WeightUnit";
+import type { WorkoutRecordEdit } from "./bindings/WorkoutRecordEdit";
 import type { WorkoutView } from "./bindings/WorkoutView";
 import type { DashboardView } from "./bindings/DashboardView";
 import type { ExportFormat } from "./bindings/ExportFormat";
@@ -138,6 +139,8 @@ export const api = {
   decideProgression: (workoutExerciseId: number, decision: DecisionKind, load: number | null, unit: WeightUnit, repsTarget: number[]) =>
     invoke<WorkoutView>("decide_progression", { workoutExerciseId, decision, load, unit, repsTarget }),
   listWorkoutHistory: (filter: HistoryFilter) => invoke<HistoryPage>("list_workout_history", { filter }),
+  updateWorkoutRecord: (id: number, edit: WorkoutRecordEdit) => invoke<WorkoutView>("update_workout_record", { id, edit }),
+  deleteWorkoutRecord: (id: number) => invoke<null>("delete_workout_record", { id }),
   getExerciseProgress: (exerciseId: string, period: Period | null) => invoke<ExerciseProgress>("get_exercise_progress", { exerciseId, period }),
   compareExercisePeriods: (exerciseId: string, first: Period, second: Period) =>
     invoke<PeriodComparison>("compare_exercise_periods", { exerciseId, first, second }),

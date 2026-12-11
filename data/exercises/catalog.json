@@ -61,6 +61,34 @@
     "Movilidad de hombro para bajar la barra al pecho sin dolor.",
     "Control de la barra antes de cargar peso."
    ],
+   "media": [
+    {
+     "file": "barbell-bench-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0042-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-bench-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0042-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "dumbbell-bench-press",
@@ -133,6 +161,34 @@
     "Movilidad de hombro en flexión.",
     "Dominio del press de banca plano."
    ],
+   "media": [
+    {
+     "file": "barbell-incline-bench-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0043-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-incline-bench-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0043-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "dumbbell-incline-bench-press"
@@ -198,6 +254,34 @@
    ],
    "requirements": [
     "Coordinación para controlar dos cargas independientes."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-bench-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0055-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-bench-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0055-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "barbell-bench-press"
@@ -268,6 +352,34 @@
    "requirements": [
     "Control de dos cargas independientes."
    ],
+   "media": [
+    {
+     "file": "dumbbell-incline-bench-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0061-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-incline-bench-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0061-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "barbell-incline-bench-press"
    ],
@@ -329,6 +441,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "machine-chest-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0066-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "machine-chest-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0066-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "dumbbell-bench-press"
    ],
@@ -382,6 +522,34 @@
    ],
    "requirements": [
     "Hombros sin dolor en abducción horizontal."
+   ],
+   "media": [
+    {
+     "file": "pec-deck/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pec-deck/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "pec-deck/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pec-deck/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -443,6 +611,34 @@
     "Hombros sin dolor en abducción horizontal.",
     "Control de carga en posición de estiramiento."
    ],
+   "media": [
+    {
+     "file": "dumbbell-fly/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0056-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-fly/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0056-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -500,6 +696,34 @@
    ],
    "requirements": [
     "Estabilidad de pie con el tronco inclinado."
+   ],
+   "media": [
+    {
+     "file": "cable-crossover/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0048-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-crossover/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0048-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -568,6 +792,34 @@
    "requirements": [
     "Mantener una plancha frontal estable."
    ],
+   "media": [
+    {
+     "file": "push-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0077-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "push-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0077-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "diamond-push-up",
     "parallel-bar-dip"
@@ -632,6 +884,34 @@
    "requirements": [
     "Fuerza para sostener el propio peso.",
     "Hombros sin dolor en extensión profunda."
+   ],
+   "media": [
+    {
+     "file": "parallel-bar-dip/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0054-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "parallel-bar-dip/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0054-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [
@@ -769,6 +1049,34 @@
    "requirements": [
     "Fuerza para elevar el propio peso; si no, usa una regresión."
    ],
+   "media": [
+    {
+     "file": "pull-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0087-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "pull-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0087-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "lat-pulldown",
@@ -841,6 +1149,35 @@
    "requirements": [
     "Fuerza para elevar el propio peso."
    ],
+   "media": [
+    {
+     "file": "chin-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/chin-up/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "chin-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/chin-up/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0090-tension.svg"
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "lat-pulldown",
@@ -912,6 +1249,35 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "lat-pulldown/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/lat-pulldown/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "lat-pulldown/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/lat-pulldown/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0093-tension.svg"
+     }
+    }
    ],
    "progressions": [
     "pull-up",
@@ -1004,6 +1370,35 @@
    "requirements": [
     "Dominio de la bisagra de cadera con columna neutra."
    ],
+   "media": [
+    {
+     "file": "barbell-bent-over-row/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/barbell-row/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-bent-over-row/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/barbell-row/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0026-tension.svg"
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "one-arm-dumbbell-row",
@@ -1086,6 +1481,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "one-arm-dumbbell-row/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/one-arm-dumbbell-row/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "one-arm-dumbbell-row/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/one-arm-dumbbell-row/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "barbell-bent-over-row"
    ],
@@ -1165,6 +1588,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "seated-cable-row/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0025-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "seated-cable-row/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0025-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "barbell-bent-over-row"
    ],
@@ -1235,6 +1686,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "machine-seated-row/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/machine-row/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "machine-seated-row/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/machine-row/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -1291,6 +1770,34 @@
    ],
    "requirements": [
     "Control del tronco para no balancearse."
+   ],
+   "media": [
+    {
+     "file": "straight-arm-pulldown/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0092-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "straight-arm-pulldown/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0092-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -1373,6 +1880,34 @@
    "requirements": [
     "Mantener el cuerpo alineado como en una plancha."
    ],
+   "media": [
+    {
+     "file": "inverted-row/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0086-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "inverted-row/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0086-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "pull-up",
     "barbell-bent-over-row"
@@ -1440,6 +1975,21 @@
    "requirements": [
     "Un anclaje seguro para la banda."
    ],
+   "media": [
+    {
+     "file": "band-row/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-row/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "seated-cable-row"
    ],
@@ -1496,6 +2046,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "band-pull-apart/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/band-pull-apart/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "band-pull-apart/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/band-pull-apart/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -1545,6 +2123,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "barbell-shrug/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0030-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-shrug/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0030-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -1605,6 +2211,34 @@
    ],
    "requirements": [
     "Movilidad de hombro en flexión completa sin dolor."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-pullover/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0046-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-pullover/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0046-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -1685,6 +2319,34 @@
    "requirements": [
     "Movilidad de hombro para extender los brazos sobre la cabeza sin arquear la espalda."
    ],
+   "media": [
+    {
+     "file": "barbell-overhead-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/overhead-press/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-overhead-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/overhead-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "seated-dumbbell-shoulder-press",
@@ -1749,6 +2411,34 @@
    "requirements": [
     "Movilidad de hombro en flexión."
    ],
+   "media": [
+    {
+     "file": "seated-dumbbell-shoulder-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/seated-dumbbell-press/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "seated-dumbbell-shoulder-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/seated-dumbbell-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "barbell-overhead-press"
    ],
@@ -1807,6 +2497,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "machine-shoulder-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/machine-shoulder-press/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "machine-shoulder-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/machine-shoulder-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "seated-dumbbell-shoulder-press"
@@ -1871,6 +2589,34 @@
    ],
    "requirements": [
     "Un anclaje para la barra (landmine o esquina protegida)."
+   ],
+   "media": [
+    {
+     "file": "landmine-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/landmine-press/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "landmine-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/landmine-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "barbell-overhead-press"
@@ -1992,6 +2738,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "dumbbell-lateral-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0018-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-lateral-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0018-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2045,6 +2819,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "cable-lateral-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-lateral-raise/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-lateral-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-lateral-raise/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -2149,6 +2951,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "dumbbell-front-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0033-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-front-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0033-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [],
@@ -2209,6 +3039,34 @@
    "requirements": [
     "Mantener la bisagra de cadera con columna neutra."
    ],
+   "media": [
+    {
+     "file": "bent-over-lateral-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bent-over-rear-delt-raise/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "bent-over-lateral-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bent-over-rear-delt-raise/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2268,6 +3126,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "reverse-pec-deck/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/reverse-pec-deck/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "reverse-pec-deck/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/reverse-pec-deck/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2326,6 +3212,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "face-pull/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/face-pull/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "face-pull/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/face-pull/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -2389,6 +3303,34 @@
    "requirements": [
     "Movilidad de hombro y de isquiotibiales para la posición en V."
    ],
+   "media": [
+    {
+     "file": "pike-push-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pike-push-up/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "pike-push-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pike-push-up/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "push-up"
@@ -2450,6 +3392,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "barbell-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0211-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0211-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2508,6 +3478,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "ez-bar-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0226-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "ez-bar-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0226-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -2568,6 +3566,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "dumbbell-alternating-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0223-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-alternating-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0223-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2625,6 +3651,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "hammer-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0227-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "hammer-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0227-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -2684,6 +3738,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "cable-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0212-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0212-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2740,6 +3822,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "preacher-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0239-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "preacher-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0239-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2794,6 +3904,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "band-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0261-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "band-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0261-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2842,6 +3980,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "triceps-pushdown/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0205-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "triceps-pushdown/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0205-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -2896,6 +4062,34 @@
    "requirements": [
     "Movilidad de hombro en flexión completa."
    ],
+   "media": [
+    {
+     "file": "cable-overhead-triceps-extension/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/overhead-tricep-extension/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-overhead-triceps-extension/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/overhead-tricep-extension/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -2945,6 +4139,22 @@
    ],
    "requirements": [
     "Movilidad de hombro en flexión completa."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-overhead-triceps-extension/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-overhead-tricep-extension/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0194-tension.svg"
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -2998,6 +4208,34 @@
    ],
    "requirements": [
     "Control de la barra cerca de la cabeza; empieza con poca carga."
+   ],
+   "media": [
+    {
+     "file": "lying-barbell-triceps-extension/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0183-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "lying-barbell-triceps-extension/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0183-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -3058,6 +4296,34 @@
    "requirements": [
     "Dominio del press de banca."
    ],
+   "media": [
+    {
+     "file": "close-grip-bench-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0049-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "close-grip-bench-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0049-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "diamond-push-up"
@@ -3113,6 +4379,34 @@
    ],
    "requirements": [
     "Hombros sin dolor en extensión."
+   ],
+   "media": [
+    {
+     "file": "bench-dip/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0162-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "bench-dip/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0162-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "parallel-bar-dip"
@@ -3173,6 +4467,34 @@
    ],
    "requirements": [
     "Hacer flexiones normales con buena técnica."
+   ],
+   "media": [
+    {
+     "file": "diamond-push-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0188-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "diamond-push-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0188-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "close-grip-bench-press"
@@ -3382,6 +4704,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "reverse-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/reverse-curl/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "reverse-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/reverse-curl/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -3458,6 +4808,21 @@
    "requirements": [
     "Técnica para levantar la carga del suelo."
    ],
+   "media": [
+    {
+     "file": "farmers-carry/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/farmer-carry/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -3510,6 +4875,21 @@
    ],
    "requirements": [
     "Hombros sin dolor en flexión completa."
+   ],
+   "media": [
+    {
+     "file": "dead-hang/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dead-hang/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "pull-up"
@@ -3617,6 +4997,36 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "crunch/start.webp",
+     "role": "start",
+     "match": "similar",
+     "note_es": "Con las piernas apoyadas en un banco; el movimiento del tronco es el mismo.",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0291-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "crunch/end.webp",
+     "role": "end",
+     "match": "similar",
+     "note_es": "Con las piernas apoyadas en un banco; el movimiento del tronco es el mismo.",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0291-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "cable-crunch",
     "hanging-knee-raise"
@@ -3673,6 +5083,34 @@
    ],
    "requirements": [
     "Diferenciar la flexión del tronco de la flexión de cadera."
+   ],
+   "media": [
+    {
+     "file": "cable-crunch/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0288-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-crunch/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0288-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [
@@ -3791,6 +5229,34 @@
    "requirements": [
     "Poder colgarse de la barra con control."
    ],
+   "media": [
+    {
+     "file": "hanging-knee-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hanging-knee-raise/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "hanging-knee-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hanging-knee-raise/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "crunch"
@@ -3854,6 +5320,21 @@
    "requirements": [
     "Mantener una plancha frontal estable al menos 30 s."
    ],
+   "media": [
+    {
+     "file": "ab-wheel-rollout/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/ab-wheel/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "front-plank",
@@ -3910,6 +5391,21 @@
    ],
    "requirements": [
     "Tolerar flexión y rotación del tronco sin molestias."
+   ],
+   "media": [
+    {
+     "file": "russian-twist/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/russian-twist/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -3975,6 +5471,21 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "front-plank/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/plank/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "ab-wheel-rollout"
@@ -4046,6 +5557,21 @@
    "requirements": [
     "Hombro de apoyo sin dolor."
    ],
+   "media": [
+    {
+     "file": "side-plank/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0113-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "copenhagen-plank"
    ],
@@ -4110,6 +5636,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "cable-pallof-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pallof-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-pallof-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pallof-press/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -4167,6 +5721,34 @@
    "requirements": [
     "Un anclaje seguro para la banda."
    ],
+   "media": [
+    {
+     "file": "band-pallof-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-pallof-press/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "band-pallof-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-pallof-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -4220,6 +5802,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "dead-bug/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dead-bug/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dead-bug/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dead-bug/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "front-plank"
@@ -4287,6 +5897,21 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "bird-dog/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bird-dog/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -4352,6 +5977,34 @@
    "requirements": [
     "Control de la rotación sin dolor lumbar."
    ],
+   "media": [
+    {
+     "file": "cable-woodchop/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-woodchop/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-woodchop/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-woodchop/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -4408,6 +6061,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "back-extension/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0103-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "back-extension/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0103-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "good-morning"
@@ -4548,6 +6229,21 @@
    "requirements": [
     "Un acolchado para la barra."
    ],
+   "media": [
+    {
+     "file": "barbell-hip-thrust/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hip-thrust/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "glute-bridge"
@@ -4671,6 +6367,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "glute-bridge/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0109-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "glute-bridge/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0109-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "barbell-hip-thrust",
     "band-glute-bridge"
@@ -4727,6 +6451,21 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "band-glute-bridge/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-glute-bridge/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "barbell-hip-thrust"
@@ -4800,6 +6539,34 @@
    "requirements": [
     "Dominio de la bisagra de cadera con columna neutra."
    ],
+   "media": [
+    {
+     "file": "kettlebell-swing/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/kettlebell-swing/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "kettlebell-swing/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/kettlebell-swing/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "cable-pull-through"
@@ -4858,6 +6625,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "cable-pull-through/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-pull-through/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-pull-through/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-pull-through/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "kettlebell-swing",
@@ -4937,6 +6732,35 @@
     "Movilidad de tobillo y cadera para bajar con la espalda neutra.",
     "Rack con topes de seguridad."
    ],
+   "media": [
+    {
+     "file": "barbell-back-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/squat/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0122-tension.svg"
+     }
+    },
+    {
+     "file": "barbell-back-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "goblet-squat",
@@ -5010,6 +6834,35 @@
    "requirements": [
     "Movilidad de muñeca, hombro y tobillo para la posición frontal."
    ],
+   "media": [
+    {
+     "file": "barbell-front-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/front-squat/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0138-tension.svg"
+     }
+    },
+    {
+     "file": "barbell-front-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/front-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "goblet-squat",
@@ -5082,6 +6935,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "goblet-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/goblet-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "goblet-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/goblet-squat/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "barbell-back-squat",
@@ -5216,6 +7097,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "leg-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0127-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "leg-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0127-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "barbell-back-squat"
    ],
@@ -5276,6 +7185,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "hack-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0123-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "hack-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0123-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -5320,6 +7257,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "leg-extension/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0142-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "leg-extension/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0142-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -5390,6 +7355,34 @@
    "requirements": [
     "Equilibrio en apoyo unilateral."
    ],
+   "media": [
+    {
+     "file": "bulgarian-split-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bulgarian-split-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "bulgarian-split-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bulgarian-split-squat/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "single-leg-squat"
    ],
@@ -5458,6 +7451,34 @@
    ],
    "requirements": [
     "Equilibrio en apoyo dividido."
+   ],
+   "media": [
+    {
+     "file": "forward-lunge/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/forward-lunge/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "forward-lunge/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/forward-lunge/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "bulgarian-split-squat"
@@ -5528,6 +7549,21 @@
    "requirements": [
     "Equilibrio en apoyo unilateral."
    ],
+   "media": [
+    {
+     "file": "step-up/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0137-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "bulgarian-split-squat"
    ],
@@ -5588,6 +7624,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "bodyweight-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bodyweight-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "bodyweight-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bodyweight-squat/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "goblet-squat"
@@ -5652,6 +7716,34 @@
    ],
    "requirements": [
     "Movilidad de tobillo y cadera, y equilibrio unilateral."
+   ],
+   "media": [
+    {
+     "file": "single-leg-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pistol-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "single-leg-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/pistol-squat/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [
@@ -5726,6 +7818,34 @@
    "requirements": [
     "Dominio de la bisagra de cadera con columna neutra."
    ],
+   "media": [
+    {
+     "file": "barbell-romanian-deadlift/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0118-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-romanian-deadlift/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0118-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "dumbbell-romanian-deadlift",
@@ -5791,6 +7911,34 @@
    ],
    "requirements": [
     "Dominio de la bisagra de cadera."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-romanian-deadlift/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-romanian-deadlift/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-romanian-deadlift/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-romanian-deadlift/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "barbell-romanian-deadlift"
@@ -5879,6 +8027,34 @@
    "requirements": [
     "Dominio de la bisagra de cadera con columna neutra.",
     "Movilidad para llegar a la barra sin redondear la espalda."
+   ],
+   "media": [
+    {
+     "file": "conventional-deadlift/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0099-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "conventional-deadlift/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0099-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [
@@ -6001,6 +8177,34 @@
    "requirements": [
     "Dominio de la bisagra de cadera; empieza con poca carga."
    ],
+   "media": [
+    {
+     "file": "good-morning/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0101-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "good-morning/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0101-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "back-extension",
@@ -6054,6 +8258,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "seated-leg-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0119-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "seated-leg-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0119-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -6105,6 +8337,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "lying-leg-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0117-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "lying-leg-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0117-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -6163,6 +8423,34 @@
    "requirements": [
     "Un anclaje seguro para los tobillos.",
     "Tolerar trabajo excéntrico intenso; empieza con pocas repeticiones."
+   ],
+   "media": [
+    {
+     "file": "nordic-hamstring-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/nordic-hamstring-curl/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "nordic-hamstring-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/nordic-hamstring-curl/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [
@@ -6298,6 +8586,36 @@
    "requirements": [
     "Equilibrio unilateral y bisagra de cadera."
    ],
+   "media": [
+    {
+     "file": "single-leg-kettlebell-romanian-deadlift/start.webp",
+     "role": "start",
+     "match": "similar",
+     "note_es": "Con dos mancuernas en lugar de una kettlebell.",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/single-leg-romanian-deadlift/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "single-leg-kettlebell-romanian-deadlift/end.webp",
+     "role": "end",
+     "match": "similar",
+     "note_es": "Con dos mancuernas en lugar de una kettlebell.",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/single-leg-romanian-deadlift/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "dumbbell-romanian-deadlift"
@@ -6354,6 +8672,34 @@
    "requirements": [
     "Un fitball."
    ],
+   "media": [
+    {
+     "file": "stability-ball-leg-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/stability-ball-hamstring-curl/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "stability-ball-leg-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/stability-ball-hamstring-curl/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "nordic-hamstring-curl"
    ],
@@ -6402,6 +8748,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "machine-hip-adduction/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0157-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "machine-hip-adduction/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0157-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [
     "copenhagen-plank"
@@ -6454,6 +8828,34 @@
    ],
    "requirements": [
     "Equilibrio en apoyo unilateral."
+   ],
+   "media": [
+    {
+     "file": "cable-hip-adduction/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-standing-hip-adduction/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-hip-adduction/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-standing-hip-adduction/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -6514,6 +8916,21 @@
    "requirements": [
     "Dominar la plancha lateral."
    ],
+   "media": [
+    {
+     "file": "copenhagen-plank/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/copenhagen-plank/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [
     "side-plank",
@@ -6563,6 +8980,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "machine-hip-abduction/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0156-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "machine-hip-abduction/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0156-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -6620,6 +9065,34 @@
    "requirements": [
     "Equilibrio en apoyo unilateral."
    ],
+   "media": [
+    {
+     "file": "cable-hip-abduction/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-standing-hip-abduction/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-hip-abduction/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-standing-hip-abduction/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -6674,6 +9147,21 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "banded-lateral-walk/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-lateral-walk/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -6724,6 +9212,34 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "media": [
+    {
+     "file": "side-lying-hip-abduction/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/side-lying-hip-abduction/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "side-lying-hip-abduction/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/side-lying-hip-abduction/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [
     "banded-lateral-walk"
    ],
@@ -6772,6 +9288,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "standing-calf-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0282-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "standing-calf-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0282-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -6826,6 +9370,34 @@
    ],
    "requirements": [
     "Ninguno específico."
+   ],
+   "media": [
+    {
+     "file": "seated-calf-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0279-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "seated-calf-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0279-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],
@@ -6885,6 +9457,22 @@
    "requirements": [
     "Equilibrio en apoyo unilateral."
    ],
+   "media": [
+    {
+     "file": "single-leg-dumbbell-calf-raise/single.webp",
+     "role": "single",
+     "match": "similar",
+     "note_es": "Sin mancuerna y con apoyo de la mano.",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/single-leg-calf-raise/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
    "progressions": [],
    "regressions": [],
    "variants": [
@@ -6933,6 +9521,34 @@
    ],
    "requirements": [
     "Seguros de la prensa colocados."
+   ],
+   "media": [
+    {
+     "file": "leg-press-calf-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0273-relaxation.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "leg-press-calf-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0273-tension.png",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
    ],
    "progressions": [],
    "regressions": [],

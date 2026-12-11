@@ -1,5 +1,5 @@
 //! Phase plans of goals: main practice and support exercises with their dose. A goal is
-//! seeded once (catalog copy at creation, or for goals created before migration 0012);
+//! seeded once (catalog copy at creation, or for goals created before migration 0013);
 //! `goal_plan_seed` records it so a plan the user emptied is never filled again.
 
 use body_os_domain::exercise::ValueRange;

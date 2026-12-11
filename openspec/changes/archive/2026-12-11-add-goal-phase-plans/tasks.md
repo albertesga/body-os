@@ -9,7 +9,7 @@
 
 ## 2. Almacenamiento y comandos
 
-- [x] 2.1 Migración 0012 `goal_plan_item` con CHECKs, tests de actualización desde la versión 11 con datos
+- [x] 2.1 Migración 0013 (renumerada desde 0012) `goal_plan_item` con CHECKs, tests de actualización desde la versión 12 con datos
 - [x] 2.2 Copia del plan al crear y `ensure_goal_plans` idempotente para objetivos existentes, verificado con los escenarios de "Copia y objetivos existentes"
 - [x] 2.3 `get_goal` con fases y `remaining`; comandos `set_goal_phase_plan` y `reset_goal_phase_plan` con capability `main` y bindings ts-rs, verificado con tests de comandos
 - [x] 2.4 `start_workout` con `GoalPhase`, verificado con los escenarios de "Entrenar una fase" y "Fase sin apoyos"

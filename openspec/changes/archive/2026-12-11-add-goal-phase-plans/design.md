@@ -28,7 +28,7 @@ Catálogo (`data/goals/skills.json`, versión 2): cada etapa añade `plan`:
 Integridad: carga falla si una etapa no tiene `plan`, si una clave está fuera de rango, si
 hay >3 apoyos o un id desconocido, o si hay <2 o >4 claves.
 
-## Almacenamiento (migración 0012, aditiva)
+## Almacenamiento (migración 0013, aditiva; renumerada al fusionar con la 0012 de entrenamientos editables)
 
 ```sql
 CREATE TABLE goal_plan_item (

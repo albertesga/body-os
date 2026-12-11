@@ -35,7 +35,7 @@ llegar a cumplirlo". Hoy un objetivo de habilidad tiene etapas con criterio (p. 
   de entrenamientos con los ejercicios de apoyo de la fase ya añadidos y su pauta como
   objetivo; la práctica principal se registra como intento del objetivo (flujo actual).
 
-**Afecta a**: catálogo de objetivos, migración SQLite 0012 (tabla nueva, aditiva),
+**Afecta a**: catálogo de objetivos, migración SQLite 0013 (tabla nueva, aditiva),
 comandos IPC nuevos y una variante nueva de `start_workout`. Sin datos de salud nuevos.
 
 ## Capabilities

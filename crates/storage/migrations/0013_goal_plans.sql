@@ -1,6 +1,6 @@
--- 0012_goal_plans: what to train in each phase of a goal (main practice and support
+-- 0013_goal_plans: what to train in each phase of a goal (main practice and support
 -- exercises with their dose). Additive: reversible by dropping goal_plan_item and
--- goal_plan_seed and setting user_version back to 11. Phases: a stage (skill), the
+-- goal_plan_seed and setting user_version back to 12. Phases: a stage (skill), the
 -- stretch that ends at a numeric milestone, or the last stretch up to the target.
 -- Copies of the catalog for goals created before this migration are made in Rust
 -- (`seed_goal_plans`), tracked in goal_plan_seed so they run once per goal.
