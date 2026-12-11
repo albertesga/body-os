@@ -23,3 +23,9 @@
 
 - [x] 4.1 `ios-companion-scope.md` copiado a `docs/` y enlazado desde CLAUDE.md/README si procede (solo documento)
 - [x] 4.2 `openspec validate --strict`, `cargo fmt --check`, `clippy -D warnings`, `cargo test`, lint, typecheck y tests de frontend; revisión con `spec-verifier`, `tauri-security-reviewer` y `fitness-evidence-reviewer`; fases 1–10 operativas
+
+## Evidencia y deuda conocida
+
+- Capturas: `body-os-specs/add-apple-health-import-and-adapters/evidence/` (1440 y 900 px, datos simulados).
+- Revisores: seguridad (bloqueante de capability corregido), evidencia (aviso de despertares añadido), verificador.
+- Sin test: bomba de descompresión de extremo a extremo (límite de 4 GiB; solo test unitario del contador), `MAX_RECORDS` de 100 M, volumen de 1 M de registros y la ausencia de escritura a disco (solo por inspección).

@@ -35,7 +35,7 @@ del proceso. La WebView SHALL enviar únicamente un token de importación, nunca
 ### Requirement: Lectura por streaming con límites
 El sistema SHALL leer los archivos sin cargarlos enteros en memoria (salvo JSON, limitado) y
 SHALL rechazar los que superen los límites: archivo 2 GiB, CSV 256 MiB, JSON 32 MiB, FIT
-16 MiB, GPX/TCX 256 MiB, 20 millones de registros, profundidad XML 64, texto de campo 1 000
+16 MiB, GPX/TCX 256 MiB, 100 millones de registros (el export de Apple Health puede tener decenas de millones; el zip descomprimido se limita a 4 GiB), profundidad XML 64, texto de campo 1 000
 caracteres.
 
 #### Scenario: Archivo demasiado grande
