@@ -183,6 +183,7 @@ pub fn run() {
             imports::delete_import_batch,
             imports::get_imported_series,
             imports::list_imported_activities,
+            imports::list_imported_sleep,
             imports::get_imported_comparison,
             imports::list_integrations,
         ])

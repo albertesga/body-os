@@ -73,6 +73,24 @@ pub struct ActivityView {
     pub origin_note: Option<String>,
 }
 
+/// One night of one source. Durations in seconds; stage fields are zero when the source
+/// does not record stages. These are device estimates; nothing here is scored.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export)]
+pub struct SleepNightView {
+    pub batch_id: u32,
+    pub local_day: String,
+    pub source_name: String,
+    pub in_bed_s: f64,
+    pub asleep_s: f64,
+    pub core_s: f64,
+    pub deep_s: f64,
+    pub rem_s: f64,
+    pub unspecified_s: f64,
+    pub awake_s: f64,
+    pub sessions: u32,
+}
+
 pub const MAX_POINTS: u32 = 500;
 
 pub fn batch_metas(db: &Db) -> Result<Vec<BatchMeta>, ServiceError> {
@@ -113,6 +131,8 @@ pub fn batch_metas(db: &Db) -> Result<Vec<BatchMeta>, ServiceError> {
 pub(crate) fn kind_of(id: &str) -> Option<DataKind> {
     if id == "activity" {
         Some(DataKind::Activity)
+    } else if id == "sleep" {
+        Some(DataKind::Sleep)
     } else {
         Kind::parse(id).map(DataKind::of)
     }
@@ -124,11 +144,14 @@ pub fn imported_series(
     limit: Option<u32>,
 ) -> Result<SeriesView, ServiceError> {
     let limit = limit.unwrap_or(MAX_POINTS).clamp(1, MAX_POINTS);
-    let Some(k) = (kind != DataKind::Activity)
+    let Some(k) = (!matches!(kind, DataKind::Activity | DataKind::Sleep))
         .then(|| Kind::parse(kind.as_str()))
         .flatten()
     else {
-        return Err(invalid("kind", "Las actividades se consultan aparte."));
+        return Err(invalid(
+            "kind",
+            "Las actividades y el sueño se consultan aparte.",
+        ));
     };
     let points = if k.is_dense() {
         db.imported_daily(k.as_str(), limit)?
@@ -167,6 +190,26 @@ pub fn imported_series(
         daily: k.is_dense(),
         points,
     })
+}
+
+pub fn imported_sleep(db: &Db, limit: Option<u32>) -> Result<Vec<SleepNightView>, ServiceError> {
+    Ok(db
+        .imported_sleep(limit.unwrap_or(MAX_POINTS).clamp(1, MAX_POINTS))?
+        .into_iter()
+        .map(|n| SleepNightView {
+            batch_id: n.batch_id,
+            local_day: n.local_day,
+            source_name: n.source_name,
+            in_bed_s: n.in_bed_s as f64,
+            asleep_s: n.asleep_s as f64,
+            core_s: n.core_s as f64,
+            deep_s: n.deep_s as f64,
+            rem_s: n.rem_s as f64,
+            unspecified_s: n.unspecified_s as f64,
+            awake_s: n.awake_s as f64,
+            sessions: n.sessions,
+        })
+        .collect())
 }
 
 pub fn imported_activities(db: &Db, limit: Option<u32>) -> Result<Vec<ActivityView>, ServiceError> {

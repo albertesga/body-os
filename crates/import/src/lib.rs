@@ -24,7 +24,9 @@ mod xmlutil;
 pub use adapter::{adapters, detect, FormatAdapter, ReadOptions};
 pub use error::ImportError;
 pub use model::*;
-pub use prepare::{activity_key, analyze, daily_key, sample_key, DailyAgg, Prepared, PreviewRow};
+pub use prepare::{
+    activity_key, analyze, daily_key, sample_key, sleep_key, DailyAgg, Prepared, PreviewRow,
+};
 
 /// Product limits (not scientific ones): what the app is willing to read in one file.
 pub mod limits {

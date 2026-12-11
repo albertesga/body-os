@@ -444,6 +444,10 @@ pub fn daily_key(d: &DailyAgg) -> String {
     ))
 }
 
+pub fn sleep_key(n: &SleepNight) -> String {
+    key_hash(&format!("sl|{}|{}", n.local_day, n.source_name))
+}
+
 pub fn activity_key(a: &ActivityIn) -> String {
     key_hash(&format!("a|{}|{}|{}", a.sport, a.start_utc, a.source_name))
 }
