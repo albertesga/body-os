@@ -747,6 +747,33 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .rec-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; width: 100%; }
 .rec-targets input { width: 120px; }
 
+/* Imports */
+.imports { display: flex; flex-direction: column; gap: 16px; max-width: 980px; margin: 0 auto; padding: 20px 24px 40px; }
+.imp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.imp-head h1 { margin: 0; }
+.imp-step { display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; background: var(--bg-elev); }
+.imp-step h2, .imp-step h3, .imp-step h4 { margin: 0; }
+.imp-step .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.imp-step > .btn { align-self: flex-start; }
+.imp-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px 16px; margin: 0; }
+.imp-facts dt { font-size: 0.78rem; color: var(--text-dim); }
+.imp-facts dd { margin: 0; overflow-wrap: anywhere; }
+.imp-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.imp-table th, .imp-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.imp-table thead th { color: var(--text-dim); font-weight: 500; }
+.imp-consent, .imp-probable { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.imp-consent legend, .imp-probable legend { padding: 0 6px; font-weight: 600; }
+.imp-step .check { display: flex; gap: 10px; align-items: flex-start; }
+.imp-list { margin: 6px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.imp-batches { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.imp-batch { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-elev-2); }
+.imp-batch[data-deleted] { opacity: 0.6; }
+.imp-batch-head { display: flex; flex-direction: column; gap: 2px; }
+.imp-data { display: flex; flex-direction: column; gap: 12px; }
+.imp-sources { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+.imp-map { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+.imp-map > .btn { align-self: flex-start; }
+@media (max-width: 900px) { .imports { padding: 14px 12px 32px; } .imp-table { display: block; overflow-x: auto; } }
 /* Common page structure: same padding, title scale and reading width on every screen. */
 .settings, .plan, .calendar, .workout, .history-screen, .goals, .recs, .dashboard { padding: var(--space-5) var(--space-6) var(--space-7); }
 .plan, .calendar, .workout, .history-screen, .goals, .settings { width: 100%; max-width: 1240px; margin-inline: auto; }

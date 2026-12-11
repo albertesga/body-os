@@ -13,6 +13,7 @@ import { HistoryScreen } from "../features/history/HistoryScreen";
 import { AssessmentScreen } from "../features/assessment/AssessmentScreen";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
 import { ReportsScreen } from "../features/reports/ReportsScreen";
+import { ImportsScreen } from "../features/imports/ImportsScreen";
 import { RecommendationsScreen } from "../features/recommendations/RecommendationsScreen";
 import type { Destination } from "../ipc/bindings/Destination";
 import { StartWorkoutPanel } from "../features/workout/StartWorkoutPanel";
@@ -183,6 +184,8 @@ export function App(props: { today?: string }) {
         <ReportsScreen today={today} />
       ) : state.screen === "recommendations" ? (
         <RecommendationsScreen today={today} onNavigate={openFromRecommendation} />
+      ) : state.screen === "imports" ? (
+        <ImportsScreen />
       ) : (
         <SettingsScreen
           profile={state.profile}

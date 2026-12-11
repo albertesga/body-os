@@ -1,0 +1,186 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import type { BatchMeta } from "../../ipc/bindings/BatchMeta";
+import type { ComparisonView } from "../../ipc/bindings/ComparisonView";
+import type { DuplicateReport } from "../../ipc/bindings/DuplicateReport";
+import type { ImportAnalysis } from "../../ipc/bindings/ImportAnalysis";
+import { mockBackend } from "../../test/fixtures";
+import { ANALYSIS, BATCH, DUPS_CLEAN, RESULT } from "../../test/importsFixtures";
+import { ImportsScreen } from "./ImportsScreen";
+
+type Handler = (a: Record<string, unknown>) => unknown;
+
+function setup(extra: Record<string, Handler> = {}) {
+  const user = userEvent.setup();
+  const backend = mockBackend(
+    {},
+    {
+      pick_import_file: () => ANALYSIS,
+      check_import_duplicates: () => DUPS_CLEAN,
+      confirm_import: () => RESULT,
+      cancel_import: () => null,
+      list_import_batches: () => [BATCH],
+      list_integrations: () => [],
+      ...extra,
+    },
+  );
+  render(<ImportsScreen />);
+  return { user, backend };
+}
+
+const calls = (b: ReturnType<typeof setup>["backend"], cmd: string) => b.calls.filter((c) => c.cmd === cmd);
+
+describe("ImportsScreen", () => {
+  it("shows the analysis, marks nothing beforehand and imports only what was consented", async () => {
+    const { user, backend } = setup();
+    await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));
+    expect(await screen.findByRole("heading", { name: "Revisar «datos.csv»" })).toBeInTheDocument();
+    // Provenance of the file and a preview before anything is stored.
+    expect(screen.getByText("Huella SHA-256")).toBeInTheDocument();
+    expect(screen.getByText("80,5 kg")).toBeInTheDocument();
+    expect(screen.getByText(/1 × valor fuera de un rango plausible/)).toBeInTheDocument();
+    const boxes = screen.getAllByRole("checkbox");
+    expect(boxes).toHaveLength(2);
+    for (const b of boxes) expect(b).not.toBeChecked();
+    const go = screen.getByRole("button", { name: "Importar lo marcado" });
+    expect(go).toBeDisabled();
+    expect(calls(backend, "confirm_import")).toHaveLength(0);
+    await user.click(screen.getByRole("checkbox", { name: /Peso corporal/ }));
+    expect(go).toBeEnabled();
+    await user.click(go);
+    expect(calls(backend, "confirm_import")[0]?.args).toEqual({ token: "tok1", input: { kinds: ["body_mass"], include_probable: [] } });
+    expect(await screen.findByRole("status")).toHaveTextContent("2 datos guardados");
+    expect(screen.getByText(/2 nuevos/)).toBeInTheDocument();
+  });
+
+  it("keeps the health notice visible on every tab", async () => {
+    const { user } = setup({ get_imported_comparison: () => ({ metric: "body_mass", unit: "kg", max_days_apart: 3, pairs: [], manual_only: [], imported_only: [], notes: [] }) });
+    const notice = /No diagnostica ni sustituye a un profesional de la salud; ante síntomas, consulta a uno/;
+    expect(screen.getByRole("note")).toHaveTextContent(notice);
+    await user.click(screen.getByRole("tab", { name: "Lotes y procedencia" }));
+    expect(screen.getByRole("note")).toHaveTextContent(notice);
+    await user.click(screen.getByRole("tab", { name: "Comparar" }));
+    expect(screen.getByRole("note")).toHaveTextContent(notice);
+  });
+
+  it("does nothing when the file dialog is cancelled", async () => {
+    const { user, backend } = setup({ pick_import_file: () => null });
+    await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));
+    await waitFor(() => expect(calls(backend, "pick_import_file")).toHaveLength(1));
+    expect(screen.getByRole("heading", { name: "Importar un archivo" })).toBeInTheDocument();
+  });
+
+  it("shows typed errors from the backend", async () => {
+    const { user } = setup({
+      pick_import_file: () => {
+        throw { kind: "validation", field: "file", message: "el archivo está dañado o incompleto" };
+      },
+    });
+    await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("el archivo está dañado o incompleto");
+  });
+
+  it("asks for the column mapping when the file is not recognised and sends the user's choice", async () => {
+    const unmapped: ImportAnalysis = { ...ANALYSIS, needs_mapping: true, mapping: null, mapping_suggested: false, kinds: [], preview: [], rejects: [] };
+    const { user, backend } = setup({ pick_import_file: () => unmapped, set_import_mapping: () => ANALYSIS });
+    await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));
+    const apply = await screen.findByRole("button", { name: "Aplicar asignación" });
+    expect(apply).toBeDisabled();
+    await user.selectOptions(screen.getByLabelText("Columna de fecha y hora"), "Fecha");
+    await user.selectOptions(screen.getByLabelText("Contenido de Peso (kg)"), "body_mass");
+    await user.selectOptions(screen.getByLabelText("Unidad de Peso (kg)"), "lb");
+    await user.clear(screen.getByLabelText("Nombre del origen"));
+    await user.type(screen.getByLabelText("Nombre del origen"), "Mi báscula");
+    await user.click(apply);
+    const sent = calls(backend, "set_import_mapping")[0]!.args as { token: string; mapping: { columns: unknown[]; source_name: string; timestamp_column: string } };
+    expect(sent.token).toBe("tok1");
+    expect(sent.mapping.timestamp_column).toBe("Fecha");
+    expect(sent.mapping.source_name).toBe("Mi báscula");
+    expect(sent.mapping.columns).toEqual([{ column: "Peso (kg)", kind: "body_mass", unit: "lb", hrv_method: null }]);
+    expect(await screen.findByRole("heading", { name: "Revisar «datos.csv»" })).toBeInTheDocument();
+  });
+
+  it("requires the HRV method and never mixes SDNN with RMSSD", async () => {
+    const unmapped: ImportAnalysis = { ...ANALYSIS, needs_mapping: true, mapping: null, mapping_suggested: false, kinds: [], preview: [] };
+    const { user } = setup({ pick_import_file: () => unmapped });
+    await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));
+    await user.selectOptions(await screen.findByLabelText("Columna de fecha y hora"), "Fecha");
+    await user.selectOptions(screen.getByLabelText("Contenido de Pasos"), "hrv");
+    expect(screen.getByRole("button", { name: "Aplicar asignación" })).toBeDisabled();
+    expect(screen.getByText(/no se comparan entre sí/)).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText("Método de HRV de Pasos"), "rmssd");
+    expect(screen.getByRole("button", { name: "Aplicar asignación" })).toBeEnabled();
+  });
+
+  it("explains conflicts (the original stays) and leaves probable duplicates out unless chosen", async () => {
+    const dups: DuplicateReport = {
+      per_kind: [
+        { kind: "body_mass", new: 0n, exact: 1n, conflicts: 1n },
+        { kind: "activity", new: 1n, exact: 0n, conflicts: 0n },
+      ],
+      conflict_examples: [{ kind: "body_mass", when: "2026-03-01T07:00:00Z", existing: 80.5, incoming: 99.9 }],
+      probable: [
+        { index: 0, sport: "running", start_utc: "2026-03-01T06:00:40Z", duration_s: 1818, source_name: "Strava", other_start_utc: "2026-03-01T06:00:00Z", other_duration_s: 1800, other_source_name: "Garmin" },
+      ],
+    };
+    const a: ImportAnalysis = { ...ANALYSIS, kinds: [...ANALYSIS.kinds, { kind: "activity", rows: 1n, records: 1n, daily: false }] };
+    const { user, backend } = setup({ pick_import_file: () => a, check_import_duplicates: () => dups });
+    await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));
+    expect(await screen.findByText(/No se sobrescribe nada/)).toBeInTheDocument();
+    expect(screen.getByText(/tienes 80,5 kg, el archivo trae 99,9 kg/)).toBeInTheDocument();
+    const probable = screen.getByRole("checkbox", { name: /Importar también: running/ });
+    expect(probable).not.toBeChecked();
+    await user.click(screen.getByRole("checkbox", { name: /Actividades/ }));
+    await user.click(probable);
+    await user.click(screen.getByRole("button", { name: "Importar lo marcado" }));
+    expect(calls(backend, "confirm_import")[0]?.args).toMatchObject({ input: { kinds: ["activity"], include_probable: [0] } });
+  });
+
+  it("lists batches with provenance and deletes one only after confirmation", async () => {
+    let list: BatchMeta[] = [BATCH];
+    const { user, backend } = setup({
+      list_import_batches: () => list,
+      delete_import_batch: () => {
+        list = [{ ...BATCH, deleted_at: "2026-12-10T13:00:00Z", live_rows: 0 }];
+        return true;
+      },
+    });
+    await user.click(screen.getByRole("tab", { name: "Lotes y procedencia" }));
+    const item = await screen.findByRole("listitem");
+    expect(item).toHaveTextContent("datos.csv");
+    expect(item).toHaveTextContent("origen «Mi báscula»");
+    expect(item).toHaveTextContent("SHA-256 cdcdcdcdcdcdcdcd");
+    await user.click(within(item).getByRole("button", { name: "Borrar el lote datos.csv" }));
+    expect(within(item).getByText(/Tus mediciones y entrenamientos propios no se tocan/)).toBeInTheDocument();
+    expect(calls(backend, "delete_import_batch")).toHaveLength(0);
+    await user.click(within(item).getByRole("button", { name: "Sí, borrar lote" }));
+    expect(calls(backend, "delete_import_batch")[0]?.args).toEqual({ batchId: 3 });
+    expect(await screen.findByText(/borrado/)).toBeInTheDocument();
+    // The batch record stays as history.
+    expect(screen.getByText("datos.csv")).toBeInTheDocument();
+  });
+
+  it("shows manual and imported values side by side without choosing a winner", async () => {
+    const view: ComparisonView = {
+      metric: "body_mass",
+      unit: "kg",
+      max_days_apart: 3,
+      pairs: [{ manual_day: "2026-03-01", manual_value: 80.2, imported_day: "2026-03-01", imported_value: 80.5, imported_source: "Mi báscula", batch_id: 3, difference: 0.3, days_apart: 0 }],
+      manual_only: [{ day: "2026-03-20", value: 79, source: "" }],
+      imported_only: [],
+      notes: ["Se emparejan valores con hasta 3 días de diferencia. Cada valor conserva su origen; no se combinan."],
+    };
+    const { user, backend } = setup({ get_imported_comparison: () => view });
+    await user.click(screen.getByRole("tab", { name: "Comparar" }));
+    const row = await screen.findByRole("row", { name: /Mi báscula/ });
+    expect(row).toHaveTextContent("80,2 kg");
+    expect(row).toHaveTextContent("80,5 kg");
+    expect(row).toHaveTextContent("+0,3 kg");
+    expect(calls(backend, "get_imported_comparison")[0]?.args).toEqual({ metric: "body_mass" });
+    expect(screen.getByText(/no indica cuál de los dos es el correcto/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/puntuaci|score|mejor|peor/i);
+    await user.selectOptions(screen.getByLabelText("Métrica"), "vo2max_estimate");
+    await waitFor(() => expect(calls(backend, "get_imported_comparison")[1]?.args).toEqual({ metric: "vo2max_estimate" }));
+  });
+});

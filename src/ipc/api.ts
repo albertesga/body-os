@@ -24,6 +24,18 @@ import type { RoutineVersion } from "./bindings/RoutineVersion";
 import type { RoutineVersionInput } from "./bindings/RoutineVersionInput";
 import type { WeeklyVolume } from "./bindings/WeeklyVolume";
 import type { AppError } from "./bindings/AppError";
+import type { ActivityView } from "./bindings/ActivityView";
+import type { BatchMeta } from "./bindings/BatchMeta";
+import type { ComparisonMetric } from "./bindings/ComparisonMetric";
+import type { ComparisonView } from "./bindings/ComparisonView";
+import type { ConfirmInput } from "./bindings/ConfirmInput";
+import type { DataKind } from "./bindings/DataKind";
+import type { DuplicateReport } from "./bindings/DuplicateReport";
+import type { ImportAnalysis } from "./bindings/ImportAnalysis";
+import type { ImportResult } from "./bindings/ImportResult";
+import type { IntegrationInfo } from "./bindings/IntegrationInfo";
+import type { Mapping } from "./bindings/Mapping";
+import type { SeriesView } from "./bindings/SeriesView";
 import type { CustomExerciseInput } from "./bindings/CustomExerciseInput";
 import type { Exercise } from "./bindings/Exercise";
 import type { ExerciseFilters } from "./bindings/ExerciseFilters";
@@ -185,6 +197,20 @@ export const api = {
   saveRecommendationSettings: (settings: RecommendationSettings) =>
     invoke<RecommendationSettings>("save_recommendation_settings", { settings }),
   saveVolumeTargets: (targets: VolumeTargetInput[]) => invoke<VolumeTarget[]>("save_volume_targets", { targets }),
+  // Imports: the file is chosen in a native dialog opened by Rust; the WebView only gets a token.
+  /** Opens the file dialog in Rust and analyzes the file; null when cancelled. */
+  pickImportFile: () => invoke<ImportAnalysis | null>("pick_import_file", { utcOffsetMin: utcOffsetMin() }),
+  setImportMapping: (token: string, mapping: Mapping) =>
+    invoke<ImportAnalysis>("set_import_mapping", { token, mapping, utcOffsetMin: utcOffsetMin() }),
+  checkImportDuplicates: (token: string) => invoke<DuplicateReport>("check_import_duplicates", { token }),
+  confirmImport: (token: string, input: ConfirmInput) => invoke<ImportResult>("confirm_import", { token, input }),
+  cancelImport: () => invoke<null>("cancel_import"),
+  listImportBatches: () => invoke<BatchMeta[]>("list_import_batches"),
+  deleteImportBatch: (batchId: number) => invoke<boolean>("delete_import_batch", { batchId }),
+  getImportedSeries: (kind: DataKind, limit?: number) => invoke<SeriesView>("get_imported_series", { kind, limit: limit ?? null }),
+  listImportedActivities: (limit?: number) => invoke<ActivityView[]>("list_imported_activities", { limit: limit ?? null }),
+  getImportedComparison: (metric: ComparisonMetric) => invoke<ComparisonView>("get_imported_comparison", { metric }),
+  listIntegrations: () => invoke<IntegrationInfo[]>("list_integrations"),
 };
 
 export function isAppError(e: unknown): e is AppError {

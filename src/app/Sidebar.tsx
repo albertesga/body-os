@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 
-export type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "goals" | "reports" | "recommendations" | "settings";
+export type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "goals" | "reports" | "recommendations" | "imports" | "settings";
 
 const svg = (d: ReactNode) => (
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -35,6 +35,7 @@ const GROUPS: Group[] = [
       { screen: "goals", label: "Objetivos", icon: svg(<><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.8" /></>) },
       { screen: "reports", label: "Informes", icon: svg(<><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z" /><path d="M14 3.5V8h4M9.5 13h5M9.5 16.5h5" /></>) },
       { screen: "recommendations", label: "Recomendaciones", icon: svg(<><path d="M9 18h6M10 21h4M12 3.5a5.5 5.5 0 0 0-3.2 10c.7.5 1.2 1.3 1.2 2.2V16h4v-.3c0-.9.5-1.7 1.2-2.2a5.5 5.5 0 0 0-3.2-10z" /></>) },
+      { screen: "imports", label: "Importar", icon: svg(<><path d="M12 4v10m0 0-3.5-3.5M12 14l3.5-3.5" /><path d="M5 15v3.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V15" /></>) },
     ],
   },
 ];

@@ -5,6 +5,7 @@ mod dashboard;
 mod error;
 mod exercises;
 mod goals;
+mod imports;
 mod plan;
 mod recommend;
 mod report;
@@ -173,6 +174,17 @@ pub fn run() {
             report::get_report,
             report::delete_report,
             report::export_report,
+            imports::pick_import_file,
+            imports::set_import_mapping,
+            imports::check_import_duplicates,
+            imports::confirm_import,
+            imports::cancel_import,
+            imports::list_import_batches,
+            imports::delete_import_batch,
+            imports::get_imported_series,
+            imports::list_imported_activities,
+            imports::get_imported_comparison,
+            imports::list_integrations,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");

@@ -94,6 +94,17 @@
     "allow-decide-recommendation",
     "allow-get-recommendation-feedback",
     "allow-save-recommendation-settings",
-    "allow-save-volume-targets"
+    "allow-save-volume-targets",
+    "allow-pick-import-file",
+    "allow-set-import-mapping",
+    "allow-check-import-duplicates",
+    "allow-confirm-import",
+    "allow-cancel-import",
+    "allow-list-import-batches",
+    "allow-delete-import-batch",
+    "allow-get-imported-series",
+    "allow-list-imported-activities",
+    "allow-get-imported-comparison",
+    "allow-list-integrations"
   ]
 }

@@ -20,6 +20,8 @@ pub struct AppState {
     /// Folder of goal photos and videos inside the app data folder. Never sent to the
     /// WebView.
     pub(crate) media_dir: Option<PathBuf>,
+    /// The file being imported, staged in memory until the user confirms.
+    pub(crate) imports: body_os_import_service::Workspace,
 }
 
 pub(crate) fn now_utc() -> String {
@@ -45,6 +47,7 @@ impl AppState {
             db,
             catalog: AnatomyCatalog::bundled(),
             media_dir: None,
+            imports: body_os_import_service::Workspace::new(),
         }
     }
 

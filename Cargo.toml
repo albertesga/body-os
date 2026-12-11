@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/domain", "crates/storage", "crates/report-pdf", "src-tauri"]
+members = ["crates/domain", "crates/storage", "crates/report-pdf", "crates/import", "crates/import-service", "src-tauri"]
 
 [workspace.package]
 edition = "2021"
@@ -19,3 +19,5 @@ tempfile = "3.27.0"
 body-os-domain = { path = "crates/domain" }
 body-os-storage = { path = "crates/storage" }
 body-os-report-pdf = { path = "crates/report-pdf" }
+body-os-import = { path = "crates/import" }
+body-os-import-service = { path = "crates/import-service" }
