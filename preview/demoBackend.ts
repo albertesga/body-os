@@ -1,0 +1,94 @@
+// Demo backend for the browser preview (not part of the app build).
+// It joins the fakes the UI tests already use, so every screen has simulated data.
+// All values are fake: not from a person or a study.
+import metricsJson from "../data/assessments/metrics.json";
+import sourcesJson from "../data/assessments/sources.json";
+import type { AssessmentLibrary } from "../src/ipc/bindings/AssessmentLibrary";
+import type { Report } from "../src/ipc/bindings/Report";
+import type { ReportMeta } from "../src/ipc/bindings/ReportMeta";
+import { dashboard, musclePerformance } from "../src/test/dashboardFixtures";
+import { mockBackend, PROFILE } from "../src/test/fixtures";
+import { completedSummary, GOAL_CATALOG, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../src/test/goalsFixtures";
+import { mockPlanState } from "../src/test/planFixtures";
+import { ALL_RECS, SETTINGS, view } from "../src/test/recommendations";
+import annualJson from "../src/test/reports/annual.json";
+import monthlyJson from "../src/test/reports/monthly.json";
+import { mockWorkoutState } from "../src/test/workoutFixtures";
+
+type Handler = (a: Record<string, unknown>) => unknown;
+
+const LIB: AssessmentLibrary = {
+  catalog: {
+    version: metricsJson.version,
+    metrics: metricsJson.metrics as unknown as AssessmentLibrary["catalog"]["metrics"],
+    sources: sourcesJson.sources as unknown as AssessmentLibrary["catalog"]["sources"],
+  },
+  custom: [],
+  stop_text: "Detén la prueba ante dolor, mareo, dolor u opresión en el pecho.",
+  referral_text: "Te recomendamos consultar con un profesional sanitario antes de hacer pruebas de alta intensidad.",
+};
+
+const MONTHLY = monthlyJson as unknown as Report;
+const ANNUAL = annualJson as unknown as Report;
+const meta = (id: number, r: Report): ReportMeta => ({
+  id, kind: r.kind, period: r.period, generated_at: r.generated_at, format_version: r.format_version, metric_version: r.metric_version,
+});
+
+export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean };
+
+export function installDemoBackend(opts: DemoOptions = {}) {
+  const plan = mockPlanState({ withPlan: !opts.empty, today: "2026-12-10" });
+  const workout = mockWorkoutState();
+  const h = workout.handlers;
+  if (!opts.empty) {
+    // Two finished workouts for the history.
+    for (const day of ["2026-12-04", "2026-12-08"]) {
+      h.start_workout!({ input: { type: "routine", routine_id: 1 }, today: day });
+      for (const ex of workout.state.session!.exercises)
+        for (const s of ex.sets)
+          h.complete_workout_set!({ setId: s.id, input: { load: 60, unit: "kg", reps: 8, duration_s: null, rir: 2, rpe: null, rest_s: null, pain: null, note: null, is_warmup: false } });
+      h.finish_workout!({ confirmed: true });
+    }
+    if (opts.activeWorkout) h.start_workout!({ input: { type: "routine", routine_id: 1 }, today: "2026-12-10" });
+  }
+  const reports = new Map<number, Report>(opts.empty ? [] : [[1, MONTHLY], [2, ANNUAL]]);
+  let recs = opts.empty ? [] : [...ALL_RECS];
+  let readiness: unknown = null;
+
+  const extra: Record<string, Handler> = {
+    ...plan.handlers,
+    ...h,
+    get_dashboard: () => dashboard(),
+    get_muscle_performance: (a) => musclePerformance(a.muscleId as string),
+    get_goal_catalog: () => GOAL_CATALOG,
+    list_goals: () => (opts.empty ? [] : [lsitSummary(3), sprintSummary(), completedSummary()]),
+    get_goal: (a) => (a.goalId === 2 ? sprintDetail() : lsitDetail(3)),
+    list_reports: () => [...reports].map(([id, r]) => meta(id, r)).reverse(),
+    get_report: (a) => reports.get(a.reportId as number),
+    generate_monthly_report: () => (reports.set(7, MONTHLY), meta(7, MONTHLY)),
+    generate_annual_report: () => (reports.set(8, ANNUAL), meta(8, ANNUAL)),
+    delete_report: (a) => (reports.delete(a.reportId as number), null),
+    export_report: () => ({ saved: "informe.pdf" }),
+    get_recommendations: () => view(recs),
+    decide_recommendation: (a) => {
+      const input = a.input as { key: string };
+      recs = recs.filter((r) => r.key !== input.key);
+      return null;
+    },
+    get_recommendation_feedback: () => ({ decisions: [], total: 0, page: 0, usefulness: [], restorable: [] }),
+    save_recommendation_settings: (a) => a.settings ?? SETTINGS,
+    save_volume_targets: () => null,
+    get_assessment_library: () => LIB,
+    get_readiness_check: () => readiness,
+    submit_readiness_check: (a) => (readiness = { checked_on: a.today, flagged: a.flagged, outcome: "clear" }),
+    get_metric_history: (a) => ({ metric: LIB.catalog.metrics.find((m) => m.id === a.metricId), measurements: [], threshold: null, latest: [] }),
+    compare_assessment_months: (a) => ({ month_a: a.monthA, month_b: a.monthB, rows: [] }),
+  };
+  return mockBackend(
+    {
+      profile: opts.onboarding ? null : PROFILE,
+      selection: opts.empty ? [] : ["quadriceps", "pectoralis-major", "latissimus-dorsi"],
+    },
+    extra,
+  );
+}
