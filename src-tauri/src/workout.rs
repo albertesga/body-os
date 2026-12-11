@@ -1,7 +1,7 @@
 //! Workout logging commands: live session, sets, rest timer, finishing and
-//! cancelling, history, progress, recommendations and training settings. Rules
-//! live in `body_os_domain::workout`; storage enforces immutability of closed
-//! sessions. Every mutation returns the whole view so the UI never drifts.
+//! cancelling, history (with edit and delete of closed records), progress,
+//! recommendations and training settings. Rules live in `body_os_domain::workout`;
+//! storage keeps closed sessions read-only outside an explicit edit or delete. Every mutation returns the whole view so the UI never drifts.
 
 use body_os_domain::calendar::{EntryKind, EntryStatus};
 use body_os_domain::civil_date::CivilDate;
@@ -14,9 +14,10 @@ use body_os_domain::workout::progression::{summarize, ExerciseSummary};
 use body_os_domain::workout::{
     check_deletable, check_exercise_capacity, check_set_capacity, check_substitutable,
     effective_increment, ensure_open, is_external, prefill, validate_increment, validate_note,
-    validate_order, DecisionKind, HistoryFilter, HistoryPage, PlannedPrescription,
-    ProgressionTarget, SetInput, SetValues, WorkoutExercise, WorkoutItemOrigin, WorkoutSession,
-    FREE_WORKOUT_TITLE, HISTORY_PAGE_MAX, REST_ADJUST_MAX_S, REST_ADJUST_STEP_S, SET_REPS_MAX,
+    validate_order, validate_record_edit, DecisionKind, HistoryFilter, HistoryPage,
+    PlannedPrescription, ProgressionTarget, SetInput, SetValues, WorkoutExercise,
+    WorkoutItemOrigin, WorkoutRecordEdit, WorkoutSession, FREE_WORKOUT_TITLE, HISTORY_PAGE_MAX,
+    REST_ADJUST_MAX_S, REST_ADJUST_STEP_S, SET_REPS_MAX,
 };
 use body_os_domain::workout::{
     progress::{ExerciseProgress, PeriodComparison},
@@ -708,6 +709,46 @@ impl AppState {
         Ok(self.db()?.workout_history(&filter)?)
     }
 
+    /// Edits a closed record as a whole (spec "Editar un entrenamiento registrado").
+    pub fn update_workout_record(
+        &self,
+        id: u32,
+        edit: WorkoutRecordEdit,
+        now: &str,
+    ) -> Result<WorkoutView, AppError> {
+        check_instant(&edit.started_at, "started_at")?;
+        let db = self.db()?;
+        let s = db
+            .workout(id)?
+            .ok_or_else(|| invalid("id", "El entrenamiento no existe."))?;
+        let valid = validate_record_edit(&s, edit, now)?;
+        if !db.update_workout_record(id, &valid, now)? {
+            return Err(invalid(
+                "session",
+                "Este entrenamiento sigue en curso: edítalo desde la pantalla de entrenamiento.",
+            ));
+        }
+        self.get_workout(id)
+    }
+
+    /// Deletes a closed record for good (spec "Eliminar un entrenamiento registrado").
+    pub fn delete_workout_record(&self, id: u32, now: &str) -> Result<(), AppError> {
+        let db = self.db()?;
+        let s = db
+            .workout(id)?
+            .ok_or_else(|| invalid("id", "El entrenamiento no existe."))?;
+        if s.is_open() {
+            return Err(invalid(
+                "session",
+                "Este entrenamiento sigue en curso: cancélalo o termínalo antes de eliminarlo.",
+            ));
+        }
+        if !db.delete_workout_record(id, now)? {
+            return Err(invalid("id", "El entrenamiento no existe."));
+        }
+        Ok(())
+    }
+
     pub(crate) fn external_and_increment(
         &self,
         exercise_id: &str,
@@ -963,6 +1004,20 @@ pub fn list_workout_history(
     filter: HistoryFilter,
 ) -> Result<HistoryPage, AppError> {
     state.list_workout_history(filter)
+}
+
+#[tauri::command]
+pub fn update_workout_record(
+    state: State<'_, AppState>,
+    id: u32,
+    edit: WorkoutRecordEdit,
+) -> Result<WorkoutView, AppError> {
+    state.update_workout_record(id, edit, &now_utc())
+}
+
+#[tauri::command]
+pub fn delete_workout_record(state: State<'_, AppState>, id: u32) -> Result<(), AppError> {
+    state.delete_workout_record(id, &now_utc())
 }
 
 #[tauri::command]
@@ -1400,5 +1455,239 @@ mod tests {
             .unwrap_err();
         assert_eq!(err.field.as_deref(), Some("from"));
         assert!(s.get_exercise_progress("Bench Press", None).is_err());
+    }
+
+    fn record_ids(s: &AppState) -> Vec<u32> {
+        s.list_workout_history(HistoryFilter {
+            limit: 50,
+            ..Default::default()
+        })
+        .unwrap()
+        .items
+        .iter()
+        .map(|w| w.id)
+        .collect()
+    }
+
+    fn as_edit(v: &WorkoutView, load: f64) -> WorkoutRecordEdit {
+        WorkoutRecordEdit {
+            started_at: v.session.started_at.clone(),
+            duration_s: v.session.duration_s.unwrap_or(60),
+            note: v.session.note.clone(),
+            exercises: v
+                .session
+                .exercises
+                .iter()
+                .map(|e| body_os_domain::workout::RecordExerciseEdit {
+                    workout_exercise_id: e.id,
+                    sets: e
+                        .sets
+                        .iter()
+                        .map(|x| body_os_domain::workout::RecordSetEdit {
+                            id: Some(x.id),
+                            input: SetInput {
+                                load: Some(load),
+                                unit: WeightUnit::Kg,
+                                reps: x.values.reps,
+                                rir: x.values.rir,
+                                ..SetInput::default()
+                            },
+                        })
+                        .collect(),
+                })
+                .collect(),
+        }
+    }
+
+    #[test]
+    fn edit_record_validates_and_marks_edited() {
+        let (s, entry) = setup();
+        start(&s, entry, "2026-12-07T10:00:00Z");
+        complete_all(&s, 0, 100.0, 8, 2, 5);
+        s.finish_workout(true, "2026-12-07T11:00:00Z").unwrap();
+        let id = record_ids(&s)[0];
+        let v = s.get_workout(id).unwrap();
+        // Scenario "Valor inválido": RIR 12 rejects the whole edit.
+        let mut bad = as_edit(&v, 10.0);
+        bad.exercises[0].sets[0].input.rir = Some(12);
+        let err = s
+            .update_workout_record(id, bad, "2026-12-11T09:00:00Z")
+            .unwrap_err();
+        assert_eq!(err.field.as_deref(), Some("exercises.0.sets.0.rir"));
+        assert_eq!(
+            s.get_workout(id).unwrap().session.exercises[0].sets[0]
+                .values
+                .load_kg,
+            Some(100.0)
+        );
+        let mut bad_instant = as_edit(&v, 10.0);
+        bad_instant.started_at = "ayer".into();
+        assert!(s
+            .update_workout_record(id, bad_instant, "2026-12-11T09:00:00Z")
+            .is_err());
+        // Scenario "Corregir una carga".
+        let after = s
+            .update_workout_record(id, as_edit(&v, 10.0), "2026-12-11T09:00:00Z")
+            .unwrap();
+        assert!(after.session.exercises[0]
+            .sets
+            .iter()
+            .all(|x| x.values.load_kg == Some(10.0)));
+        assert_eq!(
+            after.session.edited_at.as_deref(),
+            Some("2026-12-11T09:00:00Z")
+        );
+        let page = s
+            .list_workout_history(HistoryFilter {
+                limit: 10,
+                ..Default::default()
+            })
+            .unwrap();
+        assert_eq!(
+            page.items[0].edited_at.as_deref(),
+            Some("2026-12-11T09:00:00Z")
+        );
+        // The open session is edited from the workout screen, not here.
+        start(
+            &s,
+            s.add_calendar_entry(
+                NewCalendarEntry {
+                    date: TODAY.into(),
+                    kind: EntryKind::Strength,
+                    routine_id: s.get_plan().unwrap().routines[0].routine.id.into(),
+                    title: None,
+                    planned_duration_s: None,
+                    note: None,
+                },
+                "2026-12-07T12:00:00Z",
+            )
+            .unwrap()
+            .id,
+            "2026-12-07T12:00:00Z",
+        );
+        let open = s.get_active_workout().unwrap().unwrap();
+        assert!(s
+            .update_workout_record(open.session.id, as_edit(&open, 1.0), "2026-12-11T09:00:00Z")
+            .is_err());
+        assert!(s
+            .delete_workout_record(open.session.id, "2026-12-11T09:00:00Z")
+            .is_err());
+        assert!(s
+            .delete_workout_record(999, "2026-12-11T09:00:00Z")
+            .is_err());
+    }
+
+    #[test]
+    fn delete_record_reopens_entry_and_drops_target() {
+        let (s, entry) = setup();
+        let v = start(&s, entry, "2026-12-07T10:00:00Z");
+        complete_all(&s, 0, 60.0, 12, 3, 5);
+        let ex = v.session.exercises[0].id;
+        s.decide_progression(
+            ex,
+            DecisionKind::Accepted,
+            Some(62.5),
+            WeightUnit::Kg,
+            vec![10, 10, 10],
+            "2026-12-07T10:30:00Z",
+        )
+        .unwrap();
+        s.finish_workout(true, "2026-12-07T11:00:00Z").unwrap();
+        let squat = v.session.exercises[0].exercise_id.clone();
+        assert!(s.db().unwrap().exercise_target(&squat).unwrap().is_some());
+        let id = record_ids(&s)[0];
+        s.delete_workout_record(id, "2026-12-11T09:00:00Z").unwrap();
+        assert!(record_ids(&s).is_empty());
+        assert!(s.get_workout(id).is_err());
+        assert!(s.db().unwrap().exercise_target(&squat).unwrap().is_none());
+        let e = s.db().unwrap().calendar_entry(entry).unwrap().unwrap();
+        assert_eq!(e.status, EntryStatus::Pending);
+        // The entry can be started again.
+        start(&s, entry, "2026-12-11T10:00:00Z");
+    }
+
+    #[test]
+    fn derived_data_follow_edit_and_delete_but_saved_reports_do_not() {
+        use crate::dashboard::tests::train;
+        use body_os_domain::dashboard::PeriodKind;
+        use body_os_domain::exercise::{SelectionEntry, SelectionRole};
+        const NOW: &str = "2026-12-10T12:00:00Z";
+        let s = state_with_profile(GoalId::Strength, 5400);
+        s.set_muscle_exercises(
+            "pectoralis-major".into(),
+            vec![SelectionEntry {
+                exercise_id: "barbell-bench-press".into(),
+                role: SelectionRole::Reference,
+                alternative_for: None,
+            }],
+            NOW,
+        )
+        .unwrap();
+        for (i, load) in [80.0, 82.5, 85.0, 87.5].iter().enumerate() {
+            train(
+                &s,
+                &format!("2026-11-{:02}", 9 + i * 7),
+                "barbell-bench-press",
+                *load,
+                3,
+            );
+        }
+        let saved = s
+            .generate_monthly_report("2026-11", "2026-12-10", 60, NOW)
+            .unwrap();
+        let before = s.get_report(saved.id).unwrap();
+        assert_eq!(before.summary.training.sessions, 4);
+        let progress = |s: &AppState| {
+            s.get_exercise_progress("barbell-bench-press", None)
+                .unwrap()
+        };
+        let best = |s: &AppState| {
+            progress(s)
+                .points
+                .iter()
+                .filter_map(|p| p.e1rm_kg)
+                .fold(0.0, f64::max)
+        };
+        let top = best(&s);
+        assert!(top > 90.0);
+
+        // Scenario "e1RM tras corregir": the heaviest session becomes 10 kg.
+        let last = record_ids(&s)[0];
+        let v = s.get_workout(last).unwrap();
+        s.update_workout_record(last, as_edit(&v, 10.0), NOW)
+            .unwrap();
+        assert!(best(&s) < top);
+        let card = |s: &AppState| {
+            s.get_dashboard(PeriodKind::ThreeMonths, false, "2026-12-10", 60, NOW)
+                .unwrap()
+                .dimensions
+                .iter()
+                .flat_map(|d| &d.subdimensions)
+                .flat_map(|x| &x.cards)
+                .find(|c| c.key == "training:barbell-bench-press")
+                .cloned()
+                .unwrap()
+        };
+        let c = card(&s);
+        assert_eq!(c.points.len(), 4);
+        assert!(c.points.iter().all(|p| p.value < top));
+
+        // Delete the first session: one point less everywhere.
+        let first = *record_ids(&s).last().unwrap();
+        s.delete_workout_record(first, NOW).unwrap();
+        assert_eq!(progress(&s).points.len(), 3);
+        assert_eq!(card(&s).points.len(), 3);
+        let recs = s.get_recommendations("2026-12-10", 60, NOW).unwrap();
+        // Recommendations are rebuilt from the remaining records: none cites the deleted one.
+        assert!(!serde_json::to_string(&recs)
+            .unwrap()
+            .contains(&format!("\"session_id\":{first}")));
+
+        // Scenario "Informe estable": the saved report keeps its numbers; a new one does not.
+        assert_eq!(s.get_report(saved.id).unwrap(), before);
+        let again = s
+            .generate_monthly_report("2026-11", "2026-12-10", 60, NOW)
+            .unwrap();
+        assert_eq!(s.get_report(again.id).unwrap().summary.training.sessions, 3);
     }
 }

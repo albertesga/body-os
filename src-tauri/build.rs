@@ -44,6 +44,8 @@ const COMMANDS: &[&str] = &[
     "cancel_workout",
     "decide_progression",
     "list_workout_history",
+    "update_workout_record",
+    "delete_workout_record",
     "get_exercise_progress",
     "compare_exercise_periods",
     "get_training_settings",

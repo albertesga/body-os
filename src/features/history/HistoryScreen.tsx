@@ -12,44 +12,110 @@ import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared
 import { ExerciseCard } from "../workout/ExerciseCard";
 import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
 import { ProgressChart } from "./ProgressChart";
+import { RecordEditor } from "./RecordEditor";
 import { EmptyState } from "../../app/EmptyState";
 
 const PAGE = 20;
 
-function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exercise>; onBack: () => void }) {
+function editedText(utc: string): string {
+  return `Editado el ${new Date(utc).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}`;
+}
+
+function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exercise>; onBack: () => void; onChanged: (v: WorkoutView) => void; onDeleted: () => void }) {
   const { session: s, unit } = props.view;
+  const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [error, setError] = useState<string>();
+  const sets = s.exercises.reduce((n, e) => n + e.sets.length, 0);
+  const withSets = s.exercises.filter((e) => e.sets.length > 0).length;
+  const remove = async () => {
+    try {
+      await api.deleteWorkoutRecord(s.id);
+      props.onDeleted();
+    } catch (e) {
+      setError(errorMessage(e));
+      setConfirmDelete(false);
+    }
+  };
   return (
     <section className="sheet" aria-label="Detalle del entrenamiento">
       <button type="button" className="btn btn-ghost" onClick={props.onBack}>
         ← Volver al historial
       </button>
-      <h2>
-        {s.title}
-        {s.routine_version !== null ? ` · versión ${s.routine_version}` : " · libre"}
-      </h2>
+      <div className="detail-head">
+        <h2>
+          {s.title}
+          {s.routine_version !== null ? ` · versión ${s.routine_version}` : " · libre"}
+        </h2>
+        {!editing && (
+          <div className="sheet-actions">
+            <button type="button" className="btn btn-ghost" onClick={() => setEditing(true)}>
+              Editar
+            </button>
+            <button type="button" className="btn btn-ghost btn-danger" onClick={() => setConfirmDelete(true)}>
+              Eliminar
+            </button>
+          </div>
+        )}
+      </div>
       <p className="muted">
         {localDateTime(s.started_at)} · {WORKOUT_STATUS_LABELS[s.status]}
         {s.duration_s !== null ? ` · ${formatDuration(s.duration_s)}` : ""}
+        {s.edited_at ? ` · ${editedText(s.edited_at)}` : ""}
       </p>
-      {s.note && <p>{s.note}</p>}
-      <p className="muted small">Registro de solo lectura: cambiar la rutina después no lo modifica.</p>
-      <ol className="workout-exercises">
-        {s.exercises.map((e, i) => (
-          <ExerciseCard
-            key={e.id}
-            item={e}
-            detail={props.view.details.find((d) => d.workout_exercise_id === e.id)}
-            exercise={props.exercises.get(e.exercise_id)}
-            original={e.replaced_exercise_id ? props.exercises.get(e.replaced_exercise_id) : undefined}
-            alternatives={[]}
-            unit={unit}
-            index={i}
-            count={s.exercises.length}
-            readOnly
-            defaultOpen
-          />
-        ))}
-      </ol>
+      {error && (
+        <p className="banner banner-error" role="alert">
+          {error}
+        </p>
+      )}
+      {confirmDelete && (
+        <div className="banner banner-warn confirm" role="alertdialog" aria-label="Confirmar eliminar">
+          <p>
+            ¿Eliminar el entrenamiento del {localDateTime(s.started_at)}? Se borrarán {sets} {sets === 1 ? "serie" : "series"} de {withSets}{" "}
+            {withSets === 1 ? "ejercicio" : "ejercicios"}. Los informes ya generados no cambian. Esta acción no se puede deshacer.
+          </p>
+          <div className="sheet-actions">
+            <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(false)}>
+              Cancelar
+            </button>
+            <button type="button" className="btn btn-primary btn-danger" onClick={() => void remove()}>
+              Eliminar entrenamiento
+            </button>
+          </div>
+        </div>
+      )}
+      {editing ? (
+        <RecordEditor
+          view={props.view}
+          onCancel={() => setEditing(false)}
+          onSaved={(v) => {
+            setEditing(false);
+            props.onChanged(v);
+          }}
+        />
+      ) : (
+        <>
+          {s.note && <p>{s.note}</p>}
+          <p className="muted small">Cambiar la rutina después no modifica este registro. Si algo está mal, pulsa «Editar».</p>
+          <ol className="workout-exercises">
+            {s.exercises.map((e, i) => (
+              <ExerciseCard
+                key={e.id}
+                item={e}
+                detail={props.view.details.find((d) => d.workout_exercise_id === e.id)}
+                exercise={props.exercises.get(e.exercise_id)}
+                original={e.replaced_exercise_id ? props.exercises.get(e.replaced_exercise_id) : undefined}
+                alternatives={[]}
+                unit={unit}
+                index={i}
+                count={s.exercises.length}
+                readOnly
+                defaultOpen
+              />
+            ))}
+          </ol>
+        </>
+      )}
     </section>
   );
 }
@@ -337,7 +403,22 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
       {tab === "progress" ? (
         <ProgressPanel exercises={sorted} unit={unit} today={today} />
       ) : detail ? (
-        <WorkoutDetail view={detail} exercises={byId} onBack={() => setDetail(undefined)} />
+        <WorkoutDetail
+          view={detail}
+          exercises={byId}
+          onBack={() => {
+            setDetail(undefined);
+            load(0);
+          }}
+          onChanged={(v) => {
+            setDetail(v);
+            load(0);
+          }}
+          onDeleted={() => {
+            setDetail(undefined);
+            load(0);
+          }}
+        />
       ) : (
         <>
           <form className="filters" aria-label="Filtrar historial" onSubmit={(e) => e.preventDefault()}>
@@ -373,6 +454,7 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
                   <strong>{w.title}</strong>
                   {w.routine_version !== null && <span className="muted small"> · v{w.routine_version}</span>}
                   {w.status === "cancelled" && <span className="tag">Cancelado</span>}
+                  {w.edited_at && <span className="tag">Editado</span>}
                   <p className="muted small">
                     {localDateTime(w.started_at)}
                     {w.duration_s !== null ? ` · ${formatDuration(w.duration_s)}` : ""} · {w.completed_sets} series
