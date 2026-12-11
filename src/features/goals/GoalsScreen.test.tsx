@@ -109,15 +109,18 @@ describe("GoalsScreen", () => {
     });
   });
 
-  it("shows the progression ladder and marks a stage", async () => {
+  it("shows the phases, opens the current one and marks a stage", async () => {
     const { user, backend } = setup({ set_stage_reached: () => lsitDetail(4) });
     const art = await openLsit(user);
     const ladder = within(art).getByRole("region", { name: "Progresión" });
-    const items = within(ladder).getAllByRole("listitem");
+    const items = within(ladder)
+      .getAllByRole("listitem")
+      .filter((li) => li.classList.contains("phase"));
     expect(items).toHaveLength(6);
     expect(items[2]).toHaveAttribute("data-state", "reached");
-    expect(items[3]).toHaveAttribute("data-state", "next");
-    expect(items[3]).toHaveTextContent("Próximo hito");
+    expect(items[3]).toHaveAttribute("data-state", "current");
+    expect(within(items[3]!).getByRole("button", { name: /Fase 4: L-sit completo/ })).toHaveAttribute("aria-expanded", "true");
+    expect(within(items[4]!).getByRole("button", { name: /Fase 5/ })).toHaveAttribute("aria-expanded", "false");
     expect(within(ladder).getByText("Progresión orientativa, sin fuente verificada")).toBeInTheDocument();
     await user.click(within(ladder).getByRole("button", { name: "Marcar como lograda L-sit completo" }));
     await waitFor(() => expect(backend.callsTo("set_stage_reached")[0]!.args).toMatchObject({ goalId: 1, stageId: 103, reached: true }));

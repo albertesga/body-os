@@ -1,6 +1,10 @@
 // Texts of the goals screen. Progress, level, milestones and validation come from
 // Rust; these only name and format them. No points, streaks or rankings.
 import type { Criterion } from "../../ipc/bindings/Criterion";
+import type { Dose } from "../../ipc/bindings/Dose";
+import type { GoalRemaining } from "../../ipc/bindings/GoalRemaining";
+import type { Phase } from "../../ipc/bindings/Phase";
+import type { ValueRange } from "../../ipc/bindings/ValueRange";
 import type { DisplayUnit } from "../../ipc/bindings/DisplayUnit";
 import type { GoalCategory } from "../../ipc/bindings/GoalCategory";
 import type { GoalEvent } from "../../ipc/bindings/GoalEvent";
@@ -155,3 +159,56 @@ const PERF_UNITS: Record<string, DisplayUnit> = {
 };
 
 export const perfUnit = (refId: string): DisplayUnit | null => PERF_UNITS[refId] ?? null;
+
+// --- Phases: plan and what is left (values from Rust; texts here). ---
+
+
+export const ESTIMATE_NOTE = "Estimación según tu ritmo hasta ahora, no es una promesa.";
+export const AFTER_DUE_NOTE = "A este ritmo llegarías después de tu fecha objetivo.";
+export const NO_ESTIMATE = "Aún no hay datos para estimar";
+
+const range = (r: ValueRange) => (r.min === r.max ? `${r.min}` : `${r.min}–${r.max}`);
+
+/** "3–5 series × 5–15 s por lado · descanso 90 s · 3–4 días/semana". */
+export function doseText(d: Dose, rir: number | null = null): string {
+  const work = d.reps ? `${range(d.reps)} reps` : d.seconds ? `${range(d.seconds)} s` : "";
+  const parts = [`${range(d.sets)} ${d.sets.max === 1 ? "serie" : "series"} × ${work}${d.per_side ? " por lado" : ""}`];
+  if (rir !== null) parts.push(`RIR ${rir}`);
+  parts.push(`descanso ${d.rest_s} s`, `${range(d.days_per_week)} ${d.days_per_week.max === 1 ? "día" : "días"}/semana`);
+  return parts.join(" · ");
+}
+
+/** Phase title: the stage name, or the stretch "from → to" of a numeric goal. */
+export function phaseName(p: Phase, s: GoalSummary): string {
+  if (s.goal.kind === "skill") return p.name;
+  const to = valueText(s, p.to_si);
+  return p.from_si === null ? `Hasta ${to}` : `${valueText(s, p.from_si)} → ${to}`;
+}
+
+/** What is left in one phase. */
+export function phaseLeftText(p: Phase, s: GoalSummary): string {
+  if (p.state === "reached") return p.reached_at ? `Lograda ${instantText(p.reached_at)}` : "Lograda";
+  if (s.goal.kind === "skill") {
+    if (!p.criterion) return "Márcala al lograrla";
+    const unit = p.criterion.kind === "seconds" ? "s" : "reps";
+    if (p.best === null) return `Aún sin marca · objetivo ${criterionText(p.criterion)}`;
+    return `Mejor ${formatNumber(p.best)} ${unit} de ${criterionText(p.criterion)} · faltan ${formatNumber(p.left ?? 0)} ${unit} (${p.pct ?? 0} %)`;
+  }
+  if (p.state === "pending") return "Pendiente";
+  if (p.left === null) return "Sin valor actual";
+  return `Faltan ${valueText(s, p.left)}${p.pct !== null ? ` (${p.pct} %)` : ""}`;
+}
+
+/** "Fase 4 de 6 · quedan 3 fases". */
+export function remainingText(r: GoalRemaining): string {
+  if (r.total_phases === 0) return "";
+  if (r.current_phase === null) return `Todas las fases logradas (${r.total_phases})`;
+  return `Fase ${r.current_phase} de ${r.total_phases} · ${r.phases_left === 1 ? "queda 1 fase" : `quedan ${r.phases_left} fases`}`;
+}
+
+export function estimateText(r: GoalRemaining): string | null {
+  const e = r.estimate;
+  if (e.status === "estimated" && e.weeks_left !== null) return e.weeks_left === 1 ? "Una semana aprox." : `Unas ${e.weeks_left} semanas`;
+  if (e.status === "not-enough-data") return NO_ESTIMATE;
+  return null;
+}

@@ -19,18 +19,23 @@ import {
   PRACTICE_NOTE,
   PRIORITY_LABELS,
   STATUS_LABELS,
-  criterionText,
+  AFTER_DUE_NOTE,
+  ESTIMATE_NOTE,
+  estimateText,
   eventText,
   fromUnit,
   instantText,
   levelText,
   mediaUrl,
   nextText,
+  remainingText,
   sizeText,
   unmetText,
   valueText,
 } from "./labels";
 import { StageEditor, newKey, toStageInputs, type EditableStage } from "./StageEditor";
+import { PhaseList } from "./PhaseList";
+import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 
 type Busy = (f: () => Promise<GoalDetail | void>) => Promise<void>;
 
@@ -214,12 +219,14 @@ export function GoalDetailView(props: {
   onChange: (d: GoalDetail) => void;
   onBack: () => void;
   onRecordResult?: (t: TargetRef) => void;
+  onWorkoutStarted?: (w: WorkoutView) => void;
 }) {
   const { detail, today } = props;
   const s = detail.summary;
   const g = s.goal;
   const open = g.status === "active" || g.status === "paused";
   const [panel, setPanel] = useState<"none" | "attempt" | "edit" | "stages" | "milestones">("none");
+  const [attemptStage, setAttemptStage] = useState<number | null>(null);
   const [stages, setStages] = useState<EditableStage[]>([]);
   const [milestones, setMilestones] = useState("");
   const [error, setError] = useState<string>();
@@ -317,6 +324,32 @@ export function GoalDetailView(props: {
           <dt>Próximo hito</dt>
           <dd>{next ?? "—"}</dd>
         </div>
+        {s.remaining.total_phases > 0 && (
+          <div>
+            <dt>Cuánto falta</dt>
+            <dd>
+              {remainingText(s.remaining)}
+              {s.remaining.left_si !== null && g.kind !== "skill" && (
+                <span className="small"> · {s.remaining.left_si === 0 ? "Target alcanzado" : `Faltan ${valueText(s, s.remaining.left_si)}`}</span>
+              )}
+            </dd>
+          </div>
+        )}
+        {estimateText(s.remaining) && (
+          <div>
+            <dt>Estimación</dt>
+            <dd>
+              {estimateText(s.remaining)}
+              {s.remaining.estimate.status === "estimated" && <span className="muted small"> · {ESTIMATE_NOTE}</span>}
+              {s.remaining.estimate.after_due && (
+                <span className="small" role="note">
+                  {" "}
+                  {AFTER_DUE_NOTE}
+                </span>
+              )}
+            </dd>
+          </div>
+        )}
         <div>
           <dt>Intentos</dt>
           <dd>{s.attempts}</dd>
@@ -325,7 +358,14 @@ export function GoalDetailView(props: {
 
       <div className="row actions" role="toolbar" aria-label="Acciones del objetivo">
         {open && (
-          <button type="button" className="btn btn-primary" onClick={() => setPanel(panel === "attempt" ? "none" : "attempt")}>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              setAttemptStage(null);
+              setPanel(panel === "attempt" ? "none" : "attempt");
+            }}
+          >
             Registrar intento
           </button>
         )}
@@ -368,8 +408,10 @@ export function GoalDetailView(props: {
 
       {panel === "attempt" && (
         <AttemptForm
+          key={attemptStage ?? "any"}
           detail={detail}
           today={today}
+          initialStageId={attemptStage}
           onCancel={() => setPanel("none")}
           onRecordResult={g.target_ref && props.onRecordResult ? () => props.onRecordResult!(g.target_ref!) : undefined}
           onSaved={(r) => {
@@ -390,7 +432,7 @@ export function GoalDetailView(props: {
       {g.kind === "skill" && (
         <section className="ladder-section" aria-label="Progresión">
           <div className="panel-head">
-            <h3>Progresión</h3>
+            <h3>Fases</h3>
             {open && panel !== "stages" && (
               <button
                 type="button"
@@ -428,35 +470,17 @@ export function GoalDetailView(props: {
               </div>
             </>
           ) : (
-            <ol className="ladder">
-              {detail.stages.map((st) => {
-                const state = st.reached_at ? "reached" : st.id === s.skill?.next_stage_id ? "next" : "pending";
-                return (
-                  <li key={st.id} data-state={state}>
-                    <span className="ladder-mark" aria-hidden="true">
-                      {state === "reached" ? "✓" : st.position}
-                    </span>
-                    <span className="ladder-name">
-                      {st.name}
-                      {st.criterion && <span className="muted small"> · {criterionText(st.criterion)}</span>}
-                    </span>
-                    <span className="muted small">
-                      {state === "reached" ? `Lograda ${instantText(st.reached_at!)}` : state === "next" ? "Próximo hito" : "Pendiente"}
-                    </span>
-                    {open && (
-                      <button
-                        type="button"
-                        className="btn btn-ghost small"
-                        aria-label={`${st.reached_at ? "Desmarcar" : "Marcar como lograda"} ${st.name}`}
-                        onClick={() => void run(() => api.setStageReached(g.id, st.id, !st.reached_at, today))}
-                      >
-                        {st.reached_at ? "Desmarcar" : "Marcar lograda"}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
+            <PhaseList
+              detail={detail}
+              today={today}
+              open={open}
+              run={run}
+              onAttempt={(stageId) => {
+                setAttemptStage(stageId);
+                setPanel("attempt");
+              }}
+              onWorkoutStarted={props.onWorkoutStarted}
+            />
           )}
         </section>
       )}
@@ -524,6 +548,13 @@ export function GoalDetailView(props: {
               target={s.target_si}
             />
           )}
+        </section>
+      )}
+
+      {g.kind !== "skill" && (
+        <section className="ladder-section" aria-label="Fases">
+          <h3>Fases</h3>
+          <PhaseList detail={detail} today={today} open={open} run={run} onWorkoutStarted={props.onWorkoutStarted} />
         </section>
       )}
 

@@ -77,6 +77,8 @@ import type { GoalInput } from "./bindings/GoalInput";
 import type { GoalMedia } from "./bindings/GoalMedia";
 import type { GoalStatus } from "./bindings/GoalStatus";
 import type { GoalSummary } from "./bindings/GoalSummary";
+import type { PhaseRef } from "./bindings/PhaseRef";
+import type { PlanItemInput } from "./bindings/PlanItemInput";
 import type { StageInput } from "./bindings/StageInput";
 import type { DecisionInput } from "./bindings/DecisionInput";
 import type { RecommendationFeedback } from "./bindings/RecommendationFeedback";
@@ -165,6 +167,10 @@ export const api = {
     invoke<GoalDetail>("update_goal", { goalId, input, today, utcOffsetMin: utcOffsetMin() }),
   setGoalStages: (goalId: number, stages: StageInput[], today: string) =>
     invoke<GoalDetail>("set_goal_stages", { goalId, stages, today, utcOffsetMin: utcOffsetMin() }),
+  setGoalPhasePlan: (goalId: number, phase: PhaseRef, items: PlanItemInput[], today: string) =>
+    invoke<GoalDetail>("set_goal_phase_plan", { goalId, phase, items, today, utcOffsetMin: utcOffsetMin() }),
+  resetGoalPhasePlan: (goalId: number, phase: PhaseRef, today: string) =>
+    invoke<GoalDetail>("reset_goal_phase_plan", { goalId, phase, today, utcOffsetMin: utcOffsetMin() }),
   setGoalMilestones: (goalId: number, values: number[], today: string) =>
     invoke<GoalDetail>("set_goal_milestones", { goalId, values, today, utcOffsetMin: utcOffsetMin() }),
   setGoalStatus: (goalId: number, status: GoalStatus, today: string) =>

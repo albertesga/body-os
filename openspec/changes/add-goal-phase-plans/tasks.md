@@ -16,9 +16,9 @@
 
 ## 3. Interfaz
 
-- [ ] 3.1 Detalle por fases: cabecera con total y estimación, fase actual abierta, plan con bases y seguridad, verificado con tests `mockIPC` y capturas a 900 y 1440 px
-- [ ] 3.2 Editor del plan de una fase y "Volver a la pauta de la app", verificado con tests `mockIPC`
-- [ ] 3.3 Lista de objetivos con "Fase k de n" y botón "Entrenar esta fase", verificado con tests `mockIPC`
+- [x] 3.1 Detalle por fases: cabecera con total y estimación, fase actual abierta, plan con bases y seguridad, verificado con tests `mockIPC` y capturas a 900 y 1440 px
+- [x] 3.2 Editor del plan de una fase y "Volver a la pauta de la app", verificado con tests `mockIPC`
+- [x] 3.3 Lista de objetivos con "Fase k de n" y botón "Entrenar esta fase", verificado con tests `mockIPC`
 
 ## 4. Verificación
 

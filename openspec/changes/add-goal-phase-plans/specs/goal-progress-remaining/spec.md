@@ -13,7 +13,7 @@ falta del tramo en la unidad del objetivo.
 
 #### Scenario: Sin intentos
 - **WHEN** la fase actual tiene criterio de 5 repeticiones y no hay intentos
-- **THEN** muestra "Aún sin marca · objetivo 5 repeticiones"
+- **THEN** muestra "Aún sin marca · objetivo 5 reps"
 
 ### Requirement: Cuánto falta en total
 La cabecera del objetivo SHALL mostrar "Fase k de n" y cuántas fases quedan, el progreso

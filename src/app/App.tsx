@@ -176,6 +176,10 @@ export function App(props: { today?: string }) {
           key={state.goalId ?? "goals"}
           today={today}
           initialGoalId={state.goalId}
+          onWorkoutStarted={(w) => {
+            setActive(w);
+            setState({ ...state, screen: "workout" });
+          }}
           onRecordResult={(t) =>
             t.kind === "assessment" ? setState({ ...state, screen: "assessment", metricId: t.ref_id }) : void goWorkout()
           }
