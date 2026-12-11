@@ -8,7 +8,7 @@ fn run(name: &str, bytes: &[u8], mapping: Option<&Mapping>) -> Result<Prepared, 
     analyze(
         &bytes[..bytes.len().min(512)],
         name,
-        bytes,
+        std::io::Cursor::new(bytes),
         60,
         mapping,
         &NO_CANCEL,
@@ -443,7 +443,7 @@ fn cancellation_stops_the_read() {
     let r = analyze(
         data.as_bytes(),
         "w.csv",
-        data.as_bytes(),
+        std::io::Cursor::new(data.as_bytes()),
         0,
         Some(&csv_mapping("kg", Decimal::Dot)),
         &CANCEL,
@@ -589,6 +589,20 @@ impl std::io::Read for Generated {
         out[..n].copy_from_slice(&self.buf[self.pos..self.pos + n]);
         self.pos += n;
         Ok(n)
+    }
+}
+
+impl std::io::Seek for Generated {
+    fn seek(&mut self, to: std::io::SeekFrom) -> std::io::Result<u64> {
+        match to {
+            std::io::SeekFrom::Start(0) => {
+                self.next = 0;
+                self.buf.clear();
+                self.pos = 0;
+                Ok(0)
+            }
+            _ => Err(std::io::Error::other("only rewinding is supported")),
+        }
     }
 }
 

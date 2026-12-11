@@ -14,6 +14,7 @@ export const KIND_LABEL: Record<DataKind, string> = {
   active_energy: "Energía activa",
   exercise_time: "Tiempo de ejercicio",
   activity: "Actividades (entrenamientos)",
+  sleep: "Sueño (noches estimadas por el dispositivo)",
 };
 
 /** Kinds the user can map a column to (activities come only from activity files). */
@@ -73,10 +74,14 @@ export function valueText(kind: DataKind, v: number): string {
       return `${formatNumber(Math.round(v / 4.184))} kcal`;
     case "exercise_time":
       return `${formatNumber(Math.round(v / 60))} min`;
+    case "sleep":
+      return durationText(v);
     default:
       return formatNumber(v);
   }
 }
+
+export const SLEEP_NOTE = "Estimaciones del dispositivo. No diagnostican; ante problemas de sueño consulta a un profesional. El Apple Watch solo registra despertares entre fases de sueño, así que «Despierto» puede quedarse corto.";
 
 export function durationText(s: number): string {
   const m = Math.round(s / 60);

@@ -66,6 +66,36 @@ pub struct NewActivity {
     pub natural_key: String,
 }
 
+#[derive(Debug, Clone)]
+pub struct NewSleep {
+    pub local_day: String,
+    pub source_name: String,
+    pub in_bed_s: i64,
+    pub asleep_s: i64,
+    pub core_s: i64,
+    pub deep_s: i64,
+    pub rem_s: i64,
+    pub unspecified_s: i64,
+    pub awake_s: i64,
+    pub sessions: u32,
+    pub natural_key: String,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SleepRow {
+    pub batch_id: u32,
+    pub local_day: String,
+    pub source_name: String,
+    pub in_bed_s: i64,
+    pub asleep_s: i64,
+    pub core_s: i64,
+    pub deep_s: i64,
+    pub rem_s: i64,
+    pub unspecified_s: i64,
+    pub awake_s: i64,
+    pub sessions: u32,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct KindTally {
     pub inserted: u64,
@@ -206,6 +236,14 @@ impl Db {
         lookup_in(&conn, "imported_sample", "value_si", keys, &mut out)?;
         lookup_in(&conn, "imported_daily", "value_si", keys, &mut out)?;
         lookup_in(&conn, "imported_activity", "duration_s", keys, &mut out)?;
+        // Sleep is compared by time asleep, or in bed when the source has no asleep time.
+        lookup_in(
+            &conn,
+            "imported_sleep",
+            "CASE WHEN asleep_s > 0 THEN asleep_s ELSE in_bed_s END",
+            keys,
+            &mut out,
+        )?;
         Ok(out)
     }
 
@@ -231,6 +269,19 @@ impl Db {
         samples: &[NewSample],
         daily: &[NewDaily],
         activities: &[NewActivity],
+        counts: &dyn Fn(&CommitOutcome) -> String,
+    ) -> Result<CommitOutcome> {
+        self.commit_import_with_sleep(batch, samples, daily, activities, &[], counts)
+    }
+
+    /// Same as [`Db::commit_import`], with nights of sleep.
+    pub fn commit_import_with_sleep(
+        &self,
+        batch: &NewBatch,
+        samples: &[NewSample],
+        daily: &[NewDaily],
+        activities: &[NewActivity],
+        sleep: &[NewSleep],
         counts: &dyn Fn(&CommitOutcome) -> String,
     ) -> Result<CommitOutcome> {
         let mut conn = self.conn();
@@ -367,6 +418,43 @@ impl Db {
                 note(&mut out, "activity", n, ex, a.duration_s, &a.start_at);
             }
         }
+        {
+            let mut ins = tx.prepare(
+                "INSERT INTO imported_sleep (batch_id, local_day, source_name, in_bed_s, asleep_s, core_s, deep_s, rem_s, unspecified_s, awake_s, sessions, natural_key)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12) ON CONFLICT (natural_key) DO NOTHING",
+            )?;
+            let mut get = tx.prepare(
+                "SELECT CASE WHEN asleep_s > 0 THEN asleep_s ELSE in_bed_s END FROM imported_sleep WHERE natural_key = ?1",
+            )?;
+            for n in sleep {
+                let c = ins.execute(params![
+                    batch_id,
+                    n.local_day,
+                    n.source_name,
+                    n.in_bed_s,
+                    n.asleep_s,
+                    n.core_s,
+                    n.deep_s,
+                    n.rem_s,
+                    n.unspecified_s,
+                    n.awake_s,
+                    n.sessions,
+                    n.natural_key
+                ])?;
+                let ex = if c == 0 {
+                    get.query_row([&n.natural_key], |r| r.get::<_, f64>(0))
+                        .optional()?
+                } else {
+                    None
+                };
+                let v = if n.asleep_s > 0 {
+                    n.asleep_s
+                } else {
+                    n.in_bed_s
+                } as f64;
+                note(&mut out, "sleep", c, ex, v, &n.local_day);
+            }
+        }
         let inserted: u64 = out.per_kind.values().map(|t| t.inserted).sum();
         if inserted == 0 {
             // Nothing new: roll back so no empty batch is recorded.
@@ -391,6 +479,7 @@ impl Db {
                     (SELECT COUNT(*) FROM imported_sample s WHERE s.batch_id = b.id)
                   + (SELECT COUNT(*) FROM imported_daily d WHERE d.batch_id = b.id)
                   + (SELECT COUNT(*) FROM imported_activity a WHERE a.batch_id = b.id)
+                  + (SELECT COUNT(*) FROM imported_sleep l WHERE l.batch_id = b.id)
              FROM import_batch b ORDER BY b.id DESC",
         )?;
         let rows = stmt
@@ -431,7 +520,12 @@ impl Db {
             return Ok(false);
         }
         tx.execute("UPDATE import_batch SET deleting = 1 WHERE id = ?1", [id])?;
-        for t in ["imported_sample", "imported_daily", "imported_activity"] {
+        for t in [
+            "imported_sample",
+            "imported_daily",
+            "imported_activity",
+            "imported_sleep",
+        ] {
             tx.execute(&format!("DELETE FROM {t} WHERE batch_id = ?1"), [id])?;
         }
         tx.execute(
@@ -491,6 +585,33 @@ impl Db {
         Ok(rows)
     }
 
+    /// Latest nights (newest first), at most `limit`.
+    pub fn imported_sleep(&self, limit: u32) -> Result<Vec<SleepRow>> {
+        let conn = self.conn();
+        let mut stmt = conn.prepare(
+            "SELECT batch_id, local_day, source_name, in_bed_s, asleep_s, core_s, deep_s, rem_s, unspecified_s, awake_s, sessions
+             FROM imported_sleep ORDER BY local_day DESC, id DESC LIMIT ?1",
+        )?;
+        let rows = stmt
+            .query_map([limit], |r| {
+                Ok(SleepRow {
+                    batch_id: r.get(0)?,
+                    local_day: r.get(1)?,
+                    source_name: r.get(2)?,
+                    in_bed_s: r.get(3)?,
+                    asleep_s: r.get(4)?,
+                    core_s: r.get(5)?,
+                    deep_s: r.get(6)?,
+                    rem_s: r.get(7)?,
+                    unspecified_s: r.get(8)?,
+                    awake_s: r.get(9)?,
+                    sessions: r.get(10)?,
+                })
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        Ok(rows)
+    }
+
     pub fn imported_activities(&self, limit: u32) -> Result<Vec<ActivityRow>> {
         let conn = self.conn();
         let mut stmt = conn.prepare(&format!(
@@ -505,7 +626,7 @@ impl Db {
     pub fn count_imported_rows(&self) -> Result<u64> {
         let conn = self.conn();
         let n: i64 = conn.query_row(
-            "SELECT (SELECT COUNT(*) FROM imported_sample) + (SELECT COUNT(*) FROM imported_daily) + (SELECT COUNT(*) FROM imported_activity)",
+            "SELECT (SELECT COUNT(*) FROM imported_sample) + (SELECT COUNT(*) FROM imported_daily) + (SELECT COUNT(*) FROM imported_activity) + (SELECT COUNT(*) FROM imported_sleep)",
             [],
             |r| r.get(0),
         )?;
@@ -762,5 +883,64 @@ mod tests {
             .imported_activities_between("2026-03-02T00:00:00Z", "2026-03-03T00:00:00Z")
             .unwrap()
             .is_empty());
+    }
+
+    fn night(day: &str, asleep: i64) -> NewSleep {
+        NewSleep {
+            local_day: day.into(),
+            source_name: "Watch".into(),
+            in_bed_s: asleep + 1800,
+            asleep_s: asleep,
+            core_s: asleep / 2,
+            deep_s: asleep / 4,
+            rem_s: asleep / 4,
+            unspecified_s: 0,
+            awake_s: 600,
+            sessions: 1,
+            natural_key: format!("{:0>64}", day.replace('-', "")),
+        }
+    }
+
+    #[test]
+    fn sleep_is_stored_deduplicated_and_deleted_with_its_batch() {
+        let db = Db::open_in_memory().unwrap();
+        let nights = [night("2026-03-01", 25_200), night("2026-03-02", 27_000)];
+        let out = db
+            .commit_import_with_sleep(&batch(), &[], &[], &[], &nights, &counts)
+            .unwrap();
+        assert_eq!(out.per_kind["sleep"].inserted, 2);
+        assert_eq!(db.imported_sleep(10).unwrap().len(), 2);
+        assert_eq!(db.count_imported_rows().unwrap(), 2);
+        assert_eq!(db.list_import_batches().unwrap()[0].live_rows, 2);
+
+        // Same nights again: exact duplicates, no new batch.
+        let again = db
+            .commit_import_with_sleep(&batch(), &[], &[], &[], &nights, &counts)
+            .unwrap();
+        assert_eq!(again.batch_id, None);
+        assert_eq!(again.per_kind["sleep"].exact, 2);
+
+        // Same night with another value: conflict, original kept.
+        let mut other = night("2026-03-01", 20_000);
+        other.natural_key = nights[0].natural_key.clone();
+        let c = db
+            .commit_import_with_sleep(&batch(), &[], &[], &[], &[other], &counts)
+            .unwrap();
+        assert_eq!(c.per_kind["sleep"].conflicts, 1);
+        let keys: Vec<String> = nights.iter().map(|n| n.natural_key.clone()).collect();
+        assert_eq!(
+            db.existing_import_values(&keys).unwrap()[&keys[0]],
+            25_200.0
+        );
+
+        // Rows are immutable and only go with their batch.
+        assert!(db
+            .execute_raw("UPDATE imported_sleep SET asleep_s = 1")
+            .is_err());
+        assert!(db.execute_raw("DELETE FROM imported_sleep").is_err());
+        let id = db.list_import_batches().unwrap()[0].id;
+        assert!(db.delete_import_batch(id, "t").unwrap());
+        assert_eq!(db.imported_sleep(10).unwrap().len(), 0);
+        assert_eq!(db.list_import_batches().unwrap()[0].live_rows, 0);
     }
 }

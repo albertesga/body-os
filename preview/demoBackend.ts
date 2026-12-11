@@ -13,6 +13,7 @@ import { mockPlanState } from "../src/test/planFixtures";
 import { ALL_RECS, SETTINGS, view } from "../src/test/recommendations";
 import annualJson from "../src/test/reports/annual.json";
 import monthlyJson from "../src/test/reports/monthly.json";
+import { ANALYSIS, BATCH, DUPS_CLEAN, INTEGRATIONS, NIGHT, RESULT, SLEEP_BATCH } from "../src/test/importsFixtures";
 import { mockWorkoutState } from "../src/test/workoutFixtures";
 
 type Handler = (a: Record<string, unknown>) => unknown;
@@ -82,6 +83,22 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     get_readiness_check: () => readiness,
     submit_readiness_check: (a) => (readiness = { checked_on: a.today, flagged: a.flagged, outcome: "clear" }),
     get_metric_history: (a) => ({ metric: LIB.catalog.metrics.find((m) => m.id === a.metricId), measurements: [], threshold: null, latest: [] }),
+    pick_import_file: () => ({
+      ...ANALYSIS,
+      adapter_id: "apple_health_export",
+      adapter_label: "Apple Health (exportación)",
+      file_name: "export.zip",
+      notices: ["37 registros son de tipos que Body OS no importa y se han omitido."],
+      kinds: [...ANALYSIS.kinds, { kind: "sleep", rows: 30n, records: 30n, daily: false }],
+    }),
+    check_import_duplicates: () => DUPS_CLEAN,
+    confirm_import: () => RESULT,
+    cancel_import: () => null,
+    list_import_batches: () => [SLEEP_BATCH, BATCH],
+    list_imported_sleep: () => [NIGHT],
+    get_imported_series: () => ({ kind: "body_mass", unit: "kg", daily: false, points: [] }),
+    list_imported_activities: () => [],
+    list_integrations: () => INTEGRATIONS,
     compare_assessment_months: (a) => ({ month_a: a.monthA, month_b: a.monthB, rows: [] }),
   };
   return mockBackend(

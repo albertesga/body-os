@@ -2,7 +2,7 @@
 //! order, inside its own transaction. A database newer than this binary is left
 //! untouched.
 
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 
 use crate::{Result, StorageError};
 
@@ -18,6 +18,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0008_reports.sql"),
     include_str!("../migrations/0009_recommendations.sql"),
     include_str!("../migrations/0010_imports.sql"),
+    include_str!("../migrations/0011_imported_sleep.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -34,13 +35,34 @@ pub(crate) fn migrate(conn: &mut Connection) -> Result<()> {
             supported: CURRENT_SCHEMA_VERSION,
         });
     }
-    for (index, sql) in MIGRATIONS.iter().enumerate().skip(found as usize) {
-        let tx = conn.transaction()?;
-        tx.execute_batch(sql)?;
-        tx.pragma_update(None, "user_version", index as u32 + 1)?;
-        tx.commit()?;
+    if found == CURRENT_SCHEMA_VERSION {
+        return Ok(());
     }
-    Ok(())
+    // Table rebuilds (SQLite cannot alter a CHECK) need foreign keys off, and the
+    // pragma only works outside a transaction. They are checked before restoring.
+    let fk_was_on: bool = conn.pragma_query_value(None, "foreign_keys", |r| r.get(0))?;
+    conn.pragma_update(None, "foreign_keys", false)?;
+    let result = (|| -> Result<()> {
+        for (index, sql) in MIGRATIONS.iter().enumerate().skip(found as usize) {
+            let tx = conn.transaction()?;
+            tx.execute_batch(sql)?;
+            let broken: Option<String> = tx
+                .query_row("PRAGMA foreign_key_check", [], |r| r.get(0))
+                .optional()?;
+            if let Some(table) = broken {
+                return Err(StorageError::Corrupt(format!(
+                    "migration {} left a broken foreign key in {table}",
+                    index + 1
+                )));
+            }
+            tx.pragma_update(None, "user_version", index as u32 + 1)?;
+            tx.commit()?;
+        }
+        Ok(())
+    })();
+    let restored = conn.pragma_update(None, "foreign_keys", fk_was_on);
+    result?;
+    Ok(restored?)
 }
 
 #[cfg(test)]
@@ -291,7 +313,7 @@ mod tests {
         }
         let db = Db::open(&path).unwrap();
         assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
-        assert_eq!(CURRENT_SCHEMA_VERSION, 10);
+        assert_eq!(CURRENT_SCHEMA_VERSION, 11);
         assert_eq!(db.list_reports().unwrap().len(), 1);
         assert_eq!(db.count_imported_rows().unwrap(), 0);
         assert!(db.list_import_batches().unwrap().is_empty());
@@ -386,6 +408,42 @@ mod tests {
             .is_err());
         assert!(db
             .execute_raw("INSERT INTO goal_media (attempt_id, kind, mime, file_name, size_bytes, created_at) VALUES (1, 'photo', 'application/x-sh', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg', 1, 't')")
+            .is_err());
+    }
+
+    #[test]
+    fn upgrade_from_version_10_keeps_batches_and_adds_sleep() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v10.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            conn.pragma_update(None, "foreign_keys", true).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..10] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 10).unwrap();
+            tx.execute("INSERT INTO import_batch (adapter_id, file_name, file_sha256, file_bytes, source_name, consent, counts, imported_at) VALUES ('csv', 'a.csv', ?1, 10, 'Scale', '[\"body_mass\"]', '{}', 't')", ["a".repeat(64)]).unwrap();
+            tx.execute("INSERT INTO imported_sample (batch_id, kind, start_at, local_day, value_si, raw_value, raw_unit, source_name, natural_key) VALUES (1, 'body_mass', 't', '2026-01-01', 80, '80', 'kg', 'Scale', ?1)", ["b".repeat(64)]).unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
+        let batches = db.list_import_batches().unwrap();
+        assert_eq!(batches.len(), 1);
+        assert_eq!(batches[0].live_rows, 1);
+        assert_eq!(db.count_imported_rows().unwrap(), 1);
+        // The batch is still protected and the new adapter id is accepted.
+        assert!(db
+            .execute_raw("DELETE FROM import_batch WHERE id = 1")
+            .is_err());
+        assert!(db
+            .execute_raw("DELETE FROM imported_sample WHERE batch_id = 1")
+            .is_err());
+        let ok = format!("INSERT INTO import_batch (adapter_id, file_name, file_sha256, file_bytes, source_name, consent, counts, imported_at) VALUES ('apple_health_export', 'e.zip', '{}', 1, 'Health', '[]', '{{}}', 't')", "c".repeat(64));
+        db.execute_raw(&ok).unwrap();
+        assert!(db
+            .execute_raw("INSERT INTO import_batch (adapter_id, file_name, file_sha256, file_bytes, source_name, consent, counts, imported_at) VALUES ('other', 'e.zip', 'x', 1, 'Health', '[]', '{}', 't')")
             .is_err());
     }
 }

@@ -104,6 +104,7 @@
     "allow-delete-import-batch",
     "allow-get-imported-series",
     "allow-list-imported-activities",
+    "allow-list-imported-sleep",
     "allow-get-imported-comparison",
     "allow-list-integrations"
   ]

@@ -6,6 +6,7 @@
 //! name. Nothing here touches manually entered data.
 
 pub mod adapter;
+pub mod apple;
 pub mod csv_fmt;
 pub mod error;
 pub mod fit_fmt;
@@ -13,6 +14,7 @@ pub mod gpx;
 pub mod json_fmt;
 pub mod model;
 pub mod prepare;
+pub mod sleep;
 pub mod table;
 pub mod tcx;
 pub mod timestamps;
@@ -22,7 +24,9 @@ mod xmlutil;
 pub use adapter::{adapters, detect, FormatAdapter, ReadOptions};
 pub use error::ImportError;
 pub use model::*;
-pub use prepare::{activity_key, analyze, daily_key, sample_key, DailyAgg, Prepared, PreviewRow};
+pub use prepare::{
+    activity_key, analyze, daily_key, sample_key, sleep_key, DailyAgg, Prepared, PreviewRow,
+};
 
 /// Product limits (not scientific ones): what the app is willing to read in one file.
 pub mod limits {
@@ -31,8 +35,12 @@ pub mod limits {
     pub const MAX_JSON_BYTES: u64 = 32 * 1024 * 1024;
     pub const MAX_FIT_BYTES: u64 = 16 * 1024 * 1024;
     pub const MAX_XML_BYTES: u64 = 256 * 1024 * 1024;
+    /// Uncompressed size of the XML inside an Apple Health export (what is really read).
+    pub const MAX_APPLE_XML_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+    /// Sleep intervals kept in memory before folding them into nights.
+    pub const MAX_SLEEP_INTERVALS: usize = 500_000;
     /// Records read from one file (dense samples included).
-    pub const MAX_RECORDS: u64 = 20_000_000;
+    pub const MAX_RECORDS: u64 = 100_000_000;
     /// Rows that would be stored from one file (sparse samples, daily aggregates, activities).
     pub const MAX_STORED_ROWS: usize = 500_000;
     pub const MAX_XML_DEPTH: usize = 64;

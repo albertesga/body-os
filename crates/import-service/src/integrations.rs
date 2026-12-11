@@ -114,6 +114,21 @@ pub fn list_integrations(
                 "Garmin, Polar, Strava y otros (exportación de actividad)",
                 &["Actividades"],
             ),
+            "apple_health_export" => (
+                "App Salud del iPhone: Exportar todos los datos de salud (export.zip)",
+                &[
+                    "FC",
+                    "FC en reposo",
+                    "VO2max",
+                    "HRV (SDNN)",
+                    "Pasos",
+                    "Distancia",
+                    "Entrenos",
+                    "Energía activa",
+                    "Tiempo de ejercicio",
+                    "Sueño",
+                ],
+            ),
             _ => (
                 "Garmin y otros relojes (archivo original de la actividad)",
                 &["Actividades"],
@@ -134,28 +149,19 @@ pub fn list_integrations(
                 "Lee solo el archivo que eliges cada vez".into(),
                 "Sin red".into(),
             ],
-            config: vec!["Sin configuración: eliges el archivo y confirmas qué importar".into()],
+            config: if a.id() == "apple_health_export" {
+                vec![
+                    "En el iPhone: Salud, tu foto, «Exportar todos los datos de salud».".into(),
+                    "Comparte el .zip con este Mac (AirDrop o Archivos).".into(),
+                    "El archivo puede pesar cientos de MB: se lee sin descomprimirlo en disco."
+                        .into(),
+                    "Eliges el archivo y confirmas qué importar; el sueño se marca aparte.".into(),
+                ]
+            } else {
+                vec!["Sin configuración: eliges el archivo y confirmas qué importar".into()]
+            },
         });
     }
-    out.push(planned(
-        "apple_health_export",
-        "Apple Health (exportación XML)",
-        "App Salud del iPhone: Exportar todos los datos de salud",
-        IntegrationMethod::File,
-        "Llega en la fase 2 de importación.",
-        &[
-            "FC",
-            "FC en reposo",
-            "VO2max",
-            "HRV (SDNN)",
-            "Pasos",
-            "Distancia",
-            "Entrenos",
-            "Energía activa",
-            "Tiempo de ejercicio",
-            "Sueño",
-        ],
-    ));
     out.push(planned("healthkit_direct", "Apple Health y Apple Watch (conexión directa)", "HealthKit", IntegrationMethod::CompanionApp, "HealthKit no tiene almacén en macOS: Apple documenta que un Mac no puede leer ni escribir sus datos. Solo sería posible con una app iOS propia.", &[]));
     out.push(planned(
         "garmin_api",

@@ -94,6 +94,7 @@ const COMMANDS: &[&str] = &[
     "delete_import_batch",
     "get_imported_series",
     "list_imported_activities",
+    "list_imported_sleep",
     "get_imported_comparison",
     "list_integrations",
 ];

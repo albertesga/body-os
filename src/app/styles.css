@@ -770,7 +770,12 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .imp-batch[data-deleted] { opacity: 0.6; }
 .imp-batch-head { display: flex; flex-direction: column; gap: 2px; }
 .imp-data { display: flex; flex-direction: column; gap: 12px; }
-.imp-sources { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; }
+.imp-sources-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.imp-source { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-elev-2); }
+.imp-source[data-status="not_available"] { opacity: 0.85; }
+.imp-source h3 { margin: 0; font-size: 1rem; flex: 1; }
+.imp-source .row { display: flex; align-items: center; gap: 8px; }
+.imp-source .btn { align-self: flex-start; }
 .imp-map { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
 .imp-map > .btn { align-self: flex-start; }
 @media (max-width: 900px) { .imports { padding: 14px 12px 32px; } .imp-table { display: block; overflow-x: auto; } }

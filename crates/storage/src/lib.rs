@@ -25,7 +25,7 @@ pub use dashboard::SessionExerciseSets;
 pub use goals::{DetailsUpdate, MediaFile, NewEvent, NewGoal};
 pub use imports::{
     ActivityRow, BatchRow, CommitOutcome, Conflict, DailyRow, KindTally, NewActivity, NewBatch,
-    NewDaily, NewSample, SampleRow,
+    NewDaily, NewSample, NewSleep, SampleRow, SleepRow,
 };
 pub use migrations::{CURRENT_SCHEMA_VERSION, MIGRATIONS};
 pub use recommend::{DecisionInsert, SessionSummaryRow};

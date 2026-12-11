@@ -12,6 +12,7 @@ use body_os_import::{DataKind, Mapping};
 use body_os_import_service::{
     self as svc, ActivityView, BatchMeta, ComparisonMetric, ComparisonView, ConfirmInput,
     DuplicateReport, ImportAnalysis, ImportResult, IntegrationInfo, SeriesView, ServiceError,
+    SleepNightView,
 };
 use tauri::{Manager, State};
 
@@ -70,8 +71,8 @@ pub async fn pick_import_file(
         .set_parent(&window)
         .set_title("Importar datos")
         .add_filter(
-            "Datos (CSV, JSON, GPX, TCX, FIT)",
-            &["csv", "json", "gpx", "tcx", "fit"],
+            "Datos (CSV, JSON, GPX, TCX, FIT, Apple Health ZIP o XML)",
+            &["csv", "json", "gpx", "tcx", "fit", "zip", "xml"],
         )
         .blocking_pick_file();
     let Some(picked) = picked else {
@@ -173,6 +174,14 @@ pub fn list_imported_activities(
     limit: Option<u32>,
 ) -> Result<Vec<ActivityView>, AppError> {
     Ok(svc::imported_activities(state.db()?, limit)?)
+}
+
+#[tauri::command]
+pub fn list_imported_sleep(
+    state: State<'_, AppState>,
+    limit: Option<u32>,
+) -> Result<Vec<SleepNightView>, AppError> {
+    Ok(svc::imported_sleep(state.db()?, limit)?)
 }
 
 #[tauri::command]

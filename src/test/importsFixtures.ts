@@ -2,6 +2,8 @@ import type { BatchMeta } from "../ipc/bindings/BatchMeta";
 import type { DuplicateReport } from "../ipc/bindings/DuplicateReport";
 import type { ImportAnalysis } from "../ipc/bindings/ImportAnalysis";
 import type { ImportResult } from "../ipc/bindings/ImportResult";
+import type { IntegrationInfo } from "../ipc/bindings/IntegrationInfo";
+import type { SleepNightView } from "../ipc/bindings/SleepNightView";
 
 export const ANALYSIS: ImportAnalysis = {
   token: "tok1",
@@ -74,3 +76,64 @@ export const BATCH: BatchMeta = {
   deleted_at: null,
   live_rows: 2,
 };
+
+export const NIGHT: SleepNightView = {
+  batch_id: 4,
+  local_day: "2026-03-02",
+  source_name: "Apple Watch",
+  in_bed_s: 29400,
+  asleep_s: 27000,
+  core_s: 14400,
+  deep_s: 5400,
+  rem_s: 7200,
+  unspecified_s: 0,
+  awake_s: 1200,
+  sessions: 1,
+};
+
+export const SLEEP_BATCH: BatchMeta = {
+  id: 4,
+  adapter_id: "apple_health_export",
+  file_name: "export.zip",
+  sha256: "ef".repeat(32),
+  size_bytes: 5e8,
+  source_name: "Apple Health",
+  consent: ["body_mass", "sleep"],
+  inserted: { body_mass: 1, sleep: 1 },
+  imported_at: "2026-12-11T10:00:00Z",
+  first_at: "2026-03-02T00:00:00Z",
+  last_at: "2026-03-02T07:00:00Z",
+  deleted_at: null,
+  live_rows: 2,
+};
+
+export const INTEGRATIONS: IntegrationInfo[] = [
+  {
+    id: "apple_health_export",
+    name: "Archivo Apple Health (exportación)",
+    source: "App Salud del iPhone: Exportar todos los datos de salud (export.zip)",
+    data_types: ["Pasos", "Sueño"],
+    status: "available",
+    status_reason: null,
+    method: "file",
+    last_import: "2026-12-11T10:00:00Z",
+    last_error: null,
+    sync: "off",
+    permissions: ["Lee solo el archivo que eliges cada vez", "Sin red"],
+    config: ["En el iPhone: Salud, tu foto, «Exportar todos los datos de salud»."],
+  },
+  {
+    id: "healthkit_direct",
+    name: "Apple Health y Apple Watch (conexión directa)",
+    source: "HealthKit",
+    data_types: [],
+    status: "not_available",
+    status_reason: "HealthKit no tiene almacén en macOS.",
+    method: "companion_app",
+    last_import: null,
+    last_error: null,
+    sync: "off",
+    permissions: ["Ninguno concedido"],
+    config: [],
+  },
+];

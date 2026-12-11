@@ -9,10 +9,11 @@ use body_os_domain::dashboard::validate_offset;
 use body_os_import::limits::MAX_FILE_BYTES;
 use body_os_import::timestamps::{from_unix, unix_of};
 use body_os_import::{
-    activity_key, analyze, daily_key, detect, sample_key, ActivityIn, ColumnInfo, DataKind,
-    ImportError, Kind, Mapping, Prepared, RejectCount, RejectReason, SampleIn,
+    activity_key, analyze, daily_key, detect, sample_key, sleep_key, ActivityIn, ColumnInfo,
+    DataKind, ImportError, Kind, Mapping, Prepared, RejectCount, RejectReason, SampleIn,
+    SleepNight,
 };
-use body_os_storage::{Db, NewActivity, NewBatch, NewDaily, NewSample};
+use body_os_storage::{Db, NewActivity, NewBatch, NewDaily, NewSample, NewSleep};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -160,6 +161,9 @@ fn data_kind_of(id: &str) -> Option<DataKind> {
     if id == "activity" {
         return Some(DataKind::Activity);
     }
+    if id == "sleep" {
+        return Some(DataKind::Sleep);
+    }
     Kind::parse(id).map(DataKind::of)
 }
 
@@ -187,6 +191,12 @@ fn notices(p: &Prepared, file_name: &str) -> Vec<String> {
     {
         n.push("El archivo FIT no contiene ninguna sesión de actividad (por ejemplo, es un archivo de monitorización).".into());
     }
+    if p.ignored > 0 {
+        n.push(format!(
+            "{} registros son de tipos que Body OS no importa y se han omitido.",
+            p.ignored
+        ));
+    }
     if p.activities.iter().any(|a| a.origin_note.is_some()) {
         n.push("Algunas actividades tienen duración o distancia calculadas a partir del archivo; la ficha lo indica.".into());
     }
@@ -200,7 +210,7 @@ fn view(s: &Staged) -> ImportAnalysis {
         .iter()
         .map(|(k, n)| {
             let (records, daily) = match k {
-                DataKind::Activity => (*n, false),
+                DataKind::Activity | DataKind::Sleep => (*n, false),
                 other => {
                     let kind = Kind::parse(other.as_str()).expect("kind id");
                     if kind.is_dense() {
@@ -532,7 +542,19 @@ impl Workspace {
                 activities.push(new_activity(a));
             }
         }
-        if samples.is_empty() && daily.is_empty() && activities.is_empty() && probable_skipped == 0
+        let mut sleep = Vec::new();
+        for n in &p.sleep {
+            if consent.contains(&DataKind::Sleep) {
+                sleep.push(new_sleep(n));
+            } else {
+                *not_consented.entry(DataKind::Sleep).or_default() += 1;
+            }
+        }
+        if samples.is_empty()
+            && daily.is_empty()
+            && activities.is_empty()
+            && sleep.is_empty()
+            && probable_skipped == 0
         {
             return Err(invalid(
                 "kinds",
@@ -568,7 +590,8 @@ impl Workspace {
             })
             .to_string()
         };
-        let out = db.commit_import(&batch, &samples, &daily, &activities, &counts)?;
+        let out =
+            db.commit_import_with_sleep(&batch, &samples, &daily, &activities, &sleep, &counts)?;
 
         let mut per_kind = Vec::new();
         for k in &consent {
@@ -634,6 +657,22 @@ fn new_sample(x: &SampleIn) -> NewSample {
     }
 }
 
+fn new_sleep(n: &SleepNight) -> NewSleep {
+    NewSleep {
+        local_day: n.local_day.clone(),
+        source_name: n.source_name.clone(),
+        in_bed_s: n.in_bed_s,
+        asleep_s: n.asleep_s,
+        core_s: n.core_s,
+        deep_s: n.deep_s,
+        rem_s: n.rem_s,
+        unspecified_s: n.unspecified_s,
+        awake_s: n.awake_s,
+        sessions: n.sessions,
+        natural_key: sleep_key(n),
+    }
+}
+
 fn new_activity(a: &ActivityIn) -> NewActivity {
     NewActivity {
         sport: a.sport.clone(),
@@ -668,6 +707,7 @@ fn classify(db: &Db, p: &Prepared) -> Result<Classification, ServiceError> {
     keys.extend(p.samples.iter().map(sample_key));
     keys.extend(p.daily.iter().map(daily_key));
     keys.extend(p.activities.iter().map(activity_key));
+    keys.extend(p.sleep.iter().map(sleep_key));
     let existing = db.existing_import_values(&keys)?;
     let mut c = Classification {
         tally: BTreeMap::new(),
@@ -718,6 +758,20 @@ fn classify(db: &Db, p: &Prepared) -> Result<Classification, ServiceError> {
             &activity_key(a),
             a.duration_s,
             &a.start_utc,
+        );
+    }
+    for n in &p.sleep {
+        let v = if n.asleep_s > 0 {
+            n.asleep_s
+        } else {
+            n.in_bed_s
+        };
+        note(
+            &mut c,
+            DataKind::Sleep,
+            &sleep_key(n),
+            v as f64,
+            &n.local_day,
         );
     }
     // Probable duplicates among new activities: another source, nearly the same start and length.

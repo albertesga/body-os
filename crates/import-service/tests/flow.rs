@@ -562,7 +562,7 @@ fn integrations_are_honest_and_sync_is_off() {
     let ws = Workspace::new();
     let list = list_integrations(&db, &ws.last_errors()).unwrap();
     let get = |id: &str| list.iter().find(|i| i.id == id).unwrap();
-    for id in ["csv", "json", "gpx", "tcx", "fit"] {
+    for id in ["csv", "json", "gpx", "tcx", "fit", "apple_health_export"] {
         assert_eq!(
             (get(id).status, get(id).method),
             (IntegrationStatus::Available, IntegrationMethod::File)
@@ -699,7 +699,9 @@ fn capability_and_csp_grant_no_files_network_or_dialogs() {
 
 #[test]
 fn migration_stores_no_credentials() {
-    let sql = read("crates/storage/migrations/0010_imports.sql").to_lowercase();
+    let sql = (read("crates/storage/migrations/0010_imports.sql")
+        + &read("crates/storage/migrations/0011_imported_sleep.sql"))
+        .to_lowercase();
     // Comments aside, no column that could hold a secret.
     let code: String = sql
         .lines()
@@ -782,4 +784,68 @@ fn daily_totals_of_two_sources_stay_separate() {
         ],
         "never summed"
     );
+}
+
+const APPLE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
+<HealthData locale="es_ES">
+ <Record type="HKQuantityTypeIdentifierBodyMass" sourceName="Scale" unit="kg" startDate="2026-03-02 08:00:00 +0100" endDate="2026-03-02 08:00:00 +0100" value="80.2"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" startDate="2026-03-01 23:00:00 +0100" endDate="2026-03-02 03:00:00 +0100" value="HKCategoryValueSleepAnalysisAsleepCore"/>
+ <Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Watch" startDate="2026-03-02 03:00:00 +0100" endDate="2026-03-02 06:30:00 +0100" value="HKCategoryValueSleepAnalysisAsleepDeep"/>
+ <Record type="HKQuantityTypeIdentifierDietaryWater" sourceName="Watch" unit="mL" startDate="2026-03-02 08:00:00 +0100" endDate="2026-03-02 08:00:00 +0100" value="250"/>
+</HealthData>"#;
+
+#[test]
+fn apple_health_sleep_needs_its_own_consent_is_deduplicated_and_deleted_with_its_batch() {
+    let dir = tempfile::tempdir().unwrap();
+    let db = Db::open_in_memory().unwrap();
+    let ws = Workspace::new();
+    let p = write(dir.path(), "export.xml", APPLE);
+    let a = ws.analyze_file(&p, 60, None).unwrap();
+    assert_eq!(a.adapter_id, "apple_health_export");
+    assert!(a.kinds.iter().any(|k| k.kind == DataKind::Sleep));
+    assert!(a.notices.iter().any(|n| n.contains("no importa")));
+
+    // Without ticking sleep nothing of it is stored.
+    let r = ws
+        .confirm(
+            &db,
+            &a.token,
+            ConfirmInput {
+                kinds: vec![DataKind::BodyMass],
+                include_probable: vec![],
+            },
+            NOW,
+        )
+        .unwrap();
+    let sleep = r
+        .per_kind
+        .iter()
+        .find(|k| k.kind == DataKind::Sleep)
+        .unwrap();
+    assert_eq!((sleep.inserted, sleep.not_consented), (0, 1));
+    assert_eq!(db.imported_sleep(10).unwrap().len(), 0);
+
+    // Now with sleep: one night, 7.5 h asleep, then the same file is all duplicates.
+    let a = ws.analyze_file(&p, 60, None).unwrap();
+    let r = confirm_all(&ws, &db, &a);
+    let id = r.batch_id.expect("batch");
+    let nights = imported_sleep(&db, None).unwrap();
+    assert_eq!(nights.len(), 1);
+    assert_eq!(nights[0].asleep_s, 7.5 * 3600.0);
+    assert_eq!(nights[0].local_day, "2026-03-02");
+    let a = ws.analyze_file(&p, 60, None).unwrap();
+    let dup = ws.check_duplicates(&db, &a.token).unwrap();
+    assert!(dup
+        .per_kind
+        .iter()
+        .any(|k| k.kind == DataKind::Sleep && k.exact == 1));
+    let r = confirm_all(&ws, &db, &a);
+    assert_eq!(r.batch_id, None);
+
+    // Deleting the batch removes the night and keeps the record.
+    assert!(db.delete_import_batch(id, NOW).unwrap());
+    assert!(imported_sleep(&db, None).unwrap().is_empty());
+    let metas = batch_metas(&db).unwrap();
+    assert!(metas[0].deleted_at.is_some());
+    assert_eq!(metas[0].live_rows, 0.0);
 }

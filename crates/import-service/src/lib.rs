@@ -14,8 +14,8 @@ pub use integrations::{
     list_integrations, IntegrationInfo, IntegrationMethod, IntegrationStatus, SyncState,
 };
 pub use views::{
-    batch_metas, imported_activities, imported_series, ActivityView, BatchMeta, SeriesPointView,
-    SeriesView,
+    batch_metas, imported_activities, imported_series, imported_sleep, ActivityView, BatchMeta,
+    SeriesPointView, SeriesView, SleepNightView,
 };
 pub use workspace::{
     ConfirmInput, ConflictView, DuplicateReport, ImportAnalysis, ImportResult, KindDuplicates,
