@@ -6,6 +6,7 @@ mod assessment;
 mod calendar;
 mod dashboard;
 mod exercises;
+mod goal_plans;
 mod goals;
 mod imports;
 mod migrations;

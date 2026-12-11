@@ -67,6 +67,8 @@ const COMMANDS: &[&str] = &[
     "create_goal",
     "update_goal",
     "set_goal_stages",
+    "set_goal_phase_plan",
+    "reset_goal_phase_plan",
     "set_goal_milestones",
     "set_goal_status",
     "set_stage_reached",

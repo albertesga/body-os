@@ -46,6 +46,11 @@ pub enum StartWorkout {
     Routine { routine_id: u32 },
     /// No routine; exercises are added on the go.
     Free,
+    /// Free session with the support exercises of a goal's phase.
+    GoalPhase {
+        goal_id: u32,
+        phase: body_os_domain::goals::plan::PhaseRef,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
@@ -217,7 +222,7 @@ impl AppState {
     }
 
     /// Draft sets for a new exercise of the session.
-    fn prefilled(
+    pub(crate) fn prefilled(
         &self,
         exercise_id: &str,
         planned: &PlannedPrescription,
@@ -341,7 +346,7 @@ impl AppState {
         })
     }
 
-    fn goal(&self) -> Result<GoalId, AppError> {
+    pub(crate) fn goal(&self) -> Result<GoalId, AppError> {
         Ok(match self.db()?.get_profile()? {
             Some(p) => effective_goal(p.primary_goal, p.age_years).0,
             None => GoalId::HealthLongevity,
@@ -379,6 +384,11 @@ impl AppState {
         let today = CivilDate::parse_field(today, "today")?;
         let (entry_id, routine_id) = match input {
             StartWorkout::Free => (None, None),
+            StartWorkout::GoalPhase { goal_id, phase } => {
+                let w = self.phase_workout(goal_id, phase, now)?;
+                db.start_workout(&w)?;
+                return self.active_view();
+            }
             StartWorkout::CalendarEntry { entry_id } => {
                 let e = db
                     .calendar_entry(entry_id)?

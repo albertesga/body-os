@@ -4,6 +4,7 @@ mod commands;
 mod dashboard;
 mod error;
 mod exercises;
+mod goal_plans;
 mod goals;
 mod imports;
 mod plan;
@@ -86,6 +87,9 @@ pub fn run() {
             std::fs::create_dir_all(&media)?;
             let state = AppState::new(Db::open(&dir.join(DB_FILE))).with_media_dir(media);
             state.clean_media_dir();
+            // Goals created before phase plans existed receive the app's plan once. A
+            // failure here only leaves those plans empty; the app still opens.
+            let _ = state.seed_goal_plans(&commands::now_utc());
             app.manage(state);
             Ok(())
         })
@@ -161,6 +165,8 @@ pub fn run() {
             goals::create_goal,
             goals::update_goal,
             goals::set_goal_stages,
+            goal_plans::set_goal_phase_plan,
+            goal_plans::reset_goal_phase_plan,
             goals::set_goal_milestones,
             goals::set_goal_status,
             goals::set_stage_reached,

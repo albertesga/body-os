@@ -19,6 +19,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0009_recommendations.sql"),
     include_str!("../migrations/0010_imports.sql"),
     include_str!("../migrations/0011_imported_sleep.sql"),
+    include_str!("../migrations/0012_goal_plans.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -313,7 +314,6 @@ mod tests {
         }
         let db = Db::open(&path).unwrap();
         assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
-        assert_eq!(CURRENT_SCHEMA_VERSION, 11);
         assert_eq!(db.list_reports().unwrap().len(), 1);
         assert_eq!(db.count_imported_rows().unwrap(), 0);
         assert!(db.list_import_batches().unwrap().is_empty());
@@ -409,6 +409,37 @@ mod tests {
         assert!(db
             .execute_raw("INSERT INTO goal_media (attempt_id, kind, mime, file_name, size_bytes, created_at) VALUES (1, 'photo', 'application/x-sh', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg', 1, 't')")
             .is_err());
+    }
+
+    #[test]
+    fn upgrade_from_version_11_keeps_goals_and_adds_plans() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v11.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..11] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 11).unwrap();
+            tx.execute(
+                "INSERT INTO goal (kind, title, category, skill_id, start_si, priority, status, created_at) VALUES ('skill', 'x', 'calisthenics', 'l-sit', 0, 'low', 'active', 't')",
+                [],
+            )
+            .unwrap();
+            tx.execute(
+                "INSERT INTO goal_stage (goal_id, position, name) VALUES (1, 1, 'Tuck L-sit')",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
+        assert_eq!(db.goal_stages(1).unwrap().len(), 1);
+        assert_eq!(CURRENT_SCHEMA_VERSION, 12);
+        assert!(db.goal_plan_items(1).unwrap().is_empty());
+        assert_eq!(db.unseeded_goals().unwrap(), vec![1]);
     }
 
     #[test]
