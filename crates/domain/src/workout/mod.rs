@@ -3,8 +3,8 @@
 //! recommendations (`progression`) are pure functions over these types.
 //!
 //! A session is `in-progress` until it is finished or cancelled; then it is a
-//! historical record that is never modified (storage also enforces it with
-//! triggers). Each session keeps a copy of the prescription it was started with, so
+//! historical record that only changes through an explicit edit or delete of the
+//! record (`validate_record_edit`; storage enforces it with triggers). Each session keeps a copy of the prescription it was started with, so
 //! later routine edits never change the past.
 
 pub mod e1rm;
@@ -155,6 +155,8 @@ pub struct WorkoutSession {
     pub rest_timer_set_id: Option<u32>,
     /// Seconds added to or removed from the planned rest of the running timer.
     pub rest_adjust_s: i32,
+    /// UTC instant of the last edit of the closed record (`None` if never edited).
+    pub edited_at: Option<String>,
     pub exercises: Vec<WorkoutExercise>,
 }
 
@@ -201,7 +203,7 @@ pub struct SetInput {
     pub is_warmup: bool,
 }
 
-fn err(field: &str, msg: impl Into<String>) -> ValidationError {
+fn err(field: impl Into<String>, msg: impl Into<String>) -> ValidationError {
     ValidationError::new(field, msg)
 }
 
@@ -347,6 +349,128 @@ pub fn check_exercise_capacity(s: &WorkoutSession) -> Result<(), ValidationError
     Ok(())
 }
 
+/// Longest duration accepted when editing a record (24 h).
+pub const RECORD_DURATION_MAX_S: u32 = 86_400;
+
+/// One set of an edited record: `id` of an existing set, or `None` for a new one.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RecordSetEdit {
+    pub id: Option<u32>,
+    pub input: SetInput,
+}
+
+/// An exercise kept in the edited record with its full list of sets, in order.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct RecordExerciseEdit {
+    pub workout_exercise_id: u32,
+    pub sets: Vec<RecordSetEdit>,
+}
+
+/// Whole edit of a closed record (spec "Editar un entrenamiento registrado").
+/// Exercises left out are removed with their sets; sets left out are deleted.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct WorkoutRecordEdit {
+    /// UTC instant `YYYY-MM-DDTHH:MM:SSZ`.
+    pub started_at: String,
+    pub duration_s: u32,
+    pub note: Option<String>,
+    pub exercises: Vec<RecordExerciseEdit>,
+}
+
+/// Sets of one exercise after validation: (existing set id, values in kg).
+pub type ValidRecordSets = Vec<(Option<u32>, SetValues)>;
+
+/// Validated edit, loads in kg.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ValidRecordEdit {
+    pub started_at: String,
+    pub duration_s: u32,
+    pub note: Option<String>,
+    /// (workout_exercise_id, sets as (existing id, values)) in session order.
+    pub exercises: Vec<(u32, ValidRecordSets)>,
+}
+
+/// Validates an edit of a closed record with the live-logging rules: every set
+/// needs reps or a duration, at most 20 sets per exercise, ids must belong to the
+/// record and appear once. `now` is the current UTC instant (no future start).
+pub fn validate_record_edit(
+    s: &WorkoutSession,
+    edit: WorkoutRecordEdit,
+    now: &str,
+) -> Result<ValidRecordEdit, ValidationError> {
+    if s.is_open() {
+        return Err(err(
+            "session",
+            "Este entrenamiento sigue en curso: edítalo desde la pantalla de entrenamiento.",
+        ));
+    }
+    let start = edit.started_at.as_str();
+    if start.len() < 19 || now.len() < 19 || start[..19] > now[..19] {
+        return Err(err(
+            "started_at",
+            "La fecha de inicio no puede estar en el futuro.",
+        ));
+    }
+    if edit.duration_s > RECORD_DURATION_MAX_S {
+        return Err(err("duration_s", "La duración debe estar entre 0 y 24 h."));
+    }
+    let note = validate_note(edit.note)?;
+    let mut seen_ex: Vec<u32> = Vec::new();
+    let mut seen_sets: Vec<u32> = Vec::new();
+    let mut exercises = Vec::with_capacity(edit.exercises.len());
+    for (ei, e) in edit.exercises.into_iter().enumerate() {
+        let Some(current) = s.exercise(e.workout_exercise_id) else {
+            return Err(err(
+                "exercises",
+                "El ejercicio no pertenece a este entrenamiento.",
+            ));
+        };
+        if seen_ex.contains(&e.workout_exercise_id) {
+            return Err(err("exercises", "Ejercicio repetido."));
+        }
+        seen_ex.push(e.workout_exercise_id);
+        if e.sets.len() > MAX_SETS_PER_EXERCISE {
+            return Err(err(
+                format!("exercises.{ei}"),
+                format!("Un ejercicio admite como máximo {MAX_SETS_PER_EXERCISE} series."),
+            ));
+        }
+        let mut sets = Vec::with_capacity(e.sets.len());
+        for (si, set) in e.sets.into_iter().enumerate() {
+            if let Some(id) = set.id {
+                if !current.sets.iter().any(|x| x.id == id) || seen_sets.contains(&id) {
+                    return Err(err(
+                        format!("exercises.{ei}.sets.{si}"),
+                        "La serie no pertenece a este ejercicio.",
+                    ));
+                }
+                seen_sets.push(id);
+            }
+            let values = set
+                .input
+                .validate()
+                .map_err(|e| err(format!("exercises.{ei}.sets.{si}.{}", e.field), e.message))?;
+            if values.reps.is_none() && values.duration_s.is_none() {
+                return Err(err(
+                    format!("exercises.{ei}.sets.{si}.reps"),
+                    "Indica las repeticiones o la duración de la serie.",
+                ));
+            }
+            sets.push((set.id, values));
+        }
+        exercises.push((e.workout_exercise_id, sets));
+    }
+    Ok(ValidRecordEdit {
+        started_at: edit.started_at,
+        duration_s: edit.duration_s,
+        note,
+        exercises,
+    })
+}
+
 /// `order` must be a permutation of the session's exercise ids.
 pub fn validate_order(s: &WorkoutSession, order: &[u32]) -> Result<(), ValidationError> {
     let mut a: Vec<u32> = s.exercises.iter().map(|e| e.id).collect();
@@ -451,6 +575,7 @@ pub struct WorkoutSummary {
     pub completed_sets: u32,
     /// Names of the exercises with completed sets, in session order.
     pub exercises: Vec<String>,
+    pub edited_at: Option<String>,
 }
 
 pub const HISTORY_PAGE_MAX: u32 = 100;
@@ -667,6 +792,7 @@ mod tests {
             note: None,
             rest_timer_set_id: None,
             rest_adjust_s: 0,
+            edited_at: None,
             exercises: vec![
                 exercise(vec![set(1, true), set(2, true), set(3, false)]),
                 skipped,
@@ -736,5 +862,159 @@ mod tests {
         );
         assert!(validate_increment(0.1).is_err());
         assert_eq!(validate_increment(1.0).unwrap(), 1.0);
+    }
+
+    fn closed_session() -> WorkoutSession {
+        let mut b = exercise(vec![set(3, true)]);
+        b.id = 2;
+        WorkoutSession {
+            id: 1,
+            calendar_entry_id: None,
+            routine_id: None,
+            routine_version_id: None,
+            routine_version: None,
+            title: "A".into(),
+            planned_duration_s: None,
+            status: WorkoutStatus::Completed,
+            started_at: "2026-12-09T10:00:00Z".into(),
+            ended_at: Some("2026-12-09T11:00:00Z".into()),
+            duration_s: Some(3600),
+            note: None,
+            rest_timer_set_id: None,
+            rest_adjust_s: 0,
+            edited_at: None,
+            exercises: vec![exercise(vec![set(1, true), set(2, true)]), b],
+        }
+    }
+
+    fn edit(sets: Vec<RecordSetEdit>) -> WorkoutRecordEdit {
+        WorkoutRecordEdit {
+            started_at: "2026-12-08T17:00:00Z".into(),
+            duration_s: 3600,
+            note: Some("  ok  ".into()),
+            exercises: vec![RecordExerciseEdit {
+                workout_exercise_id: 1,
+                sets,
+            }],
+        }
+    }
+
+    const NOW: &str = "2026-12-11T12:00:00Z";
+
+    #[test]
+    fn record_edit_valid_converts_units_and_drops_left_out_exercises() {
+        let mut lb = input();
+        lb.unit = WeightUnit::Lb;
+        lb.load = Some(100.0);
+        let e = validate_record_edit(
+            &closed_session(),
+            edit(vec![
+                RecordSetEdit {
+                    id: Some(1),
+                    input: input(),
+                },
+                RecordSetEdit {
+                    id: None,
+                    input: lb,
+                },
+            ]),
+            NOW,
+        )
+        .unwrap();
+        assert_eq!(e.note.as_deref(), Some("ok"));
+        assert_eq!(e.exercises.len(), 1);
+        let sets = &e.exercises[0].1;
+        assert_eq!(sets[0], (Some(1), input().validate().unwrap()));
+        assert_eq!(sets[1].0, None);
+        assert_eq!(sets[1].1.load_kg, Some(to_kg(100.0, WeightUnit::Lb)));
+    }
+
+    #[test]
+    fn record_edit_rejects_invalid_values_with_set_path() {
+        let mut bad = input();
+        bad.rir = Some(12);
+        let e = validate_record_edit(
+            &closed_session(),
+            edit(vec![RecordSetEdit {
+                id: Some(1),
+                input: bad,
+            }]),
+            NOW,
+        )
+        .unwrap_err();
+        assert_eq!(e.field, "exercises.0.sets.0.rir");
+        let mut empty = input();
+        empty.reps = None;
+        let e = validate_record_edit(
+            &closed_session(),
+            edit(vec![RecordSetEdit {
+                id: None,
+                input: empty,
+            }]),
+            NOW,
+        )
+        .unwrap_err();
+        assert_eq!(e.field, "exercises.0.sets.0.reps");
+    }
+
+    #[test]
+    fn record_edit_rejects_foreign_or_repeated_ids() {
+        let s = closed_session();
+        // Set 3 belongs to exercise 2.
+        let e = validate_record_edit(
+            &s,
+            edit(vec![RecordSetEdit {
+                id: Some(3),
+                input: input(),
+            }]),
+            NOW,
+        );
+        assert!(e.is_err());
+        let e = validate_record_edit(
+            &s,
+            edit(vec![
+                RecordSetEdit {
+                    id: Some(1),
+                    input: input(),
+                },
+                RecordSetEdit {
+                    id: Some(1),
+                    input: input(),
+                },
+            ]),
+            NOW,
+        );
+        assert!(e.is_err());
+        let mut twice = edit(vec![]);
+        twice.exercises.push(twice.exercises[0].clone());
+        assert!(validate_record_edit(&s, twice, NOW).is_err());
+        let mut unknown = edit(vec![]);
+        unknown.exercises[0].workout_exercise_id = 9;
+        assert!(validate_record_edit(&s, unknown, NOW).is_err());
+        let many = (0..21)
+            .map(|_| RecordSetEdit {
+                id: None,
+                input: input(),
+            })
+            .collect();
+        assert!(validate_record_edit(&s, edit(many), NOW).is_err());
+    }
+
+    #[test]
+    fn record_edit_rejects_open_session_future_start_and_long_duration() {
+        let mut open = closed_session();
+        open.status = WorkoutStatus::InProgress;
+        assert!(validate_record_edit(&open, edit(vec![]), NOW).is_err());
+        let mut future = edit(vec![]);
+        future.started_at = "2026-12-12T08:00:00Z".into();
+        assert_eq!(
+            validate_record_edit(&closed_session(), future, NOW)
+                .unwrap_err()
+                .field,
+            "started_at"
+        );
+        let mut long = edit(vec![]);
+        long.duration_s = RECORD_DURATION_MAX_S + 1;
+        assert!(validate_record_edit(&closed_session(), long, NOW).is_err());
     }
 }

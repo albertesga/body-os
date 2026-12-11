@@ -8,4 +8,4 @@ export type WorkoutSummary = { id: number, title: string, routine_version: numbe
 /**
  * Names of the exercises with completed sets, in session order.
  */
-exercises: Array<string>, };
+exercises: Array<string>, edited_at: string | null, };

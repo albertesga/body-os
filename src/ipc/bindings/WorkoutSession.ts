@@ -14,4 +14,8 @@ rest_timer_set_id: number | null,
 /**
  * Seconds added to or removed from the planned rest of the running timer.
  */
-rest_adjust_s: number, exercises: Array<WorkoutExercise>, };
+rest_adjust_s: number, 
+/**
+ * UTC instant of the last edit of the closed record (`None` if never edited).
+ */
+edited_at: string | null, exercises: Array<WorkoutExercise>, };
