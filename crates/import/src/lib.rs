@@ -38,7 +38,7 @@ pub mod limits {
     /// Uncompressed size of the XML inside an Apple Health export (what is really read).
     pub const MAX_APPLE_XML_BYTES: u64 = 4 * 1024 * 1024 * 1024;
     /// Sleep intervals kept in memory before folding them into nights.
-    pub const MAX_SLEEP_INTERVALS: usize = 2_000_000;
+    pub const MAX_SLEEP_INTERVALS: usize = 500_000;
     /// Records read from one file (dense samples included).
     pub const MAX_RECORDS: u64 = 100_000_000;
     /// Rows that would be stored from one file (sparse samples, daily aggregates, activities).

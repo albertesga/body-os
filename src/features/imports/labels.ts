@@ -81,7 +81,7 @@ export function valueText(kind: DataKind, v: number): string {
   }
 }
 
-export const SLEEP_NOTE = "Estimaciones del dispositivo. No diagnostican; ante problemas de sueño consulta a un profesional.";
+export const SLEEP_NOTE = "Estimaciones del dispositivo. No diagnostican; ante problemas de sueño consulta a un profesional. El Apple Watch solo registra despertares entre fases de sueño, así que «Despierto» puede quedarse corto.";
 
 export function durationText(s: number): string {
   const m = Math.round(s / 60);

@@ -91,7 +91,7 @@ function Data(props: { batch: BatchMeta }) {
                   <td>{n.awake_s > 0 ? durationText(n.awake_s) : "—"}</td>
                   <td className="small muted">
                     {n.core_s + n.deep_s + n.rem_s > 0
-                      ? `ligero ${durationText(n.core_s)} · profundo ${durationText(n.deep_s)} · REM ${durationText(n.rem_s)}`
+                      ? `ligero/intermedio ${durationText(n.core_s)} · profundo ${durationText(n.deep_s)} · REM ${durationText(n.rem_s)}`
                       : "sin fases"}
                     {n.sessions > 1 ? ` · ${n.sessions} periodos` : ""}
                   </td>

@@ -216,7 +216,7 @@ describe("ImportsScreen", () => {
     await user.click(await screen.findByRole("button", { name: "Ver datos" }));
     const table = await screen.findByRole("region", { name: "Sueño" });
     expect(within(table).getByText("7 h 30 min")).toBeInTheDocument();
-    expect(table).toHaveTextContent("ligero 4 h 00 min · profundo 1 h 30 min · REM 2 h 00 min");
+    expect(table).toHaveTextContent("ligero/intermedio 4 h 00 min · profundo 1 h 30 min · REM 2 h 00 min");
     expect(table).toHaveTextContent("Apple Watch");
     expect(table.textContent).not.toMatch(/puntuaci|score|buen|mal |calidad|insuficiente|recomendad/i);
   });

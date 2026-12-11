@@ -60,8 +60,9 @@ pub(crate) fn migrate(conn: &mut Connection) -> Result<()> {
         }
         Ok(())
     })();
-    conn.pragma_update(None, "foreign_keys", fk_was_on)?;
-    result
+    let restored = conn.pragma_update(None, "foreign_keys", fk_was_on);
+    result?;
+    Ok(restored?)
 }
 
 #[cfg(test)]
