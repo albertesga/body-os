@@ -8,7 +8,7 @@ import type { Mapping } from "../../ipc/bindings/Mapping";
 import { formatNumber } from "../../shared/units";
 import { instantText, sizeText } from "../goals/labels";
 import { MappingEditor } from "./MappingEditor";
-import { durationText, KIND_LABEL, REJECT_TEXT, valueText } from "./labels";
+import { durationText, KIND_LABEL, REJECT_TEXT, SLEEP_NOTE, valueText } from "./labels";
 
 const n = (v: bigint | number) => Number(v);
 const when = (utc: string) => instantText(utc);
@@ -261,6 +261,7 @@ export function ImportWizard(props: { onImported: () => void }) {
           <fieldset className="imp-consent">
             <legend>¿Qué quieres importar?</legend>
             <p className="small muted">No hay nada marcado de antemano. Lo que no marques no se guarda.</p>
+            {a.kinds.some((k) => k.kind === "sleep") && <p className="small muted">{SLEEP_NOTE}</p>}
             {a.kinds.map((k) => {
               const d = dupOf(k.kind);
               return (

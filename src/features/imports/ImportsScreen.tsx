@@ -2,9 +2,9 @@ import { useState } from "react";
 import { BatchesPanel } from "./BatchesPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ImportWizard } from "./ImportWizard";
-import { SourcesList } from "./SourcesList";
+import { SourcesPanel } from "./SourcesPanel";
 
-type Tab = "import" | "batches" | "compare";
+type Tab = "import" | "batches" | "compare" | "sources";
 
 /**
  * Data from other apps and devices. It lives apart from the manual history: the dashboard,
@@ -27,18 +27,20 @@ export function ImportsScreen() {
           <button type="button" role="tab" aria-selected={tab === "compare"} className="btn btn-ghost" onClick={() => setTab("compare")}>
             Comparar
           </button>
+          <button type="button" role="tab" aria-selected={tab === "sources"} className="btn btn-ghost" onClick={() => setTab("sources")}>
+            Fuentes
+          </button>
         </div>
       </div>
       <p className="banner banner-warn" role="note">
         Dato importado de otra app o dispositivo, no medido por ti en Body OS. No diagnostica ni sustituye a un profesional de la salud; ante síntomas, consulta a uno.
       </p>
       {tab === "import" ? (
-        <>
-          <ImportWizard onImported={() => setRefresh((r) => r + 1)} />
-          <SourcesList refreshKey={refresh} />
-        </>
+        <ImportWizard onImported={() => setRefresh((r) => r + 1)} />
       ) : tab === "batches" ? (
         <BatchesPanel refreshKey={refresh} />
+      ) : tab === "sources" ? (
+        <SourcesPanel refreshKey={refresh} onImport={() => setTab("import")} />
       ) : (
         <ComparePanel refreshKey={refresh} />
       )}

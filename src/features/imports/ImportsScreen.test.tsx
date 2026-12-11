@@ -6,7 +6,7 @@ import type { ComparisonView } from "../../ipc/bindings/ComparisonView";
 import type { DuplicateReport } from "../../ipc/bindings/DuplicateReport";
 import type { ImportAnalysis } from "../../ipc/bindings/ImportAnalysis";
 import { mockBackend } from "../../test/fixtures";
-import { ANALYSIS, BATCH, DUPS_CLEAN, RESULT } from "../../test/importsFixtures";
+import { ANALYSIS, BATCH, DUPS_CLEAN, INTEGRATIONS, NIGHT, RESULT, SLEEP_BATCH } from "../../test/importsFixtures";
 import { ImportsScreen } from "./ImportsScreen";
 
 type Handler = (a: Record<string, unknown>) => unknown;
@@ -61,6 +61,8 @@ describe("ImportsScreen", () => {
     await user.click(screen.getByRole("tab", { name: "Lotes y procedencia" }));
     expect(screen.getByRole("note")).toHaveTextContent(notice);
     await user.click(screen.getByRole("tab", { name: "Comparar" }));
+    expect(screen.getByRole("note")).toHaveTextContent(notice);
+    await user.click(screen.getByRole("tab", { name: "Fuentes" }));
     expect(screen.getByRole("note")).toHaveTextContent(notice);
   });
 
@@ -182,5 +184,58 @@ describe("ImportsScreen", () => {
     expect(document.body.textContent).not.toMatch(/puntuaci|score|mejor|peor/i);
     await user.selectOptions(screen.getByLabelText("Métrica"), "vo2max_estimate");
     await waitFor(() => expect(calls(backend, "get_imported_comparison")[1]?.args).toEqual({ metric: "vo2max_estimate" }));
+  });
+
+  it("offers sleep as its own unchecked choice with a non-judging note", async () => {
+    const a: ImportAnalysis = {
+      ...ANALYSIS,
+      adapter_id: "apple_health_export",
+      kinds: [
+        { kind: "body_mass", rows: 1n, records: 1n, daily: false },
+        { kind: "sleep", rows: 30n, records: 30n, daily: false },
+      ],
+    };
+    const { user, backend } = setup({ pick_import_file: () => a });
+    await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));
+    const box = await screen.findByRole("checkbox", { name: /Sueño/ });
+    expect(box).not.toBeChecked();
+    expect(screen.getByText(/No diagnostican; ante problemas de sueño consulta a un profesional/)).toBeInTheDocument();
+    await user.click(screen.getByRole("checkbox", { name: /Peso corporal/ }));
+    await user.click(screen.getByRole("button", { name: "Importar lo marcado" }));
+    expect(calls(backend, "confirm_import")[0]?.args).toMatchObject({ input: { kinds: ["body_mass"] } });
+  });
+
+  it("shows imported nights without scores or judgement", async () => {
+    const { user } = setup({
+      list_import_batches: () => [SLEEP_BATCH],
+      get_imported_series: () => ({ kind: "body_mass", unit: "kg", daily: false, points: [] }),
+      list_imported_activities: () => [],
+      list_imported_sleep: () => [NIGHT],
+    });
+    await user.click(screen.getByRole("tab", { name: "Lotes y procedencia" }));
+    await user.click(await screen.findByRole("button", { name: "Ver datos" }));
+    const table = await screen.findByRole("region", { name: "Sueño" });
+    expect(within(table).getByText("7 h 30 min")).toBeInTheDocument();
+    expect(table).toHaveTextContent("ligero 4 h 00 min · profundo 1 h 30 min · REM 2 h 00 min");
+    expect(table).toHaveTextContent("Apple Watch");
+    expect(table.textContent).not.toMatch(/puntuaci|score|buen|mal |calidad|insuficiente|recomendad/i);
+  });
+
+  it("lists every source in the Fuentes tab with its status, permissions and no connect buttons", async () => {
+    const { user } = setup({ list_integrations: () => INTEGRATIONS });
+    await user.click(screen.getByRole("tab", { name: "Fuentes" }));
+    const cards = (await screen.findAllByRole("heading", { level: 3 })).map((h) => h.closest("li")!);
+    expect(cards).toHaveLength(2);
+    const apple = cards[0]!;
+    expect(apple).toHaveTextContent("Disponible");
+    expect(apple).toHaveTextContent("Exportar todos los datos de salud");
+    expect(apple).toHaveTextContent("Sincronización");
+    expect(apple).toHaveTextContent("Desactivada");
+    expect(cards[1]).toHaveTextContent("No disponible");
+    expect(cards[1]).toHaveTextContent("HealthKit no tiene almacén en macOS");
+    expect(screen.queryByRole("button", { name: /conectar|iniciar sesión|autorizar/i })).toBeNull();
+    // From a source you go to the import tab.
+    await user.click(within(apple).getByRole("button", { name: /Importar archivo/ }));
+    expect(screen.getByRole("heading", { name: "Importar un archivo" })).toBeInTheDocument();
   });
 });

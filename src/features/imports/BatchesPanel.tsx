@@ -4,32 +4,36 @@ import type { ActivityView } from "../../ipc/bindings/ActivityView";
 import type { BatchMeta } from "../../ipc/bindings/BatchMeta";
 import type { DataKind } from "../../ipc/bindings/DataKind";
 import type { SeriesView } from "../../ipc/bindings/SeriesView";
+import type { SleepNightView } from "../../ipc/bindings/SleepNightView";
 import { formatDay } from "../assessment/labels";
 import { instantText, sizeText } from "../goals/labels";
-import { durationText, KIND_LABEL, valueText } from "./labels";
+import { durationText, KIND_LABEL, SLEEP_NOTE, valueText } from "./labels";
 
-const FORMAT: Record<string, string> = { csv: "CSV", json: "JSON", gpx: "GPX", tcx: "TCX", fit: "FIT" };
+const FORMAT: Record<string, string> = { csv: "CSV", json: "JSON", gpx: "GPX", tcx: "TCX", fit: "FIT", apple_health_export: "Apple Health" };
 
 function Data(props: { batch: BatchMeta }) {
   const [series, setSeries] = useState<SeriesView[]>();
   const [acts, setActs] = useState<ActivityView[]>();
+  const [nights, setNights] = useState<SleepNightView[]>();
   const [error, setError] = useState<string>();
   const { batch } = props;
   useEffect(() => {
-    const kinds = batch.consent.filter((k) => k !== "activity");
+    const kinds = batch.consent.filter((k) => k !== "activity" && k !== "sleep");
     Promise.all([
       Promise.all(kinds.map((k) => api.getImportedSeries(k as DataKind, 200))),
       batch.consent.includes("activity") ? api.listImportedActivities(200) : Promise.resolve([]),
+      batch.consent.includes("sleep") ? api.listImportedSleep(500) : Promise.resolve([]),
     ]).then(
-      ([s, a]) => {
+      ([s, a, z]) => {
         setSeries(s);
         setActs(a.filter((x) => x.batch_id === batch.id));
+        setNights(z.filter((x) => x.batch_id === batch.id));
       },
       (e) => setError(errorMessage(e)),
     );
   }, [batch]);
   if (error) return <p className="banner banner-error" role="alert">{error}</p>;
-  if (!series || !acts) return <p className="loading">Cargando…</p>;
+  if (!series || !acts || !nights) return <p className="loading">Cargando…</p>;
   return (
     <div className="imp-data">
       {series.map((s) => {
@@ -63,6 +67,42 @@ function Data(props: { batch: BatchMeta }) {
           </section>
         );
       })}
+      {nights.length > 0 && (
+        <section aria-label="Sueño">
+          <h4>Sueño</h4>
+          <p className="small muted">{SLEEP_NOTE}</p>
+          <table className="imp-table">
+            <thead>
+              <tr>
+                <th scope="col">Noche (día en que termina)</th>
+                <th scope="col">Dormido</th>
+                <th scope="col">En cama</th>
+                <th scope="col">Despierto</th>
+                <th scope="col">Fases</th>
+                <th scope="col">Origen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {nights.slice(0, 30).map((n, i) => (
+                <tr key={i}>
+                  <td>{formatDay(n.local_day)}</td>
+                  <td>{n.asleep_s > 0 ? durationText(n.asleep_s) : "—"}</td>
+                  <td>{n.in_bed_s > 0 ? durationText(n.in_bed_s) : "—"}</td>
+                  <td>{n.awake_s > 0 ? durationText(n.awake_s) : "—"}</td>
+                  <td className="small muted">
+                    {n.core_s + n.deep_s + n.rem_s > 0
+                      ? `ligero ${durationText(n.core_s)} · profundo ${durationText(n.deep_s)} · REM ${durationText(n.rem_s)}`
+                      : "sin fases"}
+                    {n.sessions > 1 ? ` · ${n.sessions} periodos` : ""}
+                  </td>
+                  <td className="small muted">{n.source_name}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {nights.length > 30 && <p className="small muted">Se muestran las 30 más recientes de {nights.length}.</p>}
+        </section>
+      )}
       {acts.length > 0 && (
         <section aria-label="Actividades">
           <h4>Actividades</h4>

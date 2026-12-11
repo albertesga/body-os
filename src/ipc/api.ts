@@ -25,6 +25,7 @@ import type { RoutineVersionInput } from "./bindings/RoutineVersionInput";
 import type { WeeklyVolume } from "./bindings/WeeklyVolume";
 import type { AppError } from "./bindings/AppError";
 import type { ActivityView } from "./bindings/ActivityView";
+import type { SleepNightView } from "./bindings/SleepNightView";
 import type { BatchMeta } from "./bindings/BatchMeta";
 import type { ComparisonMetric } from "./bindings/ComparisonMetric";
 import type { ComparisonView } from "./bindings/ComparisonView";
@@ -209,6 +210,7 @@ export const api = {
   deleteImportBatch: (batchId: number) => invoke<boolean>("delete_import_batch", { batchId }),
   getImportedSeries: (kind: DataKind, limit?: number) => invoke<SeriesView>("get_imported_series", { kind, limit: limit ?? null }),
   listImportedActivities: (limit?: number) => invoke<ActivityView[]>("list_imported_activities", { limit: limit ?? null }),
+  listImportedSleep: (limit?: number) => invoke<SleepNightView[]>("list_imported_sleep", { limit: limit ?? null }),
   getImportedComparison: (metric: ComparisonMetric) => invoke<ComparisonView>("get_imported_comparison", { metric }),
   listIntegrations: () => invoke<IntegrationInfo[]>("list_integrations"),
 };
