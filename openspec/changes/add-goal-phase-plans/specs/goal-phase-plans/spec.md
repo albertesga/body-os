@@ -20,7 +20,7 @@ repeticiones o segundos (por lado cuando aplica), descanso y días por semana.
 
 #### Scenario: Plan de la fase actual
 - **WHEN** el usuario abre la fase "Tuck L-sit"
-- **THEN** ve la práctica con series, segundos, descanso, días por semana y sus claves, y los ejercicios de apoyo con su pauta y enlace a su ficha
+- **THEN** ve la práctica con series, segundos, descanso, días por semana y sus claves, y los ejercicios de apoyo con su pauta y la indicación de que su técnica está en su ficha de la biblioteca
 
 ### Requirement: Plan del catálogo
 El catálogo SHALL incluir plan para todas las etapas de todas las habilidades. La carga MUST
@@ -36,8 +36,8 @@ adecuados.
 ### Requirement: Base de cada pauta
 La práctica principal del catálogo SHALL rotularse "Pauta orientativa, sin referencia
 verificada". La pauta de un apoyo MUST salir de la prescripción de la app para su tipo de
-ejercicio y mostrar sus bases (verificadas o heurísticas). Una pauta editada por el usuario
-SHALL rotularse "Pauta tuya". La app MUST NOT presentar estas pautas como prescripción médica.
+ejercicio y mostrar sus bases (verificadas o heurísticas). Solo la pauta que el usuario
+cambia SHALL rotularse "Pauta tuya"; los elementos que guarda sin cambios conservan su base. La app MUST NOT presentar estas pautas como prescripción médica.
 
 #### Scenario: Apoyo con base heredada
 - **WHEN** la fase propone remo invertido como apoyo
@@ -60,8 +60,8 @@ que los apoyos existan en la biblioteca sin estar archivados, como máximo una p
 apoyos, y que el objetivo no esté completado ni abandonado.
 
 #### Scenario: Cambiar la dosis
-- **WHEN** el usuario cambia la práctica de "Tuck L-sit" a 4 series de 15 s
-- **THEN** se guarda, se rotula "Pauta tuya" y el catálogo no cambia
+- **WHEN** el usuario cambia la práctica de "Tuck L-sit" a 4 series de 15 s y guarda la fase
+- **THEN** la práctica se rotula "Pauta tuya", los apoyos sin cambios conservan sus bases y el catálogo no cambia
 
 #### Scenario: Volver al catálogo
 - **WHEN** el usuario pulsa "Volver a la pauta de la app" en esa fase

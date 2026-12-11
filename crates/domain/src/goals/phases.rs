@@ -13,6 +13,9 @@ use crate::civil_date::CivilDate;
 
 /// Phases reached during the goal needed before estimating (product criterion).
 pub const MIN_PHASES_FOR_ESTIMATE: u32 = 2;
+/// Days between creation and the last phase reached needed before estimating: phases
+/// marked on the same day (filling in the past) say nothing about the pace.
+pub const MIN_DAYS_FOR_ESTIMATE: i64 = 7;
 
 vocabulary!(
     PhaseState {
@@ -271,10 +274,11 @@ pub fn skill_estimate(
         return none(EstimateStatus::NotEnoughData);
     };
     let n = during.len() as u32;
-    if n < MIN_PHASES_FOR_ESTIMATE {
+    let span = start.days_until(last);
+    if n < MIN_PHASES_FOR_ESTIMATE || span < MIN_DAYS_FOR_ESTIMATE {
         return none(EstimateStatus::NotEnoughData);
     }
-    let per = start.days_until(last).max(0) as f64 / f64::from(n);
+    let per = span as f64 / f64::from(n);
     let days = (per * f64::from(left)).ceil().max(0.0) as u32;
     let weeks = ((f64::from(days) / 7.0).round() as u32).max(1);
     PaceEstimate {
@@ -457,6 +461,16 @@ mod tests {
         let initial = phases_reached(created, &[created, created], 6);
         assert_eq!(
             skill_estimate(&initial, created, today, None).status,
+            EstimateStatus::NotEnoughData
+        );
+        // Two phases marked within the first week.
+        let quick = phases_reached(
+            created,
+            &["2026-10-12T10:00:00Z", "2026-10-13T09:00:00Z"],
+            6,
+        );
+        assert_eq!(
+            skill_estimate(&quick, created, today, None).status,
             EstimateStatus::NotEnoughData
         );
         let all = phases_reached(

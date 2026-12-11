@@ -146,6 +146,35 @@ describe("Goal phases", () => {
     expect(within(art).getByText("Cuánto falta").nextSibling).toHaveTextContent("Faltan 0,06 s");
   });
 
+  it("shows the stop guideline in the plan of a demanding skill", async () => {
+    const d = lsitDetail(3, { demanding: true });
+    d.stop_text = "Detén el intento ante dolor, mareo o cualquier síntoma inusual. Si persisten, consulta a un profesional sanitario.";
+    const { user } = setup({ get_goal: () => d });
+    const art = await openLsit(user);
+    expect(within(phaseItems(art)[3]!).getByRole("note")).toHaveTextContent(/Detén el intento.*profesional sanitario.*sin referencia verificada/);
+  });
+
+  it("hides 'Entrenar esta fase' without support exercises and shows reps criteria", async () => {
+    const d = lsitDetail(3);
+    d.phases = lsitPhases(3).map((v, i) =>
+      i === 3 ? { ...v, support: [], can_train: false, phase: { ...v.phase, criterion: { kind: "reps", value: 5 } } } : v,
+    );
+    const { user } = setup({ get_goal: () => d });
+    const art = await openLsit(user);
+    const current = phaseItems(art)[3]!;
+    expect(within(current).queryByRole("button", { name: "Entrenar esta fase" })).not.toBeInTheDocument();
+    expect(current).toHaveTextContent("Aún sin marca · objetivo 5 reps");
+    expect(within(art).getByText("Progreso").nextSibling).toHaveTextContent("50 %");
+  });
+
+  it("opens the new current phase after marking a stage", async () => {
+    const { user } = setup({ set_stage_reached: () => lsitDetail(4) });
+    const art = await openLsit(user);
+    await user.click(within(phaseItems(art)[3]!).getByRole("button", { name: "Marcar como lograda L-sit completo" }));
+    await waitFor(() => expect(within(phaseItems(art)[4]!).getByRole("button", { name: /Fase 5/ })).toHaveAttribute("aria-expanded", "true"));
+    expect(within(phaseItems(art)[3]!).getByRole("button", { name: /Fase 4/ })).toHaveAttribute("aria-expanded", "false");
+  });
+
   it("a closed goal shows its phases without editing", async () => {
     const d: GoalDetail = lsitDetail(3);
     d.summary = { ...d.summary, goal: { ...d.summary.goal, status: "completed", completed_at: "2026-12-10T12:00:00Z" } };

@@ -252,11 +252,11 @@ pub fn check_plan(items: Vec<PlanItemInput>) -> Result<Vec<PlanItemInput>, Valid
             .filter(|n| !n.is_empty());
         if i.name
             .as_ref()
-            .is_some_and(|n| n.chars().count() > MAX_NAME_CHARS)
+            .is_some_and(|n| n.chars().count() > MAX_NAME_CHARS || n.chars().any(char::is_control))
         {
             return Err(ValidationError::new(
                 "name",
-                "El nombre tiene como mucho 120 caracteres.",
+                "El nombre tiene como mucho 120 caracteres, sin caracteres de control.",
             ));
         }
         i.cues = i
@@ -265,10 +265,14 @@ pub fn check_plan(items: Vec<PlanItemInput>) -> Result<Vec<PlanItemInput>, Valid
             .map(|c| c.trim().to_string())
             .filter(|c| !c.is_empty())
             .collect();
-        if i.cues.len() > MAX_CUES || i.cues.iter().any(|c| c.chars().count() > MAX_CUE_CHARS) {
+        if i.cues.len() > MAX_CUES
+            || i.cues
+                .iter()
+                .any(|c| c.chars().count() > MAX_CUE_CHARS || c.chars().any(char::is_control))
+        {
             return Err(ValidationError::new(
                 "cues",
-                "Hasta 4 claves de como mucho 200 caracteres.",
+                "Hasta 4 claves de como mucho 200 caracteres, sin caracteres de control.",
             ));
         }
         match i.role {
@@ -396,6 +400,9 @@ mod tests {
         let mut lib_practice = practice(hold(3, 10));
         lib_practice.exercise_id = Some("push-up".into());
         assert!(check_plan(vec![lib_practice]).is_err());
+        let mut control = practice(hold(3, 10));
+        control.cues = vec!["a\u{0007}b".into()];
+        assert_eq!(check_plan(vec![control]).unwrap_err().field, "cues");
         let mut many_cues = practice(hold(3, 10));
         many_cues.cues = vec!["a".into(); 5];
         assert!(check_plan(vec![many_cues]).is_err());

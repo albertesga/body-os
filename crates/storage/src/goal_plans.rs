@@ -196,6 +196,13 @@ impl Db {
         Ok(true)
     }
 
+    /// The phase is a live phase of the goal (stage or milestone not removed).
+    pub fn phase_is_live(&self, goal_id: u32, phase: PhaseRef) -> Result<bool> {
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        phase_belongs(&tx, goal_id, phase)
+    }
+
     /// Goals that never received their plan.
     pub fn unseeded_goals(&self) -> Result<Vec<u32>> {
         let conn = self.conn();

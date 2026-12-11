@@ -635,7 +635,10 @@ impl AppState {
             }
         }
         let id = db.create_goal(&new, &stages, initial, &milestones, now)?;
-        self.seed_goal_plan(id, now)?;
+        // The goal exists already; a failed copy is retried at the next start.
+        if let Err(e) = self.seed_goal_plan(id, now) {
+            eprintln!("goal plan seed failed for goal {id}: {e:?}");
+        }
         self.get_goal(id, today, utc_offset_min, now)
     }
 

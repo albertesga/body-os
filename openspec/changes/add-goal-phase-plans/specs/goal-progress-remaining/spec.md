@@ -28,11 +28,11 @@ existente y, en objetivos numéricos, la distancia al target en su unidad (0 si 
 - **THEN** muestra "Faltan 150 s"
 
 ### Requirement: Estimación por ritmo propio
-Con al menos 2 fases de habilidad logradas, la app SHALL estimar el tiempo restante como la
-media de días por fase lograda desde la creación por las fases restantes, en semanas
-redondeadas, con el texto "Estimación según tu ritmo hasta ahora, no es una promesa". Si la
-fecha estimada supera la fecha objetivo MUST avisar "A este ritmo llegarías después de tu
-fecha objetivo". Con menos de 2 fases logradas, o en objetivos numéricos, MUST NOT estimar.
+Con al menos 2 fases logradas tras crear el objetivo y 7 días o más entre la creación y el
+último logro, la app SHALL estimar el tiempo restante (media de días por fase × fases
+restantes, en semanas) con el texto "Estimación según tu ritmo hasta ahora, no es una
+promesa", y MUST avisar si supera la fecha objetivo. En otro caso, o en objetivos
+numéricos, MUST NOT estimar.
 
 #### Scenario: Estimación
 - **WHEN** un objetivo creado hace 60 días tiene 2 de 6 fases logradas, la última hace 0 días
@@ -40,4 +40,8 @@ fecha objetivo". Con menos de 2 fases logradas, o en objetivos numéricos, MUST 
 
 #### Scenario: Pocos datos
 - **WHEN** solo hay 1 fase lograda
+- **THEN** muestra "Aún no hay datos para estimar"
+
+#### Scenario: Fases marcadas al rellenar el pasado
+- **WHEN** el usuario marca 2 fases como logradas el mismo día en que crea el objetivo
 - **THEN** muestra "Aún no hay datos para estimar"

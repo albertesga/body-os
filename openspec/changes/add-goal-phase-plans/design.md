@@ -19,8 +19,10 @@ Catálogo (`data/goals/skills.json`, versión 2): cada etapa añade `plan`:
   reps 1–50, segundos 1–600, descanso 15–300 s, días 1–7). Base fija: "Pauta orientativa,
   sin referencia verificada".
 - `support[].exercise_id` MUST existir en la biblioteca (fallo de carga si no). Su dosis no
-  se guarda en el catálogo: se calcula con `prescription(goal_table, prescription_kind)` en
-  el momento de copiar, para no duplicar la tabla de prescripción y heredar sus bases.
+  se guarda en el catálogo: se calcula con `item_prescription(objetivo del perfil, ejercicio,
+  SlotRole::Accessory)` en el momento de copiar (series fijas, min = max; reps o segundos,
+  RIR y descanso), para no duplicar la tabla de prescripción y heredar sus bases. `per_side`
+  sale de la lateralidad del ejercicio.
 - Plantillas de rendimiento: `support` opcional con la misma forma.
 
 Integridad: carga falla si una etapa no tiene `plan`, si una clave está fuera de rango, si
@@ -47,10 +49,19 @@ CREATE TABLE goal_plan_item (
 )
 ```
 
-Reversible: `DROP TABLE goal_plan_item` y `user_version = 11`. La copia a objetivos
-existentes no va en SQL: `ensure_goal_plans` (Rust, idempotente, al abrir la BD) busca
-objetivos de habilidad sin elementos y copia el plan de cada etapa cuyo `skill_id` y nombre
-`es` coinciden con el catálogo; etapas propias o renombradas quedan sin plan.
+Columnas extra: `rir_target` (apoyos). Tabla `goal_plan_seed (goal_id PK, seeded_at)`: marca
+los objetivos que ya recibieron su plan, para que un plan vaciado por el usuario no se
+rellene otra vez. Reversible: `DROP TABLE goal_plan_item; DROP TABLE goal_plan_seed;` y
+`user_version = 11`. La copia a objetivos existentes no va en SQL: `seed_goal_plans` (Rust,
+idempotente, al arrancar) recorre los objetivos sin semilla y copia el plan de cada etapa
+cuyo `skill_id` y nombre `es` coinciden con el catálogo (etapas propias o renombradas quedan
+sin plan), y el de la plantilla de rendimiento en cada tramo. Un fallo se registra y se
+reintenta en el siguiente arranque. Al crear un objetivo se siembra igual; si falla, el
+objetivo queda creado y se reintenta al arrancar.
+
+Bases (`basis`): `catalog` (práctica del catálogo), `prescription` (apoyo calculado),
+`user` (cambiado por el usuario). Al guardar una fase, un elemento idéntico al guardado
+conserva su base.
 
 ## Fases y cuánto falta (dominio puro, `goals/phases.rs`)
 
@@ -61,7 +72,8 @@ objetivos de habilidad sin elementos y copia el plan de cada etapa cuyo `skill_i
 - Numérico: tramos [inicio→h1], [h1→h2], …, [hn→target] en el sentido del objetivo; falta
   del tramo actual y total en unidad (`|target − actual|`, 0 si alcanzado).
 - Total: "Fase k de n · quedan m fases" + progreso existente (sin cambiar su fórmula).
-- Ritmo: si hay ≥2 fases logradas, `días medios = (fecha último logro − creación) / logradas`;
+- Ritmo: si hay ≥2 fases logradas después de crear el objetivo y ≥7 días entre la creación
+  y el último logro, `días medios = (fecha último logro − creación) / logradas`;
   estimación = media × fases restantes, redondeada a semanas; texto "Estimación según tu
   ritmo hasta ahora, no es una promesa". Si `due_date` < hoy + estimación → "A este ritmo
   llegarías después de tu fecha objetivo". Con <2 logros → "Aún no hay datos para estimar".

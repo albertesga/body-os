@@ -235,9 +235,12 @@ impl AppState {
     }
 
     /// Run at start-up: every goal without its plan receives it.
+    /// A goal that fails is logged and left for the next start; the rest go on.
     pub fn seed_goal_plans(&self, now: &str) -> Result<(), AppError> {
         for id in self.db()?.unseeded_goals()? {
-            self.seed_goal_plan(id, now)?;
+            if let Err(e) = self.seed_goal_plan(id, now) {
+                eprintln!("goal plan seed failed for goal {id}: {e:?}");
+            }
         }
         Ok(())
     }
@@ -316,6 +319,7 @@ impl AppState {
         utc_offset_min: i32,
         now: &str,
     ) -> Result<GoalDetail, AppError> {
+        CivilDate::parse_local_today(today, now)?;
         let g = self.open_goal_pub(goal_id)?;
         let items = check_plan(items)?;
         self.with_library(|lib| {
@@ -336,7 +340,36 @@ impl AppState {
         {
             return Err(invalid("phase", "Fase no válida."));
         }
-        let new: Vec<NewPlanItem> = items.into_iter().map(NewPlanItem::from).collect();
+        // An item sent back unchanged keeps its basis (catalog or prescription); only
+        // what the user changed becomes "Pauta tuya".
+        let stored: Vec<PlanItem> = self
+            .db()?
+            .goal_plan_items(goal_id)?
+            .into_iter()
+            .filter(|(k, _)| *k == phase)
+            .map(|(_, it)| it)
+            .collect();
+        let new: Vec<NewPlanItem> = items
+            .into_iter()
+            .map(|i| {
+                let kept = stored
+                    .iter()
+                    .find(|s| {
+                        s.role == i.role
+                            && s.exercise_id == i.exercise_id
+                            && s.name == i.name
+                            && s.dose == i.dose
+                            && s.rir_target == i.rir_target
+                            && s.cues == i.cues
+                    })
+                    .map(|s| s.basis);
+                let mut n = NewPlanItem::from(i);
+                if let Some(b) = kept {
+                    n.basis = b;
+                }
+                n
+            })
+            .collect();
         if !self.db()?.replace_phase_plan(goal_id, phase, &new, now)? {
             return Err(invalid("phase", "Fase no válida."));
         }
@@ -351,6 +384,7 @@ impl AppState {
         utc_offset_min: i32,
         now: &str,
     ) -> Result<GoalDetail, AppError> {
+        CivilDate::parse_local_today(today, now)?;
         let g = self.open_goal_pub(goal_id)?;
         let stages = self.db()?.goal_stages(goal_id)?;
         let goal = self.goal()?;
@@ -380,6 +414,9 @@ impl AppState {
                 "status",
                 "Este objetivo está completado o abandonado. Reábrelo para entrenarlo.",
             ));
+        }
+        if !db.phase_is_live(goal_id, phase)? {
+            return Err(invalid("phase", "Fase no válida."));
         }
         let items: Vec<PlanItem> = db
             .goal_plan_items(goal_id)?
@@ -589,6 +626,32 @@ mod tests {
         };
         practice.dose.sets = ValueRange { min: 4, max: 4 };
         practice.dose.seconds = Some(ValueRange { min: 15, max: 15 });
+        // Changing only the practice keeps the support exercises' basis.
+        let support_inputs: Vec<PlanItemInput> = d.phases[1]
+            .support
+            .iter()
+            .map(|x| PlanItemInput {
+                role: PlanRole::Support,
+                exercise_id: x.item.exercise_id.clone(),
+                name: None,
+                dose: x.item.dose,
+                rir_target: x.item.rir_target,
+                cues: x.item.cues.clone(),
+            })
+            .collect();
+        let mut both = vec![practice.clone()];
+        both.extend(support_inputs);
+        let kept = s
+            .set_goal_phase_plan(id, phase, both, TODAY, 60, NOW)
+            .unwrap();
+        assert_eq!(
+            kept.phases[1].practice.as_ref().unwrap().basis_text,
+            USER_BASIS_TEXT
+        );
+        assert!(kept.phases[1]
+            .support
+            .iter()
+            .all(|x| x.item.basis == PlanBasis::Prescription && !x.bases.is_empty()));
         let d2 = s
             .set_goal_phase_plan(id, phase, vec![practice.clone()], TODAY, 60, NOW)
             .unwrap();
@@ -755,6 +818,58 @@ mod tests {
             .iter()
             .all(|p| p.practice.is_none() && !p.has_catalog_plan));
         assert_eq!(d.summary.remaining.left_si, Some(10.0));
+        // A removed milestone is no longer a phase that can be trained or edited.
+        let removed = match d.phases[0].phase.key {
+            PhaseRef::Milestone { milestone_id } => milestone_id,
+            _ => unreachable!(),
+        };
+        s.set_goal_milestones(d.summary.goal.id, vec![5.0], TODAY, 60, NOW)
+            .unwrap();
+        let gone = PhaseRef::Milestone {
+            milestone_id: removed,
+        };
+        assert!(s
+            .start_workout(
+                StartWorkout::GoalPhase {
+                    goal_id: d.summary.goal.id,
+                    phase: gone
+                },
+                TODAY,
+                NOW
+            )
+            .is_err());
+        assert!(s
+            .set_goal_phase_plan(d.summary.goal.id, gone, vec![], TODAY, 60, NOW)
+            .is_err());
+
+        let mut run = input(GoalKind::Free, "5 km");
+        run.free = Some(FreeTarget {
+            unit: DisplayUnit::S,
+            direction: Direction::LowerBetter,
+            start_si: 1800.0,
+            target_si: 1500.0,
+        });
+        let r = s.create_goal(run, TODAY, 60, NOW).unwrap();
+        let r = s
+            .record_goal_attempt(
+                GoalAttemptInput {
+                    goal_id: r.summary.goal.id,
+                    stage_id: None,
+                    performed_at: "2026-12-10T11:00:00Z".into(),
+                    performed_on: TODAY.into(),
+                    success: true,
+                    value_si: Some(1650.0),
+                    duration_s: None,
+                    notes: None,
+                },
+                TODAY,
+                60,
+                NOW,
+            )
+            .unwrap()
+            .detail;
+        assert_eq!(r.summary.remaining.left_si, Some(150.0));
+        assert_eq!(r.phases[0].phase.pct, Some(50));
         assert_eq!(
             d.summary.remaining.estimate.status,
             EstimateStatus::NotApplicable

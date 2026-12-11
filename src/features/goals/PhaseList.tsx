@@ -9,7 +9,7 @@ import type { PlanItemInput } from "../../ipc/bindings/PlanItemInput";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { PAIN_ADVICE } from "../workout/labels";
 import { ProgressBar } from "./GoalDetailView";
-import { doseText, instantText, phaseLeftText, phaseName } from "./labels";
+import { doseText, phaseLeftText, phaseName } from "./labels";
 
 type Busy = (f: () => Promise<GoalDetail | void>) => Promise<void>;
 
@@ -312,8 +312,8 @@ function PhaseItem(props: {
                   <p>{doseText(view.practice.item.dose)}</p>
                   {view.practice.item.cues.length > 0 && (
                     <ul className="cues">
-                      {view.practice.item.cues.map((c) => (
-                        <li key={c}>{c}</li>
+                      {view.practice.item.cues.map((c, i) => (
+                        <li key={i}>{c}</li>
                       ))}
                     </ul>
                   )}
@@ -353,7 +353,6 @@ function PhaseItem(props: {
                   {detail.stop_text ? `${detail.stop_text} (pauta de la app, sin referencia verificada)` : PAIN_ADVICE}
                 </p>
               )}
-              {p.reached_at && <p className="muted small">Lograda {instantText(p.reached_at)}</p>}
               {error && (
                 <p className="banner banner-error" role="alert">
                   {error}
@@ -417,7 +416,8 @@ export function PhaseList(props: {
   return (
     <ol className="phases">
       {props.detail.phases.map((v) => (
-        <PhaseItem key={keyOf(v.phase.key)} view={v} {...props} />
+        // Keyed by state too: when a phase becomes current it opens, the previous one folds.
+        <PhaseItem key={`${keyOf(v.phase.key)}-${v.phase.state}`} view={v} {...props} />
       ))}
     </ol>
   );
