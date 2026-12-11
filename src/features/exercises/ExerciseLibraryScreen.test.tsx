@@ -5,9 +5,17 @@ import { CATALOG, mockBackend } from "../../test/fixtures";
 import { ExerciseLibraryScreen } from "./ExerciseLibraryScreen";
 import { useExerciseLibrary } from "./useExerciseLibrary";
 
-function Harness(props: { muscle?: string | null; onShowOnMap?: (id: string) => void }) {
+function Harness(props: { muscle?: string | null; onShowOnMap?: (id: string) => void; onOpenCredits?: () => void }) {
   const lib = useExerciseLibrary();
-  return <ExerciseLibraryScreen lib={lib} catalog={CATALOG} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap ?? (() => {})} />;
+  return (
+    <ExerciseLibraryScreen
+      lib={lib}
+      catalog={CATALOG}
+      initialMuscle={props.muscle}
+      onShowOnMap={props.onShowOnMap ?? (() => {})}
+      onOpenCredits={props.onOpenCredits}
+    />
+  );
 }
 
 async function setup(opts: { muscle?: string; init?: Parameters<typeof mockBackend>[0]; onShowOnMap?: (id: string) => void } = {}) {
@@ -142,9 +150,10 @@ describe("ExerciseLibraryScreen", () => {
     const { user } = await setup();
     await user.click(screen.getByRole("button", { name: /Press de banca con barra/ }));
     const sheet = await screen.findByRole("article", { name: "Press de banca con barra" });
-    expect(within(sheet).getByRole("figure")).toBeInTheDocument();
+    expect(within(sheet).getByRole("figure", { name: /^Imagen de/ })).toBeInTheDocument();
+    expect(within(sheet).getByRole("img", { name: /posición inicial/i })).toBeInTheDocument();
     expect(within(sheet).getAllByRole("img", { name: /Vista/ })).toHaveLength(2);
-    for (const h of ["Descripción", "Músculos implicados", "Técnica", "Requisitos técnicos", "Historial de rendimiento", "Fuente"]) {
+    for (const h of ["Descripción", "Cómo se hace", "Músculos implicados", "Técnica", "Requisitos técnicos", "Historial de rendimiento", "Fuente"]) {
       expect(within(sheet).getByRole("heading", { name: h })).toBeInTheDocument();
     }
     expect(within(sheet).getByRole("heading", { name: /Series, repeticiones y RIR/ })).toBeInTheDocument();
@@ -193,7 +202,7 @@ describe("ExerciseLibraryScreen", () => {
     await user.type(screen.getByLabelText("Buscar"), "goblet");
     await waitFor(() => expect(names()).toHaveLength(1));
     await user.click(items()[0]!.querySelector("button.ex-main")!);
-    const fig = await screen.findByRole("figure");
+    const fig = await screen.findByRole("figure", { name: /^Imagen de/ });
     const parts = (p: string) => fig.querySelectorAll(`.mini-region[data-part="${p}"]`).length;
     expect(parts("primary")).toBeGreaterThan(0);
     expect(parts("secondary")).toBeGreaterThan(0);

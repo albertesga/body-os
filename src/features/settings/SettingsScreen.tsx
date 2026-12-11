@@ -3,19 +3,24 @@ import type { UserProfile } from "../../ipc/bindings/UserProfile";
 import { formFromProfile, STEPS, type FieldErrors, type ProfileForm, type StepId } from "../onboarding/form";
 import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
+import { ImageCreditsPanel } from "./ImageCreditsPanel";
 import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
+
+type Section = StepId | "training" | "credits";
+const TITLES: Partial<Record<Section, string>> = { training: "Entrenamiento", credits: "Créditos" };
 
 export function SettingsScreen(props: {
   profile: UserProfile;
+  initialSection?: "credits";
   onSaved: (p: UserProfile) => void;
   onClose: () => void;
 }) {
   const [form, setForm] = useState<ProfileForm>(() => formFromProfile(props.profile));
-  const [section, setSection] = useState<StepId | "training">("profile");
+  const [section, setSection] = useState<Section>(props.initialSection ?? "profile");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<{ kind: "ok" | "error"; text: string }>();
   const { save, saving } = useSaveProfile();
-  const Body = section === "training" ? null : STEP_COMPONENTS[section];
+  const Body = section === "training" || section === "credits" ? null : STEP_COMPONENTS[section];
 
   async function onSave() {
     setBanner(undefined);
@@ -37,7 +42,7 @@ export function SettingsScreen(props: {
       <header className="settings-head">
         <div>
           <p className="eyebrow">Ajustes</p>
-          <h1>{section === "training" ? "Entrenamiento" : "Tu perfil"}</h1>
+          <h1>{TITLES[section] ?? "Tu perfil"}</h1>
         </div>
       </header>
       <div className="settings-layout">
@@ -61,8 +66,18 @@ export function SettingsScreen(props: {
           >
             Entrenamiento
           </button>
+          <button
+            type="button"
+            className="settings-tab"
+            aria-current={section === "credits" ? "page" : undefined}
+            onClick={() => setSection("credits")}
+          >
+            Créditos
+          </button>
         </nav>
-        {Body === null ? (
+        {section === "credits" ? (
+          <ImageCreditsPanel />
+        ) : Body === null ? (
           <TrainingSettingsPanel />
         ) : (
         <form

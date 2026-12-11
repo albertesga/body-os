@@ -1,0 +1,42 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { Exercise } from "../../ipc/bindings/Exercise";
+import { EXERCISES } from "../../test/fixtures";
+import { ExerciseDemo } from "./ExerciseDemo";
+import { mediaUrl } from "./media";
+
+const byId = (id: string) => EXERCISES.exercises.find((e) => e.id === id) as Exercise;
+
+describe("ExerciseDemo", () => {
+  it("shows start and end positions with the credit, next to the technique steps", async () => {
+    const onOpenCredits = vi.fn();
+    render(<ExerciseDemo exercise={byId("barbell-bench-press")} onOpenCredits={onOpenCredits} />);
+    expect(screen.getByRole("img", { name: /posición inicial/i })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /posición final/i })).toBeInTheDocument();
+    expect(screen.getByText("Posición inicial")).toBeInTheDocument();
+    expect(screen.getByText(/Everkinetic · CC BY-SA 4\.0/)).toBeInTheDocument();
+    expect(screen.getByText(/Baja la barra controlada/)).toBeInTheDocument();
+    expect(screen.queryByText(/variante parecida/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Créditos" }));
+    expect(onOpenCredits).toHaveBeenCalled();
+  });
+
+  it("warns when the image shows a close variant", () => {
+    render(<ExerciseDemo exercise={byId("single-leg-kettlebell-romanian-deadlift")} />);
+    expect(screen.getByRole("note")).toHaveTextContent("Imagen de una variante parecida: Con dos mancuernas");
+  });
+
+  it("keeps only the text when there is no licensed image", () => {
+    render(<ExerciseDemo exercise={byId("heel-walk")} />);
+    expect(byId("heel-walk").media ?? []).toEqual([]);
+    expect(screen.queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Ilustración/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Técnica" })).toBeInTheDocument();
+  });
+
+  it("bundles every image the catalog declares", () => {
+    const missing = EXERCISES.exercises.flatMap((e) => (e.media ?? []).filter((m) => !mediaUrl(m.file)).map((m) => m.file));
+    expect(missing).toEqual([]);
+  });
+});
