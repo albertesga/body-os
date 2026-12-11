@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change refine-app-shell-and-design. Update Purpose after archive.
+Navegación principal, estructura común de pantalla, Ajustes unificado y estados vacíos de Body OS, de modo que todos los módulos se alcancen y se lean igual entre 900 y 1440 px.
 
 ## Requirements
 
