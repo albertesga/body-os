@@ -7,8 +7,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{
-    is_kebab_case, Exercise, ExerciseLookup, ExerciseOrigin, Participation, PrescriptionKind,
-    TrackingField, CUSTOM_PREFIX,
+    is_kebab_case, Exercise, ExerciseLookup, ExerciseOrigin, MediaMatch, MediaRole, Participation,
+    PrescriptionKind, TrackingField, ALLOWED_MEDIA_LICENSES, CUSTOM_PREFIX,
 };
 use crate::anatomy::AnatomyCatalog;
 
@@ -75,6 +75,7 @@ impl ExerciseCatalog {
                 return Err(format!("{id}: faltan textos"));
             }
             check_muscles(e, &muscles)?;
+            check_media(e)?;
             if e.equipment.is_empty() || e.equipment.iter().any(|set| set.is_empty()) {
                 return Err(format!("{id}: equipamiento vacío"));
             }
@@ -108,6 +109,52 @@ impl ExerciseCatalog {
         }
         Ok(())
     }
+}
+
+/// Execution images: either one `single` image or `start` (+ optional `end`), files under
+/// `<exercise_id>/`, allowed licence, https links, full credit and a note for variants.
+pub(super) fn check_media(e: &Exercise) -> Result<(), String> {
+    if e.media.is_empty() {
+        return Ok(());
+    }
+    let id = &e.id;
+    let roles: Vec<MediaRole> = e.media.iter().map(|m| m.role).collect();
+    let valid_roles = matches!(
+        roles.as_slice(),
+        [MediaRole::Single] | [MediaRole::Start] | [MediaRole::Start, MediaRole::End]
+    );
+    if !valid_roles {
+        return Err(format!("{id}: imágenes con papeles inválidos"));
+    }
+    for m in &e.media {
+        let expected = format!("{id}/{}.webp", m.role.as_id());
+        if m.file != expected {
+            return Err(format!("{id}: archivo de imagen inesperado {}", m.file));
+        }
+        let c = &m.credit;
+        if !ALLOWED_MEDIA_LICENSES.contains(&c.license.as_str()) {
+            return Err(format!(
+                "{id}: licencia de imagen no permitida {}",
+                c.license
+            ));
+        }
+        if !c.source_url.starts_with("https://") || !c.license_url.starts_with("https://") {
+            return Err(format!("{id}: enlaces de la imagen sin https"));
+        }
+        if [&c.creator, &c.source_name, &c.changes]
+            .iter()
+            .any(|t| t.trim().is_empty())
+        {
+            return Err(format!("{id}: atribución de imagen incompleta"));
+        }
+        let has_note = m.note_es.as_deref().is_some_and(|n| !n.trim().is_empty());
+        if (m.match_kind == MediaMatch::Similar) != has_note {
+            return Err(format!(
+                "{id}: la nota solo y siempre en imágenes de variante"
+            ));
+        }
+    }
+    Ok(())
 }
 
 /// At least one primary, known muscles, each muscle once, with function text.
@@ -278,5 +325,108 @@ mod tests {
                 );
             }
         }
+    }
+
+    fn media_dir() -> std::path::PathBuf {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data/exercises/media")
+    }
+
+    #[test]
+    fn every_media_file_exists_and_every_file_is_referenced() {
+        let mut referenced = HashSet::new();
+        for e in &catalog().exercises {
+            for m in &e.media {
+                assert!(
+                    media_dir().join(&m.file).is_file(),
+                    "{}: falta {}",
+                    e.id,
+                    m.file
+                );
+                referenced.insert(m.file.clone());
+            }
+        }
+        let mut on_disk = HashSet::new();
+        for dir in std::fs::read_dir(media_dir()).unwrap() {
+            let dir = dir.unwrap().path();
+            if !dir.is_dir() {
+                continue;
+            }
+            for f in std::fs::read_dir(&dir).unwrap() {
+                let f = f.unwrap().path();
+                let rel = f
+                    .strip_prefix(media_dir())
+                    .unwrap()
+                    .to_string_lossy()
+                    .replace('\\', "/");
+                on_disk.insert(rel);
+            }
+        }
+        assert_eq!(on_disk, referenced, "imágenes sin referenciar o ausentes");
+    }
+
+    #[test]
+    fn media_stays_small() {
+        let mut total = 0u64;
+        for dir in std::fs::read_dir(media_dir()).unwrap() {
+            let dir = dir.unwrap().path();
+            if dir.is_dir() {
+                for f in std::fs::read_dir(&dir).unwrap() {
+                    total += f.unwrap().metadata().unwrap().len();
+                }
+            }
+        }
+        assert!(total <= 3 * 1024 * 1024, "imágenes: {total} bytes");
+    }
+
+    #[test]
+    fn most_catalog_exercises_have_images() {
+        let with = catalog()
+            .exercises
+            .iter()
+            .filter(|e| !e.media.is_empty())
+            .count();
+        assert!(with >= 95, "{with} fichas con imagen");
+        let bench = catalog().exercise("barbell-bench-press").unwrap();
+        assert_eq!(bench.media.len(), 2);
+        assert_eq!(bench.media[0].credit.license, "CC BY-SA 4.0");
+        assert!(catalog().exercise("heel-walk").unwrap().media.is_empty());
+    }
+
+    fn with_media(edit: impl FnOnce(&mut serde_json::Value)) -> Result<ExerciseCatalog, String> {
+        let mut v: serde_json::Value = serde_json::from_str(CATALOG_JSON).unwrap();
+        let bench = v["exercises"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|e| e["id"] == "barbell-bench-press")
+            .unwrap();
+        edit(bench);
+        ExerciseCatalog::from_json(&v.to_string(), AnatomyCatalog::bundled())
+    }
+
+    #[test]
+    fn rejects_disallowed_license() {
+        let err = with_media(|e| e["media"][0]["credit"]["license"] = "All rights reserved".into())
+            .unwrap_err();
+        assert!(err.contains("licencia"), "{err}");
+    }
+
+    #[test]
+    fn rejects_repeated_roles_and_wrong_files() {
+        let err = with_media(|e| e["media"][1]["role"] = "start".into()).unwrap_err();
+        assert!(err.contains("papeles"), "{err}");
+        let err = with_media(|e| e["media"][0]["file"] = "other/start.webp".into()).unwrap_err();
+        assert!(err.contains("archivo"), "{err}");
+    }
+
+    #[test]
+    fn rejects_http_links_and_similar_without_note() {
+        let err = with_media(|e| {
+            e["media"][0]["credit"]["source_url"] = "http://example.org/x.png".into()
+        })
+        .unwrap_err();
+        assert!(err.contains("https"), "{err}");
+        let err = with_media(|e| e["media"][0]["match"] = "similar".into()).unwrap_err();
+        assert!(err.contains("nota"), "{err}");
     }
 }

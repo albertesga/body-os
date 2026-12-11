@@ -155,6 +155,18 @@ describe("App routing", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
+  it("opens Ajustes → Créditos from the credit line of an exercise image", async () => {
+    const user = userEvent.setup();
+    mockBackend({ profile: PROFILE });
+    render(<App />);
+    await screen.findByRole("group", { name: /Mapa corporal/ });
+    await user.click(screen.getByRole("button", { name: "Ejercicios" }));
+    await user.click(await screen.findByRole("button", { name: /Press de banca con barra/ }));
+    await user.click(await screen.findByRole("button", { name: "Créditos" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Créditos" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Everkinetic open data" })).toBeInTheDocument();
+  });
+
   it("has exactly one level-1 heading on each destination", async () => {
     const user = userEvent.setup();
     const w = mockWorkoutState();
