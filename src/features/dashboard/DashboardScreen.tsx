@@ -58,6 +58,7 @@ export function DashboardScreen(props: {
 
   return (
     <div className="dashboard">
+      <h1 className="sr-only">Inicio</h1>
       <div className="dashboard-filters" role="toolbar" aria-label="Periodo">
         <div className="segmented" role="radiogroup" aria-label="Periodo">
           {PERIODS.map((p) => (

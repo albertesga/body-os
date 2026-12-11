@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "preview:demo": "vite --port 5199 --strictPort --open /preview/index.html"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
