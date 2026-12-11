@@ -16,19 +16,17 @@ import { ReportsScreen } from "../features/reports/ReportsScreen";
 import { ImportsScreen } from "../features/imports/ImportsScreen";
 import { RecommendationsScreen } from "../features/recommendations/RecommendationsScreen";
 import type { Destination } from "../ipc/bindings/Destination";
-import { TrainingSettingsPanel } from "../features/settings/TrainingSettingsPanel";
 import { StartWorkoutPanel } from "../features/workout/StartWorkoutPanel";
 import { WorkoutScreen } from "../features/workout/WorkoutScreen";
 import type { WorkoutView } from "../ipc/bindings/WorkoutView";
 import { todayIso } from "../shared/dates";
+import { Sidebar, type Screen } from "./Sidebar";
 
 type State =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "onboarding" }
   | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null; metricId?: string | null; goalId?: number | null; historyTab?: "records" | "progress" };
-
-type Screen = "map" | "library" | "plan" | "calendar" | "workout" | "history" | "assessment" | "goals" | "reports" | "recommendations" | "imports" | "settings";
 
 /** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
 function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void }) {
@@ -109,50 +107,12 @@ export function App(props: { today?: string }) {
   };
   return (
     <div className="shell">
-      <header className="topbar">
-        <span className="brand">
-          Body<span>OS</span>
-        </span>
-        <nav aria-label="Principal">
-          <button type="button" className="nav-btn" aria-current={state.screen === "map" ? "page" : undefined} onClick={() => go("map")}>
-            Inicio
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "library" ? "page" : undefined} onClick={() => go("library")}>
-            Ejercicios
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "plan" ? "page" : undefined} onClick={() => go("plan")}>
-            Plan
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "calendar" ? "page" : undefined} onClick={() => go("calendar")}>
-            Calendario
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "workout" ? "page" : undefined} onClick={() => void goWorkout()}>
-            Entrenar
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "history" ? "page" : undefined} onClick={() => go("history")}>
-            Historial
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "assessment" ? "page" : undefined} onClick={() => go("assessment")}>
-            Evaluación
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "goals" ? "page" : undefined} onClick={() => go("goals")}>
-            Objetivos
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "reports" ? "page" : undefined} onClick={() => go("reports")}>
-            Informes
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "recommendations" ? "page" : undefined} onClick={() => go("recommendations")}>
-            Recomendaciones
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "imports" ? "page" : undefined} onClick={() => go("imports")}>
-            Importar
-          </button>
-          <button type="button" className="nav-btn" aria-current={state.screen === "settings" ? "page" : undefined} onClick={() => go("settings")}>
-            Ajustes
-          </button>
-        </nav>
-        <span className="greeting muted">Hola, {state.profile.display_name}</span>
-      </header>
+      <Sidebar
+        current={state.screen}
+        name={state.profile.display_name}
+        onNavigate={(screen) => (screen === "workout" ? void goWorkout() : go(screen))}
+      />
+      <div className="shell-main">
       {active && state.screen !== "workout" && (
         <div className="banner banner-warn resume" role="status">
           Tienes un entrenamiento en curso: {active.session.title}.{" "}
@@ -207,6 +167,7 @@ export function App(props: { today?: string }) {
           today={today}
           initialWorkoutId={state.workoutId}
           initialTab={state.historyTab}
+          onStartTraining={() => void goWorkout()}
         />
       ) : state.screen === "assessment" ? (
         <AssessmentScreen key={state.metricId ?? "assessment"} today={today} initialMetricId={state.metricId} />
@@ -226,15 +187,13 @@ export function App(props: { today?: string }) {
       ) : state.screen === "imports" ? (
         <ImportsScreen />
       ) : (
-        <>
-          <SettingsScreen
-            profile={state.profile}
-            onSaved={(profile) => setState({ ...state, profile, screen: "settings" })}
-            onClose={() => go("map")}
-          />
-          <TrainingSettingsPanel />
-        </>
+        <SettingsScreen
+          profile={state.profile}
+          onSaved={(profile) => setState({ ...state, profile, screen: "settings" })}
+          onClose={() => go("map")}
+        />
       )}
+      </div>
     </div>
   );
 }

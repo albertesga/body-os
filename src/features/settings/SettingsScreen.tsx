@@ -3,6 +3,7 @@ import type { UserProfile } from "../../ipc/bindings/UserProfile";
 import { formFromProfile, STEPS, type FieldErrors, type ProfileForm, type StepId } from "../onboarding/form";
 import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
+import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
 
 export function SettingsScreen(props: {
   profile: UserProfile;
@@ -10,11 +11,11 @@ export function SettingsScreen(props: {
   onClose: () => void;
 }) {
   const [form, setForm] = useState<ProfileForm>(() => formFromProfile(props.profile));
-  const [section, setSection] = useState<StepId>("profile");
+  const [section, setSection] = useState<StepId | "training">("profile");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<{ kind: "ok" | "error"; text: string }>();
   const { save, saving } = useSaveProfile();
-  const Body = STEP_COMPONENTS[section];
+  const Body = section === "training" ? null : STEP_COMPONENTS[section];
 
   async function onSave() {
     setBanner(undefined);
@@ -36,7 +37,7 @@ export function SettingsScreen(props: {
       <header className="settings-head">
         <div>
           <p className="eyebrow">Ajustes</p>
-          <h1>Tu perfil</h1>
+          <h1>{section === "training" ? "Entrenamiento" : "Tu perfil"}</h1>
         </div>
       </header>
       <div className="settings-layout">
@@ -52,7 +53,18 @@ export function SettingsScreen(props: {
               {s.title}
             </button>
           ))}
+          <button
+            type="button"
+            className="settings-tab"
+            aria-current={section === "training" ? "page" : undefined}
+            onClick={() => setSection("training")}
+          >
+            Entrenamiento
+          </button>
         </nav>
+        {Body === null ? (
+          <TrainingSettingsPanel />
+        ) : (
         <form
           className="settings-body"
           noValidate
@@ -76,6 +88,7 @@ export function SettingsScreen(props: {
             </button>
           </footer>
         </form>
+        )}
       </div>
     </main>
   );

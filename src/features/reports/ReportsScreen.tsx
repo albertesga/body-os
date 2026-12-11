@@ -7,6 +7,7 @@ import { formatDay } from "../assessment/labels";
 import { instantText } from "../goals/labels";
 import { periodLabel } from "./labels";
 import { ReportView } from "./ReportView";
+import { EmptyState } from "../../app/EmptyState";
 
 const FORMATS: { id: ExportFormat; label: string }[] = [
   { id: "pdf", label: "PDF" },
@@ -213,7 +214,10 @@ export function ReportsScreen(props: { today: string }) {
             <ReportView report={current} />
           </>
         ) : (
-          <p className="muted report-placeholder">Genera un informe o abre uno guardado.</p>
+          <>
+            <h1 className="sr-only">Informes</h1>
+            <EmptyState title="Ningún informe abierto">Genera un informe del mes o del año con el panel de la izquierda, o abre uno guardado.</EmptyState>
+          </>
         )}
       </main>
     </div>

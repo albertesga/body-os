@@ -12,6 +12,7 @@ import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared
 import { ExerciseCard } from "../workout/ExerciseCard";
 import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
 import { ProgressChart } from "./ProgressChart";
+import { EmptyState } from "../../app/EmptyState";
 
 const PAGE = 20;
 
@@ -261,7 +262,7 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
   );
 }
 
-export function HistoryScreen(props: { today?: string; initialTab?: "records" | "progress"; initialWorkoutId?: number | null }) {
+export function HistoryScreen(props: { today?: string; initialTab?: "records" | "progress"; initialWorkoutId?: number | null; onStartTraining?: () => void }) {
   const today = props.today ?? todayIso();
   const [tab, setTab] = useState(props.initialTab ?? "records");
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -360,7 +361,11 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
               </select>
             </label>
           </form>
-          {page && page.items.length === 0 && <p className="muted">Todavía no hay entrenamientos registrados con estos filtros.</p>}
+          {page && page.items.length === 0 && (
+            <EmptyState title="Sin entrenamientos" action={props.onStartTraining ? { label: "Ir a Entrenar", onClick: props.onStartTraining } : undefined}>
+              Todavía no hay entrenamientos registrados con estos filtros.
+            </EmptyState>
+          )}
           <ul className="history-list">
             {page?.items.map((w) => (
               <li key={w.id} className="history-item">

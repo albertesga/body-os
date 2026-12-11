@@ -8,6 +8,7 @@ import { FeedbackPanel } from "./FeedbackPanel";
 import { type Decide, type Navigate, OptionList, RecommendationCard } from "./RecommendationCard";
 import { RulesPanel } from "./RulesPanel";
 import { COVERAGE_LABELS, EMPTY_TEXT, NOTHING_CHANGED, RULE_LABELS, RULE_ORDER, plural } from "./labels";
+import { EmptyState } from "../../app/EmptyState";
 
 type Tab = "active" | "feedback" | "rules";
 
@@ -106,9 +107,7 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
             {view.hidden > 0 && ` ${plural(view.hidden, "recomendación oculta", "recomendaciones ocultas")} por tus decisiones (ver Historial).`}
           </p>
           {view.items.length === 0 ? (
-            <section className="report-empty">
-              <p>{EMPTY_TEXT}</p>
-            </section>
+            <EmptyState title="Sin recomendaciones activas">{EMPTY_TEXT}</EmptyState>
           ) : (
             <div className="rec-list">
               {view.items.map((r) => (
