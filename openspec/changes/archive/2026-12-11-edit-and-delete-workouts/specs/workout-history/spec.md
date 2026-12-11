@@ -42,7 +42,7 @@ series SHALL pasar a "omitido". El registro SHALL mostrar "Editado el …".
 
 #### Scenario: Cambiar la fecha
 - **WHEN** el usuario cambia el inicio de un registro del 9 al 8 de diciembre a las 18:00 locales con 60 min
-- **THEN** el historial lo muestra el 8 de diciembre de 18:00 a 19:00 y se guarda en UTC
+- **THEN** el historial lo muestra el 8 de diciembre a las 18:00 con 60 min y se guarda en UTC
 
 ### Requirement: Eliminar un entrenamiento registrado
 El usuario SHALL poder eliminar un registro finalizado o cancelado tras una confirmación que

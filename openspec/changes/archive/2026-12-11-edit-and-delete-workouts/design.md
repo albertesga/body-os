@@ -24,7 +24,7 @@ Comando `update_workout_record(id, edit: WorkoutRecordEdit)`:
 WorkoutRecordEdit {
   started_at: String,          // ISO 8601 UTC, no futuro
   duration_s: u32,             // 0..=86400 (24 h)
-  note: Option<String>,        // ≤ 2000
+  note: Option<String>,        // ≤ 500
   exercises: Vec<{ workout_exercise_id, sets: Vec<{ id: Option<u32>, values: SetValues, is_warmup }> }>
 }
 ```

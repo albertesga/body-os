@@ -393,6 +393,26 @@ pub struct ValidRecordEdit {
     pub exercises: Vec<(u32, ValidRecordSets)>,
 }
 
+/// Exactly `YYYY-MM-DDTHH:MM:SSZ` with a real date and time.
+fn is_utc_second(s: &str) -> bool {
+    let b = s.as_bytes();
+    let num = |r: std::ops::Range<usize>| s.get(r).and_then(|x| x.parse::<u32>().ok());
+    s.len() == 20
+        && s.is_ascii()
+        && b[10] == b'T'
+        && b[13] == b':'
+        && b[16] == b':'
+        && b[19] == b'Z'
+        && crate::civil_date::CivilDate::parse(&s[..10]).is_some()
+        && s[11..19]
+            .bytes()
+            .filter(|c| *c != b':')
+            .all(|c| c.is_ascii_digit())
+        && num(11..13).is_some_and(|h| h < 24)
+        && num(14..16).is_some_and(|m| m < 60)
+        && num(17..19).is_some_and(|x| x < 60)
+}
+
 /// Validates an edit of a closed record with the live-logging rules: every set
 /// needs reps or a duration, at most 20 sets per exercise, ids must belong to the
 /// record and appear once. `now` is the current UTC instant (no future start).
@@ -408,7 +428,10 @@ pub fn validate_record_edit(
         ));
     }
     let start = edit.started_at.as_str();
-    if start.len() < 19 || now.len() < 19 || start[..19] > now[..19] {
+    if !is_utc_second(start) {
+        return Err(err("started_at", "Fecha de inicio no válida."));
+    }
+    if now.len() < 19 || start[..19] > now[..19] {
         return Err(err(
             "started_at",
             "La fecha de inicio no puede estar en el futuro.",
@@ -1013,6 +1036,19 @@ mod tests {
                 .field,
             "started_at"
         );
+        for bad in [
+            "2026-12-08T99:00:00Z",
+            "2026-12-08T10:00:00.5Z",
+            "2026-02-30T10:00:00Z",
+            "ayer",
+        ] {
+            let mut e = edit(vec![]);
+            e.started_at = bad.into();
+            assert!(
+                validate_record_edit(&closed_session(), e, NOW).is_err(),
+                "{bad}"
+            );
+        }
         let mut long = edit(vec![]);
         long.duration_s = RECORD_DURATION_MAX_S + 1;
         assert!(validate_record_edit(&closed_session(), long, NOW).is_err());

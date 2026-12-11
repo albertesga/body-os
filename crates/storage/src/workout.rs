@@ -745,8 +745,9 @@ impl Db {
                     None => insert_set(&tx, *ex, index as u32, v)?,
                 };
                 tx.execute(
-                    "UPDATE workout_set SET completed_at = coalesce(completed_at, ?2) WHERE id = ?1",
-                    params![set_id, ended_at],
+                    "UPDATE workout_set SET completed_at = coalesce(completed_at, ?2)
+                     WHERE id = ?1 AND workout_exercise_id = ?3",
+                    params![set_id, ended_at, ex],
                 )?;
             }
             tx.execute(
@@ -1716,6 +1717,13 @@ mod tests {
             sets[2].completed_at.as_deref(),
             Some("2026-12-06T18:00:00Z")
         );
+        // The calendar entry keeps its date and stays completed.
+        let entry = db
+            .calendar_entry(after.calendar_entry_id.unwrap())
+            .unwrap()
+            .unwrap();
+        assert_eq!(entry.date.to_string(), "2026-12-07");
+        assert_eq!(entry.status, EntryStatus::Completed);
         // The prescription and version are kept.
         assert_eq!(after.routine_version, s.routine_version);
         assert_eq!(after.exercises[0].planned, squat.planned);

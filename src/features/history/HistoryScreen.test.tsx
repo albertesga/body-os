@@ -119,11 +119,19 @@ describe("HistoryScreen: edit and delete a record", () => {
     await user.click(within(detail).getByRole("button", { name: "Editar" }));
     await user.click(within(detail).getByRole("button", { name: "Añadir serie a Press de banca con barra" }));
     expect(within(detail).getByRole("listitem", { name: "Press de banca con barra, serie 2" })).toBeInTheDocument();
+    const load = within(within(detail).getByRole("listitem", { name: "Press de banca con barra, serie 1" })).getByLabelText("Peso (kg)");
+    await user.clear(load);
+    await user.type(load, "99");
     await user.click(within(detail).getByRole("button", { name: "Descartar" }));
+    expect(within(detail).queryByRole("form", { name: "Editar entrenamiento" })).not.toBeInTheDocument();
+    expect(within(detail).getAllByLabelText("Peso (kg)")[0]).toHaveValue("60");
+    expect(within(detail).queryByText(/Editado el/)).not.toBeInTheDocument();
     expect(w.state.closed[0]!.exercises[0]!.sets).toHaveLength(1);
     expect(w.state.closed[0]!.edited_at).toBeNull();
 
     await user.click(within(detail).getByRole("button", { name: "Editar" }));
+    // Reopening the editor starts again from the saved values.
+    expect(within(within(detail).getByRole("listitem", { name: "Press de banca con barra, serie 1" })).getByLabelText("Peso (kg)")).toHaveValue("60");
     await user.click(within(detail).getByRole("button", { name: "Quitar Press de banca con barra" }));
     await user.click(within(detail).getByRole("button", { name: "Guardar cambios" }));
     await waitFor(() => expect(w.state.closed[0]!.exercises.some((e) => e.exercise_id === "barbell-bench-press")).toBe(false));
@@ -141,6 +149,29 @@ describe("HistoryScreen: edit and delete a record", () => {
     await user.click(screen.getByRole("button", { name: "Eliminar entrenamiento" }));
     expect(await screen.findByText(/Todavía no hay entrenamientos registrados/)).toBeInTheDocument();
     expect(w.state.closed).toHaveLength(0);
+  });
+});
+
+describe("HistoryScreen: change the date of a record", () => {
+  it("saves the new start in UTC and lists it", async () => {
+    const user = userEvent.setup();
+    const w = withLoggedWorkout();
+    mockBackend({}, w.handlers);
+    render(<HistoryScreen today="2026-12-10" />);
+    await user.click(within((await screen.findByText("Workout A")).closest("li")!).getByRole("button", { name: /^Ver Workout A/ }));
+    const detail = await screen.findByRole("region", { name: "Detalle del entrenamiento" });
+    await user.click(within(detail).getByRole("button", { name: "Editar" }));
+    const { toLocalInput } = await import("./RecordEditor");
+    const start = within(detail).getByLabelText("Inicio");
+    await user.clear(start);
+    await user.type(start, toLocalInput("2026-12-07T17:00:00Z"));
+    const minutes = within(detail).getByLabelText("Duración (min)");
+    await user.clear(minutes);
+    await user.type(minutes, "60");
+    await user.click(within(detail).getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(w.state.closed[0]!.started_at).toBe("2026-12-07T17:00:00Z"));
+    expect(w.state.closed[0]!.duration_s).toBe(3600);
+    expect(within(detail).getByText(/1:00:00|60:00/)).toBeInTheDocument();
   });
 });
 

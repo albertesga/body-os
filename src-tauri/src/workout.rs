@@ -743,7 +743,9 @@ impl AppState {
                 "Este entrenamiento sigue en curso: cancélalo o termínalo antes de eliminarlo.",
             ));
         }
-        db.delete_workout_record(id, now)?;
+        if !db.delete_workout_record(id, now)? {
+            return Err(invalid("id", "El entrenamiento no existe."));
+        }
         Ok(())
     }
 
@@ -1675,7 +1677,11 @@ mod tests {
         s.delete_workout_record(first, NOW).unwrap();
         assert_eq!(progress(&s).points.len(), 3);
         assert_eq!(card(&s).points.len(), 3);
-        s.get_recommendations("2026-12-10", 60, NOW).unwrap();
+        let recs = s.get_recommendations("2026-12-10", 60, NOW).unwrap();
+        // Recommendations are rebuilt from the remaining records: none cites the deleted one.
+        assert!(!serde_json::to_string(&recs)
+            .unwrap()
+            .contains(&format!("\"session_id\":{first}")));
 
         // Scenario "Informe estable": the saved report keeps its numbers; a new one does not.
         assert_eq!(s.get_report(saved.id).unwrap(), before);
