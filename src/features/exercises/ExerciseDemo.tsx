@@ -1,0 +1,73 @@
+// "Cómo se hace": execution images (start and end position) next to the technique steps
+// and requirements of the catalog. Images are line drawings painted with the theme colour
+// through a CSS mask, so they read on light and dark backgrounds.
+import type { Exercise } from "../../ipc/bindings/Exercise";
+import { mediaUrl, ROLE_LABELS, shortCredit } from "./media";
+
+export function ExerciseDemo(props: { exercise: Exercise; onOpenCredits?: () => void }) {
+  const e = props.exercise;
+  const media = (e.media ?? []).filter((m) => mediaUrl(m.file));
+  const credits = [...new Set(media.map(shortCredit))];
+  const note = media.find((m) => m.match === "similar")?.note_es;
+  return (
+    <section aria-labelledby="sheet-how" className="demo">
+      <h3 id="sheet-how">Cómo se hace</h3>
+      {media.length > 0 && (
+        <>
+          <div className="demo-frames">
+            {media.map((m) => {
+              const url = mediaUrl(m.file)!;
+              return (
+                <figure key={m.file} className="demo-frame">
+                  <div
+                    className="demo-img"
+                    role="img"
+                    aria-label={`${e.name.es}: ${ROLE_LABELS[m.role].toLowerCase()}`}
+                    style={{ maskImage: `url("${url}")`, WebkitMaskImage: `url("${url}")` }}
+                  />
+                  <figcaption>{ROLE_LABELS[m.role]}</figcaption>
+                </figure>
+              );
+            })}
+          </div>
+          {note && (
+            <p className="banner banner-warn small" role="note">
+              Imagen de una variante parecida: {note}
+            </p>
+          )}
+          <p className="muted small demo-credit">
+            Ilustración: {credits.join("; ")}
+            {props.onOpenCredits && (
+              <>
+                {" · "}
+                <button type="button" className="link-text" onClick={props.onOpenCredits}>
+                  Créditos
+                </button>
+              </>
+            )}
+          </p>
+        </>
+      )}
+      {e.technique.length > 0 && (
+        <>
+          <h4>Técnica</h4>
+          <ol>
+            {e.technique.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ol>
+        </>
+      )}
+      {e.requirements.length > 0 && (
+        <>
+          <h4>Requisitos técnicos</h4>
+          <ul>
+            {e.requirements.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}

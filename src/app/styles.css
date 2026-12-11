@@ -802,3 +802,26 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 /* Goals: cards fill the width instead of one narrow column */
 .goals section[aria-label] { max-width: none; }
 .goal-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-3); }
+
+/* Exercise execution images ("Cómo se hace"): bundled line drawings tinted with the theme
+   colour through a CSS mask. */
+.demo h4 { margin: 14px 0 6px; font-size: 0.85rem; color: var(--text-dim); font-weight: 600; }
+.demo-frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.demo-frame { margin: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-elev-2); }
+.demo-img {
+  aspect-ratio: 1;
+  width: 100%;
+  background-color: var(--text);
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+}
+.demo-frame figcaption { margin-top: 6px; text-align: center; font-size: 0.8rem; color: var(--text-dim); }
+.demo-credit { margin-top: 6px; }
+
+.credits .credit-source { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+.credits .credit-source h3 { margin: 0 0 8px; }
+.credits dd { overflow-wrap: anywhere; }

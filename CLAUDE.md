@@ -21,7 +21,7 @@ src-tauri/          # binario Tauri: comandos, capabilities, setup
 crates/domain/      # modelos y reglas puras (e1RM, volumen, progresión) + tests
 crates/storage/     # SQLite, migraciones, repositorios
 src/                # frontend (UI, sin reglas de negocio ni SQL)
-data/exercises/     # catálogo de ejercicios versionado (JSON)
+data/exercises/     # catálogo de ejercicios versionado (JSON) y media/ (imágenes CC BY-SA con atribución)
 data/anatomy/       # catálogo anatómico versionado (regiones musculares con ids estables)
 ```
 - La WebView solo llama a comandos tipados. Toda validación se repite en Rust.

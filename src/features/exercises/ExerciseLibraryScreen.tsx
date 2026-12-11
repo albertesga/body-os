@@ -35,6 +35,7 @@ export function ExerciseLibraryScreen(props: {
   catalog: AnatomyCatalog;
   initialMuscle?: string | null;
   onShowOnMap: (exerciseId: string) => void;
+  onOpenCredits?: () => void;
 }) {
   const { lib } = props;
   const [filters, setFilters] = useState<ExerciseFilters>({ ...EMPTY, muscle_id: props.initialMuscle ?? null });
@@ -252,6 +253,7 @@ export function ExerciseLibraryScreen(props: {
             onShowOnMap={props.onShowOnMap}
             onEdit={open.origin === "custom" ? () => setPanel({ kind: "form", base: open, editing: true }) : undefined}
             onArchive={open.origin === "custom" ? (a) => void lib.archiveCustom(open.id, a).then(setNotice) : undefined}
+            onOpenCredits={props.onOpenCredits}
             onClose={() => setPanel({ kind: "none" })}
           />
           {open.origin === "catalog" && (

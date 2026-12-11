@@ -148,6 +148,52 @@ pub struct SourceRef {
     pub locator: String,
 }
 
+vocabulary!(
+    /// Which moment of the repetition an execution image shows.
+    MediaRole { Start => "start", End => "end", Single => "single" }
+);
+vocabulary!(
+    /// Whether the illustration shows this exact exercise or a close variant.
+    MediaMatch { Exact => "exact", Similar => "similar" }
+);
+
+/// Licences accepted for third-party illustrations (redistributable, with attribution).
+pub const ALLOWED_MEDIA_LICENSES: &[&str] = &["CC0 1.0", "CC BY 4.0", "CC BY-SA 4.0"];
+
+/// Attribution of one bundled illustration.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct MediaCredit {
+    pub creator: String,
+    pub source_name: String,
+    pub source_url: String,
+    pub license: String,
+    pub license_url: String,
+    /// What was changed from the original (required by CC BY-SA).
+    pub changes: String,
+    /// Upstream work the image derives from, if any.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub based_on: Option<String>,
+}
+
+/// One execution image bundled under `data/exercises/media/`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ExerciseMedia {
+    /// Path relative to `data/exercises/media/`.
+    pub file: String,
+    pub role: MediaRole,
+    #[serde(rename = "match")]
+    #[ts(rename = "match")]
+    pub match_kind: MediaMatch,
+    /// Spanish note shown when the image is a close variant.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub note_es: Option<String>,
+    pub credit: MediaCredit,
+}
+
 /// One exercise, from the catalog or created by the user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -169,6 +215,10 @@ pub struct Exercise {
     pub description: String,
     pub technique: Vec<String>,
     pub requirements: Vec<String>,
+    /// Execution images (catalog only). Empty when there is no licensed illustration.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<ExerciseMedia>>", optional)]
+    pub media: Vec<ExerciseMedia>,
     pub progressions: Vec<String>,
     pub regressions: Vec<String>,
     pub variants: Vec<String>,

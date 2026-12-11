@@ -217,6 +217,7 @@ impl CustomExerciseRecord {
             description: i.notes.clone().unwrap_or_default(),
             technique: vec![],
             requirements: vec![],
+            media: vec![],
             progressions: vec![],
             regressions: vec![],
             variants: i.based_on.iter().cloned().collect(),
