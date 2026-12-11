@@ -32,7 +32,7 @@ describe("HistoryScreen", () => {
     await user.click(within(li).getByRole("button", { name: /^Ver Workout A/ }));
     const detail = await screen.findByRole("region", { name: "Detalle del entrenamiento" });
     expect(within(detail).getByRole("heading", { name: "Workout A · versión 2" })).toBeInTheDocument();
-    expect(within(detail).getByText(/solo lectura/)).toBeInTheDocument();
+    expect(within(detail).getByRole("button", { name: "Editar" })).toBeInTheDocument();
     expect(within(detail).queryByRole("button", { name: /Completar/ })).not.toBeInTheDocument();
     expect(within(detail).getByLabelText("Peso (kg)")).toHaveAttribute("readonly");
   });
@@ -69,6 +69,87 @@ describe("HistoryScreen", () => {
     expect(screen.getAllByText(/estimación/i).length).toBeGreaterThan(0);
     await user.click(screen.getByRole("button", { name: "Comparar" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Dentro de la variabilidad normal o sin datos suficientes");
+  });
+});
+
+describe("HistoryScreen: edit and delete a record", () => {
+  async function openDetail() {
+    const user = userEvent.setup();
+    const w = withLoggedWorkout();
+    mockBackend({}, w.handlers);
+    render(<HistoryScreen today="2026-12-10" />);
+    const item = await screen.findByText("Workout A");
+    await user.click(within(item.closest("li")!).getByRole("button", { name: /^Ver Workout A/ }));
+    const detail = await screen.findByRole("region", { name: "Detalle del entrenamiento" });
+    return { user, w, detail };
+  }
+
+  it("corrects a load and marks the record as edited", async () => {
+    const { user, w, detail } = await openDetail();
+    await user.click(within(detail).getByRole("button", { name: "Editar" }));
+    const row = within(detail).getByRole("listitem", { name: "Press de banca con barra, serie 1" });
+    const load = within(row).getByLabelText("Peso (kg)");
+    expect(load).toHaveValue("60");
+    await user.clear(load);
+    await user.type(load, "6");
+    await user.click(within(detail).getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(within(detail).queryByRole("form", { name: "Editar entrenamiento" })).not.toBeInTheDocument());
+    expect(w.state.closed[0]!.exercises[0]!.sets[0]!.values.load_kg).toBe(6);
+    expect(within(detail).getByText(/Editado el/)).toBeInTheDocument();
+    await user.click(within(detail).getByRole("button", { name: "← Volver al historial" }));
+    expect(within((await screen.findByText("Workout A")).closest("li")!).getByText("Editado")).toBeInTheDocument();
+  });
+
+  it("shows an invalid value on its set and keeps the record unchanged", async () => {
+    const { user, w, detail } = await openDetail();
+    await user.click(within(detail).getByRole("button", { name: "Editar" }));
+    const row = within(detail).getByRole("listitem", { name: "Press de banca con barra, serie 1" });
+    const rir = within(row).getByLabelText("RIR");
+    await user.clear(rir);
+    await user.type(rir, "12");
+    await user.click(within(detail).getByRole("button", { name: "Guardar cambios" }));
+    expect(await within(row).findByRole("alert")).toHaveTextContent("El RIR debe estar entre 0 y 10.");
+    expect(within(row).getByLabelText("RIR")).toHaveAttribute("aria-invalid", "true");
+    expect(w.state.closed[0]!.exercises[0]!.sets[0]!.values.rir).toBe(2);
+    expect(w.state.closed[0]!.edited_at).toBeNull();
+  });
+
+  it("removes an exercise, adds a set and discards without saving", async () => {
+    const { user, w, detail } = await openDetail();
+    await user.click(within(detail).getByRole("button", { name: "Editar" }));
+    await user.click(within(detail).getByRole("button", { name: "Añadir serie a Press de banca con barra" }));
+    expect(within(detail).getByRole("listitem", { name: "Press de banca con barra, serie 2" })).toBeInTheDocument();
+    await user.click(within(detail).getByRole("button", { name: "Descartar" }));
+    expect(w.state.closed[0]!.exercises[0]!.sets).toHaveLength(1);
+    expect(w.state.closed[0]!.edited_at).toBeNull();
+
+    await user.click(within(detail).getByRole("button", { name: "Editar" }));
+    await user.click(within(detail).getByRole("button", { name: "Quitar Press de banca con barra" }));
+    await user.click(within(detail).getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(w.state.closed[0]!.exercises.some((e) => e.exercise_id === "barbell-bench-press")).toBe(false));
+  });
+
+  it("deletes only after confirming", async () => {
+    const { user, w, detail } = await openDetail();
+    await user.click(within(detail).getByRole("button", { name: "Eliminar" }));
+    const dialog = screen.getByRole("alertdialog", { name: "Confirmar eliminar" });
+    expect(dialog).toHaveTextContent("Se borrarán 1 serie de 1 ejercicio");
+    expect(dialog).toHaveTextContent("Los informes ya generados no cambian");
+    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    expect(w.state.closed).toHaveLength(1);
+    await user.click(within(detail).getByRole("button", { name: "Eliminar" }));
+    await user.click(screen.getByRole("button", { name: "Eliminar entrenamiento" }));
+    expect(await screen.findByText(/Todavía no hay entrenamientos registrados/)).toBeInTheDocument();
+    expect(w.state.closed).toHaveLength(0);
+  });
+});
+
+describe("record editor dates", () => {
+  it("round-trips local input and UTC without milliseconds", async () => {
+    const { toLocalInput, fromLocalInput } = await import("./RecordEditor");
+    const local = toLocalInput("2026-12-08T17:00:00Z");
+    expect(fromLocalInput(local)).toBe("2026-12-08T17:00:00Z");
+    expect(fromLocalInput("")).toBeNull();
   });
 });
 

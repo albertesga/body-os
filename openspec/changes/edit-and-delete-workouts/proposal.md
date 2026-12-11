@@ -45,8 +45,10 @@ falsean para siempre el e1RM, las marcas, el dashboard y las recomendaciones.
 
 ## Impact
 
-- Migración **0012**: quita los triggers de inmutabilidad de 0004 sobre sesiones cerradas,
-  añade `workout_session.edited_at` y un trigger que impide reabrir una sesión cerrada.
+- Migración **0012**: los triggers de inmutabilidad de 0004 se recrean para permitir
+  escribir en una sesión cerrada solo dentro de la edición o el borrado explícitos
+  (tabla `workout_record_unlock`); añade `workout_session.edited_at` y un trigger que
+  impide reabrir una sesión cerrada.
 - `crates/storage/src/workout.rs`: `update_workout_record`, `delete_workout_record`.
 - `crates/domain`: validación de la edición (reutiliza la de series).
 - `src-tauri`: dos comandos nuevos (`update_workout_record`, `delete_workout_record`) y su
