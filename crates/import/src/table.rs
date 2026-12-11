@@ -352,6 +352,7 @@ where
         columns: Some(columns),
         needs_mapping: opts.mapping.is_none(),
         suggested,
+        ignored: 0,
     })
 }
 

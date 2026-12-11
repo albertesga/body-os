@@ -27,6 +27,8 @@ pub struct ReadSummary {
     pub needs_mapping: bool,
     /// Mapping guessed from the headers, to be shown to the user and editable.
     pub suggested: Option<Mapping>,
+    /// Records of types this app does not import (counted, never an error).
+    pub ignored: u64,
 }
 
 pub trait FormatAdapter: Sync {
@@ -43,16 +45,33 @@ pub trait FormatAdapter: Sync {
         opts: &ReadOptions<'_>,
         sink: &mut dyn Sink,
     ) -> Result<ReadSummary, ImportError>;
+    /// Adapters that need to seek (zip) return true: the whole file is read once to hash it
+    /// and `read_seekable` then gets the source rewound to the start.
+    fn hashes_first(&self) -> bool {
+        false
+    }
+    fn read_seekable(
+        &self,
+        src: &mut dyn ReadSeek,
+        opts: &ReadOptions<'_>,
+        sink: &mut dyn Sink,
+    ) -> Result<ReadSummary, ImportError> {
+        self.read(src, opts, sink)
+    }
 }
+
+pub trait ReadSeek: Read + std::io::Seek {}
+impl<T: Read + std::io::Seek + ?Sized> ReadSeek for T {}
 
 static CSV: crate::csv_fmt::CsvAdapter = crate::csv_fmt::CsvAdapter;
 static JSON: crate::json_fmt::JsonAdapter = crate::json_fmt::JsonAdapter;
 static GPX: crate::gpx::GpxAdapter = crate::gpx::GpxAdapter;
 static TCX: crate::tcx::TcxAdapter = crate::tcx::TcxAdapter;
 static FIT: crate::fit_fmt::FitAdapter = crate::fit_fmt::FitAdapter;
+static APPLE: crate::apple::AppleHealthAdapter = crate::apple::AppleHealthAdapter;
 
-pub fn adapters() -> [&'static dyn FormatAdapter; 5] {
-    [&CSV, &JSON, &GPX, &TCX, &FIT]
+pub fn adapters() -> [&'static dyn FormatAdapter; 6] {
+    [&CSV, &JSON, &GPX, &TCX, &FIT, &APPLE]
 }
 
 /// Picks the adapter by content first and by extension second.

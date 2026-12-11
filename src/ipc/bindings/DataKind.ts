@@ -3,4 +3,4 @@
 /**
  * What the user can consent to: a measurement kind or whole activities.
  */
-export type DataKind = "resting_heart_rate" | "vo2max_estimate" | "hrv" | "body_mass" | "heart_rate" | "steps" | "distance_walk_run" | "active_energy" | "exercise_time" | "activity";
+export type DataKind = "resting_heart_rate" | "vo2max_estimate" | "hrv" | "body_mass" | "heart_rate" | "steps" | "distance_walk_run" | "active_energy" | "exercise_time" | "activity" | "sleep";

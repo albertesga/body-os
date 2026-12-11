@@ -91,6 +91,7 @@ pub enum DataKind {
     ActiveEnergy,
     ExerciseTime,
     Activity,
+    Sleep,
 }
 
 impl DataKind {
@@ -120,6 +121,7 @@ impl DataKind {
             DataKind::DistanceWalkRun => "distance_walk_run",
             DataKind::ActiveEnergy => "active_energy",
             DataKind::ExerciseTime => "exercise_time",
+            DataKind::Sleep => "sleep",
         }
     }
 }
@@ -183,6 +185,57 @@ pub struct ActivityIn {
 pub enum Record {
     Sample(SampleIn),
     Activity(ActivityIn),
+    /// One sleep-analysis interval; `prepare` folds them into nights.
+    Sleep(SleepIn),
+}
+
+/// Categories of a sleep-analysis sample. Apple gives one value per sample; `InBed`
+/// overlaps the detailed ones, which do not overlap each other.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum SleepCategory {
+    InBed,
+    Awake,
+    Core,
+    Deep,
+    Rem,
+    Unspecified,
+}
+
+impl SleepCategory {
+    pub fn is_asleep(self) -> bool {
+        matches!(
+            self,
+            Self::Core | Self::Deep | Self::Rem | Self::Unspecified
+        )
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SleepIn {
+    pub category: SleepCategory,
+    /// Unix seconds (UTC).
+    pub start: i64,
+    pub end: i64,
+    /// Local day of `end`, in the zone the file recorded for that instant.
+    pub end_day: String,
+    pub source_name: String,
+}
+
+/// One night of one source, in seconds. Product rules, not physiological ones: a session
+/// is a run of samples with gaps of at most two hours, and the night is the local day on
+/// which the session ends.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SleepNight {
+    pub local_day: String,
+    pub source_name: String,
+    pub in_bed_s: i64,
+    pub asleep_s: i64,
+    pub core_s: i64,
+    pub deep_s: i64,
+    pub rem_s: i64,
+    pub unspecified_s: i64,
+    pub awake_s: i64,
+    pub sessions: u32,
 }
 
 /// Why one record was rejected (the rest of the file continues).

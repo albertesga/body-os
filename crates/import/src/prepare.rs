@@ -5,14 +5,14 @@
 
 use std::cell::Cell;
 use std::collections::BTreeMap;
-use std::io::{self, Read};
+use std::io::{self, Read, Seek, SeekFrom};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use sha2::{Digest, Sha256};
 
 use crate::adapter::{detect, FormatAdapter, ReadOptions};
 use crate::error::ImportError;
-use crate::limits::{MAX_FILE_BYTES, MAX_RECORDS, MAX_STORED_ROWS};
+use crate::limits::{MAX_FILE_BYTES, MAX_RECORDS, MAX_SLEEP_INTERVALS, MAX_STORED_ROWS};
 use crate::model::*;
 
 pub const PREVIEW_ROWS: usize = 20;
@@ -66,6 +66,10 @@ pub struct Prepared {
     pub samples: Vec<SampleIn>,
     pub daily: Vec<DailyAgg>,
     pub activities: Vec<ActivityIn>,
+    /// Sleep folded into nights (one row per night and source).
+    pub sleep: Vec<SleepNight>,
+    /// Records of types this app does not import.
+    pub ignored: u64,
     /// Raw records folded into daily aggregates, per kind.
     pub folded: BTreeMap<Kind, u64>,
     pub rejects: Vec<RejectCount>,
@@ -76,7 +80,7 @@ pub struct Prepared {
 
 impl Prepared {
     pub fn stored_rows(&self) -> usize {
-        self.samples.len() + self.daily.len() + self.activities.len()
+        self.samples.len() + self.daily.len() + self.activities.len() + self.sleep.len()
     }
 
     /// Rows that would be stored for each kind.
@@ -91,6 +95,9 @@ impl Prepared {
         if !self.activities.is_empty() {
             m.insert(DataKind::Activity, self.activities.len() as u64);
         }
+        if !self.sleep.is_empty() {
+            m.insert(DataKind::Sleep, self.sleep.len() as u64);
+        }
         m
     }
 }
@@ -98,6 +105,7 @@ impl Prepared {
 struct Collector<'a> {
     p: Prepared,
     agg: BTreeMap<(Kind, String, String), DailyAgg>,
+    sleep_raw: Vec<SleepIn>,
     cancel: &'a AtomicBool,
 }
 
@@ -187,6 +195,17 @@ impl Sink for Collector<'_> {
                             self.p.samples.push(s);
                         }
                     }
+                    Record::Sleep(s) => {
+                        if self.sleep_raw.len() >= MAX_SLEEP_INTERVALS {
+                            return Err(ImportError::TooManyRows {
+                                max: MAX_SLEEP_INTERVALS as u64,
+                            });
+                        }
+                        if let Some(t) = crate::timestamps::from_unix(s.start, 0) {
+                            self.note_time(&t.utc);
+                        }
+                        self.sleep_raw.push(s);
+                    }
                     Record::Activity(a) => {
                         self.note_time(&a.start_utc);
                         self.preview(PreviewRow {
@@ -243,7 +262,7 @@ impl<R: Read> Read for Guarded<'_, R> {
 ///
 /// `head` is the first bytes of the file (for detection); `src` yields the whole file again
 /// from the start. The cancel flag is honoured by the reader and by the adapters.
-pub fn analyze<R: Read>(
+pub fn analyze<R: Read + Seek>(
     head: &[u8],
     file_name: &str,
     src: R,
@@ -255,7 +274,7 @@ pub fn analyze<R: Read>(
     run(adapter, src, file_name, default_offset_min, mapping, cancel)
 }
 
-fn run<R: Read>(
+fn run<R: Read + Seek>(
     adapter: &'static dyn FormatAdapter,
     src: R,
     file_name: &str,
@@ -294,6 +313,8 @@ fn run<R: Read>(
             samples: vec![],
             daily: vec![],
             activities: vec![],
+            sleep: vec![],
+            ignored: 0,
             folded: BTreeMap::new(),
             rejects: vec![],
             first_utc: None,
@@ -301,11 +322,29 @@ fn run<R: Read>(
             preview: vec![],
         },
         agg: BTreeMap::new(),
+        sleep_raw: Vec::new(),
         cancel,
     };
-    let mut res = adapter.read(&mut guarded, &opts, &mut col);
+    let mut res = if adapter.hashes_first() {
+        // Hash and size-check the whole file first, then rewind for the adapter.
+        let mut buf = [0u8; 64 * 1024];
+        let drained = loop {
+            match guarded.read(&mut buf) {
+                Ok(0) => break true,
+                Ok(_) => {}
+                Err(_) => break false,
+            }
+        };
+        if !drained || guarded.inner.seek(SeekFrom::Start(0)).is_err() {
+            Err(ImportError::Io)
+        } else {
+            adapter.read_seekable(&mut guarded.inner, &opts, &mut col)
+        }
+    } else {
+        adapter.read(&mut guarded, &opts, &mut col)
+    };
     // Drain what the adapter did not read so the hash covers the whole file.
-    if res.is_ok() {
+    if res.is_ok() && !adapter.hashes_first() {
         let mut sink = [0u8; 64 * 1024];
         loop {
             match guarded.read(&mut sink) {
@@ -345,7 +384,35 @@ fn run<R: Read>(
     p.size = guarded.bytes;
     p.sha256 = hex(guarded.hasher.finalize().as_slice());
     p.daily = col.agg.into_values().collect();
+    p.ignored = summary.ignored;
+    p.sleep = crate::sleep::build_nights(col.sleep_raw);
+    for n in &p.sleep {
+        if p.preview.len() >= PREVIEW_ROWS {
+            break;
+        }
+        p.preview.push(PreviewRow {
+            kind: DataKind::Sleep,
+            when_utc: format!("{}T00:00:00Z", n.local_day),
+            value: format!(
+                "{} dormido · {} en cama",
+                fmt_hm(n.asleep_s),
+                fmt_hm(n.in_bed_s)
+            ),
+            source_name: n.source_name.clone(),
+        });
+    }
+    if p.stored_rows() > MAX_STORED_ROWS {
+        return Err(ImportError::TooManyRows {
+            max: MAX_STORED_ROWS as u64,
+        });
+    }
     Ok(p)
+}
+
+/// `7 h 05 min`.
+pub fn fmt_hm(s: i64) -> String {
+    let m = s / 60;
+    format!("{} h {:02} min", m / 60, m % 60)
 }
 
 fn hex(b: &[u8]) -> String {
