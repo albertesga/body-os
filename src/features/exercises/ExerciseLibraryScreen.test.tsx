@@ -208,4 +208,26 @@ describe("ExerciseLibraryScreen", () => {
     expect(parts("secondary")).toBeGreaterThan(0);
     expect(within(fig).getByText("Principal", { exact: false })).toBeInTheDocument();
   });
+
+  it("filters by zone and by touching a muscle on the body", async () => {
+    const { user } = await setup();
+    const total = items().length;
+    await user.click(screen.getByRole("button", { name: "Core" }));
+    await waitFor(() => expect(items().length).toBeLessThan(total));
+    expect([...items()].every((li) => li.getAttribute("data-zone") === "core")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Core" }));
+    const muscle = screen.getByRole("button", { name: "Pectoral mayor, vista anterior" });
+    await user.click(muscle);
+    await waitFor(() => expect(names().some((n) => n.startsWith("Press de banca con barra"))).toBe(true));
+    expect(muscle).toHaveAttribute("aria-pressed", "true");
+    expect(names().some((n) => n.startsWith("Prensa de piernas"))).toBe(false);
+  });
+
+  it("draws every exercise, or writes its name on the colour of its zone", async () => {
+    await setup();
+    const noImage = [...items()].find((li) => li.textContent?.startsWith("Caminar de talones"))!;
+    expect(noImage.querySelector(".art-name")).toHaveTextContent("Caminar de talones");
+    expect(noImage).toHaveAttribute("data-zone", "legs");
+    expect([...items()].every((li) => li.querySelector(".art"))).toBe(true);
+  });
 });

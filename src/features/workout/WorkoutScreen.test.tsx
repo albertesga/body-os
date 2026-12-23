@@ -28,7 +28,7 @@ describe("WorkoutScreen", () => {
 
   it("shows the planned session with previous load, target RIR and rest", async () => {
     await setup();
-    expect(screen.getByRole("heading", { name: "Workout A" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sesión A" })).toBeInTheDocument();
     expect(screen.getByText(/versión 2/)).toBeInTheDocument();
     expect(screen.getByText(/Duración prevista: 60 min/)).toBeInTheDocument();
     const bench = card("Press de banca con barra");

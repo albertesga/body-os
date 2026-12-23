@@ -1,15 +1,29 @@
 import { useState } from "react";
+import { api } from "../../ipc/api";
 import type { UserProfile } from "../../ipc/bindings/UserProfile";
 import { emptyForm, STEPS, validateStep, type FieldErrors, type ProfileForm } from "./form";
 import { STEP_COMPONENTS } from "./steps";
 import { useSaveProfile } from "./useSaveProfile";
 
-export function OnboardingWizard({ onComplete }: { onComplete: (p: UserProfile) => void }) {
+/** The user's sessions, ready when the setup ends. Existing sessions are never touched, and
+ * a failure leaves the profile saved: Today then offers to create the plan. */
+async function createFirstPlan(today: string): Promise<void> {
+  try {
+    const plan = await api.getPlan();
+    if (plan.routines.length === 0) await api.applyTrainingPlan(today);
+  } catch {
+    // Nothing to undo: the profile is saved and Today shows "Crear mi plan".
+  }
+}
+
+export function OnboardingWizard({ today, onComplete }: { today: string; onComplete: (p: UserProfile) => void }) {
   const [form, setForm] = useState<ProfileForm>(emptyForm);
   const [index, setIndex] = useState(0);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<string>();
   const { save, saving } = useSaveProfile();
+  const [planning, setPlanning] = useState(false);
+  const busy = saving || planning;
 
   const step = STEPS[index]!;
   const StepBody = STEP_COMPONENTS[step.id];
@@ -25,7 +39,11 @@ export function OnboardingWizard({ onComplete }: { onComplete: (p: UserProfile) 
     }
     setBanner(undefined);
     const result = await save(form);
-    if (result.ok) return onComplete(result.profile);
+    if (result.ok) {
+      setPlanning(true);
+      await createFirstPlan(today);
+      return onComplete(result.profile);
+    }
     if (result.step) setIndex(STEPS.findIndex((s) => s.id === result.step));
     setErrors(result.errors);
     setBanner(result.message);
@@ -40,7 +58,7 @@ export function OnboardingWizard({ onComplete }: { onComplete: (p: UserProfile) 
     <main className="onboarding">
       <div className="onboarding-card">
         <header className="onboarding-head">
-          <p className="eyebrow">Body OS · Configuración inicial</p>
+          <p className="brand">Body OS</p>
           <ol className="stepper" aria-label="Pasos">
             {STEPS.map((s, i) => (
               <li key={s.id} aria-current={i === index ? "step" : undefined} data-done={i < index || undefined}>
@@ -68,14 +86,14 @@ export function OnboardingWizard({ onComplete }: { onComplete: (p: UserProfile) 
             </p>
           )}
           <footer className="onboarding-actions">
-            <button type="button" className="btn btn-ghost" onClick={back} disabled={index === 0 || saving}>
+            <button type="button" className="btn btn-ghost" onClick={back} disabled={index === 0 || busy}>
               Atrás
             </button>
             <span className="muted">
               Paso {index + 1} de {STEPS.length}
             </span>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
-              {isLast ? (saving ? "Guardando…" : "Guardar y empezar") : "Siguiente"}
+            <button type="submit" className="btn btn-primary" disabled={busy}>
+              {isLast ? (planning ? "Creando tu plan…" : saving ? "Guardando…" : "Crear mi plan") : "Siguiente"}
             </button>
           </footer>
         </form>

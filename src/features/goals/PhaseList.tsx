@@ -6,6 +6,8 @@ import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import type { GoalPhaseView } from "../../ipc/bindings/GoalPhaseView";
 import type { PhaseRef } from "../../ipc/bindings/PhaseRef";
 import type { PlanItemInput } from "../../ipc/bindings/PlanItemInput";
+import { ExerciseArt } from "../../shared/ExerciseArt";
+import { zoneOf } from "../../shared/zones";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { PAIN_ADVICE } from "../workout/labels";
 import { ProgressBar } from "./GoalDetailView";
@@ -267,8 +269,19 @@ function PhaseItem(props: {
   run: Busy;
   onAttempt?: (stageId: number) => void;
   onWorkoutStarted?: (w: WorkoutView) => void;
+  byId?: ReadonlyMap<string, Exercise>;
 }) {
   const { view, detail } = props;
+  const drawn = (id: string | null) => {
+    const e = id === null ? undefined : props.byId?.get(id);
+    return (
+      e && (
+        <span className="thumb" data-zone={zoneOf(e)}>
+          <ExerciseArt exercise={e} decorative />
+        </span>
+      )
+    );
+  };
   const s = detail.summary;
   const p = view.phase;
   const [expanded, setExpanded] = useState(p.state === "current");
@@ -326,22 +339,25 @@ function PhaseItem(props: {
                   <ul>
                     {view.support.map((x) => (
                       <li key={x.item.id}>
-                        <strong>{x.exercise_name}</strong>
-                        {!x.available && <span className="tag">No disponible</span>} · {doseText(x.item.dose, x.item.rir_target)}
-                        <span className="muted small"> · técnica en su ficha de la biblioteca</span>
-                        <details className="small">
-                          <summary>Base de la pauta</summary>
-                          <p>{x.basis_text}</p>
-                          {x.bases.length > 0 && (
-                            <ul>
-                              {x.bases.map((b, i) => (
-                                <li key={i}>
-                                  {b.verified ? "Verificada" : "Heurística"}: {b.text}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </details>
+                        {drawn(x.item.exercise_id)}
+                        <div>
+                          <strong>{x.exercise_name}</strong>
+                          {!x.available && <span className="tag">No disponible</span>} · {doseText(x.item.dose, x.item.rir_target)}
+                          <span className="muted small"> · técnica en su ficha de la biblioteca</span>
+                          <details className="small">
+                            <summary>Base de la pauta</summary>
+                            <p>{x.basis_text}</p>
+                            {x.bases.length > 0 && (
+                              <ul>
+                                {x.bases.map((b, i) => (
+                                  <li key={i}>
+                                    {b.verified ? "Verificada" : "Heurística"}: {b.text}
+                                  </li>
+                                ))}
+                              </ul>
+                            )}
+                          </details>
+                        </div>
                       </li>
                     ))}
                   </ul>
@@ -411,6 +427,8 @@ export function PhaseList(props: {
   run: Busy;
   onAttempt?: (stageId: number) => void;
   onWorkoutStarted?: (w: WorkoutView) => void;
+  /** Library, to draw the support exercises. */
+  byId?: ReadonlyMap<string, Exercise>;
 }) {
   if (props.detail.phases.length === 0) return <p className="muted small">Fija un target para ver las fases.</p>;
   return (

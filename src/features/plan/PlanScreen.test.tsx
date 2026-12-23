@@ -1,0 +1,56 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { mockBackend, PROFILE } from "../../test/fixtures";
+import { mockPlanState } from "../../test/planFixtures";
+import { mockWorkoutState } from "../../test/workoutFixtures";
+import { PlanScreen } from "./PlanScreen";
+
+function setup(withPlan = true) {
+  const plan = mockPlanState({ withPlan, today: "2026-12-10" });
+  const backend = mockBackend({ profile: PROFILE }, { ...mockWorkoutState().handlers, ...plan.handlers });
+  const onStarted = vi.fn();
+  render(<PlanScreen today="2026-12-10" onStarted={onStarted} onOpenWorkout={() => {}} onOpenCredits={() => {}} />);
+  return { user: userEvent.setup(), backend, plan, onStarted };
+}
+
+describe("PlanScreen", () => {
+  it("shows the week and the sessions with their exercises on one screen", async () => {
+    setup();
+    expect(await screen.findByRole("heading", { level: 1, name: "Tu semana" })).toBeInTheDocument();
+    const a = await screen.findByRole("article", { name: "Sesión A" });
+    const list = within(a).getByRole("list", { name: "Ejercicios de Sesión A" });
+    expect(await within(list).findByRole("button", { name: /^Press de banca con barra/ })).toBeInTheDocument();
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("starts today's session from the week and any session from its card", async () => {
+    const { user, backend, onStarted } = setup();
+    const today = await screen.findByRole("region", { name: "jueves 10" });
+    await user.click(await within(today).findByRole("button", { name: "Empezar Fuerza: Sesión B" }));
+    await waitFor(() => expect(onStarted).toHaveBeenCalledTimes(1));
+    expect(backend.callsTo("start_workout")[0]!.args.input).toMatchObject({ type: "calendar_entry" });
+  });
+
+  it("starts a session from its card", async () => {
+    const { user, backend } = setup();
+    await user.click(await screen.findByRole("button", { name: "Empezar Sesión A" }));
+    await waitFor(() => expect(backend.callsTo("start_workout")[0]?.args.input).toMatchObject({ type: "routine" }));
+  });
+
+  it("refreshes the week after creating the sessions", async () => {
+    const { user } = setup(false);
+    await user.click(await screen.findByRole("button", { name: "Crear mis sesiones" }));
+    const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
+    await user.click(within(preview).getByRole("button", { name: "Guardar plan" }));
+    const today = await screen.findByRole("region", { name: "jueves 10" });
+    expect(await within(today).findByText("Sesión B")).toBeInTheDocument();
+  });
+
+  it("opens the sheet of an exercise", async () => {
+    const { user } = setup();
+    const a = await screen.findByRole("article", { name: "Sesión A" });
+    await user.click(await within(a).findByRole("button", { name: /^Dominada prona/ }));
+    expect(await screen.findByRole("dialog", { name: /Dominada prona/ })).toBeInTheDocument();
+  });
+});

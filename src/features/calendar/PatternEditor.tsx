@@ -4,7 +4,7 @@ import type { EntryKind } from "../../ipc/bindings/EntryKind";
 import type { PatternSlot } from "../../ipc/bindings/PatternSlot";
 import type { RoutineSummary } from "../../ipc/bindings/RoutineSummary";
 import type { Weekday } from "../../ipc/bindings/Weekday";
-import { WEEKDAY_OPTIONS } from "../../shared/labels";
+import { sessionName, WEEKDAY_OPTIONS } from "../../shared/labels";
 import { ENTRY_KIND_LABELS } from "../plan/labels";
 
 /** Weekly pattern: what goes on each weekday. Saving refills the next 12 weeks
@@ -17,12 +17,10 @@ export function PatternEditor(props: { pattern: PatternSlot[]; routines: Routine
   const strength = slots.filter((s) => s.kind === "strength").length;
 
   return (
-    <details className="sheet pattern">
-      <summary>
-        <h2>Patrón semanal</h2>
-      </summary>
+    <details className="fold pattern">
+      <summary>Días fijos de la semana</summary>
       <p className="muted small">Rellena las próximas 12 semanas. Las sesiones que hayas movido, completado u omitido no cambian.</p>
-      {strength < 2 && <p className="banner banner-warn">El patrón tiene {strength} sesiones de fuerza: el mínimo recomendado es 2.</p>}
+      {strength < 2 && <p className="banner banner-warn">Hay {strength} {strength === 1 ? "día" : "días"} de fuerza: el mínimo recomendado es 2.</p>}
       <ul className="pattern-rows">
         {slots.map((s, i) => (
           <li key={i} className="form-row">
@@ -51,7 +49,7 @@ export function PatternEditor(props: { pattern: PatternSlot[]; routines: Routine
               <select aria-label={`Rutina ${i + 1}`} value={s.routine_id ?? ""} onChange={(e) => patch(i, { routine_id: Number(e.target.value) })}>
                 {props.routines.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.current.name}
+                    {sessionName(r.current.name)}
                   </option>
                 ))}
               </select>
@@ -66,7 +64,7 @@ export function PatternEditor(props: { pattern: PatternSlot[]; routines: Routine
       </ul>
       <div className="sheet-actions">
         <button type="button" className="btn btn-ghost" onClick={() => setSlots((xs) => [...xs, { weekday: "tuesday", kind: "sport", routine_id: null, title: "Pádel", duration_s: 5400 }])}>
-          Añadir fila
+          Añadir otro día
         </button>
         <button
           type="button"
@@ -81,10 +79,10 @@ export function PatternEditor(props: { pattern: PatternSlot[]; routines: Routine
             }
           }}
         >
-          Guardar patrón
+          Guardar días
         </button>
       </div>
-      {saved && !error && <p className="banner banner-ok" role="status">Patrón guardado.</p>}
+      {saved && !error && <p className="banner banner-ok" role="status">Días guardados.</p>}
       {error && (
         <p className="banner banner-error" role="alert">
           {error}

@@ -1,0 +1,67 @@
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import type { DashboardView } from "../../ipc/bindings/DashboardView";
+import { card, dashboard } from "../../test/dashboardFixtures";
+import { mockBackend, PROFILE } from "../../test/fixtures";
+import { mockWorkoutState } from "../../test/workoutFixtures";
+import { lifts, ProgressScreen, trendSentence, type Lift } from "./ProgressScreen";
+
+const noLifts = (): DashboardView => {
+  const d = dashboard();
+  return { ...d, dimensions: d.dimensions.map((x) => ({ ...x, subdimensions: x.subdimensions.map((s) => ({ ...s, cards: s.cards.filter((c) => c.source !== "training") })) })) };
+};
+
+function setup(o: { workouts?: boolean; data?: DashboardView } = {}) {
+  const w = mockWorkoutState();
+  if (o.workouts ?? true) {
+    w.handlers.start_workout!({ input: { type: "routine", routine_id: 1 } });
+    w.handlers.finish_workout!({ confirmed: true });
+  }
+  mockBackend({ profile: PROFILE }, { ...w.handlers, get_dashboard: () => o.data ?? dashboard() });
+  const on = { onOpen: vi.fn(), onOpenLibrary: vi.fn(), onNavigate: vi.fn(), onStartTraining: vi.fn() };
+  render(<ProgressScreen today="2026-12-10" route={{ screen: "progress", view: "summary" }} {...on} />);
+  return { user: userEvent.setup(), on };
+}
+
+describe("ProgressScreen", () => {
+  it("says in plain words what goes up and draws the chosen exercise", async () => {
+    const { user, on } = setup();
+    expect(await screen.findByText("Sube Press de banca con barra.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Press de banca con barra.*100 kg.*Sube/ })).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByRole("img", { name: /Gráfico de progreso/ })).toBeInTheDocument();
+    const recent = await screen.findByRole("region", { name: "Últimos entrenamientos" });
+    await user.click(within(recent).getByRole("button", { name: "Sesión A" }));
+    expect(on.onOpen).toHaveBeenCalledWith("history", expect.any(Number));
+  });
+
+  it("without data draws no chart and says when it will appear", async () => {
+    const { user, on } = setup({ workouts: false, data: noLifts() });
+    expect(await screen.findByText("Aparecerá después de tu primer entrenamiento.")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /Gráfico/ })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ir a la sesión de hoy" }));
+    expect(on.onStartTraining).toHaveBeenCalled();
+  });
+
+  it("reaches every other view with one click", async () => {
+    const { user, on } = setup();
+    for (const [name, view] of [["Mi cuerpo", "body"], ["Historial", "history"], ["Evaluación", "assessment"], ["Informes", "reports"], ["Recomendaciones", "recommendations"]]) {
+      await user.click(screen.getByRole("button", { name }));
+      expect(on.onOpen).toHaveBeenLastCalledWith(view);
+    }
+  });
+});
+
+describe("lifts", () => {
+  it("takes the classification from Rust and leaves the rest as few data", () => {
+    expect(lifts(dashboard()).map((l) => [l.card.ref_id, l.trend])).toEqual([["barbell-bench-press", "up"]]);
+  });
+
+  it("writes each group in a sentence", () => {
+    const l = (name: string, trend: Lift["trend"]): Lift => ({ card: card({ key: name, ref_id: name, name }), trend });
+    expect(trendSentence([l("Sentadilla", "up"), l("Remo", "up"), l("Press", "same"), l("Curl", "down"), l("Fondos", "few")])).toBe(
+      "Suben Sentadilla y Remo. Se mantiene Press. Baja Curl.",
+    );
+    expect(trendSentence([l("Fondos", "few")])).toMatch(/pocas sesiones/);
+  });
+});

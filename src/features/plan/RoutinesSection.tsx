@@ -7,7 +7,11 @@ import type { PlanOverview } from "../../ipc/bindings/PlanOverview";
 import type { RoutineVersion } from "../../ipc/bindings/RoutineVersion";
 import type { RoutineView } from "../../ipc/bindings/RoutineView";
 import { formatMinutes, todayIso } from "../../shared/dates";
+import { ExerciseArt } from "../../shared/ExerciseArt";
+import { sessionName } from "../../shared/labels";
+import { zoneOf } from "../../shared/zones";
 import { formatRange } from "../exercises/labels";
+import { doseText } from "../today/session";
 import { FULL_BODY_NOTE, GOAL_LABELS, SLOT_LABELS } from "./labels";
 import { RoutineEditor } from "./RoutineEditor";
 import { VolumePanel } from "./VolumePanel";
@@ -19,13 +23,14 @@ export function nextVariantName(name: string): string {
   return `${m[1]}${Number(m[2]) + 1}`;
 }
 
-function ItemLine({ ex, name, base }: { ex: RoutineView["routine"]["current"]["items"][number]; name: string; base?: RoutineView["suggestions"][number] }) {
+/** Sets, effort, rest and where each value comes from, inside "Detalles y opciones". */
+function ItemDetail({ ex, name, base }: { ex: RoutineView["routine"]["current"]["items"][number]; name: string; base?: RoutineView["suggestions"][number] }) {
   const dose = ex.reps ? `${ex.sets} × ${formatRange(ex.reps)} reps` : `${ex.sets} × ${formatRange(ex.duration_s ?? { min: 0, max: 0 }, " s")}`;
   return (
     <li className="routine-item">
       <div className="routine-item-main">
-        <span className="ex-name">{name}</span>
-        {ex.slot && <span className="tag">{SLOT_LABELS[ex.slot]}</span>}
+        <strong>{name}</strong>
+        {ex.slot && <span className="muted">{SLOT_LABELS[ex.slot]}</span>}
         {ex.proposed && <span className="tag tag-proposed">Propuesto</span>}
       </div>
       <div className="routine-item-dose">
@@ -36,7 +41,7 @@ function ItemLine({ ex, name, base }: { ex: RoutineView["routine"]["current"]["i
       </div>
       {base && (
         <details className="bases">
-          <summary>Base de los valores</summary>
+          <summary>De dónde salen estos valores</summary>
           <ul>
             {base.bases.map((b, i) => (
               <li key={i}>
@@ -84,7 +89,16 @@ function Versions({ routineId, names }: { routineId: number; names: Map<string, 
   );
 }
 
-export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
+/** The user's sessions with their exercises drawn; editing, versions and weekly volume
+ * stay folded until they are needed. */
+export function RoutinesSection(props: {
+  catalog: AnatomyCatalog;
+  today?: string;
+  onStart?: (routineId: number) => void;
+  onOpenExercise?: (id: string) => void;
+  /** Sessions were created, edited or archived. */
+  onChanged?: () => void;
+}) {
   const today = props.today ?? todayIso();
   const [plan, setPlan] = useState<PlanOverview>();
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -98,17 +112,21 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
   const names = useMemo(() => new Map(exercises.map((e) => [e.id, e.name.es])), [exercises]);
   const nameOf = (id: string) => names.get(id) ?? "Ejercicio no disponible";
 
+  const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
+  const { onChanged } = props;
+
   const run = useCallback(async (f: () => Promise<PlanOverview | void>) => {
     try {
       const p = await f();
       if (p) setPlan(p);
       setError(undefined);
       setRefresh((n) => n + 1);
+      onChanged?.();
     } catch (e) {
       setError(errorMessage(e));
       throw e;
     }
-  }, []);
+  }, [onChanged]);
 
   useEffect(() => {
     api.getPlan().then(setPlan, (e) => setError(errorMessage(e)));
@@ -120,22 +138,13 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
   const hasAB = routines.some((r) => r.routine.kind !== "extra");
 
   return (
-    <main className="plan">
-      <header className="plan-head">
-        <div>
-          <p className="eyebrow">Plan semanal</p>
-          <h1>Rutinas de fuerza</h1>
-          {plan && (
-            <p className="muted">
-              Objetivo principal: {GOAL_LABELS[plan.goal] ?? "salud (tabla general)"} · duración máxima {formatMinutes(plan.max_session_duration_s)}
-            </p>
-          )}
-        </div>
-        <button type="button" className="btn btn-primary" onClick={() => api.previewTrainingPlan().then(setPreview, (e) => setError(errorMessage(e)))}>
-          {hasAB ? "Regenerar desde mi selección" : "Generar desde mi selección"}
+    <section className="routines-section" aria-labelledby="routines-title">
+      <header className="page-head">
+        <h2 id="routines-title">Tus sesiones</h2>
+        <button type="button" className={hasAB ? "btn btn-ghost" : "btn btn-primary"} onClick={() => api.previewTrainingPlan().then(setPreview, (e) => setError(errorMessage(e)))}>
+          {hasAB ? "Volver a crearlas" : "Crear mis sesiones"}
         </button>
       </header>
-      <p className="muted small">{FULL_BODY_NOTE}</p>
       {error && (
         <p className="banner banner-error" role="alert">
           {error}
@@ -155,7 +164,7 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
           {preview.routines.map((r) => (
             <div key={r.kind}>
               <h3>
-                {r.name} · {formatMinutes(r.estimated_duration_s)} estimados
+                {sessionName(r.name)}, {formatMinutes(r.estimated_duration_s)} aprox.
               </h3>
               <ol>
                 {r.items.map((i) => (
@@ -174,7 +183,7 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
           {preview.unused_exercises.length > 0 && (
             <p className="muted small">No usado (no encaja en ningún hueco): {preview.unused_exercises.map(nameOf).join(", ")}</p>
           )}
-          {hasAB && <p className="banner">Se guardará como versión nueva de Workout A y B. Las versiones anteriores siguen en el historial.</p>}
+          {hasAB && <p className="banner">Se guardará como versión nueva de las sesiones A y B. Las versiones anteriores siguen en el historial.</p>}
           <div className="sheet-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setPreview(undefined)}>
               Cancelar
@@ -192,81 +201,112 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
 
       {routines.length === 0 && !preview && (
         <p className="empty" role="status">
-          Aún no tienes rutinas. Genera Workout A y B desde los ejercicios que elegiste en el mapa.
+          Aún no tienes sesiones. Créalas a partir de tu material, tus objetivos y los ejercicios que hayas elegido.
         </p>
       )}
 
-      <div className="routines">
-        {routines.map((r) => (
-          <article key={r.routine.id} className="routine-card" aria-label={r.routine.current.name}>
-            <header className="routine-head">
-              <div>
-                <h2>{r.routine.current.name}</h2>
-                <p className="muted small">
-                  Versión {r.routine.current.version} · {formatMinutes(r.estimated_duration_s)} estimados · objetivo {formatMinutes(r.routine.current.target_duration_s)}
-                  {r.routine.variant_of !== null && " · variante"}
-                </p>
-              </div>
-              <div className="routine-actions">
-                <button type="button" className="btn" onClick={() => setEditing(editing === r.routine.id ? null : r.routine.id)}>
-                  Editar
-                </button>
-                <button type="button" className="btn btn-ghost" onClick={() => setHistory(history === r.routine.id ? null : r.routine.id)}>
-                  Historial
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => run(() => api.createRoutine({ name: nextVariantName(r.routine.current.name), copy_of: r.routine.id, as_variant: true, first_exercise_id: null })).catch(() => {})}
-                >
-                  Crear variante
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
-                  onClick={() => run(() => api.createRoutine({ name: `Copia de ${r.routine.current.name}`, copy_of: r.routine.id, as_variant: false, first_exercise_id: null })).catch(() => {})}
-                >
-                  Duplicar
-                </button>
-                {r.routine.kind === "extra" && (
-                  <button type="button" className="btn btn-ghost" onClick={() => run(() => api.setRoutineArchived(r.routine.id, true, today)).catch(() => {})}>
-                    Archivar
+      <div className="session-cards">
+        {routines.map((r) => {
+          const name = sessionName(r.routine.current.name);
+          const items = r.routine.current.items;
+          const lead = items.map((i) => byId.get(i.exercise_id)).find((e) => e !== undefined);
+          return (
+            <article key={r.routine.id} aria-label={name}>
+              <header className="session-head" data-zone={lead ? zoneOf(lead) : "push"}>
+                <div>
+                  <h3 className="display">{name}</h3>
+                  <p>Unos {formatMinutes(r.estimated_duration_s)}</p>
+                </div>
+                {props.onStart && (
+                  <button type="button" className="btn btn-on" aria-label={`Empezar ${name}`} onClick={() => props.onStart?.(r.routine.id)}>
+                    Empezar
                   </button>
                 )}
-              </div>
-            </header>
-            {r.exceeds_max_duration && (
-              <p className="banner banner-warn" role="note">
-                La duración estimada ({formatMinutes(r.estimated_duration_s)}) supera tu máximo ({plan && formatMinutes(plan.max_session_duration_s)}). No se recorta nada: ajústala si quieres.
-              </p>
-            )}
-            {editing === r.routine.id ? (
-              <RoutineEditor
-                view={r}
-                exercises={exercises}
-                onCancel={() => setEditing(null)}
-                onSave={async (input) => {
-                  const p = await api.saveRoutineVersion(input);
-                  setPlan(p);
-                  setEditing(null);
-                  setRefresh((n) => n + 1);
-                }}
-              />
-            ) : (
-              <ol className="routine-items">
-                {r.routine.current.items.map((it, i) => (
-                  <ItemLine key={`${it.exercise_id}-${i}`} ex={it} name={nameOf(it.exercise_id)} base={r.suggestions[i]} />
-                ))}
-              </ol>
-            )}
-            {history === r.routine.id && <Versions routineId={r.routine.id} names={names} />}
-          </article>
-        ))}
+              </header>
+              {r.exceeds_max_duration && (
+                <p className="banner banner-warn" role="note">
+                  La duración estimada ({formatMinutes(r.estimated_duration_s)}) supera tu máximo ({plan && formatMinutes(plan.max_session_duration_s)}). No se recorta nada: ajústala si quieres.
+                </p>
+              )}
+              {editing === r.routine.id ? (
+                <RoutineEditor
+                  view={r}
+                  exercises={exercises}
+                  onCancel={() => setEditing(null)}
+                  onSave={async (input) => {
+                    const p = await api.saveRoutineVersion(input);
+                    setPlan(p);
+                    setEditing(null);
+                    setRefresh((n) => n + 1);
+                    onChanged?.();
+                  }}
+                />
+              ) : (
+                <ol className="session-list" aria-label={`Ejercicios de ${name}`}>
+                  {items.map((it, i) => {
+                    const e = byId.get(it.exercise_id);
+                    return (
+                      <li key={`${it.exercise_id}-${i}`}>
+                        <button type="button" className="session-item" disabled={!e || !props.onOpenExercise} onClick={() => props.onOpenExercise?.(it.exercise_id)}>
+                          <span className="thumb" data-zone={e && zoneOf(e)}>
+                            <ExerciseArt exercise={e ?? { name: { es: "?", en: "?" } }} decorative />
+                          </span>
+                          <span className="ex-name">{nameOf(it.exercise_id)}</span>
+                          <span className="muted">{doseText(it)}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+              <details className="fold">
+                <summary>Editar y detalles</summary>
+                <div className="routine-actions">
+                  <button type="button" className="btn btn-primary" onClick={() => setEditing(editing === r.routine.id ? null : r.routine.id)}>
+                    Editar
+                  </button>
+                  <button type="button" className="btn btn-ghost" onClick={() => setHistory(history === r.routine.id ? null : r.routine.id)}>
+                    Versiones
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => run(() => api.createRoutine({ name: nextVariantName(r.routine.current.name), copy_of: r.routine.id, as_variant: true, first_exercise_id: null })).catch(() => {})}
+                  >
+                    Crear variante
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    onClick={() => run(() => api.createRoutine({ name: `Copia de ${name}`, copy_of: r.routine.id, as_variant: false, first_exercise_id: null })).catch(() => {})}
+                  >
+                    Duplicar
+                  </button>
+                  {r.routine.kind === "extra" && (
+                    <button type="button" className="btn btn-ghost" onClick={() => run(() => api.setRoutineArchived(r.routine.id, true, today)).catch(() => {})}>
+                      Archivar
+                    </button>
+                  )}
+                </div>
+                {history === r.routine.id && <Versions routineId={r.routine.id} names={names} />}
+                <p className="muted small">
+                  Versión {r.routine.current.version}, objetivo de {formatMinutes(r.routine.current.target_duration_s)}
+                  {r.routine.variant_of !== null && ", variante"}
+                </p>
+                <ol className="routine-items">
+                  {items.map((it, i) => (
+                    <ItemDetail key={`${it.exercise_id}-${i}`} ex={it} name={nameOf(it.exercise_id)} base={r.suggestions[i]} />
+                  ))}
+                </ol>
+              </details>
+            </article>
+          );
+        })}
       </div>
 
       {plan && (
-        <section className="sheet new-routine" aria-label="Nueva rutina">
-          <h2>Rutina adicional</h2>
+        <details className="fold" role="group" aria-label="Nueva sesión">
+          <summary>Crear otra sesión</summary>
           <div className="form-row">
             <label className="field">
               <span>Nombre</span>
@@ -295,13 +335,21 @@ export function PlanScreen(props: { catalog: AnatomyCatalog; today?: string }) {
                 }, () => {})
               }
             >
-              Crear rutina
+              Crear sesión
             </button>
           </div>
-        </section>
+        </details>
       )}
 
-      {plan && <VolumePanel catalog={props.catalog} today={today} refreshKey={refresh} />}
-    </main>
+      {plan && (
+        <details className="fold">
+          <summary>Series por músculo cada semana</summary>
+          <p className="muted">
+            Objetivo principal: {GOAL_LABELS[plan.goal] ?? "salud (tabla general)"}. {FULL_BODY_NOTE}
+          </p>
+          <VolumePanel catalog={props.catalog} today={today} refreshKey={refresh} />
+        </details>
+      )}
+    </section>
   );
 }

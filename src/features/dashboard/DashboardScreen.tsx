@@ -10,7 +10,7 @@ import { MusclePerformanceSection } from "./MusclePerformanceSection";
 import { SummaryPanel } from "./SummaryPanel";
 
 /**
- * Main screen: the body map with the performance layer, the descriptive summary and
+ * "Mi cuerpo" inside Progress: the body map with the performance layer, the descriptive summary and
  * the five dimensions. Everything comes from stored data through `get_dashboard`;
  * there is no global score anywhere.
  */
@@ -58,7 +58,7 @@ export function DashboardScreen(props: {
 
   return (
     <div className="dashboard">
-      <h1 className="sr-only">Inicio</h1>
+      <h1>Mi cuerpo</h1>
       <div className="dashboard-filters" role="toolbar" aria-label="Periodo">
         <div className="segmented" role="radiogroup" aria-label="Periodo">
           {PERIODS.map((p) => (

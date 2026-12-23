@@ -13,6 +13,7 @@ export function SettingsScreen(props: {
   profile: UserProfile;
   initialSection?: "credits";
   onSaved: (p: UserProfile) => void;
+  onOpenImports?: () => void;
   onClose: () => void;
 }) {
   const [form, setForm] = useState<ProfileForm>(() => formFromProfile(props.profile));
@@ -41,7 +42,6 @@ export function SettingsScreen(props: {
     <main className="settings">
       <header className="settings-head">
         <div>
-          <p className="eyebrow">Ajustes</p>
           <h1>{TITLES[section] ?? "Tu perfil"}</h1>
         </div>
       </header>
@@ -74,6 +74,11 @@ export function SettingsScreen(props: {
           >
             Créditos
           </button>
+          {props.onOpenImports && (
+            <button type="button" className="settings-tab" onClick={props.onOpenImports}>
+              Importar datos
+            </button>
+          )}
         </nav>
         {section === "credits" ? (
           <ImageCreditsPanel />

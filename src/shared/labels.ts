@@ -51,3 +51,14 @@ export const WEEKDAY_OPTIONS: { id: Weekday; short: string; label: string }[] = 
   { id: "saturday", short: "S", label: "Sábado" },
   { id: "sunday", short: "D", label: "Domingo" },
 ];
+
+/** Stored routine names stay as they are ("Workout A"); on screen they read "Sesión A". */
+export function sessionName(title: string): string {
+  return title.replace(/^Workout (?=\S)/, "Sesión ");
+}
+
+/** Session name inside a sentence: "la sesión A" or «Pierna pesada». */
+export function sessionInText(title: string): string {
+  const name = sessionName(title);
+  return name.startsWith("Sesión ") ? `la s${name.slice(1)}` : `«${name}»`;
+}

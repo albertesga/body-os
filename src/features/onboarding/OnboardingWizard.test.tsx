@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { mockBackend } from "../../test/fixtures";
+import { mockBackend, PROFILE } from "../../test/fixtures";
+import { mockPlanState } from "../../test/planFixtures";
 import { OnboardingWizard } from "./OnboardingWizard";
 
 async function fillProfile(user: ReturnType<typeof userEvent.setup>) {
@@ -29,11 +30,11 @@ describe("OnboardingWizard", () => {
     const user = userEvent.setup();
     const backend = mockBackend();
     const onComplete = vi.fn();
-    render(<OnboardingWizard onComplete={onComplete} />);
+    render(<OnboardingWizard today="2026-12-10" onComplete={onComplete} />);
 
     expect(screen.getByRole("heading", { name: "Perfil" })).toBeInTheDocument();
     await completeAll(user);
-    await user.click(screen.getByRole("button", { name: "Guardar y empezar" }));
+    await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
 
     await waitFor(() => expect(onComplete).toHaveBeenCalled());
     const saves = backend.callsTo("save_user_profile");
@@ -58,7 +59,7 @@ describe("OnboardingWizard", () => {
   it("blocks invalid values and keeps data when going back", async () => {
     const user = userEvent.setup();
     mockBackend();
-    render(<OnboardingWizard onComplete={() => {}} />);
+    render(<OnboardingWizard today="2026-12-10" onComplete={() => {}} />);
 
     await user.type(screen.getByLabelText("Edad"), "12");
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
@@ -82,7 +83,7 @@ describe("OnboardingWizard", () => {
   it("asks for a new primary goal when the primary one is removed", async () => {
     const user = userEvent.setup();
     mockBackend();
-    render(<OnboardingWizard onComplete={() => {}} />);
+    render(<OnboardingWizard today="2026-12-10" onComplete={() => {}} />);
     await fillProfile(user);
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
     await user.click(screen.getByRole("button", { name: "Sin material" }));
@@ -103,9 +104,9 @@ describe("OnboardingWizard", () => {
         throw { kind: "validation", field: "body_mass_kg", message: "El peso debe estar entre 30 y 300 kg." };
       },
     });
-    render(<OnboardingWizard onComplete={() => {}} />);
+    render(<OnboardingWizard today="2026-12-10" onComplete={() => {}} />);
     await completeAll(user);
-    await user.click(screen.getByRole("button", { name: "Guardar y empezar" }));
+    await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
     expect(await screen.findByRole("heading", { name: "Perfil" })).toBeInTheDocument();
     expect(screen.getByLabelText("Peso")).toHaveAttribute("aria-invalid", "true");
   });
@@ -120,14 +121,54 @@ describe("OnboardingWizard", () => {
       },
     });
     const onComplete = vi.fn();
-    render(<OnboardingWizard onComplete={onComplete} />);
+    render(<OnboardingWizard today="2026-12-10" onComplete={onComplete} />);
     await completeAll(user);
-    await user.click(screen.getByRole("button", { name: "Guardar y empezar" }));
+    await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
     expect(await screen.findByText(/puedes reintentar/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Lunes" })).toHaveAttribute("aria-pressed", "true");
     fail = false;
-    await user.click(screen.getByRole("button", { name: "Guardar y empezar" }));
+    await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
     await waitFor(() => expect(onComplete).toHaveBeenCalled());
     expect(backend.callsTo("save_user_profile")).toHaveLength(2);
+  });
+
+  it("ends with the plan ready when there are no sessions yet", async () => {
+    const user = userEvent.setup();
+    const plan = mockPlanState();
+    const backend = mockBackend({}, plan.handlers);
+    const onComplete = vi.fn();
+    render(<OnboardingWizard today="2026-12-10" onComplete={onComplete} />);
+    await completeAll(user);
+    await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalled());
+    expect(backend.callsTo("apply_training_plan")[0]!.args).toEqual({ today: "2026-12-10" });
+    expect(plan.state.routines).toHaveLength(2);
+  });
+
+  it("does not touch sessions that already exist", async () => {
+    const user = userEvent.setup();
+    const backend = mockBackend({}, mockPlanState({ withPlan: true }).handlers);
+    const onComplete = vi.fn();
+    render(<OnboardingWizard today="2026-12-10" onComplete={onComplete} />);
+    await completeAll(user);
+    await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalled());
+    expect(backend.callsTo("apply_training_plan")).toHaveLength(0);
+  });
+
+  it("keeps the profile when the plan cannot be created", async () => {
+    const user = userEvent.setup();
+    const backend = mockBackend({}, {
+      ...mockPlanState().handlers,
+      apply_training_plan: () => {
+        throw { kind: "storage", field: null, message: "No se ha podido guardar." };
+      },
+    });
+    const onComplete = vi.fn();
+    render(<OnboardingWizard today="2026-12-10" onComplete={onComplete} />);
+    await completeAll(user);
+    await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
+    await waitFor(() => expect(onComplete).toHaveBeenCalledWith(expect.objectContaining({ display_name: PROFILE.display_name })));
+    expect(backend.state.profile).not.toBeNull();
   });
 });

@@ -4,9 +4,8 @@ import { niceStep } from "../history/ProgressChart";
 import { formatNumber } from "../../shared/units";
 import { SIDE_LABELS, SOURCE_LABELS, UNIT_LABELS, formatDay, toUnit } from "./labels";
 
-// Same palette as the progress chart (validated with the dataviz validator on the dark
-// surface). Estimates are dashed; corrected results are left out.
-const COLORS = ["#1fa98e", "#d0802a"];
+// Same palette as the progress chart. Estimates are dashed; corrected results are left out.
+const COLORS = ["#1456c8", "#c2570c"];
 const W = 640;
 const H = 220;
 const PAD = { l: 48, r: 110, t: 16, b: 28 };

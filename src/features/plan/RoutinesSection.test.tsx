@@ -3,51 +3,51 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { CATALOG, PROFILE, mockBackend } from "../../test/fixtures";
 import { mockPlanState } from "../../test/planFixtures";
-import { PlanScreen, nextVariantName } from "./PlanScreen";
+import { nextVariantName, RoutinesSection } from "./RoutinesSection";
 
 async function setup(opts: Parameters<typeof mockPlanState>[0] = {}) {
   const user = userEvent.setup();
   const plan = mockPlanState(opts);
   const backend = mockBackend({ profile: PROFILE }, plan.handlers);
-  render(<PlanScreen catalog={CATALOG} today="2026-12-08" />);
-  await screen.findByRole("heading", { name: "Rutinas de fuerza" });
+  render(<RoutinesSection catalog={CATALOG} today="2026-12-08" />);
+  await screen.findByRole("heading", { name: "Tus sesiones" });
   return { user, plan, backend };
 }
 
 const card = (name: string) => screen.getByRole("article", { name });
 
-describe("PlanScreen", () => {
+describe("RoutinesSection", () => {
   it("previews A and B with proposed slots and saves them", async () => {
     const { user, backend } = await setup();
-    expect(screen.getByRole("status")).toHaveTextContent("Aún no tienes rutinas");
+    expect(screen.getByRole("status")).toHaveTextContent("Aún no tienes sesiones");
     expect(screen.getByText(/No exige que cada sesión sea de cuerpo completo/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Generar desde mi selección" }));
+    await user.click(screen.getByRole("button", { name: "Crear mis sesiones" }));
     const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
     expect(preview).toHaveTextContent("Remo a una mano con mancuerna");
     expect(within(preview).getAllByText("Propuesto").length).toBeGreaterThan(0);
     expect(preview).toHaveTextContent("Accesorio opcional: Opcional");
     expect(preview).toHaveTextContent("No usado");
     await user.click(within(preview).getByRole("button", { name: "Guardar plan" }));
-    await waitFor(() => expect(card("Workout A")).toBeInTheDocument());
+    await waitFor(() => expect(card("Sesión A")).toBeInTheDocument());
     expect(backend.callsTo("apply_training_plan")[0]!.args).toEqual({ today: "2026-12-08" });
-    const a = card("Workout A");
-    const names = [...a.querySelectorAll(".routine-item .ex-name")].map((n) => n.textContent);
+    const a = card("Sesión A");
+    const names = [...a.querySelectorAll(".session-item .ex-name")].map((n) => n.textContent);
     expect(names.indexOf("Sentadilla trasera con barra")).toBeLessThan(names.indexOf("Curl femoral tumbado"));
-    expect(within(card("Workout B")).getByText("Propuesto")).toBeInTheDocument();
+    expect(within(card("Sesión B")).getByText("Propuesto")).toBeInTheDocument();
   });
 
   it("shows health notes (screening, minors) in the preview", async () => {
     const note = "Eres menor de 18 años: el plan usa valores generales de salud, sin cargas máximas.";
     const { user } = await setup({ previewNotes: [note] });
-    await user.click(screen.getByRole("button", { name: "Generar desde mi selección" }));
+    await user.click(screen.getByRole("button", { name: "Crear mis sesiones" }));
     const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
     expect(within(preview).getByRole("list", { name: "Avisos de salud" })).toHaveTextContent(note);
   });
 
   it("says that failure is optional", async () => {
     const { user } = await setup({ withPlan: true });
-    const a = card("Workout A");
-    await user.click(within(a).getAllByText("Base de los valores")[0]!);
+    const a = card("Sesión A");
+    await user.click(within(a).getAllByText("De dónde salen estos valores")[0]!);
     expect(within(a).getAllByText(/Llegar al fallo es opcional/)[0]).toBeInTheDocument();
   });
 
@@ -59,7 +59,7 @@ describe("PlanScreen", () => {
 
   it("regenerating warns that a new version is saved", async () => {
     const { user, plan } = await setup({ withPlan: true });
-    await user.click(screen.getByRole("button", { name: "Regenerar desde mi selección" }));
+    await user.click(screen.getByRole("button", { name: "Volver a crearlas" }));
     const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
     expect(preview).toHaveTextContent("Se guardará como versión nueva");
     await user.click(within(preview).getByRole("button", { name: "Guardar como versión nueva" }));
@@ -68,15 +68,15 @@ describe("PlanScreen", () => {
 
   it("shows the basis of each value, verified or heuristic", async () => {
     const { user } = await setup({ withPlan: true });
-    const a = card("Workout A");
-    await user.click(within(a).getAllByText("Base de los valores")[0]!);
+    const a = card("Sesión A");
+    await user.click(within(a).getAllByText("De dónde salen estos valores")[0]!);
     expect(within(a).getAllByText("Verificado")[0]).toBeInTheDocument();
     expect(within(a).getAllByText(/Heurística de práctica profesional/)[0]).toBeInTheDocument();
   });
 
   it("edits sets, RIR and order and saves a new version", async () => {
     const { user, plan, backend } = await setup({ withPlan: true });
-    await user.click(within(card("Workout A")).getByRole("button", { name: "Editar" }));
+    await user.click(within(card("Sesión A")).getByRole("button", { name: "Editar" }));
     const form = screen.getByRole("form", { name: "Editar Workout A" });
     const bench = within(form).getByRole("listitem", { name: "Press de banca con barra" });
     const sets = within(bench).getByLabelText("Series");
@@ -94,7 +94,7 @@ describe("PlanScreen", () => {
 
   it("shows Rust validation errors and keeps the form", async () => {
     const { user } = await setup({ withPlan: true });
-    await user.click(within(card("Workout A")).getByRole("button", { name: "Editar" }));
+    await user.click(within(card("Sesión A")).getByRole("button", { name: "Editar" }));
     const form = screen.getByRole("form", { name: "Editar Workout A" });
     await user.clear(within(form).getAllByLabelText("Series")[0]!);
     await user.click(within(form).getByRole("button", { name: "Guardar versión nueva" }));
@@ -103,7 +103,7 @@ describe("PlanScreen", () => {
 
   it("changes an exercise for a compatible alternative", async () => {
     const { user, backend } = await setup({ withPlan: true });
-    await user.click(within(card("Workout A")).getByRole("button", { name: "Editar" }));
+    await user.click(within(card("Sesión A")).getByRole("button", { name: "Editar" }));
     const form = screen.getByRole("form", { name: "Editar Workout A" });
     await user.selectOptions(within(form).getByLabelText("Ejercicio 1"), "dumbbell-bench-press");
     await user.click(within(form).getByRole("button", { name: "Guardar versión nueva" }));
@@ -114,19 +114,19 @@ describe("PlanScreen", () => {
 
   it("warns when the session is longer than the profile maximum", async () => {
     await setup({ withPlan: true, maxSessionS: 1800 });
-    expect(within(card("Workout A")).getByRole("note")).toHaveTextContent("No se recorta nada");
+    expect(within(card("Sesión A")).getByRole("note")).toHaveTextContent("No se recorta nada");
   });
 
   it("creates a variant and an extra routine and lists versions", async () => {
     const { user } = await setup({ withPlan: true });
-    await user.click(within(card("Workout A")).getByRole("button", { name: "Crear variante" }));
-    expect(await screen.findByRole("article", { name: "Workout A2" })).toHaveTextContent("variante");
-    const form = screen.getByRole("region", { name: "Nueva rutina" });
+    await user.click(within(card("Sesión A")).getByRole("button", { name: "Crear variante" }));
+    expect(await screen.findByRole("article", { name: "Sesión A2" })).toHaveTextContent("variante");
+    const form = screen.getByRole("group", { name: "Nueva sesión" });
     await user.type(within(form).getByLabelText("Nombre"), "Brazos");
     await user.selectOptions(within(form).getByLabelText("Primer ejercicio"), "barbell-curl");
-    await user.click(within(form).getByRole("button", { name: "Crear rutina" }));
+    await user.click(within(form).getByRole("button", { name: "Crear sesión" }));
     expect(await screen.findByRole("article", { name: "Brazos" })).toBeInTheDocument();
-    await user.click(within(card("Workout A")).getByRole("button", { name: "Historial" }));
+    await user.click(within(card("Sesión A")).getByRole("button", { name: "Versiones" }));
     expect(await screen.findByRole("list", { name: "Historial de versiones" })).toHaveTextContent("Versión 1");
   });
 

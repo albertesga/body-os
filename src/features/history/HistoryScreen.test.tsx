@@ -24,14 +24,14 @@ describe("HistoryScreen", () => {
     const w = withLoggedWorkout();
     mockBackend({}, w.handlers);
     render(<HistoryScreen today="2026-12-10" />);
-    const item = await screen.findByText("Workout A");
+    const item = await screen.findByText("Sesión A");
     const li = item.closest("li")!;
     expect(li).toHaveTextContent("v2");
     expect(li).toHaveTextContent("1 series");
     expect(li).toHaveTextContent("Press de banca con barra");
-    await user.click(within(li).getByRole("button", { name: /^Ver Workout A/ }));
+    await user.click(within(li).getByRole("button", { name: /^Ver Sesión A/ }));
     const detail = await screen.findByRole("region", { name: "Detalle del entrenamiento" });
-    expect(within(detail).getByRole("heading", { name: "Workout A · versión 2" })).toBeInTheDocument();
+    expect(within(detail).getByRole("heading", { name: "Sesión A · versión 2" })).toBeInTheDocument();
     expect(within(detail).getByRole("button", { name: "Editar" })).toBeInTheDocument();
     expect(within(detail).queryByRole("button", { name: /Completar/ })).not.toBeInTheDocument();
     expect(within(detail).getByLabelText("Peso (kg)")).toHaveAttribute("readonly");
@@ -42,7 +42,7 @@ describe("HistoryScreen", () => {
     const w = withLoggedWorkout();
     mockBackend({}, w.handlers);
     render(<HistoryScreen today="2026-12-10" />);
-    await screen.findByText("Workout A");
+    await screen.findByText("Sesión A");
     await user.selectOptions(screen.getByLabelText("Ejercicio"), "hammer-curl");
     await waitFor(() => expect(screen.getByText(/Todavía no hay entrenamientos registrados/)).toBeInTheDocument());
   });
@@ -78,8 +78,8 @@ describe("HistoryScreen: edit and delete a record", () => {
     const w = withLoggedWorkout();
     mockBackend({}, w.handlers);
     render(<HistoryScreen today="2026-12-10" />);
-    const item = await screen.findByText("Workout A");
-    await user.click(within(item.closest("li")!).getByRole("button", { name: /^Ver Workout A/ }));
+    const item = await screen.findByText("Sesión A");
+    await user.click(within(item.closest("li")!).getByRole("button", { name: /^Ver Sesión A/ }));
     const detail = await screen.findByRole("region", { name: "Detalle del entrenamiento" });
     return { user, w, detail };
   }
@@ -97,7 +97,7 @@ describe("HistoryScreen: edit and delete a record", () => {
     expect(w.state.closed[0]!.exercises[0]!.sets[0]!.values.load_kg).toBe(6);
     expect(within(detail).getByText(/Editado el/)).toBeInTheDocument();
     await user.click(within(detail).getByRole("button", { name: "← Volver al historial" }));
-    expect(within((await screen.findByText("Workout A")).closest("li")!).getByText("Editado")).toBeInTheDocument();
+    expect(within((await screen.findByText("Sesión A")).closest("li")!).getByText("Editado")).toBeInTheDocument();
   });
 
   it("shows an invalid value on its set and keeps the record unchanged", async () => {
@@ -158,7 +158,7 @@ describe("HistoryScreen: change the date of a record", () => {
     const w = withLoggedWorkout();
     mockBackend({}, w.handlers);
     render(<HistoryScreen today="2026-12-10" />);
-    await user.click(within((await screen.findByText("Workout A")).closest("li")!).getByRole("button", { name: /^Ver Workout A/ }));
+    await user.click(within((await screen.findByText("Sesión A")).closest("li")!).getByRole("button", { name: /^Ver Sesión A/ }));
     const detail = await screen.findByRole("region", { name: "Detalle del entrenamiento" });
     await user.click(within(detail).getByRole("button", { name: "Editar" }));
     const { toLocalInput } = await import("./RecordEditor");

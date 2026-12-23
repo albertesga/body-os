@@ -5,10 +5,9 @@ import { formatNumber, toDisplay } from "../../shared/units";
 import { E1RM_EXCLUSION_LABELS } from "../workout/labels";
 
 // Two series on one kg axis (dataviz skill: one axis, legend + direct labels,
-// estimate dashed). Colors validated for the dark surface (#111419) with the
-// dataviz palette validator: lightness band, CVD ΔE 12.2, contrast ≥3:1.
-const LOAD_COLOR = "#1fa98e";
-const E1RM_COLOR = "#d0802a";
+// estimate dashed). Blue and orange on white: contrast ≥3:1 (zones.test.ts).
+export const LOAD_COLOR = "#1456c8";
+export const E1RM_COLOR = "#c2570c";
 const W = 640;
 const H = 240;
 const PAD = { l: 48, r: 96, t: 16, b: 28 };

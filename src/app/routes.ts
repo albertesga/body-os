@@ -1,0 +1,43 @@
+// Where each part of the app lives: five destinations plus Settings. Every link between
+// screens goes through this module, so nothing points to a screen that no longer exists.
+import type { Destination } from "../ipc/bindings/Destination";
+
+export type Screen = "today" | "plan" | "exercises" | "goals" | "progress" | "settings";
+export type ProgressView = "summary" | "body" | "history" | "assessment" | "reports" | "recommendations";
+export type SettingsSection = "credits" | "imports";
+
+export type Route =
+  | { screen: "today" }
+  | { screen: "plan" }
+  | { screen: "exercises"; muscle?: string | null }
+  | { screen: "goals"; goalId?: number | null }
+  | {
+      screen: "progress";
+      view: ProgressView;
+      highlightId?: string | null;
+      workoutId?: number | null;
+      historyTab?: "records" | "progress";
+      metricId?: string | null;
+    }
+  | { screen: "settings"; section?: SettingsSection };
+
+/** What a menu entry opens. */
+export function routeOf(screen: Screen): Route {
+  return screen === "progress" ? { screen, view: "summary" } : { screen };
+}
+
+/** Screen where the user can act on a recommendation. It never changes anything by itself. */
+export function routeForDestination(to: Destination, targetId: string | null): Route {
+  switch (to) {
+    case "plan":
+      return { screen: "plan" };
+    case "library":
+      return { screen: "exercises" };
+    case "goal":
+      return { screen: "goals", goalId: targetId === null ? null : Number(targetId) };
+    case "assessment":
+      return { screen: "progress", view: "assessment", metricId: targetId };
+    case "history":
+      return { screen: "progress", view: "history", historyTab: targetId ? "progress" : "records" };
+  }
+}

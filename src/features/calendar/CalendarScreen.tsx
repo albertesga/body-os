@@ -5,9 +5,13 @@ import type { CalendarView } from "../../ipc/bindings/CalendarView";
 import type { EntryAction } from "../../ipc/bindings/EntryAction";
 import type { EntryKind } from "../../ipc/bindings/EntryKind";
 import type { EntryWorkout } from "../../ipc/bindings/EntryWorkout";
+import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { RoutineSummary } from "../../ipc/bindings/RoutineSummary";
 import { addDays, addMonths, dayLabel, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
-import { ENTRY_KIND_ICONS, ENTRY_KIND_LABELS, STATUS_LABELS } from "../plan/labels";
+import { ExerciseArt } from "../../shared/ExerciseArt";
+import { sessionInText, sessionName } from "../../shared/labels";
+import { zoneOf } from "../../shared/zones";
+import { ENTRY_KIND_LABELS, STATUS_LABELS } from "../plan/labels";
 import { PatternEditor } from "./PatternEditor";
 
 type Mode = "week" | "month";
@@ -19,6 +23,9 @@ function EntryCard(props: {
   entry: CalendarEntry;
   workout?: EntryWorkout;
   compact?: boolean;
+  isToday?: boolean;
+  /** Illustrated exercise that represents the session. */
+  lead?: Exercise;
   onAction: (id: number, action: EntryAction) => void;
   onDelete: (id: number) => void;
   onStart?: (id: number) => void;
@@ -31,12 +38,19 @@ function EntryCard(props: {
   const logged = props.workout?.workout_id != null;
   const recorded = props.workout !== undefined;
   const movable = e.status !== "completed" && !logged;
-  const label = `${ENTRY_KIND_LABELS[e.kind]}: ${e.title}`;
+  const name = sessionName(e.title);
+  const label = `${ENTRY_KIND_LABELS[e.kind]}: ${name}`;
+  const startButton = e.status === "pending" && e.kind === "strength" && props.onStart && (
+    <button type="button" className={`btn small${props.isToday ? " btn-on" : " btn-ghost"}`} onClick={() => props.onStart?.(e.id)} aria-label={`Empezar ${label}`}>
+      Empezar
+    </button>
+  );
   return (
     <li
       className={`entry entry-${e.kind} entry-${e.status}`}
       draggable={movable}
-      aria-label={`${e.title}, ${STATUS_LABELS[e.status].toLowerCase()}`}
+      data-zone={props.lead && e.status !== "skipped" ? zoneOf(props.lead) : undefined}
+      aria-label={`${name}, ${STATUS_LABELS[e.status].toLowerCase()}`}
       onDragStart={(ev) => {
         ev.dataTransfer.setData(DRAG_TYPE, String(e.id));
         ev.dataTransfer.setData("text/plain", String(e.id));
@@ -44,50 +58,53 @@ function EntryCard(props: {
       }}
     >
       <div className="entry-head">
-        <span aria-hidden="true">{ENTRY_KIND_ICONS[e.kind]}</span>
-        <span className="entry-title">{e.title}</span>
-        {e.status !== "pending" && <span className="tag">{STATUS_LABELS[e.status]}</span>}
-        {props.workout?.partial && <span className="tag">Registro parcial</span>}
-        {e.planned_duration_s && !props.compact && <span className="muted small">{Math.round(e.planned_duration_s / 60)} min</span>}
+        <span className="entry-title">{name}</span>
+        {!props.compact && (
+          <span className="small">
+            {e.status !== "pending" ? STATUS_LABELS[e.status] : e.planned_duration_s ? `${Math.round(e.planned_duration_s / 60)} min` : e.kind === "strength" ? "" : ENTRY_KIND_LABELS[e.kind]}
+          </span>
+        )}
+        {props.workout?.partial && <span className="small">Registro parcial</span>}
       </div>
+      {props.lead && !props.compact && <ExerciseArt exercise={props.lead} decorative />}
+      {props.isToday && !props.compact && startButton}
       {!props.compact && (
-        <div className="entry-actions">
-          {e.status === "pending" && e.kind === "strength" && props.onStart && (
-            <button type="button" className="btn btn-primary small" onClick={() => props.onStart?.(e.id)} aria-label={`Empezar ${label}`}>
-              Empezar
-            </button>
-          )}
-          {logged && props.onOpenWorkout && (
-            <button type="button" className="btn btn-ghost small" onClick={() => props.onOpenWorkout?.(props.workout?.workout_id ?? 0)} aria-label={`Ver registro de ${label}`}>
-              Ver registro
-            </button>
-          )}
-          {e.status === "pending" && e.kind !== "rest" && (
-            <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "complete" })} aria-label={`Completar ${label}`}>
-              Completar
-            </button>
-          )}
-          {e.status === "pending" && e.kind !== "rest" && (
-            <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "skip" })} aria-label={`Omitir ${label}`}>
-              Omitir
-            </button>
-          )}
-          {e.status !== "pending" && !logged && (
-            <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "reopen" })} aria-label={`Reabrir ${label}`}>
-              Reabrir
-            </button>
-          )}
-          {movable && (
-            <button type="button" className="btn btn-ghost small" aria-expanded={moving} onClick={() => setMoving(!moving)} aria-label={`Mover ${label}`}>
-              Mover
-            </button>
-          )}
-          {movable && !recorded && (
-            <button type="button" className="btn btn-ghost small" onClick={() => props.onDelete(e.id)} aria-label={`Borrar ${label}`}>
-              Borrar
-            </button>
-          )}
-        </div>
+        <details className="entry-more">
+          <summary aria-label={`Opciones de ${label}`}>Opciones</summary>
+          <div className="entry-actions">
+            {!props.isToday && startButton}
+            {logged && props.onOpenWorkout && (
+              <button type="button" className="btn btn-ghost small" onClick={() => props.onOpenWorkout?.(props.workout?.workout_id ?? 0)} aria-label={`Ver registro de ${label}`}>
+                Ver registro
+              </button>
+            )}
+            {e.status === "pending" && e.kind !== "rest" && (
+              <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "complete" })} aria-label={`Completar ${label}`}>
+                Completar
+              </button>
+            )}
+            {e.status === "pending" && e.kind !== "rest" && (
+              <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "skip" })} aria-label={`Omitir ${label}`}>
+                Omitir
+              </button>
+            )}
+            {e.status !== "pending" && !logged && (
+              <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "reopen" })} aria-label={`Reabrir ${label}`}>
+                Reabrir
+              </button>
+            )}
+            {movable && (
+              <button type="button" className="btn btn-ghost small" aria-expanded={moving} onClick={() => setMoving(!moving)} aria-label={`Mover ${label}`}>
+                Mover
+              </button>
+            )}
+            {movable && !recorded && (
+              <button type="button" className="btn btn-ghost small" onClick={() => props.onDelete(e.id)} aria-label={`Borrar ${label}`}>
+                Borrar
+              </button>
+            )}
+          </div>
+        </details>
       )}
       {moving && (
         <form
@@ -154,7 +171,7 @@ function AddEntryForm(props: { date: string; routines: RoutineSummary[]; onAdd: 
             <option value="">Elige…</option>
             {props.routines.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.current.name}
+                {sessionName(r.current.name)}
               </option>
             ))}
           </select>
@@ -176,7 +193,15 @@ function AddEntryForm(props: { date: string; routines: RoutineSummary[]; onAdd: 
   );
 }
 
-export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryId: number) => void; onOpenWorkout?: (workoutId: number) => void }) {
+/** Week (or month) of the plan: what goes on each day, with every change one tap away. */
+export function CalendarScreen(props: {
+  today?: string;
+  /** Changes when the sessions change elsewhere in the screen. */
+  refreshKey?: number;
+  leadOf?: (routineId: number | null) => Exercise | undefined;
+  onStartWorkout?: (entryId: number) => void;
+  onOpenWorkout?: (workoutId: number) => void;
+}) {
   const today = props.today ?? todayIso();
   const [mode, setMode] = useState<Mode>("week");
   const [anchor, setAnchor] = useState(today);
@@ -207,10 +232,10 @@ export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryI
     );
   }, [from, to, today]);
 
-  useEffect(load, [load]);
+  useEffect(load, [load, props.refreshKey]);
   useEffect(() => {
     api.getPlan().then((p) => setRoutines(p.routines.map((r) => r.routine)), () => setRoutines([]));
-  }, []);
+  }, [props.refreshKey]);
 
   const apply = async (op: Pending, confirmed: boolean) => {
     try {
@@ -274,6 +299,8 @@ export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryI
                 onStart={props.onStartWorkout}
                 onOpenWorkout={props.onOpenWorkout}
                 compact={compact}
+                isToday={d === today}
+                lead={e.kind === "strength" ? props.leadOf?.(e.routine_id) : undefined}
                 onAction={(id, action) => void apply({ kind: "update", id, action }, false)}
                 onDelete={(id) => void apply({ kind: "delete", id }, false)}
               />
@@ -285,13 +312,12 @@ export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryI
   };
 
   return (
-    <main className="calendar">
+    <section className="calendar" aria-label="Calendario">
       <header className="plan-head">
         <div>
-          <p className="eyebrow">Calendario</p>
-          <h1>{mode === "week" ? `Semana del ${dayLabel(weekStart(anchor))}` : monthLabel(anchor)}</h1>
-          <p className="next-session" aria-live="polite">
-            {next ? `Próxima: ${next.title}, ${weekdayName(next.date)} ${Number(next.date.slice(8))}` : "Sin sesiones de fuerza pendientes"}
+          <h1>{mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu semana" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
+          <p className="lead next-session" aria-live="polite">
+            {next ? `La próxima es ${sessionInText(next.title)}, el ${weekdayName(next.date)} ${Number(next.date.slice(8))}.` : "Sin sesiones de fuerza pendientes."}
           </p>
         </div>
         <div className="calendar-toolbar">
@@ -354,9 +380,9 @@ export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryI
 
       {mode === "week" && thisWeek && (
         <p className={`strength-counter${thisWeek.below_minimum ? " below" : ""}`} role="status">
-          Fuerza {thisWeek.strength_planned}/{thisWeek.minimum}
-          {thisWeek.strength_completed > 0 && ` · ${thisWeek.strength_completed} completada${thisWeek.strength_completed > 1 ? "s" : ""}`}
-          {thisWeek.below_minimum && " · por debajo del mínimo de 2 sesiones de fuerza"}
+          {thisWeek.strength_planned} {thisWeek.strength_planned === 1 ? "sesión" : "sesiones"} de fuerza
+          {thisWeek.strength_completed > 0 && `, ${thisWeek.strength_completed} ${thisWeek.strength_completed > 1 ? "hechas" : "hecha"}`}
+          {thisWeek.below_minimum && `. Por debajo del mínimo recomendado de ${thisWeek.minimum}`}.
         </p>
       )}
 
@@ -380,8 +406,8 @@ export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryI
         </div>
       )}
 
-      <section className="sheet" aria-label="Añadir al calendario">
-        <h2>Añadir actividad</h2>
+      <details className="fold">
+        <summary>Añadir pádel, cardio u otra actividad</summary>
         <AddEntryForm
           date={today}
           routines={routines}
@@ -394,7 +420,7 @@ export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryI
             }
           }}
         />
-      </section>
+      </details>
 
       {data && (
         <PatternEditor
@@ -406,6 +432,8 @@ export function CalendarScreen(props: { today?: string; onStartWorkout?: (entryI
           }}
         />
       )}
-    </main>
+    </section>
   );
 }
+
+const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);

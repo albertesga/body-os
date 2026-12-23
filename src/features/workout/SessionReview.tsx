@@ -1,0 +1,137 @@
+// End of the guided workout: what was done, the best marks of the session (computed in
+// Rust) and what to try next time. Nothing is decided for the user.
+import type { DecisionKind } from "../../ipc/bindings/DecisionKind";
+import type { Exercise } from "../../ipc/bindings/Exercise";
+import type { WorkoutExercise } from "../../ipc/bindings/WorkoutExercise";
+import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { ExerciseArt } from "../../shared/ExerciseArt";
+import { Layer } from "../../shared/Layer";
+import { sessionName } from "../../shared/labels";
+import { LoadedBar } from "../../shared/LoadedBar";
+import { toDisplay } from "../../shared/units";
+import { zoneOf } from "../../shared/zones";
+import { completedSets } from "./guided";
+import { deltaText, markText, OPTIONAL_PROGRESS, PAIN_ADVICE, recommendationReason, recommendationTarget, setsText } from "./labels";
+
+type ById = ReadonlyMap<string, Exercise>;
+type Decide = (workoutExerciseId: number, decision: DecisionKind, load: number | null, reps: number[]) => Promise<boolean>;
+
+const minutes = (s: number) => {
+  const m = Math.max(1, Math.round(s / 60));
+  return `${m} ${m === 1 ? "minuto" : "minutos"}`;
+};
+const setsCount = (n: number) => `${n} ${n === 1 ? "serie" : "series"}`;
+const doneExercises = (view: WorkoutView) => view.session.exercises.filter((e) => completedSets(e).length > 0);
+
+function DoneItem(props: { item: WorkoutExercise; view: WorkoutView; byId: ById; onDecide?: Decide }) {
+  const { item, view } = props;
+  const e = props.byId.get(item.exercise_id);
+  const s = view.details.find((d) => d.workout_exercise_id === item.id)?.summary;
+  const done = completedSets(item).map((x) => x.values);
+  const delta = s && deltaText(s, view.unit);
+  const best = s && s.delta !== null && s.delta > 0;
+  const r = s?.recommendation;
+  return (
+    <li className="done-item">
+      <span className="thumb" data-zone={e && zoneOf(e)}>
+        <ExerciseArt exercise={e ?? { name: { es: item.exercise_name, en: item.exercise_name } }} decorative />
+      </span>
+      <div>
+        <h3>{item.exercise_name}</h3>
+        <p>{setsText(done, view.unit)}</p>
+        {s?.current && (
+          <p className="muted">
+            {markText(s.current, view.unit)}
+            {best ? `. Tu mejor marca: ${delta} más que antes` : delta && s.delta !== 0 ? `. ${delta} respecto a tu mejor marca` : ""}
+          </p>
+        )}
+        {s?.pain_reported && <p className="muted">{PAIN_ADVICE}</p>}
+        {r && props.onDecide && (
+          <p>
+            <strong>La próxima vez: {recommendationTarget(r, view.unit)}.</strong> {recommendationReason(r, done, item.planned, view.unit)}
+          </p>
+        )}
+      </div>
+      {r && props.onDecide && (
+        <div className="row">
+          {item.decision ? (
+            <span role="status">{item.decision.decision === "accepted" ? "Apuntado" : "Sin cambios"}</span>
+          ) : (
+            <>
+              <button
+                type="button"
+                className="btn btn-primary"
+                aria-label={`Apuntar el objetivo de ${item.exercise_name}`}
+                onClick={() => void props.onDecide?.(item.id, "accepted", r.load_kg === null ? null : toDisplay(r.load_kg, view.unit), r.reps_target)}
+              >
+                Apuntar
+              </button>
+              <button type="button" className="btn btn-ghost" aria-label={`No cambiar ${item.exercise_name}`} onClick={() => void props.onDecide?.(item.id, "rejected", null, [])}>
+                No
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </li>
+  );
+}
+
+export function SessionReview(props: { view: WorkoutView; byId: ById; elapsedS: number; onDecide: Decide; onList: () => void; onFinish: () => void }) {
+  const { view } = props;
+  const done = doneExercises(view);
+  const skipped = view.session.exercises.filter((e) => e.status === "skipped");
+  const offers = view.details.some((d) => d.summary?.recommendation);
+  return (
+    <main className="done">
+      <h1>Última serie, hecha</h1>
+      <p className="lead">
+        {setsCount(view.completed_sets)} en {minutes(props.elapsedS)}.
+      </p>
+      <ul className="done-list" aria-label="Ejercicios hechos">
+        {done.map((e) => (
+          <DoneItem key={e.id} item={e} view={view} byId={props.byId} onDecide={props.onDecide} />
+        ))}
+      </ul>
+      {offers && <p className="muted small">{OPTIONAL_PROGRESS}</p>}
+      {skipped.length > 0 && <p className="muted">Saltados: {skipped.map((e) => e.exercise_name).join(", ")}.</p>}
+      <div className="row">
+        <button type="button" className="btn btn-primary btn-xl" onClick={props.onFinish}>
+          Guardar y terminar
+        </button>
+        <button type="button" className="btn-text" onClick={props.onList}>
+          Ver lista y corregir
+        </button>
+      </div>
+    </main>
+  );
+}
+
+export function SessionClosed(props: { view: WorkoutView; byId: ById; onExit: () => void }) {
+  const { view } = props;
+  const done = doneExercises(view);
+  const zone = (e: WorkoutExercise) => {
+    const x = props.byId.get(e.exercise_id);
+    return x ? zoneOf(x) : "push";
+  };
+  const best = done.filter((e) => (view.details.find((d) => d.workout_exercise_id === e.id)?.summary?.delta ?? 0) > 0);
+  const title = `${sessionName(view.session.title)}, hecha`;
+  return (
+    <Layer label={title} closeLabel="Volver a Hoy" onClose={props.onExit} className="guided">
+      <section className="guided-full" data-zone={done[0] && zone(done[0])}>
+        <h1>{title}</h1>
+        <div className="closed-bar">
+          <LoadedBar label={`${done.length} ejercicios hechos`} plates={done.map((e) => ({ zone: zone(e), done: true }))} />
+        </div>
+        <p>
+          {setsCount(view.completed_sets)}
+          {view.session.duration_s ? ` en ${minutes(view.session.duration_s)}` : ""}.
+          {best.length > 0 && ` Mejor marca en ${best.map((e) => e.exercise_name.toLowerCase()).join(" y ")}.`}
+        </p>
+        <button type="button" className="btn btn-on btn-xl" onClick={props.onExit}>
+          Volver a Hoy
+        </button>
+      </section>
+    </Layer>
+  );
+}

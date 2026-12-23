@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { sessionName } from "../../shared/labels";
 import { formatDuration } from "../../shared/units";
 import { ExerciseCard, type CardActions } from "./ExerciseCard";
 import { RestTimerBar } from "./RestTimerBar";
@@ -18,7 +19,7 @@ function useNow(now: () => number) {
   return t;
 }
 
-export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number; onClosed: (sessionId: number) => void }) {
+export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number; onClosed: (sessionId: number) => void; onGuided?: (view: WorkoutView) => void }) {
   const now = props.now ?? Date.now;
   const [view, setView] = useState(props.initial);
   const [exercises, setExercises] = useState<Exercise[]>([]);
@@ -122,13 +123,18 @@ export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number;
       <header className="plan-head">
         <div>
           <p className="eyebrow">Entrenamiento en curso{s.routine_version !== null ? ` · versión ${s.routine_version}` : ""}</p>
-          <h1>{s.title}</h1>
+          <h1>{sessionName(s.title)}</h1>
           <p className="muted">
             {s.planned_duration_s ? `Duración prevista: ${Math.round(s.planned_duration_s / 60)} min · ` : ""}
             Tiempo: {formatDuration(elapsed)}
           </p>
         </div>
         <div className="calendar-toolbar">
+          {props.onGuided && s.exercises.length > 0 && (
+            <button type="button" className="btn btn-primary" onClick={() => props.onGuided?.(view)}>
+              Volver a la sesión guiada
+            </button>
+          )}
           <div className="segmented" role="group" aria-label="Unidad de peso">
             <button type="button" aria-pressed={view.unit === "kg"} onClick={() => view.unit !== "kg" && void switchUnit()}>
               kg

@@ -1,0 +1,122 @@
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { GOAL_CATALOG, lsitSummary } from "../../test/goalsFixtures";
+import { mockBackend, PROFILE } from "../../test/fixtures";
+import { mockPlanState } from "../../test/planFixtures";
+import { ALL_RECS, view as recs } from "../../test/recommendations";
+import { mockWorkoutState } from "../../test/workoutFixtures";
+import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { TodayScreen } from "./TodayScreen";
+
+type Handlers = Record<string, (a: Record<string, unknown>) => unknown>;
+
+function setup(o: { today?: string; withPlan?: boolean; active?: boolean; handlers?: Handlers; prepare?: (p: ReturnType<typeof mockPlanState>) => void } = {}) {
+  const today = o.today ?? "2026-12-10";
+  const plan = mockPlanState({ withPlan: o.withPlan ?? true, today: "2026-12-10" });
+  o.prepare?.(plan);
+  const workout = mockWorkoutState({ active: o.active });
+  const backend = mockBackend({ profile: PROFILE }, {
+    ...workout.handlers,
+    ...plan.handlers,
+    list_goals: () => [lsitSummary(3)],
+    get_goal_catalog: () => GOAL_CATALOG,
+    get_recommendations: () => recs(ALL_RECS),
+    ...o.handlers,
+  });
+  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onOpenCredits: vi.fn() };
+  const active = o.active ? (workout.handlers.get_active_workout!({}) as WorkoutView) : null;
+  render(<TodayScreen today={today} active={active} {...on} />);
+  return { user: userEvent.setup(), backend, plan, on };
+}
+const title = () => screen.findByRole("heading", { level: 1 });
+
+describe("TodayScreen", () => {
+  it("shows today's session with its exercises drawn and starts it with one click", async () => {
+    const { user, backend, plan, on } = setup();
+    expect(await title()).toHaveTextContent("Hoy toca la sesión B");
+    const strip = await screen.findByRole("list", { name: "Ejercicios de la sesión" });
+    await waitFor(() => expect(within(strip).getByText("Peso muerto rumano con barra")).toBeInTheDocument());
+    expect(screen.getByText(/^\d+ ejercicios, unos \d+ minutos$/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Empezar" }));
+    await waitFor(() => expect(on.onStarted).toHaveBeenCalled());
+    const entry = plan.state.entries.find((e) => e.date === "2026-12-10")!;
+    expect(backend.callsTo("start_workout")[0]!.args.input).toEqual({ type: "calendar_entry", entry_id: entry.id });
+  });
+
+  it("on a free day says when the next one is and can bring it forward", async () => {
+    const { user, plan, on } = setup({ today: "2026-12-08" });
+    expect(await title()).toHaveTextContent("Hoy descansas");
+    expect(screen.getByText(/La próxima es la sesión B, el jueves 10/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Hacerla hoy" }));
+    await waitFor(() => expect(on.onStarted).toHaveBeenCalled());
+    expect(plan.state.entries.find((e) => e.title === "Workout B")).toMatchObject({ date: "2026-12-08", moved_manually: true });
+  });
+
+  it("continues an open workout", async () => {
+    const { user, on } = setup({ active: true });
+    expect(await title()).toHaveTextContent("Sigue con la sesión A");
+    expect(screen.getByText("Llevas 0 de 4 series.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Empezar" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Continuar" }));
+    expect(on.onContinue).toHaveBeenCalled();
+  });
+
+  it("without sessions creates the plan in one click", async () => {
+    const { user, backend } = setup({ withPlan: false });
+    expect(await title()).toHaveTextContent("Empieza por tu plan");
+    await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
+    await waitFor(() => expect(backend.callsTo("apply_training_plan")).toHaveLength(1));
+    await waitFor(async () => expect(await title()).not.toHaveTextContent("Empieza por tu plan"));
+  });
+
+  it("marks the session as done and says when the next one is", async () => {
+    setup({ prepare: (p) => (p.state.entries.find((e) => e.date === "2026-12-10")!.status = "completed") });
+    expect(await title()).toHaveTextContent("Sesión B, hecha");
+    expect(screen.getByText(/La próxima es la sesión/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Empezar" })).not.toBeInTheDocument();
+  });
+
+  it("passes today's session to tomorrow", async () => {
+    const { user, plan } = setup();
+    await title();
+    await user.click(screen.getByRole("button", { name: "Hoy no puedo" }));
+    await user.click(screen.getByRole("button", { name: "Pasarla a mañana" }));
+    await waitFor(() => expect(plan.state.entries.find((e) => e.title === "Workout B")!.date).toBe("2026-12-11"));
+    await waitFor(async () => expect(await title()).toHaveTextContent("Hoy descansas"));
+  });
+
+  it("shows the week, the main goal and only one piece of advice", async () => {
+    const { user, on } = setup();
+    const week = await screen.findByRole("region", { name: "Tu semana" });
+    expect(week).toHaveTextContent("0 de 2 sesiones");
+    const goal = await screen.findByRole("region", { name: "Tu objetivo" });
+    expect(goal).toHaveTextContent("Fase 4 de 6");
+    const advice = await screen.findByRole("region", { name: "Consejo" });
+    await user.click(within(advice).getByRole("button", { name: `Ver los ${ALL_RECS.length} consejos` }));
+    expect(on.onOpenAdvice).toHaveBeenCalled();
+    await user.click(within(goal).getByRole("button", { name: "Ver el camino" }));
+    expect(on.onOpenGoals).toHaveBeenCalledWith(lsitSummary(3).goal.id);
+  });
+
+  it("keeps the session available when goals and advice cannot be read", async () => {
+    const fail = () => {
+      throw { kind: "unavailable", field: null, message: "No disponible." };
+    };
+    setup({ handlers: { list_goals: fail, get_goal_catalog: fail, get_recommendations: fail } });
+    expect(await title()).toHaveTextContent("Hoy toca la sesión B");
+    expect(screen.getByRole("button", { name: "Empezar" })).toBeEnabled();
+    expect(screen.queryByRole("region", { name: "Tu objetivo" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Consejo" })).not.toBeInTheDocument();
+  });
+
+  it("opens the sheet of an exercise full screen", async () => {
+    const { user } = setup();
+    const strip = await screen.findByRole("list", { name: "Ejercicios de la sesión" });
+    await user.click(await within(strip).findByRole("button", { name: /Plancha frontal/ }));
+    const layer = await screen.findByRole("dialog", { name: /Plancha frontal/ });
+    expect(await within(layer).findByRole("heading", { name: "Cómo se hace" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+});

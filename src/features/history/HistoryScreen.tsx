@@ -8,6 +8,7 @@ import type { PeriodStats } from "../../ipc/bindings/PeriodStats";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { addDays, todayIso } from "../../shared/dates";
+import { sessionName } from "../../shared/labels";
 import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared/units";
 import { ExerciseCard } from "../workout/ExerciseCard";
 import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
@@ -44,7 +45,7 @@ function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exerci
       </button>
       <div className="detail-head">
         <h2>
-          {s.title}
+          {sessionName(s.title)}
           {s.routine_version !== null ? ` · versión ${s.routine_version}` : " · libre"}
         </h2>
         {!editing && (
@@ -383,8 +384,7 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
     <main className="history-screen">
       <header className="plan-head">
         <div>
-          <p className="eyebrow">Historial</p>
-          <h1>{tab === "records" ? "Entrenamientos registrados" : "Progreso"}</h1>
+          <h1>{tab === "records" ? "Historial" : "Progreso por ejercicio"}</h1>
         </div>
         <div className="segmented" role="group" aria-label="Sección">
           <button type="button" aria-pressed={tab === "records"} onClick={() => setTab("records")}>
@@ -443,7 +443,7 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
             </label>
           </form>
           {page && page.items.length === 0 && (
-            <EmptyState title="Sin entrenamientos" action={props.onStartTraining ? { label: "Ir a Entrenar", onClick: props.onStartTraining } : undefined}>
+            <EmptyState title="Sin entrenamientos" action={props.onStartTraining ? { label: "Ir a la sesión de hoy", onClick: props.onStartTraining } : undefined}>
               Todavía no hay entrenamientos registrados con estos filtros.
             </EmptyState>
           )}
@@ -451,7 +451,7 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
             {page?.items.map((w) => (
               <li key={w.id} className="history-item">
                 <div>
-                  <strong>{w.title}</strong>
+                  <strong>{sessionName(w.title)}</strong>
                   {w.routine_version !== null && <span className="muted small"> · v{w.routine_version}</span>}
                   {w.status === "cancelled" && <span className="tag">Cancelado</span>}
                   {w.edited_at && <span className="tag">Editado</span>}
@@ -461,7 +461,7 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
                   </p>
                   <p className="small">{w.exercises.join(" · ")}</p>
                 </div>
-                <button type="button" className="btn btn-ghost" onClick={() => void open(w.id)} aria-label={`Ver ${w.title} del ${localDateTime(w.started_at)}`}>
+                <button type="button" className="btn btn-ghost" onClick={() => void open(w.id)} aria-label={`Ver ${sessionName(w.title)} del ${localDateTime(w.started_at)}`}>
                   Ver
                 </button>
               </li>

@@ -35,7 +35,11 @@ import {
 } from "./labels";
 import { StageEditor, newKey, toStageInputs, type EditableStage } from "./StageEditor";
 import { PhaseList } from "./PhaseList";
+import type { Exercise } from "../../ipc/bindings/Exercise";
+import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { ExerciseArt } from "../../shared/ExerciseArt";
+import type { Visual } from "./visual";
 
 type Busy = (f: () => Promise<GoalDetail | void>) => Promise<void>;
 
@@ -45,6 +49,20 @@ function ProgressBar(props: { pct: number | null; label: string }) {
     <span className="progress" role="progressbar" aria-label={props.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={props.pct}>
       <span className="progress-fill" style={{ width: `${props.pct}%` }} />
       <span className="progress-text">{props.pct} %</span>
+    </span>
+  );
+}
+
+/** The way of a goal: one block per phase of a challenge, or the share of a numeric goal. */
+export function GoalPath(props: { s: GoalSummary }) {
+  const { s } = props;
+  if (!s.skill) return s.progress_pct === null ? null : <ProgressBar pct={s.progress_pct} label={`Progreso de ${s.goal.title}`} />;
+  const done = s.skill.reached;
+  return (
+    <span className="path" role="progressbar" aria-label={`Progreso de ${s.goal.title}`} aria-valuemin={0} aria-valuemax={s.skill.total} aria-valuenow={done} aria-valuetext={`${done} de ${s.skill.total} fases`}>
+      {Array.from({ length: s.skill.total }, (_, i) => (
+        <span key={i} data-done={i < done || undefined} />
+      ))}
     </span>
   );
 }
@@ -206,7 +224,7 @@ function DetailsForm(props: { detail: GoalDetail; today: string; run: Busy; onDo
           Cancelar
         </button>
       </div>
-      {s.goal.kind === "performance" && <p className="muted small">Es el mismo objetivo del Dashboard: el anterior queda en el historial.</p>}
+      {s.goal.kind === "performance" && <p className="muted small">Es el mismo objetivo de Mi cuerpo: el anterior queda en el historial.</p>}
     </form>
   );
 }
@@ -220,6 +238,9 @@ export function GoalDetailView(props: {
   onBack: () => void;
   onRecordResult?: (t: TargetRef) => void;
   onWorkoutStarted?: (w: WorkoutView) => void;
+  /** Library, to draw the goal and its exercises. */
+  byId?: ReadonlyMap<string, Exercise>;
+  visual?: Visual;
 }) {
   const { detail, today } = props;
   const s = detail.summary;
@@ -253,24 +274,22 @@ export function GoalDetailView(props: {
 
   return (
     <article className="goal-detail" aria-label={g.title}>
-      <div className="panel-head">
-        <button type="button" className="btn btn-ghost" onClick={props.onBack}>
-          ← Objetivos
+      <p className="crumb">
+        <button type="button" className="btn-text" onClick={props.onBack}>
+          ‹ Objetivos
         </button>
-      </div>
-      <header className="goal-detail-head">
-        <h2>{g.title}</h2>
-        <div className="tags">
-          <span className="tag">{KIND_LABELS[g.kind]}</span>
-          <span className="tag">{CATEGORY_LABELS[g.category]}</span>
-          <span className="tag" data-status={g.status}>
-            {STATUS_LABELS[g.status]}
-            {g.completed_at ? ` · ${instantText(g.completed_at)}` : ""}
-          </span>
-          <span className="tag">Prioridad {PRIORITY_LABELS[g.priority].toLowerCase()}</span>
-          {s.due_date && <span className="tag">Fecha objetivo {formatDay(s.due_date)}</span>}
-          {s.target_name && <span className="tag">{s.target_name}</span>}
+      </p>
+      <header className="goal-hero" data-zone={props.visual?.zone ?? "core"}>
+        <div className="goal-hero-text">
+          <h1>{g.title}</h1>
+          <p>
+            {g.status === "active" ? "" : `${STATUS_LABELS[g.status]}${g.completed_at ? ` el ${instantText(g.completed_at)}` : ""}. `}
+            {open && s.remaining.total_phases > 0 ? remainingText(s.remaining) : ""}
+          </p>
+          <GoalPath s={s} />
+          {next && open && <p>Lo siguiente: {next}</p>}
         </div>
+        {props.visual?.exercise && <ExerciseArt exercise={props.visual.exercise} moving />}
       </header>
 
       {s.suggest_complete && (
@@ -297,65 +316,6 @@ export function GoalDetailView(props: {
         </p>
       )}
 
-      <dl className="metric-facts goal-facts">
-        <div>
-          <dt>Valor inicial</dt>
-          <dd>{g.kind === "skill" ? `${s.start_si ?? 0} ${(s.start_si ?? 0) === 1 ? "etapa lograda" : "etapas logradas"}` : valueText(s, s.start_si)}</dd>
-        </div>
-        <div>
-          <dt>Resultado actual</dt>
-          <dd>{g.kind === "skill" ? (level ?? "—") : valueText(s, s.current_si)}</dd>
-        </div>
-        <div>
-          <dt>Target</dt>
-          <dd>{g.kind === "skill" ? (detail.stages.at(-1)?.name ?? "—") : valueText(s, s.target_si)}</dd>
-        </div>
-        <div>
-          <dt>Progreso</dt>
-          <dd>
-            <ProgressBar pct={s.progress_pct} label={`Progreso de ${g.title}`} />{" "}
-            <span className="muted small">
-              {TARGET_STATE_LABELS[s.state]}
-              {g.kind === "skill" ? " · etapas logradas sobre el total, no mide la dificultad" : ""}
-            </span>
-          </dd>
-        </div>
-        <div>
-          <dt>Próximo hito</dt>
-          <dd>{next ?? "—"}</dd>
-        </div>
-        {s.remaining.total_phases > 0 && (
-          <div>
-            <dt>Cuánto falta</dt>
-            <dd>
-              {remainingText(s.remaining)}
-              {s.remaining.left_si !== null && g.kind !== "skill" && (
-                <span className="small"> · {s.remaining.left_si === 0 ? "Target alcanzado" : `Faltan ${valueText(s, s.remaining.left_si)}`}</span>
-              )}
-            </dd>
-          </div>
-        )}
-        {estimateText(s.remaining) && (
-          <div>
-            <dt>Estimación</dt>
-            <dd>
-              {estimateText(s.remaining)}
-              {s.remaining.estimate.status === "estimated" && <span className="muted small"> · {ESTIMATE_NOTE}</span>}
-              {s.remaining.estimate.after_due && (
-                <span className="small" role="note">
-                  {" "}
-                  {AFTER_DUE_NOTE}
-                </span>
-              )}
-            </dd>
-          </div>
-        )}
-        <div>
-          <dt>Intentos</dt>
-          <dd>{s.attempts}</dd>
-        </div>
-      </dl>
-
       <div className="row actions" role="toolbar" aria-label="Acciones del objetivo">
         {open && (
           <button
@@ -374,35 +334,38 @@ export function GoalDetailView(props: {
             Registrar resultado
           </button>
         )}
-        {open && (
-          <button type="button" className="btn btn-ghost" onClick={() => setPanel(panel === "edit" ? "none" : "edit")}>
-            Editar
-          </button>
-        )}
-        {g.status === "active" && (
-          <button type="button" className="btn btn-ghost" onClick={() => void status("paused")}>
-            Pausar
-          </button>
-        )}
-        {g.status === "paused" && (
-          <button type="button" className="btn btn-ghost" onClick={() => void status("active")}>
-            Reanudar
-          </button>
-        )}
-        {open && !s.suggest_complete && (
-          <button type="button" className="btn btn-ghost" onClick={() => void status("completed")}>
-            Marcar como completado
-          </button>
-        )}
-        {open && (
-          <button type="button" className="btn btn-ghost" onClick={() => void status("abandoned")}>
-            Abandonar
-          </button>
-        )}
         {!open && (
           <button type="button" className="btn" onClick={() => void status("active")}>
             Reabrir
           </button>
+        )}
+        {open && (
+          <details className="entry-more">
+            <summary>Más opciones</summary>
+            <div className="row">
+              <button type="button" className="btn btn-ghost" onClick={() => setPanel(panel === "edit" ? "none" : "edit")}>
+                Editar
+              </button>
+              {g.status === "active" && (
+                <button type="button" className="btn btn-ghost" onClick={() => void status("paused")}>
+                  Pausar
+                </button>
+              )}
+              {g.status === "paused" && (
+                <button type="button" className="btn btn-ghost" onClick={() => void status("active")}>
+                  Reanudar
+                </button>
+              )}
+              {!s.suggest_complete && (
+                <button type="button" className="btn btn-ghost" onClick={() => void status("completed")}>
+                  Marcar como completado
+                </button>
+              )}
+              <button type="button" className="btn btn-ghost" onClick={() => void status("abandoned")}>
+                Abandonar
+              </button>
+            </div>
+          </details>
         )}
       </div>
 
@@ -432,7 +395,7 @@ export function GoalDetailView(props: {
       {g.kind === "skill" && (
         <section className="ladder-section" aria-label="Progresión">
           <div className="panel-head">
-            <h3>Fases</h3>
+            <h2>Fases</h2>
             {open && panel !== "stages" && (
               <button
                 type="button"
@@ -479,6 +442,7 @@ export function GoalDetailView(props: {
                 setAttemptStage(stageId);
                 setPanel("attempt");
               }}
+              byId={props.byId}
               onWorkoutStarted={props.onWorkoutStarted}
             />
           )}
@@ -488,7 +452,7 @@ export function GoalDetailView(props: {
       {g.kind !== "skill" && (
         <section aria-label="Hitos y evolución">
           <div className="panel-head">
-            <h3>Hitos</h3>
+            <h2>Hitos</h2>
             {open && panel !== "milestones" && (
               <button
                 type="button"
@@ -553,13 +517,82 @@ export function GoalDetailView(props: {
 
       {g.kind !== "skill" && (
         <section className="ladder-section" aria-label="Fases">
-          <h3>Fases</h3>
-          <PhaseList detail={detail} today={today} open={open} run={run} onWorkoutStarted={props.onWorkoutStarted} />
+          <h2>Fases</h2>
+          <PhaseList detail={detail} today={today} open={open} run={run} byId={props.byId} onWorkoutStarted={props.onWorkoutStarted} />
         </section>
       )}
 
+      <details className="fold">
+        <summary>Datos del objetivo</summary>
+        <ul className="pills" aria-label="Ficha">
+          <li>{KIND_LABELS[g.kind]}</li>
+          <li>{CATEGORY_LABELS[g.category]}</li>
+          <li>Prioridad {PRIORITY_LABELS[g.priority].toLowerCase()}</li>
+          {s.due_date && <li>Fecha objetivo {formatDay(s.due_date)}</li>}
+          {s.target_name && <li>{s.target_name}</li>}
+        </ul>
+        <dl className="metric-facts goal-facts">
+          <div>
+            <dt>Valor inicial</dt>
+            <dd>{g.kind === "skill" ? `${s.start_si ?? 0} ${(s.start_si ?? 0) === 1 ? "etapa lograda" : "etapas logradas"}` : valueText(s, s.start_si)}</dd>
+          </div>
+          <div>
+            <dt>Resultado actual</dt>
+            <dd>{g.kind === "skill" ? (level ?? "—") : valueText(s, s.current_si)}</dd>
+          </div>
+          <div>
+            <dt>Target</dt>
+            <dd>{g.kind === "skill" ? (detail.stages.at(-1)?.name ?? "—") : valueText(s, s.target_si)}</dd>
+          </div>
+          <div>
+            <dt>Progreso</dt>
+            <dd>
+              <ProgressBar pct={s.progress_pct} label={`Progreso de ${g.title}`} />{" "}
+              <span className="muted small">
+                {TARGET_STATE_LABELS[s.state]}
+                {g.kind === "skill" ? " · etapas logradas sobre el total, no mide la dificultad" : ""}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Próximo hito</dt>
+            <dd>{next ?? "—"}</dd>
+          </div>
+          {s.remaining.total_phases > 0 && (
+            <div>
+              <dt>Cuánto falta</dt>
+              <dd>
+                {remainingText(s.remaining)}
+                {s.remaining.left_si !== null && g.kind !== "skill" && (
+                  <span className="small"> · {s.remaining.left_si === 0 ? "Target alcanzado" : `Faltan ${valueText(s, s.remaining.left_si)}`}</span>
+                )}
+              </dd>
+            </div>
+          )}
+          {estimateText(s.remaining) && (
+            <div>
+              <dt>Estimación</dt>
+              <dd>
+                {estimateText(s.remaining)}
+                {s.remaining.estimate.status === "estimated" && <span className="muted small"> · {ESTIMATE_NOTE}</span>}
+                {s.remaining.estimate.after_due && (
+                  <span className="small" role="note">
+                    {" "}
+                    {AFTER_DUE_NOTE}
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
+          <div>
+            <dt>Intentos</dt>
+            <dd>{s.attempts}</dd>
+          </div>
+        </dl>
+      </details>
+
       <section aria-label="Intentos">
-        <h3>Intentos</h3>
+        <h2>Intentos</h2>
         {detail.attempts.length === 0 ? (
           <p className="muted small">Todavía no hay intentos.</p>
         ) : (
@@ -573,7 +606,7 @@ export function GoalDetailView(props: {
       </section>
 
       <section aria-label="Historial">
-        <h3>Historial</h3>
+        <h2>Historial</h2>
         <ol className="history-list">
           {history.map((h) => (
             <li key={h.key}>
