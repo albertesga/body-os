@@ -5,7 +5,7 @@ import { api, errorMessage } from "../../ipc/api";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import type { SkillDef } from "../../ipc/bindings/SkillDef";
-import { ExerciseArt } from "../../shared/ExerciseArt";
+import { ExerciseMotion } from "../../shared/ExerciseMotion";
 import { Layer } from "../../shared/Layer";
 import { CATEGORY_LABELS, criterionText, LEVEL_LABELS, NO_SOURCE } from "./labels";
 import { skillVisual } from "./visual";
@@ -58,7 +58,7 @@ export function ChallengePath(props: {
     <Layer label={`Reto: ${skill.name.es}`} onClose={props.onClose}>
       <div className="split" data-zone={look.zone}>
         <div className="stage">
-          <ExerciseArt exercise={look.exercise ?? { name: skill.name }} moving />
+          <ExerciseMotion exercise={look.exercise ?? { name: skill.name }} />
         </div>
         <div className="split-info">
           <h1 className="display">{skill.name.es}</h1>

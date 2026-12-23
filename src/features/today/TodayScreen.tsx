@@ -9,6 +9,7 @@ import type { StartWorkout } from "../../ipc/bindings/StartWorkout";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { addDays, dayLabel, weekStart } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
+import { ExerciseMotion } from "../../shared/ExerciseMotion";
 import { sessionInText, sessionName } from "../../shared/labels";
 import { LoadedBar } from "../../shared/LoadedBar";
 import { useLoad } from "../../shared/useLoad";
@@ -78,7 +79,10 @@ export function TodayScreen(props: {
   const state = plan.data && calendar.data ? todayState(plan.data, calendar.data, today) : undefined;
   const routine = state && state.kind !== "no-plan" ? state.routine : undefined;
   const items = active ? active.session.exercises.map((e) => ({ exercise_id: e.exercise_id, name: e.exercise_name, dose: doseText(e.planned) })) : (routine?.routine.current.items ?? []).map((i) => ({ exercise_id: i.exercise_id, name: byId.get(i.exercise_id)?.name.es ?? (library.data || library.error ? "Ejercicio no disponible" : "Cargando…"), dose: doseText(i) }));
-  const lead = items.map((i) => byId.get(i.exercise_id)).find((e): e is Exercise => !!e);
+  const known = items.map((i) => byId.get(i.exercise_id)).filter((e): e is Exercise => !!e);
+  const lead = known[0];
+  // The big picture moves for real when some exercise of the session has a clip.
+  const shown = known.find((e) => e.clip) ?? lead;
   const zone = active ? lead && zoneOf(lead) : routineZone(routine, byId);
   const quiet = !active && state && (state.kind === "rest" || state.kind === "no-plan");
 
@@ -221,7 +225,7 @@ export function TodayScreen(props: {
               )}
             </div>
           </div>
-          <div className="hero-art">{lead && <ExerciseArt exercise={lead} moving />}</div>
+          <div className="hero-art">{shown && <ExerciseMotion key={shown.id} exercise={shown} />}</div>
         </section>
       ) : loadError ? (
         <div className="page-pad">

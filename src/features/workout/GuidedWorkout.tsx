@@ -7,12 +7,12 @@ import type { SetInput } from "../../ipc/bindings/SetInput";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import type { WorkoutExercise } from "../../ipc/bindings/WorkoutExercise";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
-import { ExerciseArt } from "../../shared/ExerciseArt";
 import { Layer } from "../../shared/Layer";
 import { sessionName } from "../../shared/labels";
 import { formatDuration, formatNumber, incrementInUnit, parseNumber, toDisplay } from "../../shared/units";
 import { zoneOf, type Zone } from "../../shared/zones";
 import { ExerciseLayer } from "../exercises/ExerciseLayer";
+import { ExerciseStage } from "../exercises/ExerciseStage";
 import { Autosave } from "./autosave";
 import { completedSets, goalText, isTimed, pendingSet, position, startValues, type Position } from "./guided";
 import { PAIN_ADVICE } from "./labels";
@@ -189,7 +189,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
         })}
       </nav>
       <div className="split" data-zone={zoneFor(at.exercise)}>
-        <div className="stage">{exercise && <ExerciseArt exercise={exercise} moving />}</div>
+        {exercise ? <ExerciseStage key={exercise.id} exercise={exercise} /> : <div className="stage" />}
         <SetPanel
           key={at.set.id}
           at={at}

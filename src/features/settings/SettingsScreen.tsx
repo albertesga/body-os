@@ -5,6 +5,7 @@ import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
 import { ImageCreditsPanel } from "./ImageCreditsPanel";
 import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
+import { VideoSettings } from "./VideoSettings";
 
 type Section = StepId | "training" | "credits";
 const TITLES: Partial<Record<Section, string>> = { training: "Entrenamiento", credits: "Créditos" };
@@ -83,7 +84,10 @@ export function SettingsScreen(props: {
         {section === "credits" ? (
           <ImageCreditsPanel />
         ) : Body === null ? (
-          <TrainingSettingsPanel />
+          <div>
+            <TrainingSettingsPanel />
+            <VideoSettings />
+          </div>
         ) : (
         <form
           className="settings-body"

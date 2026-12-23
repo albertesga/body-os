@@ -67,6 +67,11 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     },
     get_muscle_performance: (a) => musclePerformance(a.muscleId as string),
     get_goal_catalog: () => GOAL_CATALOG,
+    get_app_preferences: () => ({ online_videos: true }),
+    save_app_preferences: (a) => a.input,
+    // The player page only exists in the app.
+    get_tutorial_url: () => "about:blank",
+    open_tutorial_in_browser: () => null,
     list_goals: () => (opts.empty ? [] : [lsitSummary(3), sprintSummary(), completedSummary()]),
     get_goal: (a) => (a.goalId === 2 ? sprintDetail() : lsitDetail(3)),
     list_reports: () => [...reports].map(([id, r]) => meta(id, r)).reverse(),

@@ -45,6 +45,12 @@ describe("TodayScreen", () => {
     expect(backend.callsTo("start_workout")[0]!.args.input).toEqual({ type: "calendar_entry", entry_id: entry.id });
   });
 
+  it("shows the clip of the session in the big picture", async () => {
+    setup();
+    // The first exercise of session B has no clip; the second one does.
+    expect(await screen.findByLabelText("Vídeo: Press militar con barra")).toBeInTheDocument();
+  });
+
   it("shows the health note of the plan until the first workout is done", async () => {
     const note = "Eres menor de 18 años: el plan usa valores generales de salud.";
     const { user, backend } = setup({ withPlan: false, notes: [note] });

@@ -7,7 +7,10 @@ import { mediaUrl, ROLE_LABELS, shortCredit } from "./media";
 export function ExerciseDemo(props: { exercise: Exercise; onOpenCredits?: () => void }) {
   const e = props.exercise;
   const media = (e.media ?? []).filter((m) => mediaUrl(m.file));
-  const credits = [...new Set(media.map(shortCredit))];
+  const credits = [
+    ...(media.length > 0 ? [`Ilustración: ${[...new Set(media.map(shortCredit))].join("; ")}`] : []),
+    ...(e.clip ? [`Vídeo: ${shortCredit(e.clip)}`] : []),
+  ];
   const note = media.find((m) => m.match === "similar")?.note_es;
   return (
     <section aria-labelledby="sheet-how" className="demo">
@@ -55,18 +58,20 @@ export function ExerciseDemo(props: { exercise: Exercise; onOpenCredits?: () => 
               Imagen de una variante parecida: {note}
             </p>
           )}
-          <p className="muted small demo-credit">
-            Ilustración: {credits.join("; ")}
-            {props.onOpenCredits && (
-              <>
-                {" · "}
-                <button type="button" className="link-text" onClick={props.onOpenCredits}>
-                  Créditos
-                </button>
-              </>
-            )}
-          </p>
         </>
+      )}
+      {credits.length > 0 && (
+        <p className="muted small demo-credit">
+          {credits.join(". ")}
+          {props.onOpenCredits && (
+            <>
+              {" · "}
+              <button type="button" className="link-text" onClick={props.onOpenCredits}>
+                Créditos
+              </button>
+            </>
+          )}
+        </p>
       )}
     </section>
   );

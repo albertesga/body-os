@@ -520,6 +520,8 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .chart-label { fill: var(--text-dim); font-size: 11px; }
 .chart-tip { display: flex; flex-direction: column; gap: 2px; position: absolute; top: 6px; right: 6px; background: var(--bg-elev-2); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 6px 10px; font-size: 0.82rem; pointer-events: none; }
 .training-settings { display: flex; flex-direction: column; gap: 12px; }
+.video-settings { margin-top: 40px; }
+.video-settings > * + * { margin-top: 12px; }
 .training-settings .form-row label { display: flex; flex-direction: column; gap: 3px; font-size: 0.82rem; color: var(--text-dim); }
 .training-settings .form-row input { width: 90px; }
 @media (max-width: 1000px) {

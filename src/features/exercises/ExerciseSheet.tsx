@@ -11,6 +11,7 @@ import { ExerciseArt } from "../../shared/ExerciseArt";
 import { ZONE_LABELS, zoneOf } from "../../shared/zones";
 import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseFigure } from "./ExerciseFigure";
+import { ExerciseStage } from "./ExerciseStage";
 import {
   EQUIPMENT_KIND_LABELS,
   formatRange,
@@ -142,9 +143,7 @@ export function ExerciseSheet(props: {
   const source = e.source ? library.sources[e.source.id] : undefined;
   return (
     <article className="split exercise-sheet" aria-labelledby="sheet-title" data-zone={zone}>
-      <div className="stage">
-        <ExerciseArt exercise={e} moving />
-      </div>
+      <ExerciseStage key={e.id} exercise={e} />
       <div className="split-info">
         <header>
           <h1 id="sheet-title" className="display">
@@ -158,7 +157,7 @@ export function ExerciseSheet(props: {
           <li>{e.equipment.map((set) => set.map((k) => EQUIPMENT_KIND_LABELS[k]).join(" + ")).join(" o ")}</li>
         </ul>
 
-        {(e.technique.length > 0 || e.requirements.length > 0 || (e.media?.length ?? 0) > 0) && (
+        {(e.technique.length > 0 || e.requirements.length > 0 || (e.media?.length ?? 0) > 0 || e.clip) && (
           <ExerciseDemo exercise={e} onOpenCredits={props.onOpenCredits} />
         )}
 

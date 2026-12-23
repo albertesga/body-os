@@ -22,7 +22,8 @@ const SHOTS = [
   ["guided", "?active", [click("Continuar")]],
   ["plan", "", [nav("Plan")]],
   ["exercises", "", [nav("Ejercicios")]],
-  ["exercise", "", [nav("Ejercicios"), click("Press de banca con barra")]],
+  ["exercise", "", [nav("Ejercicios"), click("Press de banca con barra Empuje")]],
+  ["tutorial", "", [nav("Ejercicios"), click("Press de banca con barra Empuje"), click("Ver tutorial")]],
   ["goals", "", [nav("Objetivos")]],
   ["goal", "", [nav("Objetivos"), click("Abrir L-sit")]],
   ["challenge", "", [nav("Objetivos"), click("Front lever")]],
@@ -34,6 +35,7 @@ const SHOTS = [
   ["reports", "", [nav("Progreso"), click("Informes")]],
   ["recommendations", "", [nav("Progreso"), click("Recomendaciones")]],
   ["settings", "", [nav("Ajustes")]],
+  ["settings-training", "", [nav("Ajustes"), click("Entrenamiento")]],
   ["imports", "", [nav("Ajustes"), click("Importar datos")]],
 ];
 mkdirSync(out, { recursive: true });

@@ -62,7 +62,8 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .shell-main .hero h1 { font-size: clamp(2.1rem, 3.9vw, 3.6rem); }
 .hero-art { display: grid; place-items: center; min-height: 320px; }
 .hero-art .art { width: min(78%, 440px); }
-.hero-art video { width: 100%; aspect-ratio: 16 / 9; display: block; }
+.hero-art video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-art .clip { height: 100%; }
 .hero-idle { --z: var(--bg-elev); --on: var(--text); }
 .hero-idle .btn-outline { border-color: var(--text); }
 .strip { list-style: none; margin: 3px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 3px; }
@@ -89,6 +90,13 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .stage { position: relative; display: grid; place-items: center; min-height: 300px; background: var(--z); color: var(--on); }
 .stage > .art { width: min(76%, 580px); }
 .stage video { width: 100%; aspect-ratio: 16 / 9; display: block; }
+.stage:has(> .stage-foot) { grid-template-rows: minmax(0, 1fr) auto; }
+.stage-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; width: 100%; padding: 18px clamp(20px, 2.4vw, 36px) 24px; }
+.stage-foot p { flex: 1 1 200px; margin: 0; line-height: 1.35; }
+.player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000000; }
+.clip { position: relative; width: 100%; }
+.clip-toggle { position: absolute; left: 14px; bottom: 14px; width: 44px; height: 44px; padding: 10px; border: 0; border-radius: 50%; background: #111111; color: #ffffff; }
+.clip-toggle svg { display: block; fill: currentColor; }
 .split > .stage { position: sticky; top: 0; height: 100vh; }
 .split-info { display: flex; flex-direction: column; gap: 24px; padding: clamp(24px, 3vw, 48px); padding-top: 72px; }
 .split-info > * { margin: 0; }
