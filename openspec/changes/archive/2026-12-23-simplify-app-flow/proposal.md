@@ -40,12 +40,17 @@ Referencia visual aprobable: `body-os-prototype/` (prototipo navegable).
 - `performance-dashboard`: deja de ser la pantalla de inicio y pasa a Progreso.
 - `user-profile`: el onboarding termina con el plan creado.
 - `goals`: la pantalla añade el catálogo visual de retos.
-- `training-calendar`: el patrón propuesto usa 3 días cuando caben sin ser consecutivos.
+- `training-calendar`: el patrón propuesto usa 3 días cuando caben sin ser consecutivos; los textos
+  de la semana se simplifican.
+- `training-plan`: el plan guardado incluye avisos de salud, huecos y ejercicios sin sitio.
+- `workout-logging`: la serie hecha se propone en las siguientes; el dolor se conserva al cerrar.
 
 ## Impact
 
 - Frontend: `src/app/`, pantallas de `src/features/`, estilos y tests.
-- Rust: `crates/domain/src/calendar.rs` y `src-tauri/src/plan.rs` (días del patrón propuesto).
+- Rust: días del patrón propuesto (`calendar.rs`), avisos y huecos en `PlanOverview` (`plan.rs`),
+  propuesta de la serie siguiente y dolor de series sin terminar (`workout`), y "Empezar" desde una
+  rutina usa la sesión pendiente de hoy en vez de crear otra.
 - Fuente nueva en el paquete (Archivo, SIL OFL 1.1), servida desde `'self'`.
 - Sin migraciones, comandos nuevos, permisos ni cambios de CSP. Los datos guardados no cambian.
 

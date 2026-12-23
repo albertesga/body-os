@@ -72,15 +72,15 @@ alcanza el target, la app SHALL proponer marcarlo como completado sin hacerlo so
 - **THEN** vuelve a activo y el historial conserva la completación y la reapertura
 
 ### Requirement: Lista y vista de progresión
-La pantalla Objetivos SHALL mostrar los objetivos activos y en pausa agrupados por categoría
-y ordenados por prioridad y fecha, cada uno con nivel, próximo hito, fase actual, progreso y
-fecha objetivo, más las secciones "Retos completados" y abandonados. El detalle SHALL mostrar
+La pantalla Objetivos SHALL mostrar los objetivos activos y en pausa ordenados por
+prioridad y fecha, con el principal destacado, cada uno con próximo hito, fase actual,
+progreso, prioridad y fecha objetivo si la tiene, más las secciones "Retos completados" y abandonados. El detalle SHALL mostrar
 la progresión como lista de fases según `goal-phase-plans`. La pantalla MUST NOT mostrar
 puntos, rachas, rankings, insignias ni comparación con otras personas.
 
 #### Scenario: Lista ordenada
 - **WHEN** hay dos objetivos activos de calistenia, uno de prioridad alta y otro baja
-- **THEN** aparece primero el de prioridad alta, con su nivel, próximo hito, "Fase k de n" y porcentaje
+- **THEN** aparece primero el de prioridad alta, destacado, con su próximo hito, "Fase k de n" y porcentaje
 
 #### Scenario: Sin gamificación
 - **WHEN** el usuario completa tres objetivos
@@ -102,3 +102,17 @@ desplegada con su plan y cuánto falta, y las pendientes plegadas.
 #### Scenario: Fase actual abierta
 - **WHEN** el usuario abre un objetivo con la fase 3 como actual
 - **THEN** la fase 3 aparece desplegada con su plan y las demás plegadas
+
+### Requirement: Catálogo visual de retos
+Bajo los objetivos activos, la pantalla Objetivos SHALL mostrar los retos disponibles como
+tarjetas ilustradas con nombre, nivel y número de fases, filtrables por categoría. Elegir uno
+SHALL mostrar su camino por fases antes de crearlo y permitir crearlo solo con valores por
+defecto editables.
+
+#### Scenario: Empezar un reto
+- **WHEN** el usuario elige L-sit y pulsa "Empezar este reto"
+- **THEN** se crea el objetivo activo con sus fases y prioridad media, sin rellenar más campos
+
+#### Scenario: Reto ya activo
+- **WHEN** el usuario ya tiene L-sit como objetivo activo
+- **THEN** la tarjeta lo indica y abre su detalle en vez de duplicarlo

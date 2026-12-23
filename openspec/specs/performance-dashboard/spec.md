@@ -9,19 +9,20 @@ afirmar más precisión de la que tienen los datos guardados.
 
 ## Requirements
 
-### Requirement: Dashboard como pantalla de inicio
-Con el onboarding completado, la app SHALL abrir en el Dashboard: mapa corporal con capa de
-rendimiento en el área central, resumen y cinco paneles de dimensión. Todos los datos MUST
-salir de los registros guardados; sin datos, cada sección MUST decirlo en lugar de mostrar
-valores de ejemplo.
+### Requirement: Rendimiento dentro de Progreso
+Progreso SHALL abrir con un resumen en lenguaje llano: ejercicios que suben, se mantienen o
+bajan, la evolución del ejercicio elegido y los últimos entrenamientos. El mapa corporal con
+capa de rendimiento y los cinco paneles de dimensión SHALL estar en "Mi cuerpo". Todos los
+datos MUST salir de los registros guardados; sin datos, cada sección MUST decirlo en lugar de
+mostrar valores de ejemplo.
 
 #### Scenario: Primer uso sin datos
-- **WHEN** el usuario acaba el onboarding y no ha registrado entrenamientos ni evaluaciones
-- **THEN** ve el mapa con sus músculos seleccionados como "seleccionado, no entrenado", los cinco paneles con "falta por medir" y ningún gráfico
+- **WHEN** el usuario no ha registrado entrenamientos ni evaluaciones
+- **THEN** Progreso dice que aparecerá tras el primer entrenamiento, no dibuja ningún gráfico y "Mi cuerpo" muestra los cinco paneles con "falta por medir"
 
 #### Scenario: Datos reales
 - **WHEN** el usuario registró 74,2 kg de peso ayer
-- **THEN** la tarjeta "Peso" de composición corporal muestra 74,2 kg como valor actual con su fecha
+- **THEN** la tarjeta "Peso" de composición corporal en "Mi cuerpo" muestra 74,2 kg como valor actual con su fecha
 
 ### Requirement: Sin puntuación global
 La app MUST NOT calcular ni mostrar ninguna puntuación global ni por dimensión, ranking,
@@ -187,3 +188,11 @@ tarjeta a la vez con su gráfico completo. Los paneles SHALL poder plegarse.
 #### Scenario: Panel con muchas métricas
 - **WHEN** condición muscular tiene 12 métricas con datos y 5 sin datos
 - **THEN** se ven 12 tarjetas compactas, "Falta por medir (5)" plegado y ninguna tarjeta expandida hasta pulsar una
+
+### Requirement: 1RM estimado y ejercicios sin carga externa
+En el resumen de Progreso el 1RM MUST aparecer como estimado. Los ejercicios sin carga externa
+SHALL ofrecer su evolución por repeticiones o tiempo, sin afirmar una tendencia.
+
+#### Scenario: Solo dominadas
+- **WHEN** el usuario solo ha registrado dominadas sin lastre
+- **THEN** puede abrir su gráfico y Progreso no dice que suba ni que baje

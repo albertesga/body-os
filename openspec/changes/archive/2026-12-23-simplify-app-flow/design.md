@@ -2,7 +2,7 @@
 
 El dominio y los comandos cubren todo el flujo. El problema es de presentación: orden, número
 de decisiones y ausencia de imagen. El cambio vive en el frontend, salvo el reparto de días
-del plan automático, que es una regla de negocio y va en Rust.
+del plan automático y las reglas de la sesión guiada, que son de negocio y van en Rust.
 
 ## Goals / Non-Goals
 
@@ -34,7 +34,11 @@ sitio donde se nombra un ejercicio; no perder ninguna función ni dato.
    `prefers-reduced-motion` se muestran las dos posiciones fijas.
 7. **Color y contraste.** Rojo #DA1F2C, azul #1456C8 y verde #0A8445 con texto blanco;
    amarillo #F7B500 con texto #111. Comprobado con test de contraste AA.
-8. **Rust:** solo el reparto de días del punto 3, sin cambiar la firma de ningún comando.
+8. **Rust:** reparto de días (punto 3); `carry_over`, que pasa los valores de la serie hecha a las
+   siguientes no tocadas (así el borrador guardado es la única fuente para la guiada y la lista);
+   `completed_values`, que lleva a la última serie hecha el dolor apuntado en una sin terminar, y la
+   misma regla en SQL al cerrar. Ningún comando cambia de firma; `PlanOverview` y `RoutineView`
+   ganan campos.
    **IPC / capabilities / CSP / migraciones:** ninguno.
 
 ## Risks / Trade-offs

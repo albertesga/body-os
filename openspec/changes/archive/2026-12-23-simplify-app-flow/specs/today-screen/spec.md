@@ -25,6 +25,14 @@ acción principal.
 - **WHEN** la sesión de hoy está completada
 - **THEN** lo indica y muestra cuándo es la próxima
 
+### Requirement: Aviso de salud antes de empezar
+Los avisos de salud del plan (menores de edad, objetivos de fuerza o potencia) SHALL verse en Hoy
+hasta el primer entrenamiento registrado, y siempre en Plan.
+
+#### Scenario: Menor de edad
+- **WHEN** una persona de 16 años termina el onboarding
+- **THEN** Hoy muestra el aviso de consultar a un profesional antes de usar cargas altas
+
 ### Requirement: Contexto mínimo en Hoy
 Bajo la sesión, Hoy SHALL mostrar las sesiones de la semana hechas y pendientes, el objetivo
 activo de mayor prioridad con lo que falta y, como máximo, una recomendación. Si un bloque no
