@@ -103,6 +103,24 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.1"
+   },
+   "clip": {
+    "file": "barbell-bench-press/clip.mp4",
+    "credit": {
+     "creator": "FitnessScape",
+     "source_name": "FitnessScape (Half Rack Workout), vía Wikimedia Commons",
+     "license": "CC BY 3.0",
+     "license_url": "https://creativecommons.org/licenses/by/3.0/",
+     "changes": "Recortado el inicio, sin sonido, a 960 × 540 px en H.264 y con el rótulo original sustituido por el nombre en español.",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Bench_press_-_exercise_demonstration_video.webm"
+    }
+   },
+   "tutorial": {
+    "youtube_id": "jN5TvAIO7Sc",
+    "title": "Cómo Hacer el Press de Banca (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -199,6 +217,24 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.2"
+   },
+   "clip": {
+    "file": "barbell-incline-bench-press/clip.mp4",
+    "credit": {
+     "creator": "FitnessScape",
+     "source_name": "FitnessScape (Half Rack Workout), vía Wikimedia Commons",
+     "license": "CC BY 3.0",
+     "license_url": "https://creativecommons.org/licenses/by/3.0/",
+     "changes": "Recortado el inicio, sin sonido, a 960 × 540 px en H.264 y con el rótulo original sustituido por el nombre en español.",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Incline_press_-_exercise_demonstration_video.webm"
+    }
+   },
+   "tutorial": {
+    "youtube_id": "2bKcaD7lHLs",
+    "title": "Press Inclinado con Barra - HSN Guía Ejercicios",
+    "channel": "HSNstore.com",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -297,6 +333,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.4"
+   },
+   "tutorial": {
+    "youtube_id": "k7DzOfpLqKM",
+    "title": "Press Banca con Mancuernas con PowerExplosive",
+    "channel": "HSNstore.com",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -392,6 +435,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.5"
+   },
+   "tutorial": {
+    "youtube_id": "oTD5g77GgSA",
+    "title": "Cómo Hacer Press Inclinado Con Mancuernas (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -648,6 +698,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.9"
+   },
+   "tutorial": {
+    "youtube_id": "Fk23p8mdLuY",
+    "title": "Cómo realizar aperturas con mancuernas para fortalecer el pecho",
+    "channel": "utilidadTV",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -734,6 +791,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.12"
+   },
+   "tutorial": {
+    "youtube_id": "XnaMi2Gb_9Q",
+    "title": "Cruces en Polea con Cable / Cable Crossovers - HSN Guía Ejercicios",
+    "channel": "HSNstore.com",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -830,7 +894,14 @@
    "variants": [
     "pike-push-up"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "3wH_L4i-408",
+    "title": "Cómo Hacer Flexiones Correctamente ✅ Guía Rápida para Principiantes",
+    "channel": "ERRE COMPLETE",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "parallel-bar-dip",
@@ -919,7 +990,14 @@
     "push-up"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "RDXVyR3eghQ",
+    "title": "Cómo Hacer Fondos en Paralelas (Dips)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "band-chest-press",
@@ -1085,7 +1163,25 @@
    "variants": [
     "chin-up"
    ],
-   "source": null
+   "source": null,
+   "clip": {
+    "file": "pull-up/clip.mp4",
+    "credit": {
+     "creator": "FitnessScape",
+     "source_name": "FitnessScape (Half Rack Workout), vía Wikimedia Commons",
+     "license": "CC BY 3.0",
+     "license_url": "https://creativecommons.org/licenses/by/3.0/",
+     "changes": "Recortado el inicio, sin sonido, a 960 × 540 px en H.264 y con el rótulo original sustituido por el nombre en español.",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Pull-ups_-_exercise_demonstration_video.webm"
+    }
+   },
+   "tutorial": {
+    "youtube_id": "OjVOjO_8f30",
+    "title": "Dominada Perfecta: guía paso a paso",
+    "channel": "Astral Workout",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "chin-up",
@@ -1186,7 +1282,14 @@
    "variants": [
     "pull-up"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "rfMaANCbzx8",
+    "title": "Cómo Hacer Dominadas Supinas Correctamente",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "lat-pulldown",
@@ -1290,6 +1393,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.13"
+   },
+   "tutorial": {
+    "youtube_id": "Ln0CZzrlTEw",
+    "title": "Cómo Hacer Jalón al Pecho (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -1410,6 +1520,24 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.14"
+   },
+   "clip": {
+    "file": "barbell-bent-over-row/clip.mp4",
+    "credit": {
+     "creator": "FitnessScape",
+     "source_name": "FitnessScape (Half Rack Workout), vía Wikimedia Commons",
+     "license": "CC BY 3.0",
+     "license_url": "https://creativecommons.org/licenses/by/3.0/",
+     "changes": "Recortado el inicio, sin sonido, a 960 × 540 px en H.264 y con el rótulo original sustituido por el nombre en español.",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Bent-over_row_-_exercise_demonstration_video.webm"
+    }
+   },
+   "tutorial": {
+    "youtube_id": "VBhFIZWMKUs",
+    "title": "Cómo Hacer el Remo con Barra (Paso a Paso Tutorial)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -1519,6 +1647,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.15"
+   },
+   "tutorial": {
+    "youtube_id": "-Cz7-dqpLOE",
+    "title": "Cómo Hacer Remo con Mancuernas (Paso a Paso Tutorial)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -1627,6 +1762,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.16"
+   },
+   "tutorial": {
+    "youtube_id": "duJvtG1qIko",
+    "title": "💪 Cómo hacer REMO en polea baja correctamente (sin lesiones) 🛑 Tutorial",
+    "channel": "Entrenador Personal - Malagaentrena",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -1916,7 +2058,14 @@
    "variants": [
     "band-row"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "T2uUkwJzFOo",
+    "title": "💪 ¿Cómo hacer REMO con peso CORPORAL? 3️⃣ MINUTOS 🧨 *método COMPROBADO* Progresión remo invertido ✅",
+    "channel": "Neoguerreros",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "band-row",
@@ -2356,7 +2505,25 @@
    "variants": [
     "kettlebell-one-arm-press"
    ],
-   "source": null
+   "source": null,
+   "clip": {
+    "file": "barbell-overhead-press/clip.mp4",
+    "credit": {
+     "creator": "FitnessScape",
+     "source_name": "FitnessScape (Half Rack Workout), vía Wikimedia Commons",
+     "license": "CC BY 3.0",
+     "license_url": "https://creativecommons.org/licenses/by/3.0/",
+     "changes": "Recortado el inicio, sin sonido, a 960 × 540 px en H.264 y con el rótulo original sustituido por el nombre en español.",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Shoulder_press_-_exercise_demonstration_video.webm"
+    }
+   },
+   "tutorial": {
+    "youtube_id": "xM2FGQuhZAY",
+    "title": "Press Militar con Barra de Pie | PowerExplosive",
+    "channel": "HSNstore.com",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "seated-dumbbell-shoulder-press",
@@ -2449,6 +2616,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.24"
+   },
+   "tutorial": {
+    "youtube_id": "4TfdWfi6je8",
+    "title": "Press de hombro sentado con mancuernas",
+    "channel": "Fitness real con el coach Emmanuel Navarro",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -2775,6 +2949,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.26"
+   },
+   "tutorial": {
+    "youtube_id": "V3LaKO8iZUE",
+    "title": "Como Hacer Elevaciones Laterales con Mancuernas (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -3077,6 +3258,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.27"
+   },
+   "tutorial": {
+    "youtube_id": "24z3h_bZ7Zo",
+    "title": "Pájaros con Mancuernas para HOMBRO POSTERIOR",
+    "channel": "Manuel Escalera",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -3250,6 +3438,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.18"
+   },
+   "tutorial": {
+    "youtube_id": "tIuXc_X8T4I",
+    "title": "Cómo Hacer el Face Pull (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -3338,7 +3533,14 @@
    "variants": [
     "seated-dumbbell-shoulder-press"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "y9OA_Vo27NE",
+    "title": "Tutorial Flexion en Pica Pike Push Up",
+    "channel": "MFQH",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "barbell-curl",
@@ -3430,6 +3632,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.30"
+   },
+   "tutorial": {
+    "youtube_id": "Vk6OU8MNIXE",
+    "title": "Técnica CURL DE BÍCEPS. (Tutorial completo)",
+    "channel": "Adrofit vida",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -3689,6 +3898,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.32"
+   },
+   "tutorial": {
+    "youtube_id": "RHdacbwKbTo",
+    "title": "Cómo Hacer Curl Martillo Con Mancuerna (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -4018,6 +4234,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.35"
+   },
+   "tutorial": {
+    "youtube_id": "Fv7v6IAHc0I",
+    "title": "💪 EXTENSIÓN de TRÍCEPS en polea con CUERDA: ejecución paso a paso",
+    "channel": "Vitar Club",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -4096,7 +4319,14 @@
     "dumbbell-overhead-triceps-extension",
     "triceps-pushdown"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "Bd4V8CnmPQo",
+    "title": "Cómo hacer Extensión Polea Tríceps por encima de la cabeza",
+    "channel": "BenjaminTrainer",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "dumbbell-overhead-triceps-extension",
@@ -4331,7 +4561,14 @@
    "variants": [
     "barbell-bench-press"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "lTZkcejjFl0",
+    "title": "➡️ Ejercicio PRESS BANCA con AGARRE CERRADO con BARRA (Para TRÍCEPS) || Técnica, Errores y Consejos",
+    "channel": "ReevolveFit",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "bench-dip",
@@ -4829,7 +5066,14 @@
     "suitcase-carry",
     "dead-hang"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "69hTPgHwA08",
+    "title": "💪 CAMINATA DE GRANJERO (FARMER'S WALK): técnica correcta paso a paso",
+    "channel": "Vitar Club",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "dead-hang",
@@ -5262,7 +5506,25 @@
     "crunch"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "clip": {
+    "file": "hanging-knee-raise/clip.mp4",
+    "credit": {
+     "creator": "FitnessScape",
+     "source_name": "FitnessScape (Half Rack Workout), vía Wikimedia Commons",
+     "license": "CC BY 3.0",
+     "license_url": "https://creativecommons.org/licenses/by/3.0/",
+     "changes": "Recortado el inicio, sin sonido, a 960 × 540 px en H.264 y con el rótulo original sustituido por el nombre en español.",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Hanging_crunches_-_exercise_demonstration_video.webm"
+    }
+   },
+   "tutorial": {
+    "youtube_id": "vm1Fa6NvU-g",
+    "title": "Cómo hacer las Knee raises hanging bar (Elevaciones de rodillas colgado) - Posición y técnica",
+    "channel": "BarZDoc",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "ab-wheel-rollout",
@@ -5341,7 +5603,14 @@
     "dead-bug"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "b01FmYynI2o",
+    "title": "Como hacer Ab Wheel 【 RUEDA ABDOMINAL 】≫ Errores Comunes y Progresiones 💪 Tutorial Completo",
+    "channel": "ReevolveFit",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "russian-twist",
@@ -5499,6 +5768,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "4.3"
+   },
+   "tutorial": {
+    "youtube_id": "O4bNV8W4CkU",
+    "title": "PLANCHA ABDOMINAL, LA TÉCNICA CORRECTA | Capítulo 14",
+    "channel": "BTH Body Training Health",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -5583,6 +5859,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "4.4"
+   },
+   "tutorial": {
+    "youtube_id": "nhbDkYG2UFw",
+    "title": "PLANCHA LATERAL - ¿CÓMO HACERLA CORRECTAMENTE?",
+    "channel": "Facu neyra",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -5673,6 +5956,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "4.12"
+   },
+   "tutorial": {
+    "youtube_id": "LWrUioYVcZ0",
+    "title": "Técnica PRESS PALLOF (Tutorial completo)",
+    "channel": "Adrofit vida",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -5754,7 +6044,14 @@
    "variants": [
     "cable-pallof-press"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "qrjDv2wGL4I",
+    "title": "🟣PRESS PALLOF con goma o banda: cómo HACERLO BIEN paso a paso",
+    "channel": "Vitar Club",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "dead-bug",
@@ -5838,7 +6135,14 @@
    "variants": [
     "bird-dog"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "HN3wyEcYC2g",
+    "title": "Cómo hacer el Dead Bug",
+    "channel": "Estudio Training",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "bird-dog",
@@ -5917,7 +6221,14 @@
    "variants": [
     "dead-bug"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "4pGRt8aLH7I",
+    "title": "La forma correcta del Bird-Dog (evita errores y lesiones)",
+    "channel": "FitLife",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "cable-woodchop",
@@ -6254,6 +6565,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.10"
+   },
+   "tutorial": {
+    "youtube_id": "2DVaazHpotc",
+    "title": "Como Hacer Hip Thrust Con Barra (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -6403,7 +6721,14 @@
    "variants": [
     "stability-ball-leg-curl"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "v_9dS-l3GWU",
+    "title": "¿Cómo hacer PUENTES de GLÚTEO? Técnica, Tips, Errores & Variaciones | Glute Bridges TUTORIAL",
+    "channel": "Penny Piña",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "band-glute-bridge",
@@ -6577,6 +6902,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "5.1"
+   },
+   "tutorial": {
+    "youtube_id": "0Ur1KvjzoEY",
+    "title": "Tutorial Kettlebell Swing paso a paso",
+    "channel": "Instituto de Entrenamiento Personal",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -6774,6 +7106,24 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.2"
+   },
+   "clip": {
+    "file": "barbell-back-squat/clip.mp4",
+    "credit": {
+     "creator": "FitnessScape",
+     "source_name": "FitnessScape (Half Rack Workout), vía Wikimedia Commons",
+     "license": "CC BY 3.0",
+     "license_url": "https://creativecommons.org/licenses/by/3.0/",
+     "changes": "Recortado el inicio, sin sonido, a 960 × 540 px en H.264 y con el rótulo original sustituido por el nombre en español.",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Squat_-_exercise_demonstration_video.webm"
+    }
+   },
+   "tutorial": {
+    "youtube_id": "9D7zI27gFHM",
+    "title": "Cómo Hacer SENTADILLA con Barra (Guía Completa Paso a Paso)",
+    "channel": "Pancho Andreu",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -6874,6 +7224,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.1"
+   },
+   "tutorial": {
+    "youtube_id": "VabOUIgSGk0",
+    "title": "Sentadilla Frontal / Front Squat. Como Realizar Correctamente Sentadilla Frontal con Barra",
+    "channel": "Fitness Motivacional",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -6974,7 +7331,14 @@
    "variants": [
     "kettlebell-front-squat"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "5HHITKuLxUs",
+    "title": "Cómo Hacer Sentadilla Goblet Con Mancuerna (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "kettlebell-front-squat",
@@ -7136,6 +7500,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.6"
+   },
+   "tutorial": {
+    "youtube_id": "hl-EJUQ2yuc",
+    "title": "PRENSA PARA PIERNAS - LEG PRESS - Técnica correcta en 3 minutos ✅",
+    "channel": "Galvistrainer",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -7219,7 +7590,14 @@
     "leg-press",
     "barbell-back-squat"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "o-1-iESUb-I",
+    "title": "Sentadilla Hack: Técnica Correcta, Errores Comunes y Cómo Maximizar Glúteo y Cuádriceps ✅",
+    "channel": "FitQueens App 👑",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "leg-extension",
@@ -7294,6 +7672,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.16"
+   },
+   "tutorial": {
+    "youtube_id": "GMFFZnDz6wE",
+    "title": "🧠 Cómo HACER la máquina de CUADRICEPS paso a paso en el GYM (Tutorial ✅ )",
+    "channel": "Entrenador Personal - Malagaentrena",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -7394,6 +7779,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "5.2"
+   },
+   "tutorial": {
+    "youtube_id": "IdilLr9nyuQ",
+    "title": "Como Hacer Sentadilla Bulgara (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -7490,6 +7882,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.8"
+   },
+   "tutorial": {
+    "youtube_id": "9qwJJj1Kwfk",
+    "title": "Como hacer lunges (zancadas) correctamente | Tutorial",
+    "channel": "Cindy Paola",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -7572,6 +7971,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.7"
+   },
+   "tutorial": {
+    "youtube_id": "jY7t0IYJo5I",
+    "title": "Cómo Hacer el Step Up Ejercicio (Subida al Banco) paso a paso",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -7753,6 +8159,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.12"
+   },
+   "tutorial": {
+    "youtube_id": "TGgZjbC6TPI",
+    "title": "TECNICA PISTOL SQUAT - TUTORIAL SENTADILLA A UNA PIERNA",
+    "channel": "Powerexplosive",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -7858,6 +8271,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.3"
+   },
+   "tutorial": {
+    "youtube_id": "rjvlSfZ-PQw",
+    "title": "Cómo Hacer PESO MUERTO RUMANO Perfecto (paso a paso)",
+    "channel": "Fit Generation",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -7947,7 +8367,14 @@
    "variants": [
     "single-leg-kettlebell-romanian-deadlift"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "9j_L1KgpK8Y",
+    "title": "Cómo Hacer un Peso Muerto Rumano con Mancuernas (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "conventional-deadlift",
@@ -8065,6 +8492,24 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.4"
+   },
+   "clip": {
+    "file": "conventional-deadlift/clip.mp4",
+    "credit": {
+     "creator": "FitnessScape",
+     "source_name": "FitnessScape (Half Rack Workout), vía Wikimedia Commons",
+     "license": "CC BY 3.0",
+     "license_url": "https://creativecommons.org/licenses/by/3.0/",
+     "changes": "Recortado el inicio, sin sonido, a 960 × 540 px en H.264 y con el rótulo original sustituido por el nombre en español.",
+     "source_url": "https://commons.wikimedia.org/wiki/File:Deadlift_-_exercise_demonstration_video.webm"
+    }
+   },
+   "tutorial": {
+    "youtube_id": "7KL8SgCP4KQ",
+    "title": "PESO MUERTO: TÉCNICA CORRECTA [TUTORIAL]",
+    "channel": "Fiteligente",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -8375,6 +8820,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.18"
+   },
+   "tutorial": {
+    "youtube_id": "sRMO3SbTqjk",
+    "title": "Cómo Hacer CURL FEMORAL TUMBADO EN MÁQUINA - Ejercicios Para Piernas",
+    "channel": "Dorian Fit",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -8463,6 +8915,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.13"
+   },
+   "tutorial": {
+    "youtube_id": "KcgBti4Ozn0",
+    "title": "Como Hacer Curl Nórdico. RUTINA ISQUIOTIBIALES",
+    "channel": "DrVíctorLópez",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
@@ -8937,7 +9396,14 @@
     "machine-hip-adduction"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "QzV0IWVnOVc",
+    "title": "COPENHAGEN PLANK 🔥 Fortalece tu ADUCTOR con esta Progresión por Niveles",
+    "channel": "Ninolift",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
+   }
   },
   {
    "id": "machine-hip-abduction",
@@ -9327,6 +9793,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.20"
+   },
+   "tutorial": {
+    "youtube_id": "4RBPpvdS-fo",
+    "title": "702. Extensión de gemelos de pie",
+    "channel": "Proet Ejercicio Terapéutico",
+    "lang": "es",
+    "reviewed_on": "2026-12-23"
    }
   },
   {
