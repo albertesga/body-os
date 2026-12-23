@@ -110,6 +110,10 @@
     "allow-list-imported-activities",
     "allow-list-imported-sleep",
     "allow-get-imported-comparison",
-    "allow-list-integrations"
+    "allow-list-integrations",
+    "allow-get-app-preferences",
+    "allow-save-app-preferences",
+    "allow-get-tutorial-url",
+    "allow-open-tutorial-in-browser"
   ]
 }

@@ -27,6 +27,8 @@ ts-rs.workspace = true
 tauri = { version = "2.13.0", features = [] }
 tauri-plugin-dialog = "2.9.0"
 getrandom = "0.4.4"
+# Only from Rust, with the address of a catalog tutorial.
+open = "5.4.5"
 
 [dev-dependencies]
 tempfile.workspace = true

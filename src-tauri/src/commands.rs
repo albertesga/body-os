@@ -11,6 +11,7 @@ use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
 
 use crate::error::AppError;
+use crate::tutorials::Bridge;
 
 /// Managed state. `db` is an error message when the database could not be opened,
 /// so the UI can explain it instead of the app crashing at startup.
@@ -22,6 +23,8 @@ pub struct AppState {
     pub(crate) media_dir: Option<PathBuf>,
     /// The file being imported, staged in memory until the user confirms.
     pub(crate) imports: body_os_import_service::Workspace,
+    /// Local page that plays the YouTube tutorials.
+    pub(crate) tutorials: Bridge,
 }
 
 pub(crate) fn now_utc() -> String {
@@ -48,6 +51,7 @@ impl AppState {
             catalog: AnatomyCatalog::bundled(),
             media_dir: None,
             imports: body_os_import_service::Workspace::new(),
+            tutorials: Bridge::default(),
         }
     }
 

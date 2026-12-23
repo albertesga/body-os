@@ -11,6 +11,7 @@ mod goals;
 mod imports;
 mod migrations;
 mod plan;
+mod preferences;
 mod profile;
 mod recommend;
 mod report;

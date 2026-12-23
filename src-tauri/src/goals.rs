@@ -23,8 +23,8 @@ use body_os_domain::goals::goal::{
     check_due_date, check_milestones, check_stages, check_title, free_unit_range,
 };
 use body_os_domain::goals::media::{
-    check_size, is_stored_name, parse_media_path, parse_range, sniff, stored_name, unsupported,
-    ByteRange, MediaType, DIALOG_EXTENSIONS, MAX_MEDIA_PER_ATTEMPT, SNIFF_BYTES,
+    check_size, is_stored_name, parse_media_path, sniff, stored_name, unsupported, MediaType,
+    DIALOG_EXTENSIONS, MAX_MEDIA_PER_ATTEMPT, SNIFF_BYTES,
 };
 use body_os_domain::goals::progress::{
     check_attempt_value, evaluate_attempt, milestone_statuses, numeric_progress, skill_progress,
@@ -46,9 +46,7 @@ use body_os_domain::goals::phases::{not_applicable, GoalRemaining};
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
 use crate::goal_plans::{phases_of, remaining_of, GoalPhaseView};
-
-/// Largest body of one partial (206) response; players ask for the rest.
-const MAX_CHUNK: u64 = 4 * 1024 * 1024;
+use crate::media::{ranged, serve_clip, MediaResponse};
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[ts(export)]
@@ -105,24 +103,6 @@ pub struct AttemptResult {
     pub attempt_id: u32,
     pub outcome: AttemptOutcome,
     pub detail: GoalDetail,
-}
-
-/// Response of the media protocol, independent of the HTTP types for tests.
-#[derive(Debug, Clone, PartialEq)]
-pub struct MediaResponse {
-    pub status: u16,
-    pub headers: Vec<(&'static str, String)>,
-    pub body: Vec<u8>,
-}
-
-impl MediaResponse {
-    fn status(status: u16) -> Self {
-        Self {
-            status,
-            headers: vec![("Cache-Control", "no-store".into())],
-            body: vec![],
-        }
-    }
 }
 
 fn not_found() -> AppError {
@@ -1123,11 +1103,15 @@ impl AppState {
         self.get_goal(f.goal_id, today, utc_offset_min, now)
     }
 
-    /// Handler of `bodyos-media://localhost/<id>`: only GET, only numeric ids of
-    /// registered files, only inside the media folder; 206 for byte ranges.
+    /// Handler of `bodyos-media://localhost/<id>` and `/clip/<exercise id>/clip.mp4`: only
+    /// GET, only embedded clips or numeric ids of registered files inside the media folder;
+    /// 206 for byte ranges.
     pub fn serve_media(&self, method: &str, path: &str, range: Option<&str>) -> MediaResponse {
         if method != "GET" {
             return MediaResponse::status(405);
+        }
+        if let Some(clip) = serve_clip(path, range) {
+            return clip;
         }
         let (Some(id), Some(dir)) = (parse_media_path(path), self.media_dir.as_ref()) else {
             return MediaResponse::status(404);
@@ -1147,38 +1131,12 @@ impl AppState {
         let Ok(len) = file.metadata().map(|m| m.len()) else {
             return MediaResponse::status(404);
         };
-        let mut headers = vec![
-            ("Content-Type", t.mime().to_string()),
-            ("Accept-Ranges", "bytes".to_string()),
-            ("Cache-Control", "no-store".to_string()),
-            ("X-Content-Type-Options", "nosniff".to_string()),
-        ];
-        let (status, start, end) = match parse_range(range, len) {
-            // Never load more than one chunk: a large file without a usable range is
-            // answered with its first chunk as 206, so memory stays bounded.
-            ByteRange::Full if len > MAX_CHUNK => (206, 0, MAX_CHUNK - 1),
-            ByteRange::Full => (200, 0, len.saturating_sub(1)),
-            ByteRange::Partial { start, end } => (206, start, end.min(start + MAX_CHUNK - 1)),
-            ByteRange::Unsatisfiable => {
-                let mut r = MediaResponse::status(416);
-                r.headers.push(("Content-Range", format!("bytes */{len}")));
-                return r;
-            }
-        };
-        let count = if len == 0 { 0 } else { end - start + 1 };
-        let mut body = vec![0u8; count as usize];
-        if file.seek(SeekFrom::Start(start)).is_err() || file.read_exact(&mut body).is_err() {
-            return MediaResponse::status(404);
-        }
-        if status == 206 {
-            headers.push(("Content-Range", format!("bytes {start}-{end}/{len}")));
-        }
-        headers.push(("Content-Length", count.to_string()));
-        MediaResponse {
-            status,
-            headers,
-            body,
-        }
+        ranged(t.mime(), len, range, |start, count| {
+            let mut body = vec![0u8; count];
+            file.seek(SeekFrom::Start(start)).ok()?;
+            file.read_exact(&mut body).ok()?;
+            Some(body)
+        })
     }
 }
 
@@ -1383,6 +1341,7 @@ pub fn delete_goal_media(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::media::MAX_CHUNK;
     use crate::plan::tests::state_with_profile;
     use body_os_domain::assessment::result::{
         AttemptInput as TestAttempt, Conditions, ResultInput, SideInput,

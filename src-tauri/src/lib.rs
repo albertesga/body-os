@@ -7,9 +7,11 @@ mod exercises;
 mod goal_plans;
 mod goals;
 mod imports;
+mod media;
 mod plan;
 mod recommend;
 mod report;
+mod tutorials;
 mod workout;
 
 use body_os_storage::Db;
@@ -38,7 +40,8 @@ pub fn run() {
         // Dialog plugin used only from Rust (attach_goal_media); the capability grants
         // the WebView no `dialog:*` permission.
         .plugin(tauri_plugin_dialog::init())
-        // Read-only goal media by numeric id: bodyos-media://localhost/<id>.
+        // Read-only media: goal photos and videos by numeric id (bodyos-media://localhost/<id>)
+        // and the exercise clips embedded in the binary (/clip/<exercise id>/clip.mp4).
         .register_asynchronous_uri_scheme_protocol(MEDIA_SCHEME, |ctx, request, responder| {
             // Only the main window may read media (defense in depth).
             if ctx.webview_label() != "main" {
@@ -194,6 +197,10 @@ pub fn run() {
             imports::list_imported_sleep,
             imports::get_imported_comparison,
             imports::list_integrations,
+            tutorials::get_app_preferences,
+            tutorials::save_app_preferences,
+            tutorials::get_tutorial_url,
+            tutorials::open_tutorial_in_browser,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");

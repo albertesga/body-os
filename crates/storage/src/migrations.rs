@@ -21,6 +21,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0011_imported_sleep.sql"),
     include_str!("../migrations/0012_editable_workouts.sql"),
     include_str!("../migrations/0013_goal_plans.sql"),
+    include_str!("../migrations/0014_app_preferences.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -438,7 +439,6 @@ mod tests {
         let db = Db::open(&path).unwrap();
         assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
         assert_eq!(db.goal_stages(1).unwrap().len(), 1);
-        assert_eq!(CURRENT_SCHEMA_VERSION, 13);
         assert!(db.goal_plan_items(1).unwrap().is_empty());
         assert_eq!(db.unseeded_goals().unwrap(), vec![1]);
     }
