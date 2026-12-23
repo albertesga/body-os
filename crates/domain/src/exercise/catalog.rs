@@ -408,24 +408,21 @@ mod tests {
 
     #[test]
     fn media_stays_small() {
-        let (mut images, mut clips) = (0u64, 0u64);
+        let mut total = 0;
         for dir in std::fs::read_dir(media_dir()).unwrap() {
             let dir = dir.unwrap().path();
-            if dir.is_dir() {
-                for f in std::fs::read_dir(&dir).unwrap() {
-                    let f = f.unwrap();
-                    let len = f.metadata().unwrap().len();
-                    if f.path().extension().is_some_and(|x| x == "mp4") {
-                        assert!(len <= 300 * 1024, "{:?}: {len} bytes", f.path());
-                        clips += len;
-                    } else {
-                        images += len;
-                    }
-                }
+            if !dir.is_dir() {
+                continue;
+            }
+            for f in std::fs::read_dir(&dir).unwrap() {
+                let f = f.unwrap();
+                let len = f.metadata().unwrap().len();
+                let is_clip = f.path().extension().is_some_and(|x| x == "mp4");
+                assert!(!is_clip || len <= 300 * 1024, "{:?}: {len} bytes", f.path());
+                total += len;
             }
         }
-        assert!(images <= 3 * 1024 * 1024, "imágenes: {images} bytes");
-        assert!(clips <= 3 * 1024 * 1024, "clips: {clips} bytes");
+        assert!(total <= 3 * 1024 * 1024, "{total} bytes");
     }
 
     #[test]

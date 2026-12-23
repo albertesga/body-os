@@ -20,7 +20,7 @@ function Harness(props: { muscle?: string | null; onShowOnMap?: (id: string) => 
 
 async function setup(opts: { muscle?: string; init?: Parameters<typeof mockBackend>[0]; onShowOnMap?: (id: string) => void } = {}) {
   const user = userEvent.setup();
-  const backend = mockBackend({ profile: null, ...opts.init });
+  const backend = mockBackend({ profile: null, ...opts.init }, { get_app_preferences: () => ({ online_videos: true }) });
   render(<Harness muscle={opts.muscle} onShowOnMap={opts.onShowOnMap} />);
   await screen.findByRole("search", { name: "Filtros" });
   await waitFor(() => expect(screen.getByText(/\d+ ejercicios?$/)).toBeInTheDocument());
@@ -153,6 +153,8 @@ describe("ExerciseLibraryScreen", () => {
     expect(within(sheet).getByRole("figure", { name: /^Imagen de/ })).toBeInTheDocument();
     expect(within(sheet).getByRole("img", { name: /posición inicial/i })).toBeInTheDocument();
     expect(within(sheet).getAllByRole("img", { name: /Vista/ })).toHaveLength(2);
+    expect(within(sheet).getByLabelText("Vídeo: Press de banca con barra")).toBeInTheDocument();
+    expect(await within(sheet).findByRole("button", { name: "Ver tutorial" })).toBeInTheDocument();
     for (const h of ["Descripción", "Cómo se hace", "Músculos implicados", "Técnica", "Requisitos técnicos", "Historial de rendimiento", "Fuente"]) {
       expect(within(sheet).getByRole("heading", { name: h })).toBeInTheDocument();
     }

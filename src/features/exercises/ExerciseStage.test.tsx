@@ -35,6 +35,17 @@ describe("ExerciseMotion", () => {
     expect(screen.getByRole("button", { name: "Ver el movimiento" })).toBeInTheDocument();
   });
 
+  it("keeps the clip when it is stopped before it starts, and drops it when it cannot play", async () => {
+    render(<ExerciseMotion exercise={byId("barbell-back-squat")} />);
+    const video = screen.getByLabelText<HTMLVideoElement>(/^Vídeo/);
+    const play = vi.spyOn(video, "play").mockRejectedValueOnce(new DOMException("", "AbortError"));
+    await userEvent.click(screen.getByRole("button", { name: "Ver el movimiento" }));
+    expect(video).toBeInTheDocument();
+    play.mockRejectedValueOnce(new DOMException("", "NotSupportedError"));
+    await userEvent.click(screen.getByRole("button", { name: "Ver el movimiento" }));
+    await waitFor(() => expect(document.querySelector("video")).toBeNull());
+  });
+
   it("waits for a tap when the system asks for less motion", () => {
     vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("reduce") }));
     render(<ExerciseMotion exercise={byId("barbell-back-squat")} />);

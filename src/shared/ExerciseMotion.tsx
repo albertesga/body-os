@@ -16,7 +16,8 @@ export function ExerciseMotion(props: { exercise: Pick<Exercise, "name" | "media
   const toggle = () => {
     const v = video.current;
     if (!v) return;
-    if (v.paused) v.play().catch(() => setFailed(clip.file));
+    // Stopping it before it starts rejects with AbortError, and that is not a failure.
+    if (v.paused) v.play().catch((e: DOMException) => e.name !== "AbortError" && setFailed(clip.file));
     else v.pause();
   };
   return (
