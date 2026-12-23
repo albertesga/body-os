@@ -254,7 +254,7 @@ mod tests {
 
     #[test]
     fn bundled_catalog_is_valid() {
-        assert!(catalog().exercises.len() >= 90);
+        assert!(catalog().exercises.len() >= 150);
     }
 
     #[test]
@@ -408,7 +408,7 @@ mod tests {
 
     #[test]
     fn media_stays_small() {
-        let mut total = 0;
+        let mut images = 0;
         for dir in std::fs::read_dir(media_dir()).unwrap() {
             let dir = dir.unwrap().path();
             if !dir.is_dir() {
@@ -417,12 +417,46 @@ mod tests {
             for f in std::fs::read_dir(&dir).unwrap() {
                 let f = f.unwrap();
                 let len = f.metadata().unwrap().len();
-                let is_clip = f.path().extension().is_some_and(|x| x == "mp4");
-                assert!(!is_clip || len <= 300 * 1024, "{:?}: {len} bytes", f.path());
-                total += len;
+                if f.path().extension().is_some_and(|x| x == "mp4") {
+                    assert!(len <= 300 * 1024, "{:?}: {len} bytes", f.path());
+                } else {
+                    images += len;
+                }
             }
         }
-        assert!(total <= 3 * 1024 * 1024, "{total} bytes");
+        assert!(images <= 4 * 1024 * 1024, "{images} bytes");
+    }
+
+    /// Ids of the 116 exercises of the previous version: an id never disappears, because the
+    /// user's history points to it.
+    const PUBLISHED_IDS: &str = include_str!("published_ids.txt");
+
+    #[test]
+    fn published_ids_are_kept() {
+        let ids: Vec<&str> = PUBLISHED_IDS.lines().collect();
+        assert_eq!(ids.len(), 116);
+        for id in ids {
+            assert!(catalog().exercise(id).is_some(), "{id}");
+        }
+    }
+
+    #[test]
+    fn exercises_added_later_are_complete() {
+        let new: Vec<_> = catalog()
+            .exercises
+            .iter()
+            .filter(|e| !PUBLISHED_IDS.lines().any(|id| id == e.id))
+            .collect();
+        assert_eq!(new.len(), 40);
+        for e in new {
+            assert!(!e.media.is_empty(), "{}: sin imagen", e.id);
+            assert!(
+                !e.regressions.is_empty() || !e.variants.is_empty(),
+                "{}: sin alternativa",
+                e.id
+            );
+            assert!(e.technique.len() >= 3, "{}", e.id);
+        }
     }
 
     #[test]
@@ -432,7 +466,7 @@ mod tests {
             .iter()
             .filter(|e| !e.media.is_empty())
             .count();
-        assert!(with >= 95, "{with} fichas con imagen");
+        assert!(with >= 140, "{with} fichas con imagen");
         let bench = catalog().exercise("barbell-bench-press").unwrap();
         assert_eq!(bench.media.len(), 2);
         assert_eq!(bench.media[0].credit.license, "CC BY-SA 4.0");

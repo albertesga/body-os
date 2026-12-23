@@ -26,7 +26,11 @@ equipment: Array<Array<EquipmentKind>>, laterality: Laterality, load_type: LoadT
 /**
  * Execution images (catalog only). Empty when there is no licensed illustration.
  */
-media?: Array<ExerciseMedia>, clip?: ExerciseClip, tutorial?: Tutorial, progressions: Array<string>, regressions: Array<string>, variants: Array<string>, 
+media?: Array<ExerciseMedia>, clip?: ExerciseClip, tutorial?: Tutorial, 
+/**
+ * Power or very demanding exercise: the user can choose it, the app never proposes it.
+ */
+only_on_request?: boolean, progressions: Array<string>, regressions: Array<string>, variants: Array<string>, 
 /**
  * `None` means "no verified source": the UI says so instead of citing anything.
  */

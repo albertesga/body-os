@@ -220,6 +220,7 @@ impl CustomExerciseRecord {
             media: vec![],
             clip: None,
             tutorial: None,
+            only_on_request: None,
             progressions: vec![],
             regressions: vec![],
             variants: i.based_on.iter().cloned().collect(),

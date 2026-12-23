@@ -87,7 +87,8 @@ impl PlanContext<'_> {
     }
 
     /// Library exercises the user can do that fit the slot, best first: catalog order
-    /// (custom ones after), pattern preference.
+    /// (custom ones after), pattern preference. Power and very demanding exercises are
+    /// left out: they only come from the user's own selection.
     fn compatible(&self, slot: SlotId) -> Vec<&Exercise> {
         let spec = slot_spec(slot);
         let max = max_level(self.experience);
@@ -95,7 +96,7 @@ impl PlanContext<'_> {
             .library
             .all()
             .enumerate()
-            .filter(|(_, e)| !e.is_hidden() && e.level <= max)
+            .filter(|(_, e)| !e.is_hidden() && !e.is_only_on_request() && e.level <= max)
             .filter(|(_, e)| available_with(e, self.equipment))
             .filter_map(|(i, e)| spec.fit(e).map(|rank| (rank, i, e)))
             .collect();
@@ -396,6 +397,53 @@ mod tests {
         assert!(a.empty_slots.iter().any(|e| e.slot == SlotId::KneeFlexion));
         assert!(a.items.iter().all(|i| i.slot != Some(SlotId::KneeFlexion)));
         assert!(!a.items.is_empty());
+    }
+
+    #[test]
+    fn very_demanding_exercises_are_never_proposed_but_can_be_chosen() {
+        let catalog = ExerciseCatalog::bundled();
+        let on_request: Vec<&str> = catalog
+            .exercises
+            .iter()
+            .filter(|e| e.is_only_on_request())
+            .map(|e| e.id.as_str())
+            .collect();
+        for id in [
+            "push-press",
+            "jump-squat",
+            "dragon-flag",
+            "archer-push-up",
+            "wall-handstand-push-up",
+        ] {
+            assert!(on_request.contains(&id), "{id}");
+        }
+        let library = Library {
+            catalog,
+            custom: &[],
+        };
+        for equipment in [EquipmentId::FullGym, EquipmentId::Bodyweight] {
+            let ctx = PlanContext {
+                library: &library,
+                selection: &[],
+                equipment: &[equipment],
+                experience: TrainingExperience::Advanced,
+                goal: GoalId::Power,
+                target_duration_s: 3600,
+                notes: vec![],
+            };
+            for spec in crate::plan::slots::SLOTS {
+                for e in ctx.compatible(spec.id) {
+                    assert!(!e.is_only_on_request(), "{}", e.id);
+                }
+            }
+        }
+        let s = vec![sel(
+            "deltoid-anterior",
+            "push-press",
+            SelectionRole::Reference,
+        )];
+        let plan = run(&s, &[EquipmentId::FullGym], TrainingExperience::Advanced);
+        assert!(plan.routines.iter().any(|r| ids(r).contains(&"push-press")));
     }
 
     #[test]

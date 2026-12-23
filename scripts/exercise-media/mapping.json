@@ -1441,5 +1441,585 @@
    ]
   ],
   "match": "exact"
+ },
+ "wall-push-up": {
+  "source": "workout-guide",
+  "source_id": "wall-push-up",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "incline-push-up": {
+  "source": "workout-guide",
+  "source_id": "incline-push-up",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "knee-push-up": {
+  "source": "workout-guide",
+  "source_id": "knee-push-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "decline-push-up": {
+  "source": "workout-guide",
+  "source_id": "decline-push-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "archer-push-up": {
+  "source": "workout-guide",
+  "source_id": "archer-push-up",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "wall-handstand-push-up": {
+  "source": "workout-guide",
+  "source_id": "wall-handstand-push-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-decline-bench-press": {
+  "source": "workout-guide",
+  "source_id": "decline-bench-press",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "incline-cable-fly": {
+  "source": "workout-guide",
+  "source_id": "incline-cable-fly",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "arnold-press": {
+  "source": "workout-guide",
+  "source_id": "arnold-press",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "push-press": {
+  "source": "workout-guide",
+  "source_id": "push-press",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "t-bar-row": {
+  "source": "workout-guide",
+  "source_id": "t-bar-row",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "chest-supported-row": {
+  "source": "workout-guide",
+  "source_id": "chest-supported-row",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "pendlay-row": {
+  "source": "workout-guide",
+  "source_id": "pendlay-row",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "neutral-grip-pull-up": {
+  "source": "workout-guide",
+  "source_id": "neutral-grip-pull-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "similar",
+  "note_es": "En la imagen no se aprecian los agarres paralelos: las palmas van enfrentadas."
+ },
+ "negative-pull-up": {
+  "source": "workout-guide",
+  "source_id": "negative-pull-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "scapular-pull-up": {
+  "source": "workout-guide",
+  "source_id": "scapular-pull-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "concentration-curl": {
+  "source": "workout-guide",
+  "source_id": "concentration-curl",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "incline-dumbbell-curl": {
+  "source": "workout-guide",
+  "source_id": "incline-dumbbell-curl",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "similar",
+  "note_es": "En la imagen, alternando los brazos."
+ },
+ "sumo-deadlift": {
+  "source": "workout-guide",
+  "source_id": "sumo-deadlift",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "trap-bar-deadlift": {
+  "source": "workout-guide",
+  "source_id": "trap-bar-deadlift",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "reverse-lunge": {
+  "source": "workout-guide",
+  "source_id": "reverse-lunge",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "walking-lunge": {
+  "source": "workout-guide",
+  "source_id": "walking-lunge",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "lateral-lunge": {
+  "source": "workout-guide",
+  "source_id": "dumbbell-lateral-lunge",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "similar",
+  "note_es": "En la imagen, con mancuernas; también se hace sin peso."
+ },
+ "cossack-squat": {
+  "source": "workout-guide",
+  "source_id": "cossack-squat",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "wall-sit": {
+  "source": "workout-guide",
+  "source_id": "wall-sit",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "jump-squat": {
+  "source": "workout-guide",
+  "source_id": "jump-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-kickback": {
+  "source": "workout-guide",
+  "source_id": "cable-kickback",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "donkey-kick": {
+  "source": "workout-guide",
+  "source_id": "donkey-kick",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "clamshell": {
+  "source": "workout-guide",
+  "source_id": "clamshell",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "similar",
+  "note_es": "En la imagen, con banda; también se hace sin ella."
+ },
+ "superman": {
+  "source": "workout-guide",
+  "source_id": "superman",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "hollow-body-hold": {
+  "source": "workout-guide",
+  "source_id": "hollow-body-hold",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "v-up": {
+  "source": "workout-guide",
+  "source_id": "v-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "reverse-crunch": {
+  "source": "workout-guide",
+  "source_id": "reverse-crunch",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "mountain-climber": {
+  "source": "workout-guide",
+  "source_id": "mountain-climber",
+  "frames": [
+   [
+    "start",
+    2
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "l-sit-hold": {
+  "source": "workout-guide",
+  "source_id": "l-sit-hold",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dragon-flag": {
+  "source": "workout-guide",
+  "source_id": "dragon-flag",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "bear-crawl": {
+  "source": "workout-guide",
+  "source_id": "bear-crawl",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "crab-walk": {
+  "source": "workout-guide",
+  "source_id": "crab-walk",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "inchworm": {
+  "source": "workout-guide",
+  "source_id": "inchworm",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "burpee": {
+  "source": "workout-guide",
+  "source_id": "burpee",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
  }
 }

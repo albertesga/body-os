@@ -259,6 +259,10 @@ pub struct Exercise {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub tutorial: Option<Tutorial>,
+    /// Power or very demanding exercise: the user can choose it, the app never proposes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub only_on_request: Option<bool>,
     pub progressions: Vec<String>,
     pub regressions: Vec<String>,
     pub variants: Vec<String>,
@@ -287,6 +291,10 @@ fn default_origin() -> ExerciseOrigin {
 impl Exercise {
     pub fn is_deprecated(&self) -> bool {
         self.deprecated.unwrap_or(false)
+    }
+
+    pub fn is_only_on_request(&self) -> bool {
+        self.only_on_request.unwrap_or(false)
     }
 
     pub fn is_archived(&self) -> bool {
