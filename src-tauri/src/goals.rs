@@ -148,7 +148,11 @@ impl Shared {
         self.cards.iter().find(|c| card_matches(c, t))
     }
 
+    /// Active target, with the starting value the dashboard works with.
     fn target(&self, t: &TargetRef) -> Option<&MetricTarget> {
+        if let Some(s) = self.card(t).and_then(|c| c.target.as_ref()) {
+            return Some(&s.target);
+        }
         self.active_targets
             .iter()
             .find(|m| m.kind == t.kind && m.ref_id == t.ref_id && m.side == t.side)
@@ -210,6 +214,16 @@ impl AppState {
                 body_os_domain::dashboard::targets::E1RM_TARGET_RANGE,
             )),
         }
+    }
+
+    /// Goal on a body measurement: it is measured, not practised.
+    pub(crate) fn is_measurement(&self, g: &GoalRecord) -> Result<bool, AppError> {
+        Ok(match &g.target_ref {
+            Some(t) if t.kind == TargetKind::Assessment => {
+                self.metric_spec(&t.ref_id, false)?.category == MetricCategory::BodyComposition
+            }
+            _ => false,
+        })
     }
 
     pub(crate) fn summarize(
@@ -434,12 +448,7 @@ impl AppState {
         let (summary, milestones, series) = self.summarize(g.clone(), shared)?;
         let phase_list = phases_of(&summary, &stages, &attempts, &milestones);
         let phases = self.phase_views(&g, &stages, phase_list)?;
-        let measurement = match &g.target_ref {
-            Some(t) if t.kind == TargetKind::Assessment => {
-                self.metric_spec(&t.ref_id, false)?.category == MetricCategory::BodyComposition
-            }
-            _ => false,
-        };
+        let measurement = self.is_measurement(&g)?;
         Ok(GoalDetail {
             phases,
             measurement,
@@ -799,11 +808,9 @@ impl AppState {
             }
             GoalKind::Performance => {
                 let t = g.target_ref.clone().ok_or_else(AppError::internal)?;
-                let m = self
-                    .db()?
-                    .active_targets()?
-                    .into_iter()
-                    .find(|m| m.kind == t.kind && m.ref_id == t.ref_id && m.side == t.side)
+                let shared = self.shared(today, utc_offset_min, now)?;
+                let m = shared
+                    .target(&t)
                     .ok_or_else(|| ValidationError::new("milestones", "Sin target activo."))?;
                 let base = m.baseline_si.ok_or_else(|| {
                     ValidationError::new(
@@ -1363,12 +1370,14 @@ pub fn delete_goal_media(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dashboard::tests::train;
     use crate::media::MAX_CHUNK;
     use crate::plan::tests::state_with_profile;
     use body_os_domain::assessment::result::{
         AttemptInput as TestAttempt, Conditions, ResultInput, SideInput,
     };
     use body_os_domain::assessment::MeasurementSource;
+    use body_os_domain::goals::phases::PhaseState;
     use body_os_domain::goals::{Criterion, CriterionKind, FreeTarget, GoalPriority, MediaKind};
     use body_os_domain::profile::GoalId;
 
@@ -1423,13 +1432,16 @@ mod tests {
     }
 
     fn record(s: &AppState, metric: &str, v: f64) {
-        let on = "2026-12-01";
-        s.submit_readiness_check(on.into(), vec![], "2026-12-01T08:00:00Z")
+        record_on(s, metric, "2026-12-01", v);
+    }
+
+    fn record_on(s: &AppState, metric: &str, on: &str, v: f64) {
+        s.submit_readiness_check(on.into(), vec![], &format!("{on}T08:00:00Z"))
             .ok();
         s.record_assessment_result(
             ResultInput {
                 metric_id: metric.into(),
-                performed_at: "2026-12-01T09:00:00Z".into(),
+                performed_at: format!("{on}T09:00:00Z"),
                 performed_on: on.into(),
                 measurement_source: MeasurementSource::Field,
                 sides: vec![SideInput {
@@ -1448,7 +1460,7 @@ mod tests {
             },
             on.into(),
             None,
-            "2026-12-01T12:00:00Z",
+            &format!("{on}T12:00:00Z"),
         )
         .unwrap();
     }
@@ -1850,6 +1862,63 @@ mod tests {
             (Some(0.90), Some(0.86))
         );
         assert_eq!(d.summary.progress_pct, Some(0));
+    }
+
+    #[test]
+    fn a_waist_goal_without_measurements_starts_at_the_first_one() {
+        let s = state();
+        let mut i = base(GoalKind::Performance, "Cintura");
+        i.target_ref = Some(TargetRef {
+            kind: TargetKind::Assessment,
+            ref_id: "waist-circumference".into(),
+            side: Side::None,
+        });
+        i.target_value_si = Some(0.80);
+        let id = s
+            .create_goal(i, "2026-11-20", 60, "2026-11-20T10:00:00Z")
+            .unwrap()
+            .summary
+            .goal
+            .id;
+        record_on(&s, "waist-circumference", "2026-11-21", 90.0);
+        let d = s.get_goal(id, TODAY, 60, NOW).unwrap();
+        assert_eq!(d.summary.start_si, Some(0.90));
+        assert_eq!(d.summary.progress_pct, Some(0));
+        assert_eq!(d.phases[0].phase.state, PhaseState::Current);
+        assert!(!d.summary.suggest_complete);
+
+        record_on(&s, "waist-circumference", "2026-12-05", 85.0);
+        let d = s
+            .set_goal_milestones(id, vec![0.84], TODAY, 60, NOW)
+            .unwrap();
+        assert_eq!(d.summary.progress_pct, Some(50));
+
+        record_on(&s, "waist-circumference", "2026-12-08", 79.0);
+        let d = s.get_goal(id, TODAY, 60, NOW).unwrap();
+        assert!(d
+            .phases
+            .iter()
+            .all(|p| p.phase.state == PhaseState::Reached));
+        assert!(d.summary.suggest_complete);
+    }
+
+    #[test]
+    fn a_deadlift_goal_starts_at_the_current_estimated_max() {
+        let s = state();
+        train(&s, "2026-12-07", "conventional-deadlift", 100.0, 3);
+        let mut i = base(GoalKind::Performance, "Peso muerto");
+        i.target_ref = Some(TargetRef {
+            kind: TargetKind::ExerciseE1rm,
+            ref_id: "conventional-deadlift".into(),
+            side: Side::None,
+        });
+        i.target_value_si = Some(140.0);
+        let d = s.create_goal(i, TODAY, 60, NOW).unwrap();
+        let start = d.summary.start_si.unwrap();
+        assert!(start > 100.0 && start < 140.0, "{start}");
+        assert_eq!(d.summary.current_si, Some(start));
+        assert_eq!(d.summary.remaining.left_si, Some(140.0 - start));
+        assert!(!d.measurement);
     }
 
     #[test]

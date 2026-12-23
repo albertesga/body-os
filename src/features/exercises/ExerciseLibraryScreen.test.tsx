@@ -170,6 +170,16 @@ describe("ExerciseLibraryScreen", () => {
     expect(await screen.findByRole("article", { name: "Press de banca con mancuernas" })).toBeInTheDocument();
   });
 
+  it("shows an exercise added later with its pictures, its tutorial and no invented source", async () => {
+    const { user } = await setup();
+    await user.type(screen.getByLabelText("Buscar"), "peso muerto sumo");
+    await user.click(await screen.findByRole("button", { name: /Peso muerto sumo/ }));
+    const sheet = await screen.findByRole("article", { name: /Peso muerto sumo/ });
+    expect(within(sheet).getByRole("img", { name: /posición inicial/i })).toBeInTheDocument();
+    expect(await within(sheet).findByRole("button", { name: "Ver tutorial" })).toBeInTheDocument();
+    expect(within(sheet).getByText(/Sin fuente verificada/)).toBeInTheDocument();
+  });
+
   it("says when an exercise has no verified source and never shows activation percentages", async () => {
     const { user } = await setup();
     await user.type(screen.getByLabelText("Buscar"), "Flexiones");

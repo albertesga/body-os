@@ -284,6 +284,7 @@ function PhaseItem(props: {
   };
   const s = detail.summary;
   const p = view.phase;
+  const hasPlan = view.practice !== null || view.support.length > 0;
   const [expanded, setExpanded] = useState(p.state === "current");
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string>();
@@ -363,8 +364,8 @@ function PhaseItem(props: {
                   </ul>
                 </section>
               )}
-              {!view.practice && view.support.length === 0 && <p className="muted small">Sin plan para esta fase. Añade una práctica o ejercicios de apoyo.</p>}
-              {(view.practice || view.support.length > 0) && (
+              {!hasPlan && !detail.measurement && <p className="muted small">Sin plan para esta fase. Añade una práctica o ejercicios de apoyo.</p>}
+              {hasPlan && (
                 <p className={detail.stop_text ? "banner banner-warn small" : "muted small"} role="note">
                   {detail.stop_text ? `${detail.stop_text} (pauta de la app, sin referencia verificada)` : PAIN_ADVICE}
                 </p>
@@ -386,9 +387,11 @@ function PhaseItem(props: {
                       Entrenar esta fase
                     </button>
                   )}
-                  <button type="button" className="btn btn-ghost small" onClick={() => setEditing(true)}>
-                    Editar plan
-                  </button>
+                  {(hasPlan || !detail.measurement) && (
+                    <button type="button" className="btn btn-ghost small" onClick={() => setEditing(true)}>
+                      Editar plan
+                    </button>
+                  )}
                   {view.has_catalog_plan && (
                     <button
                       type="button"

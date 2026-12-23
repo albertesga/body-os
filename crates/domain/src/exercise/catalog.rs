@@ -424,7 +424,7 @@ mod tests {
                 }
             }
         }
-        assert!(images <= 4 * 1024 * 1024, "{images} bytes");
+        assert!(images <= 3 * 1024 * 1024, "{images} bytes");
     }
 
     /// Ids of the 116 exercises of the previous version: an id never disappears, because the

@@ -88,6 +88,15 @@ describe("GoalsScreen", () => {
     expect(within(await screen.findByRole("dialog", { name: "Reto: Dragon flag" })).queryByText(/En la imagen/)).not.toBeInTheDocument();
   });
 
+  it("says which exercise is in the picture of a challenge already started", async () => {
+    const lsit = lsitDetail(2);
+    const skill = GOAL_CATALOG.skills.find((s) => s.id === "front-lever")!;
+    const detail: GoalDetail = { ...lsit, skill_def: skill, summary: { ...lsit.summary, goal: { ...lsit.summary.goal, skill_id: skill.id, title: "Front lever" } } };
+    setup({ get_goal: () => detail }, undefined, 2);
+    const art = await screen.findByRole("article", { name: "Front lever" });
+    expect(await within(art).findByText("En la imagen: Dominada escapular.")).toBeInTheDocument();
+  });
+
   it("knows the unit of every measurable goal", () => {
     for (const t of GOAL_CATALOG.performance_templates) for (const o of t.options) expect(perfUnit(o.ref_id), o.ref_id).not.toBeNull();
   });
@@ -100,6 +109,8 @@ describe("GoalsScreen", () => {
     const { user } = setup({ get_goal: () => detail }, onRecord, 2);
     const art = await screen.findByRole("article", { name: "Cintura" });
     expect(within(art).queryByText(/[Ii]ntento/)).not.toBeInTheDocument();
+    expect(within(art).queryByText(/Sin plan para esta fase/)).not.toBeInTheDocument();
+    expect(within(art).queryByRole("button", { name: "Editar plan" })).not.toBeInTheDocument();
     await user.click(within(art).getByRole("button", { name: "Apuntar medida" }));
     expect(onRecord).toHaveBeenCalledWith(target);
   });

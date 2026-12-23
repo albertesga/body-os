@@ -15,4 +15,12 @@ sugerir valores ideales de peso o cintura.
 
 #### Scenario: La cintura se mide
 - **WHEN** el usuario abre su objetivo de cintura
-- **THEN** la acción principal es "Apuntar medida" y no se le pide registrar intentos
+- **THEN** la acción principal es "Apuntar medida" y no se le pide registrar intentos ni entrenar
+
+#### Scenario: Cintura sin medida previa
+- **WHEN** crea el objetivo de 80 cm sin medidas y después apunta 90 cm
+- **THEN** el punto de partida es 90 cm y el objetivo no aparece como logrado
+
+#### Scenario: Cintura en las recomendaciones
+- **WHEN** pasan semanas sin medir la cintura
+- **THEN** ninguna recomendación pide intentos ni propone un valor intermedio

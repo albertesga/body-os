@@ -21,6 +21,10 @@ volumen, los ejercicios nuevos de potencia o alta exigencia; el usuario puede el
 - **WHEN** un principiante sin selección genera su plan
 - **THEN** no aparece ningún ejercicio de nivel avanzado añadido en esta versión
 
+#### Scenario: Cambiar de ejercicio en la sesión
+- **WHEN** el usuario pide cambiar el press militar
+- **THEN** los ejercicios de alta exigencia salen al final de la lista
+
 #### Scenario: Alternativas de volumen
 - **WHEN** a un músculo le faltan series y el usuario no ha elegido burpees
 - **THEN** las alternativas sugeridas no incluyen burpees
@@ -38,5 +42,5 @@ MUST formar `single`, `start` o `start` + `end`. Las imágenes `similar` MUST ll
 - **THEN** el test del catálogo falla
 
 #### Scenario: Tamaño acotado
-- **WHEN** se suman las imágenes de `data/exercises/media/`
-- **THEN** el total no supera 4 MB
+- **WHEN** se suman las imágenes de `data/exercises/media/`, sin los clips
+- **THEN** el total no supera 3 MB

@@ -287,6 +287,7 @@ export function GoalDetailView(props: {
           </p>
           <GoalPath s={s} />
           {next && open && <p>Lo siguiente: {next}</p>}
+          {detail.skill_def && props.visual?.exercise && props.visual.exercise.name.es !== detail.skill_def.name.es && <p className="small">En la imagen: {props.visual.exercise.name.es}.</p>}
         </div>
         {props.visual?.exercise && <ExerciseArt exercise={props.visual.exercise} moving />}
       </header>

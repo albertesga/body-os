@@ -12,7 +12,11 @@
    propuesta automática ni como alternativa sugerida.
 5. **Cintura**: es una medida, no una práctica. `GoalDetail.measurement` quita los intentos y la pauta
    de parada, y el botón principal es "Apuntar medida".
-6. **Rust / IPC / CSP / migraciones**: solo los campos nuevos y sus validaciones.
+   Una métrica sin dirección propia (peso, cintura) toma como partida la primera medida posterior al
+   objetivo si no había ninguna, y la regla `goal-stalled` no la incluye.
+6. **Tutoriales**: 23 de los ejercicios nuevos. `reviewed_on` es el día en que YouTube respondió con ese
+   título y canal; en algunos es anterior al change porque la consulta devolvió una copia guardada.
+7. **Rust / IPC / CSP / migraciones**: solo los campos nuevos y sus validaciones.
 
 ## Risks / Trade-offs
 

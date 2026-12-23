@@ -25,7 +25,7 @@ quien empieza. Los objetivos de fuerza solo cubren el press banca.
 ## Capabilities
 
 ### Modified Capabilities
-- `exercise-library`: catálogo ampliado y límite de tamaño de medios.
+- `exercise-library`: catálogo ampliado, ejercicios que solo se eligen a mano y tamaño de imágenes.
 - `skill-progressions`: retos nuevos e ilustración por reto.
 - `performance-targets`: plantillas nuevas.
 
@@ -35,10 +35,15 @@ quien empieza. Los objetivos de fuerza solo cubren el press banca.
   id existente cambia. Sin migraciones ni comandos nuevos.
 - La generación del plan puede proponer ejercicios nuevos solo a quien la vuelva a lanzar.
 
+## Fuera de alcance
+
+- Clips de los ejercicios nuevos: no hay ninguno con licencia compatible.
+- Cambiar planes ya creados, importar ejercicios de otras apps y consejos de dieta o de peso.
+
 ## Suposiciones
 
 - Las fuentes se citan solo si se verifican; si no, la ficha dice "Sin fuente verificada".
 - La hiperextensión inversa se descarta: su ilustración no enseña bien el movimiento. En su lugar
-  entran superman y patada de glúteo, y se añaden flexión en la pared, crab walk e inchworm porque
-  ilustran retos.
+  entran superman y patada de glúteo, y se añaden flexión en la pared, crab walk e inchworm, que
+  sirven de apoyo o de imagen a varios retos.
 - El objetivo de cintura es descriptivo, sin valores ideales ni consejos de dieta.

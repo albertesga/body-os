@@ -3,9 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { SetValues } from "../../ipc/bindings/SetValues";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
-import { mockBackend, PROFILE } from "../../test/fixtures";
+import type { WorkoutExercise } from "../../ipc/bindings/WorkoutExercise";
+import { EXERCISES, mockBackend, PROFILE } from "../../test/fixtures";
 import { mockWorkoutState, T0 } from "../../test/workoutFixtures";
 import { GuidedWorkout } from "./GuidedWorkout";
+import { alternatives } from "./SwapPicker";
 
 const values = (load_kg: number, reps: number): SetValues => ({ load_kg, reps, duration_s: null, rir: 2, rpe: null, rest_s: null, pain: null, note: null, is_warmup: false });
 
@@ -235,6 +237,15 @@ describe("GuidedWorkout", () => {
     await user.click(within(picker).getByRole("button", { name: /Press de banca con mancuernas/ }));
     await waitFor(() => expect(exercise()).toHaveTextContent("Press de banca con mancuernas"));
     expect(w.state.session!.exercises[0]!.exercise_id).toBe("dumbbell-bench-press");
+  });
+
+  it("leaves the very demanding alternatives for the end", () => {
+    const ids = alternatives({ exercise_id: "barbell-overhead-press" } as WorkoutExercise, EXERCISES.exercises).map((e) => e.id);
+    const demanding = new Set(EXERCISES.exercises.filter((e) => e.only_on_request).map((e) => e.id));
+    const first = ids.findIndex((id) => demanding.has(id));
+    expect(first).toBeGreaterThan(0);
+    expect(ids).toContain("push-press");
+    expect(ids.slice(first).every((id) => demanding.has(id))).toBe(true);
   });
 
   it("opens the full list and comes back", async () => {

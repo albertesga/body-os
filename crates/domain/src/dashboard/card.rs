@@ -185,6 +185,24 @@ pub fn change_of(cur: f64, prev: f64, unit: DisplayUnit, step: f64) -> Change {
     Change { abs, pct }
 }
 
+/// A neutral metric (weight, waist…) takes its direction from the starting value. A target
+/// set before the first measurement starts at the first one taken from that day on.
+fn with_baseline(
+    mut t: MetricTarget,
+    all: &[SeriesPoint],
+    dir: Direction,
+    step: f64,
+) -> MetricTarget {
+    if dir == Direction::Neutral && t.baseline_si.is_none() {
+        t.baseline_si = all
+            .iter()
+            .find(|p| p.at >= t.created_at)
+            .or(all.last())
+            .map(|p| round_to(p.value, step));
+    }
+    t
+}
+
 fn latest_in<'a>(pts: &'a [SeriesPoint], range: &PeriodRange) -> Option<&'a SeriesPoint> {
     pts.iter().rev().find(|p| range.contains(&p.on))
 }
@@ -197,6 +215,9 @@ pub fn build_card(
     let mut all = input.points;
     all.sort_by(|a, b| a.at.cmp(&b.at));
     let step = step_si(input.unit, input.increment_kg);
+    let target = input
+        .target
+        .map(|t| with_baseline(t, &all, input.direction, step));
     let points: Vec<SeriesPoint> = all
         .iter()
         .filter(|p| period.contains(&p.on))
@@ -215,7 +236,7 @@ pub fn build_card(
     };
     let dir = effective_direction(
         input.direction,
-        input.target.as_ref(),
+        target.as_ref(),
         previous.as_ref().map(|p| p.value),
     );
     let best = (input.direction != Direction::Neutral)
@@ -258,7 +279,7 @@ pub fn build_card(
         }
     };
 
-    let target = input.target.map(|t| {
+    let target = target.map(|t| {
         targets::status(
             t,
             current.as_ref().map(|c| round_to(c.value, step)),
