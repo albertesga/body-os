@@ -51,7 +51,7 @@ valor baje después.
 El progreso SHALL ser la fracción del camino entre el valor inicial y el target en el sentido
 del objetivo, sin decimales y limitado a 0–100 %. En habilidades MUST ser etapas logradas /
 etapas totales, con la aclaración de que no mide la dificultad. Si el actual queda por detrás
-del inicial se muestra 0 % y "Más lejos que el punto de partida" (mismo texto que el Dashboard).
+del inicial se muestra 0 % y "Más lejos que el punto de partida" (mismo texto que en Progreso).
 
 #### Scenario: Progreso de habilidad
 - **WHEN** el handstand tiene 2 de 6 etapas logradas

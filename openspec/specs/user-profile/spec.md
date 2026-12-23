@@ -103,16 +103,16 @@ SHALL guardarse en una sola operación: o se guarda todo o nada.
 - **WHEN** el guardado falla
 - **THEN** no queda ningún dato parcial y el usuario puede reintentar sin perder lo introducido
 
-### Requirement: Edición desde Settings
-Settings SHALL permitir editar cualquiera de los cuatro pasos con las mismas validaciones
+### Requirement: Edición desde Ajustes
+Ajustes SHALL permitir editar cualquiera de los cuatro pasos con las mismas validaciones
 que el onboarding, partiendo de los valores guardados.
 
 #### Scenario: Editar perfil
-- **WHEN** el usuario cambia su peso en Settings y guarda
+- **WHEN** el usuario cambia su peso en Ajustes y guarda
 - **THEN** el nuevo valor queda guardado, se conserva el resto y la fecha de finalización del onboarding no cambia
 
 #### Scenario: Cancelar edición
-- **WHEN** el usuario sale de Settings sin guardar
+- **WHEN** el usuario sale de Ajustes sin guardar
 - **THEN** los datos guardados no cambian
 
 ### Requirement: Persistencia del perfil

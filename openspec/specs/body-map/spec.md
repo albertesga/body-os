@@ -39,7 +39,7 @@ entrada de catálogo y su geometría, sin migración de base de datos.
 - **THEN** aparece en el mapa, es seleccionable y se puede persistir sin cambiar el esquema
 
 ### Requirement: Mapa SVG interactivo con dos vistas
-La pantalla principal SHALL mostrar el cuerpo como SVG vectorial en el área central, con
+El mapa ("Mi cuerpo", en Progreso) SHALL mostrar el cuerpo como SVG vectorial en el área central, con
 vista anterior y posterior conmutables y transición suave. Cada región MUST ser un
 elemento interactivo propio, no una imagen estática.
 
@@ -173,7 +173,7 @@ selección de ejercicios.
 - **THEN** el dorsal ancho pasa a cubierto y el bíceps braquial a solo secundario sin recargar la pantalla
 
 ### Requirement: Capa de rendimiento
-El mapa SHALL ofrecer una capa de rendimiento, activa por defecto en el Dashboard, que
+El mapa SHALL ofrecer una capa de rendimiento, activa por defecto en Progreso, que
 muestra el estado de actividad de cada región como relleno y la tendencia de fuerza como
 trama e icono, con leyenda textual de los siete estados. La capa MUST NOT usar el número de
 series ni otra cantidad para tamaño, intensidad de color o grosor, y la leyenda MUST decir
@@ -189,5 +189,5 @@ depender solo del color.
 - **THEN** ambos se dibujan con el mismo estilo
 
 #### Scenario: Refleja los datos guardados
-- **WHEN** el usuario finaliza un entrenamiento con remo y vuelve al Dashboard
+- **WHEN** el usuario finaliza un entrenamiento con remo y vuelve a "Mi cuerpo"
 - **THEN** el dorsal ancho pasa a "entrenado" sin reiniciar la app

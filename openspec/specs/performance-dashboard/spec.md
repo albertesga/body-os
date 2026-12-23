@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Pantalla de inicio que muestra cómo evoluciona el cuerpo de la persona en cinco dimensiones
+Parte de Progreso que muestra cómo evoluciona el cuerpo de la persona en cinco dimensiones
 (muscular, cardio, velocidad y agilidad, movilidad y equilibrio, composición corporal),
 cada métrica con su propia tarjeta, gráfico y cambio, sin ninguna puntuación global y sin
 afirmar más precisión de la que tienen los datos guardados.

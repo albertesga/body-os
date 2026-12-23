@@ -116,7 +116,7 @@ ofrecer continuarla con todo lo registrado.
 
 #### Scenario: Cerrar y recuperar
 - **WHEN** el usuario completa 5 series, escribe 62,5 kg en la sexta sin completarla y cierra la app
-- **THEN** al reabrirla aparece "Tienes un entrenamiento en curso" y al continuar están las 5 series completadas y la sexta con 62,5 kg pendiente
+- **THEN** al reabrirla aparece "Tienes un entrenamiento a medias." y al continuar están las 5 series completadas y la sexta con 62,5 kg pendiente
 
 ### Requirement: Finalizar y cancelar
 El usuario SHALL poder finalizar la sesión (pide confirmación si quedan series sin
