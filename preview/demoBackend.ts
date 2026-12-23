@@ -59,7 +59,12 @@ export function installDemoBackend(opts: DemoOptions = {}) {
   const extra: Record<string, Handler> = {
     ...plan.handlers,
     ...h,
-    get_dashboard: () => dashboard(),
+    get_dashboard: () => {
+      const d = dashboard();
+      if (!opts.empty) return d;
+      const dimensions = d.dimensions.map((x) => ({ ...x, subdimensions: x.subdimensions.map((s) => ({ ...s, cards: [] })) }));
+      return { ...d, dimensions, summary: { ...d.summary, improved: [], maintained: [], worsened: [], neutral_changes: [], targets_near: [] } };
+    },
     get_muscle_performance: (a) => musclePerformance(a.muscleId as string),
     get_goal_catalog: () => GOAL_CATALOG,
     list_goals: () => (opts.empty ? [] : [lsitSummary(3), sprintSummary(), completedSummary()]),

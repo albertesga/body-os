@@ -1,5 +1,6 @@
 // Screenshots of every screen of the preview: node preview/capture.mjs <outDir> [baseUrl]
-// Needs the preview server running (npm run preview:demo).
+// Needs the preview server running (npm run preview:demo). WIDTHS and HEIGHT set the window
+// ("1440,900" and 900 by default); ONLY takes a comma list of shot names.
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 // Playwright is not a project dependency: use the global install.
@@ -8,27 +9,58 @@ import { mkdirSync } from "node:fs";
 
 const out = process.argv[2] ?? "preview-shots";
 const base = process.argv[3] ?? "http://localhost:5199/preview/index.html";
-const NAV = ["Inicio", "Ejercicios", "Plan", "Calendario", "Entrenar", "Historial", "Evaluación", "Objetivos", "Informes", "Recomendaciones", "Ajustes"];
+const widths = (process.env.WIDTHS ?? "1440,900").split(",").map(Number);
+const height = Number(process.env.HEIGHT ?? 900);
+const only = process.env.ONLY?.split(",");
+const nav = (name) => async (page) => page.locator(".sidebar").getByRole("button", { name, exact: true }).click();
+const click = (name, o = {}) => async (page) => page.getByRole("button", { name, exact: true, ...o }).first().click();
+const SHOTS = [
+  ["onboarding", "?onboarding", []],
+  ["today", "", []],
+  ["today-empty", "?empty", []],
+  ["today-active", "?active", []],
+  ["guided", "?active", [click("Continuar")]],
+  ["plan", "", [nav("Plan")]],
+  ["exercises", "", [nav("Ejercicios")]],
+  ["exercise", "", [nav("Ejercicios"), click("Press de banca con barra")]],
+  ["goals", "", [nav("Objetivos")]],
+  ["goal", "", [nav("Objetivos"), click("Abrir L-sit")]],
+  ["challenge", "", [nav("Objetivos"), click("Front lever")]],
+  ["progress", "", [nav("Progreso")]],
+  ["progress-empty", "?empty", [nav("Progreso")]],
+  ["body", "", [nav("Progreso"), click("Mi cuerpo")]],
+  ["history", "", [nav("Progreso"), click("Historial")]],
+  ["assessment", "", [nav("Progreso"), click("Evaluación")]],
+  ["reports", "", [nav("Progreso"), click("Informes")]],
+  ["recommendations", "", [nav("Progreso"), click("Recomendaciones")]],
+  ["settings", "", [nav("Ajustes")]],
+  ["imports", "", [nav("Ajustes"), click("Importar datos")]],
+];
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const errors = [];
-for (const width of [1440, 900]) {
-  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
-  page.on("console", (m) => m.type() === "error" && errors.push(`${width} ${m.text()}`));
-  page.on("pageerror", (e) => errors.push(`${width} ${e.message}`));
-  await page.goto(`${base}?onboarding`);
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: `${out}/onboarding-${width}.png`, fullPage: true });
-  await page.goto(`${base}?empty`);
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: `${out}/empty-home-${width}.png`, fullPage: true });
-  await page.goto(base);
-  await page.waitForTimeout(800);
-  for (const [i, name] of NAV.entries()) {
-    await page.locator(".sidebar").getByRole("button", { name, exact: true }).click();
-    await page.waitForTimeout(700);
-    const slug = name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
-    await page.screenshot({ path: `${out}/${String(i).padStart(2, "0")}-${slug}-${width}.png`, fullPage: true });
+for (const width of widths) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1, reducedMotion: process.env.REDUCED ? "reduce" : "no-preference" });
+  page.setDefaultTimeout(4000);
+  let shot = "";
+  page.on("console", (m) => m.type() === "error" && errors.push(`${shot} ${width} ${m.text()}`));
+  page.on("pageerror", (e) => errors.push(`${shot} ${width} ${e.message}`));
+  for (const [name, query, steps] of SHOTS) {
+    if (only && !only.includes(name)) continue;
+    shot = name;
+    try {
+      await page.goto(`${base}${query}`);
+      await page.waitForTimeout(400);
+      for (const step of steps) {
+        await step(page);
+        await page.waitForTimeout(300);
+      }
+      await page.screenshot({ path: `${out}/${name}-${width}.png` });
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      if (wide) errors.push(`${name} ${width} horizontal scroll`);
+    } catch (e) {
+      errors.push(`${name} ${width} ${e.message.split("\n")[0]}`);
+    }
   }
   await page.close();
 }
