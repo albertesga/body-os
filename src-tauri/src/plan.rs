@@ -96,7 +96,7 @@ impl AppState {
     }
 
     /// Saves the generated A and B (new versions if they exist) and, when there is no
-    /// weekly pattern yet, proposes one with A and B on spaced available days.
+    /// weekly pattern yet, proposes one alternating A and B on spaced available days.
     pub fn apply_training_plan(&self, today: &str, now: &str) -> Result<PlanOverview, AppError> {
         let today = CivilDate::parse_field(today, "today")?;
         let (plan, days) =
@@ -127,19 +127,19 @@ impl AppState {
             }
         }
         if db.weekly_pattern()?.is_empty() {
-            // A goes on the first proposed day and B on the second, whichever exists.
-            let pattern: Vec<PatternSlot> = ids
+            // A, B and, with a third day, A again. A missing routine leaves its day free.
+            let pattern: Vec<PatternSlot> = days
                 .iter()
-                .map(|(kind, id)| PatternSlot {
-                    weekday: if *kind == RoutineKind::B {
-                        days.1
-                    } else {
-                        days.0
-                    },
-                    kind: EntryKind::Strength,
-                    routine_id: Some(*id),
-                    title: None,
-                    duration_s: None,
+                .zip([RoutineKind::A, RoutineKind::B, RoutineKind::A])
+                .filter_map(|(day, kind)| {
+                    let (_, id) = ids.iter().find(|(k, _)| *k == kind)?;
+                    Some(PatternSlot {
+                        weekday: *day,
+                        kind: EntryKind::Strength,
+                        routine_id: Some(*id),
+                        title: None,
+                        duration_s: None,
+                    })
                 })
                 .collect();
             db.save_weekly_pattern(&pattern, today, now)?;
@@ -475,6 +475,11 @@ pub(crate) mod tests {
     use body_os_storage::Db;
 
     pub(crate) fn state_with_profile(goal: GoalId, max_s: u32) -> AppState {
+        let days = [Weekday::Monday, Weekday::Wednesday, Weekday::Thursday];
+        state_with_days(goal, max_s, &days)
+    }
+
+    fn state_with_days(goal: GoalId, max_s: u32, days: &[Weekday]) -> AppState {
         let s = AppState::new(Db::open_in_memory());
         s.save_user_profile(
             UserProfileInput {
@@ -488,7 +493,7 @@ pub(crate) mod tests {
                 equipment: vec![EquipmentId::FullGym],
                 goals: vec![goal],
                 primary_goal: goal,
-                available_days: vec![Weekday::Monday, Weekday::Wednesday, Weekday::Thursday],
+                available_days: days.to_vec(),
                 preferred_session_duration_s: max_s.min(3600),
                 max_session_duration_s: max_s,
             },
@@ -756,19 +761,40 @@ pub(crate) mod tests {
         };
         let profile = s.db().unwrap().get_profile().unwrap().unwrap();
         let days = propose_strength_days(&profile.available_days);
-        let day_of = |id: u32| {
-            pattern
-                .iter()
-                .find(|p| p.routine_id == Some(id))
-                .unwrap()
-                .weekday
-        };
-        assert_eq!(day_of(id_of(RoutineKind::A)), days.0);
-        assert_eq!(day_of(id_of(RoutineKind::B)), days.1);
+        let slots: Vec<_> = pattern.iter().map(|p| (p.weekday, p.routine_id)).collect();
+        let (a, b) = (id_of(RoutineKind::A), id_of(RoutineKind::B));
+        let expected: Vec<_> = days
+            .iter()
+            .copied()
+            .zip([Some(a), Some(b), Some(a)])
+            .collect();
+        assert_eq!(slots, expected);
         // Adults with a strength goal get the screening note in the preview.
         let preview = s.preview_training_plan().unwrap();
         assert_eq!(preview.goal, GoalId::Strength);
         assert!(!preview.notes.is_empty());
+    }
+
+    #[test]
+    fn three_spaced_days_alternate_a_and_b() {
+        let days = [Weekday::Monday, Weekday::Wednesday, Weekday::Friday];
+        let s = state_with_days(GoalId::Hypertrophy, 5400, &days);
+        s.apply_training_plan("2026-12-07", "t1").unwrap();
+        let d = |x: &str| CivilDate::parse(x).unwrap();
+        let week: Vec<_> = s
+            .db()
+            .unwrap()
+            .calendar_entries(d("2026-12-07"), d("2026-12-14"))
+            .unwrap()
+            .into_iter()
+            .map(|e| (e.date, e.title))
+            .collect();
+        let expected = [
+            ("2026-12-07", "Workout A"),
+            ("2026-12-09", "Workout B"),
+            ("2026-12-11", "Workout A"),
+        ];
+        assert_eq!(week, expected.map(|(a, b)| (a.into(), b.into())));
     }
 
     #[test]

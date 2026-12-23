@@ -193,10 +193,11 @@ fn iso(w: Weekday) -> u32 {
     Weekday::ALL.iter().position(|x| *x == w).unwrap() as u32 + 1
 }
 
-/// Two training days from the available ones, as far apart as possible (circular
-/// week), earliest first on ties. Fewer than two available days: Monday and
-/// Thursday fill the gap (heuristic).
-pub fn propose_strength_days(available: &[Weekday]) -> (Weekday, Weekday) {
+/// Training days from the available ones: three when three of them leave a free day
+/// in between (circular week), else two, always as far apart as possible and earliest
+/// first on ties. Fewer than two available days: Monday and Thursday fill the gap.
+/// Heuristic: the only requirement is the minimum of two sessions a week.
+pub fn propose_strength_days(available: &[Weekday]) -> Vec<Weekday> {
     let mut days: Vec<u32> = available.iter().map(|w| iso(*w)).collect();
     days.sort_unstable();
     days.dedup();
@@ -209,18 +210,43 @@ pub fn propose_strength_days(available: &[Weekday]) -> (Weekday, Weekday) {
             days.sort_unstable();
         }
     }
-    let mut best = (0, days[0], days[1]);
+    // Shortest gap between consecutive chosen days, Sunday to Monday included.
+    let shortest_gap = |chosen: &[u32]| {
+        let wrap = 7 - chosen[chosen.len() - 1] + chosen[0];
+        chosen
+            .windows(2)
+            .map(|w| w[1] - w[0])
+            .chain([wrap])
+            .min()
+            .unwrap_or(0)
+    };
+    // The first of the most spaced ones: candidates come earliest first.
+    let most_spaced = |candidates: Vec<Vec<u32>>, min_gap: u32| {
+        candidates
+            .into_iter()
+            .map(|c| (shortest_gap(&c), c))
+            .filter(|(gap, _)| *gap >= min_gap)
+            .fold(None, |best: Option<(u32, Vec<u32>)>, x| match best {
+                Some(b) if b.0 >= x.0 => Some(b),
+                _ => Some(x),
+            })
+            .map(|(_, c)| c)
+    };
+    let (mut pairs, mut triples) = (Vec::new(), Vec::new());
     for (i, a) in days.iter().enumerate() {
-        for b in &days[i + 1..] {
-            let gap = b - a;
-            let score = gap.min(7 - gap);
-            if score > best.0 {
-                best = (score, *a, *b);
+        for (j, b) in days.iter().enumerate().skip(i + 1) {
+            pairs.push(vec![*a, *b]);
+            for c in &days[j + 1..] {
+                triples.push(vec![*a, *b, *c]);
             }
         }
     }
-    let wd = |n: u32| Weekday::ALL[(n - 1) as usize];
-    (wd(best.1), wd(best.2))
+    most_spaced(triples, 2)
+        .or_else(|| most_spaced(pairs, 1))
+        .unwrap_or_default()
+        .into_iter()
+        .map(|n| Weekday::ALL[(n - 1) as usize])
+        .collect()
 }
 
 /// Dated occurrences of the pattern from `from` (inclusive) to the end of the
@@ -345,16 +371,34 @@ mod tests {
 
     #[test]
     fn proposes_spaced_days() {
+        // Wednesday and Thursday are back to back: two days are enough.
         assert_eq!(
             propose_strength_days(&[Monday, Wednesday, Thursday]),
-            (Monday, Thursday)
+            [Monday, Thursday]
         );
         assert_eq!(
             propose_strength_days(&[Tuesday, Wednesday]),
-            (Tuesday, Wednesday)
+            [Tuesday, Wednesday]
         );
-        assert_eq!(propose_strength_days(&[]), (Monday, Thursday));
-        assert_eq!(propose_strength_days(&[Saturday]), (Monday, Saturday));
+        assert_eq!(propose_strength_days(&[]), [Monday, Thursday]);
+        assert_eq!(propose_strength_days(&[Saturday]), [Monday, Saturday]);
+    }
+
+    #[test]
+    fn proposes_three_days_when_each_leaves_a_free_day() {
+        assert_eq!(
+            propose_strength_days(&[Friday, Monday, Wednesday]),
+            [Monday, Wednesday, Friday]
+        );
+        assert_eq!(
+            propose_strength_days(Weekday::ALL),
+            [Monday, Wednesday, Friday]
+        );
+        // Sunday and Monday are back to back too.
+        assert_eq!(
+            propose_strength_days(&[Monday, Wednesday, Sunday]),
+            [Wednesday, Sunday]
+        );
     }
 
     #[test]
