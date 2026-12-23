@@ -1,0 +1,54 @@
+## ADDED Requirements
+
+### Requirement: Clips locales en bucle
+Los ejercicios con clip empaquetado SHALL mostrarlo en bucle y sin sonido en Hoy, la sesión y la
+ficha, en lugar de la ilustración animada. MUST funcionar sin conexión.
+
+#### Scenario: Sin conexión
+- **WHEN** el usuario abre la sentadilla trasera sin conexión
+- **THEN** ve el clip en movimiento
+
+#### Scenario: Movimiento reducido
+- **WHEN** el sistema pide reducir el movimiento
+- **THEN** el clip aparece parado, con un botón para reproducirlo
+
+### Requirement: Tutorial de YouTube bajo demanda
+La ficha y la sesión SHALL ofrecer "Ver tutorial" si el ejercicio tiene un vídeo revisado, con su
+título y canal. La app MUST NOT conectarse a YouTube antes de que el usuario lo pulse y MUST
+avisar de que se abre contenido de YouTube.
+
+#### Scenario: Antes de pulsar
+- **WHEN** el usuario abre una ficha con tutorial
+- **THEN** no se hace ninguna petición de red
+
+#### Scenario: Reproducir
+- **WHEN** pulsa "Ver tutorial" con conexión
+- **THEN** el vídeo se reproduce dentro de la app
+
+#### Scenario: No carga
+- **WHEN** el vídeo no se puede reproducir o no hay conexión
+- **THEN** ve un mensaje y "Abrir en el navegador", y la ficha sigue funcionando
+
+#### Scenario: Desactivado
+- **WHEN** el usuario desactiva los vídeos de internet en Ajustes
+- **THEN** no aparece "Ver tutorial" en ninguna pantalla
+
+### Requirement: Página puente mínima
+El servidor local SHALL escuchar solo en la interfaz de bucle local y responder solo a vídeos del
+catálogo. MUST rechazar cualquier otra ruta, método o cabecera Host.
+
+#### Scenario: Id desconocido
+- **WHEN** se pide un vídeo que no está en el catálogo
+- **THEN** responde 404 sin contenido del catálogo
+
+#### Scenario: Host ajeno
+- **WHEN** la petición llega con `Host: example.com`
+- **THEN** se rechaza
+
+### Requirement: Metadatos de vídeo en el catálogo
+Cada clip SHALL declarar archivo y atribución completa, y cada tutorial, id de 11 caracteres,
+título, canal, idioma y fecha de revisión.
+
+#### Scenario: Id mal formado
+- **WHEN** un tutorial tiene un id que no es de 11 caracteres válidos
+- **THEN** el test del catálogo falla

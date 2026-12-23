@@ -1,0 +1,38 @@
+## ADDED Requirements
+
+### Requirement: Catálogo ampliado
+El catálogo SHALL incluir al menos 150 ejercicios, conservar todos los ids publicados antes y
+tener en cada ejercicio nuevo ilustración con licencia, técnica, músculos y al menos una
+alternativa más fácil o equivalente.
+
+#### Scenario: Ids conservados
+- **WHEN** se compara con la lista de los 116 ids anteriores
+- **THEN** todos siguen presentes
+
+#### Scenario: Ejercicio nuevo completo
+- **WHEN** se valida un ejercicio añadido en esta versión
+- **THEN** tiene al menos una imagen y una variante o regresión existente
+
+### Requirement: Propuestas automáticas prudentes
+La generación del plan MUST NOT proponer por su cuenta los ejercicios nuevos de potencia o alta
+exigencia; el usuario puede elegirlos.
+
+#### Scenario: Plan de un principiante
+- **WHEN** un principiante sin selección genera su plan
+- **THEN** no aparece ningún ejercicio de nivel avanzado añadido en esta versión
+
+## MODIFIED Requirements
+
+### Requirement: Metadatos de imagen en el catálogo
+Cada imagen del catálogo SHALL declarar archivo, papel (`start`, `end` o `single`), coincidencia
+(`exact` o `similar`) y atribución (autor, nombre y URL https de la fuente, licencia, URL de la
+licencia y cambios hechos). El archivo MUST existir en `data/exercises/media/` y los papeles
+MUST formar `single`, `start` o `start` + `end`. Las imágenes `similar` MUST llevar nota.
+
+#### Scenario: Archivo ausente
+- **WHEN** una entrada `media` apunta a un archivo que no existe
+- **THEN** el test del catálogo falla
+
+#### Scenario: Tamaño acotado
+- **WHEN** se suman las imágenes de `data/exercises/media/`
+- **THEN** el total no supera 4 MB
