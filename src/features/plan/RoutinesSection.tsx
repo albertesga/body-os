@@ -151,6 +151,14 @@ export function RoutinesSection(props: {
         </p>
       )}
 
+      {plan && !preview && plan.notes.length > 0 && (
+        <aside className="health-note" aria-label="Antes de empezar">
+          {plan.notes.map((n) => (
+            <p key={n}>{n}</p>
+          ))}
+        </aside>
+      )}
+
       {preview && (
         <section className="sheet preview" aria-label="Vista previa del plan">
           <h2>Vista previa</h2>
@@ -298,11 +306,20 @@ export function RoutinesSection(props: {
                     <ItemDetail key={`${it.exercise_id}-${i}`} ex={it} name={nameOf(it.exercise_id)} base={r.suggestions[i]} />
                   ))}
                 </ol>
+                {r.empty_slots.map((s) => (
+                  <p key={s.slot} className="muted small">
+                    {SLOT_LABELS[s.slot]}: {s.reason}
+                  </p>
+                ))}
               </details>
             </article>
           );
         })}
       </div>
+
+      {plan && plan.unused_exercises.length > 0 && (
+        <p className="muted small">Los has elegido, pero no tienen sitio en estas sesiones: {plan.unused_exercises.map(nameOf).join(", ")}.</p>
+      )}
 
       {plan && (
         <details className="fold" role="group" aria-label="Nueva sesión">

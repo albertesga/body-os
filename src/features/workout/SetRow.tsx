@@ -3,10 +3,8 @@ import type { SetInput } from "../../ipc/bindings/SetInput";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import type { WorkoutSet } from "../../ipc/bindings/WorkoutSet";
 import { formatNumber, incrementInUnit, parseNumber, toDisplay } from "../../shared/units";
+import type { Autosave } from "./autosave";
 import { PAIN_ADVICE } from "./labels";
-
-/** Autosave delay after the last keystroke (spec: at most 1 s). */
-export const AUTOSAVE_MS = 800;
 
 type Fields = {
   load: string;
@@ -36,6 +34,8 @@ function fieldsOf(set: WorkoutSet, unit: WeightUnit): Fields {
     warmup: v.is_warmup,
   };
 }
+
+const sameFields = (a: Fields, b: Fields) => (Object.keys(a) as (keyof Fields)[]).every((k) => a[k] === b[k]);
 
 /** Builds the IPC input, or the name of the first field that is not a number. */
 function toInput(f: Fields, unit: WeightUnit): SetInput | string {
@@ -75,21 +75,31 @@ export function SetRow(props: {
   external: boolean;
   incrementKg: number;
   readOnly?: boolean;
+  /** Keeps the pending save even if this row goes away. */
+  autosave?: Autosave;
   onSave: (input: SetInput) => Promise<string | undefined>;
   onComplete: (input: SetInput) => Promise<string | undefined>;
   onDelete: () => void;
 }) {
   const { set, unit } = props;
-  const [f, setF] = useState<Fields>(() => fieldsOf(set, unit));
+  const stored = fieldsOf(set, unit);
+  const [f, setF] = useState<Fields>(stored);
+  const [seen, setSeen] = useState<Fields>(stored);
+  if (!sameFields(stored, seen)) {
+    setSeen(stored);
+    // Nothing typed here: take what Rust proposes after completing the set before.
+    if (sameFields(f, seen)) setF(stored);
+  }
   const [error, setError] = useState<string>();
   const [more, setMore] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // Mirrors `f` for handlers that run before the next render; written only in `change`.
+  // Mirrors `f` for handlers that run before the next render.
   const latest = useRef(f);
+  useEffect(() => {
+    latest.current = f;
+  }, [f]);
+  const saveKey = `set-${set.id}`;
   const done = set.completed_at !== null;
   const label = `Serie ${props.number}`;
-
-  useEffect(() => () => clearTimeout(timer.current), []);
 
   const save = async (next: Fields) => {
     const input = toInput(next, unit);
@@ -104,17 +114,16 @@ export function SetRow(props: {
     const next = { ...latest.current, ...patch };
     latest.current = next;
     setF(next);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => void save(next), AUTOSAVE_MS);
+    props.autosave?.schedule(saveKey, () => save(next));
   };
 
   const complete = async () => {
-    clearTimeout(timer.current);
     const input = toInput(latest.current, unit);
     if (typeof input === "string") {
       setError("Introduce un número válido.");
       return;
     }
+    await props.autosave?.settle(saveKey);
     setError(await props.onComplete(input));
   };
 

@@ -77,6 +77,53 @@ describe("GuidedWorkout", () => {
     expect(backend.callsTo("complete_workout_set")[0]!.args.input).toMatchObject({ load: 102.5, reps: 6, rir: 4 });
   });
 
+  it("saves what is typed without completing the set, also when leaving at once", async () => {
+    const { user, w, onExit } = setup();
+    const load = screen.getByLabelText("kg");
+    await user.clear(load);
+    await user.type(load, "62,5");
+    await user.click(screen.getByRole("button", { name: "2" }));
+    await user.click(screen.getByRole("button", { name: "Salir y seguir más tarde" }));
+    await waitFor(() => expect(onExit).toHaveBeenCalled());
+    const first = w.state.session!.exercises[0]!.sets[0]!;
+    expect(first).toMatchObject({ completed_at: null, values: { load_kg: 62.5, reps: 5, rir: 2 } });
+  });
+
+  it("proposes the set just done for the next one, and the accepted target before it", async () => {
+    const { user, w } = setup();
+    await user.click(screen.getByRole("button", { name: "Añadir 2,5 kg" }));
+    await user.click(done());
+    await user.click(await screen.findByRole("button", { name: "Seguir ya" }));
+    expect(await screen.findByLabelText("kg")).toHaveValue("102,5");
+    expect(w.state.session!.exercises[0]!.sets[1]!.values.load_kg).toBe(102.5);
+  });
+
+  it("uses the draft edited in the list, even if it was still waiting to be saved", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Ver lista" }));
+    const bench = await screen.findByRole("listitem", { name: "Press de banca con barra" });
+    await user.click(within(bench).getByRole("button", { name: "Restar 2,5 kg en Serie 1" }));
+    await user.click(screen.getByRole("button", { name: "Volver a la sesión guiada" }));
+    expect(await screen.findByLabelText("kg")).toHaveValue("97,5");
+  });
+
+  it("asks for seconds, not repetitions, in timed exercises", async () => {
+    const { user, backend } = setup({
+      prepare: (w) => {
+        const e = w.state.session!.exercises[0]!;
+        Object.assign(e, { planned: { ...e.planned, reps: null, duration_s: { min: 30, max: 45 } } });
+        for (const x of e.sets) Object.assign(x.values, { reps: null, load_kg: null });
+      },
+    });
+    expect(screen.getByText(/Aguanta entre 30 y 45 segundos/)).toBeInTheDocument();
+    expect(screen.getByLabelText("segundos")).toHaveValue("30");
+    expect(screen.queryByText(/Cuántas más/)).not.toBeInTheDocument();
+    await user.type(screen.getByLabelText("kg"), "0");
+    await user.click(done());
+    await screen.findByRole("timer");
+    expect(backend.callsTo("complete_workout_set")[0]!.args.input).toMatchObject({ reps: null, duration_s: 30 });
+  });
+
   it("reopens on the first pending set", () => {
     setup({
       prepare: (w) => {
@@ -103,6 +150,56 @@ describe("GuidedWorkout", () => {
     expect(w.state.session!.note).toContain("Dolor 4/10 en Press de banca con barra.");
   });
 
+  it("needs the number to skip because of pain and says when it could not be saved", async () => {
+    const { user } = setup({
+      prepare: (w) => {
+        w.handlers.save_workout_set = () => {
+          throw { kind: "unavailable", field: null, message: "No se ha podido guardar." };
+        };
+      },
+    });
+    await user.click(screen.getByRole("button", { name: "Me duele" }));
+    const pain = screen.getByRole("region", { name: "Me duele" });
+    const skip = within(pain).getByRole("button", { name: "Saltar este ejercicio" });
+    expect(skip).toBeDisabled();
+    await user.click(within(pain).getByRole("button", { name: "7" }));
+    expect(await within(pain).findByRole("alert")).toHaveTextContent("No se ha podido guardar.");
+    expect(skip).toBeDisabled();
+  });
+
+  it("proposes no increase for an exercise stopped by pain", async () => {
+    const { user } = setup({ last: { "barbell-bench-press": [values(100, 10)] } });
+    await user.click(done());
+    await user.click(await screen.findByRole("button", { name: "Seguir ya" }));
+    await user.click(await screen.findByRole("button", { name: "Me duele" }));
+    await user.click(screen.getByRole("button", { name: "7" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Saltar este ejercicio" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Saltar este ejercicio" }));
+    await waitFor(() => expect(exercise()).toHaveTextContent("Dominada prona"));
+    await user.click(screen.getByRole("button", { name: "Saltar" }));
+    const bench = await screen.findByRole("list", { name: "Ejercicios hechos" });
+    expect(bench).toHaveTextContent(/profesional sanitario/);
+    expect(bench).not.toHaveTextContent("102,5");
+  });
+
+  it("does not count as done a session where everything was skipped", async () => {
+    const { user, w, onExit } = setup();
+    await user.click(screen.getByRole("button", { name: "Saltar" }));
+    await waitFor(() => expect(exercise()).toHaveTextContent("Dominada prona"));
+    await user.click(screen.getByRole("button", { name: "Saltar" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "No has hecho ninguna serie" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Salir sin entrenar" }));
+    await waitFor(() => expect(onExit).toHaveBeenCalled());
+    expect(w.state.closed[0]).toMatchObject({ status: "cancelled" });
+  });
+
+  it("keeps the focus inside when the button that was pressed goes away", async () => {
+    const { user } = setup();
+    await user.click(done());
+    await screen.findByRole("timer");
+    expect(screen.getByRole("dialog")).toContainElement(document.activeElement as HTMLElement);
+  });
+
   it("changes an exercise for a drawn alternative", async () => {
     const { user, w } = setup();
     await user.click(await screen.findByRole("button", { name: "Cambiar ejercicio" }));
@@ -117,7 +214,7 @@ describe("GuidedWorkout", () => {
     await user.click(screen.getByRole("button", { name: "Ver lista" }));
     expect(await screen.findByRole("listitem", { name: "Dominada prona" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Volver a la sesión guiada" }));
-    expect(done()).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Serie hecha" })).toBeInTheDocument();
   });
 
   it("ends with the summary and the progression decisions, and closes the session", async () => {
@@ -138,7 +235,7 @@ describe("GuidedWorkout", () => {
   it("leaves without losing anything", async () => {
     const { user, w, onExit } = setup();
     await user.click(screen.getByRole("button", { name: "Salir y seguir más tarde" }));
-    expect(onExit).toHaveBeenCalled();
+    await waitFor(() => expect(onExit).toHaveBeenCalled());
     expect(w.state.session).not.toBeNull();
   });
 });

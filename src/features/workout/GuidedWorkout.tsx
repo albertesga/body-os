@@ -13,6 +13,7 @@ import { sessionName } from "../../shared/labels";
 import { formatDuration, formatNumber, incrementInUnit, parseNumber, toDisplay } from "../../shared/units";
 import { zoneOf, type Zone } from "../../shared/zones";
 import { ExerciseLayer } from "../exercises/ExerciseLayer";
+import { Autosave } from "./autosave";
 import { completedSets, goalText, isTimed, pendingSet, position, startValues, type Position } from "./guided";
 import { PAIN_ADVICE } from "./labels";
 import { remainingS } from "./RestTimerBar";
@@ -35,10 +36,12 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
   const [swapping, setSwapping] = useState(false);
   const [error, setError] = useState<string>();
   const [t, setT] = useState(now);
+  const [autosave] = useState(() => new Autosave());
 
   useEffect(() => {
     api.getExerciseLibrary().then((l) => setExercises(l.exercises), () => setExercises([]));
   }, []);
+  useEffect(() => () => void autosave.flush(), [autosave]);
   useEffect(() => {
     const id = setInterval(() => setT(now()), 1000);
     return () => clearInterval(id);
@@ -60,6 +63,25 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
     } catch (e) {
       setError(errorMessage(e));
       return false;
+    }
+  };
+  /** Nothing typed is lost: what is waiting is saved before leaving. */
+  const exit = async () => {
+    await autosave.flush();
+    props.onExit();
+  };
+  const backToGuided = async () => {
+    await autosave.flush();
+    const w = await api.getActiveWorkout().catch(() => null);
+    if (w) setView(w);
+    setMode("guided");
+  };
+  const discard = async () => {
+    try {
+      await api.cancelWorkout();
+      props.onExit();
+    } catch (e) {
+      setError(errorMessage(e));
     }
   };
   const onClosed = async (id: number) => {
@@ -84,16 +106,8 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
   const title = sessionName(view.session.title);
   if (mode === "list")
     return (
-      <Layer label={`${title}: lista completa`} closeLabel="Salir y seguir más tarde" onClose={props.onExit}>
-        <WorkoutScreen
-          initial={view}
-          now={props.now}
-          onClosed={(id) => void onClosed(id)}
-          onGuided={(v) => {
-            setView(v);
-            setMode("guided");
-          }}
-        />
+      <Layer label={`${title}: lista completa`} closeLabel="Salir y seguir más tarde" onClose={() => void exit()}>
+        <WorkoutScreen initial={view} now={props.now} autosave={autosave} onClosed={(id) => void onClosed(id)} onGuided={() => void backToGuided()} />
       </Layer>
     );
 
@@ -105,7 +119,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
   );
   if (!at)
     return (
-      <Layer label={title} closeLabel="Salir y seguir más tarde" onClose={props.onExit}>
+      <Layer label={title} closeLabel="Salir y seguir más tarde" onClose={() => void exit()}>
         <SessionReview
           view={view}
           byId={byId}
@@ -113,6 +127,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
           onDecide={(id, decision, load, reps) => run(() => api.decideProgression(id, decision, load, view.unit, reps))}
           onList={() => setMode("list")}
           onFinish={() => void finish()}
+          onDiscard={() => void discard()}
         />
         {errorNote}
       </Layer>
@@ -122,7 +137,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
   const left = timer ? remainingS(timer, t) : 0;
   if (timer && left > 0)
     return (
-      <Layer label="Descanso" closeLabel="Salir y seguir más tarde" onClose={props.onExit} className="guided">
+      <Layer label="Descanso" closeLabel="Salir y seguir más tarde" onClose={() => void exit()} className="guided">
         <section className="guided-full" data-zone={zoneFor(at.exercise)} aria-label="Descanso">
           <p>Descansa</p>
           <p className="rest-clock" role="timer">
@@ -135,8 +150,11 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
             <button type="button" className="btn btn-on btn-xl" onClick={() => void run(() => api.controlRestTimer({ type: "skip" }))}>
               Seguir ya
             </button>
-            <button type="button" className="btn btn-outline" onClick={() => void run(() => api.controlRestTimer({ type: "adjust", steps: 2 }))}>
-              +30 s
+            <button type="button" className="btn btn-outline" aria-label="Restar 15 segundos" onClick={() => void run(() => api.controlRestTimer({ type: "adjust", steps: -1 }))}>
+              −15 s
+            </button>
+            <button type="button" className="btn btn-outline" aria-label="Sumar 15 segundos" onClick={() => void run(() => api.controlRestTimer({ type: "adjust", steps: 1 }))}>
+              +15 s
             </button>
           </div>
           <button type="button" className="btn-text" onClick={() => setMode("list")}>
@@ -149,7 +167,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
 
   const exercise = byId.get(at.exercise.exercise_id);
   return (
-    <Layer label={`${title}: ${at.exercise.exercise_name}`} closeLabel="Salir y seguir más tarde" onClose={props.onExit} className="guided">
+    <Layer label={`${title}: ${at.exercise.exercise_name}`} closeLabel="Salir y seguir más tarde" onClose={() => void exit()} className="guided">
       <nav className="guided-top" aria-label="Ejercicios de la sesión">
         {view.session.exercises.map((e, i) => {
           const done = completedSets(e).length;
@@ -177,10 +195,13 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
           at={at}
           view={view}
           error={error}
+          restOver={!!timer && left === 0}
+          autosave={autosave}
+          onSave={(input) => run(() => api.saveWorkoutSet(at.set.id, input))}
           onComplete={(input) => run(() => api.completeWorkoutSet(at.set.id, input))}
-          onPain={(input) => run(() => api.saveWorkoutSet(at.set.id, input))}
           onSkip={async (pain) => {
-            // A draft set is dropped when the session ends: keep the pain in the note too.
+            // Rust keeps the pain with the sets already done; the note says it in words, also
+            // when the exercise ends without any.
             if (pain !== null) {
               const line = `Dolor ${pain}/10 en ${at.exercise.exercise_name}.`;
               const note = [view.session.note, line].filter(Boolean).join(" ");
@@ -189,7 +210,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
             await run(() => api.skipWorkoutExercise(at.exercise.id, true));
           }}
           onHow={exercise ? () => setSheet(exercise.id) : undefined}
-          onSwap={completedSets(at.exercise).length === 0 ? () => setSwapping(true) : undefined}
+          onSwap={() => setSwapping(true)}
           onList={() => setMode("list")}
         />
       </div>
@@ -208,17 +229,21 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
   );
 }
 
+type Dials = { load: string; amount: string; effort: number | null };
+
 const setNumber = (at: Position) => at.exercise.sets.indexOf(at.set) + 1;
 
 function SetPanel(props: {
   at: Position;
   view: WorkoutView;
   error?: string;
+  restOver: boolean;
+  autosave: Autosave;
+  onSave: (input: SetInput) => Promise<boolean>;
   onComplete: (input: SetInput) => Promise<boolean>;
-  onPain: (input: SetInput) => Promise<boolean>;
   onSkip: (pain: number | null) => Promise<void>;
   onHow?: () => void;
-  onSwap?: () => void;
+  onSwap: () => void;
   onList: () => void;
 }) {
   const { exercise, set } = props.at;
@@ -226,39 +251,61 @@ function SetPanel(props: {
   const detail = props.view.details.find((d) => d.workout_exercise_id === exercise.id);
   const external = detail?.external_load ?? true;
   const timed = isTimed(exercise.planned);
-  const [initial] = useState(() => startValues(exercise, set, detail));
-  const [load, setLoad] = useState(initial.load_kg === null ? "" : formatNumber(toDisplay(initial.load_kg, unit)));
-  const [amount, setAmount] = useState(String((timed ? initial.duration_s : initial.reps) ?? ""));
-  const [effort, setEffort] = useState<number | null>(null);
+  const [initial] = useState(() => startValues(exercise, set));
+  const [dials, setDials] = useState<Dials>({
+    load: initial.load_kg === null ? "" : formatNumber(toDisplay(initial.load_kg, unit)),
+    amount: String((timed ? initial.duration_s : initial.reps) ?? ""),
+    effort: set.values.rir,
+  });
+  const { load, amount, effort } = dials;
   const [pain, setPain] = useState<number | null>(set.values.pain);
   const [askPain, setAskPain] = useState(false);
   const [showLoad, setShowLoad] = useState(external || (initial.load_kg ?? 0) > 0);
+  const saveKey = `set-${set.id}`;
+  const started = completedSets(exercise).length > 0;
   const [invalid, setInvalid] = useState<string>();
   const [busy, setBusy] = useState(false);
   const step = incrementInUnit(detail?.increment_kg ?? 2.5, unit);
+  /** "4 o más" also covers a higher RIR written in the list. */
+  const pressed = (value: number) => effort !== null && Math.min(effort, 4) === value;
   const noLoad = external && load.trim() === "";
 
-  /** The values as typed, or undefined (with a message) when they are not numbers. */
-  const input = (painValue: number | null): SetInput | undefined => {
-    const l = showLoad ? parseNumber(load) : null;
-    const a = parseNumber(amount);
-    if (l === undefined || a === undefined || (a !== null && !Number.isInteger(a))) {
-      setInvalid("Introduce un número válido.");
-      return undefined;
-    }
-    setInvalid(undefined);
+  /** The values as typed, or undefined when they are not numbers. */
+  const read = (d: Dials, painValue: number | null): SetInput | undefined => {
+    const l = showLoad ? parseNumber(d.load) : null;
+    const a = parseNumber(d.amount);
+    if (l === undefined || a === undefined || (a !== null && !Number.isInteger(a))) return undefined;
     return {
       load: l,
       unit,
       reps: timed ? set.values.reps : a,
       duration_s: timed ? a : set.values.duration_s,
-      rir: effort,
+      rir: d.effort,
       rpe: set.values.rpe,
       rest_s: set.values.rest_s,
       pain: painValue,
       note: set.values.note,
       is_warmup: set.values.is_warmup,
     };
+  };
+  /** Changes a dial and saves it shortly after, like the list does. */
+  const change = (patch: Partial<Dials>) => {
+    const next = { ...dials, ...patch };
+    setDials(next);
+    setInvalid(undefined);
+    const i = read(next, pain);
+    if (i) props.autosave.schedule(saveKey, () => props.onSave(i));
+    else props.autosave.cancel(saveKey);
+  };
+  /** Sends the values now; says so when they are not numbers. */
+  const send = (painValue: number | null, op: (i: SetInput) => Promise<unknown>) => {
+    const i = read(dials, painValue);
+    setInvalid(i ? undefined : "Introduce un número válido.");
+    if (!i) return;
+    void busyWhile(async () => {
+      await props.autosave.settle(saveKey);
+      await op(i);
+    });
   };
   const busyWhile = async (op: () => Promise<unknown>) => {
     setBusy(true);
@@ -267,9 +314,16 @@ function SetPanel(props: {
   };
   const bump = (text: string, delta: number) => formatNumber(Math.max(0, Math.round(((parseNumber(text) ?? 0) + delta) * 100) / 100));
 
+  const problem = (invalid ?? props.error) && (
+    <p className="banner banner-error" role="alert">
+      {invalid ?? props.error}
+    </p>
+  );
+
   return (
     <div className="split-info">
       <div>
+        {props.restOver && <p role="status">Descanso terminado</p>}
         <h1>{exercise.exercise_name}</h1>
         <p className="guided-goal">
           Serie {setNumber(props.at)} de {exercise.sets.length}. {goalText(exercise.planned)}
@@ -286,10 +340,8 @@ function SetPanel(props: {
                   key={n}
                   type="button"
                   aria-pressed={pain === n}
-                  onClick={() => {
-                    const i = input(n);
-                    if (i) void busyWhile(async () => (await props.onPain(i)) && setPain(n));
-                  }}
+                  disabled={busy}
+                  onClick={() => send(n, async (i) => (await props.onSave(i)) && setPain(n))}
                 >
                   {n}
                 </button>
@@ -299,8 +351,10 @@ function SetPanel(props: {
           <p className="banner banner-warn" role="note">
             {PAIN_ADVICE}
           </p>
+          {problem}
+          {!pain && <p className="muted small">Elige un número: así queda apuntado y no te propondremos subir en este ejercicio.</p>}
           <div className="row">
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void busyWhile(() => props.onSkip(pain))}>
+            <button type="button" className="btn btn-primary" disabled={busy || !pain} onClick={() => void busyWhile(() => props.onSkip(pain))}>
               Saltar este ejercicio
             </button>
             <button type="button" className="btn-text" onClick={() => setAskPain(false)}>
@@ -314,12 +368,12 @@ function SetPanel(props: {
             {showLoad && (
               <div className="dial">
                 <label htmlFor="guided-load">{external ? unit : `${unit} de lastre`}</label>
-                <input id="guided-load" inputMode="decimal" value={load} placeholder="¿?" onChange={(e) => setLoad(e.target.value)} />
+                <input id="guided-load" inputMode="decimal" value={load} placeholder="¿?" onChange={(e) => change({ load: e.target.value })} />
                 <div className="dial-steps">
-                  <button type="button" aria-label={`Quitar ${formatNumber(step)} ${unit}`} onClick={() => setLoad(bump(load, -step))}>
+                  <button type="button" aria-label={`Quitar ${formatNumber(step)} ${unit}`} onClick={() => change({ load: bump(load, -step) })}>
                     −
                   </button>
-                  <button type="button" aria-label={`Añadir ${formatNumber(step)} ${unit}`} onClick={() => setLoad(bump(load, step))}>
+                  <button type="button" aria-label={`Añadir ${formatNumber(step)} ${unit}`} onClick={() => change({ load: bump(load, step) })}>
                     +
                   </button>
                 </div>
@@ -327,12 +381,12 @@ function SetPanel(props: {
             )}
             <div className="dial">
               <label htmlFor="guided-amount">{timed ? "segundos" : "repeticiones"}</label>
-              <input id="guided-amount" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <input id="guided-amount" inputMode="numeric" value={amount} onChange={(e) => change({ amount: e.target.value })} />
               <div className="dial-steps">
-                <button type="button" aria-label={timed ? "Quitar 5 segundos" : "Quitar 1 repetición"} onClick={() => setAmount(bump(amount, timed ? -5 : -1))}>
+                <button type="button" aria-label={timed ? "Quitar 5 segundos" : "Quitar 1 repetición"} onClick={() => change({ amount: bump(amount, timed ? -5 : -1) })}>
                   −
                 </button>
-                <button type="button" aria-label={timed ? "Añadir 5 segundos" : "Añadir 1 repetición"} onClick={() => setAmount(bump(amount, timed ? 5 : 1))}>
+                <button type="button" aria-label={timed ? "Añadir 5 segundos" : "Añadir 1 repetición"} onClick={() => change({ amount: bump(amount, timed ? 5 : 1) })}>
                   +
                 </button>
               </div>
@@ -344,26 +398,19 @@ function SetPanel(props: {
               <legend>¿Cuántas más podrías haber hecho? (opcional)</legend>
               <div className="choice-row">
                 {EFFORT.map(([label, value]) => (
-                  <button key={value} type="button" aria-pressed={effort === value} onClick={() => setEffort(effort === value ? null : value)}>
+                  <button key={value} type="button" aria-pressed={pressed(value)} onClick={() => change({ effort: pressed(value) ? null : value })}>
                     {label}
                   </button>
                 ))}
               </div>
             </fieldset>
           )}
-          {(invalid ?? props.error) && (
-            <p className="banner banner-error" role="alert">
-              {invalid ?? props.error}
-            </p>
-          )}
+          {problem}
           <button
             type="button"
             className="btn-go"
             disabled={busy || noLoad}
-            onClick={() => {
-              const i = input(pain);
-              if (i) void busyWhile(() => props.onComplete(i));
-            }}
+            onClick={() => send(pain, props.onComplete)}
           >
             Serie hecha
           </button>
@@ -373,11 +420,15 @@ function SetPanel(props: {
                 Cómo se hace
               </button>
             )}
-            {props.onSwap && (
-              <button type="button" className="btn-text" onClick={props.onSwap}>
-                Cambiar ejercicio
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn-text"
+              disabled={started}
+              title={started ? "Ya has hecho una serie. Salta este ejercicio y añade otro desde la lista." : undefined}
+              onClick={props.onSwap}
+            >
+              Cambiar ejercicio
+            </button>
             <button type="button" className="btn-text" onClick={() => setAskPain(true)}>
               Me duele
             </button>

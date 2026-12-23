@@ -61,7 +61,7 @@ function EntryCard(props: {
         <span className="entry-title">{name}</span>
         {!props.compact && (
           <span className="small">
-            {e.status !== "pending" ? STATUS_LABELS[e.status] : e.planned_duration_s ? `${Math.round(e.planned_duration_s / 60)} min` : e.kind === "strength" ? "" : ENTRY_KIND_LABELS[e.kind]}
+            {[e.kind !== "strength" && ENTRY_KIND_LABELS[e.kind], e.status !== "pending" ? STATUS_LABELS[e.status] : e.planned_duration_s && `${Math.round(e.planned_duration_s / 60)} min`].filter(Boolean).join(", ")}
           </span>
         )}
         {props.workout?.partial && <span className="small">Registro parcial</span>}

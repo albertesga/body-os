@@ -14,7 +14,7 @@ import { ExerciseArt } from "../../shared/ExerciseArt";
 import { useLoad } from "../../shared/useLoad";
 import { ChallengePath } from "./ChallengePath";
 import { GoalDetailView, GoalPath } from "./GoalDetailView";
-import { CATEGORY_LABELS, LEVEL_LABELS, STATUS_LABELS, instantText, levelText, nextText, remainingText } from "./labels";
+import { CATEGORY_LABELS, LEVEL_LABELS, PRIORITY_LABELS, STATUS_LABELS, instantText, levelText, nextText, remainingText } from "./labels";
 import { NewGoalForm } from "./NewGoalForm";
 import { goalVisual, mainGoal, skillVisual, templateVisual, type Visual } from "./visual";
 
@@ -25,6 +25,7 @@ function GoalCard(props: { s: GoalSummary; look: Visual; onOpen: () => void }) {
   const g = s.goal;
   const level = levelText(s);
   const next = nextText(s);
+  const isOpen = g.status === "active" || g.status === "paused";
   return (
     <li className="goal-card" data-status={g.status} data-zone={look.zone}>
       <button type="button" className="goal-card-head" onClick={props.onOpen} aria-label={`Abrir ${g.title}`}>
@@ -40,6 +41,13 @@ function GoalCard(props: { s: GoalSummary; look: Visual; onOpen: () => void }) {
           </span>
           {g.status !== "completed" && <GoalPath s={s} />}
           <span className="goal-card-facts small">
+            {isOpen && s.remaining.total_phases > 0 && (
+              <span>
+                {remainingText(s.remaining)}
+                {s.skill && s.progress_pct !== null && ` · ${Math.round(s.progress_pct)} %`}
+              </span>
+            )}
+            {isOpen && <span>Prioridad {PRIORITY_LABELS[g.priority].toLowerCase()}</span>}
             {level && g.status !== "completed" && <span>Vas por: {level}</span>}
             {g.kind !== "skill" && s.target_name && <span>{s.target_name}</span>}
             {next && g.status !== "completed" && <span>Lo siguiente: {next}</span>}
@@ -60,7 +68,10 @@ function GoalHero(props: { s: GoalSummary; look: Visual; onOpen: () => void }) {
     <button type="button" className="goal-hero" data-zone={look.zone} aria-label={`Abrir ${s.goal.title}`} onClick={props.onOpen}>
       <span className="goal-hero-text">
         <span className="display">{s.goal.title}</span>
-        <span>{remainingText(s.remaining)}</span>
+        <span>
+          {remainingText(s.remaining)}
+          {s.progress_pct !== null && ` · ${Math.round(s.progress_pct)} %`}
+        </span>
         <GoalPath s={s} />
         {next && <span>Lo siguiente: {next}</span>}
       </span>
@@ -121,7 +132,9 @@ function Catalogue(props: {
           );
         })}
         {templates.map((t) => {
-          const active = props.open.find((g) => t.options.some((o) => o.ref_id === g.goal.target_ref?.ref_id));
+          // With several options (an exercise or a test), the others can still be started.
+          const taken = props.open.filter((g) => t.options.some((o) => o.ref_id === g.goal.target_ref?.ref_id));
+          const active = taken.length >= t.options.length ? taken[0] : undefined;
           return tile(
             `t-${t.id}`,
             t.name.es,

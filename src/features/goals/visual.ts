@@ -37,9 +37,7 @@ export function goalVisual(g: GoalRecord, catalog: GoalCatalog | undefined, byId
   return pick(ref ? [ref] : [], byId);
 }
 
-const PRIORITY = { high: 0, medium: 1, low: 2 } as const;
-
-/** Active goal with the highest priority; on ties, the oldest one. */
+/** First active goal of the list, which Rust sorts by priority, date and age. */
 export function mainGoal(goals: GoalSummary[]): GoalSummary | undefined {
-  return goals.filter((g) => g.goal.status === "active").sort((a, b) => PRIORITY[a.goal.priority] - PRIORITY[b.goal.priority] || a.goal.id - b.goal.id)[0];
+  return goals.find((g) => g.goal.status === "active");
 }

@@ -7,13 +7,14 @@ import { mockPlanState } from "../../test/planFixtures";
 import { ALL_RECS, view as recs } from "../../test/recommendations";
 import { mockWorkoutState } from "../../test/workoutFixtures";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { detectedText } from "../recommendations/labels";
 import { TodayScreen } from "./TodayScreen";
 
 type Handlers = Record<string, (a: Record<string, unknown>) => unknown>;
 
-function setup(o: { today?: string; withPlan?: boolean; active?: boolean; handlers?: Handlers; prepare?: (p: ReturnType<typeof mockPlanState>) => void } = {}) {
+function setup(o: { today?: string; withPlan?: boolean; active?: boolean; handlers?: Handlers; notes?: string[]; prepare?: (p: ReturnType<typeof mockPlanState>) => void } = {}) {
   const today = o.today ?? "2026-12-10";
-  const plan = mockPlanState({ withPlan: o.withPlan ?? true, today: "2026-12-10" });
+  const plan = mockPlanState({ withPlan: o.withPlan ?? true, today: "2026-12-10", notes: o.notes });
   o.prepare?.(plan);
   const workout = mockWorkoutState({ active: o.active });
   const backend = mockBackend({ profile: PROFILE }, {
@@ -42,6 +43,21 @@ describe("TodayScreen", () => {
     await waitFor(() => expect(on.onStarted).toHaveBeenCalled());
     const entry = plan.state.entries.find((e) => e.date === "2026-12-10")!;
     expect(backend.callsTo("start_workout")[0]!.args.input).toEqual({ type: "calendar_entry", entry_id: entry.id });
+  });
+
+  it("shows the health note of the plan until the first workout is done", async () => {
+    const note = "Eres menor de 18 años: el plan usa valores generales de salud.";
+    const { user, backend } = setup({ withPlan: false, notes: [note] });
+    await user.click(await screen.findByRole("button", { name: "Crear mi plan" }));
+    await waitFor(() => expect(backend.callsTo("apply_training_plan")).toHaveLength(1));
+    expect(await screen.findByRole("complementary", { name: "Antes de empezar" })).toHaveTextContent(note);
+  });
+
+  it("does not repeat the health note once there are workouts", async () => {
+    const { backend } = setup({ notes: ["Consulta a un profesional."], handlers: { list_workout_history: () => ({ items: [], total: 3 }) } });
+    await title();
+    await waitFor(() => expect(backend.callsTo("list_workout_history")).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Antes de empezar" })).not.toBeInTheDocument());
   });
 
   it("on a free day says when the next one is and can bring it forward", async () => {
@@ -93,6 +109,8 @@ describe("TodayScreen", () => {
     const goal = await screen.findByRole("region", { name: "Tu objetivo" });
     expect(goal).toHaveTextContent("Fase 4 de 6");
     const advice = await screen.findByRole("region", { name: "Consejo" });
+    // The first one of the list, which Rust sorts by priority.
+    expect(advice).toHaveTextContent(detectedText(ALL_RECS[0]!, "kg"));
     await user.click(within(advice).getByRole("button", { name: `Ver los ${ALL_RECS.length} consejos` }));
     expect(on.onOpenAdvice).toHaveBeenCalled();
     await user.click(within(goal).getByRole("button", { name: "Ver el camino" }));

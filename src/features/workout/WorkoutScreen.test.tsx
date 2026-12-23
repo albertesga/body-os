@@ -48,6 +48,14 @@ describe("WorkoutScreen", () => {
     expect(w.state.session!.exercises[0]!.sets[0]!.completed_at).toBeNull();
   });
 
+  it("shows in the next sets the load just used, not in the ones already changed", async () => {
+    const { user } = await setup();
+    const bench = card("Press de banca con barra");
+    await user.click(within(setRow(bench, 1)).getByRole("button", { name: "Sumar 2,5 kg en Serie 1" }));
+    await user.click(within(setRow(bench, 1)).getByRole("button", { name: "Completar serie 1" }));
+    await waitFor(() => expect(within(setRow(bench, 2)).getByLabelText("Peso (kg)")).toHaveValue("62,5"));
+  });
+
   it("completes a set with one tap, starts the rest timer and updates progress", async () => {
     const { user, w } = await setup();
     const bench = card("Press de banca con barra");
@@ -71,6 +79,7 @@ describe("WorkoutScreen", () => {
       const reps = within(row).getByLabelText("Reps");
       await user.clear(reps);
       await user.type(reps, "10");
+      await user.type(within(row).getByLabelText("RIR"), "2");
       await user.click(within(row).getByRole("button", { name: `Completar serie ${n}` }));
       await waitFor(() => expect(within(setRow(bench, n)).queryByRole("button", { name: `Completar serie ${n}` })).not.toBeInTheDocument());
     }

@@ -37,6 +37,7 @@ export function TodayScreen(props: {
   const library = useLoad(api.getExerciseLibrary);
   const goals = useLoad(useCallback(() => api.listGoals(today), [today]));
   const goalCatalog = useLoad(api.getGoalCatalog);
+  const trained = useLoad(useCallback(() => api.listWorkoutHistory({ from: null, to: null, exercise_id: null, limit: 1, offset: 0 }), []));
   const advice = useLoad(useCallback(() => api.getRecommendations(today), [today]));
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -76,7 +77,7 @@ export function TodayScreen(props: {
 
   const state = plan.data && calendar.data ? todayState(plan.data, calendar.data, today) : undefined;
   const routine = state && state.kind !== "no-plan" ? state.routine : undefined;
-  const items = active ? active.session.exercises.map((e) => ({ exercise_id: e.exercise_id, name: e.exercise_name, dose: doseText(e.planned) })) : (routine?.routine.current.items ?? []).map((i) => ({ exercise_id: i.exercise_id, name: byId.get(i.exercise_id)?.name.es ?? "Ejercicio no disponible", dose: doseText(i) }));
+  const items = active ? active.session.exercises.map((e) => ({ exercise_id: e.exercise_id, name: e.exercise_name, dose: doseText(e.planned) })) : (routine?.routine.current.items ?? []).map((i) => ({ exercise_id: i.exercise_id, name: byId.get(i.exercise_id)?.name.es ?? (library.data || library.error ? "Ejercicio no disponible" : "Cargando…"), dose: doseText(i) }));
   const lead = items.map((i) => byId.get(i.exercise_id)).find((e): e is Exercise => !!e);
   const zone = active ? lead && zoneOf(lead) : routineZone(routine, byId);
   const quiet = !active && state && (state.kind === "rest" || state.kind === "no-plan");
@@ -97,7 +98,7 @@ export function TodayScreen(props: {
       case "no-plan":
         return {
           title: "Empieza por tu plan",
-          lead: "Dos sesiones de fuerza a la semana, con ejercicios que encajan con tu material y tus objetivos. Podrás cambiarlo todo.",
+          lead: "Dos o tres sesiones de fuerza a la semana, según tus días, con ejercicios que encajan con tu material y tus objetivos. Podrás cambiarlo todo.",
           actions: (
             <button
               type="button"
@@ -184,6 +185,8 @@ export function TodayScreen(props: {
   const doneCount = sessions.filter((s) => s.status === "completed").length;
   const zoneOfEntry = (e: CalendarEntry) => routineZone(plan.data?.routines.find((r) => r.routine.id === e.routine_id), byId) ?? "push";
   const goal = goals.data && mainGoal(goals.data);
+  // Referral notes of the plan: until the first workout is done (Plan always shows them).
+  const healthNotes = trained.data && trained.data.total > 0 ? [] : (plan.data?.notes ?? []);
   const first = advice.data?.items[0];
 
   return (
@@ -229,6 +232,14 @@ export function TodayScreen(props: {
         </div>
       ) : (
         <p className="loading">Cargando…</p>
+      )}
+
+      {healthNotes.length > 0 && (
+        <aside className="health-note" aria-label="Antes de empezar">
+          {healthNotes.map((n) => (
+            <p key={n}>{n}</p>
+          ))}
+        </aside>
       )}
 
       {items.length > 0 && (

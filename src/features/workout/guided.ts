@@ -1,6 +1,5 @@
 // Position and starting values of the guided workout, derived from what is stored: closing
 // the app loses nothing and it reopens on the same set.
-import type { ExerciseDetail } from "../../ipc/bindings/ExerciseDetail";
 import type { PlannedPrescription } from "../../ipc/bindings/PlannedPrescription";
 import type { WorkoutExercise } from "../../ipc/bindings/WorkoutExercise";
 import type { WorkoutSet } from "../../ipc/bindings/WorkoutSet";
@@ -24,19 +23,13 @@ export function position(view: WorkoutView, jumpTo?: number): Position | undefin
 
 export type StartValues = { load_kg: number | null; reps: number | null; duration_s: number | null };
 
-/** Values shown before touching anything: accepted target, else the previous set of this
- * session, else last time (both come stored in the draft set), else the bottom of the
- * planned range. A load is never made up. */
-export function startValues(exercise: WorkoutExercise, set: WorkoutSet, detail: ExerciseDetail | undefined): StartValues {
-  const draft = set.values;
-  const previous = detail?.target ? undefined : completedSets(exercise).filter((s) => !s.values.is_warmup).at(-1)?.values;
-  const from = previous ?? draft;
+/** Values shown before touching anything. Rust keeps the proposal in the draft set (accepted
+ * target, else the previous set, else last time); without one, the bottom of the planned
+ * range. A load is never made up. */
+export function startValues(exercise: WorkoutExercise, set: WorkoutSet): StartValues {
+  const { load_kg, reps, duration_s } = set.values;
   const p = exercise.planned;
-  return {
-    load_kg: from.load_kg,
-    reps: p.duration_s && !p.reps ? null : (from.reps ?? p.reps?.min ?? null),
-    duration_s: p.duration_s && !p.reps ? (from.duration_s ?? p.duration_s.min) : null,
-  };
+  return isTimed(p) ? { load_kg, reps: null, duration_s: duration_s ?? p.duration_s!.min } : { load_kg, reps: reps ?? p.reps?.min ?? null, duration_s: null };
 }
 
 export const isTimed = (p: PlannedPrescription) => p.duration_s !== null && p.reps === null;

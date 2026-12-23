@@ -6,8 +6,8 @@ import { mockPlanState } from "../../test/planFixtures";
 import { mockWorkoutState } from "../../test/workoutFixtures";
 import { PlanScreen } from "./PlanScreen";
 
-function setup(withPlan = true) {
-  const plan = mockPlanState({ withPlan, today: "2026-12-10" });
+function setup(withPlan = true, extra: { notes?: string[]; unused?: string[] } = {}) {
+  const plan = mockPlanState({ withPlan, today: "2026-12-10", ...extra });
   const backend = mockBackend({ profile: PROFILE }, { ...mockWorkoutState().handlers, ...plan.handlers });
   const onStarted = vi.fn();
   render(<PlanScreen today="2026-12-10" onStarted={onStarted} onOpenWorkout={() => {}} onOpenCredits={() => {}} />);
@@ -22,6 +22,13 @@ describe("PlanScreen", () => {
     const list = within(a).getByRole("list", { name: "Ejercicios de Sesión A" });
     expect(await within(list).findByRole("button", { name: /^Press de banca con barra/ })).toBeInTheDocument();
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+  });
+
+  it("shows the health notes, the gaps and what was left out", async () => {
+    setup(true, { notes: ["Consulta a un profesional sanitario."], unused: ["dumbbell-lateral-raise"] });
+    expect(await screen.findByRole("complementary", { name: "Antes de empezar" })).toHaveTextContent("Consulta a un profesional sanitario.");
+    expect(await screen.findByText(/no tienen sitio en estas sesiones: Elevaciones? lateral/)).toBeInTheDocument();
+    expect(within(screen.getByRole("article", { name: "Sesión A" })).getByText(/Opcional: añade un ejercicio de aislamiento/)).toBeInTheDocument();
   });
 
   it("starts today's session from the week and any session from its card", async () => {

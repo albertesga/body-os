@@ -5,6 +5,7 @@ import { api } from "../../ipc/api";
 import type { DashboardView } from "../../ipc/bindings/DashboardView";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { MetricCard } from "../../ipc/bindings/MetricCard";
+import type { WorkoutSummary } from "../../ipc/bindings/WorkoutSummary";
 import { Crumb } from "../../app/Crumb";
 import { EmptyState } from "../../app/EmptyState";
 import type { ProgressView, Route } from "../../app/routes";
@@ -36,6 +37,14 @@ const TREND_TEXT: Record<Trend, string> = { up: "Sube", same: "Se mantiene", dow
 const ORDER: Trend[] = ["up", "same", "down", "few"];
 export type Lift = { card: MetricCard; trend: Trend };
 
+/** Trained lately without an estimated 1RM (bodyweight or by time): they have a chart of
+ * their own but no trend, which is only computed for external loads. */
+export function otherExercises(recent: WorkoutSummary[], exercises: Exercise[], shown: Lift[]): Exercise[] {
+  const names = new Set(recent.flatMap((w) => w.exercises));
+  const taken = new Set(shown.map((l) => l.card.ref_id));
+  return exercises.filter((e) => names.has(e.name.es) && !taken.has(e.id));
+}
+
 /** Exercises with an estimated 1RM in the period, grouped as Rust classified them. */
 export function lifts(d: DashboardView): Lift[] {
   const inList = (list: { card_key: string }[]) => new Set(list.map((i) => i.card_key));
@@ -58,7 +67,8 @@ export function trendSentence(all: Lift[]): string {
     return names.length === 0 ? [] : [`${names.length === 1 ? one : many} ${listed(names)}.`];
   };
   const parts = [...part("up", "Sube", "Suben"), ...part("same", "Se mantiene", "Se mantienen"), ...part("down", "Baja", "Bajan")];
-  return parts.length > 0 ? parts.join(" ") : "Todavía hay pocas sesiones para saber si subes: hacen falta cuatro del mismo ejercicio.";
+  if (parts.length > 0) return parts.join(" ");
+  return all.length > 0 ? "Todavía hay pocas sesiones para saber si subes." : "Elige un ejercicio para ver cómo cambian tus repeticiones o tu tiempo.";
 }
 
 function LiftChart(props: { exerciseId: string }) {
@@ -88,8 +98,9 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
   const byId = useMemo(() => new Map<string, Exercise>((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
   const [chosen, setChosen] = useState<string>();
   const all = dashboard.data ? lifts(dashboard.data) : [];
-  const lift = all.find((l) => l.card.ref_id === chosen) ?? all[0];
   const recent = history.data?.items ?? [];
+  const others = dashboard.data ? otherExercises(recent, library.data?.exercises ?? [], all) : [];
+  const shown = chosen ?? all[0]?.card.ref_id ?? others[0]?.id;
   const nothingYet = dashboard.data !== undefined && history.data !== undefined && all.length === 0 && history.data.total === 0;
 
   return (
@@ -112,22 +123,30 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
             <section aria-labelledby="lifts-title">
               <h2 id="lifts-title">Tus ejercicios, en los últimos 3 meses</h2>
               <p className="lead">{trendSentence(all)}</p>
-              {all.length > 0 && (
+              {all.length + others.length > 0 && (
                 <div className="lift-tabs" role="group" aria-label="Elige un ejercicio">
                   {all.map((l) => {
                     const e = byId.get(l.card.ref_id);
                     return (
-                      <button key={l.card.key} type="button" data-zone={e && zoneOf(e)} aria-pressed={l === lift} onClick={() => setChosen(l.card.ref_id)}>
+                      <button key={l.card.key} type="button" data-zone={e && zoneOf(e)} aria-pressed={l.card.ref_id === shown} onClick={() => setChosen(l.card.ref_id)}>
                         {e && <ExerciseArt exercise={e} decorative />}
                         <span>{l.card.name}</span>
-                        <span className="display">{fmt(l.card.current?.value, l.card.display_unit, l.card.display_step_si)}</span>
+                        <span className="small">1RM estimado</span>
+                        <span className="display">≈ {fmt(l.card.current?.value, l.card.display_unit, l.card.display_step_si)}</span>
                         <span className="small">{TREND_TEXT[l.trend]}</span>
                       </button>
                     );
                   })}
+                  {others.map((e) => (
+                    <button key={e.id} type="button" data-zone={zoneOf(e)} aria-pressed={e.id === shown} onClick={() => setChosen(e.id)}>
+                      <ExerciseArt exercise={e} decorative />
+                      <span>{e.name.es}</span>
+                      <span className="small">Ver su evolución</span>
+                    </button>
+                  ))}
                 </div>
               )}
-              {lift && <LiftChart key={lift.card.ref_id} exerciseId={lift.card.ref_id} />}
+              {shown && <LiftChart key={shown} exerciseId={shown} />}
             </section>
           )}
           {history.error && (

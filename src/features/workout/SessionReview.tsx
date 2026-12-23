@@ -77,10 +77,25 @@ function DoneItem(props: { item: WorkoutExercise; view: WorkoutView; byId: ById;
   );
 }
 
-export function SessionReview(props: { view: WorkoutView; byId: ById; elapsedS: number; onDecide: Decide; onList: () => void; onFinish: () => void }) {
+export function SessionReview(props: { view: WorkoutView; byId: ById; elapsedS: number; onDecide: Decide; onList: () => void; onFinish: () => void; onDiscard: () => void }) {
   const { view } = props;
   const done = doneExercises(view);
   const skipped = view.session.exercises.filter((e) => e.status === "skipped");
+  if (done.length === 0)
+    return (
+      <main className="done">
+        <h1>No has hecho ninguna serie</h1>
+        <p className="lead">Has saltado todos los ejercicios. Puedes retomar alguno o salir: la sesión seguirá pendiente.</p>
+        <div className="row">
+          <button type="button" className="btn btn-primary btn-xl" onClick={props.onList}>
+            Ver la lista
+          </button>
+          <button type="button" className="btn-text" onClick={props.onDiscard}>
+            Salir sin entrenar
+          </button>
+        </div>
+      </main>
+    );
   const offers = view.details.some((d) => d.summary?.recommendation);
   return (
     <main className="done">

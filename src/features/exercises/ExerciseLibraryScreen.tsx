@@ -258,6 +258,7 @@ export function ExerciseLibraryScreen(props: {
                         {e.origin === "custom" && <span className="tag">propio</span>}
                         {role && <span className="tag tag-role">{ROLE_LABELS[role]}</span>}
                       </span>
+                      <span className="tile-note">{ZONE_LABELS[zoneOf(e)]}</span>
                       {favorites.has(id) && (
                         <span className="badge" aria-label="Favorito">
                           ★

@@ -15,6 +15,11 @@ export function Layer(props: { label: string; closeLabel?: string; onClose: () =
     root.current?.focus({ preventScroll: true });
     return () => before?.focus?.({ preventScroll: true });
   }, []);
+  // A button that goes away takes the focus with it: bring it back to the top layer, so
+  // Escape and Tab keep working.
+  useEffect(() => {
+    if (document.activeElement === document.body && !root.current?.querySelector(".layer")) root.current?.focus({ preventScroll: true });
+  });
   return (
     <div
       ref={root}

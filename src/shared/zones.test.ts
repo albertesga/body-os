@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import flow from "../app/flow.css?raw";
 import css from "../app/styles.css?raw";
 import { E1RM_COLOR, LOAD_COLOR } from "../features/history/ProgressChart";
 import { CATALOG, EXERCISES } from "../test/fixtures";
@@ -21,6 +22,12 @@ describe("zones", () => {
       expect(contrast(token(t), token("bg")), t).toBeGreaterThanOrEqual(4.5);
     for (const t of ["text-dim", "text-faint"]) expect(contrast(token(t), token("bg-elev-2")), t).toBeGreaterThanOrEqual(4.5);
     for (const c of [LOAD_COLOR, E1RM_COLOR]) expect(contrast(c, "#ffffff")).toBeGreaterThanOrEqual(3);
+  });
+
+  it("stops the drawings when the system asks for less motion", () => {
+    const calm = flow.slice(flow.indexOf("@media (prefers-reduced-motion: reduce)"));
+    expect(calm).toMatch(/\.art\[data-moving\] \.art-frame:nth-child\(n\) \{ position: relative; opacity: 1; \}/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{\s+\*[^}]+animation: none !important/);
   });
 
   it("groups exercises by pattern, or by their first primary muscle", () => {

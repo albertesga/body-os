@@ -263,6 +263,10 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
   .hero-art { order: -1; min-height: 240px; }
   .split > .stage { position: relative; height: auto; }
 }
+.health-note { padding: 14px var(--space-6, 32px); border-left: 6px solid var(--text); background: var(--bg-elev-2); }
+.health-note p { margin: 0; max-width: 78ch; }
+.health-note p + p { margin-top: 6px; }
+.routines-section .health-note { margin-bottom: 18px; }
 .hero-confirm { margin-top: 16px; padding-top: 14px; border-top: 2px solid currentColor; display: flex; flex-direction: column; gap: 12px; max-width: 46ch; }
 .hero .banner { max-width: 46ch; }
 .closed-bar { width: min(560px, 86vw); padding: 10px 24px; background: #ffffff; }

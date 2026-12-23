@@ -49,6 +49,7 @@ describe("GoalsScreen", () => {
     expect(within(main).getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 de 6 fases");
     const others = screen.getByRole("region", { name: "Otros objetivos" });
     expect(within(others).getByRole("button", { name: /Abrir 10 m/ })).toHaveTextContent("Lo siguiente: 1,85 s");
+    expect(within(others).getByRole("button", { name: /Abrir 10 m/ })).toHaveTextContent(/54 %.*Fase 2 de 3.*Prioridad baja/);
     const done = screen.getByRole("region", { name: "Retos completados" });
     expect(within(done).getByRole("button", { name: /Pino/ })).toHaveTextContent(/Completado/);
     expect(document.body.textContent).not.toMatch(/\bpuntos\b|\branking|\bracha|\binsignia/i);
