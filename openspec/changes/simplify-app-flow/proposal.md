@@ -40,10 +40,12 @@ Referencia visual aprobable: `body-os-prototype/` (prototipo navegable).
 - `performance-dashboard`: deja de ser la pantalla de inicio y pasa a Progreso.
 - `user-profile`: el onboarding termina con el plan creado.
 - `goals`: la pantalla añade el catálogo visual de retos.
+- `training-calendar`: el patrón propuesto usa 3 días cuando caben sin ser consecutivos.
 
 ## Impact
 
 - Frontend: `src/app/`, pantallas de `src/features/`, estilos y tests.
+- Rust: `crates/domain/src/calendar.rs` y `src-tauri/src/plan.rs` (días del patrón propuesto).
 - Fuente nueva en el paquete (Archivo, SIL OFL 1.1), servida desde `'self'`.
 - Sin migraciones, comandos nuevos, permisos ni cambios de CSP. Los datos guardados no cambian.
 
