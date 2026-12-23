@@ -2,12 +2,12 @@
 
 - [x] 1.1 Ilustraciones de los 40 ejercicios revisadas en hoja de contacto
 - [x] 1.2 Fichas completas en el catálogo, con tests de ids conservados e integridad
-- [x] 1.3 Exclusión de propuestas automáticas en la generación del plan, con test en Rust
+- [x] 1.3 Exclusión de propuestas automáticas en el plan y en las alternativas de volumen, con tests en Rust
 
 ## 2. Objetivos
 
 - [x] 2.1 Campo `art` y ocho retos con fases, dosis y apoyos, con tests
-- [x] 2.2 Siete plantillas medibles, con tests
+- [x] 2.2 Ocho plantillas medibles, con tests
 - [x] 2.3 Retos y ejercicios nuevos visibles en la interfaz, con tests
 
 ## 3. Verificación

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Más objetivos medibles
-La app SHALL ofrecer plantillas para sentadilla, peso muerto, press militar, hip thrust, fondos,
+La app SHALL ofrecer plantillas para sentadilla, peso muerto (convencional y sumo), press militar, hip thrust, fondos,
 plancha frontal y perímetro de cintura, enlazadas a métricas o ejercicios existentes. MUST NOT
 sugerir valores ideales de peso o cintura.
 

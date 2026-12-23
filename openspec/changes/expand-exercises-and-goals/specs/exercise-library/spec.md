@@ -14,12 +14,16 @@ alternativa más fácil o equivalente.
 - **THEN** tiene al menos una imagen y una variante o regresión existente
 
 ### Requirement: Propuestas automáticas prudentes
-La generación del plan MUST NOT proponer por su cuenta los ejercicios nuevos de potencia o alta
-exigencia; el usuario puede elegirlos.
+La app MUST NOT proponer por su cuenta, ni en el plan ni entre las alternativas para subir el
+volumen, los ejercicios nuevos de potencia o alta exigencia; el usuario puede elegirlos.
 
 #### Scenario: Plan de un principiante
 - **WHEN** un principiante sin selección genera su plan
 - **THEN** no aparece ningún ejercicio de nivel avanzado añadido en esta versión
+
+#### Scenario: Alternativas de volumen
+- **WHEN** a un músculo le faltan series y el usuario no ha elegido burpees
+- **THEN** las alternativas sugeridas no incluyen burpees
 
 ## MODIFIED Requirements
 

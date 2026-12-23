@@ -8165,9 +8165,61 @@
       "level": "advanced",
       "demanding": true,
       "description": "Cuerpo horizontal boca abajo, sostenido solo con las manos y los brazos estirados.",
-      "art": "archer-push-up",
+      "art": "push-up",
       "source": null,
       "stages": [
+        {
+          "name": {
+            "es": "Rana (frog stand)",
+            "en": "Frog stand"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 15
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 4,
+                  "max": 6
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 8,
+                  "max": 15
+                },
+                "per_side": false,
+                "rest_s": 120,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Codos algo doblados y rodillas apoyadas en los brazos",
+                "Lleva el peso hacia los dedos",
+                "Un cojín delante por si caes"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "pike-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "wrist-curl",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
         {
           "name": {
             "es": "Plancha inclinada hacia delante",
@@ -8212,58 +8264,6 @@
               },
               {
                 "exercise_id": "hollow-body-hold",
-                "days_per_week": {
-                  "min": 2,
-                  "max": 3
-                }
-              }
-            ]
-          }
-        },
-        {
-          "name": {
-            "es": "Rana (frog stand)",
-            "en": "Frog stand"
-          },
-          "criterion": {
-            "kind": "seconds",
-            "value": 15
-          },
-          "plan": {
-            "practice": {
-              "dose": {
-                "sets": {
-                  "min": 4,
-                  "max": 6
-                },
-                "reps": null,
-                "seconds": {
-                  "min": 8,
-                  "max": 15
-                },
-                "per_side": false,
-                "rest_s": 120,
-                "days_per_week": {
-                  "min": 2,
-                  "max": 3
-                }
-              },
-              "cues": [
-                "Rodillas apoyadas en los brazos",
-                "Lleva el peso hacia los dedos",
-                "Un cojín delante por si caes"
-              ]
-            },
-            "support": [
-              {
-                "exercise_id": "pike-push-up",
-                "days_per_week": {
-                  "min": 2,
-                  "max": 3
-                }
-              },
-              {
-                "exercise_id": "wrist-curl",
                 "days_per_week": {
                   "min": 2,
                   "max": 3
@@ -8630,7 +8630,7 @@
               "cues": [
                 "Apoyo en la parte alta de la espalda, no en el cuello",
                 "Rodillas recogidas todo el recorrido",
-                "Baja sin doblar la cadera"
+                "Baja en bloque: el ángulo de la cadera no cambia"
               ]
             },
             "support": [
@@ -9008,7 +9008,7 @@
               },
               "cues": [
                 "Piernas estiradas y juntas",
-                "Brazos por detrás de la cabeza",
+                "Brazos estirados por encima de la cabeza",
                 "Sube las piernas si la espalda se arquea"
               ]
             },
@@ -9125,7 +9125,7 @@
                 }
               },
               {
-                "exercise_id": "ab-wheel-rollout",
+                "exercise_id": "front-plank",
                 "days_per_week": {
                   "min": 2,
                   "max": 3
@@ -9180,7 +9180,8 @@
               "cues": [
                 "Cadera atrás y espalda larga",
                 "Rodillas algo dobladas si tira mucho",
-                "Respira y relaja"
+                "Respira y relaja",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
               ]
             },
             "support": [
@@ -9232,7 +9233,8 @@
               "cues": [
                 "Dóblate desde la cadera",
                 "Nota la tensión detrás del muslo, no en la espalda",
-                "Sin rebotes"
+                "Sin rebotes",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
               ]
             },
             "support": [
@@ -9284,7 +9286,8 @@
               "cues": [
                 "Dobla las rodillas lo que haga falta",
                 "Intenta estirarlas poco a poco",
-                "Suelta el cuello"
+                "Suelta el cuello",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
               ]
             },
             "support": [
@@ -9336,7 +9339,7 @@
               "cues": [
                 "Baja solo hasta una tensión tolerable",
                 "Respira y relaja",
-                "Sube despacio, doblando las rodillas"
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
               ]
             },
             "support": [
@@ -9388,12 +9391,13 @@
               "cues": [
                 "Calienta antes con los pasos anteriores",
                 "Palmas al suelo sin forzar",
-                "Sin rebotes ni dolor"
+                "Sin rebotes ni dolor",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
               ]
             },
             "support": [
               {
-                "exercise_id": "barbell-romanian-deadlift",
+                "exercise_id": "dumbbell-romanian-deadlift",
                 "days_per_week": {
                   "min": 2,
                   "max": 3
@@ -9507,7 +9511,8 @@
               "cues": [
                 "Tobillos bien sujetos y rodillas en blando",
                 "Cuerpo recto de rodillas a hombros",
-                "Baja solo hasta donde lo controles"
+                "Baja solo hasta donde lo controles",
+                "Para ante un tirón detrás del muslo o dolor de rodilla"
               ]
             },
             "support": [
@@ -9559,7 +9564,8 @@
               "cues": [
                 "Baja en 5 s",
                 "Amortigua con las manos",
-                "Pocas repeticiones: deja agujetas"
+                "Pocas repeticiones: puede dejar agujetas",
+                "Para ante un tirón detrás del muslo o dolor de rodilla"
               ]
             },
             "support": [
@@ -9611,7 +9617,8 @@
               "cues": [
                 "La banda te sujeta por el pecho",
                 "La cadera no se dobla",
-                "Usa una banda más fina cuando te sobren repeticiones"
+                "Usa una banda más fina cuando te sobren repeticiones",
+                "Para ante un tirón detrás del muslo o dolor de rodilla"
               ]
             },
             "support": [
@@ -9663,7 +9670,7 @@
               "cues": [
                 "Baja y sube con el cuerpo recto",
                 "Manos listas para amortiguar",
-                "Para ante un tirón o dolor detrás del muslo"
+                "Para ante un tirón detrás del muslo o dolor de rodilla"
               ]
             },
             "support": [
@@ -9695,7 +9702,7 @@
       },
       "level": "intermediate",
       "demanding": true,
-      "description": "Cincuenta burpees sin parar más que para respirar, con la misma técnica del primero al último.",
+      "description": "Cincuenta burpees sin flexión de brazos: plancha, cuclillas y salto. Valen pausas de unos segundos de pie, con la misma técnica del primero al último.",
       "art": "burpee",
       "source": null,
       "stages": [
@@ -9909,6 +9916,58 @@
         },
         {
           "name": {
+            "es": "40 burpees",
+            "en": "40 burpees"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 40
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": {
+                  "min": 15,
+                  "max": 25
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 2
+                }
+              },
+              "cues": [
+                "Pausas cortas de pie, no en el suelo",
+                "Aterriza suave hasta el final",
+                "Para si pierdes la técnica"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "walking-lunge",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
             "es": "50 burpees",
             "en": "50 burpees"
           },
@@ -9921,18 +9980,18 @@
               "dose": {
                 "sets": {
                   "min": 1,
-                  "max": 3
+                  "max": 2
                 },
                 "reps": {
                   "min": 20,
-                  "max": 40
+                  "max": 35
                 },
                 "seconds": null,
                 "per_side": false,
                 "rest_s": 180,
                 "days_per_week": {
                   "min": 2,
-                  "max": 3
+                  "max": 2
                 }
               },
               "cues": [
@@ -9943,7 +10002,7 @@
             },
             "support": [
               {
-                "exercise_id": "jump-squat",
+                "exercise_id": "walking-lunge",
                 "days_per_week": {
                   "min": 2,
                   "max": 3
@@ -10207,30 +10266,62 @@
           "target_kind": "exercise-e1rm",
           "ref_id": "conventional-deadlift",
           "label": "e1RM de entrenamiento"
-        },
-        {
-          "target_kind": "exercise-e1rm",
-          "ref_id": "sumo-deadlift",
-          "label": "e1RM de entrenamiento, sumo"
         }
       ],
       "support": [
         {
           "exercise_id": "conventional-deadlift",
           "days_per_week": {
-            "min": 2,
-            "max": 3
+            "min": 1,
+            "max": 2
           }
         },
         {
           "exercise_id": "barbell-romanian-deadlift",
           "days_per_week": {
-            "min": 2,
-            "max": 3
+            "min": 1,
+            "max": 2
           }
         },
         {
-          "exercise_id": "barbell-bent-over-row",
+          "exercise_id": "chest-supported-row",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "sumo-deadlift",
+      "name": {
+        "es": "Objetivo de peso muerto sumo",
+        "en": "Sumo deadlift target"
+      },
+      "options": [
+        {
+          "target_kind": "exercise-e1rm",
+          "ref_id": "sumo-deadlift",
+          "label": "e1RM de entrenamiento"
+        }
+      ],
+      "support": [
+        {
+          "exercise_id": "sumo-deadlift",
+          "days_per_week": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "exercise_id": "barbell-romanian-deadlift",
+          "days_per_week": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "exercise_id": "chest-supported-row",
           "days_per_week": {
             "min": 2,
             "max": 3

@@ -8,7 +8,7 @@
    Es el propio movimiento si está en la biblioteca y, si no, el más parecido: la app escribe qué
    ejercicio sale en la imagen. En la galería, los de principiante van primero.
 4. **Plan**: los ejercicios de potencia o de alta exigencia (push press, jump squat, burpee, dragon
-   flag, L-sit, archer push-up, wall handstand push-up) llevan `only_on_request` y no entran como
+   flag, L-sit, dominada negativa, archer push-up, wall handstand push-up) llevan `only_on_request` y no entran como
    propuesta automática ni como alternativa sugerida.
 5. **Cintura**: es una medida, no una práctica. `GoalDetail.measurement` quita los intentos y la pauta
    de parada, y el botón principal es "Apuntar medida".

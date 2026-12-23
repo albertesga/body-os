@@ -18,9 +18,9 @@ quien empieza. Los objetivos de fuerza solo cubren el press banca.
     L-sit hold, dragon flag, bear crawl, crab walk, inchworm, burpee.
 - **8 retos de habilidad** (26 → 34): primera flexión, flexión a una mano, plancha (planche),
   dragon flag, hollow hold de 60 s, tocar el suelo con las manos, curl nórdico y 50 burpees.
-- **7 objetivos medibles** (7 → 14): sentadilla, peso muerto, press militar, hip thrust, fondos,
+- **8 objetivos medibles** (7 → 15): sentadilla, peso muerto, peso muerto sumo, press militar, hip thrust, fondos,
   plancha frontal y perímetro de cintura.
-- Ilustración para cada reto.
+- Ilustración para cada reto y tutorial de vídeo en 23 de los ejercicios nuevos.
 
 ## Capabilities
 

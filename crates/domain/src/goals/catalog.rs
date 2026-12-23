@@ -339,6 +339,7 @@ mod tests {
                 "grip-strength",
                 "squat",
                 "deadlift",
+                "sumo-deadlift",
                 "overhead-press",
                 "hip-thrust",
                 "dips",
@@ -421,7 +422,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(stages, 183);
+        assert_eq!(stages, 184);
         // Unilateral stages say "por lado" and their dose is per side.
         let pistol = cat().skill("pistol-squat").unwrap();
         assert!(pistol.stages[..4]

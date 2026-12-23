@@ -1972,7 +1972,8 @@
     1
    ]
   ],
-  "match": "exact"
+  "match": "similar",
+  "note_es": "En la imagen no se ve el apoyo: la parte alta de la espalda va sobre el banco o el suelo."
  },
  "bear-crawl": {
   "source": "workout-guide",
