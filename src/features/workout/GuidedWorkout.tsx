@@ -65,11 +65,13 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
       return false;
     }
   };
-  /** Nothing typed is lost: what is waiting is saved before leaving. */
-  const exit = async () => {
+  /** Nothing typed is lost: what is waiting is saved before the set leaves the screen. */
+  const leave = async (then: () => unknown) => {
     await autosave.flush();
-    props.onExit();
+    await then();
   };
+  const exit = () => leave(props.onExit);
+  const toList = () => void leave(() => setMode("list"));
   const backToGuided = async () => {
     await autosave.flush();
     const w = await api.getActiveWorkout().catch(() => null);
@@ -125,7 +127,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
           byId={byId}
           elapsedS={Math.max(0, Math.floor((t - Date.parse(view.session.started_at)) / 1000))}
           onDecide={(id, decision, load, reps) => run(() => api.decideProgression(id, decision, load, view.unit, reps))}
-          onList={() => setMode("list")}
+          onList={toList}
           onFinish={() => void finish()}
           onDiscard={() => void discard()}
         />
@@ -157,7 +159,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
               +15 s
             </button>
           </div>
-          <button type="button" className="btn-text" onClick={() => setMode("list")}>
+          <button type="button" className="btn-text" onClick={toList}>
             Corregir la serie anterior
           </button>
           {errorNote}
@@ -179,7 +181,7 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
               aria-current={e.id === at.exercise.id ? "step" : undefined}
               aria-label={`${i + 1}. ${e.exercise_name}: ${e.status === "skipped" ? "saltado" : `${done} de ${e.sets.length} series`}`}
               disabled={!pendingSet(e)}
-              onClick={() => setJump(e.id)}
+              onClick={() => void leave(() => setJump(e.id))}
             >
               <span>
                 <i style={{ width: `${e.status === "skipped" ? 0 : (done / Math.max(1, e.sets.length)) * 100}%` }} />
@@ -199,19 +201,10 @@ export function GuidedWorkout(props: { initial: WorkoutView; now?: () => number;
           autosave={autosave}
           onSave={(input) => run(() => api.saveWorkoutSet(at.set.id, input))}
           onComplete={(input) => run(() => api.completeWorkoutSet(at.set.id, input))}
-          onSkip={async (pain) => {
-            // Rust keeps the pain with the sets already done; the note says it in words, also
-            // when the exercise ends without any.
-            if (pain !== null) {
-              const line = `Dolor ${pain}/10 en ${at.exercise.exercise_name}.`;
-              const note = [view.session.note, line].filter(Boolean).join(" ");
-              if (note.length <= 500 && !(await run(() => api.setWorkoutNote(note)))) return;
-            }
-            await run(() => api.skipWorkoutExercise(at.exercise.id, true));
-          }}
+          onSkip={() => leave(() => run(() => api.skipWorkoutExercise(at.exercise.id, true)))}
           onHow={exercise ? () => setSheet(exercise.id) : undefined}
-          onSwap={() => setSwapping(true)}
-          onList={() => setMode("list")}
+          onSwap={() => void leave(() => setSwapping(true))}
+          onList={toList}
         />
       </div>
       {sheet && <ExerciseLayer exerciseId={sheet} closeLabel="Volver a la sesión" onClose={() => setSheet(undefined)} onOpenCredits={props.onOpenCredits} />}
@@ -241,7 +234,7 @@ function SetPanel(props: {
   autosave: Autosave;
   onSave: (input: SetInput) => Promise<boolean>;
   onComplete: (input: SetInput) => Promise<boolean>;
-  onSkip: (pain: number | null) => Promise<void>;
+  onSkip: () => Promise<void>;
   onHow?: () => void;
   onSwap: () => void;
   onList: () => void;
@@ -354,7 +347,7 @@ function SetPanel(props: {
           {problem}
           {!pain && <p className="muted small">Elige un número: así queda apuntado y no te propondremos subir en este ejercicio.</p>}
           <div className="row">
-            <button type="button" className="btn btn-primary" disabled={busy || !pain} onClick={() => void busyWhile(() => props.onSkip(pain))}>
+            <button type="button" className="btn btn-primary" disabled={busy || !pain} onClick={() => void busyWhile(props.onSkip)}>
               Saltar este ejercicio
             </button>
             <button type="button" className="btn-text" onClick={() => setAskPain(false)}>
@@ -432,7 +425,7 @@ function SetPanel(props: {
             <button type="button" className="btn-text" onClick={() => setAskPain(true)}>
               Me duele
             </button>
-            <button type="button" className="btn-text" disabled={busy} onClick={() => void busyWhile(() => props.onSkip(null))}>
+            <button type="button" className="btn-text" disabled={busy} onClick={() => void busyWhile(props.onSkip)}>
               Saltar
             </button>
             {!showLoad && (

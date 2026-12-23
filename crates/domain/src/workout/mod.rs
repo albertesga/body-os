@@ -39,6 +39,16 @@ pub const SET_DURATION_MAX_S: u32 = 3600;
 pub const SET_REST_MAX_S: u32 = 3600;
 pub const PAIN_MAX: u32 = 10;
 pub const NOTE_MAX_CHARS: usize = 500;
+
+/// Pain of the exercises that ended without a completed set, as (exercise, 1–10), in words
+/// for the note of the session.
+pub fn pain_note(exercises: &[(String, u8)]) -> String {
+    let parts: Vec<String> = exercises
+        .iter()
+        .map(|(name, pain)| format!("Dolor {pain}/10 en {name}."))
+        .collect();
+    parts.join(" ")
+}
 pub const MAX_SETS_PER_EXERCISE: usize = 20;
 pub const MAX_EXERCISES: usize = 30;
 pub const REST_ADJUST_STEP_S: i32 = 15;

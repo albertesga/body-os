@@ -89,6 +89,35 @@ describe("GuidedWorkout", () => {
     expect(first).toMatchObject({ completed_at: null, values: { load_kg: 62.5, reps: 5, rir: 2 } });
   });
 
+  it("keeps what is typed when going to the list or to another exercise at once", async () => {
+    const { user } = setup();
+    const load = screen.getByLabelText("kg");
+    await user.clear(load);
+    await user.type(load, "62,5");
+    await user.click(screen.getByRole("button", { name: /^2\. Dominada prona/ }));
+    await waitFor(() => expect(exercise()).toHaveTextContent("Dominada prona"));
+    await user.click(screen.getByRole("button", { name: /^1\. Press de banca con barra/ }));
+    await waitFor(() => expect(exercise()).toHaveTextContent("Press de banca con barra"));
+    expect(screen.getByLabelText("kg")).toHaveValue("62,5");
+    await user.click(screen.getByRole("button", { name: "Añadir 2,5 kg" }));
+    await user.click(screen.getByRole("button", { name: "Ver lista" }));
+    const bench = await screen.findByRole("listitem", { name: "Press de banca con barra" });
+    expect(within(bench).getAllByLabelText(/^(Peso|Carga)/)[0]).toHaveValue("65");
+  });
+
+  it("shows the clip and the tutorial of the exercise", async () => {
+    const { user, backend } = setup({
+      prepare: (w) => {
+        w.handlers.get_app_preferences = () => ({ online_videos: true });
+        w.handlers.get_tutorial_url = () => "http://localhost:50123/v/x";
+      },
+    });
+    expect(await screen.findByLabelText("Vídeo: Press de banca con barra")).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Ver tutorial" }));
+    expect(await screen.findByTitle("Tutorial: Press de banca con barra")).toBeInTheDocument();
+    expect(backend.callsTo("get_tutorial_url")[0]!.args).toEqual({ exerciseId: "barbell-bench-press" });
+  });
+
   it("proposes the set just done for the next one, and the accepted target before it", async () => {
     const { user, w } = setup();
     await user.click(screen.getByRole("button", { name: "Añadir 2,5 kg" }));
@@ -147,7 +176,6 @@ describe("GuidedWorkout", () => {
     await user.click(within(pain).getByRole("button", { name: "Saltar este ejercicio" }));
     await waitFor(() => expect(exercise()).toHaveTextContent("Dominada prona"));
     expect(w.state.session!.exercises[0]!.status).toBe("skipped");
-    expect(w.state.session!.note).toContain("Dolor 4/10 en Press de banca con barra.");
   });
 
   it("needs the number to skip because of pain and says when it could not be saved", async () => {

@@ -21,6 +21,11 @@ const minutes = (s: number) => {
   return `${m} ${m === 1 ? "minuto" : "minutos"}`;
 };
 const setsCount = (n: number) => `${n} ${n === 1 ? "serie" : "series"}`;
+/** The pain of an exercise without sets goes to the note when the session closes (Rust). */
+const skippedText = (e: WorkoutExercise) => {
+  const pain = Math.max(0, ...e.sets.map((x) => x.values.pain ?? 0));
+  return pain > 0 ? `${e.exercise_name} (dolor ${pain}/10)` : e.exercise_name;
+};
 const doneExercises = (view: WorkoutView) => view.session.exercises.filter((e) => completedSets(e).length > 0);
 
 function DoneItem(props: { item: WorkoutExercise; view: WorkoutView; byId: ById; onDecide?: Decide }) {
@@ -109,7 +114,7 @@ export function SessionReview(props: { view: WorkoutView; byId: ById; elapsedS: 
         ))}
       </ul>
       {offers && <p className="muted small">{OPTIONAL_PROGRESS}</p>}
-      {skipped.length > 0 && <p className="muted">Saltados: {skipped.map((e) => e.exercise_name).join(", ")}.</p>}
+      {skipped.length > 0 && <p className="muted">Saltados: {skipped.map(skippedText).join(", ")}.</p>}
       <div className="row">
         <button type="button" className="btn btn-primary btn-xl" onClick={props.onFinish}>
           Guardar y terminar
