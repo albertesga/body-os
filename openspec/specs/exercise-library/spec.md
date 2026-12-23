@@ -80,9 +80,9 @@ valores MUST presentarse como orientativos y no obligatorios.
 ### Requirement: Imagen demostrativa propia
 Cada ficha SHALL mostrar una imagen generada por la app: el cuerpo con los músculos
 principales y secundarios resaltados de forma distinguible y un pictograma del patrón de
-movimiento. La app MUST NOT incluir imágenes, vídeos ni animaciones de terceros sin licencia
-compatible, ni cargar contenido remoto. Se admiten ilustraciones de terceros solo con licencia
-CC0, CC BY 4.0 o CC BY-SA 4.0, empaquetadas con la app y con atribución por imagen.
+movimiento. Las imágenes y clips de terceros MUST ir empaquetados con la app, con atribución por
+archivo y licencia compatible: CC0, CC BY 4.0 o CC BY-SA 4.0 en imágenes, y además CC BY 3.0 en
+clips. La ficha MUST NOT cargar contenido remoto salvo el tutorial que pide el usuario.
 
 #### Scenario: Imagen del ejercicio
 - **WHEN** se muestra la ficha de la sentadilla goblet

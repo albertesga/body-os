@@ -13,5 +13,5 @@
 
 ## 3. Verificación
 
-- [ ] 3.1 Checks del proyecto, `spec-verifier` y `tauri-security-reviewer`
+- [x] 3.1 Checks del proyecto, `spec-verifier` y `tauri-security-reviewer`
 - [ ] 3.2 Prueba del reproductor en un Mac, en desarrollo y con build
