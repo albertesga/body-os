@@ -6,6 +6,7 @@ import { GOAL_CATALOG, completedSummary, lsitDetail, lsitSummary, MEDIA_BASE, sp
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import type { TargetRef } from "../../ipc/bindings/TargetRef";
 import { GoalsScreen } from "./GoalsScreen";
+import { perfUnit } from "./labels";
 import { Stopwatch } from "./Stopwatch";
 
 const TODAY = "2026-12-10";
@@ -67,6 +68,40 @@ describe("GoalsScreen", () => {
     await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
     expect(backend.callsTo("create_goal")[0]!.args.input).toMatchObject({ kind: "skill", skill_id: "l-sit", priority: "medium", due_date: null, stages: [], initial_reached: 0 });
     expect(await screen.findByRole("article", { name: "L-sit" })).toBeInTheDocument();
+  });
+
+  it("shows the easiest challenges first, each with a picture that says what it is", async () => {
+    const { user } = setup({ list_goals: () => [] });
+    const catalogue = await screen.findByRole("list", { name: "Retos disponibles" });
+    const tiles = within(catalogue).getAllByRole("button");
+    const level = (t: HTMLElement) => ["Principiante", "Intermedio", "Avanzado"].findIndex((l) => t.textContent!.includes(l));
+    const levels = tiles.slice(0, GOAL_CATALOG.skills.length).map(level);
+    expect(levels).toEqual([...levels].sort());
+    await waitFor(() => expect(tiles.slice(0, GOAL_CATALOG.skills.length).every((t) => t.querySelector(".art-frame"))).toBe(true));
+
+    await user.click(within(catalogue).getByRole("button", { name: "Primera flexión" }));
+    const layer = await screen.findByRole("dialog", { name: "Reto: Primera flexión" });
+    expect(within(layer).getByText("En la imagen: Flexiones.")).toBeInTheDocument();
+    expect(within(layer).getByText("Flexiones en la pared")).toBeInTheDocument();
+    await user.click(within(layer).getByRole("button", { name: "Cerrar" }));
+    await user.click(within(catalogue).getByRole("button", { name: "Dragon flag" }));
+    expect(within(await screen.findByRole("dialog", { name: "Reto: Dragon flag" })).queryByText(/En la imagen/)).not.toBeInTheDocument();
+  });
+
+  it("knows the unit of every measurable goal", () => {
+    for (const t of GOAL_CATALOG.performance_templates) for (const o of t.options) expect(perfUnit(o.ref_id), o.ref_id).not.toBeNull();
+  });
+
+  it("measures the waist instead of asking for attempts", async () => {
+    const waist = sprintDetail();
+    const target: TargetRef = { kind: "assessment", ref_id: "waist-circumference", side: "none" };
+    const detail: GoalDetail = { ...waist, measurement: true, stop_text: null, summary: { ...waist.summary, goal: { ...waist.summary.goal, title: "Cintura", target_ref: target } } };
+    const onRecord = vi.fn();
+    const { user } = setup({ get_goal: () => detail }, onRecord, 2);
+    const art = await screen.findByRole("article", { name: "Cintura" });
+    expect(within(art).queryByText(/[Ii]ntento/)).not.toBeInTheDocument();
+    await user.click(within(art).getByRole("button", { name: "Apuntar medida" }));
+    expect(onRecord).toHaveBeenCalledWith(target);
   });
 
   it("starts after the phases already mastered", async () => {

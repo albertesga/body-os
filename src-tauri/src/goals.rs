@@ -12,7 +12,7 @@ use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use body_os_domain::assessment::{Direction, DisplayUnit, Range, Side};
+use body_os_domain::assessment::{Direction, DisplayUnit, MetricCategory, Range, Side};
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::dashboard::card::SeriesPoint;
 use body_os_domain::dashboard::{
@@ -97,6 +97,9 @@ pub struct GoalDetail {
     pub phases: Vec<GoalPhaseView>,
     /// Address of the photos and videos of the attempts, without the id at the end.
     pub media_base: String,
+    /// A body measurement (weight, waist…): it is measured, not practised, so there are no
+    /// attempts and no stop guideline.
+    pub measurement: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -431,13 +434,21 @@ impl AppState {
         let (summary, milestones, series) = self.summarize(g.clone(), shared)?;
         let phase_list = phases_of(&summary, &stages, &attempts, &milestones);
         let phases = self.phase_views(&g, &stages, phase_list)?;
+        let measurement = match &g.target_ref {
+            Some(t) if t.kind == TargetKind::Assessment => {
+                self.metric_spec(&t.ref_id, false)?.category == MetricCategory::BodyComposition
+            }
+            _ => false,
+        };
         Ok(GoalDetail {
             phases,
+            measurement,
             media_base: format!(
                 "{MEDIA_SCHEME}://localhost/{}/",
                 self.media_token.as_deref().unwrap_or("-")
             ),
-            stop_text: (summary.demanding || summary.goal.kind == GoalKind::Performance)
+            stop_text: (summary.demanding
+                || (summary.goal.kind == GoalKind::Performance && !measurement))
                 .then(|| STOP_TEXT.to_string()),
             summary,
             stages,
@@ -1816,6 +1827,29 @@ mod tests {
             .events
             .iter()
             .any(|e| e.kind == GoalEventKind::StageUnreached));
+    }
+
+    #[test]
+    fn a_waist_goal_is_measured_not_practised_and_goes_down() {
+        let s = state();
+        record(&s, "waist-circumference", 90.0);
+        let mut i = base(GoalKind::Performance, "Cintura");
+        i.target_ref = Some(TargetRef {
+            kind: TargetKind::Assessment,
+            ref_id: "waist-circumference".into(),
+            side: Side::None,
+        });
+        // No value of the app: the user has to write one.
+        assert!(s.create_goal(i.clone(), TODAY, 60, NOW).is_err());
+        i.target_value_si = Some(0.86);
+        let d = s.create_goal(i, TODAY, 60, NOW).unwrap();
+        assert!(d.measurement);
+        assert_eq!(d.stop_text, None);
+        assert_eq!(
+            (d.summary.start_si, d.summary.target_si),
+            (Some(0.90), Some(0.86))
+        );
+        assert_eq!(d.summary.progress_pct, Some(0));
     }
 
     #[test]

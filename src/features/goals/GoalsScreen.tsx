@@ -6,6 +6,7 @@ import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
 import type { PerformanceTemplate } from "../../ipc/bindings/PerformanceTemplate";
 import type { SkillCategory } from "../../ipc/bindings/SkillCategory";
+import type { SkillLevel } from "../../ipc/bindings/SkillLevel";
 import type { SkillDef } from "../../ipc/bindings/SkillDef";
 import type { TargetRef } from "../../ipc/bindings/TargetRef";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
@@ -81,6 +82,7 @@ function GoalHero(props: { s: GoalSummary; look: Visual; onOpen: () => void }) {
 }
 
 type Shelf = SkillCategory | "performance" | "all";
+const LEVELS: SkillLevel[] = ["beginner", "intermediate", "advanced"];
 const SHELVES: Shelf[] = ["all", "calisthenics", "mobility", "movement", "performance"];
 
 /** Challenges and measurable goals as pictures; the ones already active open their detail. */
@@ -94,7 +96,10 @@ function Catalogue(props: {
 }) {
   const { catalog, byId } = props;
   const [shelf, setShelf] = useState<Shelf>("all");
-  const skills = catalog.skills.filter((s) => shelf === "all" || s.category === shelf);
+  // Easiest first: a beginner finds where to start without searching.
+  const skills = catalog.skills
+    .filter((s) => shelf === "all" || s.category === shelf)
+    .sort((a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level));
   const templates = shelf === "all" || shelf === "performance" ? catalog.performance_templates : [];
   if (catalog.skills.length === 0 && catalog.performance_templates.length === 0) return null;
   const tile = (key: string, name: string, note: string, look: Visual, onClick: () => void, active: boolean) => (

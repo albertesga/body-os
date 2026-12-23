@@ -59,6 +59,11 @@ export function ChallengePath(props: {
       <div className="split" data-zone={look.zone}>
         <div className="stage">
           <ExerciseMotion exercise={look.exercise ?? { name: skill.name }} />
+          {look.exercise && look.exercise.name.es !== skill.name.es && (
+            <div className="stage-foot">
+              <p>En la imagen: {look.exercise.name.es}.</p>
+            </div>
+          )}
         </div>
         <div className="split-info">
           <h1 className="display">{skill.name.es}</h1>

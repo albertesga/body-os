@@ -12,3 +12,7 @@ sugerir valores ideales de peso o cintura.
 #### Scenario: Cintura sin juicio
 - **WHEN** el usuario elige perímetro de cintura
 - **THEN** escribe su propio valor y la app no propone ninguno
+
+#### Scenario: La cintura se mide
+- **WHEN** el usuario abre su objetivo de cintura
+- **THEN** la acción principal es "Apuntar medida" y no se le pide registrar intentos

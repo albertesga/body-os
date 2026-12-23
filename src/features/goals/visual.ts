@@ -1,4 +1,4 @@
-// Picture and zone of a goal or challenge, taken from the exercises it is trained with.
+// Picture and zone of a goal or challenge, taken from the exercise library.
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { GoalCatalog } from "../../ipc/bindings/GoalCatalog";
 import type { GoalRecord } from "../../ipc/bindings/GoalRecord";
@@ -18,10 +18,9 @@ function pick(ids: string[], byId: ById): Visual {
   return { exercise, zone: exercise ? zoneOf(exercise) : "core" };
 }
 
-/** A challenge looks like the exercise with its name, or like what trains its last phases. */
+/** The picture of a challenge is chosen in the catalog. */
 export function skillVisual(s: SkillDef, byId: ById): Visual {
-  const support = [...s.stages].reverse().flatMap((st) => st.plan.support.map((x) => x.exercise_id));
-  return pick([s.id, ...support], byId);
+  return pick([s.art], byId);
 }
 
 export function templateVisual(t: PerformanceTemplate, byId: ById): Visual {

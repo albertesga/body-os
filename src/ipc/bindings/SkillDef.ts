@@ -11,6 +11,11 @@ export type SkillDef = { id: string, category: SkillCategory, name: LocalizedNam
  */
 demanding: boolean, description: string, 
 /**
+ * Exercise of the library whose illustration represents the challenge: the movement
+ * itself when the library has it, otherwise the closest one (the UI names it).
+ */
+art: string, 
+/**
  * Id of a verified source of the assessment catalog, or None (no verified source).
  */
 source: string | null, stages: Array<StageDef>, };

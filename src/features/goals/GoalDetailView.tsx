@@ -316,7 +316,7 @@ export function GoalDetailView(props: {
       )}
 
       <div className="row actions" role="toolbar" aria-label="Acciones del objetivo">
-        {open && (
+        {open && !detail.measurement && (
           <button
             type="button"
             className="btn btn-primary"
@@ -329,8 +329,8 @@ export function GoalDetailView(props: {
           </button>
         )}
         {open && g.kind === "performance" && g.target_ref && props.onRecordResult && (
-          <button type="button" className="btn" onClick={() => props.onRecordResult!(g.target_ref!)}>
-            Registrar resultado
+          <button type="button" className={detail.measurement ? "btn btn-primary" : "btn"} onClick={() => props.onRecordResult!(g.target_ref!)}>
+            {detail.measurement ? "Apuntar medida" : "Registrar resultado"}
           </button>
         )}
         {!open && (
@@ -583,26 +583,30 @@ export function GoalDetailView(props: {
               </dd>
             </div>
           )}
-          <div>
-            <dt>Intentos</dt>
-            <dd>{s.attempts}</dd>
-          </div>
+          {!detail.measurement && (
+            <div>
+              <dt>Intentos</dt>
+              <dd>{s.attempts}</dd>
+            </div>
+          )}
         </dl>
       </details>
 
-      <section aria-label="Intentos">
-        <h2>Intentos</h2>
-        {detail.attempts.length === 0 ? (
-          <p className="muted small">Todavía no hay intentos.</p>
-        ) : (
-          <ul className="attempt-list">
-            {detail.attempts.map((a) => (
-              <AttemptItem key={a.id} a={a} detail={detail} open={open} run={run} today={today} onMediaError={setError} />
-            ))}
-          </ul>
-        )}
-        {open && <p className="muted small">{METADATA_NOTE}</p>}
-      </section>
+      {!detail.measurement && (
+        <section aria-label="Intentos">
+          <h2>Intentos</h2>
+          {detail.attempts.length === 0 ? (
+            <p className="muted small">Todavía no hay intentos.</p>
+          ) : (
+            <ul className="attempt-list">
+              {detail.attempts.map((a) => (
+                <AttemptItem key={a.id} a={a} detail={detail} open={open} run={run} today={today} onMediaError={setError} />
+              ))}
+            </ul>
+          )}
+          {open && <p className="muted small">{METADATA_NOTE}</p>}
+        </section>
+      )}
 
       <section aria-label="Historial">
         <h2>Historial</h2>

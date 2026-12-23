@@ -6,15 +6,16 @@ quien empieza. Los objetivos de fuerza solo cubren el press banca.
 
 ## What Changes
 
-- **36 ejercicios nuevos** (116 → 152), todos con ilustración CC BY-SA de las fuentes ya usadas:
-  - Empuje (9): Arnold press, push press, decline push-up, incline push-up, knee push-up,
+- **40 ejercicios nuevos** (116 → 156), todos con ilustración CC BY-SA de las fuentes ya usadas:
+  - Empuje (10): flexión en la pared, Arnold press, push press, decline push-up, incline push-up, knee push-up,
     archer push-up, wall handstand push-up, decline bench press, cable fly inclinado.
   - Tirón (8): T-bar row, chest-supported row, Pendlay row, neutral-grip pull-up, negative
     pull-up, scapular pull-up, concentration curl, incline dumbbell curl.
-  - Pierna (11): sumo deadlift, trap-bar deadlift, reverse lunge, walking lunge, lateral lunge,
-    cossack squat, wall sit, jump squat, cable kickback, clamshell, reverse hyperextension.
-  - Core y cuerpo completo (8): hollow body hold, V-up, reverse crunch, mountain climber,
-    L-sit hold, dragon flag, bear crawl, burpee.
+  - Pierna (12): sumo deadlift, trap-bar deadlift, reverse lunge, walking lunge, lateral lunge,
+    cossack squat, wall sit, jump squat, cable kickback, donkey kick,
+    clamshell, superman.
+  - Core y cuerpo completo (10): hollow body hold, V-up, reverse crunch, mountain climber,
+    L-sit hold, dragon flag, bear crawl, crab walk, inchworm, burpee.
 - **8 retos de habilidad** (26 → 34): primera flexión, flexión a una mano, plancha (planche),
   dragon flag, hollow hold de 60 s, tocar el suelo con las manos, curl nórdico y 50 burpees.
 - **7 objetivos medibles** (7 → 14): sentadilla, peso muerto, press militar, hip thrust, fondos,
@@ -37,5 +38,7 @@ quien empieza. Los objetivos de fuerza solo cubren el press banca.
 ## Suposiciones
 
 - Las fuentes se citan solo si se verifican; si no, la ficha dice "Sin fuente verificada".
-- Los ids definitivos y la lista pueden variar en ±3 si una ilustración no es correcta.
+- La hiperextensión inversa se descarta: su ilustración no enseña bien el movimiento. En su lugar
+  entran superman y patada de glúteo, y se añaden flexión en la pared, crab walk e inchworm porque
+  ilustran retos.
 - El objetivo de cintura es descriptivo, sin valores ideales ni consejos de dieta.

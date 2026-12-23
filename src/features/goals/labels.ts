@@ -153,6 +153,15 @@ const PERF_UNITS: Record<string, DisplayUnit> = {
   "vo2max-lab": "ml-kg-min",
   "vo2max-wearable": "ml-kg-min",
   "grip-strength": "kg",
+  "barbell-back-squat": "kg",
+  "conventional-deadlift": "kg",
+  "sumo-deadlift": "kg",
+  "barbell-overhead-press": "kg",
+  "hip-thrust-e1rm": "kg",
+  "barbell-hip-thrust": "kg",
+  "dip-max-reps": "reps",
+  "front-plank": "s",
+  "waist-circumference": "cm",
 };
 
 export const perfUnit = (refId: string): DisplayUnit | null => PERF_UNITS[refId] ?? null;

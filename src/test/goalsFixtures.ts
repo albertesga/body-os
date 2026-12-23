@@ -167,6 +167,7 @@ export function lsitDetail(reached = 3, overrides: Partial<GoalSummary> = {}): G
     series: [],
     skill_def: lsit,
     media_base: MEDIA_BASE,
+    measurement: false,
     stop_text: null,
     phases: lsitPhases(reached),
   };
@@ -231,6 +232,7 @@ export function sprintDetail(overrides: Partial<GoalSummary> = {}): GoalDetail {
     ],
     skill_def: null,
     media_base: MEDIA_BASE,
+    measurement: false,
     stop_text: null,
     phases: [
       [{ type: "milestone", milestone_id: 1 }, 1.93, 1.9, "reached", "2026-11-15T10:00:00Z", 0, 100],
