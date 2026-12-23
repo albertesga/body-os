@@ -270,9 +270,6 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .goals .goal-hero { min-height: 260px; flex: none; }
 .goals .crumb { padding: 0; margin: 0; }
 .goals h2 { font-size: 1.5rem; }
-.phase-support ul { list-style: none; padding: 0; gap: 12px; }
-.phase-support li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
-.phase-support .thumb { width: 84px; }
 .path-list button.mark { background: none; color: inherit; padding: 0; }
 .path-list li[data-done] button.mark { background: var(--z); color: var(--on); }
 .path-list p { margin: 2px 0 0; }
@@ -417,3 +414,35 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
 .report-sub > h4, .report-series-head h5 { margin: 4px 0 0; font-size: 1rem; }
 .report-generate input, .report-generate select { min-height: 44px; background: var(--bg); border: 1px solid var(--line-strong); color: var(--text); border-radius: var(--radius-sm); padding: 7px 10px; font: inherit; }
 .report-glance dl > div:nth-child(2) dd { font-size: clamp(1.4rem, 2.4vw, 2rem); }
+
+/* --- A goal: its phases as a path in the colour of its zone --- */
+.goal-detail { gap: var(--space-5); }
+.goal-detail section { display: flex; flex-direction: column; gap: 12px; }
+.goal-detail h2, .goal-detail h3 { margin: 0; }
+.goal-detail .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.goal-detail .fold > .history-list { margin-bottom: 20px; }
+.phases { list-style: none; margin: 0; padding: 0; }
+.phase { position: relative; padding-left: 58px; }
+.phase::before { content: ""; position: absolute; left: 18px; top: 0; bottom: 0; width: 6px; background: var(--bg-elev-2); }
+.phase[data-state="reached"]::before { background: var(--z); }
+.phase:first-child::before { top: 26px; }
+.phase:last-child::before { bottom: auto; height: 26px; }
+.phase-head { all: unset; box-sizing: border-box; width: 100%; min-height: 60px; cursor: pointer; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0 12px; padding: 8px 0; }
+.phase-head:focus-visible { box-shadow: 0 0 0 3px var(--text); }
+.phase-head .ladder-mark { position: absolute; left: 0; top: 9px; width: 42px; height: 42px; border: 0; border-radius: 0; background: var(--bg-elev-2); color: var(--text); font-size: 1.1rem; font-weight: 800; }
+.phase[data-state="reached"] .ladder-mark { background: var(--z); color: var(--on); }
+.phase[data-state="current"] .ladder-mark { background: var(--text); color: var(--bg); box-shadow: 0 0 0 5px var(--z); }
+.phase-name { font-size: 1.08rem; font-weight: 700; }
+.phase-state { grid-row: 1; grid-column: 2; font-weight: 700; }
+.phase-left { grid-column: 1 / -1; color: var(--text-dim); }
+.phase-body { display: flex; flex-direction: column; gap: 18px; padding: 10px 0 28px; }
+.phase-body p { margin: 0; }
+.phase-body .cues { margin: 0; padding-left: 20px; }
+.phase-body .progress { max-width: none; }
+.phase-support ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
+.phase-support li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; align-items: start; background: var(--bg-elev); }
+.phase-support li > .art { background: var(--z); color: var(--on); }
+.phase-support li > div { padding: 10px 12px 10px 0; display: flex; flex-direction: column; gap: 4px; }
+.phase-more > summary, .entry-more > summary { cursor: pointer; color: var(--text-dim); }
+.phase-more > .row { margin-top: 10px; }
+.goal-hero .progress { background: #ffffff; border: 0; color: #111111; height: 24px; }

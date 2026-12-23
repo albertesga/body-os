@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { GoalAttempt } from "../../ipc/bindings/GoalAttempt";
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
@@ -38,6 +38,7 @@ import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { ExerciseArt } from "../../shared/ExerciseArt";
+import { Fold } from "../../shared/Fold";
 import type { Visual } from "./visual";
 
 type Busy = (f: () => Promise<GoalDetail | void>) => Promise<void>;
@@ -228,6 +229,13 @@ function DetailsForm(props: { detail: GoalDetail; today: string; run: Busy; onDo
   );
 }
 
+/** A form that opens far from the button that asked for it: brought into view. */
+function Reveal(props: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => ref.current?.scrollIntoView?.({ block: "nearest" }), []);
+  return <div ref={ref}>{props.children}</div>;
+}
+
 /** One goal: level, next milestone, progression ladder, milestones, chart, attempts with
  * media, and the full history. Completed goals stay here, read-only until reopened. */
 export function GoalDetailView(props: {
@@ -317,20 +325,8 @@ export function GoalDetailView(props: {
       )}
 
       <div className="row actions" role="toolbar" aria-label="Acciones del objetivo">
-        {open && !detail.measurement && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setAttemptStage(null);
-              setPanel(panel === "attempt" ? "none" : "attempt");
-            }}
-          >
-            Registrar intento
-          </button>
-        )}
         {open && g.kind === "performance" && g.target_ref && props.onRecordResult && (
-          <button type="button" className={detail.measurement ? "btn btn-primary" : "btn"} onClick={() => props.onRecordResult!(g.target_ref!)}>
+          <button type="button" className="btn btn-primary btn-xl" onClick={() => props.onRecordResult!(g.target_ref!)}>
             {detail.measurement ? "Apuntar medida" : "Registrar resultado"}
           </button>
         )}
@@ -341,7 +337,7 @@ export function GoalDetailView(props: {
         )}
         {open && (
           <details className="entry-more">
-            <summary>Más opciones</summary>
+            <summary>Editar o cerrar el objetivo</summary>
             <div className="row">
               <button type="button" className="btn btn-ghost" onClick={() => setPanel(panel === "edit" ? "none" : "edit")}>
                 Editar
@@ -370,45 +366,32 @@ export function GoalDetailView(props: {
       </div>
 
       {panel === "attempt" && (
-        <AttemptForm
-          key={attemptStage ?? "any"}
-          detail={detail}
-          today={today}
-          initialStageId={attemptStage}
-          onCancel={() => setPanel("none")}
-          onRecordResult={g.target_ref && props.onRecordResult ? () => props.onRecordResult!(g.target_ref!) : undefined}
-          onSaved={(r) => {
-            props.onChange(r.detail);
-            setPanel("none");
-            setNotice(
-              r.outcome.unmet
-                ? `Intento guardado. La etapa sigue pendiente: ${unmetText(r.outcome.unmet)}.`
-                : r.outcome.reaches_stage
-                  ? "Intento guardado. Etapa lograda."
-                  : "Intento guardado.",
-            );
-          }}
-        />
+        <Reveal key={attemptStage ?? "any"}>
+          <AttemptForm
+            detail={detail}
+            today={today}
+            initialStageId={attemptStage}
+            onCancel={() => setPanel("none")}
+            onRecordResult={g.target_ref && props.onRecordResult ? () => props.onRecordResult!(g.target_ref!) : undefined}
+            onSaved={(r) => {
+              props.onChange(r.detail);
+              setPanel("none");
+              setNotice(
+                r.outcome.unmet
+                  ? `Intento guardado. La etapa sigue pendiente: ${unmetText(r.outcome.unmet)}.`
+                  : r.outcome.reaches_stage
+                    ? "Intento guardado. Etapa lograda."
+                    : "Intento guardado.",
+              );
+            }}
+          />
+        </Reveal>
       )}
       {panel === "edit" && <DetailsForm detail={detail} today={today} run={run} onDone={() => setPanel("none")} />}
 
       {g.kind === "skill" && (
         <section className="ladder-section" aria-label="Progresión">
-          <div className="panel-head">
-            <h2>Fases</h2>
-            {open && panel !== "stages" && (
-              <button
-                type="button"
-                className="btn btn-ghost small"
-                onClick={() => {
-                  setStages(detail.stages.map((st) => ({ id: st.id, name: st.name, criterion: st.criterion, reached: !!st.reached_at, key: newKey() })));
-                  setPanel("stages");
-                }}
-              >
-                Editar progresión
-              </button>
-            )}
-          </div>
+          <h2>Fases</h2>
           <p className="source-note small">{detail.skill_def?.source ? `Fuente: ${detail.skill_def.source}` : detail.skill_def ? NO_SOURCE : "Progresión propia"}</p>
           {panel === "stages" ? (
             <>
@@ -443,8 +426,21 @@ export function GoalDetailView(props: {
                 setPanel("attempt");
               }}
               byId={props.byId}
+              zone={props.visual?.zone}
               onWorkoutStarted={props.onWorkoutStarted}
             />
+          )}
+          {open && panel !== "stages" && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setStages(detail.stages.map((st) => ({ id: st.id, name: st.name, criterion: st.criterion, reached: !!st.reached_at, key: newKey() })));
+                setPanel("stages");
+              }}
+            >
+              Editar progresión
+            </button>
           )}
         </section>
       )}
@@ -518,7 +514,7 @@ export function GoalDetailView(props: {
       {g.kind !== "skill" && (
         <section className="ladder-section" aria-label="Fases">
           <h2>Fases</h2>
-          <PhaseList detail={detail} today={today} open={open} run={run} byId={props.byId} onWorkoutStarted={props.onWorkoutStarted} />
+          <PhaseList detail={detail} today={today} open={open} run={run} byId={props.byId} zone={props.visual?.zone} onWorkoutStarted={props.onWorkoutStarted} />
         </section>
       )}
 
@@ -595,7 +591,21 @@ export function GoalDetailView(props: {
 
       {!detail.measurement && (
         <section aria-label="Intentos">
-          <h2>Intentos</h2>
+          <div className="panel-head">
+            <h2>Intentos</h2>
+            {open && (
+              <button
+                type="button"
+                className={g.kind === "free" ? "btn btn-primary" : "btn"}
+                onClick={() => {
+                  setAttemptStage(null);
+                  setPanel(panel === "attempt" ? "none" : "attempt");
+                }}
+              >
+                Registrar intento
+              </button>
+            )}
+          </div>
           {detail.attempts.length === 0 ? (
             <p className="muted small">Todavía no hay intentos.</p>
           ) : (
@@ -610,17 +620,18 @@ export function GoalDetailView(props: {
       )}
 
       <section aria-label="Historial">
-        <h2>Historial</h2>
-        <ol className="history-list">
-          {history.map((h) => (
-            <li key={h.key}>
-              <time dateTime={h.at} className="muted small">
-                {instantText(h.at)}
-              </time>{" "}
-              {h.text}
-            </li>
-          ))}
-        </ol>
+        <Fold summary="Historial">
+          <ol className="history-list">
+            {history.map((h) => (
+              <li key={h.key}>
+                <time dateTime={h.at} className="muted small">
+                  {instantText(h.at)}
+                </time>{" "}
+                {h.text}
+              </li>
+            ))}
+          </ol>
+        </Fold>
       </section>
     </article>
   );

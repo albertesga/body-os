@@ -7,7 +7,7 @@ import type { GoalPhaseView } from "../../ipc/bindings/GoalPhaseView";
 import type { PhaseRef } from "../../ipc/bindings/PhaseRef";
 import type { PlanItemInput } from "../../ipc/bindings/PlanItemInput";
 import { ExerciseArt } from "../../shared/ExerciseArt";
-import { zoneOf } from "../../shared/zones";
+import { zoneOf, type Zone } from "../../shared/zones";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { PAIN_ADVICE } from "../workout/labels";
 import { ProgressBar } from "./GoalDetailView";
@@ -272,16 +272,6 @@ function PhaseItem(props: {
   byId?: ReadonlyMap<string, Exercise>;
 }) {
   const { view, detail } = props;
-  const drawn = (id: string | null) => {
-    const e = id === null ? undefined : props.byId?.get(id);
-    return (
-      e && (
-        <span className="thumb" data-zone={zoneOf(e)}>
-          <ExerciseArt exercise={e} decorative />
-        </span>
-      )
-    );
-  };
   const s = detail.summary;
   const p = view.phase;
   const hasPlan = view.practice !== null || view.support.length > 0;
@@ -290,6 +280,9 @@ function PhaseItem(props: {
   const [error, setError] = useState<string>();
   const name = phaseName(p, s);
   const stageId = p.key.type === "stage" ? p.key.stage_id : null;
+
+  const canTry = stageId !== null && props.onAttempt !== undefined && p.state !== "reached";
+  const canEdit = hasPlan || !detail.measurement;
 
   async function train() {
     setError(undefined);
@@ -310,8 +303,8 @@ function PhaseItem(props: {
         <span className="phase-name">
           Fase {p.position}: {name}
         </span>
-        <span className="tag">{STATE_LABELS[p.state]}</span>
-        <span className="muted small">{phaseLeftText(p, s)}</span>
+        {p.state !== "pending" && <span className="phase-state">{STATE_LABELS[p.state]}</span>}
+        <span className="phase-left">{phaseLeftText(p, s)}</span>
       </button>
       {expanded && (
         <div className="phase-body">
@@ -322,7 +315,7 @@ function PhaseItem(props: {
             <>
               {view.practice && (
                 <section className="phase-practice" aria-label={`Práctica de la fase ${p.position}`}>
-                  <h4>Práctica: {view.practice.name}</h4>
+                  <h3>Práctica: {view.practice.name}</h3>
                   <p>{doseText(view.practice.item.dose)}</p>
                   {view.practice.item.cues.length > 0 && (
                     <ul className="cues">
@@ -336,31 +329,34 @@ function PhaseItem(props: {
               )}
               {view.support.length > 0 && (
                 <section className="phase-support" aria-label={`Ejercicios de apoyo de la fase ${p.position}`}>
-                  <h4>Ejercicios de apoyo</h4>
+                  <h3>Ejercicios de apoyo</h3>
                   <ul>
-                    {view.support.map((x) => (
-                      <li key={x.item.id}>
-                        {drawn(x.item.exercise_id)}
-                        <div>
-                          <strong>{x.exercise_name}</strong>
-                          {!x.available && <span className="tag">No disponible</span>} · {doseText(x.item.dose, x.item.rir_target)}
-                          <span className="muted small"> · técnica en su ficha de la biblioteca</span>
-                          <details className="small">
-                            <summary>Base de la pauta</summary>
-                            <p>{x.basis_text}</p>
-                            {x.bases.length > 0 && (
-                              <ul>
-                                {x.bases.map((b, i) => (
-                                  <li key={i}>
-                                    {b.verified ? "Verificada" : "Heurística"}: {b.text}
-                                  </li>
-                                ))}
-                              </ul>
-                            )}
-                          </details>
-                        </div>
-                      </li>
-                    ))}
+                    {view.support.map((x) => {
+                      const e = x.item.exercise_id === null ? undefined : props.byId?.get(x.item.exercise_id);
+                      return (
+                        <li key={x.item.id} data-zone={e ? zoneOf(e) : undefined}>
+                          {e && <ExerciseArt exercise={e} decorative />}
+                          <div>
+                            <strong>{e?.name.es ?? x.exercise_name}</strong>
+                            {!x.available && <span className="tag">No disponible</span>}
+                            <p>{doseText(x.item.dose, x.item.rir_target)}</p>
+                            <details className="small">
+                              <summary>Base de la pauta</summary>
+                              <p>{x.basis_text}</p>
+                              {x.bases.length > 0 && (
+                                <ul>
+                                  {x.bases.map((b, i) => (
+                                    <li key={i}>
+                                      {b.verified ? "Verificada" : "Heurística"}: {b.text}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                            </details>
+                          </div>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               )}
@@ -376,42 +372,49 @@ function PhaseItem(props: {
                 </p>
               )}
               {props.open && (
-                <div className="row">
-                  {stageId !== null && props.onAttempt && p.state !== "reached" && (
-                    <button type="button" className="btn btn-primary small" onClick={() => props.onAttempt!(stageId)}>
-                      Registrar intento de esta fase
-                    </button>
+                <>
+                  {(view.can_train || canTry) && (
+                    <div className="row">
+                      {view.can_train && (
+                        <button type="button" className={p.state === "reached" ? "btn" : "btn btn-primary btn-xl"} onClick={() => void train()}>
+                          Entrenar esta fase
+                        </button>
+                      )}
+                      {canTry && (
+                        <button type="button" className={view.can_train ? "btn" : "btn btn-primary btn-xl"} onClick={() => props.onAttempt!(stageId)}>
+                          Registrar intento de esta fase
+                        </button>
+                      )}
+                    </div>
                   )}
-                  {view.can_train && (
-                    <button type="button" className="btn small" onClick={() => void train()}>
-                      Entrenar esta fase
-                    </button>
+                  {(canEdit || view.has_catalog_plan || stageId !== null) && (
+                    <details className="phase-more">
+                      <summary>Más opciones</summary>
+                      <div className="row">
+                        {canEdit && (
+                          <button type="button" className="btn" onClick={() => setEditing(true)}>
+                            Editar plan
+                          </button>
+                        )}
+                        {view.has_catalog_plan && (
+                          <button type="button" className="btn" onClick={() => void props.run(() => api.resetGoalPhasePlan(s.goal.id, p.key, props.today))}>
+                            Volver a la pauta de la app
+                          </button>
+                        )}
+                        {stageId !== null && (
+                          <button
+                            type="button"
+                            className="btn"
+                            aria-label={`${p.state === "reached" ? "Desmarcar" : "Marcar como lograda"} ${p.name}`}
+                            onClick={() => void props.run(() => api.setStageReached(s.goal.id, stageId, p.state !== "reached", props.today))}
+                          >
+                            {p.state === "reached" ? "Desmarcar" : "Marcar como lograda"}
+                          </button>
+                        )}
+                      </div>
+                    </details>
                   )}
-                  {(hasPlan || !detail.measurement) && (
-                    <button type="button" className="btn btn-ghost small" onClick={() => setEditing(true)}>
-                      Editar plan
-                    </button>
-                  )}
-                  {view.has_catalog_plan && (
-                    <button
-                      type="button"
-                      className="btn btn-ghost small"
-                      onClick={() => void props.run(() => api.resetGoalPhasePlan(s.goal.id, p.key, props.today))}
-                    >
-                      Volver a la pauta de la app
-                    </button>
-                  )}
-                  {stageId !== null && (
-                    <button
-                      type="button"
-                      className="btn btn-ghost small"
-                      aria-label={`${p.state === "reached" ? "Desmarcar" : "Marcar como lograda"} ${p.name}`}
-                      onClick={() => void props.run(() => api.setStageReached(s.goal.id, stageId, p.state !== "reached", props.today))}
-                    >
-                      {p.state === "reached" ? "Desmarcar" : "Marcar lograda"}
-                    </button>
-                  )}
-                </div>
+                </>
               )}
             </>
           )}
@@ -432,10 +435,12 @@ export function PhaseList(props: {
   onWorkoutStarted?: (w: WorkoutView) => void;
   /** Library, to draw the support exercises. */
   byId?: ReadonlyMap<string, Exercise>;
+  /** Colour of the path. */
+  zone?: Zone;
 }) {
   if (props.detail.phases.length === 0) return <p className="muted small">Fija un target para ver las fases.</p>;
   return (
-    <ol className="phases">
+    <ol className="phases" data-zone={props.zone}>
       {props.detail.phases.map((v) => (
         // Keyed by state too: when a phase becomes current it opens, the previous one folds.
         <PhaseItem key={`${keyOf(v.phase.key)}-${v.phase.state}`} view={v} {...props} />
