@@ -2,7 +2,7 @@
 
 ### Requirement: Clips locales en bucle
 Los ejercicios con clip empaquetado SHALL mostrarlo en bucle y sin sonido en Hoy, la sesión y la
-ficha, en lugar de la ilustración animada. MUST funcionar sin conexión.
+ficha, en lugar de la ilustración animada. MUST funcionar sin conexión y MUST poder pararse.
 
 #### Scenario: Sin conexión
 - **WHEN** el usuario abre la sentadilla trasera sin conexión
@@ -11,6 +11,14 @@ ficha, en lugar de la ilustración animada. MUST funcionar sin conexión.
 #### Scenario: Movimiento reducido
 - **WHEN** el sistema pide reducir el movimiento
 - **THEN** el clip aparece parado, con un botón para reproducirlo
+
+#### Scenario: Hoy
+- **WHEN** algún ejercicio de la sesión de hoy tiene clip
+- **THEN** la imagen grande de Hoy es ese clip
+
+#### Scenario: Clip que no se puede reproducir
+- **WHEN** el clip falla al cargar
+- **THEN** se ve la ilustración del ejercicio
 
 ### Requirement: Tutorial de YouTube bajo demanda
 La ficha y la sesión SHALL ofrecer "Ver tutorial" si el ejercicio tiene un vídeo revisado, con su
@@ -31,7 +39,7 @@ avisar de que se abre contenido de YouTube.
 
 #### Scenario: Desactivado
 - **WHEN** el usuario desactiva los vídeos de internet en Ajustes
-- **THEN** no aparece "Ver tutorial" en ninguna pantalla
+- **THEN** no aparece "Ver tutorial" en ninguna pantalla y Rust no entrega ninguna dirección de vídeo
 
 ### Requirement: Página puente mínima
 El servidor local SHALL escuchar solo en la interfaz de bucle local y responder solo a vídeos del
