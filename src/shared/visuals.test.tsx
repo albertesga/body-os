@@ -2,7 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { EXERCISES } from "../test/fixtures";
 import { artUrls, ExerciseArt } from "./ExerciseArt";
+import { BodyFigure } from "./BodyFigure";
 import { LoadedBar } from "./LoadedBar";
+import { CATEGORY_PICTURE, EQUIPMENT_PICTURE, GOAL_PICTURE, METRIC_PICTURE, pictureOf } from "./pictures";
 
 const byId = (id: string) => EXERCISES.exercises.find((e) => e.id === id)!;
 
@@ -34,5 +36,32 @@ describe("LoadedBar", () => {
     expect(screen.getByRole("img", { name: "1 de 3 sesiones" })).toBeInTheDocument();
     expect(container.querySelectorAll(".plate")).toHaveLength(3);
     expect(container.querySelectorAll(".plate[data-done]")).toHaveLength(1);
+  });
+});
+
+describe("pictures", () => {
+  it("only uses exercises that exist and have an illustration", () => {
+    const map = new Map(EXERCISES.exercises.map((e) => [e.id, e]));
+    for (const id of [GOAL_PICTURE, EQUIPMENT_PICTURE, CATEGORY_PICTURE, METRIC_PICTURE].flatMap((m) => Object.values(m))) {
+      const { exercise } = pictureOf([id], map);
+      expect(exercise?.id, id).toBe(id);
+      expect(artUrls(exercise!), id).not.toHaveLength(0);
+    }
+  });
+
+  it("falls back to no picture without a library", () => {
+    expect(pictureOf(["pull-up"], undefined)).toEqual({ exercise: undefined, zone: "core" });
+  });
+});
+
+describe("BodyFigure", () => {
+  it("paints the given muscles in their zone and leaves the rest grey", () => {
+    const { container } = render(
+      <BodyFigure label="Pectoral" painted={[{ region_id: "pectoralis-major-clavicular", muscle_id: "pectoralis-major" }]} idle={[{ region_id: "quadriceps", muscle_id: "quadriceps" }]} />,
+    );
+    expect(screen.getByRole("img", { name: "Pectoral" })).toBeInTheDocument();
+    const painted = container.querySelectorAll('.figure-muscle[data-zone="push"]');
+    expect(painted).toHaveLength(1);
+    expect(container.querySelectorAll(".figure-muscle:not([data-zone])").length).toBeGreaterThan(0);
   });
 });

@@ -10,11 +10,12 @@ import { LIMITS } from "./limits";
 
 export type StepId = "profile" | "equipment" | "goals" | "availability";
 
-export const STEPS: { id: StepId; title: string; subtitle: string }[] = [
-  { id: "profile", title: "Perfil", subtitle: "Quién eres y desde dónde empiezas" },
-  { id: "equipment", title: "Equipamiento", subtitle: "Con qué puedes entrenar" },
-  { id: "goals", title: "Objetivos", subtitle: "Qué quieres conseguir" },
-  { id: "availability", title: "Disponibilidad", subtitle: "Cuándo y cuánto tiempo" },
+/** `title` names the section in Settings; `question` is what the setup asks. */
+export const STEPS: { id: StepId; title: string; question: string; subtitle: string }[] = [
+  { id: "profile", title: "Perfil", question: "¿Quién va a entrenar?", subtitle: "Lo básico para empezar. Podrás cambiarlo en Ajustes." },
+  { id: "equipment", title: "Equipamiento", question: "¿Con qué puedes entrenar?", subtitle: "Marca todo lo que tienes a mano." },
+  { id: "goals", title: "Objetivos", question: "¿Qué quieres conseguir?", subtitle: "Elige uno o varios." },
+  { id: "availability", title: "Disponibilidad", question: "¿Qué días puedes entrenar?", subtitle: "Repartiremos tus sesiones entre ellos." },
 ];
 
 /** What the inputs hold: text as typed (cm, kg, minutes), lists as ids. */

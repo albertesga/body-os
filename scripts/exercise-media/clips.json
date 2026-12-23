@@ -11,7 +11,7 @@
     { "id": "barbell-bench-press", "source": "Bench_press", "label": "Press de banca", "zone": "push", "start": 0.12 },
     { "id": "barbell-incline-bench-press", "source": "Incline_press", "label": "Press inclinado", "zone": "push", "start": 0.6 },
     { "id": "barbell-overhead-press", "source": "Shoulder_press", "label": "Press militar", "zone": "push", "start": 0.12 },
-    { "id": "conventional-deadlift", "source": "Deadlift", "label": "Peso muerto", "zone": "pull", "start": 0.12 },
+    { "id": "conventional-deadlift", "source": "Deadlift", "label": "Peso muerto", "zone": "legs", "start": 0.12 },
     { "id": "barbell-bent-over-row", "source": "Bent-over_row", "label": "Remo con barra", "zone": "pull", "start": 0.12 },
     { "id": "pull-up", "source": "Pull-ups", "label": "Dominadas", "zone": "pull", "start": 0.12 },
     { "id": "hanging-knee-raise", "source": "Hanging_crunches", "label": "Rodillas al pecho", "zone": "core", "start": 0.12 }

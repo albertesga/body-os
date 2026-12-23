@@ -1,14 +1,15 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { api } from "../../ipc/api";
 import type { UserProfile } from "../../ipc/bindings/UserProfile";
 import { formFromProfile, STEPS, type FieldErrors, type ProfileForm, type StepId } from "../onboarding/form";
 import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
+import { useLoad } from "../../shared/useLoad";
 import { ImageCreditsPanel } from "./ImageCreditsPanel";
 import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
 import { VideoSettings } from "./VideoSettings";
 
 type Section = StepId | "training" | "credits";
-const TITLES: Partial<Record<Section, string>> = { training: "Entrenamiento", credits: "Créditos" };
 
 export function SettingsScreen(props: {
   profile: UserProfile;
@@ -22,6 +23,9 @@ export function SettingsScreen(props: {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<{ kind: "ok" | "error"; text: string }>();
   const { save, saving } = useSaveProfile();
+  const library = useLoad(api.getExerciseLibrary);
+  const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
+  const step = STEPS.find((s) => s.id === section);
   const Body = section === "training" || section === "credits" ? null : STEP_COMPONENTS[section];
 
   async function onSave() {
@@ -41,10 +45,8 @@ export function SettingsScreen(props: {
 
   return (
     <main className="settings">
-      <header className="settings-head">
-        <div>
-          <h1>{TITLES[section] ?? "Tu perfil"}</h1>
-        </div>
+      <header className="page-head">
+        <h1>Ajustes</h1>
       </header>
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Secciones">
@@ -89,29 +91,30 @@ export function SettingsScreen(props: {
             <VideoSettings />
           </div>
         ) : (
-        <form
-          className="settings-body"
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void onSave();
-          }}
-        >
-          <Body form={form} errors={errors} onChange={setForm} />
-          {banner && (
-            <p className={`banner banner-${banner.kind}`} role={banner.kind === "error" ? "alert" : "status"}>
-              {banner.text}
-            </p>
-          )}
-          <footer className="settings-actions">
-            <button type="button" className="btn btn-ghost" onClick={props.onClose} disabled={saving}>
-              Cancelar
-            </button>
-            <button type="submit" className="btn btn-primary" disabled={saving}>
-              {saving ? "Guardando…" : "Guardar cambios"}
-            </button>
-          </footer>
-        </form>
+          <form
+            className="settings-body"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void onSave();
+            }}
+          >
+            <h2>{step?.title}</h2>
+            <Body form={form} errors={errors} onChange={setForm} byId={byId} />
+            {banner && (
+              <p className={`banner banner-${banner.kind}`} role={banner.kind === "error" ? "alert" : "status"}>
+                {banner.text}
+              </p>
+            )}
+            <footer className="settings-actions">
+              <button type="button" className="btn btn-ghost" onClick={props.onClose} disabled={saving}>
+                Cancelar
+              </button>
+              <button type="submit" className="btn btn-primary" disabled={saving}>
+                {saving ? "Guardando…" : "Guardar cambios"}
+              </button>
+            </footer>
+          </form>
         )}
       </div>
     </main>

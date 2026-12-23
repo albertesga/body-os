@@ -37,7 +37,7 @@ const today = () => screen.findByRole("heading", { level: 1, name: /Hoy toca la 
 describe("App", () => {
   it("shows the onboarding when there is no profile", async () => {
     setup({ profile: null, withPlan: false });
-    expect(await screen.findByRole("heading", { name: "Perfil" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "¿Quién va a entrenar?" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Principal" })).not.toBeInTheDocument();
   });
 
@@ -49,7 +49,7 @@ describe("App", () => {
 
   it("goes from the onboarding to today with the plan already made", async () => {
     const { user, plan } = setup({ profile: null, withPlan: false });
-    await screen.findByRole("heading", { name: "Perfil" });
+    await screen.findByRole("heading", { name: "¿Quién va a entrenar?" });
     await user.type(screen.getByLabelText("Nombre"), "Alex");
     await user.type(screen.getByLabelText("Edad"), "34");
     await user.type(screen.getByLabelText("Altura"), "178");
@@ -162,7 +162,7 @@ describe("App", () => {
     await user.click(within(nav()).getByRole("button", { name: "Ejercicios" }));
     await user.click(await screen.findByRole("button", { name: /^Press de banca con barra/ }));
     await user.click(await screen.findByRole("button", { name: "Créditos" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Créditos" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Ajustes" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Everkinetic open data" })).toBeInTheDocument();
   });
 

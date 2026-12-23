@@ -125,16 +125,6 @@ button:disabled { cursor: default; opacity: 0.4; }
 .stack { display: flex; flex-direction: column; gap: 22px; }
 
 /* Onboarding */
-.onboarding { height: 100%; overflow: auto; display: grid; place-items: center; padding: 32px; background: var(--bg); }
-.onboarding-card { width: min(760px, 100%); background: var(--bg-elev); border: 1px solid var(--line); border-radius: 4px; padding: 32px 36px 24px;  }
-.onboarding-head { margin-bottom: 26px; }
-.onboarding-head h1 { margin-top: 18px; }
-.stepper { list-style: none; display: flex; gap: 8px; padding: 0; margin: 14px 0 0; }
-.stepper li { flex: 1; display: flex; align-items: center; gap: 8px; padding-top: 10px; border-top: 2px solid var(--line-strong); color: var(--text-faint); font-size: 0.82rem; transition: border-color 0.3s var(--ease), color 0.3s; }
-.stepper li[aria-current="step"], .stepper li[data-done] { border-color: var(--accent); color: var(--text); }
-.stepper-dot { font-variant-numeric: tabular-nums; color: var(--text-faint); }
-.onboarding-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
-.privacy-note { margin: 16px 0 0; text-align: center; font-size: 0.82rem; color: var(--text-faint); }
 
 /* Shell: sidebar + main column. Below 1100 px the sidebar folds to an icon rail. */
 .shell { height: 100%; display: grid; grid-template-columns: 216px minmax(0, 1fr); }
@@ -228,12 +218,10 @@ button:disabled { cursor: default; opacity: 0.4; }
 
 /* Settings */
 .settings { overflow: auto; padding: 28px 36px; }
-.settings-head { margin-bottom: 22px; }
 .settings-layout { display: grid; grid-template-columns: 200px minmax(0, 720px); gap: 32px; }
 .settings-nav { display: flex; flex-direction: column; gap: 4px; }
 .settings-tab { text-align: left; border: 0; background: transparent; padding: 9px 12px; border-radius: 4px; color: var(--text-dim); }
 .settings-tab[aria-current="page"] { background: var(--bg-elev-2); color: var(--text); }
-.settings-body { background: var(--bg-elev); border: 1px solid var(--line); border-radius: 4px; padding: 26px 28px 20px; }
 .settings-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
 
 /* Exercise participation on the map: primary = solid fill, secondary = hatched with a dashed
@@ -838,7 +826,7 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .report-head h1 { font-size: var(--fs-xl); }
 .reports-side { padding: var(--space-5) var(--space-4) var(--space-6); }
 .reports-main { padding: var(--space-5) var(--space-6) var(--space-7); }
-.settings-head, .plan-head, .panel-head { margin-bottom: var(--space-1); }
+.plan-head, .panel-head { margin-bottom: var(--space-1); }
 @media (max-width: 1099px) {
   .settings, .plan, .calendar, .workout, .history-screen, .goals, .recs, .dashboard, .reports-main { padding-inline: var(--space-5); }
 }

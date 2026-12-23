@@ -1,30 +1,20 @@
 // Picture and zone of a goal or challenge, taken from the exercise library.
-import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { GoalCatalog } from "../../ipc/bindings/GoalCatalog";
 import type { GoalRecord } from "../../ipc/bindings/GoalRecord";
 import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
 import type { PerformanceTemplate } from "../../ipc/bindings/PerformanceTemplate";
 import type { SkillDef } from "../../ipc/bindings/SkillDef";
-import { artUrls } from "../../shared/ExerciseArt";
-import { zoneOf, type Zone } from "../../shared/zones";
+import { pictureOf, type ById, type Visual } from "../../shared/pictures";
 
-type ById = ReadonlyMap<string, Exercise>;
-export type Visual = { exercise?: Exercise; zone: Zone };
-
-/** First illustrated exercise of the list, else the first known one. */
-function pick(ids: string[], byId: ById): Visual {
-  const known = ids.flatMap((id) => byId.get(id) ?? []);
-  const exercise = known.find((e) => artUrls(e).length > 0) ?? known[0];
-  return { exercise, zone: exercise ? zoneOf(exercise) : "core" };
-}
+export type { Visual };
 
 /** The picture of a challenge is chosen in the catalog. */
 export function skillVisual(s: SkillDef, byId: ById): Visual {
-  return pick([s.art], byId);
+  return pictureOf([s.art], byId);
 }
 
 export function templateVisual(t: PerformanceTemplate, byId: ById): Visual {
-  return pick([...t.options.filter((o) => o.target_kind === "exercise-e1rm").map((o) => o.ref_id), ...t.support.map((x) => x.exercise_id)], byId);
+  return pictureOf([...t.options.filter((o) => o.target_kind === "exercise-e1rm").map((o) => o.ref_id), ...t.support.map((x) => x.exercise_id)], byId);
 }
 
 export function goalVisual(g: GoalRecord, catalog: GoalCatalog | undefined, byId: ById): Visual {
@@ -33,7 +23,7 @@ export function goalVisual(g: GoalRecord, catalog: GoalCatalog | undefined, byId
   const ref = g.target_ref?.ref_id;
   const template = catalog?.performance_templates?.find((t) => t.options.some((o) => o.ref_id === ref));
   if (template) return templateVisual(template, byId);
-  return pick(ref ? [ref] : [], byId);
+  return pictureOf(ref ? [ref] : [], byId);
 }
 
 /** First active goal of the list, which Rust sorts by priority, date and age. */

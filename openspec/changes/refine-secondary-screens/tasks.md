@@ -1,7 +1,7 @@
 ## 1. Piezas y alta
 
-- [ ] 1.1 `pictures.ts` (ejercicio representativo por objetivo, material, categoría y consejo) y `BodyFigure`, con tests
-- [ ] 1.2 Alta ilustrada por preguntas y Ajustes con las mismas tarjetas y sin títulos repetidos, con tests de `user-profile`
+- [x] 1.1 `pictures.ts` (ejercicio representativo por objetivo, material, categoría y consejo) y `BodyFigure`, con tests
+- [x] 1.2 Alta ilustrada por preguntas y Ajustes con las mismas tarjetas y sin títulos repetidos, con tests de `user-profile`
 
 ## 2. Progreso y lo que cuelga de él
 
