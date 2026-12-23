@@ -394,3 +394,26 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
   .rec-card { grid-template-columns: minmax(0, 1fr); }
   .rec-look .art { max-width: 150px; margin: 0; }
 }
+
+/* --- Reports --- */
+.reports-main { width: 100%; max-width: 1100px; margin-inline: auto; display: flex; flex-direction: column; gap: var(--space-5); }
+.reports-main > *, .report-view > * { flex: none; margin: 0; }
+.reports-main header h1 { margin: 4px 0; }
+.reports-main header h1::first-letter { text-transform: uppercase; }
+.reports-main header p { margin: 0; }
+.reports-main .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 12px; }
+.report-view { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.report-glance { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(220px, 1fr); gap: clamp(24px, 4vw, 56px); align-items: center; }
+.report-glance dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.report-glance dl > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; min-height: 130px; padding: 16px 18px; background: var(--text); color: var(--bg); }
+.report-glance dd { margin: 0; font-size: clamp(1.8rem, 3.4vw, 2.8rem); line-height: 1; font-weight: 800; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+.report-figure { max-width: 300px; justify-self: center; }
+.report-figure p { margin: 10px 0 0; text-align: center; }
+.report-body { display: flex; flex-direction: column; border-top: 1px solid var(--line-strong); min-width: 0; }
+.report-section { border-bottom: 1px solid var(--line-strong); min-width: 0; }
+.report-section summary { padding: 14px 4px; cursor: pointer; }
+.report-section summary h3 { display: inline; }
+.report-section-body { display: flex; flex-direction: column; gap: 12px; padding: 4px 0 24px; min-width: 0; overflow-x: auto; }
+.report-sub > h4, .report-series-head h5 { margin: 4px 0 0; font-size: 1rem; }
+.report-generate input, .report-generate select { min-height: 44px; background: var(--bg); border: 1px solid var(--line-strong); color: var(--text); border-radius: var(--radius-sm); padding: 7px 10px; font: inherit; }
+.report-glance dl > div:nth-child(2) dd { font-size: clamp(1.4rem, 2.4vw, 2rem); }

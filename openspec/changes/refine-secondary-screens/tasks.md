@@ -10,7 +10,7 @@
 - [x] 2.3 Historial ilustrado, filtros plegados y detalle legible, con tests de `workout-history`
 - [x] 2.4 Medirte por medidas propias y categorías, con tests de `assessment-metrics`
 - [x] 2.5 Consejos en lenguaje llano con la explicación plegada, con tests de `recommendation-engine`
-- [ ] 2.6 Informes: último abierto, un vistazo y secciones plegadas, con tests de `progress-reports`
+- [x] 2.6 Informes: último abierto, un vistazo y secciones plegadas, con tests de `progress-reports`
 
 ## 3. Objetivos, ejercicios y final de sesión
 

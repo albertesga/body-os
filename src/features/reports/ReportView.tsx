@@ -8,6 +8,7 @@ import type { ReliabilityStatistic } from "../../ipc/bindings/ReliabilityStatist
 import type { Report } from "../../ipc/bindings/Report";
 import type { ReportSeries } from "../../ipc/bindings/ReportSeries";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
+import { BodyFigure } from "../../shared/BodyFigure";
 import { formatNumber } from "../../shared/units";
 import { EVIDENCE_LABELS, formatDay } from "../assessment/labels";
 import { BodyMap } from "../body-map/BodyMap";
@@ -72,7 +73,7 @@ function SeriesBlock(props: { s: ReportSeries; wu: WeightUnit; annual: boolean }
   return (
     <article className="report-series" aria-label={title}>
       <header className="report-series-head">
-        <h4>{title}</h4>
+        <h5>{title}</h5>
         <span className="report-series-value">
           {fmt(s.value?.value)}
           {s.value && <span className="muted small"> · {formatDay(s.value.on)}</span>}
@@ -140,9 +141,9 @@ function SectionMetrics(props: { sec: MetricSection; wu: WeightUnit; annual: boo
     <>
       {props.sec.subsections.map((sub) => (
         <section key={sub.id} className="report-sub" aria-label={sub.name}>
-          <h3>{sub.name}</h3>
+          <h4>{sub.name}</h4>
           {!sub.in_catalog ? (
-            <p className="muted small report-empty">Sin métrica en el catálogo. Puedes crear una métrica propia en Evaluación.</p>
+            <p className="muted small report-empty">Sin métrica en el catálogo. Puedes crear una métrica propia en Medirte.</p>
           ) : sub.series.length === 0 ? (
             <p className="muted small report-empty">Sin datos en este periodo.</p>
           ) : (
@@ -233,10 +234,39 @@ function GoalItem(props: { g: GoalRow; wu: WeightUnit }) {
   );
 }
 
+/** The report in one look: what was done and which muscles, from the same snapshot. */
+function Glance(props: { r: Report }) {
+  const { summary, regions } = props.r;
+  const active = regions.filter((x) => x.activity === "trained" || x.activity === "assessed");
+  const facts: [number | string, string][] = [
+    [summary.training.sessions, summary.training.sessions === 1 ? "entrenamiento" : "entrenamientos"],
+    [durationText(summary.training.duration_s), "de tiempo registrado"],
+    [summary.training.working_sets, summary.training.working_sets === 1 ? "serie de trabajo" : "series de trabajo"],
+    [summary.records, summary.records === 1 ? "marca personal" : "marcas personales"],
+  ];
+  return (
+    <section className="report-glance" aria-label="Un vistazo">
+      <dl>
+        {facts.map(([value, label]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="report-figure">
+        <BodyFigure painted={active} idle={regions} label={active.length > 0 ? "Músculos entrenados o medidos en el periodo" : "Ningún músculo entrenado ni medido en el periodo"} />
+        <p>{active.length > 0 ? "En color, lo que entrenaste o mediste." : "Sin músculos entrenados ni medidos en este periodo."}</p>
+      </div>
+    </section>
+  );
+}
+
 /** The stored snapshot, laid out in the same order as the PDF. Nothing here is
  * recomputed: values, statuses and texts come from the report as generated. */
 export function ReportView(props: { report: Report }) {
   const r = props.report;
+  const [openIds, setOpenIds] = useState<ReadonlySet<string>>(EMPTY_SET);
   const annual = r.kind === "annual";
   const wu = r.weight_unit;
   const sections: { id: string; title: string; body: ReactNode }[] = [];
@@ -287,7 +317,7 @@ export function ReportView(props: { report: Report }) {
           </div>
         </dl>
         <section className="summary-list" aria-label="Cambios">
-          <h3>Cambios frente {annual ? "al año anterior" : "al mes anterior"}</h3>
+          <h4>Cambios frente {annual ? "al año anterior" : "al mes anterior"}</h4>
           {r.summary.changes.length === 0 ? (
             <p className="muted small">Sin series con valor en el periodo.</p>
           ) : (
@@ -545,32 +575,44 @@ export function ReportView(props: { report: Report }) {
     ),
   });
 
+  const allOpen = sections.every((x) => openIds.has(x.id));
+  const toggle = (id: string, open: boolean) =>
+    setOpenIds((prev) => {
+      if (prev.has(id) === open) return prev;
+      const next = new Set(prev);
+      if (open) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
   return (
     <div className="report-view">
-      <nav className="report-toc" aria-label="Secciones del informe">
-        <ol>
-          {sections.map((s) => (
-            <li key={s.id}>
-              <a href={`#report-${s.id}`}>{s.title}</a>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <Glance r={r} />
+      <div className="page-head">
+        <h2>El informe completo</h2>
+        <button type="button" className="btn" onClick={() => setOpenIds(allOpen ? EMPTY_SET : new Set(sections.map((x) => x.id)))}>
+          {allOpen ? "Plegar todo" : "Desplegar todo"}
+        </button>
+      </div>
       <div className="report-body">
-        {sections.map((s, i) => (
-          <section key={s.id} id={`report-${s.id}`} className="report-section" aria-labelledby={`report-${s.id}-title`}>
-            <h2 id={`report-${s.id}-title`}>
-              {i + 1}. {s.title}
-            </h2>
-            {s.body}
+        {sections.map((x, i) => (
+          <section key={x.id} className="report-section" aria-labelledby={`report-${x.id}-title`}>
+            <details open={openIds.has(x.id)} onToggle={(e) => toggle(x.id, e.currentTarget.open)}>
+              <summary>
+                <h3 id={`report-${x.id}-title`}>
+                  {i + 1}. {x.title}
+                </h3>
+              </summary>
+              {/* Only what is open is drawn: a full report is a very long page. */}
+              {openIds.has(x.id) && <div className="report-section-body">{x.body}</div>}
+            </details>
           </section>
         ))}
-        <p className="muted small">
-          Sin nota global: cada métrica se compara solo consigo misma, con la misma fuente, lado y método. Body OS no diagnostica ni sustituye a un
-          profesional de la salud.
-        </p>
       </div>
+      <p className="muted small">
+        Sin nota global: cada métrica se compara solo consigo misma, con la misma fuente, lado y método. Body OS no diagnostica ni sustituye a un
+        profesional de la salud.
+      </p>
     </div>
   );
 }
-
