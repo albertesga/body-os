@@ -13,7 +13,7 @@ import { formatNumber } from "../../shared/units";
 import { SIDE_LABELS, conditionsText } from "../assessment/labels";
 import { HistoryChart } from "../dashboard/HistoryChart";
 import { VERDICT_SHORT, fmtDay } from "../dashboard/labels";
-import { DIFF_TREND_LABELS, MARK_LABELS, POWER_WARNING, RECOVERY_NOTE, SIDES_WARNING, markText, plural, valueText } from "./labels";
+import { DIFF_TREND_LABELS, MARK_LABELS, markText, plural, valueText } from "./labels";
 
 // Data behind one recommendation: tables with local dates and units, and a small chart
 // when there is a series. Only what Rust returned; nothing is recomputed here.
@@ -199,7 +199,6 @@ function Recovery(props: { e: RecoveryEvidence; wu: WeightUnit }) {
           )}
         </tbody>
       </table>
-      <p className="small">{RECOVERY_NOTE}</p>
     </>
   );
 }
@@ -236,7 +235,6 @@ function Sides(props: { e: SideEvidence; wu: WeightUnit }) {
         Último resultado: {VERDICT_SHORT[e.verdict]}
         {e.threshold_source && ` (${e.threshold_source}; comparado con el error test-retest del test, que se mide en un solo lado)`}.
       </p>
-      <p className="small banner banner-warn">{SIDES_WARNING}</p>
     </>
   );
 }
@@ -310,7 +308,6 @@ function Power(props: { e: PowerEvidence; wu: WeightUnit }) {
           </ul>
         </div>
       )}
-      <p className="small banner banner-warn">{POWER_WARNING}</p>
     </>
   );
 }

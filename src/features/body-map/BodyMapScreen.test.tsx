@@ -27,7 +27,7 @@ describe("BodyMapScreen", () => {
   it("switches between anterior and posterior views keeping the selection", async () => {
     const { user } = await setup();
     await user.click(region(/Gastrocnemio/));
-    await user.click(screen.getByRole("radio", { name: "Posterior" }));
+    await user.click(screen.getByRole("radio", { name: "Detrás" }));
     expect(screen.getByRole("group", { name: /vista posterior/ })).toBeInTheDocument();
     expect(region(/Glúteo mayor/)).toBeInTheDocument();
     expect(within(map()).queryByRole("checkbox", { name: /Bíceps/ })).not.toBeInTheDocument();
@@ -36,7 +36,7 @@ describe("BodyMapScreen", () => {
 
   it("shows a tooltip with common and anatomical name on hover", async () => {
     const { user } = await setup();
-    await user.click(screen.getByRole("radio", { name: "Posterior" }));
+    await user.click(screen.getByRole("radio", { name: "Detrás" }));
     await user.hover(region(/Glúteo mayor/));
     const tip = screen.getByRole("tooltip");
     expect(tip).toHaveTextContent("Glúteo mayor");
@@ -48,7 +48,7 @@ describe("BodyMapScreen", () => {
   it("supports single, multiple and modifier selection, and clearing", async () => {
     const { user } = await setup();
     await user.click(region(/Cuádriceps/));
-    await user.click(screen.getByRole("radio", { name: "Posterior" }));
+    await user.click(screen.getByRole("radio", { name: "Detrás" }));
     await user.click(region(/Isquiotibiales/));
     expect(screen.getByText("2 seleccionados")).toBeInTheDocument();
     await user.click(region(/Isquiotibiales/));
@@ -119,7 +119,7 @@ describe("BodyMapScreen", () => {
 
   it("shows the detail panel with catalog data and empty, labelled placeholders", async () => {
     const { user } = await setup();
-    await user.click(screen.getByRole("radio", { name: "Posterior" }));
+    await user.click(screen.getByRole("radio", { name: "Detrás" }));
     await user.click(region(/Sóleo/));
     const panel = screen.getByRole("complementary");
     expect(within(panel).getByRole("heading", { name: "Sóleo" })).toBeInTheDocument();
@@ -137,7 +137,7 @@ describe("BodyMapScreen", () => {
 
   it("restores the saved selection and persists every change", async () => {
     const { user, backend } = await setup({ selection: ["latissimus-dorsi", "rhomboids"] });
-    await user.click(screen.getByRole("radio", { name: "Posterior" }));
+    await user.click(screen.getByRole("radio", { name: "Detrás" }));
     expect(region(/Dorsal ancho/)).toHaveAttribute("aria-checked", "true");
     await user.click(region(/Glúteo medio/));
     await waitFor(() => expect(backend.state.selection).toEqual(["gluteus-medius", "latissimus-dorsi", "rhomboids"]));

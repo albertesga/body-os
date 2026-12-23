@@ -20,6 +20,26 @@ const clampZoom = (z: number) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.roun
 
 type Tip = { id: string; x: number; y: number };
 
+const ACTIVITIES = ["unselected", "selected-untrained", "trained", "assessed"] as const;
+const TRENDS = ["improving", "stalled", "insufficient"] as const;
+
+function LegendItems(props: { activities: readonly (typeof ACTIVITIES)[number][]; trends: readonly (typeof TRENDS)[number][] }) {
+  return (
+    <>
+      {props.activities.map((a) => (
+        <span key={a} className="legend-item">
+          <span className={`swatch swatch-activity-${a}`} aria-hidden="true" /> {ACTIVITY_LABELS[a]}
+        </span>
+      ))}
+      {props.trends.map((t) => (
+        <span key={t} className="legend-item">
+          <span className={`swatch swatch-trend-${t}`} aria-hidden="true" /> {TREND_LABELS[t]}
+        </span>
+      ))}
+    </>
+  );
+}
+
 export function BodyMapScreen(
   props: {
     initialHighlightId?: string | null;
@@ -140,6 +160,10 @@ export function BodyMapScreen(
     return saveError ? <p className="banner banner-error" role="alert">{saveError}</p> : <p className="loading">Cargando anatomía…</p>;
   }
 
+  const shown = [...(props.performance?.values() ?? [])].filter((r) => {
+    const region = regions.get(r.region_id);
+    return region !== undefined && region.views.includes(view) && (showDeep || region.layer !== "deep");
+  });
   const active = activeId ? regions.get(activeId) : undefined;
   const highlighted = highlightId ? lib.byId.get(highlightId) : undefined;
   const highlight = highlighted
@@ -167,61 +191,78 @@ export function BodyMapScreen(
 
       <section className="map-center" aria-label="Mapa corporal">
         <div className="map-toolbar" role="toolbar" aria-label="Controles del mapa">
-          <button type="button" className="btn btn-ghost list-toggle" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>
-            Músculos
-          </button>
           <div className="segmented" role="radiogroup" aria-label="Vista">
             {(["anterior", "posterior"] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={view === v} onClick={() => v !== view && flipView()}>
-                {v === "anterior" ? "Anterior" : "Posterior"}
+                {v === "anterior" ? "Delante" : "Detrás"}
               </button>
             ))}
           </div>
-          <div className="segmented" role="radiogroup" aria-label="Modo de selección">
-            {(
-              [
-                ["single", "Individual"],
-                ["multi", "Múltiple"],
-              ] as const
-            ).map(([m, label]) => (
-              <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}>
-                {label}
-              </button>
-            ))}
-          </div>
-          {props.performance && (
-            <button type="button" className="btn btn-ghost" aria-pressed={performanceMode && !coverageMode} onClick={() => {
-              if (coverageMode) {
-                setCoverageMode(false);
-                setPerformanceMode(true);
-              } else setPerformanceMode((m) => !m);
-            }}>
-              Rendimiento
-            </button>
-          )}
-          <button type="button" className="btn btn-ghost" aria-pressed={coverageMode} disabled={!lib.library} onClick={() => setCoverageMode((c) => !c)}>
-            Cobertura
+          <button type="button" className="btn btn-ghost list-toggle" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>
+            Músculos
           </button>
-          <button type="button" className="btn btn-ghost" aria-pressed={showDeep} onClick={() => setShowDeep((d) => !d)}>
-            Capa profunda
-          </button>
-          <div className="zoom" role="group" aria-label="Zoom">
-            <button type="button" className="icon-btn" aria-label="Alejar" disabled={zoom <= ZOOM_MIN} onClick={() => setZoom((z) => clampZoom(z - ZOOM_STEP))}>
-              −
-            </button>
-            <button type="button" className="zoom-value" aria-label="Restablecer zoom" onClick={() => setZoom(1)}>
-              {Math.round(zoom * 100)}%
-            </button>
-            <button type="button" className="icon-btn" aria-label="Acercar" disabled={zoom >= ZOOM_MAX} onClick={() => setZoom((z) => clampZoom(z + ZOOM_STEP))}>
-              +
-            </button>
-          </div>
-          <span className="selection-count" aria-live="polite">
-            {selected.size} {selected.size === 1 ? "seleccionado" : "seleccionados"}
-          </span>
-          <button type="button" className="btn btn-ghost" disabled={selected.size === 0} onClick={() => update(new Set())}>
-            Limpiar
-          </button>
+          <details className="map-more">
+            <summary className="btn btn-ghost">Más opciones</summary>
+            <div className="map-more-body">
+              <div className="row">
+                {props.performance && (
+                  <button
+                    type="button"
+                    className="btn btn-ghost"
+                    aria-pressed={performanceMode && !coverageMode}
+                    onClick={() => {
+                      if (coverageMode) {
+                        setCoverageMode(false);
+                        setPerformanceMode(true);
+                      } else setPerformanceMode((m) => !m);
+                    }}
+                  >
+                    Rendimiento
+                  </button>
+                )}
+                <button type="button" className="btn btn-ghost" aria-pressed={coverageMode} disabled={!lib.library} onClick={() => setCoverageMode((c) => !c)}>
+                  Cobertura
+                </button>
+                <button type="button" className="btn btn-ghost" aria-pressed={showDeep} onClick={() => setShowDeep((d) => !d)}>
+                  Capa profunda
+                </button>
+                <div className="zoom" role="group" aria-label="Zoom">
+                  <button type="button" className="icon-btn" aria-label="Alejar" disabled={zoom <= ZOOM_MIN} onClick={() => setZoom((z) => clampZoom(z - ZOOM_STEP))}>
+                    −
+                  </button>
+                  <button type="button" className="zoom-value" aria-label="Restablecer zoom" onClick={() => setZoom(1)}>
+                    {Math.round(zoom * 100)}%
+                  </button>
+                  <button type="button" className="icon-btn" aria-label="Acercar" disabled={zoom >= ZOOM_MAX} onClick={() => setZoom((z) => clampZoom(z + ZOOM_STEP))}>
+                    +
+                  </button>
+                </div>
+              </div>
+              <div className="row">
+                <div className="segmented" role="radiogroup" aria-label="Modo de selección">
+                  {(
+                    [
+                      ["single", "Individual"],
+                      ["multi", "Múltiple"],
+                    ] as const
+                  ).map(([m, label]) => (
+                    <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => setMode(m)}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <span className="selection-count" aria-live="polite">
+                  {selected.size} {selected.size === 1 ? "seleccionado" : "seleccionados"}
+                </span>
+                <button type="button" className="btn btn-ghost" disabled={selected.size === 0} onClick={() => update(new Set())}>
+                  Limpiar
+                </button>
+              </div>
+              <p className="muted small">
+                Teclado: Tab y flechas para moverte, Espacio para marcar, F para girar. Mayús o Cmd con un clic añade a la selección; Ctrl o Cmd con la rueda amplía.
+              </p>
+            </div>
+          </details>
         </div>
 
         <div className="map-stage" ref={stageRef} onWheel={onWheel} data-zoomed={zoom > 1 || undefined}>
@@ -249,17 +290,13 @@ export function BodyMapScreen(
         </div>
         {!highlighted && !coverage && performanceMode && props.performance && (
           <div className="map-legend" role="note" aria-label="Leyenda de rendimiento">
-            {(["unselected", "selected-untrained", "trained", "assessed"] as const).map((a) => (
-              <span key={a} className="legend-item">
-                <span className={`swatch swatch-activity-${a}`} aria-hidden="true" /> {ACTIVITY_LABELS[a]}
-              </span>
-            ))}
-            {(["improving", "stalled", "insufficient"] as const).map((t) => (
-              <span key={t} className="legend-item">
-                <span className={`swatch swatch-trend-${t}`} aria-hidden="true" /> {TREND_LABELS[t]}
-              </span>
-            ))}
-            <span className="muted">{MAP_LEGEND_NOTE} La trama indica la tendencia de fuerza del ejercicio de referencia.</span>
+            <LegendItems activities={ACTIVITIES.filter((a) => shown.some((r) => r.activity === a))} trends={TRENDS.filter((t) => shown.some((r) => r.trend === t))} />
+            <span className="muted">{MAP_LEGEND_NOTE}</span>
+            <details>
+              <summary>Todos los colores</summary>
+              <LegendItems activities={ACTIVITIES} trends={TRENDS} />
+              <span className="muted">La trama indica la tendencia de fuerza del ejercicio de referencia.</span>
+            </details>
           </div>
         )}
         {(highlighted || coverage) && (
@@ -283,9 +320,7 @@ export function BodyMapScreen(
             <span className="muted">Indica participación funcional, no activación medida (EMG).</span>
           </div>
         )}
-        <p className="map-hint muted">
-          Clic para seleccionar · Mayús/Cmd + clic para añadir · Tab y flechas para moverte · Espacio para marcar · F cambia de vista
-        </p>
+        <p className="map-hint muted">{inspectOnly ? "Toca un músculo para ver sus datos y sus ejercicios." : "Toca un músculo para elegirlo o quitarlo."}</p>
         {saveError && (
           <p className="banner banner-error" role="alert">
             {saveError}

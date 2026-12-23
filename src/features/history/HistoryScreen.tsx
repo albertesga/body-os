@@ -8,12 +8,16 @@ import type { PeriodStats } from "../../ipc/bindings/PeriodStats";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { addDays, todayIso } from "../../shared/dates";
+import { ExerciseArt } from "../../shared/ExerciseArt";
+import { Fold } from "../../shared/Fold";
 import { sessionName } from "../../shared/labels";
 import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared/units";
+import { zoneOf } from "../../shared/zones";
 import { ExerciseCard } from "../workout/ExerciseCard";
-import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
+import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, setsText, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
 import { ProgressChart } from "./ProgressChart";
 import { RecordEditor } from "./RecordEditor";
+import { byName, WorkoutTile } from "./WorkoutTile";
 import { EmptyState } from "../../app/EmptyState";
 
 const PAGE = 20;
@@ -40,13 +44,12 @@ function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exerci
   };
   return (
     <section className="sheet" aria-label="Detalle del entrenamiento">
-      <button type="button" className="btn btn-ghost" onClick={props.onBack}>
+      <button type="button" className="as-link" onClick={props.onBack}>
         ← Volver al historial
       </button>
       <div className="detail-head">
         <h2>
           {sessionName(s.title)}
-          {s.routine_version !== null ? ` · versión ${s.routine_version}` : " · libre"}
         </h2>
         {!editing && (
           <div className="sheet-actions">
@@ -61,8 +64,9 @@ function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exerci
       </div>
       <p className="muted">
         {localDateTime(s.started_at)} · {WORKOUT_STATUS_LABELS[s.status]}
-        {s.duration_s !== null ? ` · ${formatDuration(s.duration_s)}` : ""}
+        {s.duration_s ? ` · ${formatDuration(s.duration_s)}` : ""}
         {s.edited_at ? ` · ${editedText(s.edited_at)}` : ""}
+        {s.routine_version !== null ? ` · versión ${s.routine_version} de la rutina` : " · entrenamiento libre"}
       </p>
       {error && (
         <p className="banner banner-error" role="alert">
@@ -97,24 +101,41 @@ function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exerci
       ) : (
         <>
           {s.note && <p>{s.note}</p>}
-          <p className="muted small">Cambiar la rutina después no modifica este registro. Si algo está mal, pulsa «Editar».</p>
-          <ol className="workout-exercises">
-            {s.exercises.map((e, i) => (
-              <ExerciseCard
-                key={e.id}
-                item={e}
-                detail={props.view.details.find((d) => d.workout_exercise_id === e.id)}
-                exercise={props.exercises.get(e.exercise_id)}
-                original={e.replaced_exercise_id ? props.exercises.get(e.replaced_exercise_id) : undefined}
-                alternatives={[]}
-                unit={unit}
-                index={i}
-                count={s.exercises.length}
-                readOnly
-                defaultOpen
-              />
-            ))}
-          </ol>
+          <ul className="done-list">
+            {s.exercises.map((e) => {
+              const exercise = props.exercises.get(e.exercise_id);
+              const done = setsText(e.sets.filter((x) => x.completed_at !== null).map((x) => x.values), unit);
+              return (
+                <li key={e.id} data-zone={exercise ? zoneOf(exercise) : undefined}>
+                  <ExerciseArt exercise={exercise ?? { name: { es: e.exercise_name, en: e.exercise_name } }} decorative />
+                  <span>
+                    <strong>{e.exercise_name}</strong>
+                    <span className="done-sets">{done || (e.status === "skipped" ? "Saltado" : "Sin series")}</span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <Fold summary="Todos los datos">
+            <p className="muted small">Cambiar la rutina después no modifica este registro. Si algo está mal, pulsa «Editar».</p>
+            <ol className="workout-exercises">
+              {s.exercises.map((e, i) => (
+                <ExerciseCard
+                  key={e.id}
+                  item={e}
+                  detail={props.view.details.find((d) => d.workout_exercise_id === e.id)}
+                  exercise={props.exercises.get(e.exercise_id)}
+                  original={e.replaced_exercise_id ? props.exercises.get(e.replaced_exercise_id) : undefined}
+                  alternatives={[]}
+                  unit={unit}
+                  index={i}
+                  count={s.exercises.length}
+                  readOnly
+                  defaultOpen
+                />
+              ))}
+            </ol>
+          </Fold>
         </>
       )}
     </section>
@@ -346,6 +367,9 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const sorted = useMemo(() => [...exercises].sort((a, b) => a.name.es.localeCompare(b.name.es, "es")), [exercises]);
 
+  const names = useMemo(() => byName(exercises), [exercises]);
+  const filtered = filter.from !== "" || filter.to !== "" || filter.exercise !== "";
+
   const load = useCallback(
     (offset: number) => {
       api
@@ -421,49 +445,39 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
         />
       ) : (
         <>
-          <form className="filters" aria-label="Filtrar historial" onSubmit={(e) => e.preventDefault()}>
-            <label className="field">
-              <span>Desde</span>
-              <input type="date" value={filter.from} onChange={(e) => setFilter({ ...filter, from: e.target.value })} />
-            </label>
-            <label className="field">
-              <span>Hasta</span>
-              <input type="date" value={filter.to} onChange={(e) => setFilter({ ...filter, to: e.target.value })} />
-            </label>
-            <label className="field grow">
-              <span>Ejercicio</span>
-              <select value={filter.exercise} onChange={(e) => setFilter({ ...filter, exercise: e.target.value })}>
-                <option value="">Todos</option>
-                {sorted.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name.es}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </form>
-          {page && page.items.length === 0 && (
-            <EmptyState title="Sin entrenamientos" action={props.onStartTraining ? { label: "Ir a la sesión de hoy", onClick: props.onStartTraining } : undefined}>
-              Todavía no hay entrenamientos registrados con estos filtros.
+          <Fold summary={filtered ? "Filtrar (con filtros)" : "Filtrar"}>
+            <form className="filters" aria-label="Filtrar historial" onSubmit={(e) => e.preventDefault()}>
+              <label className="field">
+                <span>Desde</span>
+                <input type="date" value={filter.from} onChange={(e) => setFilter({ ...filter, from: e.target.value })} />
+              </label>
+              <label className="field">
+                <span>Hasta</span>
+                <input type="date" value={filter.to} onChange={(e) => setFilter({ ...filter, to: e.target.value })} />
+              </label>
+              <label className="field grow">
+                <span>Ejercicio</span>
+                <select value={filter.exercise} onChange={(e) => setFilter({ ...filter, exercise: e.target.value })}>
+                  <option value="">Todos</option>
+                  {sorted.map((x) => (
+                    <option key={x.id} value={x.id}>
+                      {x.name.es}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </form>
+          </Fold>
+          {page && page.items.length === 0 && filtered && <p className="muted">Ningún entrenamiento coincide con estos filtros.</p>}
+          {page && page.items.length === 0 && !filtered && (
+            <EmptyState title="Sin entrenamientos" exercise={byId.get("back-squat")} action={props.onStartTraining ? { label: "Ir a la sesión de hoy", onClick: props.onStartTraining } : undefined}>
+              Todavía no hay entrenamientos registrados. El primero aparecerá aquí en cuanto lo termines.
             </EmptyState>
           )}
-          <ul className="history-list">
+          <ul className="tile-grid" aria-label="Entrenamientos">
             {page?.items.map((w) => (
-              <li key={w.id} className="history-item">
-                <div>
-                  <strong>{sessionName(w.title)}</strong>
-                  {w.routine_version !== null && <span className="muted small"> · v{w.routine_version}</span>}
-                  {w.status === "cancelled" && <span className="tag">Cancelado</span>}
-                  {w.edited_at && <span className="tag">Editado</span>}
-                  <p className="muted small">
-                    {localDateTime(w.started_at)}
-                    {w.duration_s !== null ? ` · ${formatDuration(w.duration_s)}` : ""} · {w.completed_sets} series
-                  </p>
-                  <p className="small">{w.exercises.join(" · ")}</p>
-                </div>
-                <button type="button" className="btn btn-ghost" onClick={() => void open(w.id)} aria-label={`Ver ${sessionName(w.title)} del ${localDateTime(w.started_at)}`}>
-                  Ver
-                </button>
+              <li key={w.id}>
+                <WorkoutTile workout={w} exercises={names} label={`Ver ${sessionName(w.title)} del ${localDateTime(w.started_at)}`} onOpen={() => void open(w.id)} />
               </li>
             ))}
           </ul>

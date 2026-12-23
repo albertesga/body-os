@@ -46,7 +46,7 @@ export function CustomMetricForm(props: { existing?: CustomMetric | null; initia
       <div className="field">
         <label htmlFor="c-cat">Categoría</label>
         <select id="c-cat" value={category} onChange={(x) => setCategory(x.target.value as MetricCategory)}>
-          {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.letter}. {c.label}</option>)}
+          {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </select>
       </div>
       <div className="field">

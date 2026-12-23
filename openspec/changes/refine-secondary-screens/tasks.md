@@ -6,10 +6,10 @@
 ## 2. Progreso y lo que cuelga de él
 
 - [x] 2.1 Resumen de Progreso con figura, gráfico ancho, entrenamientos ilustrados y primer consejo, con tests de `performance-dashboard`
-- [ ] 2.2 Mi cuerpo: controles esenciales, leyenda por estados presentes y paneles sin datos plegados, con tests de `body-map`
-- [ ] 2.3 Historial ilustrado, filtros plegados y detalle legible, con tests de `workout-history`
-- [ ] 2.4 Medirte por medidas propias y categorías, con tests de `assessment-metrics`
-- [ ] 2.5 Consejos en lenguaje llano con la explicación plegada, con tests de `recommendation-engine`
+- [x] 2.2 Mi cuerpo: controles esenciales, leyenda por estados presentes y paneles sin datos plegados, con tests de `body-map`
+- [x] 2.3 Historial ilustrado, filtros plegados y detalle legible, con tests de `workout-history`
+- [x] 2.4 Medirte por medidas propias y categorías, con tests de `assessment-metrics`
+- [x] 2.5 Consejos en lenguaje llano con la explicación plegada, con tests de `recommendation-engine`
 - [ ] 2.6 Informes: último abierto, un vistazo y secciones plegadas, con tests de `progress-reports`
 
 ## 3. Objetivos, ejercicios y final de sesión

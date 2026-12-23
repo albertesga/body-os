@@ -3,12 +3,18 @@ import { api, errorMessage, isAppError } from "../../ipc/api";
 import type { RecommendationsView } from "../../ipc/bindings/RecommendationsView";
 import type { RuleRecommendation } from "../../ipc/bindings/RuleRecommendation";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
+import { Fold } from "../../shared/Fold";
+import type { ById } from "../../shared/pictures";
 import { fmtDay } from "../dashboard/labels";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { type Decide, type Navigate, OptionList, RecommendationCard } from "./RecommendationCard";
 import { RulesPanel } from "./RulesPanel";
-import { COVERAGE_LABELS, EMPTY_TEXT, NOTHING_CHANGED, RULE_LABELS, RULE_ORDER, plural } from "./labels";
+import { COVERAGE_LABELS, EMPTY_TEXT, NOTHING_CHANGED, RULE_HINTS, RULE_LABELS, RULE_ORDER, plural } from "./labels";
+import { useAdviceLook } from "./useAdviceLook";
 import { EmptyState } from "../../app/EmptyState";
+
+const NO_ITEMS: RuleRecommendation[] = [];
+const NO_EXERCISES: ById = new Map();
 
 type Tab = "active" | "feedback" | "rules";
 
@@ -22,6 +28,8 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
   const [notice, setNotice] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState<RuleRecommendation | null>(null);
+  const [byId, setById] = useState<ById>(NO_EXERCISES);
+  const lookOf = useAdviceLook(view?.items ?? NO_ITEMS, byId, props.today);
 
   const load = useCallback(() => {
     api.getRecommendations(props.today).then(
@@ -35,6 +43,7 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
 
   useEffect(() => {
     load();
+    api.getExerciseLibrary().then((l) => setById(new Map(l.exercises.map((e) => [e.id, e]))), () => setById(NO_EXERCISES));
     api.getTrainingSettings().then((s) => setWu(s.weight_unit), () => setWu("kg"));
   }, [load]);
 
@@ -45,10 +54,10 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
       const v = await api.decideRecommendation({ key: rec.key, evidence_key: rec.evidence_key, decision, reason, fatigue }, props.today);
       setView(v);
       setAccepted(decision === "accepted" ? rec : null);
-      setNotice(decision === "accepted" ? undefined : decision === "ignored" ? "Recomendación ignorada." : "Recomendación descartada.");
+      setNotice(decision === "accepted" ? undefined : decision === "ignored" ? "Hecho: no volverá a salir durante un tiempo, salvo que cambien tus datos." : "Hecho: consejo quitado. Puedes recuperarlo en «Tus decisiones».");
     } catch (e) {
       if (isAppError(e) && e.kind === "stale") {
-        setNotice("Los datos de esta recomendación han cambiado: se ha recalculado. No se ha guardado nada.");
+        setNotice("Los datos de este consejo han cambiado: se ha recalculado. No se ha guardado nada.");
         load();
       } else setError(errorMessage(e));
     } finally {
@@ -58,29 +67,19 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
 
   return (
     <main className="recs">
-      <div className="recs-head">
-        <h1>Recomendaciones</h1>
-        <div className="segmented" role="tablist" aria-label="Vista">
-          <button type="button" role="tab" aria-selected={tab === "active"} className="btn btn-ghost" onClick={() => setTab("active")}>
-            Activas
-          </button>
-          <button type="button" role="tab" aria-selected={tab === "feedback"} className="btn btn-ghost" onClick={() => setTab("feedback")}>
-            Historial y utilidad
-          </button>
-          <button type="button" role="tab" aria-selected={tab === "rules"} className="btn btn-ghost" onClick={() => setTab("rules")}>
-            Reglas
-          </button>
-        </div>
-      </div>
-      <p className="muted small">
-        Reglas fijas calculadas en este equipo con tus datos, sin conexión ni IA. Son sugerencias para revisar: tú decides si cambias algo.
-      </p>
+      <h1>Consejos</h1>
+      <p className="muted">Salen de tus datos con reglas fijas, en este equipo y sin IA. Tú decides si cambias algo.</p>
       {error && (
         <p className="banner banner-error" role="alert">
           {error}
         </p>
       )}
 
+      {tab !== "active" && (
+        <button type="button" className="as-link" onClick={() => setTab("active")}>
+          ‹ Volver a los consejos
+        </button>
+      )}
       {tab === "feedback" ? (
         <FeedbackPanel today={props.today} onRestored={load} />
       ) : tab === "rules" ? (
@@ -97,37 +96,48 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
           {accepted && (
             <div className="banner banner-ok rec-accepted" role="status">
               <p>
-                Recomendación aceptada. {NOTHING_CHANGED} Si quieres actuar, hazlo tú desde aquí:
+                Anotado. {NOTHING_CHANGED} Si quieres actuar, hazlo tú desde aquí:
               </p>
               <OptionList rec={accepted} onNavigate={props.onNavigate} />
             </div>
           )}
-          <p className="muted small">
-            Calculadas para el {fmtDay(view.computed_on)}.
-            {view.hidden > 0 && ` ${plural(view.hidden, "recomendación oculta", "recomendaciones ocultas")} por tus decisiones (ver Historial).`}
-          </p>
           {view.items.length === 0 ? (
-            <EmptyState title="Sin recomendaciones activas">{EMPTY_TEXT}</EmptyState>
+            <EmptyState title={EMPTY_TEXT}>
+              {view.coverage.some((c) => c.status === "missing-data")
+                ? "Faltan datos para comprobarlo todo: entrena y mídete, y aquí verás qué conviene revisar."
+                : "Hemos comprobado tus datos y no hay nada que revisar."}
+            </EmptyState>
           ) : (
             <div className="rec-list">
               {view.items.map((r) => (
-                <RecommendationCard key={r.key} rec={r} wu={wu} busy={busy} onDecide={decide} onNavigate={props.onNavigate} />
+                <RecommendationCard key={r.key} rec={r} look={lookOf(r)} wu={wu} busy={busy} onDecide={decide} onNavigate={props.onNavigate} />
               ))}
             </div>
           )}
-          <section aria-label="Estado de cada regla">
-            <h2 className="recs-sub">Estado de cada regla</h2>
-            <ul className="rec-coverage small">
+          <Fold summary="Qué comprobamos">
+            <ul className="rec-coverage" aria-label="Estado de cada regla">
               {RULE_ORDER.map((id) => {
-                const c = view.coverage.find((x) => x.rule_id === id);
+                const status = view.coverage.find((x) => x.rule_id === id)?.status ?? "missing-data";
                 return (
-                  <li key={id} data-status={c?.status}>
-                    {RULE_LABELS[id]}: {c ? COVERAGE_LABELS[c.status] : COVERAGE_LABELS["missing-data"]}
+                  <li key={id} data-status={status}>
+                    <strong>{RULE_LABELS[id]}</strong>: {COVERAGE_LABELS[status]}. <span className="muted">{RULE_HINTS[id]}</span>
                   </li>
                 );
               })}
             </ul>
-          </section>
+            <p className="muted small">
+              Con tus datos hasta el {fmtDay(view.computed_on)}.
+              {view.hidden > 0 && ` ${plural(view.hidden, "consejo oculto", "consejos ocultos")} por tus decisiones.`}
+            </p>
+            <div className="actions">
+              <button type="button" className="btn" onClick={() => setTab("feedback")}>
+                Tus decisiones
+              </button>
+              <button type="button" className="btn" onClick={() => setTab("rules")}>
+                Ajustar las reglas
+              </button>
+            </div>
+          </Fold>
         </>
       )}
     </main>

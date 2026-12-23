@@ -67,10 +67,6 @@ export function DashboardScreen(props: {
             </button>
           ))}
         </div>
-        <label className="check">
-          <input type="checkbox" checked={compare} disabled={period === "all"} onChange={(e) => setCompare(e.target.checked)} />
-          Comparar con el periodo anterior
-        </label>
         {data && (
           <span className="muted small" aria-live="polite">
             {periodText(data.period.from, data.period.to)}
@@ -108,6 +104,13 @@ export function DashboardScreen(props: {
       {data && (
         <>
           <SummaryPanel summary={data.summary} cards={cardsByKey} onOpen={openCard} />
+          <div className="page-head metrics-head">
+            <h2>Tus medidas</h2>
+            <label className="check">
+              <input type="checkbox" checked={compare} disabled={period === "all"} onChange={(e) => setCompare(e.target.checked)} />
+              Comparar con el periodo anterior
+            </label>
+          </div>
           <div className="dimensions">
             {data.dimensions.map((d) => (
               <DimensionPanel

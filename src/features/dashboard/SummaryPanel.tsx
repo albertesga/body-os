@@ -3,6 +3,7 @@ import type { MetricCard } from "../../ipc/bindings/MetricCard";
 import type { SeriesPoint } from "../../ipc/bindings/SeriesPoint";
 import type { Summary } from "../../ipc/bindings/Summary";
 import type { SummaryItem } from "../../ipc/bindings/SummaryItem";
+import { Fold } from "../../shared/Fold";
 import { TARGET_STATE_LABELS, VERDICT_SHORT, classLabel, fmt, fmtDay } from "./labels";
 
 type Cards = Map<string, MetricCard>;
@@ -38,7 +39,7 @@ function Item(props: { item: SummaryItem; cards: Cards; onOpen: (key: string) =>
 export function SummaryPanel(props: { summary: Summary; cards: Cards; onOpen: (key: string) => void }) {
   const s = props.summary;
   const list = (title: string, items: SummaryItem[], empty: string) => (
-    <section className="summary-list" aria-label={title}>
+    <section className="summary-list" aria-label={title} data-empty={items.length === 0 || undefined}>
       <h3>{title}</h3>
       {items.length === 0 ? (
         <p className="muted small">{empty}</p>
@@ -53,12 +54,7 @@ export function SummaryPanel(props: { summary: Summary; cards: Cards; onOpen: (k
   );
   return (
     <section className="summary" aria-labelledby="summary-title">
-      <h2 id="summary-title">Resumen del periodo</h2>
-      <p className="muted small">
-        Según la dirección del último cambio; en fuerza de entrenamiento, la mejor de las 3 últimas sesiones frente a la mejor anterior.
-        Cada elemento dice si el cambio supera el error de medición o si no hay dato de fiabilidad para saberlo. Peso, cintura y FC en reposo
-        solo cuentan como mejora o empeoramiento respecto a un objetivo tuyo.
-      </p>
+      <h2 id="summary-title">Qué ha cambiado</h2>
       <div className="summary-grid">
         {list("Qué ha mejorado", s.improved, "Nada en este periodo.")}
         {list("Qué se ha mantenido", s.maintained, "Nada en este periodo.")}
@@ -84,7 +80,6 @@ export function SummaryPanel(props: { summary: Summary; cards: Cards; onOpen: (k
               ))}
             </ul>
           )}
-          <p className="muted small">"Cerca" = 80 % o más del camino desde el valor al fijarlo: umbral de la app, sin referencia científica.</p>
         </section>
         <section className="summary-list" aria-label="Falta por medir">
           <h3>Qué falta por medir</h3>
@@ -108,6 +103,14 @@ export function SummaryPanel(props: { summary: Summary; cards: Cards; onOpen: (k
           </details>
         </section>
       </div>
+      <Fold summary="Cómo se decide cada lista">
+        <p className="muted small">
+          Según la dirección del último cambio; en fuerza de entrenamiento, la mejor de las 3 últimas sesiones frente a la mejor anterior. Cada
+          elemento dice si el cambio supera el error de medición o si no hay dato de fiabilidad para saberlo. Peso, cintura y FC en reposo solo
+          cuentan como mejora o empeoramiento respecto a un objetivo tuyo. «Cerca» es el 80 % o más del camino desde el valor al fijarlo: umbral de
+          la app, sin referencia científica.
+        </p>
+      </Fold>
     </section>
   );
 }

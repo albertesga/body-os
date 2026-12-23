@@ -49,7 +49,7 @@ describe("body map and exercises", () => {
     expect(part(/Deltoides anterior/)).toBe("secondary");
     expect(part(/Recto abdominal/)).toBeNull();
     expect(within(map()).getByRole("checkbox", { name: /Deltoides anterior/ })).toHaveAccessibleName(/participa como secundario/);
-    await user.click(screen.getByRole("radio", { name: "Posterior" }));
+    await user.click(screen.getByRole("radio", { name: "Detrás" }));
     expect(part(/Tríceps/)).toBe("secondary");
     expect(screen.getByRole("note")).toHaveTextContent(/participación funcional, no activación medida/);
 
@@ -65,7 +65,7 @@ describe("body map and exercises", () => {
     const cov = (name: RegExp) => within(map()).getByRole("checkbox", { name }).getAttribute("data-coverage");
     expect(cov(/Bíceps/)).toBe("secondary-only");
     expect(cov(/Pectoral superior/)).toBe("none");
-    await user.click(screen.getByRole("radio", { name: "Posterior" }));
+    await user.click(screen.getByRole("radio", { name: "Detrás" }));
     expect(cov(/Dorsal ancho/)).toBe("covered");
   });
 

@@ -19,19 +19,25 @@ function withLoggedWorkout() {
 }
 
 describe("HistoryScreen", () => {
-  it("lists logged workouts with their routine version and opens a read-only detail", async () => {
+  it("lists logged workouts with a drawing and opens what was done at a glance, with every field one click away", async () => {
     const user = userEvent.setup();
     const w = withLoggedWorkout();
     mockBackend({}, w.handlers);
     render(<HistoryScreen today="2026-12-10" />);
     const item = await screen.findByText("Sesión A");
     const li = item.closest("li")!;
-    expect(li).toHaveTextContent("v2");
-    expect(li).toHaveTextContent("1 series");
+    expect(li).toHaveTextContent("1 serie");
+    await waitFor(() => expect(li.querySelector('[data-zone="push"] .art-frame')).toBeInTheDocument());
     expect(li).toHaveTextContent("Press de banca con barra");
     await user.click(within(li).getByRole("button", { name: /^Ver Sesión A/ }));
     const detail = await screen.findByRole("region", { name: "Detalle del entrenamiento" });
-    expect(within(detail).getByRole("heading", { name: "Sesión A · versión 2" })).toBeInTheDocument();
+    expect(within(detail).getByRole("heading", { name: "Sesión A" })).toBeInTheDocument();
+    expect(detail).toHaveTextContent("versión 2 de la rutina");
+    const bench = within(detail).getAllByText("Press de banca con barra")[0]!.closest("li")!;
+    expect(bench).toHaveTextContent("60 kg × 8");
+    expect(bench.querySelector(".art-frame")).toBeInTheDocument();
+    expect(within(detail).getByText("Todos los datos").closest("details")).not.toHaveAttribute("open");
+    await user.click(within(detail).getByText("Todos los datos"));
     expect(within(detail).getByRole("button", { name: "Editar" })).toBeInTheDocument();
     expect(within(detail).queryByRole("button", { name: /Completar/ })).not.toBeInTheDocument();
     expect(within(detail).getByLabelText("Peso (kg)")).toHaveAttribute("readonly");
@@ -44,7 +50,7 @@ describe("HistoryScreen", () => {
     render(<HistoryScreen today="2026-12-10" />);
     await screen.findByText("Sesión A");
     await user.selectOptions(screen.getByLabelText("Ejercicio"), "hammer-curl");
-    await waitFor(() => expect(screen.getByText(/Todavía no hay entrenamientos registrados/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Ningún entrenamiento coincide con estos filtros/)).toBeInTheDocument());
   });
 
   it("opens the workout given by the calendar", async () => {

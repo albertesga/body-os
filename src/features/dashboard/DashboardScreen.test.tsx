@@ -20,7 +20,7 @@ async function setup(view: DashboardView = dashboard(), extra: Record<string, (a
   );
   const onCreateMetric = () => backend.calls.push({ cmd: "ui:create-metric", args: {} });
   render(<DashboardScreen today={TODAY} onCreateMetric={onCreateMetric} />);
-  await screen.findByRole("heading", { name: /Resumen del periodo/ });
+  await screen.findByRole("heading", { name: /Qué ha cambiado/ });
   return { user, backend };
 }
 
@@ -103,7 +103,18 @@ describe("DashboardScreen", () => {
     expect(cardBtn(/VO2max de laboratorio/)).toHaveAttribute("aria-expanded", "true");
     const near = screen.getByRole("region", { name: "Objetivos cerca" });
     expect(near).toHaveTextContent("80 % del camino");
-    expect(near).toHaveTextContent("umbral de la app, sin referencia científica");
+    expect(screen.getByText(/umbral de la app, sin referencia científica/)).toBeInTheDocument();
+  });
+
+  it("starts the dimensions without data folded, saying what is missing, and opens the one that is asked for", async () => {
+    const { user } = await setup();
+    const cardio = screen.getByRole("region", { name: /cardiorrespiratoria/ });
+    expect(cardio).toHaveTextContent("Sin datos: falta por medir");
+    expect(within(cardio).queryByRole("button", { name: /VO2max de laboratorio/ })).not.toBeInTheDocument();
+    expect(cardBtn(/Sprint 10 m/)).toBeInTheDocument();
+    await user.click(screen.getByText(/métricas o apartados sin dato/));
+    await user.click(within(screen.getByRole("region", { name: "Falta por medir" })).getByRole("button", { name: "VO2max de laboratorio" }));
+    expect(within(cardio).getByRole("button", { name: /VO2max de laboratorio/ })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("lists what is missing, folded, and offers a custom metric where the catalog has none", async () => {
@@ -114,6 +125,7 @@ describe("DashboardScreen", () => {
     await user.click(within(speed).getByRole("button", { name: "Crear métrica propia" }));
     expect(backend.callsTo("ui:create-metric")).toHaveLength(1);
     const cardio = screen.getByRole("region", { name: /cardiorrespiratoria/ });
+    await user.click(within(cardio).getByRole("button", { name: /Abrir|Mostrar|Desplegar/ }));
     expect(within(cardio).getByText("Aún no hay datos en este periodo.")).toBeInTheDocument();
   });
 
@@ -152,13 +164,18 @@ describe("DashboardScreen", () => {
     expect(chest).toHaveAttribute("data-trend", "improving");
     expect(chest.getAttribute("aria-label")).toMatch(/entrenado, 1RM estimado del ejercicio de referencia: en mejora/);
     expect(chest.querySelector(".trend-overlay")).not.toBeNull();
-    await userEvent.setup().click(screen.getByRole("radio", { name: "Posterior" }));
+    await userEvent.setup().click(screen.getByRole("radio", { name: "Detrás" }));
     const soleus = within(map()).getByRole("checkbox", { name: /Sóleo/ });
     expect(soleus).toHaveAttribute("data-activity", "selected-untrained");
     expect(soleus.querySelector(".trend-overlay")).toBeNull();
     const legend = screen.getByRole("note", { name: "Leyenda de rendimiento" });
+    const all = within(legend).getByText("Todos los colores").closest("details")!;
     for (const t of ["Sin seleccionar", "Seleccionado, no entrenado", "Entrenado", "Evaluado", "En mejora", "Estancado", "Sin datos suficientes"])
-      expect(within(legend).getByText(t)).toBeInTheDocument();
+      expect(within(all).getByText(t)).toBeInTheDocument();
+    // In plain sight, only what the drawing shows: no legend entry for a state nobody has.
+    const inSight = [...legend.querySelectorAll(":scope > .legend-item")].map((e) => e.textContent!.trim());
+    expect(inSight).toContain("Seleccionado, no entrenado");
+    expect(inSight.length).toBeLessThan(7);
     expect(legend).toHaveTextContent("no tamaño ni activación muscular");
   });
 
@@ -180,8 +197,8 @@ describe("DashboardScreen", () => {
 
   it("a muscle without data says so in every section", async () => {
     const { user } = await setup();
-    await user.click(screen.getByRole("radio", { name: "Posterior" }));
-    await user.click(screen.getByRole("radio", { name: "Anterior" }));
+    await user.click(screen.getByRole("radio", { name: "Detrás" }));
+    await user.click(screen.getByRole("radio", { name: "Delante" }));
     await user.click(within(map()).getByRole("checkbox", { name: /Tibial anterior/ }));
     const panel = await screen.findByRole("complementary");
     await within(panel).findByText("Sin series realizadas.");

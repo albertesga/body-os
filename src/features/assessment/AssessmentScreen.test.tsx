@@ -6,13 +6,16 @@ import metricsJson from "../../../data/assessments/metrics.json";
 import sourcesJson from "../../../data/assessments/sources.json";
 import type { AssessmentLibrary } from "../../ipc/bindings/AssessmentLibrary";
 import type { CustomMetric } from "../../ipc/bindings/CustomMetric";
+import type { DashboardView } from "../../ipc/bindings/DashboardView";
 import type { Measurement } from "../../ipc/bindings/Measurement";
 import type { MetricHistory } from "../../ipc/bindings/MetricHistory";
 import type { MonthComparison } from "../../ipc/bindings/MonthComparison";
 import type { ReadinessCheck } from "../../ipc/bindings/ReadinessCheck";
 import type { RecordOutcome } from "../../ipc/bindings/RecordOutcome";
 import type { ResultInput } from "../../ipc/bindings/ResultInput";
+import { dashboard } from "../../test/dashboardFixtures";
 import { AssessmentScreen } from "./AssessmentScreen";
+import { categoryLabel } from "./labels";
 import { allMetrics } from "./model";
 
 const LIB: AssessmentLibrary = {
@@ -35,6 +38,7 @@ function fakeBackend(
     measurements?: Measurement[];
     history?: Partial<Pick<MetricHistory, "threshold" | "latest">>;
     profileBodyMass?: number;
+    dashboard?: DashboardView;
   } = {},
 ) {
   const calls: Call[] = [];
@@ -46,6 +50,9 @@ function fakeBackend(
     switch (cmd) {
       case "get_assessment_library":
         return { ...LIB, custom: state.custom };
+      case "get_dashboard":
+        if (!init.dashboard) throw { kind: "internal", field: null, message: "sin fake para get_dashboard" };
+        return init.dashboard;
       case "get_readiness_check":
         return state.readiness;
       case "submit_readiness_check": {
@@ -169,23 +176,67 @@ function fakeBackend(
 
 const TODAY = "2026-12-10";
 
+/** From the front of the screen: its category, then the test. */
+async function openTest(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
+  const metric = allMetrics(LIB).find((m) => name.test(m.spec.name))!;
+  await user.click(await screen.findByRole("button", { name: new RegExp(`^${categoryLabel(metric.spec.category)}`) }));
+  await user.click(screen.getByRole("button", { name }));
+}
+
 describe("AssessmentScreen", () => {
-  it("lists the categories and the power tests, with empty categories offering a custom metric", async () => {
+  it("starts with the eight categories and an easy first measure, and works without the last values", async () => {
     fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    const power = await screen.findByRole("region", { name: "B. Potencia y saltos" });
+    const cats = await screen.findByRole("region", { name: "¿Qué quieres medir?" });
+    expect(within(cats).getAllByRole("button")).toHaveLength(8);
+    // No fake for get_dashboard: the values fail and the screen says nothing about them.
+    expect(screen.queryByText(/Empieza por lo más fácil/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Tus últimas medidas" })).not.toBeInTheDocument();
+  });
+
+  it("invites to start with weight and waist on the first visit", async () => {
+    const user = userEvent.setup();
+    fakeBackend({ dashboard: { ...dashboard(), dimensions: [] } });
+    render(<AssessmentScreen today={TODAY} />);
+    expect(await screen.findByText(/Empieza por lo más fácil: tu peso y tu cintura/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Apuntar la cintura" }));
+    expect(screen.getByRole("complementary", { name: "Ficha de Cintura" })).toBeInTheDocument();
+  });
+
+  it("shows the last value of each measure with its date, and opens its card", async () => {
+    const user = userEvent.setup();
+    const { calls } = fakeBackend({ dashboard: dashboard() });
+    render(<AssessmentScreen today={TODAY} />);
+    const own = await screen.findByRole("region", { name: "Tus últimas medidas" });
+    expect(calls.find((c) => c.cmd === "get_dashboard")!.args).toMatchObject({ period: "all", today: TODAY });
+    const weight = within(own).getByRole("button", { name: /^Peso/ });
+    expect(weight).toHaveTextContent(/kg/);
+    expect(weight).toHaveTextContent(/2026/);
+    // Training estimates are not measures.
+    expect(within(own).queryByRole("button", { name: /Press de banca con barra/ })).not.toBeInTheDocument();
+    await user.click(weight);
+    expect(screen.getByRole("complementary", { name: "Ficha de Peso" })).toBeInTheDocument();
+  });
+
+  it("shows the tests of a category with their evidence class, and goes back", async () => {
+    const user = userEvent.setup();
+    fakeBackend();
+    render(<AssessmentScreen today={TODAY} />);
+    await user.click(await screen.findByRole("button", { name: /^Potencia y saltos/ }));
+    const power = screen.getByRole("region", { name: "Potencia y saltos" });
     for (const name of ["Salto con contramovimiento (CMJ)", "Squat jump (SJ)", "Salto horizontal a pies juntos", "Salto unipodal a distancia", "Salto lateral unipodal", "Lanzamiento de balón medicinal"])
       expect(within(power).getByText(name)).toBeInTheDocument();
-    const balance = screen.getByRole("region", { name: "F. Equilibrio y coordinación" });
-    expect(within(balance).getByRole("button", { name: "Crear métrica propia" })).toBeInTheDocument();
+    expect(within(power).getByRole("button", { name: /^Squat jump/ })).toHaveTextContent("Validada");
+    await user.click(screen.getByRole("button", { name: "‹ Todas las categorías" }));
+    await user.click(screen.getByRole("button", { name: /^Equilibrio y coordinación/ }));
+    expect(within(screen.getByRole("region", { name: "Equilibrio y coordinación" })).getByRole("button", { name: "Crear métrica propia" })).toBeInTheDocument();
   });
 
   it("filters by evidence class", async () => {
     const user = userEvent.setup();
     fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    await screen.findByText("Salto con contramovimiento (CMJ)");
-    await user.selectOptions(screen.getByLabelText("Tipo de evidencia"), "estimate");
+    await user.selectOptions(await screen.findByLabelText("Tipo de evidencia"), "estimate");
     expect(screen.getByText("VO2max de wearable")).toBeInTheDocument();
     expect(screen.queryByText("Salto con contramovimiento (CMJ)")).not.toBeInTheDocument();
   });
@@ -194,7 +245,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /Salto con contramovimiento/ }));
+    await openTest(user, /Salto con contramovimiento/);
     const panel = screen.getByRole("complementary", { name: /Ficha de Salto con contramovimiento/ });
     expect(within(panel).getAllByText("Validada").length).toBeGreaterThan(0);
     expect(within(panel).getByText("Protocolo")).toBeInTheDocument();
@@ -212,7 +263,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Test de Cooper/ }));
+    await openTest(user, /^Test de Cooper/);
     const prep = screen.getByRole("region", { name: "Antes de empezar" });
     expect(within(prep).getByText("Calentamiento")).toBeInTheDocument();
     expect(within(prep).getByText("Descansos")).toBeInTheDocument();
@@ -226,7 +277,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend({ readiness: { checked_on: TODAY, outcome: "not-cleared", flagged: ["palpitations"] } });
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Test de 6 minutos/ }));
+    await openTest(user, /^Test de 6 minutos/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     expect(await screen.findByText(/tampoco se ofrecen pruebas submáximas/)).toBeInTheDocument();
     expect(screen.getByText(/consultar con un profesional sanitario/)).toBeInTheDocument();
@@ -238,7 +289,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Peso/ }));
+    await openTest(user, /^Peso/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     await user.type(screen.getByLabelText("Valor (kg), intento 1"), "74,2");
     await user.click(screen.getByRole("button", { name: "Guardar resultado" }));
@@ -253,7 +304,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /Salto con contramovimiento/ }));
+    await openTest(user, /Salto con contramovimiento/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     expect(await screen.findByRole("heading", { name: "Comprobación previa de hoy" })).toBeInTheDocument();
     await user.click(screen.getByLabelText("Mareo o desmayo"));
@@ -267,7 +318,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend({ readiness: { checked_on: TODAY, outcome: "clear", flagged: [] } });
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /Salto con contramovimiento/ }));
+    await openTest(user, /Salto con contramovimiento/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     const form = await screen.findByRole("form", { name: "Registrar resultado" });
     expect(within(form).getByText(/Detén la prueba/)).toBeInTheDocument();
@@ -285,7 +336,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Knee-to-wall/ }));
+    await openTest(user, /^Knee-to-wall/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     await user.type(screen.getByLabelText("Valor (cm), Derecho intento 1"), "11");
     await user.type(screen.getByLabelText("Valor (cm), Izquierdo intento 1"), "8");
@@ -300,7 +351,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend({ readiness: { checked_on: TODAY, outcome: "clear", flagged: [] } });
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Dominadas/ }));
+    await openTest(user, /^Dominadas/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     await user.type(await screen.findByLabelText("Valor (reps), intento 1"), "12");
     await user.type(screen.getByLabelText("Masa corporal (kg)"), "75");
@@ -318,7 +369,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Peso/ }));
+    await openTest(user, /^Peso/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     await user.type(screen.getByLabelText("Valor (kg), intento 1"), "47,2");
     await user.click(screen.getByRole("button", { name: "Guardar resultado" }));
@@ -334,20 +385,21 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    const skills = await screen.findByRole("region", { name: "H. Habilidades y calistenia" });
+    await user.click(await screen.findByRole("button", { name: /^Habilidades y calistenia/ }));
+    const skills = screen.getByRole("region", { name: "Habilidades y calistenia" });
     await user.click(within(skills).getByRole("button", { name: "Crear métrica propia" }));
     await user.type(screen.getByLabelText("Nombre"), "Muscle-up estricto");
     await user.click(screen.getByRole("button", { name: "Guardar" }));
     const panel = await screen.findByRole("complementary", { name: "Ficha de Muscle-up estricto" });
     expect(within(panel).getAllByText("Personal").length).toBeGreaterThan(0);
-    expect(within(screen.getByRole("region", { name: "H. Habilidades y calistenia" })).getByText("Muscle-up estricto")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Habilidades y calistenia" })).getByText("Muscle-up estricto")).toBeInTheDocument();
   });
 
   it("compares two months", async () => {
     const user = userEvent.setup();
     fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("tab", { name: "Comparar meses" }));
+    await user.click(await screen.findByRole("button", { name: "Comparar meses" }));
     await user.click(screen.getByRole("button", { name: "Comparar" }));
     const row = (await screen.findByText("Peso")).closest("tr")!;
     expect(row).toHaveTextContent("74,8 kg");
@@ -359,7 +411,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend({ readiness: { checked_on: TODAY, outcome: "clear", flagged: [] } });
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Press banca/ }));
+    await openTest(user, /^Press banca/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     const form = await screen.findByRole("form", { name: "Registrar resultado" });
     expect(within(form).getByText("Estimación")).toBeInTheDocument();
@@ -376,7 +428,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend({ readiness: { checked_on: TODAY, outcome: "clear", flagged: [] }, profileBodyMass: 70.5 });
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Dead hang/ }));
+    await openTest(user, /^Dead hang/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     await waitFor(() => expect(screen.getByLabelText("Masa corporal (kg)")).toHaveValue("70,5"));
     await user.type(screen.getByLabelText("Valor (s), intento 1"), "62");
@@ -391,7 +443,7 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend({ readiness: { checked_on: TODAY, outcome: "clear", flagged: [] } });
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Sprint 20 m/ }));
+    await openTest(user, /^Sprint 20 m/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     for (const [i, v] of ["3,10", "3,05", "3,12"].entries()) await user.type(await screen.findByLabelText(`Valor (s), intento ${i + 1}`), v);
     await user.selectOptions(screen.getByLabelText("Método de medida"), "photocells");
@@ -399,7 +451,8 @@ describe("AssessmentScreen", () => {
     await screen.findByText(/No se puede modificar ni borrar/);
     expect((calls.find((c) => c.cmd === "record_assessment_result")!.args.input as ResultInput).timing_method).toBe("photocells");
 
-    await user.click(screen.getByRole("button", { name: /^Frecuencia cardiaca en reposo/ }));
+    await user.click(screen.getByRole("button", { name: "‹ Todas las categorías" }));
+    await openTest(user, /^Frecuencia cardiaca en reposo/);
     await user.click(screen.getByRole("button", { name: "Registrar resultado" }));
     await user.selectOptions(await screen.findByLabelText("Origen"), "wearable");
     await user.type(screen.getByLabelText("Valor (lpm), intento 1"), "52");
@@ -433,7 +486,7 @@ describe("AssessmentScreen", () => {
       },
     });
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^Sprint 20 m/ }));
+    await openTest(user, /^Sprint 20 m/);
     const cmp = await screen.findByRole("region", { name: "Comparación" });
     expect(within(cmp).getByText(/método de cronometraje distinto: no comparable directamente/)).toBeInTheDocument();
     expect(within(cmp).getByText(/dentro del error de medición/)).toBeInTheDocument();
@@ -467,7 +520,7 @@ describe("AssessmentScreen", () => {
       },
     });
     render(<AssessmentScreen today={TODAY} />);
-    await user.click(await screen.findByRole("button", { name: /^VO2max de wearable/ }));
+    await openTest(user, /^VO2max de wearable/);
     const cmp = await screen.findByRole("region", { name: "Comparación" });
     expect(cmp).toHaveTextContent("sin dato de fiabilidad verificado; no se puede saber si el cambio supera el error; ambos valores son estimaciones");
     const chart = screen.getByRole("img", { name: /Evolución con 2 fechas/ });
@@ -479,7 +532,8 @@ describe("AssessmentScreen", () => {
     const user = userEvent.setup();
     const { calls } = fakeBackend();
     render(<AssessmentScreen today={TODAY} />);
-    const skills = await screen.findByRole("region", { name: "H. Habilidades y calistenia" });
+    await user.click(await screen.findByRole("button", { name: /^Habilidades y calistenia/ }));
+    const skills = screen.getByRole("region", { name: "Habilidades y calistenia" });
     await user.click(within(skills).getByRole("button", { name: "Crear métrica propia" }));
     await user.type(screen.getByLabelText("Nombre"), "Muscle-up estricto");
     await user.click(screen.getByRole("button", { name: "Guardar" }));

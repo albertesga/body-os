@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DecisionInput } from "../../ipc/bindings/DecisionInput";
@@ -41,9 +41,10 @@ const FORBIDDEN = /lesi[oó]n|lesionad|tendinitis|tendinopat|rotura|desgarro|sob
 
 describe("RecommendationsScreen", () => {
   it("shows an honest empty state with missing data per rule", async () => {
-    setup([]);
-    expect(await screen.findByText("Sin recomendaciones con tus datos actuales.")).toBeInTheDocument();
-    const coverage = screen.getByRole("region", { name: "Estado de cada regla" });
+    const { user } = setup([]);
+    expect(await screen.findByText("Sin consejos con tus datos actuales")).toBeInTheDocument();
+    await user.click(screen.getByText("Qué comprobamos"));
+    const coverage = screen.getByRole("list", { name: "Estado de cada regla" });
     expect(within(coverage).getAllByText(/faltan datos para evaluarla/)).toHaveLength(6);
     expect(screen.queryByRole("article")).toBeNull();
   });
@@ -70,6 +71,21 @@ describe("RecommendationsScreen", () => {
     expect(c).toHaveTextContent("No se ha cambiado nada de tu plan.");
   });
 
+  it("shows at first glance the drawing, the finding, the options and the notices, with the reasons folded", async () => {
+    setup([STAGNATION, SIDES]);
+    const c = await card(/Estancamiento de un ejercicio/);
+    expect(within(c).getByRole("heading", { name: "Press de banca con barra: 3 semanas sin mejorar tu marca" })).toBeInTheDocument();
+    await waitFor(() => expect(c.querySelector(".art-frame")).toBeInTheDocument());
+    expect(c).toHaveAttribute("data-zone", "push");
+    const why = within(c).getByText("Por qué te lo decimos").closest("details")!;
+    expect(why).not.toHaveAttribute("open");
+    for (const name of ["Datos", "Regla", "Confianza"]) expect(why.querySelector(`section[aria-label="${name}"]`)).toBeInTheDocument();
+    for (const text of [/tu mejor 1RM estimado/, "No es un diagnóstico médico.", "Qué podrías hacer"]) expect(why).not.toContainElement(within(c).getByText(text));
+    const sides = await card(/Diferencia entre lados/);
+    const warning = within(sides).getByText(/Una diferencia entre lados no indica por sí sola un problema/);
+    expect(within(sides).getByText("Por qué te lo decimos").closest("details")).not.toContainElement(warning);
+  });
+
   it("shows the volume deficit per week, indirect sets apart and alternatives", async () => {
     setup([VOLUME]);
     const c = await card(/Volumen por debajo/);
@@ -82,7 +98,7 @@ describe("RecommendationsScreen", () => {
   it("accepting only records the decision and offers to open the plan", async () => {
     const { user, backend, onNavigate } = setup([VOLUME]);
     const c = await card(/Volumen por debajo/);
-    await user.click(within(c).getByRole("button", { name: "Aceptar" }));
+    await user.click(within(c).getByRole("button", { name: "Lo tendré en cuenta" }));
     expect(callsOf(backend, "decide_recommendation")[0]?.args).toMatchObject({
       input: { key: VOLUME.key, evidence_key: VOLUME.evidence_key, decision: "accepted", reason: null, fatigue: null },
       today: TODAY,
@@ -90,7 +106,7 @@ describe("RecommendationsScreen", () => {
     // Nothing but the decision is sent: no plan, calendar or goal command.
     const cmds = backend.calls.map((x) => x.cmd);
     expect(cmds.filter((x) => /plan|calendar|goal|workout|metric_target|assessment/.test(x))).toEqual([]);
-    const banner = await screen.findByText(/Recomendación aceptada/);
+    const banner = await screen.findByText(/^Anotado/);
     expect(banner).toHaveTextContent("No se ha cambiado nada de tu plan.");
     await user.click(screen.getAllByRole("button", { name: "Abrir plan" })[0]!);
     expect(onNavigate).toHaveBeenCalledWith("plan", null);
@@ -99,11 +115,11 @@ describe("RecommendationsScreen", () => {
   it("dismisses with a reason", async () => {
     const { user, backend } = setup([SIDES]);
     const c = await card(/Diferencia entre lados/);
-    await user.click(within(c).getByRole("button", { name: "Descartar" }));
+    await user.click(within(c).getByRole("button", { name: "No me sirve" }));
     await user.selectOptions(within(c).getByLabelText("Motivo (opcional)"), "already-known");
-    await user.click(within(c).getByRole("button", { name: "Confirmar descarte" }));
+    await user.click(within(c).getByRole("button", { name: "Quitar consejo" }));
     expect(callsOf(backend, "decide_recommendation")[0]?.args).toMatchObject({ input: { decision: "dismissed", reason: "already-known" } });
-    expect(await screen.findByText("Sin recomendaciones con tus datos actuales.")).toBeInTheDocument();
+    expect(await screen.findByText("Sin consejos con tus datos actuales")).toBeInTheDocument();
   });
 
   it("reloads when the recommendation is stale and saves nothing", async () => {
@@ -113,7 +129,7 @@ describe("RecommendationsScreen", () => {
       },
     });
     const c = await card(/Estancamiento/);
-    await user.click(within(c).getByRole("button", { name: "Ignorar" }));
+    await user.click(within(c).getByRole("button", { name: "Ahora no" }));
     expect(await screen.findByText(/han cambiado: se ha recalculado/)).toBeInTheDocument();
     expect(callsOf(backend, "get_recommendations")).toHaveLength(2);
   });
@@ -128,7 +144,7 @@ describe("RecommendationsScreen", () => {
     expect(recent).toHaveTextContent("140 s");
     expect(c).toHaveTextContent("profesional sanitario");
     await user.click(within(c).getByRole("radio", { name: "4 · Bastante" }));
-    await user.click(within(c).getByRole("button", { name: "Ignorar" }));
+    await user.click(within(c).getByRole("button", { name: "Ahora no" }));
     expect(callsOf(backend, "decide_recommendation")[0]?.args).toMatchObject({ input: { decision: "ignored", fatigue: 4 } });
   });
 
@@ -219,18 +235,18 @@ describe("Historial y utilidad", () => {
       snapshot: SIDES,
     };
     const { user, backend } = setup([], { get_recommendation_feedback: () => feedback([dismissed], [SIDES.key]) });
-    await user.click(await screen.findByRole("tab", { name: "Historial y utilidad" }));
+    await user.click(await screen.findByRole("button", { name: "Tus decisiones" }));
     const use = await screen.findByRole("region", { name: "Utilidad por regla" });
     const power = within(use).getByRole("row", { name: /Caída repetida de potencia/ });
     expect(power).toHaveTextContent("111incorrecta: 1pocas decisiones");
     expect(within(use).getByRole("row", { name: /Diferencia entre lados/ })).toHaveTextContent("60 %");
     const hist = screen.getByRole("region", { name: "Historial de decisiones" });
-    expect(within(hist).getByRole("row", { name: /Salto a una pierna/ })).toHaveTextContent("Descartadaya lo sabía");
-    await user.click(within(hist).getByRole("button", { name: "Restaurar" }));
+    expect(within(hist).getByRole("row", { name: /Salto a una pierna/ })).toHaveTextContent("No me sirveya lo sabía");
+    await user.click(within(hist).getByRole("button", { name: "Recuperar" }));
     expect(callsOf(backend, "decide_recommendation")[0]?.args).toMatchObject({
       input: { key: SIDES.key, evidence_key: SIDES.evidence_key, decision: "restored", reason: null, fatigue: null },
     });
-    expect(await screen.findByText(/volverá a mostrarse en Activas/)).toBeInTheDocument();
+    expect(await screen.findByText(/volverá a salir en Consejos/)).toBeInTheDocument();
   });
 });
 
@@ -241,7 +257,7 @@ describe("Reglas", () => {
         throw { kind: "validation", message: "Semanas sin mejora: fuera de rango (2–12)." };
       },
     });
-    await user.click(await screen.findByRole("tab", { name: "Reglas" }));
+    await user.click(await screen.findByRole("button", { name: "Ajustar las reglas" }));
     const field = await screen.findByLabelText("Semanas sin mejora");
     expect(field).toHaveAccessibleDescription("Por defecto 3 semanas · rango 2–12 · criterio de producto, sin fuente");
     await user.clear(field);
@@ -253,7 +269,7 @@ describe("Reglas", () => {
 
   it("saves weekly targets per muscle group and removes an emptied one", async () => {
     const { user, backend } = setup([], { save_volume_targets: (a) => a.targets });
-    await user.click(await screen.findByRole("tab", { name: "Reglas" }));
+    await user.click(await screen.findByRole("button", { name: "Ajustar las reglas" }));
     const targets = await screen.findByRole("region", { name: "Objetivos semanales por grupo" });
     const inputs = within(targets).getAllByRole("spinbutton");
     expect(inputs.length).toBeGreaterThan(3);
