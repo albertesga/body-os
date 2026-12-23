@@ -5,7 +5,7 @@
 
 ## 2. Progreso y lo que cuelga de él
 
-- [ ] 2.1 Resumen de Progreso con figura, gráfico ancho, entrenamientos ilustrados y primer consejo, con tests de `performance-dashboard`
+- [x] 2.1 Resumen de Progreso con figura, gráfico ancho, entrenamientos ilustrados y primer consejo, con tests de `performance-dashboard`
 - [ ] 2.2 Mi cuerpo: controles esenciales, leyenda por estados presentes y paneles sin datos plegados, con tests de `body-map`
 - [ ] 2.3 Historial ilustrado, filtros plegados y detalle legible, con tests de `workout-history`
 - [ ] 2.4 Medirte por medidas propias y categorías, con tests de `assessment-metrics`

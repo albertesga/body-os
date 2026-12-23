@@ -229,13 +229,11 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .zone-tabs[data-on] button[aria-pressed="false"] { background: var(--bg-elev-2); color: var(--text); }
 .gallery { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; }
 .gallery-map { position: sticky; top: 0; }
-.gallery-map .bodies { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
 .muscle-filter { cursor: pointer; outline: none; }
 .muscle-filter path { stroke: #ffffff; stroke-width: 2; fill: #c4c4c4; }
 .muscle-filter:hover path { fill: #a3a3a3; }
 .muscle-filter[aria-pressed="true"] path { fill: var(--z); }
 .muscle-filter:focus-visible path { stroke: var(--text); stroke-width: 5; }
-.gallery-map .silhouette > * { fill: var(--bg-elev-2); stroke: none; }
 .search-field { flex: 0 1 380px; }
 .search-field input { width: 100%; min-height: 48px; font-size: 1.05rem; }
 .library-page .filter-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; min-height: 44px; margin: 0; }
@@ -293,6 +291,33 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .lift-tabs { margin: 18px 0; }
 .lift-tabs .art { width: 88px; color: var(--text); }
 .lift-tabs button[aria-pressed="true"] .art { color: var(--on); }
+.progress-top { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(230px, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; margin-bottom: 44px; }
+.progress-top h2, .body-panel h2 { font-size: 1.5rem; margin: 0 0 12px; }
+.body-panel p { margin: 10px 0 0; }
+.body-button { display: block; width: 100%; border: 0; padding: 0; background: none; }
+.body-button:hover .figure-muscle:not([data-zone]) path { fill: #b2b2b2; }
+.bodies { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.bodies svg { display: block; width: 100%; }
+.bodies .silhouette > * { fill: var(--bg-elev-2); stroke: none; }
+.figure-muscle path { stroke: #ffffff; stroke-width: 2; fill: #cfcfcf; }
+.figure-muscle[data-zone] path { fill: var(--z); }
+.empty-state { display: grid; align-items: center; background: var(--bg-elev-2); --z: var(--bg-elev-2); --on: var(--text); }
+.empty-state[data-look] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.empty-state > div:first-child { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; padding: clamp(24px, 3vw, 44px); }
+.empty-state h2 { font-size: clamp(1.6rem, 2.6vw, 2.4rem); margin: 0; }
+.empty-state p { margin: 0; font-size: 1.1rem; }
+.empty-state > .art { max-width: 320px; margin: 20px auto; }
+.empty-state video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.advice-button { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; border: 0; border-radius: 0; padding: 0; background: var(--bg-elev-2); text-align: left; }
+.advice-button .thumb { display: grid; place-items: center; width: 148px; padding: 12px; }
+.advice-button > span:last-child { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 16px 20px; }
+.advice-button strong { font-size: 1.25rem; font-stretch: 112%; font-weight: 800; line-height: 1.2; }
+.as-link { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.advice-button:hover { background: #dedede; }
+.workout-tile { gap: 2px; }
+.workout-tile:not([data-zone]) { --z: var(--bg-elev-2); --on: var(--text); }
+.workout-tile .small { margin-top: 6px; }
+@media (max-width: 1099px) { .progress-top { grid-template-columns: minmax(0, 1.5fr) minmax(200px, 1fr); gap: 28px; } }
 .link-tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 3px; }
 .link-tiles button { width: 100%; height: 100%; min-height: 96px; border: 0; padding: 18px; background: var(--bg-elev-2); text-align: left; display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
 .link-tiles small { font-weight: 400; color: var(--text-dim); font-size: 0.92rem; }
@@ -306,6 +331,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 @media (max-width: 860px) {
   .hero, .split, .goal-hero, .onboarding.split { grid-template-columns: minmax(0, 1fr); }
   .onboarding .stage { min-height: 0; }
+  .empty-state[data-look] { grid-template-columns: minmax(0, 1fr); }
   .hero-art { order: -1; min-height: 240px; }
   .split > .stage { position: relative; height: auto; }
 }

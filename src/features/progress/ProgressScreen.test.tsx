@@ -1,9 +1,11 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DashboardView } from "../../ipc/bindings/DashboardView";
-import { card, dashboard } from "../../test/dashboardFixtures";
+import type { RuleRecommendation } from "../../ipc/bindings/RuleRecommendation";
+import { card, dashboard, regions } from "../../test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../../test/fixtures";
+import { STAGNATION, view } from "../../test/recommendations";
 import { mockWorkoutState } from "../../test/workoutFixtures";
 import { lifts, ProgressScreen, trendSentence, type Lift } from "./ProgressScreen";
 
@@ -12,7 +14,7 @@ const noLifts = (): DashboardView => {
   return { ...d, dimensions: d.dimensions.map((x) => ({ ...x, subdimensions: x.subdimensions.map((s) => ({ ...s, cards: s.cards.filter((c) => c.source !== "training") })) })) };
 };
 
-function setup(o: { workouts?: boolean; complete?: boolean; data?: DashboardView } = {}) {
+function setup(o: { workouts?: boolean; complete?: boolean; data?: DashboardView; advice?: RuleRecommendation[] } = {}) {
   const w = mockWorkoutState();
   if (o.workouts ?? true) {
     w.handlers.start_workout!({ input: { type: "routine", routine_id: 1 } });
@@ -21,7 +23,7 @@ function setup(o: { workouts?: boolean; complete?: boolean; data?: DashboardView
         w.handlers.complete_workout_set!({ setId: x.id, input: { load: null, unit: "kg", reps: 8, duration_s: null, rir: null, rpe: null, rest_s: null, pain: null, note: null, is_warmup: false } });
     w.handlers.finish_workout!({ confirmed: true });
   }
-  mockBackend({ profile: PROFILE }, { ...w.handlers, get_dashboard: () => o.data ?? dashboard() });
+  mockBackend({ profile: PROFILE }, { ...w.handlers, get_dashboard: () => o.data ?? dashboard(), get_recommendations: () => view(o.advice ?? []) });
   const on = { onOpen: vi.fn(), onOpenLibrary: vi.fn(), onNavigate: vi.fn(), onStartTraining: vi.fn() };
   render(<ProgressScreen today="2026-12-10" route={{ screen: "progress", view: "summary" }} {...on} />);
   return { user: userEvent.setup(), on };
@@ -29,23 +31,47 @@ function setup(o: { workouts?: boolean; complete?: boolean; data?: DashboardView
 
 describe("ProgressScreen", () => {
   it("says in plain words what goes up and draws the chosen exercise", async () => {
-    const { user, on } = setup();
+    const { user, on } = setup({ complete: true });
     expect(await screen.findByText("Sube Press de banca con barra.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Press de banca con barra.*1RM estimado.*≈ 100 kg.*Sube/ })).toHaveAttribute("aria-pressed", "true");
     expect(await screen.findByRole("img", { name: /Gráfico de progreso/ })).toBeInTheDocument();
     const recent = await screen.findByRole("region", { name: "Últimos entrenamientos" });
-    await user.click(within(recent).getByRole("button", { name: "Sesión A" }));
+    await waitFor(() => expect(recent.querySelector('.tile[data-zone="push"] .art-frame')).toBeInTheDocument());
+    expect(screen.queryByRole("region", { name: "Un consejo para ti" })).not.toBeInTheDocument();
+    await user.click(within(recent).getByRole("button", { name: /^Sesión A/ }));
     expect(on.onOpen).toHaveBeenCalledWith("history", expect.any(Number));
   });
 
   it("offers the chart of exercises without external load, without inventing a trend", async () => {
     const { user } = setup({ data: noLifts(), complete: true });
-    const tile = await screen.findByRole("button", { name: /Dominada prona/ });
+    const tile = await within(await screen.findByRole("group", { name: "Elige un ejercicio" })).findByRole("button", { name: /Dominada prona/ });
     expect(screen.getByText("Elige un ejercicio para ver cómo cambian tus repeticiones o tu tiempo.")).toBeInTheDocument();
     expect(tile).not.toHaveTextContent("1RM");
     await user.click(tile);
     expect(tile).toHaveAttribute("aria-pressed", "true");
     expect(await screen.findByRole("img", { name: /Gráfico de progreso/ })).toBeInTheDocument();
+  });
+
+  it("paints what has been trained and names what was chosen and is still waiting", async () => {
+    const { user, on } = setup({
+      data: { ...dashboard(), regions: regions({ "pectoralis-major-clavicular": { activity: "trained" }, quadriceps: { activity: "selected-untrained" } }).map((r) => (["pectoralis-major-clavicular", "quadriceps"].includes(r.region_id) ? r : { ...r, activity: "unselected" as const })) },
+    });
+    const body = await screen.findByRole("region", { name: "Tu cuerpo" });
+    expect(within(body).getByRole("button", { name: "Abrir el mapa de mi cuerpo" })).toBeInTheDocument();
+    expect([...body.querySelectorAll("[data-zone]")].map((x) => x.getAttribute("data-zone"))).toEqual(["push"]);
+    expect(within(body).getByText("Elegidos y aún sin entrenar: cuádriceps.")).toBeInTheDocument();
+    expect(body).not.toHaveTextContent(/%|\d+ de \d+/);
+    await user.click(within(body).getByRole("button"));
+    expect(on.onOpen).toHaveBeenLastCalledWith("body");
+  });
+
+  it("shows the first advice with its drawing, and nothing when there is none", async () => {
+    const { user, on } = setup({ advice: [STAGNATION] });
+    const advice = await screen.findByRole("region", { name: "Un consejo para ti" });
+    expect(advice).toHaveTextContent("Press de banca con barra: 3 semanas sin mejorar tu marca");
+    expect(advice.querySelector('[data-zone="push"] .art-frame')).toBeInTheDocument();
+    await user.click(within(advice).getByRole("button"));
+    expect(on.onOpen).toHaveBeenLastCalledWith("recommendations");
   });
 
   it("without data draws no chart and says when it will appear", async () => {
@@ -58,7 +84,7 @@ describe("ProgressScreen", () => {
 
   it("reaches every other view with one click", async () => {
     const { user, on } = setup();
-    for (const [name, view] of [["Mi cuerpo", "body"], ["Historial", "history"], ["Evaluación", "assessment"], ["Informes", "reports"], ["Recomendaciones", "recommendations"]]) {
+    for (const [name, view] of [["Mi cuerpo", "body"], ["Historial", "history"], ["Medirte", "assessment"], ["Informes", "reports"], ["Consejos", "recommendations"]]) {
       await user.click(screen.getByRole("button", { name }));
       expect(on.onOpen).toHaveBeenLastCalledWith(view);
     }

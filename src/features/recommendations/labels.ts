@@ -207,6 +207,26 @@ function sideName(name: string, side: RuleRecommendation["subject"]["side"]): st
   return s ? `${name} · ${s.toLowerCase()}` : name;
 }
 
+/** The same finding as a short title, without figures. */
+export function adviceTitle(r: RuleRecommendation): string {
+  const name = sideName(r.subject.name, r.subject.side);
+  const weeks = (id: string) => plural(r.rule.params.find((p) => p.id === id)?.value ?? 0, "semana", "semanas");
+  switch (r.evidence.rule) {
+    case "exercise-stagnation":
+      return `${name}: ${weeks("stagnation_weeks")} sin mejorar tu marca`;
+    case "volume-deficit":
+      return `${name}: menos series de las ${r.evidence.reference === "target" ? "que te propusiste" : "planificadas"}`;
+    case "recovery-decline":
+      return "Varias medidas empeoran a la vez";
+    case "side-difference":
+      return `${name}: diferencia entre lados`;
+    case "goal-stalled":
+      return `${name}: ${weeks("goal_stall_weeks")} sin avances`;
+    case "power-decline":
+      return `${name}: medidas a la baja`;
+  }
+}
+
 /** "Qué se ha detectado", one sentence per recommendation. */
 export function detectedText(r: RuleRecommendation, wu: WeightUnit): string {
   const e = r.evidence;

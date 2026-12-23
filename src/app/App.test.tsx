@@ -128,7 +128,7 @@ describe("App", () => {
       await user.click(within(nav()).getByRole("button", { name }));
       await oneTitle(name);
     }
-    for (const name of ["Mi cuerpo", "Historial", "Evaluación", "Informes", "Recomendaciones"]) {
+    for (const name of ["Mi cuerpo", "Historial", "Medirte", "Informes", "Consejos"]) {
       await user.click(await screen.findByRole("button", { name }));
       await oneTitle(name);
       await user.click(screen.getByRole("button", { name: "‹ Progreso" }));
