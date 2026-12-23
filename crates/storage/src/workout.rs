@@ -592,13 +592,28 @@ impl Db {
         Ok(())
     }
 
-    /// Closes a session: draft sets are discarded, exercises without completed sets
+    /// Closes a session: draft sets are discarded (their pain moves to the last
+    /// completed set of the exercise, so it is never lost), exercises without completed sets
     /// become skipped, and the session turns into an immutable record. Completing
     /// marks its calendar entry completed with the routine version used; cancelling
     /// leaves the entry pending.
     pub fn close_workout(&self, session_id: u32, how: CloseAs, now: &str) -> Result<()> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
+        // Same rule as `WorkoutExercise::completed_values`.
+        tx.execute(
+            "WITH undone AS (
+               SELECT d.workout_exercise_id AS ex, max(d.pain) AS pain,
+                 (SELECT c.id FROM workout_set c WHERE c.workout_exercise_id = d.workout_exercise_id
+                    AND c.completed_at IS NOT NULL ORDER BY c.set_index DESC LIMIT 1) AS last_id
+               FROM workout_set d JOIN workout_exercise e ON e.id = d.workout_exercise_id
+               WHERE e.session_id = ?1 AND d.completed_at IS NULL AND d.pain IS NOT NULL
+               GROUP BY d.workout_exercise_id)
+             UPDATE workout_set
+             SET pain = max(coalesce(pain, 0), (SELECT u.pain FROM undone u WHERE u.last_id = workout_set.id))
+             WHERE id IN (SELECT last_id FROM undone)",
+            [session_id],
+        )?;
         tx.execute(
             "DELETE FROM workout_set WHERE completed_at IS NULL
                AND workout_exercise_id IN (SELECT id FROM workout_exercise WHERE session_id = ?1)",

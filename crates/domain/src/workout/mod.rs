@@ -123,6 +123,29 @@ pub struct WorkoutExercise {
     pub decision: Option<ProgressionDecision>,
 }
 
+impl WorkoutExercise {
+    /// Completed sets, with the pain noted on a set left undone carried to the last one:
+    /// closing the session drops the undone set, never the pain (spec "Me duele").
+    pub fn completed_values(&self) -> Vec<SetValues> {
+        let mut done: Vec<SetValues> = self
+            .sets
+            .iter()
+            .filter(|s| s.is_completed())
+            .map(|s| s.values.clone())
+            .collect();
+        let undone = self
+            .sets
+            .iter()
+            .filter(|s| !s.is_completed())
+            .filter_map(|s| s.values.pain)
+            .max();
+        if let Some(last) = done.last_mut() {
+            last.pain = last.pain.max(undone);
+        }
+        done
+    }
+}
+
 vocabulary!(DecisionKind { Accepted => "accepted", Rejected => "rejected" });
 
 /// What the user did with a recommendation (kept with the session).
@@ -584,6 +607,48 @@ pub fn prefill(
         .collect()
 }
 
+/// Drafts to rewrite when a working set is completed or corrected: its load and reps (or
+/// seconds) become the proposal for the rest of the exercise. Sets the user already changed
+/// are kept: a draft counts as untouched while it holds what was `proposed` at the start or
+/// the values of a completed set. Nothing is carried over a later completed set.
+pub fn carry_over(
+    e: &WorkoutExercise,
+    set_id: u32,
+    values: &SetValues,
+    proposed: &[SetValues],
+) -> Vec<(u32, SetValues)> {
+    let same = |a: &SetValues, b: &SetValues| {
+        a.load_kg == b.load_kg && a.reps == b.reps && a.duration_s == b.duration_s
+    };
+    let Some(at) = e.sets.iter().position(|s| s.id == set_id) else {
+        return Vec::new();
+    };
+    let later = &e.sets[at + 1..];
+    if values.is_warmup || later.iter().any(WorkoutSet::is_completed) {
+        return Vec::new();
+    }
+    later
+        .iter()
+        .filter(|s| !s.values.is_warmup)
+        .filter(|s| {
+            same(&s.values, &SetValues::default())
+                || proposed.iter().any(|p| same(p, &s.values))
+                || e.sets
+                    .iter()
+                    .any(|d| d.is_completed() && same(&d.values, &s.values))
+        })
+        .map(|s| {
+            let next = SetValues {
+                load_kg: values.load_kg,
+                reps: values.reps,
+                duration_s: values.duration_s,
+                ..s.values.clone()
+            };
+            (s.id, next)
+        })
+        .collect()
+}
+
 /// One line of the history list.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -781,6 +846,32 @@ mod tests {
             sets,
             decision: None,
         }
+    }
+
+    #[test]
+    fn carry_over_skips_warmups_and_later_completed_sets() {
+        let v = |load: f64| SetValues {
+            load_kg: Some(load),
+            reps: Some(8),
+            ..SetValues::default()
+        };
+        let ids = |x: Vec<(u32, SetValues)>| x.into_iter().map(|(id, _)| id).collect::<Vec<_>>();
+        let mut e = exercise(vec![set(1, false), set(2, false), set(3, false)]);
+        assert_eq!(ids(carry_over(&e, 1, &v(60.0), &[])), vec![2, 3]);
+        // Typed by the user: kept.
+        e.sets[1].values = v(80.0);
+        assert_eq!(ids(carry_over(&e, 1, &v(60.0), &[v(70.0)])), vec![3]);
+        // A warm-up says nothing about the working sets, nor the other way round.
+        let warmup = SetValues {
+            is_warmup: true,
+            ..v(20.0)
+        };
+        assert!(carry_over(&e, 1, &warmup, &[]).is_empty());
+        e.sets[2].values.is_warmup = true;
+        assert!(carry_over(&e, 1, &v(60.0), &[]).is_empty());
+        // Correcting an old set never rewrites what comes after a completed one.
+        let e = exercise(vec![set(1, true), set(2, true), set(3, false)]);
+        assert!(carry_over(&e, 1, &v(60.0), &[]).is_empty());
     }
 
     #[test]

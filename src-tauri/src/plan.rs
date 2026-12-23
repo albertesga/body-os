@@ -2,13 +2,16 @@
 //! (every save is a new version), variants and extra routines, weekly volume and
 //! plan settings. Rules live in `body_os_domain::{plan, volume}`.
 
+use std::collections::HashSet;
+
 use body_os_domain::calendar::{propose_strength_days, EntryKind, EntryStatus, PatternSlot};
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::exercise::{ExerciseLookup, Library};
 use body_os_domain::plan::{
     effective_goal, estimated_duration_s, generate_plan, item_prescription, slot_alternatives,
-    slot_spec, validate_name, validate_version, GeneratedPlan, ItemPrescription, PlanContext,
-    RoutineItem, RoutineKind, RoutineSummary, RoutineVersion, RoutineVersionInput, SlotRole,
+    slot_spec, validate_name, validate_version, EmptySlot, GeneratedPlan, ItemPrescription,
+    PlanContext, RoutineItem, RoutineKind, RoutineSummary, RoutineVersion, RoutineVersionInput,
+    SlotRole,
 };
 use body_os_domain::profile::{GoalId, UserProfile};
 use body_os_domain::volume::{validate_factor, weekly_volume, VolumeBasis, WeeklyVolume};
@@ -32,6 +35,8 @@ pub struct RoutineView {
     pub suggestions: Vec<ItemPrescription>,
     /// Up to three compatible alternatives per item (slot items only).
     pub alternatives: Vec<Vec<String>>,
+    /// Slots of A or B the plan could not fill, with the reason.
+    pub empty_slots: Vec<EmptySlot>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -41,6 +46,10 @@ pub struct PlanOverview {
     pub max_session_duration_s: u32,
     pub preferred_session_duration_s: u32,
     pub routines: Vec<RoutineView>,
+    /// Selected exercises that are in no routine.
+    pub unused_exercises: Vec<String>,
+    /// Health notes (referral, minors) to show before training.
+    pub notes: Vec<String>,
 }
 
 /// New routine: a variant or copy of another one, or from scratch with one exercise.
@@ -150,6 +159,11 @@ impl AppState {
     pub fn get_plan(&self) -> Result<PlanOverview, AppError> {
         let routines = self.db()?.list_routines(false)?;
         self.with_ctx(|ctx, profile| {
+            let fresh = generate_plan(ctx);
+            let in_plan: HashSet<String> = routines
+                .iter()
+                .flat_map(|r| r.current.items.iter().map(|i| i.exercise_id.clone()))
+                .collect();
             let views = routines
                 .into_iter()
                 .map(|r| {
@@ -182,6 +196,14 @@ impl AppState {
                             Vec::new()
                         },
                         alternatives,
+                        empty_slots: fresh
+                            .routines
+                            .iter()
+                            .filter(|d| d.kind == r.kind)
+                            .flat_map(|d| &d.empty_slots)
+                            .filter(|s| !items.iter().any(|i| i.slot == Some(s.slot)))
+                            .cloned()
+                            .collect(),
                         routine: r,
                     }
                 })
@@ -191,6 +213,12 @@ impl AppState {
                 max_session_duration_s: profile.max_session_duration_s,
                 preferred_session_duration_s: profile.preferred_session_duration_s,
                 routines: views,
+                unused_exercises: fresh
+                    .unused_exercises
+                    .into_iter()
+                    .filter(|id| !in_plan.contains(id))
+                    .collect(),
+                notes: ctx.notes.clone(),
             }
         })
     }
@@ -479,12 +507,45 @@ pub(crate) mod tests {
         state_with_days(goal, max_s, &days)
     }
 
+    /// The plan can be created without its preview: the health notes and what was left
+    /// out travel with the plan itself.
+    #[test]
+    fn plan_carries_health_notes_gaps_and_unused_exercises() {
+        let minor = state_with_age(GoalId::Strength, 5400, &[Weekday::Monday], 16);
+        let plan = minor.apply_training_plan("2026-12-07", "t1").unwrap();
+        assert!(plan.notes[0].contains("menor de 18"));
+        assert_eq!(minor.get_plan().unwrap().notes, plan.notes);
+
+        let s = state_with_profile(GoalId::Hypertrophy, 5400);
+        s.set_muscle_exercises(
+            "forearm-flexors".into(),
+            vec![SelectionEntry {
+                exercise_id: "wrist-curl".into(),
+                role: SelectionRole::Reference,
+                alternative_for: None,
+            }],
+            "t0",
+        )
+        .unwrap();
+        let plan = s.apply_training_plan("2026-12-07", "t1").unwrap();
+        assert!(plan.notes.is_empty());
+        assert_eq!(plan.unused_exercises, vec!["wrist-curl"]);
+        let preview = s.preview_training_plan().unwrap();
+        for (view, draft) in plan.routines.iter().zip(&preview.routines) {
+            assert_eq!(view.empty_slots, draft.empty_slots);
+        }
+    }
+
     fn state_with_days(goal: GoalId, max_s: u32, days: &[Weekday]) -> AppState {
+        state_with_age(goal, max_s, days, 34)
+    }
+
+    fn state_with_age(goal: GoalId, max_s: u32, days: &[Weekday], age_years: u8) -> AppState {
         let s = AppState::new(Db::open_in_memory());
         s.save_user_profile(
             UserProfileInput {
                 display_name: "Alex".into(),
-                age_years: 34,
+                age_years,
                 sex: None,
                 height_m: 1.78,
                 body_mass_kg: 74.5,
