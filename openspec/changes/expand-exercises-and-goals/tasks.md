@@ -9,7 +9,8 @@
 - [x] 2.1 Campo `art` y ocho retos con fases, dosis y apoyos, con tests
 - [x] 2.2 Ocho plantillas medibles, con tests
 - [x] 2.3 Retos y ejercicios nuevos visibles en la interfaz, con tests
+- [x] 2.4 Imagen en Hoy antes del primer plan, con test
 
 ## 3. Verificación
 
-- [ ] 3.1 Checks del proyecto, `fitness-evidence-reviewer` y `spec-verifier`
+- [x] 3.1 Checks del proyecto, `fitness-evidence-reviewer` y `spec-verifier`

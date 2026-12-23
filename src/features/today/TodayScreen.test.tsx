@@ -87,6 +87,7 @@ describe("TodayScreen", () => {
   it("without sessions creates the plan in one click", async () => {
     const { user, backend } = setup({ withPlan: false });
     expect(await title()).toHaveTextContent("Empieza por tu plan");
+    expect(await within(screen.getByRole("region", { name: "Sesión de hoy" })).findByLabelText(/^Vídeo: /)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
     await waitFor(() => expect(backend.callsTo("apply_training_plan")).toHaveLength(1));
     await waitFor(async () => expect(await title()).not.toHaveTextContent("Empieza por tu plan"));

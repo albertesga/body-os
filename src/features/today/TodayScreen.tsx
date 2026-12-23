@@ -81,8 +81,9 @@ export function TodayScreen(props: {
   const items = active ? active.session.exercises.map((e) => ({ exercise_id: e.exercise_id, name: e.exercise_name, dose: doseText(e.planned) })) : (routine?.routine.current.items ?? []).map((i) => ({ exercise_id: i.exercise_id, name: byId.get(i.exercise_id)?.name.es ?? (library.data || library.error ? "Ejercicio no disponible" : "Cargando…"), dose: doseText(i) }));
   const known = items.map((i) => byId.get(i.exercise_id)).filter((e): e is Exercise => !!e);
   const lead = known[0];
-  // The big picture moves for real when some exercise of the session has a clip.
-  const shown = known.find((e) => e.clip) ?? lead;
+  // The big picture moves for real when some exercise of the session has a clip. Before
+  // the first plan it shows any clip of the library.
+  const shown = known.find((e) => e.clip) ?? lead ?? (state?.kind === "no-plan" ? library.data?.exercises.find((e) => e.clip) : undefined);
   const zone = active ? lead && zoneOf(lead) : routineZone(routine, byId);
   const quiet = !active && state && (state.kind === "rest" || state.kind === "no-plan");
 

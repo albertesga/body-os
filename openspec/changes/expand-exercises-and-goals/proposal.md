@@ -28,6 +28,7 @@ quien empieza. Los objetivos de fuerza solo cubren el press banca.
 - `exercise-library`: catálogo ampliado, ejercicios que solo se eligen a mano y tamaño de imágenes.
 - `skill-progressions`: retos nuevos e ilustración por reto.
 - `performance-targets`: plantillas nuevas.
+- `today-screen`: imagen también antes del primer plan.
 
 ## Impact
 
