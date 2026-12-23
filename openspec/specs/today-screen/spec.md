@@ -52,3 +52,11 @@ tiene datos MUST ofrecer el siguiente paso o no mostrarse, sin valores de ejempl
 #### Scenario: Falla un bloque
 - **WHEN** no se pueden leer los objetivos
 - **THEN** la sesión de hoy y "Empezar" siguen disponibles
+
+### Requirement: Hoy con imagen antes del primer plan
+Sin plan, la pantalla Hoy SHALL enseñar un clip o una ilustración de la biblioteca junto a la
+acción "Crear mi plan".
+
+#### Scenario: Sin plan
+- **WHEN** el usuario abre la app sin haber creado un plan
+- **THEN** ve la imagen de un ejercicio junto al botón "Crear mi plan"
