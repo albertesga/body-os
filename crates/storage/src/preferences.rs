@@ -1,4 +1,4 @@
-//! App preferences: one row per key; a missing or unreadable row is the default.
+//! App preferences: one row per key; a missing row is the default.
 
 use body_os_domain::preferences::AppPreferences;
 use rusqlite::{params, OptionalExtension};
@@ -19,11 +19,8 @@ impl Db {
             .optional()?;
         let default = AppPreferences::default();
         Ok(AppPreferences {
-            online_videos: match value.as_deref() {
-                Some("on") => true,
-                Some("off") => false,
-                _ => default.online_videos,
-            },
+            // A value that is not understood turns the internet off, never on.
+            online_videos: value.map_or(default.online_videos, |v| v == "on"),
         })
     }
 
@@ -54,6 +51,14 @@ mod tests {
             db.save_app_preferences(&p, "2026-12-23T10:00:00Z").unwrap();
             assert_eq!(db.app_preferences().unwrap(), p);
         }
+    }
+
+    #[test]
+    fn an_unknown_value_keeps_the_internet_off() {
+        let db = Db::open_in_memory().unwrap();
+        db.execute_raw("INSERT INTO app_preference VALUES ('online-videos', 'maybe', 't')")
+            .unwrap();
+        assert!(!db.app_preferences().unwrap().online_videos);
     }
 
     #[test]

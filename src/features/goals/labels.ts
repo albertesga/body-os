@@ -60,9 +60,6 @@ export const FREE_UNITS: DisplayUnit[] = ["s", "reps", "kg", "cm", "m", "bpm", "
 /** Display value → SI (Rust validates the range again). */
 export const fromUnit = (v: number, unit: DisplayUnit) => (unit === "cm" ? v / 100 : v);
 
-/** Read-only media URL of the custom protocol (macOS form). */
-export const mediaUrl = (id: number) => `bodyos-media://localhost/${id}`;
-
 export function criterionText(c: Criterion | null): string {
   if (!c) return "";
   return c.kind === "seconds" ? `${formatNumber(c.value)} s` : `${formatNumber(c.value)} reps`;

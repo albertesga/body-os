@@ -11,6 +11,7 @@ use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
 
 use crate::error::AppError;
+use crate::media::random_token;
 use crate::tutorials::Bridge;
 
 /// Managed state. `db` is an error message when the database could not be opened,
@@ -21,6 +22,8 @@ pub struct AppState {
     /// Folder of goal photos and videos inside the app data folder. Never sent to the
     /// WebView.
     pub(crate) media_dir: Option<PathBuf>,
+    /// First part of the address of the user's photos and videos (see `random_token`).
+    pub(crate) media_token: Option<String>,
     /// The file being imported, staged in memory until the user confirms.
     pub(crate) imports: body_os_import_service::Workspace,
     /// Local page that plays the YouTube tutorials.
@@ -50,6 +53,7 @@ impl AppState {
             db,
             catalog: AnatomyCatalog::bundled(),
             media_dir: None,
+            media_token: random_token(),
             imports: body_os_import_service::Workspace::new(),
             tutorials: Bridge::default(),
         }

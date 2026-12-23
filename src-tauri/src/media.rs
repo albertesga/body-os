@@ -3,8 +3,21 @@
 
 use body_os_domain::goals::media::{parse_range, ByteRange};
 
+/// Name of the protocol.
+pub const MEDIA_SCHEME: &str = "bodyos-media";
+
 /// Largest body of one partial (206) response; players ask for the rest.
 pub const MAX_CHUNK: u64 = 4 * 1024 * 1024;
+
+/// Unguessable part of an address, new in every run. The tutorial player shares the WebView
+/// with the app, so a script of YouTube could ask for `bodyos-media://localhost/1`, `/2`…
+/// and learn how many photos there are; it cannot guess this. `None` (no randomness) closes
+/// the door instead of opening it.
+pub fn random_token() -> Option<String> {
+    let mut b = [0u8; 16];
+    getrandom::fill(&mut b).ok()?;
+    Some(b.iter().map(|x| format!("{x:02x}")).collect())
+}
 
 #[derive(Debug)]
 pub struct MediaResponse {

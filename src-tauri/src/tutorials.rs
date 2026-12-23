@@ -5,11 +5,12 @@
 //! commands (its origin is remote for Tauri and no capability names it).
 //!
 //! It binds to the loopback interface on a free port the first time a tutorial is played, and
-//! stops answering while internet videos are off. The WebView never sends a video id or a URL:
+//! stops answering while internet videos are off. The path carries a random token, so a web
+//! page open in the browser cannot find out that Body OS is running by trying ports. The WebView never sends a video id or a URL:
 //! both are looked up here from the exercise id.
 
-use std::io::{Read, Write};
-use std::net::{Ipv4Addr, TcpListener, TcpStream};
+use std::io::{ErrorKind, Read, Write};
+use std::net::{Ipv4Addr, Ipv6Addr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -21,6 +22,7 @@ use tauri::State;
 
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
+use crate::media::random_token;
 
 const MAX_REQUEST: usize = 8 * 1024;
 const MAX_CONNECTIONS: usize = 8;
@@ -30,64 +32,108 @@ const IO_TIMEOUT: Duration = Duration::from_secs(2);
 /// The local page server: not started until needed, and shut while videos are off.
 #[derive(Default)]
 pub struct Bridge {
-    port: Mutex<Option<u16>>,
+    address: Mutex<Option<Address>>,
     enabled: Arc<AtomicBool>,
 }
 
+/// Where the server answers: `http://localhost:<port>/v/<token>/<video id>`.
+#[derive(Clone, Debug, PartialEq)]
+struct Address {
+    port: u16,
+    token: String,
+}
+
 impl Bridge {
-    /// Port of the server, starting it the first time.
-    fn port(&self) -> Result<u16, AppError> {
-        let mut port = self.port.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some(p) = *port {
-            return Ok(p);
+    /// Address of the server, starting it the first time.
+    fn address(&self) -> Result<Address, AppError> {
+        let mut address = self.address.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(a) = &*address {
+            return Ok(a.clone());
         }
         let failed = |e: std::io::Error| {
             eprintln!("[body-os] cannot start the tutorial page: {e}");
             AppError::unavailable("No se ha podido preparar el reproductor.")
         };
-        let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).map_err(failed)?;
-        let p = listener.local_addr().map_err(failed)?.port();
-        let enabled = self.enabled.clone();
-        std::thread::Builder::new()
-            .name("tutorial-bridge".into())
-            .spawn(move || accept(&listener, p, &enabled))
-            .map_err(failed)?;
-        *port = Some(p);
-        Ok(p)
+        let token = random_token().ok_or_else(AppError::internal)?;
+        let (port, listeners) = bind().map_err(failed)?;
+        let a = Address { port, token };
+        let open = Arc::new(AtomicUsize::new(0));
+        for listener in listeners {
+            let (a, open, enabled) = (a.clone(), open.clone(), self.enabled.clone());
+            std::thread::Builder::new()
+                .name("tutorial-bridge".into())
+                .spawn(move || accept(&listener, &a, &open, &enabled))
+                .map_err(failed)?;
+        }
+        *address = Some(a.clone());
+        Ok(a)
     }
 }
 
-fn accept(listener: &TcpListener, port: u16, enabled: &Arc<AtomicBool>) {
-    let open = Arc::new(AtomicUsize::new(0));
+/// A free port taken on both loopback addresses: `localhost` can mean `::1` too, and another
+/// program listening there would answer in our place. Without IPv6, only IPv4.
+fn bind() -> std::io::Result<(u16, Vec<TcpListener>)> {
+    const TRIES: usize = 5;
+    for _ in 0..TRIES {
+        let v4 = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
+        let port = v4.local_addr()?.port();
+        match TcpListener::bind((Ipv6Addr::LOCALHOST, port)) {
+            Ok(v6) => return Ok((port, vec![v4, v6])),
+            Err(e) if e.kind() == ErrorKind::AddrInUse => {}
+            Err(_) => return Ok((port, vec![v4])),
+        }
+    }
+    Err(ErrorKind::AddrInUse.into())
+}
+
+/// Counts an open connection until it is dropped, even if its thread panics.
+struct Slot(Arc<AtomicUsize>);
+
+impl Slot {
+    fn take(open: &Arc<AtomicUsize>) -> Option<Self> {
+        let slot = Self(open.clone());
+        (open.fetch_add(1, Ordering::SeqCst) < MAX_CONNECTIONS).then_some(slot)
+    }
+}
+
+impl Drop for Slot {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+fn accept(
+    listener: &TcpListener,
+    address: &Address,
+    open: &Arc<AtomicUsize>,
+    enabled: &Arc<AtomicBool>,
+) {
     for stream in listener.incoming() {
         let Ok(mut stream) = stream else {
             // For example, out of file descriptors: do not spin.
             std::thread::sleep(Duration::from_millis(100));
             continue;
         };
-        if open.fetch_add(1, Ordering::SeqCst) >= MAX_CONNECTIONS {
-            open.fetch_sub(1, Ordering::SeqCst);
+        let Some(slot) = Slot::take(open) else {
             continue;
-        }
-        let (mine, enabled) = (open.clone(), enabled.clone());
-        let spawned = std::thread::Builder::new().spawn(move || {
-            serve(&mut stream, port, &enabled);
-            mine.fetch_sub(1, Ordering::SeqCst);
+        };
+        let (address, enabled) = (address.clone(), enabled.clone());
+        // If the thread cannot start, the closure is dropped and the slot with it.
+        let _ = std::thread::Builder::new().spawn(move || {
+            serve(&mut stream, &address, &enabled);
+            drop(slot);
         });
-        if spawned.is_err() {
-            open.fetch_sub(1, Ordering::SeqCst);
-        }
     }
 }
 
-fn serve(stream: &mut TcpStream, port: u16, enabled: &AtomicBool) {
+fn serve(stream: &mut TcpStream, address: &Address, enabled: &AtomicBool) {
     let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
     let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
     let Some(head) = read_head(stream) else {
         return;
     };
     let answer = if enabled.load(Ordering::SeqCst) {
-        respond(&head, port, ExerciseCatalog::bundled())
+        respond(&head, address, ExerciseCatalog::bundled())
     } else {
         Answer::empty(404, "Not Found")
     };
@@ -152,10 +198,10 @@ impl Answer {
     }
 }
 
-/// `GET /v/<id>` for a video of the catalog, asked to this very host. Anything else is an
+/// `GET /v/<token>/<id>` for a video of the catalog, asked to this very host. Anything else is an
 /// error without content. The host check stops pages of other sites from reaching the server
 /// through a name that resolves to this machine.
-fn respond(head: &str, port: u16, catalog: &ExerciseCatalog) -> Answer {
+fn respond(head: &str, address: &Address, catalog: &ExerciseCatalog) -> Answer {
     let mut lines = head.split("\r\n");
     let mut request = lines.next().unwrap_or_default().split(' ');
     let (method, target, version) = (request.next(), request.next(), request.next());
@@ -167,7 +213,7 @@ fn respond(head: &str, port: u16, catalog: &ExerciseCatalog) -> Answer {
         .filter(|(name, _)| name.eq_ignore_ascii_case("host"))
         .map(|(_, value)| value.trim())
         .collect();
-    if hosts != [format!("localhost:{port}")] {
+    if hosts != [format!("localhost:{}", address.port)] {
         return Answer::empty(403, "Forbidden");
     }
     if method != Some("GET") {
@@ -175,6 +221,7 @@ fn respond(head: &str, port: u16, catalog: &ExerciseCatalog) -> Answer {
     }
     let known = target
         .and_then(|t| t.strip_prefix("/v/"))
+        .and_then(|t| t.strip_prefix(address.token.as_str())?.strip_prefix('/'))
         .filter(|id| is_youtube_id(id))
         .filter(|id| {
             catalog
@@ -244,9 +291,12 @@ impl AppState {
     /// Address of the local page that plays the tutorial of an exercise.
     pub fn tutorial_url(&self, exercise_id: &str) -> Result<String, AppError> {
         let t = self.allowed_tutorial(exercise_id)?;
-        let port = self.tutorials.port()?;
+        let Address { port, token } = self.tutorials.address()?;
         self.tutorials.enabled.store(true, Ordering::SeqCst);
-        Ok(format!("http://localhost:{port}/v/{}", t.youtube_id))
+        Ok(format!(
+            "http://localhost:{port}/v/{token}/{}",
+            t.youtube_id
+        ))
     }
 
     /// Address of the tutorial on YouTube, to open it in the browser.
@@ -297,8 +347,14 @@ mod tests {
 
     const PORT: u16 = 4321;
 
+    const TOKEN: &str = "0123456789abcdef0123456789abcdef";
+
     fn ask(head: &str) -> Answer {
-        respond(head, PORT, ExerciseCatalog::bundled())
+        let address = Address {
+            port: PORT,
+            token: TOKEN.into(),
+        };
+        respond(head, &address, ExerciseCatalog::bundled())
     }
 
     fn squat() -> &'static str {
@@ -312,7 +368,7 @@ mod tests {
     #[test]
     fn serves_only_the_player_page_of_a_catalog_video() {
         let a = ask(&format!(
-            "GET /v/{} HTTP/1.1\r\nHost: localhost:{PORT}\r\nAccept: */*",
+            "GET /v/{TOKEN}/{} HTTP/1.1\r\nHost: localhost:{PORT}\r\nAccept: */*",
             squat()
         ));
         assert_eq!(a.status, 200);
@@ -330,23 +386,30 @@ mod tests {
     #[test]
     fn unknown_videos_and_paths_are_404_without_content() {
         for target in [
-            "/v/AAAAAAAAAAA",
+            &format!("/v/{TOKEN}/AAAAAAAAAAA"),
+            &format!("/v/{TOKEN}/"),
+            &format!("/v/{TOKEN}{}", squat()),
+            &format!("/v/{}", squat()),
+            &format!("/v/{}/{}", "0".repeat(32), squat()),
             "/v/",
             "/",
             "/v/../v",
-            "/v/\"><script>",
+            &format!("/v/{TOKEN}/\"><script>"),
             "/favicon.ico",
         ] {
             let a = ask(&format!("GET {target} HTTP/1.1\r\nHost: localhost:{PORT}"));
             assert_eq!((a.status, a.body.as_str()), (404, ""), "{target}");
         }
-        let with_query = format!("GET /v/{}?x=1 HTTP/1.1\r\nHost: localhost:{PORT}", squat());
+        let with_query = format!(
+            "GET /v/{TOKEN}/{}?x=1 HTTP/1.1\r\nHost: localhost:{PORT}",
+            squat()
+        );
         assert_eq!(ask(&with_query).status, 404);
     }
 
     #[test]
     fn other_hosts_methods_and_malformed_requests_are_rejected() {
-        let path = format!("/v/{}", squat());
+        let path = format!("/v/{TOKEN}/{}", squat());
         for host in [
             "Host: example.com".to_string(),
             "Host: localhost".into(),
@@ -392,7 +455,7 @@ mod tests {
     #[test]
     fn the_bridge_starts_once_and_follows_the_switch() {
         let s = state();
-        assert_eq!(*s.tutorials.port.lock().unwrap(), None);
+        assert_eq!(*s.tutorials.address.lock().unwrap(), None);
         let url = s.tutorial_url("barbell-back-squat").unwrap();
         assert!(fetch(&url).starts_with("HTTP/1.1 200 OK"));
         assert_eq!(s.tutorial_url("barbell-back-squat").unwrap(), url);
@@ -414,6 +477,19 @@ mod tests {
     }
 
     #[test]
+    fn connections_are_counted_and_given_back() {
+        let open = Arc::new(AtomicUsize::new(0));
+        let mut slots: Vec<Slot> = (0..MAX_CONNECTIONS)
+            .map(|_| Slot::take(&open).unwrap())
+            .collect();
+        assert!(Slot::take(&open).is_none());
+        slots.pop();
+        assert!(Slot::take(&open).is_some());
+        drop(slots);
+        assert_eq!(open.load(Ordering::SeqCst), 0);
+    }
+
+    #[test]
     fn exercises_without_tutorial_are_a_validation_error() {
         let s = state();
         for id in ["heel-walk", "nope", "custom-1", squat()] {
@@ -422,7 +498,7 @@ mod tests {
                 AppErrorKind::Validation
             );
         }
-        assert_eq!(*s.tutorials.port.lock().unwrap(), None);
+        assert_eq!(*s.tutorials.address.lock().unwrap(), None);
         assert_eq!(
             s.tutorial_page("barbell-back-squat").unwrap(),
             format!("https://www.youtube.com/watch?v={}", squat())

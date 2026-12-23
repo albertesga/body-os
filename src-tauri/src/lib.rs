@@ -17,13 +17,14 @@ mod workout;
 use body_os_storage::Db;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use tauri::webview::PermissionResponse;
 use tauri::Manager;
 
 use commands::AppState;
+use media::MEDIA_SCHEME;
 
 const DB_FILE: &str = "body-os.sqlite3";
 const MEDIA_DIR: &str = "goal-media";
-const MEDIA_SCHEME: &str = "bodyos-media";
 const MAX_MEDIA_REQUESTS: usize = 8;
 static MEDIA_REQUESTS: AtomicUsize = AtomicUsize::new(0);
 
@@ -40,8 +41,12 @@ pub fn run() {
         // Dialog plugin used only from Rust (attach_goal_media); the capability grants
         // the WebView no `dialog:*` permission.
         .plugin(tauri_plugin_dialog::init())
-        // Read-only media: goal photos and videos by numeric id (bodyos-media://localhost/<id>)
-        // and the exercise clips embedded in the binary (/clip/<exercise id>/clip.mp4).
+        // Nothing in the app uses the camera, the microphone or the location, and WebKit would
+        // otherwise grant them to a frame: the tutorial player shares this WebView.
+        .on_permission_request(|_, _| PermissionResponse::Deny)
+        // Read-only media: goal photos and videos (bodyos-media://localhost/<token>/<id>) and
+        // the exercise clips embedded in the binary (/clip/<exercise id>/clip.mp4). The label
+        // does not tell the app from a frame inside it: that is what the token is for.
         .register_asynchronous_uri_scheme_protocol(MEDIA_SCHEME, |ctx, request, responder| {
             // Only the main window may read media (defense in depth).
             if ctx.webview_label() != "main" {

@@ -28,4 +28,8 @@ skill_def: SkillDef | null, stop_text: string | null,
 /**
  * Phases in order with their plan and what is left.
  */
-phases: Array<GoalPhaseView>, };
+phases: Array<GoalPhaseView>, 
+/**
+ * Address of the photos and videos of the attempts, without the id at the end.
+ */
+media_base: string, };

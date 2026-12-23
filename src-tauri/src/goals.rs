@@ -46,7 +46,7 @@ use body_os_domain::goals::phases::{not_applicable, GoalRemaining};
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
 use crate::goal_plans::{phases_of, remaining_of, GoalPhaseView};
-use crate::media::{ranged, serve_clip, MediaResponse};
+use crate::media::{ranged, serve_clip, MediaResponse, MEDIA_SCHEME};
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[ts(export)]
@@ -95,6 +95,8 @@ pub struct GoalDetail {
     pub stop_text: Option<String>,
     /// Phases in order with their plan and what is left.
     pub phases: Vec<GoalPhaseView>,
+    /// Address of the photos and videos of the attempts, without the id at the end.
+    pub media_base: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -431,6 +433,10 @@ impl AppState {
         let phases = self.phase_views(&g, &stages, phase_list)?;
         Ok(GoalDetail {
             phases,
+            media_base: format!(
+                "{MEDIA_SCHEME}://localhost/{}/",
+                self.media_token.as_deref().unwrap_or("-")
+            ),
             stop_text: (summary.demanding || summary.goal.kind == GoalKind::Performance)
                 .then(|| STOP_TEXT.to_string()),
             summary,
@@ -1103,9 +1109,9 @@ impl AppState {
         self.get_goal(f.goal_id, today, utc_offset_min, now)
     }
 
-    /// Handler of `bodyos-media://localhost/<id>` and `/clip/<exercise id>/clip.mp4`: only
-    /// GET, only embedded clips or numeric ids of registered files inside the media folder;
-    /// 206 for byte ranges.
+    /// Handler of `bodyos-media://localhost/<token>/<id>` and `/clip/<exercise id>/clip.mp4`:
+    /// only GET, only embedded clips or numeric ids of registered files inside the media
+    /// folder, and those only with the token of this run; 206 for byte ranges.
     pub fn serve_media(&self, method: &str, path: &str, range: Option<&str>) -> MediaResponse {
         if method != "GET" {
             return MediaResponse::status(405);
@@ -1113,7 +1119,12 @@ impl AppState {
         if let Some(clip) = serve_clip(path, range) {
             return clip;
         }
-        let (Some(id), Some(dir)) = (parse_media_path(path), self.media_dir.as_ref()) else {
+        let own = self
+            .media_token
+            .as_deref()
+            .and_then(|t| path.strip_prefix('/')?.strip_prefix(t))
+            .and_then(parse_media_path);
+        let (Some(id), Some(dir)) = (own, self.media_dir.as_ref()) else {
             return MediaResponse::status(404);
         };
         let Ok(Some(f)) = self.db().and_then(|db| Ok(db.media_file(id)?)) else {
@@ -1838,6 +1849,11 @@ mod tests {
         assert_eq!((t.ref_id.as_str(), t.value_si), ("sprint-10m", 1.80));
     }
 
+    /// Path of a photo or video as the app asks for it.
+    fn own(s: &AppState, id: u32) -> String {
+        format!("/{}/{id}", s.media_token.as_deref().unwrap())
+    }
+
     fn jpeg(dir: &Path, name: &str, size: usize) -> PathBuf {
         let p = dir.join(name);
         let mut v = vec![0xFF, 0xD8, 0xFF, 0xE0];
@@ -1877,9 +1893,9 @@ mod tests {
             1
         );
 
-        let full = s.serve_media("GET", &format!("/{}", m.id), None);
+        let full = s.serve_media("GET", &own(&s, m.id), None);
         assert_eq!((full.status, full.body.len()), (200, 5000));
-        let part = s.serve_media("GET", &format!("/{}", m.id), Some("bytes=0-1023"));
+        let part = s.serve_media("GET", &own(&s, m.id), Some("bytes=0-1023"));
         assert_eq!((part.status, part.body.len()), (206, 1024));
         assert!(part
             .headers
@@ -1888,25 +1904,30 @@ mod tests {
             .headers
             .contains(&("Content-Type", "image/jpeg".into())));
         assert_eq!(
-            s.serve_media("GET", &format!("/{}", m.id), Some("bytes=9000-"))
+            s.serve_media("GET", &own(&s, m.id), Some("bytes=9000-"))
                 .status,
             416
         );
         assert_eq!(s.serve_media("GET", "/../../etc/passwd", None).status, 404);
-        assert_eq!(s.serve_media("GET", "/999", None).status, 404);
+        assert_eq!(s.serve_media("GET", &own(&s, 999), None).status, 404);
+        // Without the token of this run, as a script of the tutorial player would ask.
+        for guess in [
+            format!("/{}", m.id),
+            format!("/{}/{}", "0".repeat(32), m.id),
+        ] {
+            assert_eq!(s.serve_media("GET", &guess, None).status, 404, "{guess}");
+        }
         assert_eq!(
-            s.serve_media("POST", &format!("/{}", m.id), None).status,
-            405
+            format!("{}{}", d.media_base, m.id),
+            format!("bodyos-media://localhost{}", own(&s, m.id))
         );
+        assert_eq!(s.serve_media("POST", &own(&s, m.id), None).status, 405);
 
         // File removed outside the app: "Archivo no disponible", record removable.
         fs::remove_file(&stored).unwrap();
         let d = s.get_goal(d.summary.goal.id, TODAY, 60, NOW).unwrap();
         assert!(!d.attempts[0].media[0].available);
-        assert_eq!(
-            s.serve_media("GET", &format!("/{}", m.id), None).status,
-            404
-        );
+        assert_eq!(s.serve_media("GET", &own(&s, m.id), None).status, 404);
         let d = s.delete_goal_media(m.id, TODAY, 60, NOW).unwrap();
         assert!(d.attempts[0].media.is_empty());
     }
@@ -1963,7 +1984,7 @@ mod tests {
         let m = s.import_media(a, &src, [0x33; 16], NOW).unwrap();
         // Without a Range header a large file is never loaded whole.
         for range in [None, Some("bytes=0-1,5-9"), Some("items=0-1")] {
-            let r = s.serve_media("GET", &format!("/{}", m.id), range);
+            let r = s.serve_media("GET", &own(&s, m.id), range);
             assert_eq!((r.status, r.body.len() as u64), (206, MAX_CHUNK));
             assert!(r.headers.contains(&(
                 "Content-Range",

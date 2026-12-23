@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { mockBackend } from "../../test/fixtures";
-import { GOAL_CATALOG, completedSummary, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../../test/goalsFixtures";
+import { GOAL_CATALOG, completedSummary, lsitDetail, lsitSummary, MEDIA_BASE, sprintDetail, sprintSummary } from "../../test/goalsFixtures";
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import type { TargetRef } from "../../ipc/bindings/TargetRef";
 import { GoalsScreen } from "./GoalsScreen";
@@ -184,7 +184,7 @@ describe("GoalsScreen", () => {
     const { user, backend } = setup({ attach_goal_media: () => null, delete_goal_attempt: () => after });
     const art = await openLsit(user);
     const attempts = within(art).getByRole("region", { name: "Intentos" });
-    expect(within(attempts).getByLabelText("Vídeo del intento")).toHaveAttribute("src", "bodyos-media://localhost/31");
+    expect(within(attempts).getByLabelText("Vídeo del intento")).toHaveAttribute("src", `${MEDIA_BASE}31`);
     expect(within(attempts).getByText("Archivo no disponible")).toBeInTheDocument();
     expect(within(attempts).getByText("codos bloqueados")).toBeInTheDocument();
     expect(within(attempts).getByText(/puede contener metadatos como la ubicación/)).toBeInTheDocument();

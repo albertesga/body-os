@@ -26,7 +26,6 @@ import {
   fromUnit,
   instantText,
   levelText,
-  mediaUrl,
   nextText,
   remainingText,
   sizeText,
@@ -69,7 +68,7 @@ export function GoalPath(props: { s: GoalSummary }) {
 
 export { ProgressBar };
 
-function MediaItem(props: { m: GoalMedia; open: boolean; run: Busy; today: string }) {
+function MediaItem(props: { m: GoalMedia; base: string; open: boolean; run: Busy; today: string }) {
   const { m } = props;
   const [confirm, setConfirm] = useState(false);
   return (
@@ -77,9 +76,9 @@ function MediaItem(props: { m: GoalMedia; open: boolean; run: Busy; today: strin
       {!m.available ? (
         <p className="muted small">Archivo no disponible</p>
       ) : m.kind === "photo" ? (
-        <img src={mediaUrl(m.id)} alt="Foto del intento" loading="lazy" />
+        <img src={`${props.base}${m.id}`} alt="Foto del intento" loading="lazy" />
       ) : (
-        <video src={mediaUrl(m.id)} controls preload="metadata" aria-label="Vídeo del intento" />
+        <video src={`${props.base}${m.id}`} controls preload="metadata" aria-label="Vídeo del intento" />
       )}
       <figcaption className="muted small">
         {m.kind === "photo" ? "Foto" : "Vídeo"} · {sizeText(m.size_bytes)}
@@ -133,7 +132,7 @@ function AttemptItem(props: { a: GoalAttempt; detail: GoalDetail; open: boolean;
       {a.media.length > 0 && (
         <div className="media-grid">
           {a.media.map((m) => (
-            <MediaItem key={m.id} m={m} open={props.open} run={props.run} today={props.today} />
+            <MediaItem key={m.id} m={m} base={detail.media_base} open={props.open} run={props.run} today={props.today} />
           ))}
         </div>
       )}
