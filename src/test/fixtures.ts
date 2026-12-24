@@ -12,6 +12,7 @@ import type { MuscleCoverage } from "../ipc/bindings/MuscleCoverage";
 import type { SelectionEntry } from "../ipc/bindings/SelectionEntry";
 import type { SelectionPeriod } from "../ipc/bindings/SelectionPeriod";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
+import { NEEDS_SETUP } from "./foodFixtures";
 
 export const CATALOG = catalogJson as unknown as AnatomyCatalog;
 
@@ -168,6 +169,8 @@ export function mockBackend(
         const current = state.exerciseSelection.filter((s) => s.muscle_id === muscle).map((s) => ({ ...s, ended_at: null }));
         return [...current, ...state.history.filter((h) => h.muscle_id === muscle)];
       }
+      case "get_food_state":
+        return NEEDS_SETUP;
       default:
         throw new Error(`unexpected command ${cmd}`);
     }

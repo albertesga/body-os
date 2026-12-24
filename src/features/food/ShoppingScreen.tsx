@@ -1,0 +1,190 @@
+// Shopping of a week, by section of the shop. The list follows the planned meals; what was
+// ticked, removed or added by hand stays.
+import { useCallback, useState } from "react";
+import { api, errorMessage } from "../../ipc/api";
+import type { ShoppingItem } from "../../ipc/bindings/ShoppingItem";
+import type { ShoppingWeek } from "../../ipc/bindings/ShoppingWeek";
+import { EmptyState } from "../../app/EmptyState";
+import { copyText } from "../../shared/copyText";
+import { addDays, weekStart, weekTitle } from "../../shared/dates";
+import { useLoad } from "../../shared/useLoad";
+import { amountText, filledText, SHOP_GROUPS, SHOP_ORDER } from "./labels";
+
+export function ShoppingScreen(props: { today: string }) {
+  const { today } = props;
+  const thisWeek = weekStart(today);
+  const [monday, setMonday] = useState(thisWeek);
+  const { data, error: loadError, reload } = useLoad(useCallback(() => api.getShoppingList(monday), [monday]));
+  /** Ticks on their way to Rust, shown at once. */
+  const [local, setLocal] = useState<Record<number, boolean>>({});
+  const [adding, setAdding] = useState("");
+  const [error, setError] = useState<string>();
+  const [note, setNote] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const week = data?.week_start === monday ? data : undefined;
+  const items = week?.items ?? [];
+  const isDone = (i: ShoppingItem) => local[i.id] ?? i.done;
+  const done = items.filter(isDone).length;
+
+  const run = async (job: () => Promise<string | void>) => {
+    setBusy(true);
+    setError(undefined);
+    setNote(undefined);
+    try {
+      const said = await job();
+      if (said) setNote(said);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+    setBusy(false);
+  };
+  const tick = async (i: ShoppingItem) => {
+    const checked = !isDone(i);
+    setError(undefined);
+    setLocal((l) => ({ ...l, [i.id]: checked }));
+    try {
+      await api.setShoppingItem(i.id, { checked });
+    } catch (e) {
+      setLocal((l) => ({ ...l, [i.id]: !checked }));
+      setError(errorMessage(e));
+    }
+  };
+  const remove = (i: ShoppingItem) =>
+    run(async () => {
+      await api.setShoppingItem(i.id, { removed: true });
+      reload();
+    });
+  const copy = () =>
+    run(async () => {
+      await copyText(await api.getShoppingText(monday));
+      return "Lista copiada.";
+    });
+  const create = () =>
+    run(async () => {
+      const r = await api.fillMealWeek(monday, today, false);
+      reload();
+      return r.created > 0 ? undefined : filledText(r);
+    });
+
+  return (
+    <main className="page page-pad food-page">
+      <header className="page-head">
+        <div>
+          <h1>Compra</h1>
+          <p className="lead">
+            {weekTitle(monday)}
+            {week?.has_list && `. ${items.length > 0 && done === items.length ? "Compra hecha" : `${done} de ${items.length} en el carro`}`}
+          </p>
+        </div>
+        <div className="row">
+          <div className="segmented" role="group" aria-label="Semana">
+            {[
+              { from: thisWeek, label: "Esta semana" },
+              { from: addDays(thisWeek, 7), label: "La próxima" },
+            ].map((w) => (
+              <button
+                key={w.from}
+                type="button"
+                aria-pressed={monday === w.from}
+                onClick={() => {
+                  setMonday(w.from);
+                  setNote(undefined);
+                  setError(undefined);
+                }}
+              >
+                {w.label}
+              </button>
+            ))}
+          </div>
+          {items.some((i) => !isDone(i)) && (
+            <button type="button" className="btn" disabled={busy} onClick={() => void copy()}>
+              Copiar la lista
+            </button>
+          )}
+        </div>
+      </header>
+      {(error ?? loadError) && (
+        <p className="banner banner-error" role="alert">
+          {error ?? loadError}
+        </p>
+      )}
+      <p className="shop-note" role="status">
+        {note}
+      </p>
+      {!week && !loadError && <p className="loading">Cargando…</p>}
+      {week && !week.has_list && (
+        <EmptyState title="No hay comidas que comprar" action={{ label: busy ? "Creando…" : "Crear mis comidas", onClick: () => void (!busy && create()) }}>
+          La lista sale sola de las comidas pendientes de esta semana, con las cantidades sumadas.
+        </EmptyState>
+      )}
+      {week?.has_list && (
+        <>
+          <Aisles week={week} isDone={isDone} busy={busy} onTick={(i) => void tick(i)} onRemove={(i) => void remove(i)} />
+          <form
+            className="dish-form"
+            aria-label="Añadir a la lista"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const name = adding.trim();
+              if (!name) return;
+              void run(async () => {
+                await api.addShoppingItem(monday, name);
+                setAdding("");
+                reload();
+              });
+            }}
+          >
+            <label>
+              Añadir algo más
+              <input value={adding} maxLength={120} placeholder="Café, servilletas…" onChange={(e) => setAdding(e.target.value)} />
+            </label>
+            <button type="submit" className="btn" disabled={busy || !adding.trim()}>
+              Añadir
+            </button>
+          </form>
+          <p className="muted small">
+            Las cantidades son para tus raciones planificadas. «Ya cocinado» es el peso después de cocer: en seco, el arroz, la pasta y las legumbres pesan bastante menos. «Limpio» no cuenta piel, hueso ni desperdicio.
+          </p>
+        </>
+      )}
+    </main>
+  );
+}
+
+const quantityText = (i: ShoppingItem) => {
+  if (i.at_home) return "En casa";
+  if (i.quantity === null) return "";
+  const note = i.note === "cooked" ? " ya cocinado" : i.note === "edible" ? " limpio" : "";
+  return `${amountText(i.quantity, i.unit)}${note}`;
+};
+
+function Aisles(props: { week: ShoppingWeek; isDone: (i: ShoppingItem) => boolean; busy: boolean; onTick: (i: ShoppingItem) => void; onRemove: (i: ShoppingItem) => void }) {
+  const { week, isDone } = props;
+  return (
+    <div className="aisles">
+      {SHOP_ORDER.map((g) => {
+        const list = week.items.filter((i) => i.group === g);
+        if (list.length === 0) return null;
+        return (
+          <section key={g} aria-label={SHOP_GROUPS[g]}>
+            <h2>{SHOP_GROUPS[g]}</h2>
+            <ul>
+              {list.map((i) => (
+                <li key={i.id} data-done={isDone(i) || undefined}>
+                  <label title={i.detail ?? undefined}>
+                    <input type="checkbox" checked={isDone(i)} disabled={i.at_home} onChange={() => props.onTick(i)} />
+                    <span>{i.name}</span>
+                    <span>{quantityText(i)}</span>
+                  </label>
+                  <button type="button" className="link-btn" disabled={props.busy} aria-label={`Quitar ${i.name} de la lista`} onClick={() => props.onRemove(i)}>
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

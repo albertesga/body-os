@@ -7,6 +7,7 @@ import type { EntryKind } from "../../ipc/bindings/EntryKind";
 import type { EntryWorkout } from "../../ipc/bindings/EntryWorkout";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { RoutineSummary } from "../../ipc/bindings/RoutineSummary";
+import { capitalize } from "../../shared/capitalize";
 import { addDays, addMonths, dayLabel, hourText, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { sessionInText, sessionName } from "../../shared/labels";
@@ -440,4 +441,3 @@ export function CalendarScreen(props: {
   );
 }
 
-const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
