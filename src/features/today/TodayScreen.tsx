@@ -1,12 +1,15 @@
-// Home: what to train today and one button to start. Below, the week, the main goal and at
-// most one piece of advice. Each block loads on its own: one failure never hides the session.
-import { useCallback, useMemo, useState } from "react";
+// Home: what comes next, a meal or the session, with one button to start. Below, the day by
+// hour, the week, the main goal and at most one piece of advice. Each block loads on its
+// own: one failure never hides the session.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { CalendarEntry } from "../../ipc/bindings/CalendarEntry";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
+import type { PlannedMeal } from "../../ipc/bindings/PlannedMeal";
 import type { StartWorkout } from "../../ipc/bindings/StartWorkout";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { capitalize } from "../../shared/capitalize";
 import { addDays, dayLabel, weekStart } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { ExerciseMotion } from "../../shared/ExerciseMotion";
@@ -15,11 +18,22 @@ import { LoadedBar } from "../../shared/LoadedBar";
 import { useLoad } from "../../shared/useLoad";
 import { zoneOf } from "../../shared/zones";
 import { ExerciseLayer } from "../exercises/ExerciseLayer";
+import type { CookTarget } from "../food/CookLayer";
+import { createMeals } from "../food/createMeals";
+import { DayBars } from "../food/DayBars";
+import { filledText } from "../food/labels";
 import { remainingText } from "../goals/labels";
 import { goalVisual, mainGoal } from "../goals/visual";
 import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { detectedText } from "../recommendations/labels";
+import { dayItems, nextUp } from "./day";
+import { DayLine } from "./DayLine";
+import { MealHero } from "./MealHero";
 import { doseText, routineZone, todayState, weekSessions, whenText } from "./session";
+import { useFoodDay } from "./useFoodDay";
+
+const countText = (n: number) => (n > 0 ? `${n} ${n === 1 ? "ejercicio" : "ejercicios"}` : "");
+const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
 export function TodayScreen(props: {
   today: string;
@@ -30,9 +44,23 @@ export function TodayScreen(props: {
   onOpenGoals: (goalId: number | null) => void;
   onOpenProgress: () => void;
   onOpenAdvice: () => void;
+  onCook: (t: CookTarget) => void;
+  onOpenNutrition: () => void;
   onOpenCredits: () => void;
+  now?: () => Date;
 }) {
   const { today, active } = props;
+  const [clock] = useState(() => props.now ?? (() => new Date()));
+  const [nowMin, setNowMin] = useState(() => minuteOf(clock()));
+  useEffect(() => {
+    const t = setInterval(() => setNowMin(minuteOf(clock())), 60_000);
+    return () => clearInterval(t);
+  }, [clock]);
+  const food = useFoodDay(today);
+  /** Item of the day brought to the top by hand. */
+  const [picked, setPicked] = useState<string>();
+  const main = useRef<HTMLElement>(null);
+  const acted = useRef(false);
   const from = weekStart(today);
   const calendar = useLoad(useCallback(() => api.getCalendar(from, addDays(from, 14), today), [from, today]));
   const plan = useLoad(api.getPlan);
@@ -47,6 +75,17 @@ export function TodayScreen(props: {
   const [postponing, setPostponing] = useState(false);
   const [confirm, setConfirm] = useState<{ message: string; run: () => Promise<void> }>();
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
+
+  const pick = (id: string) => {
+    acted.current = true;
+    setPicked(id);
+  };
+  const mealChanged = (m: PlannedMeal) => {
+    acted.current = true;
+    // A meal picked to change it stays on top; once eaten, what comes next takes its place.
+    setPicked(picked && m.status !== "completed" ? `meal-${m.id}` : undefined);
+    food.reload();
+  };
 
   const run = async (op: () => Promise<void>): Promise<void> => {
     setBusy(true);
@@ -79,12 +118,25 @@ export function TodayScreen(props: {
 
   const state = plan.data && calendar.data ? todayState(plan.data, calendar.data, today) : undefined;
   const routine = state && state.kind !== "no-plan" ? state.routine : undefined;
+  // Of the session of the day, that may not be the workout in progress.
+  const dayExercises = (routine?.routine.current.items ?? []).map((i) => i.exercise_id);
   const items = active ? active.session.exercises.map((e) => ({ exercise_id: e.exercise_id, name: e.exercise_name, dose: doseText(e.planned) })) : (routine?.routine.current.items ?? []).map((i) => ({ exercise_id: i.exercise_id, name: byId.get(i.exercise_id)?.name.es ?? (library.data || library.error ? "Ejercicio no disponible" : "Cargando…"), dose: doseText(i) }));
   const known = items.map((i) => byId.get(i.exercise_id)).filter((e): e is Exercise => !!e);
   const lead = known[0];
   // The big picture moves for real when some exercise of the session has a clip. Before
   // the first plan it shows any clip of the library.
   const shown = known.find((e) => e.clip) ?? lead ?? (state?.kind === "no-plan" ? library.data?.exercises.find((e) => e.clip) : undefined);
+  const day = food.kind === "ready" ? dayItems(food.day.meals, state, calendar.data?.hours ?? []) : [];
+  const meals = food.kind === "ready" ? food.day.meals : [];
+  // Until the plan answers there is no way to know what comes first.
+  const top = !active && (state || plan.error || calendar.error) ? (day.find((i) => i.id === picked) ?? nextUp(day, nowMin)) : undefined;
+  const mealOnTop = top?.kind === "meal" ? top.meal : undefined;
+  // What the user pressed goes away with its block: the focus goes to the new title.
+  const view = `${top?.id}-${mealOnTop?.status}`;
+  useEffect(() => {
+    if (acted.current) main.current?.querySelector("h1")?.focus();
+    acted.current = false;
+  }, [view]);
   const zone = active ? lead && zoneOf(lead) : routineZone(routine, byId);
   const quiet = !active && state && (state.kind === "rest" || state.kind === "no-plan");
 
@@ -127,7 +179,7 @@ export function TodayScreen(props: {
         const n = items.length;
         return {
           title: `Hoy toca ${sessionInText(state.entry.title)}`,
-          lead: [n > 0 && `${n} ${n === 1 ? "ejercicio" : "ejercicios"}`, minutes > 0 && `unos ${minutes} minutos`].filter(Boolean).join(", "),
+          lead: [countText(n), minutes > 0 && `unos ${minutes} minutos`].filter(Boolean).join(", "),
           actions: (
             <>
               <button type="button" className="btn btn-on btn-xl" disabled={busy} onClick={() => void start({ type: "calendar_entry", entry_id: state.entry.id })}>
@@ -185,7 +237,8 @@ export function TodayScreen(props: {
       }
     }
   };
-  const h = head();
+  // The food answers a moment later: without this the top of the screen would change under the pointer.
+  const h = food.kind === "loading" && !active ? undefined : head();
   const loadError = !active && !state ? (plan.error ?? calendar.error) : undefined;
   const sessions = calendar.data ? weekSessions(calendar.data, today) : [];
   const doneCount = sessions.filter((s) => s.status === "completed").length;
@@ -196,13 +249,20 @@ export function TodayScreen(props: {
   const first = advice.data?.items[0];
 
   return (
-    <main className="page today">
-      {h ? (
+    <main className="page today" ref={main}>
+      {mealOnTop ? (
+        <MealHero
+          meal={mealOnTop}
+          day={capitalize(dayLabel(today))}
+          onCook={props.onCook}
+          onChanged={mealChanged}
+        />
+      ) : h ? (
         <section className={`hero${quiet ? " hero-idle" : ""}`} data-zone={quiet ? undefined : (zone ?? "push")} aria-label="Sesión de hoy">
           <div className="hero-text">
             <p>{capitalize(dayLabel(today))}</p>
             <div>
-              <h1>{h.title}</h1>
+              <h1 tabIndex={-1}>{h.title}</h1>
               <p className="lead">{h.lead}</p>
             </div>
             <div>
@@ -240,6 +300,28 @@ export function TodayScreen(props: {
         <p className="loading">Cargando…</p>
       )}
 
+      {mealOnTop && loadError && (
+        <p className="banner banner-error page-note" role="alert">
+          {loadError}
+        </p>
+      )}
+      {food.kind === "failed" && (
+        <p className="banner banner-warn page-note" role="alert">
+          Faltan tus comidas: no se han podido leer. El entrenamiento está bien.
+        </p>
+      )}
+
+      {day.some((i) => i.kind === "meal") && (
+        <DayLine
+          items={day}
+          current={top?.id}
+          zone={routineZone(routine, byId) ?? "push"}
+          exercise={dayExercises.map((id) => byId.get(id)).find((e) => !!e)}
+          sessionNote={countText(dayExercises.length)}
+          onPick={active ? undefined : pick}
+        />
+      )}
+
       {healthNotes.length > 0 && (
         <aside className="health-note" aria-label="Antes de empezar">
           {healthNotes.map((n) => (
@@ -248,7 +330,7 @@ export function TodayScreen(props: {
         </aside>
       )}
 
-      {items.length > 0 && (
+      {items.length > 0 && !mealOnTop && (
         <ol className="strip" aria-label={!active && state?.kind === "rest" ? "Ejercicios de la próxima sesión" : "Ejercicios de la sesión"}>
           {items.map((i, k) => {
             const e = byId.get(i.exercise_id);
@@ -266,6 +348,30 @@ export function TodayScreen(props: {
       )}
 
       <div className="today-cols">
+        {food.kind === "ready" && (
+          <section aria-label="Lo que has comido">
+            <h2>Lo que has comido</h2>
+            {meals.length > 0 ? (
+              <>
+                <DayBars energy={food.day.energy_kcal} protein={food.day.protein_g} />
+                <button type="button" className="btn" onClick={props.onOpenNutrition}>
+                  Ver nutrición
+                </button>
+              </>
+            ) : (
+              <NoMeals today={today} onCreated={food.reload} />
+            )}
+          </section>
+        )}
+        {mealOnTop && state?.kind === "no-plan" && (
+          <section aria-label="Tu plan">
+            <h2>Empieza por tu plan</h2>
+            <p>Todavía no tienes entrenamientos. La app puede proponerte un plan.</p>
+            <button type="button" className="btn" onClick={props.onOpenPlan}>
+              Ver el plan
+            </button>
+          </section>
+        )}
         {sessions.length > 0 && (
           <section aria-label="Tu semana">
             <h2>Tu semana</h2>
@@ -306,8 +412,6 @@ export function TodayScreen(props: {
   );
 }
 
-const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
 function GoalBlock(props: { goal: GoalSummary; zone: ReturnType<typeof goalVisual>["zone"]; onOpen: () => void }) {
   const { goal } = props;
   const r = goal.remaining;
@@ -322,6 +426,32 @@ function GoalBlock(props: { goal: GoalSummary; zone: ReturnType<typeof goalVisua
       <button type="button" className="btn" onClick={props.onOpen}>
         Ver el camino
       </button>
+    </>
+  );
+}
+
+/** Food is set up and today is empty. */
+function NoMeals(props: { today: string; onCreated: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string>();
+  const create = async () => {
+    setBusy(true);
+    try {
+      const r = await createMeals(props.today);
+      setNote(filledText(r));
+      if (r.created > 0) props.onCreated();
+    } catch (e) {
+      setNote(errorMessage(e));
+    }
+    setBusy(false);
+  };
+  return (
+    <>
+      <p>Hoy no hay comidas en tu semana.</p>
+      <button type="button" className="btn" disabled={busy} onClick={() => void create()}>
+        {busy ? "Creando…" : "Crear mis comidas"}
+      </button>
+      {note && <p role="status">{note}</p>}
     </>
   );
 }
