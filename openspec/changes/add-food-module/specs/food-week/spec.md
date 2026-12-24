@@ -10,8 +10,8 @@ distinguirse si están comidas o saltadas. Abrir una SHALL enseñar su foto, sus
 - **THEN** la columna del jueves lo muestra a las 14:00 y ocupa 30 minutos
 
 ### Requirement: Mover una comida
-Una comida pendiente SHALL poder moverse a otro día u hora arrastrando, con el teclado o con el formulario,
-en pasos de 15 minutos, conservando la receta y las raciones. Una comida registrada MUST NOT moverse. Su
+Una comida pendiente SHALL poder moverse a otro día u hora arrastrando o con el teclado, en pasos de 15
+minutos, y con el formulario a la hora exacta que se escriba, conservando la receta y las raciones. Una comida registrada MUST NOT moverse. Su
 duración MUST NOT poder alargarse.
 
 #### Scenario: Cambiar de día

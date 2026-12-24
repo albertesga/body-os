@@ -30,17 +30,35 @@ alterar los días anteriores.
 - **WHEN** el objetivo elegido activa un aviso del motor
 - **THEN** el aviso se ve sin desplegar nada, antes de guardar
 
+#### Scenario: Energía demasiado baja
+- **WHEN** el usuario escribe menos de 800 kcal al día
+- **THEN** no se puede guardar y se explica que eso pide seguimiento sanitario
+
+#### Scenario: Perder grasa con bajo peso
+- **WHEN** el objetivo es perder grasa y el índice de masa corporal es menor de 18,5
+- **THEN** la propuesta no resta energía y recomienda consultar a un profesional sanitario
+
+#### Scenario: Cambio de madrugada
+- **WHEN** guarda otro objetivo a las 00:30
+- **THEN** el día anterior conserva el suyo y el nuevo se aplica desde hoy
+
 ### Requirement: Traer los datos de Food OS
 Si en el equipo hay datos de Food OS con el alta terminada y Comida está sin configurar, la app SHALL
 ofrecer copiarlos como primera opción. La copia MUST abrir el original en solo lectura, comprobar que está
-íntegro y dejar Comida igual que estaba si algo falla. MUST NOT ofrecerse si Comida ya tiene datos.
+íntegro y dejar Comida igual que estaba si algo falla. MUST NOT ofrecerse si Comida ya tiene datos. Las
+intolerancias que en Food OS solo avisaban SHALL pasar a bloquear, y lo que el usuario excluyó allí y el
+alta no pregunta SHALL verse en Ajustes.
 
 #### Scenario: Copia correcta
 - **WHEN** el usuario pulsa "Traer mis datos de Food OS"
 - **THEN** sus comidas planificadas, registros, objetivo y preferencias están en Plan OS y el fichero de Food OS no ha cambiado
 
+#### Scenario: Intolerancia que solo avisaba
+- **WHEN** en Food OS tenía una intolerancia leve a la leche, no estricta
+- **THEN** en Plan OS la leche aparece entre sus alergias e intolerancias y ninguna propuesta la lleva
+
 #### Scenario: Datos dañados
-- **WHEN** el fichero de Food OS no pasa la comprobación de integridad
+- **WHEN** el fichero de Food OS no pasa la comprobación de integridad o no tiene las tablas de Food OS
 - **THEN** la app lo dice, no copia nada y permite empezar de cero
 
 #### Scenario: Versión más nueva
@@ -48,11 +66,11 @@ ofrecer copiarlos como primera opción. La copia MUST abrir el original en solo 
 - **THEN** la copia se rechaza y se explica que hay que actualizar Plan OS
 
 ### Requirement: Comida no bloquea la app
-La base de alimentos SHALL prepararse en segundo plano. Si se está preparando o no se puede abrir, las
-pantallas de Comida MUST decirlo, y Cuerpo, Hoy y Semana MUST seguir funcionando.
+La base de alimentos SHALL prepararse en segundo plano. El alta SHALL poder hacerse mientras tanto. Si
+después se sigue preparando, o no se puede abrir, las pantallas de Comida MUST decirlo, y Cuerpo, Hoy y Semana MUST seguir funcionando.
 
 #### Scenario: Primer arranque
-- **WHEN** los alimentos todavía se están importando
+- **WHEN** el alta está hecha y los alimentos todavía se están importando
 - **THEN** Recetas dice que se está preparando y el usuario puede entrenar mientras tanto
 
 #### Scenario: Base ilegible

@@ -29,11 +29,13 @@ su diseño; conservar los datos del usuario; que lo que falta pueda llegar despu
    (desayuno, comida…). Una comida registrada no se mueve.
 5. **Comandos por caso de uso**, no los 170 de Food OS. Tipos nuevos en `snake_case` con `ts-rs`; el
    contrato interno del motor no llega a la WebView. Errores del motor traducidos al `AppError` de aquí.
-6. **Un solo perfil.** Manda el de Cuerpo. Al guardarlo se actualizan edad, sexo, altura y peso en Comida.
-   El objetivo diario no cambia solo: Nutrición avisa y ofrece recalcularlo.
+6. **Un solo perfil.** Manda el de Cuerpo. La edad, el sexo, la altura y el peso se copian a Comida
+   al calcular un objetivo, al abrir Nutrición y al traer los datos. El objetivo diario no cambia solo:
+   Nutrición avisa y ofrece recalcularlo.
 7. **Copiar los datos de Food OS**: abrir el original en solo lectura, `VACUUM INTO` a un temporal,
-   `integrity_check`, comprobar que su versión no es más nueva que la conocida, migrar el temporal y
-   renombrarlo. Si algo falla, no queda nada a medias. Solo se ofrece mientras Comida esté sin configurar.
+   `integrity_check`, comprobar que su versión no es más nueva que la conocida, migrar el temporal,
+   comprobar que tiene las tablas y los disparadores de Food OS y ninguno más, y renombrarlo. Con límite de
+   tamaño y de tiempo, sin seguir enlaces y sin bloquear las demás pantallas. Si algo falla, no queda nada a medias. Solo se ofrece mientras Comida esté sin configurar.
 8. **Alimentos en segundo plano.** El primer uso importa los datos USDA (CC0) en otro hilo, como en Food OS.
    Mientras tanto Comida dice que se está preparando; el resto de la app funciona.
 9. **Fotos y vídeos.** Fotos en `public/recipe-photos` (`img-src 'self'`). Vídeos por `bodyos-media:`, que ya

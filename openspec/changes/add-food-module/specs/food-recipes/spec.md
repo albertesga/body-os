@@ -16,7 +16,8 @@ mostrar un bloque de color con su nombre. Los valores MUST venir del motor.
 ### Requirement: Restricciones estrictas
 Una receta con un ingrediente excluido por alergia, intolerancia o forma de comer MUST NOT proponerse ni
 planificarse. Los ingredientes sin datos verificados SHALL listarse para que el usuario los confirme, y
-hasta entonces MUST NOT usarse.
+hasta entonces MUST NOT usarse. Al añadir una alergia, lo confirmado que dependa de la marca SHALL volver a
+pedirse. Sin datos de un ingrediente, la app MUST NOT decir que no lleva alérgenos.
 
 #### Scenario: Alergia al pescado
 - **WHEN** el usuario tiene alergia al pescado
@@ -25,6 +26,14 @@ hasta entonces MUST NOT usarse.
 #### Scenario: Ingrediente sin revisar
 - **WHEN** hay una alergia declarada y un ingrediente sin confirmar
 - **THEN** la app pide confirmarlo antes de usar sus recetas
+
+#### Scenario: Alergia nueva
+- **WHEN** el usuario confirmó "Caldo de verduras" sin alergia al apio y después añade esa alergia
+- **THEN** la app vuelve a pedirle que confirme el caldo, con la pista de que puede llevar apio
+
+#### Scenario: Comida planificada que ya no encaja
+- **WHEN** añade una alergia al pescado con salmón planificado para el jueves
+- **THEN** la comida sigue en su sitio, y Semana, Hoy y Cocinar avisan de que lleva algo que no come
 
 ### Requirement: Preferidas y descartadas
 El usuario SHALL poder marcar una receta como preferida o descartada desde su ficha. Las descartadas
