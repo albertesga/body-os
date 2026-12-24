@@ -12,28 +12,16 @@ import type { MovementPattern } from "../../ipc/bindings/MovementPattern";
 import type { Participation } from "../../ipc/bindings/Participation";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { Layer } from "../../shared/Layer";
-import { ZONES, ZONE_LABELS, zoneOf, zoneOfMuscle, type Zone } from "../../shared/zones";
+import { ZONE_LABELS, zoneOf, zoneOfMuscle, type Zone } from "../../shared/zones";
 import { CustomExerciseForm } from "./CustomExerciseForm";
 import { ExerciseSheet } from "./ExerciseSheet";
 import { EQUIPMENT_KIND_LABELS, LEVEL_LABELS, muscleLabel, MUSCLE_LABELS, PARTICIPATION_LABELS, PATTERN_LABELS, ROLE_LABELS } from "./labels";
 import { MuscleFilterMap } from "./MuscleFilterMap";
 import { MuscleSelectionEditor } from "./MuscleSelectionEditor";
 import { addEntry, removeEntry } from "./selectionEdit";
+import { basicsFirst, NO_FILTERS } from "./filters";
+import { ZoneTabs } from "./ZoneTabs";
 import type { ExerciseLibraryApi } from "./useExerciseLibrary";
-
-const EMPTY: ExerciseFilters = {
-  query: null,
-  muscle_id: null,
-  participation: null,
-  pattern: null,
-  equipment: null,
-  level: null,
-  favorites_only: false,
-  custom_only: false,
-  my_equipment_only: false,
-};
-
-const KIND_ORDER: Exercise["prescription_kind"][] = ["compound-free", "compound", "isolation", "isometric", "plyometric", "mobility"];
 
 type Panel = { kind: "none" } | { kind: "sheet"; id: string } | { kind: "form"; base?: Exercise; editing: boolean };
 
@@ -45,7 +33,7 @@ export function ExerciseLibraryScreen(props: {
   onOpenCredits?: () => void;
 }) {
   const { lib } = props;
-  const [filters, setFilters] = useState<ExerciseFilters>({ ...EMPTY, muscle_id: props.initialMuscle ?? null });
+  const [filters, setFilters] = useState<ExerciseFilters>({ ...NO_FILTERS, muscle_id: props.initialMuscle ?? null });
   const [zone, setZone] = useState<Zone>();
   const [found, setFound] = useState<string[]>();
   const [searchError, setSearchError] = useState<string>();
@@ -80,9 +68,9 @@ export function ExerciseLibraryScreen(props: {
   }, [filters, library]);
 
   const set = (patch: Partial<ExerciseFilters>) => setFilters((f) => ({ ...f, ...patch }));
-  const dirty = zone !== undefined || JSON.stringify(filters) !== JSON.stringify(EMPTY);
+  const dirty = zone !== undefined || JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
   const clear = () => {
-    setFilters(EMPTY);
+    setFilters(NO_FILTERS);
     setZone(undefined);
   };
   const favorites = useMemo(() => new Set(library?.favorites ?? []), [library]);
@@ -90,11 +78,10 @@ export function ExerciseLibraryScreen(props: {
   if (lib.error) return <p className="banner banner-error" role="alert">{lib.error}</p>;
   if (!library) return <p className="loading">Cargando biblioteca…</p>;
 
-  // Basics first: free-weight compounds, other compounds, isolation, holds, jumps and mobility.
   const ids = found
     ?.flatMap((id) => lib.byId.get(id) ?? [])
     .filter((e) => zone === undefined || zoneOf(e) === zone)
-    .sort((a, b) => KIND_ORDER.indexOf(a.prescription_kind) - KIND_ORDER.indexOf(b.prescription_kind))
+    .sort(basicsFirst)
     .map((e) => e.id);
   const extra = [filters.participation, filters.pattern, filters.equipment, filters.level, filters.custom_only].filter(Boolean).length;
   const muscle = filters.muscle_id;
@@ -154,13 +141,7 @@ export function ExerciseLibraryScreen(props: {
             <input id="f-query" type="search" placeholder="Buscar un ejercicio" value={filters.query ?? ""} onChange={(e) => set({ query: e.target.value || null })} />
           </div>
         </header>
-        <div className="zone-tabs" role="group" aria-label="Zona" data-on={zone !== undefined || undefined}>
-          {ZONES.map((z) => (
-            <button key={z} type="button" data-zone={z} aria-pressed={zone === z} onClick={() => setZone(zone === z ? undefined : z)}>
-              {ZONE_LABELS[z]}
-            </button>
-          ))}
-        </div>
+        <ZoneTabs zone={zone} onChange={setZone} />
         <div className="filter-checks">
           <label className="check">
             <input type="checkbox" checked={filters.my_equipment_only} onChange={(e) => set({ my_equipment_only: e.target.checked })} /> Solo con mi material

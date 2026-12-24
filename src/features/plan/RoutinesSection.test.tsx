@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { CATALOG, PROFILE, mockBackend } from "../../test/fixtures";
 import { mockPlanState } from "../../test/planFixtures";
+import { shiftRange } from "./RoutineBuilder";
 import { nextVariantName, RoutinesSection } from "./RoutinesSection";
 
 async function setup(opts: Parameters<typeof mockPlanState>[0] = {}) {
@@ -11,8 +12,24 @@ async function setup(opts: Parameters<typeof mockPlanState>[0] = {}) {
   const plan = mockPlanState(opts);
   const backend = mockBackend({ profile: PROFILE }, plan.handlers);
   render(<RoutinesSection catalog={CATALOG} today="2026-12-08" />);
-  await screen.findByRole("heading", { name: "Tus sesiones" });
+  await screen.findByRole("heading", { name: "Mis rutinas" });
   return { user, plan, backend };
+}
+
+/** Opens the full-screen builder for a routine; without a name, for a new one. */
+async function build(user: ReturnType<typeof userEvent.setup>, name?: string) {
+  await user.click(screen.getByRole("button", { name: name ? `Editar ${name}` : "Crear rutina" }));
+  const layer = screen.getByRole("dialog", { name: name ? `Editar ${name}` : "Crear rutina" });
+  await within(layer).findByRole("list", { name: "Ejercicios" });
+  const form = within(layer).getByRole("form", { name: "Tu rutina" });
+  return { layer, form, tap: (tile: string) => user.click(within(within(layer).getByRole("list", { name: "Ejercicios" })).getByRole("button", { name: tile })) };
+}
+const savedItems = (backend: ReturnType<typeof mockBackend>, cmd = "save_routine_version") => (backend.callsTo(cmd)[0]!.args.input as { items: RoutineItem[] }).items;
+
+/** The range shown between − and +, e.g. "6–12". */
+function savedRange(item: HTMLElement) {
+  const [min, max] = within(within(item).getByRole("group", { name: /^Repeticiones/ })).getByRole("status").textContent!.split("–").map(Number);
+  return { min, max };
 }
 
 const card = (name: string) => screen.getByRole("article", { name });
@@ -20,9 +37,9 @@ const card = (name: string) => screen.getByRole("article", { name });
 describe("RoutinesSection", () => {
   it("previews A and B with proposed slots and saves them", async () => {
     const { user, backend } = await setup();
-    expect(screen.getByRole("status")).toHaveTextContent("Aún no tienes sesiones");
+    expect(screen.getByRole("status")).toHaveTextContent("Aún no tienes rutinas");
     expect(screen.getByText(/No exige que cada sesión sea de cuerpo completo/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Crear mis sesiones" }));
+    await user.click(screen.getByRole("button", { name: "Que las proponga la app" }));
     const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
     expect(preview).toHaveTextContent("Remo a una mano con mancuerna");
     expect(within(preview).getAllByText("Propuesto").length).toBeGreaterThan(0);
@@ -40,7 +57,7 @@ describe("RoutinesSection", () => {
   it("shows health notes (screening, minors) in the preview", async () => {
     const note = "Eres menor de 18 años: el plan usa valores generales de salud, sin cargas máximas.";
     const { user } = await setup({ previewNotes: [note] });
-    await user.click(screen.getByRole("button", { name: "Crear mis sesiones" }));
+    await user.click(screen.getByRole("button", { name: "Que las proponga la app" }));
     const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
     expect(within(preview).getByRole("list", { name: "Avisos de salud" })).toHaveTextContent(note);
   });
@@ -60,7 +77,7 @@ describe("RoutinesSection", () => {
 
   it("regenerating warns that a new version is saved", async () => {
     const { user, plan } = await setup({ withPlan: true });
-    await user.click(screen.getByRole("button", { name: "Volver a crearlas" }));
+    await user.click(screen.getByRole("button", { name: "Rehacer A y B" }));
     const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
     expect(preview).toHaveTextContent("Se guardará como versión nueva");
     await user.click(within(preview).getByRole("button", { name: "Guardar como versión nueva" }));
@@ -75,58 +92,139 @@ describe("RoutinesSection", () => {
     expect(within(a).getAllByText(/Heurística de práctica profesional/)[0]).toBeInTheDocument();
   });
 
-  it("edits sets, RIR and order and saves a new version", async () => {
+  it("creates a routine by tapping exercises, without typing anything", async () => {
+    const { user, backend } = await setup();
+    const { layer, form, tap } = await build(user);
+    expect(within(form).getByRole("button", { name: "Añade un ejercicio" })).toBeDisabled();
+    for (const name of ["Press de banca con barra", "Salto al cajón", "Curl con barra", "Estiramiento de gemelo en la pared"]) await tap(name);
+    await within(form).findByRole("listitem", { name: "Estiramiento de gemelo en la pared" });
+    await tap("Curl con barra");
+    expect(within(form).queryByRole("listitem", { name: "Curl con barra" })).not.toBeInTheDocument();
+    expect(within(layer).getByRole("button", { name: "Salto al cajón" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(form).getByRole("button", { name: "Guardar rutina" }));
+    expect(await screen.findByRole("article", { name: "Mi rutina 1" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(backend.callsTo("create_routine")[0]!.args.input).toMatchObject({ name: "Mi rutina 1", copy_of: null, as_variant: false, target_duration_s: null });
+    const [bench, jump, stretch] = savedItems(backend, "create_routine");
+    expect(bench).toMatchObject({ exercise_id: "barbell-bench-press" });
+    // Each kind keeps its own dose: a jump or a stretch does not get that of a lift.
+    expect(jump).toMatchObject({ exercise_id: "box-jump", sets: 3, reps: { min: 4, max: 8 }, rir_target: null, load_intent: null });
+    expect(stretch).toMatchObject({ exercise_id: "wall-calf-stretch", reps: null, duration_s: { min: 30, max: 30 }, rir_target: null });
+  });
+
+  it("changes sets, repetitions, seconds and order with buttons and saves a new version", async () => {
     const { user, plan, backend } = await setup({ withPlan: true });
-    await user.click(within(card("Sesión A")).getByRole("button", { name: "Editar" }));
-    const form = screen.getByRole("form", { name: "Editar Workout A" });
+    const { form, tap } = await build(user, "Sesión A");
     const bench = within(form).getByRole("listitem", { name: "Press de banca con barra" });
-    const sets = within(bench).getByLabelText("Series");
-    await user.clear(sets);
-    await user.type(sets, "4");
+    const before = plan.state.routines[0]!.versions[0]!.items[0]!;
+    await user.click(within(bench).getByRole("button", { name: /^Más series/ }));
+    await user.click(within(bench).getByRole("button", { name: /^Más repeticiones/ }));
     const rir = within(bench).getByLabelText("RIR");
     await user.clear(rir);
     await user.type(rir, "1");
-    await user.click(within(form).getByRole("button", { name: "Bajar Press de banca con barra" }));
-    await user.click(within(form).getByRole("button", { name: "Guardar versión nueva" }));
+    await user.click(within(bench).getByRole("button", { name: "Bajar Press de banca con barra" }));
+    await tap("Estiramiento de gemelo en la pared");
+    const stretch = await within(form).findByRole("listitem", { name: "Estiramiento de gemelo en la pared" });
+    await user.click(within(stretch).getByRole("button", { name: /^Más segundos/ }));
+    await user.click(within(form).getByRole("button", { name: "Guardar cambios" }));
     await waitFor(() => expect(plan.state.routines[0]!.versions).toHaveLength(2));
-    const saved = backend.callsTo("save_routine_version")[0]!.args.input as { items: { exercise_id: string; sets: number; rir_target: number }[] };
-    expect(saved.items[1]).toMatchObject({ exercise_id: "barbell-bench-press", sets: 4, rir_target: 1 });
+    const items = savedItems(backend);
+    expect(items[1]).toMatchObject({ exercise_id: "barbell-bench-press", sets: before.sets + 1, reps: { min: before.reps!.min + 1, max: before.reps!.max + 1 }, rir_target: 1 });
+    expect(items.at(-1)).toMatchObject({ duration_s: { min: 35, max: 35 } });
+    // The stored name of A stays as it was even though it is shown in Spanish.
+    expect(backend.callsTo("save_routine_version")[0]!.args.input).toMatchObject({ name: "Workout A" });
   });
 
-  it("shows Rust validation errors and keeps the form", async () => {
+  it("moves the whole range without crossing its limits", () => {
+    expect(shiftRange({ min: 8, max: 12 }, 1, 50)).toEqual({ min: 9, max: 13 });
+    expect(shiftRange({ min: 1, max: 5 }, -1, 50)).toEqual({ min: 1, max: 5 });
+    expect(shiftRange({ min: 3, max: 8 }, -5, 600)).toEqual({ min: 1, max: 6 });
+    expect(shiftRange({ min: 590, max: 598 }, 5, 600)).toEqual({ min: 592, max: 600 });
+  });
+
+  it("shows Rust validation errors and keeps the changes", async () => {
     const { user } = await setup({ withPlan: true });
-    await user.click(within(card("Sesión A")).getByRole("button", { name: "Editar" }));
-    const form = screen.getByRole("form", { name: "Editar Workout A" });
-    await user.clear(within(form).getAllByLabelText("Series")[0]!);
-    await user.click(within(form).getByRole("button", { name: "Guardar versión nueva" }));
-    expect(await within(form).findByRole("alert")).toHaveTextContent("Las series deben estar entre 1 y 10");
+    const { form } = await build(user, "Sesión A");
+    await user.clear(within(form).getByLabelText("Nombre"));
+    await user.click(within(form).getByRole("button", { name: "Guardar cambios" }));
+    expect(await within(form).findByRole("alert")).toBeInTheDocument();
+    expect(within(form).getByLabelText("Nombre")).toHaveAttribute("aria-invalid", "true");
+    expect(within(form).getByRole("listitem", { name: "Press de banca con barra" })).toBeInTheDocument();
   });
 
-  it("changes an exercise for a compatible alternative", async () => {
+  it("asks before leaving with unsaved changes", async () => {
     const { user, backend } = await setup({ withPlan: true });
-    await user.click(within(card("Sesión A")).getByRole("button", { name: "Editar" }));
-    const form = screen.getByRole("form", { name: "Editar Workout A" });
-    await user.selectOptions(within(form).getByLabelText("Ejercicio 1"), "dumbbell-bench-press");
-    await user.click(within(form).getByRole("button", { name: "Guardar versión nueva" }));
-    await waitFor(() => expect(backend.callsTo("save_routine_version")).toHaveLength(1));
-    const saved = backend.callsTo("save_routine_version")[0]!.args.input as { items: { exercise_id: string }[] };
-    expect(saved.items[0]!.exercise_id).toBe("dumbbell-bench-press");
+    const { layer, form } = await build(user, "Sesión A");
+    await user.click(within(form).getByRole("button", { name: "Quitar Press de banca con barra" }));
+    await user.click(within(layer).getByRole("button", { name: "Cerrar sin guardar" }));
+    const ask = within(layer).getByRole("alertdialog", { name: "Cambios sin guardar" });
+    expect(within(ask).getByRole("button", { name: "Seguir aquí" })).toHaveFocus();
+    // Escape goes back to the routine instead of throwing it away.
+    await user.keyboard("{Escape}");
+    expect(within(layer).queryByRole("alertdialog")).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.click(within(layer).getByRole("button", { name: "Salir sin guardar" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(backend.callsTo("save_routine_version")).toHaveLength(0);
   });
 
-  it("adds a jump and a stretch with the dose of their kind, not with that of a lift", async () => {
+  it("changes an exercise for a compatible alternative, in the same place", async () => {
     const { user, backend } = await setup({ withPlan: true });
-    await user.click(within(card("Sesión A")).getByRole("button", { name: "Editar" }));
-    const form = screen.getByRole("form", { name: "Editar Workout A" });
-    for (const [id, name] of [["box-jump", "Salto al cajón"], ["wall-calf-stretch", "Estiramiento de gemelo en la pared"]] as const) {
-      await user.selectOptions(within(form).getByLabelText("Añadir ejercicio"), id);
-      await user.click(within(form).getByRole("button", { name: "Añadir" }));
-      expect(await within(form).findByRole("listitem", { name })).toBeInTheDocument();
-    }
-    await user.click(within(form).getByRole("button", { name: "Guardar versión nueva" }));
+    const { form } = await build(user, "Sesión A");
+    const swaps = within(form).getByRole("group", { name: "Cambiar Press de banca con barra por otro parecido" });
+    await user.click(within(swaps).getByRole("button", { name: "Press de banca con mancuernas" }));
+    await within(form).findByRole("listitem", { name: "Press de banca con mancuernas" });
+    await user.click(within(form).getByRole("button", { name: "Guardar cambios" }));
     await waitFor(() => expect(backend.callsTo("save_routine_version")).toHaveLength(1));
-    const { items } = backend.callsTo("save_routine_version")[0]!.args.input as { items: RoutineItem[] };
-    expect(items.at(-2)).toMatchObject({ exercise_id: "box-jump", sets: 3, reps: { min: 4, max: 8 }, rir_target: null, load_intent: null });
-    expect(items.at(-1)).toMatchObject({ exercise_id: "wall-calf-stretch", reps: null, duration_s: { min: 30, max: 30 }, rir_target: null });
+    expect(savedItems(backend)[0]).toMatchObject({ exercise_id: "dumbbell-bench-press", slot: "horizontal-push" });
+  });
+
+  it("keeps the last valid number while a field is empty or out of its limits", async () => {
+    const { user, backend } = await setup({ withPlan: true });
+    const { form } = await build(user, "Sesión A");
+    const bench = within(form).getByRole("listitem", { name: "Press de banca con barra" });
+    const { min, max } = savedRange(bench);
+    const field = within(bench).getByLabelText("Reps mín.");
+    await user.clear(field);
+    expect(savedRange(bench)).toEqual({ min, max });
+    await user.type(field, "99");
+    await user.tab();
+    expect(field).toHaveValue(50);
+    await user.click(within(form).getByRole("button", { name: "Guardar cambios" }));
+    await waitFor(() => expect(savedItems(backend)[0]!.reps).toEqual({ min: 50, max }));
+  });
+
+  it("names the exercise at fault and opens its values", async () => {
+    const { user } = await setup({ withPlan: true, saveError: { kind: "validation", field: "items.0.rir_target", message: "El RIR debe estar entre 0 y 10." } });
+    const { form } = await build(user, "Sesión A");
+    await user.click(within(form).getByRole("button", { name: "Guardar cambios" }));
+    expect(await within(form).findByRole("alert")).toHaveTextContent("Press de banca con barra: El RIR debe estar entre 0 y 10.");
+    const bench = within(form).getByRole("listitem", { name: "Press de banca con barra" });
+    expect(bench.querySelector("details")).toHaveAttribute("open");
+    expect(within(bench).getByLabelText("RIR")).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("removes any routine from the list and can undo it", async () => {
+    const { user } = await setup({ withPlan: true });
+    await user.click(screen.getByRole("button", { name: "Quitar Sesión B" }));
+    await waitFor(() => expect(screen.queryByRole("article", { name: "Sesión B" })).not.toBeInTheDocument());
+    const notice = screen.getByText(/Has quitado Sesión B/);
+    expect(notice).toHaveTextContent("vuelve a ponerla en sus días");
+    expect(notice).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Deshacer" }));
+    expect(await screen.findByRole("article", { name: "Sesión B" })).toBeInTheDocument();
+    expect(screen.queryByText(/Has quitado/)).not.toBeInTheDocument();
+  });
+
+  it("recovers a routine removed before the last one", async () => {
+    const { user } = await setup({ withPlan: true });
+    await user.click(screen.getByRole("button", { name: "Quitar Sesión A" }));
+    await waitFor(() => expect(screen.queryByRole("article", { name: "Sesión A" })).not.toBeInTheDocument());
+    await user.click(screen.getByRole("button", { name: "Quitar Sesión B" }));
+    const gone = await screen.findByRole("list", { name: "Rutinas quitadas" });
+    await waitFor(() => expect(within(gone).getAllByRole("listitem")).toHaveLength(2));
+    await user.click(within(gone).getByRole("button", { name: "Recuperar Sesión A" }));
+    expect(await screen.findByRole("article", { name: "Sesión A" })).toBeInTheDocument();
   });
 
   it("warns when the session is longer than the profile maximum", async () => {
@@ -134,15 +232,10 @@ describe("RoutinesSection", () => {
     expect(within(card("Sesión A")).getByRole("note")).toHaveTextContent("No se recorta nada");
   });
 
-  it("creates a variant and an extra routine and lists versions", async () => {
+  it("creates a variant and lists versions", async () => {
     const { user } = await setup({ withPlan: true });
     await user.click(within(card("Sesión A")).getByRole("button", { name: "Crear variante" }));
     expect(await screen.findByRole("article", { name: "Sesión A2" })).toHaveTextContent("variante");
-    const form = screen.getByRole("group", { name: "Nueva sesión" });
-    await user.type(within(form).getByLabelText("Nombre"), "Brazos");
-    await user.selectOptions(within(form).getByLabelText("Primer ejercicio"), "barbell-curl");
-    await user.click(within(form).getByRole("button", { name: "Crear sesión" }));
-    expect(await screen.findByRole("article", { name: "Brazos" })).toBeInTheDocument();
     await user.click(within(card("Sesión A")).getByRole("button", { name: "Versiones" }));
     expect(await screen.findByRole("list", { name: "Historial de versiones" })).toHaveTextContent("Versión 1");
   });

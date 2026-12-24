@@ -11,7 +11,7 @@ use body_os_domain::plan::{
     effective_goal, estimated_duration_s, generate_plan, item_prescription, role_without_slot,
     slot_alternatives, slot_spec, validate_name, validate_version, EmptySlot, GeneratedPlan,
     ItemPrescription, PlanContext, RoutineItem, RoutineKind, RoutineSummary, RoutineVersion,
-    RoutineVersionInput, MAX_ITEMS,
+    RoutineVersionInput, MAX_ITEMS, TARGET_DURATION_MAX_S, TARGET_DURATION_MIN_S,
 };
 use body_os_domain::profile::{GoalId, UserProfile};
 use body_os_domain::volume::{validate_factor, weekly_volume, VolumeBasis, WeeklyVolume};
@@ -50,9 +50,18 @@ pub struct PlanOverview {
     pub unused_exercises: Vec<String>,
     /// Health notes (referral, minors) to show before training.
     pub notes: Vec<String>,
+    /// Routines taken out of the list, which can be recovered.
+    pub archived: Vec<ArchivedRoutine>,
 }
 
-/// New routine: a variant or copy of another one, or from scratch with one exercise.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct ArchivedRoutine {
+    pub id: u32,
+    pub name: String,
+}
+
+/// New routine: a variant or copy of another one, or from scratch with its exercises.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
 #[ts(export)]
 pub struct NewRoutineInput {
@@ -60,8 +69,10 @@ pub struct NewRoutineInput {
     pub copy_of: Option<u32>,
     /// With `copy_of`: link it as a variant (A2) instead of an independent copy.
     pub as_variant: bool,
-    /// Without `copy_of`: first exercise of the routine.
-    pub first_exercise_id: Option<String>,
+    /// Without `copy_of`: the exercises of the routine, in order.
+    pub items: Vec<RoutineItem>,
+    /// Without `copy_of`: `None` takes the preferred session length of the profile.
+    pub target_duration_s: Option<u32>,
 }
 
 fn no_profile() -> AppError {
@@ -91,10 +102,9 @@ impl AppState {
             equipment: &profile.equipment,
             experience: profile.training_experience,
             goal,
-            target_duration_s: profile.preferred_session_duration_s.clamp(
-                body_os_domain::plan::TARGET_DURATION_MIN_S,
-                body_os_domain::plan::TARGET_DURATION_MAX_S,
-            ),
+            target_duration_s: profile
+                .preferred_session_duration_s
+                .clamp(TARGET_DURATION_MIN_S, TARGET_DURATION_MAX_S),
             notes,
         };
         Ok(f(&ctx, &profile))
@@ -104,7 +114,7 @@ impl AppState {
         self.with_ctx(|ctx, _| generate_plan(ctx))
     }
 
-    /// Saves the generated A and B (new versions if they exist) and, when there is no
+    /// Saves the generated A and B (new versions if they exist, archived or not) and, when there is no
     /// weekly pattern yet, proposes one alternating A and B on spaced available days.
     pub fn apply_training_plan(&self, today: &str, now: &str) -> Result<PlanOverview, AppError> {
         let today = CivilDate::parse_field(today, "today")?;
@@ -126,6 +136,7 @@ impl AppState {
             };
             match existing {
                 Some(id) => {
+                    db.set_routine_archived(id, false, now)?;
                     db.save_routine_version(&input, plan.goal, now)?;
                     ids.push((draft.kind, id));
                 }
@@ -157,7 +168,18 @@ impl AppState {
     }
 
     pub fn get_plan(&self) -> Result<PlanOverview, AppError> {
-        let routines = self.db()?.list_routines(false)?;
+        let (gone, routines): (Vec<_>, Vec<_>) = self
+            .db()?
+            .list_routines(true)?
+            .into_iter()
+            .partition(|r| r.archived);
+        let archived = gone
+            .into_iter()
+            .map(|r| ArchivedRoutine {
+                id: r.id,
+                name: r.current.name,
+            })
+            .collect();
         self.with_ctx(|ctx, profile| {
             let fresh = generate_plan(ctx);
             let in_plan: HashSet<String> = routines
@@ -219,6 +241,7 @@ impl AppState {
                     .filter(|id| !in_plan.contains(id))
                     .collect(),
                 notes: ctx.notes.clone(),
+                archived,
             }
         })
     }
@@ -326,29 +349,17 @@ impl AppState {
                     variant_of,
                 )
             }
-            None => {
-                let ex_id = input.first_exercise_id.ok_or_else(|| {
-                    ValidationError::new("first_exercise_id", "Elige un primer ejercicio.")
-                })?;
-                let e = lib
-                    .exercise(&ex_id)
-                    .filter(|e| !e.is_hidden())
-                    .ok_or_else(|| {
-                        ValidationError::new(
-                            "first_exercise_id",
-                            "Ese ejercicio no existe en la biblioteca.",
-                        )
-                    })?;
-                let item: RoutineItem =
-                    item_prescription(profile.primary_goal, e, role_without_slot(e))
-                        .into_item(&ex_id, None, false);
-                (
-                    vec![item],
-                    profile.preferred_session_duration_s.clamp(600, 10800),
-                    profile.primary_goal,
-                    None,
-                )
-            }
+            None => (
+                input.items,
+                input.target_duration_s.unwrap_or(
+                    profile
+                        .preferred_session_duration_s
+                        .clamp(TARGET_DURATION_MIN_S, TARGET_DURATION_MAX_S),
+                ),
+                // The one the doses were calculated with: minors have their own.
+                effective_goal(profile.primary_goal, profile.age_years).0,
+                None,
+            ),
         };
         let version = validate_version(
             RoutineVersionInput {
@@ -730,6 +741,48 @@ pub(crate) mod tests {
         assert_eq!(a.routine.current.items.len(), 5);
     }
 
+    /// A minor with a strength goal sees the bases of the general-health dose it got.
+    #[test]
+    fn an_own_routine_of_a_minor_keeps_the_effective_goal() {
+        let s = state_with_age(GoalId::Strength, 5400, &[Weekday::Monday], 16);
+        let items = s
+            .suggest_routine_items(vec!["barbell-back-squat".into()])
+            .unwrap();
+        let input = NewRoutineInput {
+            name: "Pierna".into(),
+            copy_of: None,
+            as_variant: false,
+            items,
+            target_duration_s: Some(1800),
+        };
+        let plan = s.create_routine(input, "t").unwrap();
+        let own = &plan.routines[0];
+        assert_ne!(own.routine.current.goal, GoalId::Strength);
+        assert!(!own.suggestions[0]
+            .bases
+            .iter()
+            .any(|b| b.text.contains("80 %")));
+        assert_eq!(own.routine.current.target_duration_s, 1800);
+    }
+
+    /// Removed routines are listed and can be recovered; proposing A and B again
+    /// brings back the removed one with a new version instead of a second B.
+    #[test]
+    fn removed_routines_are_listed_and_reused() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        let plan = s.apply_training_plan("2026-12-07", "t1").unwrap();
+        let b = plan.routines[1].routine.id;
+        let plan = s.set_routine_archived(b, true, "2026-12-07", "t2").unwrap();
+        assert_eq!(plan.routines.len(), 1);
+        assert_eq!(plan.archived.len(), 1);
+        assert_eq!(plan.archived[0].id, b);
+        let plan = s.apply_training_plan("2026-12-07", "t3").unwrap();
+        assert!(plan.archived.is_empty());
+        assert_eq!(plan.routines.len(), 2);
+        assert_eq!(plan.routines[1].routine.id, b);
+        assert_eq!(plan.routines[1].routine.version_count, 2);
+    }
+
     #[test]
     fn variants_and_extra_routines() {
         let s = state_with_profile(GoalId::Strength, 5400);
@@ -741,7 +794,8 @@ pub(crate) mod tests {
                     name: "Workout A2".into(),
                     copy_of: Some(a),
                     as_variant: true,
-                    first_exercise_id: None,
+                    items: vec![],
+                    target_duration_s: None,
                 },
                 "t2",
             )
@@ -758,19 +812,26 @@ pub(crate) mod tests {
                     name: "Brazos".into(),
                     copy_of: None,
                     as_variant: false,
-                    first_exercise_id: Some("barbell-curl".into()),
+                    items: s
+                        .suggest_routine_items(vec!["barbell-curl".into(), "box-jump".into()])
+                        .unwrap(),
+                    target_duration_s: None,
                 },
                 "t3",
             )
             .unwrap();
         assert_eq!(plan.routines.len(), 4);
+        let own = &plan.routines[3].routine.current;
+        let ids: Vec<_> = own.items.iter().map(|i| i.exercise_id.as_str()).collect();
+        assert_eq!(ids, ["barbell-curl", "box-jump"]);
         assert!(s
             .create_routine(
                 NewRoutineInput {
                     name: "X".into(),
                     copy_of: None,
                     as_variant: false,
-                    first_exercise_id: None
+                    items: vec![],
+                    target_duration_s: None,
                 },
                 "t"
             )
@@ -823,7 +884,8 @@ pub(crate) mod tests {
                     name: "Copia".into(),
                     copy_of: Some(a2.routine.id),
                     as_variant: false,
-                    first_exercise_id: None
+                    items: vec![],
+                    target_duration_s: None,
                 },
                 "t5"
             )

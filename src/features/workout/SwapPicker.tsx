@@ -6,6 +6,7 @@ import { ExerciseArt } from "../../shared/ExerciseArt";
 import { Layer } from "../../shared/Layer";
 import { useLoad } from "../../shared/useLoad";
 import { zoneOf } from "../../shared/zones";
+import { NO_FILTERS } from "../exercises/filters";
 import { EQUIPMENT_KIND_LABELS } from "../exercises/labels";
 
 /** Exercises that can take the place of the current one: its own variants first, then those of
@@ -25,7 +26,7 @@ export function SwapPicker(props: { current: WorkoutExercise; exercises: Exercis
   const doable = useLoad(
     useCallback(
       () =>
-        api.searchExercises({ query: null, muscle_id: null, participation: null, pattern: null, equipment: null, level: null, favorites_only: false, custom_only: false, my_equipment_only: true }),
+        api.searchExercises({ ...NO_FILTERS, my_equipment_only: true }),
       [],
     ),
   );

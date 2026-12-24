@@ -228,12 +228,12 @@ impl Db {
         Ok(self.list_routines(true)?.into_iter().find(|r| r.id == id))
     }
 
-    /// Active routine of kind A or B, if any.
+    /// The routine of kind A or B: the active one or, without one, the last archived.
     pub fn routine_by_kind(&self, kind: RoutineKind) -> Result<Option<u32>> {
         Ok(self
             .conn()
             .query_row(
-                "SELECT id FROM routine WHERE kind = ?1 AND archived_at IS NULL ORDER BY id LIMIT 1",
+                "SELECT id FROM routine WHERE kind = ?1 ORDER BY archived_at IS NOT NULL, archived_at DESC, id LIMIT 1",
                 [kind.as_id()],
                 |r| r.get(0),
             )
@@ -350,7 +350,9 @@ pub(crate) mod tests {
         assert_eq!(db.routine(a2).unwrap().unwrap().variant_of, Some(a));
         assert_eq!(db.routine_by_kind(RoutineKind::A).unwrap(), Some(a));
         assert!(db.set_routine_archived(a, true, "t1").unwrap());
-        assert_eq!(db.routine_by_kind(RoutineKind::A).unwrap(), None);
+        // Archived, it is still the A to restore; an active one goes first.
+        assert_eq!(db.routine_by_kind(RoutineKind::A).unwrap(), Some(a));
+        assert_eq!(db.routine_by_kind(RoutineKind::B).unwrap(), None);
         assert_eq!(db.list_routines(false).unwrap().len(), 1);
         assert_eq!(db.list_routines(true).unwrap().len(), 2);
         assert!(!db.set_routine_archived(99, true, "t").unwrap());

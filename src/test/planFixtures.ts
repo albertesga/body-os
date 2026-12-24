@@ -1,5 +1,6 @@
 // In-memory fake of the plan and calendar commands for UI tests. Mirrors the Rust
 // rules that the screens depend on (versions, two-session confirmation, moves).
+import type { AppError } from "../ipc/bindings/AppError";
 import type { CalendarEntry } from "../ipc/bindings/CalendarEntry";
 import type { EntryAction } from "../ipc/bindings/EntryAction";
 import type { GeneratedPlan } from "../ipc/bindings/GeneratedPlan";
@@ -66,7 +67,7 @@ export const PLAN_B: RoutineItem[] = [
 
 const estimate = (items: RoutineItem[]) => 300 + items.reduce((t, i) => t + i.sets * ((i.duration_s?.max ?? 40) + i.rest_s), 0);
 
-export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; today?: string; previewNotes?: string[]; notes?: string[]; unused?: string[] } = {}) {
+export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; today?: string; previewNotes?: string[]; notes?: string[]; unused?: string[]; saveError?: AppError } = {}) {
   const today = opts.today ?? "2026-12-08";
   const state = {
     routines: [] as { id: number; kind: "a" | "b" | "extra"; variant_of: number | null; archived: boolean; versions: RoutineVersion[] }[],
@@ -111,6 +112,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
   const apply = () => {
     for (const [kind, name, items] of [["a", "Workout A", PLAN_A], ["b", "Workout B", PLAN_B]] as const) {
       const r = state.routines.find((x) => x.kind === kind);
+      if (r) r.archived = false;
       if (r) r.versions.push(newVersion(r.id, name, [...items], "Generada desde tu selección de ejercicios."));
       else addRoutine(kind, name, [...items]);
     }
@@ -154,6 +156,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
       }),
     unused_exercises: opts.unused ?? [],
     notes: opts.notes ?? [],
+    archived: state.routines.filter((r) => r.archived).map((r) => ({ id: r.id, name: r.versions.at(-1)!.name })),
   });
 
   const strengthInWeek = (date: string, exclude: number) => {
@@ -209,6 +212,8 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
     get_plan: () => overview(),
     save_routine_version: (a) => {
       const input = a.input as RoutineVersionInput;
+      if (opts.saveError) throw opts.saveError;
+      if (!input.name.trim()) throw { kind: "validation", field: "name", message: "El nombre es obligatorio." };
       if (input.items.some((i) => !Number.isFinite(i.sets) || i.sets < 1 || i.sets > 10)) {
         const idx = input.items.findIndex((i) => !Number.isFinite(i.sets) || i.sets < 1 || i.sets > 10);
         throw { kind: "validation", field: `items.${idx}.sets`, message: "Las series deben estar entre 1 y 10." };
@@ -220,18 +225,23 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
     suggest_routine_items: (a) => (a.exerciseIds as string[]).map(suggested),
     get_routine_versions: (a) => [...state.routines.find((r) => r.id === a.routineId)!.versions].reverse(),
     create_routine: (a) => {
-      const input = a.input as { name: string; copy_of: number | null; as_variant: boolean; first_exercise_id: string | null };
+      const input = a.input as { name: string; copy_of: number | null; as_variant: boolean; items: RoutineItem[]; target_duration_s: number | null };
       if (input.copy_of !== null) {
         const src = state.routines.find((r) => r.id === input.copy_of)!;
         addRoutine("extra", input.name, [...src.versions.at(-1)!.items], input.as_variant ? src.id : null);
       } else {
-        if (!input.first_exercise_id) throw { kind: "validation", field: "first_exercise_id", message: "Elige un primer ejercicio." };
-        addRoutine("extra", input.name, [suggested(input.first_exercise_id)]);
+        if (!input.name.trim()) throw { kind: "validation", field: "name", message: "El nombre debe tener entre 1 y 60 caracteres." };
+        if (!input.items.length) throw { kind: "validation", field: "items", message: "Una rutina necesita entre 1 y 20 ejercicios." };
+        addRoutine("extra", input.name, input.items);
       }
       return overview();
     },
     set_routine_archived: (a) => {
       state.routines.find((r) => r.id === a.routineId)!.archived = a.archived as boolean;
+      if (a.archived) {
+        state.pattern = state.pattern.filter((p) => p.routine_id !== a.routineId);
+        state.entries = state.entries.filter((e) => e.routine_id !== a.routineId || e.status !== "pending" || !e.from_pattern || e.date < (a.today as string));
+      }
       return overview();
     },
     get_weekly_volume: (a) => volume(weekStart(a.weekStart as string)),
