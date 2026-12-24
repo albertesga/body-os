@@ -22,3 +22,15 @@ número de tarjetas, ni sacar conclusiones con pocas respuestas.
 #### Scenario: Tarjetas incluidas
 - **WHEN** añade todos los temas y no estudia nada
 - **THEN** Avance no muestra ningún progreso
+
+### Requirement: Comparar con antes
+El usuario SHALL poder abrir un dominio y elegir un periodo de 7 días a un año o todo. La app SHALL compararlo con el
+anterior en palabras y solo afirmar un cambio cuando hay respuestas suficientes.
+
+#### Scenario: Sin datos bastantes
+- **WHEN** compara dos semanas con 4 respuestas
+- **THEN** dice que aún no se puede saber
+
+#### Scenario: Cambio claro
+- **WHEN** pasa de recordar 20 de 60 a 50 de 60
+- **THEN** dice que recuerda más que antes, con los dos números
