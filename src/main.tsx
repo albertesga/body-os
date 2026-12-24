@@ -5,6 +5,7 @@ import "./app/styles.css";
 import "./app/flow.css";
 import "./app/week.css";
 import "./app/food.css";
+import "./app/learn.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

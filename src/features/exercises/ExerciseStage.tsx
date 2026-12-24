@@ -1,28 +1,13 @@
 // The big picture of the exercise sheet and of the guided session: the movement, and on
 // demand the YouTube tutorial in its place. Nothing is requested from YouTube until "Ver
 // tutorial"; the player lives in a page served by the app itself (see tutorials.rs).
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import { ExerciseMotion } from "../../shared/ExerciseMotion";
+import { useOnlineVideos } from "../../shared/useOnlineVideos";
 
 type Player = { url: string } | { error: string };
-
-/** Whether internet videos are on. Off while it is not known. */
-function useOnlineVideos(): boolean {
-  const [on, setOn] = useState(false);
-  useEffect(() => {
-    let live = true;
-    api.getAppPreferences().then(
-      (p) => live && setOn(p.online_videos),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, []);
-  return on;
-}
 
 /** Give it the exercise id as `key`: another exercise starts without the player. */
 export function ExerciseStage(props: { exercise: Exercise }) {
