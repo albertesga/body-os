@@ -18,17 +18,17 @@
 
 ## 3. Interfaz
 
-- [ ] 3.1 Menú con el grupo Aprender, alta, copia de los datos de Learn OS y sección de Ajustes, con tests
-- [ ] 3.2 Camino y ficha de tema, con tests
-- [ ] 3.3 Sesión guiada: los pasos de los 16 formatos, teclado, voz y cronómetros, con tests
-- [ ] 3.4 Practicar: galería y repasos, con tests
-- [ ] 3.5 Biblioteca: buscar, ficha, crear, editar y versiones, con tests
-- [ ] 3.6 Documentales: catálogo, reproductor y preguntas, con tests
-- [ ] 3.7 Avance por dominio, con tests
-- [ ] 3.8 Estudio en Semana y en Hoy, con tests
-- [ ] 3.9 Datos de ejemplo en `preview/`, créditos y capturas a 900 y 1440 px
+- [x] 3.1 Menú con el grupo Aprender, alta, copia de los datos de Learn OS y sección de Ajustes, con tests
+- [x] 3.2 Camino y ficha de tema, con tests
+- [x] 3.3 Sesión guiada: los pasos de los 16 formatos, teclado, voz y cronómetros, con tests
+- [x] 3.4 Practicar: galería y repasos, con tests
+- [x] 3.5 Biblioteca: buscar, ficha, crear, editar y versiones, con tests
+- [x] 3.6 Documentales: catálogo, reproductor y preguntas, con tests
+- [x] 3.7 Avance por dominio, con tests
+- [x] 3.8 Estudio en Semana y en Hoy, con tests
+- [x] 3.9 Datos de ejemplo en `preview/`, créditos y capturas a 900 y 1440 px
 
 ## 4. Verificación
 
-- [ ] 4.1 CLAUDE.md, README y CI al día con `crates/learn`
+- [x] 4.1 CLAUDE.md, README y CI al día con `crates/learn`
 - [ ] 4.2 `openspec validate --strict`, checks de Rust y frontend, `spec-verifier` y `tauri-security-reviewer`
