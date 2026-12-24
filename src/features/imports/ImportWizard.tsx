@@ -10,7 +10,6 @@ import { instantText, sizeText } from "../goals/labels";
 import { MappingEditor } from "./MappingEditor";
 import { durationText, KIND_LABEL, REJECT_TEXT, SLEEP_NOTE, valueText } from "./labels";
 
-const n = (v: bigint | number) => Number(v);
 const when = (utc: string) => instantText(utc);
 
 /**
@@ -110,7 +109,7 @@ export function ImportWizard(props: { onImported: () => void }) {
   };
 
   if (result && analysis) {
-    const stored = result.per_kind.reduce((t, k) => t + n(k.inserted), 0);
+    const stored = result.per_kind.reduce((t, k) => t + k.inserted, 0);
     return (
       <section className="imp-step" aria-label="Resultado de la importación">
         <h2>Resultado</h2>
@@ -128,11 +127,11 @@ export function ImportWizard(props: { onImported: () => void }) {
             <li key={k.kind}>
               <strong>{KIND_LABEL[k.kind]}</strong>:{" "}
               {[
-                `${n(k.inserted)} ${n(k.inserted) === 1 ? "nuevo" : "nuevos"}`,
-                n(k.exact) ? `${n(k.exact)} ya estaban` : null,
-                n(k.conflicts) ? `${n(k.conflicts)} con otro valor (se conserva el que ya tenías)` : null,
-                n(k.probable_skipped) ? `${n(k.probable_skipped)} posibles duplicados sin importar` : null,
-                n(k.not_consented) ? `${n(k.not_consented)} sin importar (no marcados)` : null,
+                `${k.inserted} ${k.inserted === 1 ? "nuevo" : "nuevos"}`,
+                k.exact ? `${k.exact} ya estaban` : null,
+                k.conflicts ? `${k.conflicts} con otro valor (se conserva el que ya tenías)` : null,
+                k.probable_skipped ? `${k.probable_skipped} posibles duplicados sin importar` : null,
+                k.not_consented ? `${k.not_consented} sin importar (no marcados)` : null,
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -140,7 +139,7 @@ export function ImportWizard(props: { onImported: () => void }) {
           ))}
         </ul>
         {result.rejects.length > 0 && (
-          <p className="small muted">Descartado por no ser válido: {result.rejects.map((r) => `${n(r.count)} × ${REJECT_TEXT[r.reason]}`).join("; ")}.</p>
+          <p className="small muted">Descartado por no ser válido: {result.rejects.map((r) => `${r.count} × ${REJECT_TEXT[r.reason]}`).join("; ")}.</p>
         )}
         <button type="button" className="btn btn-primary" onClick={reset}>
           Importar otro archivo
@@ -178,7 +177,7 @@ export function ImportWizard(props: { onImported: () => void }) {
 
   const a = analysis;
   const dupOf = (k: DataKind) => dups?.per_kind.find((d) => d.kind === k);
-  const nothingNew = dups !== undefined && dups.per_kind.every((d) => n(d.new) === 0);
+  const nothingNew = dups !== undefined && dups.per_kind.every((d) => d.new === 0);
   return (
     <section className="imp-step" aria-label="Revisar importación">
       <h2>Revisar «{a.file_name}»</h2>
@@ -201,7 +200,7 @@ export function ImportWizard(props: { onImported: () => void }) {
         </div>
         <div>
           <dt>Registros leídos</dt>
-          <dd>{formatNumber(n(a.records_read))}</dd>
+          <dd>{formatNumber(a.records_read)}</dd>
         </div>
         {a.first_at && a.last_at && (
           <div>
@@ -254,7 +253,7 @@ export function ImportWizard(props: { onImported: () => void }) {
           </table>
           {a.rejects.length > 0 && (
             <p className="small muted">
-              No se importará: {a.rejects.map((r) => `${n(r.count)} × ${REJECT_TEXT[r.reason]}`).join("; ")}.
+              No se importará: {a.rejects.map((r) => `${r.count} × ${REJECT_TEXT[r.reason]}`).join("; ")}.
             </p>
           )}
 
@@ -268,12 +267,12 @@ export function ImportWizard(props: { onImported: () => void }) {
                 <label key={k.kind} className="check">
                   <input type="checkbox" checked={consent.has(k.kind)} onChange={(e) => setConsent((c) => toggle(c, k.kind, e.target.checked))} />
                   <span>
-                    <strong>{KIND_LABEL[k.kind]}</strong> · {formatNumber(n(k.records))} {n(k.records) === 1 ? "registro" : "registros"}
-                    {k.daily && n(k.records) !== n(k.rows) ? ` → ${formatNumber(n(k.rows))} ${n(k.rows) === 1 ? "resumen diario" : "resúmenes diarios"}` : ""}
+                    <strong>{KIND_LABEL[k.kind]}</strong> · {formatNumber(k.records)} {k.records === 1 ? "registro" : "registros"}
+                    {k.daily && k.records !== k.rows ? ` → ${formatNumber(k.rows)} ${k.rows === 1 ? "resumen diario" : "resúmenes diarios"}` : ""}
                     {d && (
                       <span className="muted small">
                         {" "}
-                        ({n(d.new)} {n(d.new) === 1 ? "nuevo" : "nuevos"} · {n(d.exact)} ya {n(d.exact) === 1 ? "importado" : "importados"} · {n(d.conflicts)} con otro valor)
+                        ({d.new} {d.new === 1 ? "nuevo" : "nuevos"} · {d.exact} ya {d.exact === 1 ? "importado" : "importados"} · {d.conflicts} con otro valor)
                       </span>
                     )}
                   </span>
