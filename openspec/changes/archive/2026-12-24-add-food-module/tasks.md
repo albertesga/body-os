@@ -28,4 +28,4 @@
 ## 4. Verificación
 
 - [x] 4.1 CLAUDE.md y CI al día con `crates/food`
-- [ ] 4.2 `openspec validate --strict`, checks de Rust y frontend, `spec-verifier`, `tauri-security-reviewer` y `fitness-evidence-reviewer`
+- [x] 4.2 `openspec validate --strict`, checks de Rust y frontend, `spec-verifier`, `tauri-security-reviewer` y `fitness-evidence-reviewer`
