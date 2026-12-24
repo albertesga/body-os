@@ -50,6 +50,12 @@ usa ese prefijo y actualizarlo no toca datos del usuario.
   postura (`stabilizer`), no qué músculo hace la fuerza.
 - `tips`: consejos cortos y prácticos (el error típico, cómo hacerlo más fácil, cuándo).
   Obligatorios (2 o más) en `mobility` y `plyometric`; se ven siempre, sin desplegar.
+- `coaching`: `{ mistakes: [{ wrong, fix }], check, advance, on_court? }`, dos o tres errores típicos
+  con su corrección, la señal de que sale bien, cuándo subir de nivel y para qué sirve en la pista de
+  pádel. Obligatorio en `plyometric` y en los ejercicios de la guía de pádel. Sin promesas de salud.
+- Todo `plyometric` lleva `clip`: las posiciones en `scripts/exercise-media/motions.py` y
+  `python3 scripts/exercise-media/animate.py --only <id>` (`--sheet --out <dir>` para revisarlo).
+  Los clips se añaden también a `CLIPS` en `src-tauri/src/media.rs`.
 - `plyometric` lleva `only_on_request: true`: solo sale si el usuario lo busca o lo elige.
 - Toda ficha del catálogo lleva al menos una imagen (`media`). Si ninguna fuente con licencia la
   tiene, se dibuja con `scripts/exercise-media/figures.py` y `poses.py`.

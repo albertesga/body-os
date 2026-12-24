@@ -43,6 +43,21 @@ describe("ExerciseDemo", () => {
     expect(screen.getByText(/Ilustración: Body OS/)).toBeInTheDocument();
   });
 
+  it("shows the usual mistakes with their fix, and what it is for on court", () => {
+    const bound = byId("lateral-bound");
+    const { rerender } = render(<ExerciseDemo exercise={bound} />);
+    expect(screen.getByRole("heading", { name: "Hazlo bien" })).toBeVisible();
+    for (const m of bound.coaching!.mistakes) {
+      expect(screen.getByText(m.wrong)).toBeVisible();
+      expect(screen.getByText(m.fix)).toBeVisible();
+    }
+    for (const t of [bound.coaching!.check, bound.coaching!.advance, bound.coaching!.on_court!]) expect(screen.getByText(t)).toBeVisible();
+    rerender(<ExerciseDemo exercise={byId("box-jump")} />);
+    expect(screen.queryByText("En la pista")).not.toBeInTheDocument();
+    rerender(<ExerciseDemo exercise={{ ...bound, coaching: undefined }} />);
+    expect(screen.queryByRole("heading", { name: "Hazlo bien" })).not.toBeInTheDocument();
+  });
+
   it("bundles every image the catalog declares", () => {
     const missing = EXERCISES.exercises.flatMap((e) => (e.media ?? []).filter((m) => !mediaUrl(m.file)).map((m) => m.file));
     expect(missing).toEqual([]);

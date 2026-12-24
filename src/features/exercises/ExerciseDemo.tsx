@@ -1,4 +1,4 @@
-// "Cómo se hace": technique steps, tips and requirements of the catalog, and the execution images
+// "Cómo se hace": technique steps, usual mistakes, tips and requirements of the catalog, and the execution images
 // (start and end position) with their credit. Images are line drawings painted with the theme colour
 // through a CSS mask, so they read on light and dark backgrounds.
 import type { Exercise } from "../../ipc/bindings/Exercise";
@@ -24,6 +24,37 @@ export function ExerciseDemo(props: { exercise: Exercise; onOpenCredits?: () => 
             ))}
           </ol>
         </>
+      )}
+      {e.coaching && (
+        <div className="coaching">
+          <h4>Hazlo bien</h4>
+          <ul className="mistakes">
+            {e.coaching.mistakes.map((m) => (
+              <li key={m.wrong}>
+                <p className="wrong">
+                  <span className="sr-only">Error: </span>
+                  {m.wrong}
+                </p>
+                <p className="fix">
+                  <span className="sr-only">Corrección: </span>
+                  {m.fix}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <dl>
+            <dt>Sale bien si</dt>
+            <dd>{e.coaching.check}</dd>
+            <dt>Para avanzar</dt>
+            <dd>{e.coaching.advance}</dd>
+            {e.coaching.on_court && (
+              <>
+                <dt>En la pista</dt>
+                <dd>{e.coaching.on_court}</dd>
+              </>
+            )}
+          </dl>
+        </div>
       )}
       {(e.tips?.length ?? 0) > 0 && (
         <>

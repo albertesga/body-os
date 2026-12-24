@@ -24,8 +24,9 @@ describe("ImageCreditsPanel", () => {
     expect(screen.getByRole("heading", { name: "Workout Guide" })).toBeInTheDocument();
     expect(screen.getAllByText(/CC BY-SA 4\.0/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("Bryl Lim")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Body OS" })).toBeInTheDocument();
-    expect(screen.getAllByText(/^\d+ ejercicios$/)).toHaveLength(4);
+    // Our own drawings, and our own clips.
+    expect(screen.getAllByRole("heading", { name: "Body OS" })).toHaveLength(2);
+    expect(screen.getAllByText(/^\d+ ejercicios$/)).toHaveLength(5);
   });
 
   it("credits the clips with their author, licence, changes and exercises", async () => {
