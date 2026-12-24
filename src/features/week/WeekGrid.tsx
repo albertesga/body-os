@@ -14,19 +14,22 @@ export type GridBlock = Block & {
   title: string;
   color?: ThemeColor;
   /** Already saved, a draft being edited or a suggestion waiting for an answer. */
-  kind: "island" | "draft" | "proposal";
+  kind: "island" | "meal" | "draft" | "proposal";
+  /** Meals only: the photo of the dish. */
+  photo?: string | null;
   state?: "done" | "skipped";
   selected?: boolean;
-  /** `false` for completed or recorded sessions. */
+  /** `false` for what is already done or recorded. */
   movable: boolean;
 };
 
-const STATE_TEXT = { done: ", hecha", skipped: ", omitida" };
+const STATE_TEXT = { island: { done: ", hecha", skipped: ", omitida" }, meal: { done: ", ya comida", skipped: ", saltada" } };
+const isSaved = (b: GridBlock): b is GridBlock & { kind: "island" | "meal" } => b.kind === "island" || b.kind === "meal";
 
 function blockLabel(b: Placed<GridBlock>): string {
   const what = b.kind === "proposal" ? "Propuesta: " : b.kind === "draft" ? "Sin guardar: " : "";
   const end = hourText(b.start_min + b.duration_min);
-  return `${what}${b.title}, ${dayLabel(b.date)}, de ${hourText(b.start_min)} a ${end}${b.state ? STATE_TEXT[b.state] : ""}${b.overlaps ? ", se solapa" : ""}`;
+  return `${what}${b.title}, ${dayLabel(b.date)}, de ${hourText(b.start_min)} a ${end}${b.state && isSaved(b) ? STATE_TEXT[b.kind][b.state] : ""}${b.overlaps ? ", se solapa" : ""}`;
 }
 
 export function WeekGrid(props: {
@@ -68,7 +71,7 @@ export function WeekGrid(props: {
   }, [focus, areaRef]);
 
   // What was just drafted or proposed may be out of sight.
-  const pending = placed.filter((b) => b.kind !== "island").map((b) => b.id)[0];
+  const pending = placed.filter((b) => !isSaved(b)).map((b) => b.id)[0];
   useEffect(() => {
     if (pending) areaRef.current?.querySelector(`[data-block="${pending}"]`)?.scrollIntoView?.({ block: "nearest" });
   }, [pending, areaRef]);
@@ -142,7 +145,7 @@ export function WeekGrid(props: {
                 left: `calc(${b.day} * (100% + 3px) / 7 + ${b.lane} * ((100% - 18px) / 7 / ${b.lanes}))`,
                 width: `calc((100% - 18px) / 7 / ${b.lanes} - ${b.lanes > 1 ? 2 : 0}px)`,
               }}
-              {...(b.kind === "island"
+              {...(isSaved(b)
                 ? {
                     role: "button",
                     tabIndex: 0,
