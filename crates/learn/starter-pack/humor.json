@@ -1,0 +1,6055 @@
+{
+ "format": "learn-os.starter-pack",
+ "version": 1,
+ "packId": "core",
+ "packVersion": "2026.12.3",
+ "domainId": "humor",
+ "title": "Humor: técnicas concretas",
+ "notes": "Heurísticas prácticas del oficio cómico; no son evidencia de eficacia. Ejemplos redactados para el paquete o de dominio popular.",
+ "modules": [
+  {
+   "key": "hu-01-anatomy",
+   "order": 1,
+   "title": "Anatomía del chiste",
+   "era": "Bases",
+   "description": "Premisa, setup y remate: las piezas de cualquier chiste.",
+   "affinity": [
+    "punchlines",
+    "observational"
+   ],
+   "base": true,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "01 · Anatomía del chiste"
+   ],
+   "cards": [
+    {
+     "uid": "hu-01-01",
+     "type": "premise",
+     "title": "Premisa",
+     "definition": "La idea o actitud de la que sale el chiste: qué te parece raro, injusto o absurdo de algo.",
+     "explanation": "Una buena premisa es una opinión concreta, no un tema («los aeropuertos» es tema; «en los aeropuertos te tratan como sospechoso y cliente a la vez» es premisa).",
+     "fields": {
+      "technique": "Premisa"
+     },
+     "examples": [
+      {
+       "text": "Premisa: «Los grupos de WhatsApp familiares son la ONU sin traductores»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Premisa» y cómo funciona?",
+       "a": "La idea o actitud de la que sale el chiste: qué te parece raro, injusto o absurdo de algo. Una buena premisa es una opinión concreta, no un tema («los aeropuertos» es tema; «en los aeropuertos te tratan como sospechoso y cliente a la vez» es premisa)."
+      },
+      {
+       "q": "Ejercicio: Convierte el tema «gimnasio» en una premisa con opinión.",
+       "a": "Ejemplo: «Pagamos el gimnasio para sentirnos culpables con descuento». Debe tener punto de vista."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-01-02",
+     "type": "technique",
+     "title": "Setup",
+     "definition": "La parte del chiste que crea una expectativa.",
+     "explanation": "Da la información mínima para que el público imagine una dirección.",
+     "fields": {
+      "technique": "Setup",
+      "setup": "Mi abuela tiene 90 años y todavía usa el móvil…"
+     },
+     "examples": [
+      {
+       "text": "«Mi abuela tiene 90 años y todavía usa el móvil…»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Setup» y cómo funciona?",
+       "a": "La parte del chiste que crea una expectativa. Da la información mínima para que el público imagine una dirección."
+      },
+      {
+       "q": "Ejercicio: Escribe un setup de una línea sobre tu trabajo que cree una expectativa clara.",
+       "a": "Debe dejar al público esperando una conclusión lógica."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-01-03",
+     "type": "punchline",
+     "title": "Remate",
+     "definition": "La parte final que rompe la expectativa con una segunda interpretación.",
+     "explanation": "Cuanto más tarde aparece la palabra clave, mejor funciona.",
+     "fields": {
+      "technique": "Remate",
+      "punchline": "…para aparcarlo encima de la mesa y mirarme por encima de las gafas."
+     },
+     "examples": [
+      {
+       "text": "«…para aparcarlo encima de la mesa y mirarme por encima de las gafas.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Remate» y cómo funciona?",
+       "a": "La parte final que rompe la expectativa con una segunda interpretación. Cuanto más tarde aparece la palabra clave, mejor funciona."
+      },
+      {
+       "q": "Ejercicio: Escribe dos remates distintos para el setup «Mi abuela tiene 90 años y todavía usa el móvil…».",
+       "a": "Cada remate debe reinterpretar el setup de forma inesperada pero coherente."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-01-04",
+     "type": "technique",
+     "title": "Suposición oculta",
+     "definition": "La conclusión que el público da por hecha al oír el setup y que el remate desmonta.",
+     "explanation": "Para escribir el remate, identifica qué está suponiendo el público y busca otra lectura.",
+     "fields": {
+      "technique": "Suposición oculta"
+     },
+     "examples": [
+      {
+       "text": "«Mi pareja me dijo que necesitaba más espacio…» (suposición: emocional) «…así que me compré un piso más grande.» (lectura literal)."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Suposición oculta» y cómo funciona?",
+       "a": "La conclusión que el público da por hecha al oír el setup y que el remate desmonta. Para escribir el remate, identifica qué está suponiendo el público y busca otra lectura."
+      },
+      {
+       "q": "Ejercicio: Escribe la suposición oculta del setup «Me apunté a clases de baile para conocer gente…».",
+       "a": "Suposición: conocer gente para ligar o hacer amigos; remate posible: otra lectura de «conocer»."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-01-05",
+     "type": "technique",
+     "title": "Incongruencia",
+     "definition": "Juntar dos ideas que no encajan de forma que, al final, tengan sentido.",
+     "explanation": "Una explicación habitual de por qué algo hace gracia (teoría de la incongruencia: sorpresa y resolución), usada aquí como heurística.",
+     "fields": {
+      "technique": "Incongruencia"
+     },
+     "examples": [
+      {
+       "text": "«Soy tan ordenado que tengo el caos clasificado por colores.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Incongruencia» y cómo funciona?",
+       "a": "Juntar dos ideas que no encajan de forma que, al final, tengan sentido. Una explicación habitual de por qué algo hace gracia (teoría de la incongruencia: sorpresa y resolución), usada aquí como heurística."
+      },
+      {
+       "q": "Ejercicio: Junta dos ideas incompatibles de tu día a día en una frase.",
+       "a": "Deben chocar y resolverse con una lógica interna."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-01-06",
+     "type": "technique",
+     "title": "Economía",
+     "definition": "Quitar todas las palabras que no hacen falta.",
+     "explanation": "Cada palabra extra retrasa el remate y diluye la sorpresa.",
+     "fields": {
+      "technique": "Economía"
+     },
+     "examples": [
+      {
+       "text": "Antes: «Y entonces, bueno, va mi jefe y me dice…». Después: «Mi jefe me dice…»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Economía» y cómo funciona?",
+       "a": "Quitar todas las palabras que no hacen falta. Cada palabra extra retrasa el remate y diluye la sorpresa."
+      },
+      {
+       "q": "Ejercicio: Reescribe un chiste tuyo con la mitad de palabras.",
+       "a": "Mantén solo lo que crea la expectativa y la sorpresa."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-01-07",
+     "type": "technique",
+     "title": "Punto de vista",
+     "definition": "La actitud personal desde la que cuentas: molesto, sorprendido, orgulloso…",
+     "explanation": "Sin actitud, el chiste es una información; con actitud, es tuyo.",
+     "fields": {
+      "technique": "Punto de vista"
+     },
+     "examples": [
+      {
+       "text": "«Me encanta madrugar. Me encanta como me encanta el dentista.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Punto de vista» y cómo funciona?",
+       "a": "La actitud personal desde la que cuentas: molesto, sorprendido, orgulloso… Sin actitud, el chiste es una información; con actitud, es tuyo."
+      },
+      {
+       "q": "Ejercicio: Cuenta el mismo hecho (te cancelan un plan) desde dos actitudes distintas.",
+       "a": "Una alivio, otra indignación: cambia qué es gracioso."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-02-structures",
+   "order": 2,
+   "title": "Estructuras",
+   "era": "Bases",
+   "description": "Patrones que se repiten en casi todos los chistes.",
+   "affinity": [
+    "punchlines",
+    "comic_timing"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "02 · Estructuras"
+   ],
+   "cards": [
+    {
+     "uid": "hu-02-01",
+     "type": "technique",
+     "title": "Regla de tres",
+     "definition": "Enumerar dos elementos normales y un tercero que rompe el patrón.",
+     "explanation": "Los dos primeros crean el patrón; el tercero lo sorprende.",
+     "fields": {
+      "technique": "Regla de tres"
+     },
+     "examples": [
+      {
+       "text": "«Para el viaje llevo pasaporte, cargador y una lista de excusas para no hablar con el de al lado.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Regla de tres» y cómo funciona?",
+       "a": "Enumerar dos elementos normales y un tercero que rompe el patrón. Los dos primeros crean el patrón; el tercero lo sorprende."
+      },
+      {
+       "q": "Ejercicio: Escribe una regla de tres sobre lo que llevas al trabajo.",
+       "a": "Dos elementos esperables y un tercero inesperado, al final."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-02-02",
+     "type": "technique",
+     "title": "Misdirection",
+     "definition": "Llevar al público hacia una interpretación y revelar otra al final.",
+     "explanation": "Es la base de la mayoría de los remates.",
+     "fields": {
+      "technique": "Misdirection"
+     },
+     "examples": [
+      {
+       "text": "«Anoche dormí como un bebé: me desperté cada dos horas llorando.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Misdirection» y cómo funciona?",
+       "a": "Llevar al público hacia una interpretación y revelar otra al final. Es la base de la mayoría de los remates."
+      },
+      {
+       "q": "Ejercicio: Escribe una frase con «dormí como…» o «comí como…» que cambie el sentido al final.",
+       "a": "El final debe reinterpretar la expresión hecha."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-02-03",
+     "type": "callback",
+     "title": "Callback",
+     "definition": "Volver a mencionar más tarde algo que hizo gracia antes.",
+     "explanation": "Premia la atención del público y crea complicidad.",
+     "fields": {
+      "technique": "Callback"
+     },
+     "examples": [
+      {
+       "text": "Cerrar una historia volviendo a «la lista de excusas» del principio."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Callback» y cómo funciona?",
+       "a": "Volver a mencionar más tarde algo que hizo gracia antes. Premia la atención del público y crea complicidad."
+      },
+      {
+       "q": "Ejercicio: Planifica un callback para una anécdota que cuentes a menudo.",
+       "a": "Elige un detalle gracioso del inicio y úsalo en el cierre."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-02-04",
+     "type": "technique",
+     "title": "Tag",
+     "definition": "Remate adicional tras el remate principal, sin nuevo setup.",
+     "explanation": "Aprovecha la risa para añadir otra.",
+     "fields": {
+      "technique": "Tag"
+     },
+     "examples": [
+      {
+       "text": "«…me desperté cada dos horas llorando. Y una vez, con hambre.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Tag» y cómo funciona?",
+       "a": "Remate adicional tras el remate principal, sin nuevo setup. Aprovecha la risa para añadir otra."
+      },
+      {
+       "q": "Ejercicio: Añade dos tags a un chiste que ya tengas.",
+       "a": "Cada tag debe extender la misma imagen."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-02-05",
+     "type": "technique",
+     "title": "Topper",
+     "definition": "Remate que supera al anterior, a menudo en una conversación.",
+     "explanation": "Escalar la exageración o el absurdo.",
+     "fields": {
+      "technique": "Topper"
+     },
+     "examples": [
+      {
+       "text": "—Mi coche es viejo. —El mío tiene el libro de instrucciones en latín."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Topper» y cómo funciona?",
+       "a": "Remate que supera al anterior, a menudo en una conversación. Escalar la exageración o el absurdo."
+      },
+      {
+       "q": "Ejercicio: Sube un nivel a la frase «Mi móvil es viejo».",
+       "a": "Escala con una imagen más absurda pero concreta."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-02-06",
+     "type": "technique",
+     "title": "Lista con giro",
+     "definition": "Enumeración en la que el último elemento cambia de categoría.",
+     "explanation": "Variante de la regla de tres más larga.",
+     "fields": {
+      "technique": "Lista con giro"
+     },
+     "examples": [
+      {
+       "text": "«Mis aficiones: leer, caminar, y dejar planes a medias.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Lista con giro» y cómo funciona?",
+       "a": "Enumeración en la que el último elemento cambia de categoría. Variante de la regla de tres más larga."
+      },
+      {
+       "q": "Ejercicio: Haz una lista de tus «virtudes» con giro final.",
+       "a": "El último elemento rompe la categoría."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-02-07",
+     "type": "technique",
+     "title": "Comparación absurda",
+     "definition": "Comparar algo con una imagen inesperada pero precisa.",
+     "explanation": "Cuanto más concreta la imagen, más risa.",
+     "fields": {
+      "technique": "Comparación absurda"
+     },
+     "examples": [
+      {
+       "text": "«Montar un mueble sueco es como un examen de un idioma que no has estudiado.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Comparación absurda» y cómo funciona?",
+       "a": "Comparar algo con una imagen inesperada pero precisa. Cuanto más concreta la imagen, más risa."
+      },
+      {
+       "q": "Ejercicio: Compara una reunión de trabajo con algo absurdo pero exacto.",
+       "a": "La comparación debe ser visual y reconocible."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-03-devices",
+   "order": 3,
+   "title": "Recursos",
+   "era": "Bases",
+   "description": "Herramientas concretas para generar sorpresa.",
+   "affinity": [
+    "wordplay",
+    "irony",
+    "punchlines"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "03 · Recursos"
+   ],
+   "cards": [
+    {
+     "uid": "hu-03-01",
+     "type": "technique",
+     "title": "Exageración",
+     "definition": "Llevar un rasgo real a un extremo imposible.",
+     "explanation": "La base debe ser verdad; el extremo, absurdo.",
+     "fields": {
+      "technique": "Exageración"
+     },
+     "examples": [
+      {
+       "text": "«Mi piso es tan pequeño que el eco vuelve antes de que hable.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Exageración» y cómo funciona?",
+       "a": "Llevar un rasgo real a un extremo imposible. La base debe ser verdad; el extremo, absurdo."
+      },
+      {
+       "q": "Ejercicio: Exagera un defecto de tu casa.",
+       "a": "Parte de algo real y llévalo a un imposible concreto."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-03-02",
+     "type": "technique",
+     "title": "Understatement",
+     "definition": "Quitar importancia a algo enorme.",
+     "explanation": "El contraste entre el hecho y la reacción hace gracia.",
+     "fields": {
+      "technique": "Understatement"
+     },
+     "examples": [
+      {
+       "text": "Tras quemarse la cocina: «Bueno, la tostada ha quedado un poco hecha.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Understatement» y cómo funciona?",
+       "a": "Quitar importancia a algo enorme. El contraste entre el hecho y la reacción hace gracia."
+      },
+      {
+       "q": "Ejercicio: Describe un desastre con una frase que le quite toda importancia.",
+       "a": "La reacción debe ser desproporcionadamente pequeña."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-03-03",
+     "type": "technique",
+     "title": "Literalidad",
+     "definition": "Tomar al pie de la letra una frase hecha.",
+     "explanation": "Funciona con expresiones muy conocidas.",
+     "fields": {
+      "technique": "Literalidad"
+     },
+     "examples": [
+      {
+       "text": "«Me dijeron que rompiera el hielo y ahora debo un congelador.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Literalidad» y cómo funciona?",
+       "a": "Tomar al pie de la letra una frase hecha. Funciona con expresiones muy conocidas."
+      },
+      {
+       "q": "Ejercicio: Toma una expresión hecha y llévala a lo literal.",
+       "a": "Ej.: «dar el brazo a torcer», «estar en las nubes»."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-03-04",
+     "type": "wordplay",
+     "title": "Juego de palabras",
+     "definition": "Aprovechar el doble sentido o la semejanza de sonido.",
+     "explanation": "Funciona mejor si el doble sentido aparece al final.",
+     "fields": {
+      "technique": "Juego de palabras"
+     },
+     "examples": [
+      {
+       "text": "«¿Qué le dice un techo a otro? Techo de menos.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Juego de palabras» y cómo funciona?",
+       "a": "Aprovechar el doble sentido o la semejanza de sonido. Funciona mejor si el doble sentido aparece al final."
+      },
+      {
+       "q": "Ejercicio: Escribe un juego de palabras con tu profesión.",
+       "a": "Busca palabras con doble sentido de tu campo."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-03-05",
+     "type": "technique",
+     "title": "Inversión",
+     "definition": "Dar la vuelta a un rol o situación esperada.",
+     "explanation": "El que debería mandar obedece, el niño aconseja al adulto…",
+     "fields": {
+      "technique": "Inversión"
+     },
+     "examples": [
+      {
+       "text": "«Mi hijo de seis años me ha puesto un límite de tiempo de pantalla.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Inversión» y cómo funciona?",
+       "a": "Dar la vuelta a un rol o situación esperada. El que debería mandar obedece, el niño aconseja al adulto…"
+      },
+      {
+       "q": "Ejercicio: Invierte una relación habitual (jefe/empleado, médico/paciente).",
+       "a": "El cambio de roles debe ser claro y concreto."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-03-06",
+     "type": "technique",
+     "title": "Especificidad",
+     "definition": "Usar detalles concretos en lugar de genéricos.",
+     "explanation": "«Una marca de galletas» hace menos gracia que el nombre exacto de la galleta.",
+     "fields": {
+      "technique": "Especificidad"
+     },
+     "examples": [
+      {
+       "text": "«Comí algo» frente a «Me comí once croquetas de pie delante de la nevera»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Especificidad» y cómo funciona?",
+       "a": "Usar detalles concretos en lugar de genéricos. «Una marca de galletas» hace menos gracia que el nombre exacto de la galleta."
+      },
+      {
+       "q": "Ejercicio: Reescribe una frase genérica con tres detalles concretos.",
+       "a": "Números, marcas, lugares y nombres concretos."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-03-07",
+     "type": "technique",
+     "title": "Contraste de registro",
+     "definition": "Hablar de algo trivial con lenguaje solemne o al revés.",
+     "explanation": "El choque de tono genera sorpresa.",
+     "fields": {
+      "technique": "Contraste de registro"
+     },
+     "examples": [
+      {
+       "text": "«Con profundo pesar comunico que se ha acabado el café.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Contraste de registro» y cómo funciona?",
+       "a": "Hablar de algo trivial con lenguaje solemne o al revés. El choque de tono genera sorpresa."
+      },
+      {
+       "q": "Ejercicio: Anuncia algo trivial con tono de noticiario.",
+       "a": "Mantén la solemnidad hasta el final."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-08-wordplay",
+   "order": 4,
+   "title": "Juegos de palabras",
+   "era": "Bases",
+   "description": "Sacar gracia de cómo suenan y qué significan las palabras.",
+   "affinity": [
+    "wordplay",
+    "punchlines"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Juegos de palabras"
+   ],
+   "cards": [
+    {
+     "uid": "hu-08-01",
+     "type": "wordplay",
+     "title": "Doble sentido",
+     "definition": "Usar una palabra que admite dos significados y dejar que aparezca el segundo.",
+     "explanation": "El planteamiento empuja hacia un sentido y el remate activa el otro.",
+     "fields": {
+      "technique": "Doble sentido"
+     },
+     "examples": [
+      {
+       "text": "«Mi primo dejó el banco. No le gustaba estar sentado.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Doble sentido» y cómo funciona?",
+       "a": "Usar una palabra que admite dos significados y dejar que aparezca el segundo."
+      },
+      {
+       "q": "¿Qué dos sentidos se cruzan en el ejemplo?",
+       "a": "Banco de dinero y banco de sentarse."
+      },
+      {
+       "q": "Ejercicio: Haz uno con la palabra «planta».",
+       "a": "Piso de un edificio y ser vivo: «subí a la tercera planta y estaba seca»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-08-02",
+     "type": "wordplay",
+     "title": "Calambur",
+     "definition": "Reagrupar las sílabas de una frase para que diga otra cosa.",
+     "explanation": "El sonido es el mismo y cambia dónde se corta. Es el recurso de muchas adivinanzas.",
+     "fields": {
+      "technique": "Calambur"
+     },
+     "examples": [
+      {
+       "text": "«Oro parece, plata no es.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Calambur» y cómo funciona?",
+       "a": "Reagrupar las sílabas de una frase para que diga otra cosa."
+      },
+      {
+       "q": "¿Cuál es la solución del ejemplo?",
+       "a": "Plátano: «plata no» suena igual."
+      },
+      {
+       "q": "Ejercicio: Busca otro en «entre el clavel y la rosa, su majestad escoja».",
+       "a": "«Su majestad es coja»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Calambur",
+       "url": "https://es.wikipedia.org/wiki/Calambur",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-08-03",
+     "type": "wordplay",
+     "title": "Paronomasia",
+     "definition": "Juntar palabras que suenan casi igual y significan cosas distintas.",
+     "explanation": "El parecido crea la sorpresa; el contraste de significado, la gracia.",
+     "fields": {
+      "technique": "Paronomasia"
+     },
+     "examples": [
+      {
+       "text": "«Vendado y vendido: así salí del concesionario.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Paronomasia» y cómo funciona?",
+       "a": "Juntar palabras que suenan casi igual y significan cosas distintas."
+      },
+      {
+       "q": "¿Qué diferencia hay con el doble sentido?",
+       "a": "En la paronomasia son dos palabras parecidas; en el doble sentido, una sola."
+      },
+      {
+       "q": "Ejercicio: Encuentra una pareja con «casa» o «caza».",
+       "a": "Por ejemplo, «fui de caza y volví a casa sin nada»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Paronomasia",
+       "url": "https://es.wikipedia.org/wiki/Paronomasia",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-08-04",
+     "type": "wordplay",
+     "title": "Palabra maleta",
+     "definition": "Fundir dos palabras en una nueva que suma sus sentidos.",
+     "explanation": "Pone nombre a algo que todos conocen y nadie había nombrado.",
+     "fields": {
+      "technique": "Palabra maleta"
+     },
+     "examples": [
+      {
+       "text": "«Me voy de trabacaciones: vacaciones con el portátil abierto.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Palabra maleta» y cómo funciona?",
+       "a": "Fundir dos palabras en una nueva que suma sus sentidos."
+      },
+      {
+       "q": "¿Qué hace que una palabra inventada haga gracia?",
+       "a": "Que se entienda a la primera y describa algo reconocible."
+      },
+      {
+       "q": "Ejercicio: Inventa una para la siesta en la oficina.",
+       "a": "Por ejemplo, «oficiesta»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-08-05",
+     "type": "wordplay",
+     "title": "Frase hecha torcida",
+     "definition": "Empezar un dicho conocido y cambiarle el final.",
+     "explanation": "El público termina la frase en su cabeza antes que tú. Ahí está la suposición que rompes.",
+     "fields": {
+      "technique": "Frase hecha torcida"
+     },
+     "examples": [
+      {
+       "text": "«Al que madruga… se le hace larguísima la mañana.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Frase hecha torcida» y cómo funciona?",
+       "a": "Empezar un dicho conocido y cambiarle el final."
+      },
+      {
+       "q": "¿Por qué funcionan los refranes para esto?",
+       "a": "Porque todo el mundo conoce el final y lo espera."
+      },
+      {
+       "q": "Ejercicio: Tuerce «más vale tarde que nunca».",
+       "a": "Por ejemplo, «más vale tarde que con prisas y sin peinar»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-08-06",
+     "type": "wordplay",
+     "title": "Malapropismo",
+     "definition": "Hacer que un personaje confunda una palabra culta con otra parecida.",
+     "explanation": "La gracia está en su seguridad al decirla mal.",
+     "fields": {
+      "technique": "Malapropismo"
+     },
+     "examples": [
+      {
+       "text": "«Lo mío con el orden es genérico: mi madre era igual.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Malapropismo» y cómo funciona?",
+       "a": "Hacer que un personaje confunda una palabra culta con otra parecida."
+      },
+      {
+       "q": "¿Qué palabra quería decir el personaje?",
+       "a": "Genético."
+      },
+      {
+       "q": "Ejercicio: Crea uno con «pragmático».",
+       "a": "Por ejemplo, «no seas dramático, sé más paradigmático»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-08-07",
+     "type": "wordplay",
+     "title": "Definición falsa",
+     "definition": "Definir una palabra corriente con ironía, como en un diccionario malintencionado.",
+     "explanation": "El formato serio contrasta con la mala idea.",
+     "fields": {
+      "technique": "Definición falsa"
+     },
+     "examples": [
+      {
+       "text": "«Reunión: lugar donde se guardan las actas y se pierden las horas.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Definición falsa» y cómo funciona?",
+       "a": "Definir una palabra corriente con ironía, como en un diccionario malintencionado."
+      },
+      {
+       "q": "¿Qué dos partes necesita?",
+       "a": "Un formato de diccionario serio y una verdad incómoda."
+      },
+      {
+       "q": "Ejercicio: Define «dieta».",
+       "a": "Por ejemplo, «periodo de reflexión entre dos croquetas»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-08-08",
+     "type": "wordplay",
+     "title": "Nombre que retrata",
+     "definition": "Poner a un personaje o negocio un nombre que lo delata.",
+     "explanation": "Trabaja solo, sin explicación. Si lo explicas, muere.",
+     "fields": {
+      "technique": "Nombre que retrata"
+     },
+     "examples": [
+      {
+       "text": "La autoescuela «Santa Paciencia» y la dieta del doctor Bollo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Nombre que retrata» y cómo funciona?",
+       "a": "Poner a un personaje o negocio un nombre que lo delata."
+      },
+      {
+       "q": "¿Qué error lo estropea?",
+       "a": "Explicar el chiste."
+      },
+      {
+       "q": "Ejercicio: Ponle nombre a una peluquería con mala fama.",
+       "a": "Por ejemplo, «Sin Vuelta Atrás»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-07-judgement",
+   "order": 5,
+   "title": "Humor social y criterio",
+   "era": "Bases",
+   "description": "Cuándo, cómo y con quién usar el humor.",
+   "affinity": [
+    "social_humor",
+    "sarcasm",
+    "irony"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "07 · Humor social y criterio"
+   ],
+   "cards": [
+    {
+     "uid": "hu-07-01",
+     "type": "technique",
+     "title": "Leer la sala",
+     "definition": "Observar al público antes y durante el humor para ajustar.",
+     "explanation": "Mismo chiste, distinta sala, distinto resultado.",
+     "fields": {
+      "technique": "Leer la sala"
+     },
+     "examples": [
+      {
+       "text": "Notar que la reunión es tensa y bajar la intensidad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Leer la sala» y cómo funciona?",
+       "a": "Observar al público antes y durante el humor para ajustar. Mismo chiste, distinta sala, distinto resultado."
+      },
+      {
+       "q": "Ejercicio: Antes de tu próxima reunión, anota el tono del grupo.",
+       "a": "Energía, relación entre personas, temas sensibles."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-07-02",
+     "type": "technique",
+     "title": "Reírse con, no de",
+     "definition": "El humor que incluye al otro en vez de señalarlo.",
+     "explanation": "Burlarse de alguien presente que no puede responder resta confianza.",
+     "fields": {
+      "technique": "Reírse con, no de"
+     },
+     "examples": [
+      {
+       "text": "Bromear sobre una situación compartida, no sobre el compañero."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Reírse con, no de» y cómo funciona?",
+       "a": "El humor que incluye al otro en vez de señalarlo. Burlarse de alguien presente que no puede responder resta confianza."
+      },
+      {
+       "q": "Ejercicio: Reescribe una broma sobre alguien como una broma sobre la situación.",
+       "a": "Cambia el blanco del chiste a algo compartido."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-07-03",
+     "type": "technique",
+     "title": "Cuándo no hacer humor",
+     "definition": "Reconocer momentos en que el humor resta.",
+     "explanation": "Malas noticias, duelo, conflictos graves o cuando alguien se siente expuesto.",
+     "fields": {
+      "technique": "Cuándo no hacer humor"
+     },
+     "examples": [
+      {
+       "text": "No bromear mientras alguien explica un problema personal."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Cuándo no hacer humor» y cómo funciona?",
+       "a": "Reconocer momentos en que el humor resta. Malas noticias, duelo, conflictos graves o cuando alguien se siente expuesto."
+      },
+      {
+       "q": "Ejercicio: Piensa en una situación en la que hiciste humor y no ayudó.",
+       "a": "Identifica qué señal debiste ver."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-07-04",
+     "type": "technique",
+     "title": "Rescatar un chiste que falla",
+     "definition": "Reconocer con naturalidad que no funcionó y seguir.",
+     "explanation": "Un comentario breve sobre el fallo suele funcionar mejor que insistir.",
+     "fields": {
+      "technique": "Rescatar un chiste que falla"
+     },
+     "examples": [
+      {
+       "text": "«Vale, ese chiste lo guardo para otra década.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Rescatar un chiste que falla» y cómo funciona?",
+       "a": "Reconocer con naturalidad que no funcionó y seguir. Un comentario breve sobre el fallo suele funcionar mejor que insistir."
+      },
+      {
+       "q": "Ejercicio: Prepara dos frases de rescate para cuando un chiste no funcione.",
+       "a": "Breves, autoirónicas y sin dramatizar."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-07-05",
+     "type": "technique",
+     "title": "Humor en el trabajo",
+     "definition": "Usar el humor para relajar y conectar sin restar profesionalidad.",
+     "explanation": "Dosis pequeñas, temas comunes, nunca a costa de alguien.",
+     "fields": {
+      "technique": "Humor en el trabajo"
+     },
+     "examples": [
+      {
+       "text": "Abrir una reunión con una observación ligera sobre el lunes."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Humor en el trabajo» y cómo funciona?",
+       "a": "Usar el humor para relajar y conectar sin restar profesionalidad. Dosis pequeñas, temas comunes, nunca a costa de alguien."
+      },
+      {
+       "q": "Ejercicio: Prepara una apertura ligera para tu próxima presentación.",
+       "a": "Corta, relacionada y amable."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-07-06",
+     "type": "technique",
+     "title": "Sarcasmo con cuidado",
+     "definition": "Ironía con intención crítica; puede herir.",
+     "explanation": "Funciona entre personas con confianza; en grupos o por escrito se malinterpreta fácilmente.",
+     "fields": {
+      "technique": "Sarcasmo con cuidado"
+     },
+     "examples": [
+      {
+       "text": "«Qué gran idea poner la reunión a las 8 del viernes.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Sarcasmo con cuidado» y cómo funciona?",
+       "a": "Ironía con intención crítica; puede herir. Funciona entre personas con confianza; en grupos o por escrito se malinterpreta fácilmente."
+      },
+      {
+       "q": "Ejercicio: Convierte un comentario sarcástico en una observación irónica amable.",
+       "a": "Quita el ataque personal y deja la incongruencia."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-07-07",
+     "type": "technique",
+     "title": "Saber parar",
+     "definition": "Terminar mientras la gente aún se ríe.",
+     "explanation": "Alargar una broma la desgasta.",
+     "fields": {
+      "technique": "Saber parar"
+     },
+     "examples": [
+      {
+       "text": "Cerrar tras la mejor risa en lugar de buscar una más."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Saber parar» y cómo funciona?",
+       "a": "Terminar mientras la gente aún se ríe. Alargar una broma la desgasta."
+      },
+      {
+       "q": "Ejercicio: En tu próxima anécdota, termina tras la mejor reacción.",
+       "a": "Identifica el pico y corta ahí."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-04-observational",
+   "order": 6,
+   "title": "Observacional y autobiográfico",
+   "era": "Escribir",
+   "description": "Sacar humor de lo cotidiano y de tu propia vida.",
+   "affinity": [
+    "observational",
+    "storytelling",
+    "situational"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "04 · Observacional y autobiográfico"
+   ],
+   "cards": [
+    {
+     "uid": "hu-04-01",
+     "type": "observation",
+     "title": "Observación",
+     "definition": "Señalar algo cotidiano que todos han vivido pero nadie ha dicho.",
+     "explanation": "La risa viene del reconocimiento: «¡es verdad!».",
+     "fields": {
+      "technique": "Observación"
+     },
+     "examples": [
+      {
+       "text": "«¿Por qué en los ascensores todos miramos los números como si fueran a cambiar de opinión?»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Observación» y cómo funciona?",
+       "a": "Señalar algo cotidiano que todos han vivido pero nadie ha dicho. La risa viene del reconocimiento: «¡es verdad!»."
+      },
+      {
+       "q": "Ejercicio: Apunta tres cosas absurdas que veas hoy en la calle.",
+       "a": "Cosas compartidas por casi todo el público."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-04-02",
+     "type": "technique",
+     "title": "Autoironía",
+     "definition": "Reírse de uno mismo.",
+     "explanation": "Genera simpatía y rebaja tensión; dosifícala para no parecer inseguro.",
+     "fields": {
+      "technique": "Autoironía"
+     },
+     "examples": [
+      {
+       "text": "«Soy tan malo con los nombres que me presento dos veces a la misma persona.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Autoironía» y cómo funciona?",
+       "a": "Reírse de uno mismo. Genera simpatía y rebaja tensión; dosifícala para no parecer inseguro."
+      },
+      {
+       "q": "Ejercicio: Escribe un chiste sobre un defecto tuyo leve.",
+       "a": "Un defecto ligero y concreto, contado con cariño."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-04-03",
+     "type": "story",
+     "title": "Historia personal",
+     "definition": "Anécdota real contada con estructura cómica.",
+     "explanation": "Inicio, complicación, remate; con detalles concretos.",
+     "fields": {
+      "technique": "Historia personal"
+     },
+     "examples": [
+      {
+       "text": "«El día que fui a una entrevista con la camisa del revés…»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Historia personal» y cómo funciona?",
+       "a": "Anécdota real contada con estructura cómica. Inicio, complicación, remate; con detalles concretos."
+      },
+      {
+       "q": "Ejercicio: Escribe en cinco frases una anécdota tuya con un remate.",
+       "a": "Estructura: situación, complicación, giro final."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-04-04",
+     "type": "technique",
+     "title": "Actitud",
+     "definition": "Elegir una emoción clara al contar: indignación, perplejidad, entusiasmo.",
+     "explanation": "La actitud guía al público sobre cómo sentirse.",
+     "fields": {
+      "technique": "Actitud"
+     },
+     "examples": [
+      {
+       "text": "Contar la cola del supermercado con indignación épica."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Actitud» y cómo funciona?",
+       "a": "Elegir una emoción clara al contar: indignación, perplejidad, entusiasmo. La actitud guía al público sobre cómo sentirse."
+      },
+      {
+       "q": "Ejercicio: Cuenta una frustración diaria con indignación exagerada.",
+       "a": "La emoción debe ser clara y sostenida."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-04-05",
+     "type": "technique",
+     "title": "Detalle concreto",
+     "definition": "Elegir el detalle más visual de una situación.",
+     "explanation": "Un buen detalle vale más que una explicación.",
+     "fields": {
+      "technique": "Detalle concreto"
+     },
+     "examples": [
+      {
+       "text": "«El camarero me trajo la cuenta como quien entrega un diagnóstico.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Detalle concreto» y cómo funciona?",
+       "a": "Elegir el detalle más visual de una situación. Un buen detalle vale más que una explicación."
+      },
+      {
+       "q": "Ejercicio: Describe una situación cotidiana con un único detalle muy visual.",
+       "a": "Un gesto, objeto o frase exacta."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-04-06",
+     "type": "technique",
+     "title": "«¿Os habéis fijado…?»",
+     "definition": "Arranque observacional que invita al público a reconocer algo.",
+     "explanation": "Fórmula clásica; funciona si la observación es nueva.",
+     "fields": {
+      "technique": "«¿Os habéis fijado…?»"
+     },
+     "examples": [
+      {
+       "text": "«¿Os habéis fijado en que las contraseñas ahora piden más requisitos que un trabajo?»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es ««¿Os habéis fijado…?»» y cómo funciona?",
+       "a": "Arranque observacional que invita al público a reconocer algo. Fórmula clásica; funciona si la observación es nueva."
+      },
+      {
+       "q": "Ejercicio: Escribe tres arranques «¿Os habéis fijado…?».",
+       "a": "Lo importante es la observación, no la fórmula."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-04-07",
+     "type": "technique",
+     "title": "Humor de situación",
+     "definition": "Sacar humor de lo que está pasando ahora mismo en la sala.",
+     "explanation": "Es lo más creíble porque es compartido en directo.",
+     "fields": {
+      "technique": "Humor de situación"
+     },
+     "examples": [
+      {
+       "text": "Comentar con gracia que el proyector se ha apagado justo al empezar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Humor de situación» y cómo funciona?",
+       "a": "Sacar humor de lo que está pasando ahora mismo en la sala. Es lo más creíble porque es compartido en directo."
+      },
+      {
+       "q": "Ejercicio: Piensa qué comentarías si se va la luz en una reunión.",
+       "a": "Breve, amable y relacionado con lo que todos ven."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-09-absurd",
+   "order": 7,
+   "title": "Absurdo",
+   "era": "Escribir",
+   "description": "Mundos imposibles con reglas muy serias.",
+   "affinity": [
+    "situational",
+    "punchlines",
+    "observational"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Absurdo"
+   ],
+   "cards": [
+    {
+     "uid": "hu-09-01",
+     "type": "technique",
+     "title": "Lógica seria, premisa loca",
+     "definition": "Partir de algo imposible y desarrollarlo con total coherencia.",
+     "explanation": "Solo se permite una locura: la primera. El resto debe ser razonable.",
+     "fields": {
+      "technique": "Lógica seria, premisa loca"
+     },
+     "examples": [
+      {
+       "text": "«Si las palomas pagaran alquiler, habría palomas compartiendo cornisa.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Lógica seria, premisa loca» y cómo funciona?",
+       "a": "Partir de algo imposible y desarrollarlo con total coherencia."
+      },
+      {
+       "q": "¿Cuántas cosas imposibles aceptas en la premisa?",
+       "a": "Una. Lo demás debe seguir la lógica."
+      },
+      {
+       "q": "Ejercicio: ¿Qué pasaría si los semáforos tuvieran sindicato? Da dos consecuencias.",
+       "a": "Por ejemplo, ámbar por horas extra y huelga en verde."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-09-02",
+     "type": "technique",
+     "title": "Escalada",
+     "definition": "Subir la apuesta paso a paso hasta un punto ridículo.",
+     "explanation": "Cada paso tiene que ser algo peor que el anterior y seguir siendo creíble desde dentro.",
+     "fields": {
+      "technique": "Escalada"
+     },
+     "examples": [
+      {
+       "text": "Pides sal al vecino, luego una sartén, luego la cocina, y acabas empadronado en su casa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Escalada» y cómo funciona?",
+       "a": "Subir la apuesta paso a paso hasta un punto ridículo."
+      },
+      {
+       "q": "¿Qué ocurre si saltas directamente al final?",
+       "a": "Que se pierde el camino, que es donde está la gracia."
+      },
+      {
+       "q": "Ejercicio: Escala «le presté un bolígrafo» en tres pasos.",
+       "a": "Bolígrafo, mesa y despacho: cada paso algo más grande."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-09-03",
+     "type": "technique",
+     "title": "Respuesta que no viene a cuento",
+     "definition": "Contestar con algo sin relación con la pregunta.",
+     "explanation": "Funciona en dosis pequeñas y con cara de normalidad.",
+     "fields": {
+      "technique": "Respuesta que no viene a cuento"
+     },
+     "examples": [
+      {
+       "text": "— ¿Ha llegado el informe? — Los jueves no como lentejas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Respuesta que no viene a cuento» y cómo funciona?",
+       "a": "Contestar con algo sin relación con la pregunta."
+      },
+      {
+       "q": "¿Por qué no se puede abusar?",
+       "a": "Porque sin lógica que romper deja de sorprender."
+      },
+      {
+       "q": "Ejercicio: Responde a «¿qué hora es?» de esta forma.",
+       "a": "Por ejemplo, «depende de quién pregunte y con qué zapatos»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-09-04",
+     "type": "technique",
+     "title": "Objeto fuera de lugar",
+     "definition": "Colocar en una escena normal algo que no pinta nada.",
+     "explanation": "El entorno serio hace el trabajo. Nadie en la escena debe sorprenderse.",
+     "fields": {
+      "technique": "Objeto fuera de lugar"
+     },
+     "examples": [
+      {
+       "text": "En el juzgado, el juez apaga un sonajero antes de leer la sentencia."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Objeto fuera de lugar» y cómo funciona?",
+       "a": "Colocar en una escena normal algo que no pinta nada."
+      },
+      {
+       "q": "¿Cómo deben reaccionar los presentes?",
+       "a": "Con normalidad total."
+      },
+      {
+       "q": "Ejercicio: Mete un objeto en una reunión de vecinos.",
+       "a": "Por ejemplo, el presidente dirige con un remo."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-09-05",
+     "type": "technique",
+     "title": "Burocracia ridícula",
+     "definition": "Aplicar normas y formularios a algo que no los necesita.",
+     "explanation": "Imita el lenguaje administrativo y todos reconocen el sufrimiento.",
+     "fields": {
+      "technique": "Burocracia ridícula"
+     },
+     "examples": [
+      {
+       "text": "«Para suspirar en horario laboral, rellene el impreso S-7 por triplicado.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Burocracia ridícula» y cómo funciona?",
+       "a": "Aplicar normas y formularios a algo que no los necesita."
+      },
+      {
+       "q": "¿Qué lenguaje hay que imitar?",
+       "a": "El administrativo, frío y con siglas."
+      },
+      {
+       "q": "Ejercicio: Escribe la norma para reírse en la oficina.",
+       "a": "Por ejemplo, «carcajadas de hasta tres segundos, con visto bueno»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-09-06",
+     "type": "technique",
+     "title": "Naturalidad ante lo imposible",
+     "definition": "Contar algo disparatado con voz de parte meteorológico.",
+     "explanation": "El contraste entre el hecho y el tono crea la risa.",
+     "fields": {
+      "technique": "Naturalidad ante lo imposible"
+     },
+     "examples": [
+      {
+       "text": "«Me ha vuelto a hablar la tostadora. Nada nuevo: se queja del pan.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Naturalidad ante lo imposible» y cómo funciona?",
+       "a": "Contar algo disparatado con voz de parte meteorológico."
+      },
+      {
+       "q": "¿Qué pasa si te ríes tú primero?",
+       "a": "Que avisas del disparate y pierde fuerza."
+      },
+      {
+       "q": "Ejercicio: Di «ha entrado un camello en casa» como si fuera un trámite.",
+       "a": "Por ejemplo, «ya está el camello; hoy se ha limpiado los pies»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-09-07",
+     "type": "technique",
+     "title": "Regla inventada",
+     "definition": "Presentar una norma absurda como si todo el mundo la conociera.",
+     "explanation": "Pone al otro en el papel de quien no se ha enterado.",
+     "fields": {
+      "technique": "Regla inventada"
+     },
+     "examples": [
+      {
+       "text": "«En esta casa no se dice martes después de las ocho, ya lo sabes.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Regla inventada» y cómo funciona?",
+       "a": "Presentar una norma absurda como si todo el mundo la conociera."
+      },
+      {
+       "q": "¿Qué parte convence?",
+       "a": "El «ya lo sabes»: da la norma por conocida."
+      },
+      {
+       "q": "Ejercicio: Inventa una regla para usar el ascensor.",
+       "a": "Por ejemplo, «los impares suben de espaldas»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-09-08",
+     "type": "technique",
+     "title": "Bajada en picado",
+     "definition": "Pasar de lo grandioso a lo ridículo en la misma frase.",
+     "explanation": "También se llama anticlímax. Se prepara algo solemne y se remata con una menudencia.",
+     "fields": {
+      "technique": "Bajada en picado"
+     },
+     "examples": [
+      {
+       "text": "«He visto auroras boreales, desiertos y océanos, y aún no sé doblar una sábana bajera.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Bajada en picado» y cómo funciona?",
+       "a": "Pasar de lo grandioso a lo ridículo en la misma frase."
+      },
+      {
+       "q": "¿Con qué nombre técnico se conoce?",
+       "a": "Anticlímax."
+      },
+      {
+       "q": "Ejercicio: Completa: «He conocido a reyes, a ministros y…».",
+       "a": "Algo pequeño y cercano: «y a uno que aparca a la primera»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-10-satire",
+   "order": 8,
+   "title": "Ironía, parodia y sátira",
+   "era": "Escribir",
+   "description": "Decir lo contrario, imitar y criticar con gracia.",
+   "affinity": [
+    "irony",
+    "sarcasm",
+    "social_humor"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Ironía, parodia y sátira"
+   ],
+   "cards": [
+    {
+     "uid": "hu-10-01",
+     "type": "technique",
+     "title": "Ironía dramática",
+     "definition": "Dejar que el público sepa algo que el personaje ignora.",
+     "explanation": "La tensión crece mientras esperamos que se entere.",
+     "fields": {
+      "technique": "Ironía dramática"
+     },
+     "examples": [
+      {
+       "text": "Todos vemos la tarta escondida mientras él se queja de que nadie recuerda su cumpleaños."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Ironía dramática» y cómo funciona?",
+       "a": "Dejar que el público sepa algo que el personaje ignora."
+      },
+      {
+       "q": "¿Quién sabe más, el público o el personaje?",
+       "a": "El público."
+      },
+      {
+       "q": "Ejercicio: Úsala en una anécdota tuya. ¿Qué cuentas antes?",
+       "a": "El dato que tú aún no conocías en ese momento."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-10-02",
+     "type": "technique",
+     "title": "Ironía de situación",
+     "definition": "Un resultado opuesto al que cabía esperar.",
+     "explanation": "No es mala suerte: es que el resultado contradice la intención.",
+     "fields": {
+      "technique": "Ironía de situación"
+     },
+     "examples": [
+      {
+       "text": "Se incendia la estación de bomberos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Ironía de situación» y cómo funciona?",
+       "a": "Un resultado opuesto al que cabía esperar."
+      },
+      {
+       "q": "¿Que llueva en tu boda es irónico?",
+       "a": "No. Lo sería si te casaras en el desierto para evitar la lluvia."
+      },
+      {
+       "q": "Ejercicio: Busca una con un curso de puntualidad.",
+       "a": "Por ejemplo, el profesor llega tarde."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-10-03",
+     "type": "technique",
+     "title": "Parodia",
+     "definition": "Imitar un estilo reconocible exagerando sus rasgos.",
+     "explanation": "El público debe conocer el original. Copia la forma y cambia el contenido.",
+     "fields": {
+      "technique": "Parodia"
+     },
+     "examples": [
+      {
+       "text": "Narrar cómo tu hermano friega un plato con voz de documental de leones."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Parodia» y cómo funciona?",
+       "a": "Imitar un estilo reconocible exagerando sus rasgos."
+      },
+      {
+       "q": "¿Qué hay que elegir antes de empezar?",
+       "a": "Dos o tres rasgos reconocibles del original."
+      },
+      {
+       "q": "Ejercicio: Haz un parte meteorológico de tu casa.",
+       "a": "Por ejemplo, «nubes en el baño y riesgo de discusión por la tarde»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Parodia",
+       "url": "https://es.wikipedia.org/wiki/Parodia",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-10-04",
+     "type": "technique",
+     "title": "Sátira",
+     "definition": "Usar el humor para criticar vicios o abusos.",
+     "explanation": "Lleva una opinión detrás. Si solo se burla, es burla.",
+     "fields": {
+      "technique": "Sátira"
+     },
+     "examples": [
+      {
+       "text": "Un concurso de la tele en el que gana quien consigue cita con el médico antes de curarse."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Sátira» y cómo funciona?",
+       "a": "Usar el humor para criticar vicios o abusos."
+      },
+      {
+       "q": "¿Qué diferencia hay con la parodia?",
+       "a": "La sátira critica una realidad; la parodia imita un estilo."
+      },
+      {
+       "q": "Ejercicio: Elige algo que te indigne y exagéralo un paso.",
+       "a": "La exageración debe señalar el problema real."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Sátira",
+       "url": "https://es.wikipedia.org/wiki/Sátira",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-10-05",
+     "type": "technique",
+     "title": "Falso elogio",
+     "definition": "Alabar justo lo que merece una crítica.",
+     "explanation": "El exceso de entusiasmo delata la ironía.",
+     "fields": {
+      "technique": "Falso elogio"
+     },
+     "examples": [
+      {
+       "text": "«Me encanta esta silla: a los diez minutos ya no sientes las piernas ni las preocupaciones.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Falso elogio» y cómo funciona?",
+       "a": "Alabar justo lo que merece una crítica."
+      },
+      {
+       "q": "¿Qué pista da al público?",
+       "a": "El elogio de algo claramente malo."
+      },
+      {
+       "q": "Ejercicio: Elogia un vuelo con seis horas de retraso.",
+       "a": "Por ejemplo, «seis horas para conocerme a mí mismo en un suelo frío»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-10-06",
+     "type": "technique",
+     "title": "Falsa ingenuidad",
+     "definition": "Hacerse el inocente para señalar algo evidente.",
+     "explanation": "La pregunta parece tonta y deja en evidencia la situación.",
+     "fields": {
+      "technique": "Falsa ingenuidad"
+     },
+     "examples": [
+      {
+       "text": "«Perdone, ¿la ventanilla única es una de estas siete?»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Falsa ingenuidad» y cómo funciona?",
+       "a": "Hacerse el inocente para señalar algo evidente."
+      },
+      {
+       "q": "¿Qué tono necesita?",
+       "a": "Curioso y amable, sin retintín."
+      },
+      {
+       "q": "Ejercicio: Haz una pregunta ingenua sobre un contrato de treinta páginas.",
+       "a": "Por ejemplo, «¿la versión para quien tiene hijos cuál es?»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-10-07",
+     "type": "technique",
+     "title": "Caricatura",
+     "definition": "Escoger un rasgo y agrandarlo hasta que lo ocupe todo.",
+     "explanation": "Un rasgo real. Dos ya confunden.",
+     "fields": {
+      "technique": "Caricatura"
+     },
+     "examples": [
+      {
+       "text": "Un jefe tan ahorrador que pide que las reuniones se hagan a oscuras."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Caricatura» y cómo funciona?",
+       "a": "Escoger un rasgo y agrandarlo hasta que lo ocupe todo."
+      },
+      {
+       "q": "¿Cuántos rasgos exageras?",
+       "a": "Uno."
+      },
+      {
+       "q": "Ejercicio: Caricaturiza tu propia forma de hacer la maleta.",
+       "a": "Elige un rasgo real, como llevar «por si acaso», y agrándalo."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-10-08",
+     "type": "technique",
+     "title": "Autoparodia",
+     "definition": "Exagerar tus propias manías antes de que lo haga nadie.",
+     "explanation": "Desarma y da confianza al público.",
+     "fields": {
+      "technique": "Autoparodia"
+     },
+     "examples": [
+      {
+       "text": "«Tengo un sistema para no perder las llaves: las pierdo siempre en el mismo sitio.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Autoparodia» y cómo funciona?",
+       "a": "Exagerar tus propias manías antes de que lo haga nadie."
+      },
+      {
+       "q": "¿Qué la diferencia de hundirse?",
+       "a": "Que hablas de una manía, no de tu valor como persona."
+      },
+      {
+       "q": "Ejercicio: Escribe una sobre tu relación con el despertador.",
+       "a": "Una manía concreta y una lógica absurda que la justifique."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-13-comic-stories",
+   "order": 9,
+   "title": "Historias que hacen gracia",
+   "era": "Escribir",
+   "description": "Contar anécdotas sin que nadie mire el reloj.",
+   "affinity": [
+    "storytelling",
+    "observational",
+    "comic_timing"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Historias que hacen gracia"
+   ],
+   "cards": [
+    {
+     "uid": "hu-13-01",
+     "type": "story",
+     "title": "Promesa inicial",
+     "definition": "Decir en una frase qué tipo de historia viene.",
+     "explanation": "Crea ganas de llegar al final y permite tardar un poco.",
+     "fields": {
+      "technique": "Promesa inicial"
+     },
+     "examples": [
+      {
+       "text": "«Os voy a contar cómo acabé en la boda de unos desconocidos, y en las fotos.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Promesa inicial» y cómo funciona?",
+       "a": "Decir en una frase qué tipo de historia viene."
+      },
+      {
+       "q": "¿Qué debe despertar?",
+       "a": "La pregunta «¿cómo pasó eso?»."
+      },
+      {
+       "q": "Ejercicio: Escribe la promesa de tu mejor anécdota.",
+       "a": "El resultado sorprendente sin el cómo."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-13-02",
+     "type": "story",
+     "title": "Risas por el camino",
+     "definition": "Poner pequeños remates antes del gran final.",
+     "explanation": "Una historia larga con un solo chiste al final es una apuesta peligrosa.",
+     "fields": {
+      "technique": "Risas por el camino"
+     },
+     "examples": [
+      {
+       "text": "De camino al aeropuerto ya han pasado el taxista filósofo y la maleta que habla."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Risas por el camino» y cómo funciona?",
+       "a": "Poner pequeños remates antes del gran final."
+      },
+      {
+       "q": "¿Cada cuánto conviene una risa?",
+       "a": "Cada pocas frases."
+      },
+      {
+       "q": "Ejercicio: Busca dos detalles graciosos en mitad de tu anécdota.",
+       "a": "Personajes, objetos o frases reales que ya tenían gracia."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-13-03",
+     "type": "story",
+     "title": "Tiempo comprimido",
+     "definition": "Saltarse lo que no importa y frenar en lo que sí.",
+     "explanation": "Dos horas caben en «dos horas después». Diez segundos pueden ocupar un minuto.",
+     "fields": {
+      "technique": "Tiempo comprimido"
+     },
+     "examples": [
+      {
+       "text": "«Tres bares más tarde…» y luego, muy despacio, la cara del camarero."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Tiempo comprimido» y cómo funciona?",
+       "a": "Saltarse lo que no importa y frenar en lo que sí."
+      },
+      {
+       "q": "¿Dónde te detienes?",
+       "a": "En el instante del desastre o de la decisión."
+      },
+      {
+       "q": "Ejercicio: Resume el viaje de tu anécdota en cuatro palabras.",
+       "a": "Por ejemplo, «seis horas de autobús»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-13-04",
+     "type": "story",
+     "title": "Voces",
+     "definition": "Dar a cada personaje una forma de hablar mínima y clara.",
+     "explanation": "Basta un cambio de ritmo o de tono. No hace falta imitar.",
+     "fields": {
+      "technique": "Voces"
+     },
+     "examples": [
+      {
+       "text": "Tu madre habla deprisa y sin pausas; el policía, despacio y mirando la libreta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Voces» y cómo funciona?",
+       "a": "Dar a cada personaje una forma de hablar mínima y clara."
+      },
+      {
+       "q": "¿Cuántos personajes con voz caben en una anécdota?",
+       "a": "Dos o tres."
+      },
+      {
+       "q": "Ejercicio: Define a dos personas de tu historia con un rasgo de voz.",
+       "a": "Ritmo, volumen o una palabra que repiten."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-13-05",
+     "type": "story",
+     "title": "Tu error en el centro",
+     "definition": "Ser tú quien mete la pata y no quien tiene razón.",
+     "explanation": "Cae mejor quien pierde que quien presume.",
+     "fields": {
+      "technique": "Tu error en el centro"
+     },
+     "examples": [
+      {
+       "text": "«Saludé con dos besos al que venía a revisar el gas.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Tu error en el centro» y cómo funciona?",
+       "a": "Ser tú quien mete la pata y no quien tiene razón."
+      },
+      {
+       "q": "¿Por qué aburre la anécdota en la que ganas?",
+       "a": "Porque suena a presumir y no hay tensión."
+      },
+      {
+       "q": "Ejercicio: Da la vuelta a una historia en la que quedabas bien.",
+       "a": "Busca qué no viste, qué creíste o qué hiciste mal."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-13-06",
+     "type": "story",
+     "title": "Desgracias en cadena",
+     "definition": "Que cada intento de arreglarlo lo empeore.",
+     "explanation": "La lógica debe verse: cada paso fue una mala idea razonable.",
+     "fields": {
+      "technique": "Desgracias en cadena"
+     },
+     "examples": [
+      {
+       "text": "Se mancha la camisa, la lavo, la seco en el horno y ahora huele a pizza la boda entera."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Desgracias en cadena» y cómo funciona?",
+       "a": "Que cada intento de arreglarlo lo empeore."
+      },
+      {
+       "q": "¿Qué une los desastres?",
+       "a": "Que cada uno nace de intentar arreglar el anterior."
+      },
+      {
+       "q": "Ejercicio: Continúa: «se me cayó el móvil al váter…».",
+       "a": "Un arreglo razonable que complique más las cosas."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-13-07",
+     "type": "story",
+     "title": "Verdad improbable",
+     "definition": "Conservar el detalle real que nadie inventaría.",
+     "explanation": "Suele ser lo mejor de la anécdota y lo que primero se olvida contar.",
+     "fields": {
+      "technique": "Verdad improbable"
+     },
+     "examples": [
+      {
+       "text": "«Y el cura llevaba unas chanclas con luces.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Verdad improbable» y cómo funciona?",
+       "a": "Conservar el detalle real que nadie inventaría."
+      },
+      {
+       "q": "¿Cómo reconoces ese detalle?",
+       "a": "Porque al contarlo te preguntan «¿en serio?»."
+      },
+      {
+       "q": "Ejercicio: Encuentra el de tu última anécdota.",
+       "a": "Una marca, una prenda, una frase literal o una hora absurda."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-13-08",
+     "type": "story",
+     "title": "Final que vuelve",
+     "definition": "Cerrar recuperando algo del principio con otro sentido.",
+     "explanation": "Da la sensación de que todo estaba planeado.",
+     "fields": {
+      "technique": "Final que vuelve"
+     },
+     "examples": [
+      {
+       "text": "Empezaste diciendo que odias los disfraces y terminas firmando el contrato vestido de gamba."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Final que vuelve» y cómo funciona?",
+       "a": "Cerrar recuperando algo del principio con otro sentido."
+      },
+      {
+       "q": "¿Qué hay que plantar al principio?",
+       "a": "El detalle que volverá."
+      },
+      {
+       "q": "Ejercicio: Elige un objeto de tu historia para cerrar.",
+       "a": "Uno que aparezca al inicio sin llamar la atención."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-12-monologue",
+   "order": 10,
+   "title": "Escribir un monólogo",
+   "era": "Escribir",
+   "description": "Del cuaderno al escenario.",
+   "affinity": [
+    "punchlines",
+    "comic_timing",
+    "observational"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Escribir un monólogo"
+   ],
+   "cards": [
+    {
+     "uid": "hu-12-01",
+     "type": "technique",
+     "title": "Libreta de rarezas",
+     "definition": "Apuntar en el momento lo que te extraña, te molesta o te da vergüenza.",
+     "explanation": "El material nace de lo que te pasa, no de sentarse a ser gracioso.",
+     "fields": {
+      "technique": "Libreta de rarezas"
+     },
+     "examples": [
+      {
+       "text": "Nota de hoy: «en el súper hay una caja rápida y siempre está cerrada»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Libreta de rarezas» y cómo funciona?",
+       "a": "Apuntar en el momento lo que te extraña, te molesta o te da vergüenza."
+      },
+      {
+       "q": "¿Qué tres emociones buscas?",
+       "a": "Extrañeza, molestia y vergüenza."
+      },
+      {
+       "q": "Ejercicio: Escribe tres cosas que te hayan chirriado hoy.",
+       "a": "Vale cualquier detalle concreto, sin intentar que haga gracia todavía."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-12-02",
+     "type": "technique",
+     "title": "Premisa con opinión",
+     "definition": "Unir el tema a una actitud: qué te parece y por qué.",
+     "explanation": "«Los hoteles» es un tema; «los hoteles me tratan como a un ladrón de toallas» es una premisa.",
+     "fields": {
+      "technique": "Premisa con opinión"
+     },
+     "examples": [
+      {
+       "text": "«Me da miedo la gente que no usa almohada: ¿qué más oculta?»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Premisa con opinión» y cómo funciona?",
+       "a": "Unir el tema a una actitud: qué te parece y por qué."
+      },
+      {
+       "q": "¿Qué le falta a «hoy quiero hablar de los gatos»?",
+       "a": "Una actitud."
+      },
+      {
+       "q": "Ejercicio: Convierte «el gimnasio» en premisa.",
+       "a": "Añade qué sientes: «el gimnasio me hace sentir que pago por pedir perdón»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-12-03",
+     "type": "technique",
+     "title": "Diez remates",
+     "definition": "Escribir muchos finales para la misma premisa y quedarse con uno.",
+     "explanation": "Los tres primeros se le ocurren a todo el mundo. Lo bueno suele venir después.",
+     "fields": {
+      "technique": "Diez remates"
+     },
+     "examples": [
+      {
+       "text": "Para «mi casa es pequeña»: el eco, el sofá, la visita, el horno, la sombra…"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Diez remates» y cómo funciona?",
+       "a": "Escribir muchos finales para la misma premisa y quedarse con uno."
+      },
+      {
+       "q": "¿Por qué no te quedas con el primero?",
+       "a": "Porque suele ser el más previsible."
+      },
+      {
+       "q": "Ejercicio: Escribe cinco finales para «mi vecino canta».",
+       "a": "Cuenta cuántos son distintos entre sí y tira los dos primeros."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-12-04",
+     "type": "technique",
+     "title": "Enlace entre bloques",
+     "definition": "Pasar de un tema a otro sin que se note la costura.",
+     "explanation": "Sirve una palabra común, una pregunta o una causa.",
+     "fields": {
+      "technique": "Enlace entre bloques"
+     },
+     "examples": [
+      {
+       "text": "«…y así perdí el tren. Que por cierto, los trenes: ¿por qué anuncian el retraso contentos?»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Enlace entre bloques» y cómo funciona?",
+       "a": "Pasar de un tema a otro sin que se note la costura."
+      },
+      {
+       "q": "Da tres formas de enlazar.",
+       "a": "Palabra común, pregunta y causa."
+      },
+      {
+       "q": "Ejercicio: Enlaza «la playa» con «mi jefe».",
+       "a": "Por ejemplo, «los dos te dejan arena donde no debe»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-12-05",
+     "type": "technique",
+     "title": "Abrir fuerte",
+     "definition": "Empezar con uno de tus mejores chistes, corto y rápido.",
+     "explanation": "El público se pregunta si estás en buenas manos. Contéstale pronto.",
+     "fields": {
+      "technique": "Abrir fuerte"
+     },
+     "examples": [
+      {
+       "text": "«Buenas noches. Soy el teléfono que ha llamado su madre esta tarde.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Abrir fuerte» y cómo funciona?",
+       "a": "Empezar con uno de tus mejores chistes, corto y rápido."
+      },
+      {
+       "q": "¿Cuánto debería tardar la primera risa?",
+       "a": "Unos segundos."
+      },
+      {
+       "q": "Ejercicio: ¿Cuál de tus chistes es el más corto que funciona?",
+       "a": "Ese es candidato a abrir."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-12-06",
+     "type": "technique",
+     "title": "Cerrar con lo mejor",
+     "definition": "Guardar para el final lo que más risa da.",
+     "explanation": "Lo último es lo que se recuerda. Si puedes, recupera algo del principio.",
+     "fields": {
+      "technique": "Cerrar con lo mejor"
+     },
+     "examples": [
+      {
+       "text": "Terminas volviendo a la jirafa de la primera historia, que ahora es tu casera."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Cerrar con lo mejor» y cómo funciona?",
+       "a": "Guardar para el final lo que más risa da."
+      },
+      {
+       "q": "¿Dónde colocas tu segundo mejor chiste?",
+       "a": "Al principio."
+      },
+      {
+       "q": "Ejercicio: Ordena: flojo, muy bueno, bueno.",
+       "a": "Bueno, flojo, muy bueno."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-12-07",
+     "type": "technique",
+     "title": "Podar",
+     "definition": "Quitar toda palabra que no lleve a la risa.",
+     "explanation": "Cada palabra de más da tiempo a adivinar el final.",
+     "fields": {
+      "technique": "Podar"
+     },
+     "examples": [
+      {
+       "text": "De «el otro día estaba yo en casa tranquilamente» a «ayer, en casa»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Podar» y cómo funciona?",
+       "a": "Quitar toda palabra que no lleve a la risa."
+      },
+      {
+       "q": "¿Qué palabras caen primero?",
+       "a": "Los rellenos y las explicaciones."
+      },
+      {
+       "q": "Ejercicio: Recorta: «Mi abuela, que es una señora muy mayor, tiene un móvil».",
+       "a": "«Mi abuela tiene móvil»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-12-08",
+     "type": "technique",
+     "title": "Probar y anotar",
+     "definition": "Decir el material ante gente y marcar dónde se ríen.",
+     "explanation": "En papel todo parece gracioso. El público decide.",
+     "fields": {
+      "technique": "Probar y anotar"
+     },
+     "examples": [
+      {
+       "text": "Grabas cinco minutos y descubres que la risa llega en una frase que no era el remate."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Probar y anotar» y cómo funciona?",
+       "a": "Decir el material ante gente y marcar dónde se ríen."
+      },
+      {
+       "q": "¿Qué apuntas después de probar?",
+       "a": "Dónde se rieron, dónde no y qué dijiste exactamente."
+      },
+      {
+       "q": "Ejercicio: ¿Qué haces si se ríen en un sitio inesperado?",
+       "a": "Terminar ahí el chiste."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-17-workshop",
+   "order": 11,
+   "title": "Taller: desmonta estos chistes",
+   "era": "Escribir",
+   "description": "Ocho chistes para ver el mecanismo y escribir tu versión.",
+   "affinity": [
+    "punchlines",
+    "wordplay",
+    "observational"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Taller: desmonta estos chistes"
+   ],
+   "cards": [
+    {
+     "uid": "hu-17-01",
+     "type": "joke",
+     "title": "El gimnasio",
+     "definition": "Chiste de expectativa rota sobre los propósitos.",
+     "explanation": "Suponemos que quien se apunta va. El remate revela que solo ha pagado.",
+     "fields": {
+      "technique": "Misdirection",
+      "setup": "En enero me apunté al gimnasio.",
+      "punchline": "Este año a ver si voy."
+     },
+     "examples": [
+      {
+       "text": "«En enero me apunté al gimnasio. Este año a ver si voy.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Cómo remata el chiste «En enero me apunté al gimnasio.»?",
+       "a": "Este año a ver si voy."
+      },
+      {
+       "q": "¿Qué suposición se rompe?",
+       "a": "Que apuntarse implica ir."
+      },
+      {
+       "q": "Ejercicio: Escribe otro final para «en enero me apunté a inglés».",
+       "a": "Debe romper la misma suposición con otra imagen."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-17-02",
+     "type": "joke",
+     "title": "El GPS",
+     "definition": "Chiste de personificación.",
+     "explanation": "La máquina tiene paciencia humana, y se le acaba.",
+     "fields": {
+      "technique": "Personificación",
+      "setup": "Mi GPS ya no dice «recalculando».",
+      "punchline": "Suspira."
+     },
+     "examples": [
+      {
+       "text": "«Mi GPS ya no dice “recalculando”. Suspira.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Cómo remata el chiste «Mi GPS ya no dice «recalculando».»?",
+       "a": "Suspira."
+      },
+      {
+       "q": "¿Qué rasgo humano recibe la máquina?",
+       "a": "El hartazgo."
+      },
+      {
+       "q": "Ejercicio: Haz que otro aparato pierda la paciencia.",
+       "a": "Elige un sonido humano: resoplar, carraspear o callarse."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-17-03",
+     "type": "joke",
+     "title": "La dieta",
+     "definition": "Chiste de regla de tres.",
+     "explanation": "Dos alimentos razonables crean el patrón y el tercero lo rompe.",
+     "fields": {
+      "technique": "Regla de tres",
+      "setup": "Mi dieta es sencilla: fruta, verdura…",
+      "punchline": "y lo que haya cuando nadie mira."
+     },
+     "examples": [
+      {
+       "text": "«Mi dieta es sencilla: fruta, verdura y lo que haya cuando nadie mira.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Cómo remata el chiste «Mi dieta es sencilla: fruta, verdura…»?",
+       "a": "y lo que haya cuando nadie mira."
+      },
+      {
+       "q": "¿Cuál de los tres elementos hace el chiste?",
+       "a": "El tercero."
+      },
+      {
+       "q": "Ejercicio: Escribe tu propia rutina de deporte en tres partes.",
+       "a": "Dos normales y una tercera que confiesa la verdad."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-17-04",
+     "type": "joke",
+     "title": "La cita",
+     "definition": "Chiste de falsa interpretación.",
+     "explanation": "Una frase con dos lecturas y el remate elige la mala.",
+     "fields": {
+      "technique": "Doble sentido",
+      "setup": "En la primera cita me dijo que quería algo serio.",
+      "punchline": "Le enseñé mi declaración de la renta."
+     },
+     "examples": [
+      {
+       "text": "«En la primera cita me dijo que quería algo serio. Le enseñé mi declaración de la renta.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Cómo remata el chiste «En la primera cita me dijo que quería algo serio.»?",
+       "a": "Le enseñé mi declaración de la renta."
+      },
+      {
+       "q": "¿Qué dos lecturas tiene «algo serio»?",
+       "a": "Una relación formal y un asunto aburrido o grave."
+      },
+      {
+       "q": "Ejercicio: Haz lo mismo con «necesito espacio».",
+       "a": "Usa la lectura literal: metros, armario o trastero."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-17-05",
+     "type": "joke",
+     "title": "El piso",
+     "definition": "Chiste de exageración.",
+     "explanation": "Parte de una verdad que todos conocen y la lleva a un imposible.",
+     "fields": {
+      "technique": "Exageración",
+      "setup": "Mi piso es tan pequeño",
+      "punchline": "que para cambiar de idea tengo que salir al rellano."
+     },
+     "examples": [
+      {
+       "text": "«Mi piso es tan pequeño que para cambiar de idea tengo que salir al rellano.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Cómo remata el chiste «Mi piso es tan pequeño»?",
+       "a": "que para cambiar de idea tengo que salir al rellano."
+      },
+      {
+       "q": "¿Cuál es la verdad de partida?",
+       "a": "Que hay pisos diminutos."
+      },
+      {
+       "q": "Ejercicio: Exagera lo caro que es algo con «tan… que…».",
+       "a": "El extremo debe ser imposible y muy visual."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-17-06",
+     "type": "joke",
+     "title": "El abuelo y el móvil",
+     "definition": "Chiste de cambio de papeles.",
+     "explanation": "Esperamos que el mayor no entienda y resulta que quien no entiende es el joven.",
+     "fields": {
+      "technique": "Inversión",
+      "setup": "Le expliqué a mi abuelo qué es la nube.",
+      "punchline": "Me preguntó qué tarifa me cobran por guardar mis fotos en el ordenador de otro."
+     },
+     "examples": [
+      {
+       "text": "«Le expliqué a mi abuelo qué es la nube. Me preguntó qué tarifa me cobran por guardar mis fotos en el ordenador de otro.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Cómo remata el chiste «Le expliqué a mi abuelo qué es la nube.»?",
+       "a": "Me preguntó qué tarifa me cobran por guardar mis fotos en el ordenador de otro."
+      },
+      {
+       "q": "¿Qué papel se invierte?",
+       "a": "Quién explica y quién entiende."
+      },
+      {
+       "q": "Ejercicio: Inviértelo entre un niño y un profesor.",
+       "a": "El que debía saber queda en evidencia."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-17-07",
+     "type": "joke",
+     "title": "El incendio",
+     "definition": "Chiste de quitar importancia.",
+     "explanation": "El hecho es enorme y la reacción, mínima.",
+     "fields": {
+      "technique": "Understatement",
+      "setup": "Se ha quemado la cocina.",
+      "punchline": "Por el lado bueno, ya no hay que fregar."
+     },
+     "examples": [
+      {
+       "text": "«Se ha quemado la cocina. Por el lado bueno, ya no hay que fregar.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Cómo remata el chiste «Se ha quemado la cocina.»?",
+       "a": "Por el lado bueno, ya no hay que fregar."
+      },
+      {
+       "q": "¿Qué desproporción hace gracia?",
+       "a": "Una pérdida enorme frente a una ventaja ridícula."
+      },
+      {
+       "q": "Ejercicio: Busca el lado bueno de perder el último tren.",
+       "a": "Una ventaja pequeña y dicha en serio."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-17-08",
+     "type": "joke",
+     "title": "El curso de mindfulness",
+     "definition": "Chiste de contradicción interna.",
+     "explanation": "La actitud del personaje niega lo que dice querer.",
+     "fields": {
+      "technique": "Contraste",
+      "setup": "Hago mindfulness en doble velocidad,",
+      "punchline": "que tengo prisa."
+     },
+     "examples": [
+      {
+       "text": "«Hago mindfulness en doble velocidad, que tengo prisa.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Cómo remata el chiste «Hago mindfulness en doble velocidad,»?",
+       "a": "que tengo prisa."
+      },
+      {
+       "q": "¿Qué contradicción contiene?",
+       "a": "Buscar calma con prisa."
+      },
+      {
+       "q": "Ejercicio: Escribe una contradicción sobre ahorrar.",
+       "a": "Alguien que gasta para ahorrar."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-05-timing",
+   "order": 12,
+   "title": "Timing y entrega",
+   "era": "Actuar e improvisar",
+   "description": "Cómo decir el chiste: pausas, orden y gesto.",
+   "affinity": [
+    "comic_timing",
+    "punchlines"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "05 · Timing y entrega"
+   ],
+   "cards": [
+    {
+     "uid": "hu-05-01",
+     "type": "technique",
+     "title": "Pausa antes del remate",
+     "definition": "Un silencio breve justo antes de la palabra clave.",
+     "explanation": "Deja que el público formule la suposición que vas a romper.",
+     "fields": {
+      "technique": "Pausa antes del remate"
+     },
+     "examples": [
+      {
+       "text": "«Y entonces mi jefe dijo… [pausa] …que era una idea genial. La mía. La del año pasado.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Pausa antes del remate» y cómo funciona?",
+       "a": "Un silencio breve justo antes de la palabra clave. Deja que el público formule la suposición que vas a romper."
+      },
+      {
+       "q": "Ejercicio: Practica en voz alta un chiste con y sin pausa y compara.",
+       "a": "La pausa debe ser corta: un latido."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-05-02",
+     "type": "technique",
+     "title": "Palabra clave al final",
+     "definition": "Colocar la palabra que provoca la risa en la última posición.",
+     "explanation": "Si va antes, la risa llega a mitad de frase y se pierde lo que sigue.",
+     "fields": {
+      "technique": "Palabra clave al final"
+     },
+     "examples": [
+      {
+       "text": "Mejor «…y me trajo flores. De plástico.» que «…y me trajo flores de plástico.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Palabra clave al final» y cómo funciona?",
+       "a": "Colocar la palabra que provoca la risa en la última posición. Si va antes, la risa llega a mitad de frase y se pierde lo que sigue."
+      },
+      {
+       "q": "Ejercicio: Reordena un chiste para que la palabra clave quede al final.",
+       "a": "La sorpresa debe ser lo último que se oye."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-05-03",
+     "type": "technique",
+     "title": "Act-out",
+     "definition": "Interpretar físicamente al personaje en lugar de describirlo.",
+     "explanation": "Mostrar es más gracioso que contar.",
+     "fields": {
+      "technique": "Act-out"
+     },
+     "examples": [
+      {
+       "text": "Imitar el gesto del jefe en vez de decir «puso cara rara»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Act-out» y cómo funciona?",
+       "a": "Interpretar físicamente al personaje en lugar de describirlo. Mostrar es más gracioso que contar."
+      },
+      {
+       "q": "Ejercicio: Cuenta una anécdota imitando a uno de los personajes.",
+       "a": "Gesto y voz breves, sin exagerar todo."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-05-04",
+     "type": "technique",
+     "title": "Ritmo",
+     "definition": "Alternar frases cortas y pausas para guiar la atención.",
+     "explanation": "Los remates suelen ser más cortos que los setups.",
+     "fields": {
+      "technique": "Ritmo"
+     },
+     "examples": [
+      {
+       "text": "Setup en dos frases, remate en tres palabras."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Ritmo» y cómo funciona?",
+       "a": "Alternar frases cortas y pausas para guiar la atención. Los remates suelen ser más cortos que los setups."
+      },
+      {
+       "q": "Ejercicio: Cronometra un chiste tuyo y recorta el remate.",
+       "a": "Remate breve y tajante."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-05-05",
+     "type": "technique",
+     "title": "Cortar lo que sobra",
+     "definition": "Eliminar lo que no aporta a la expectativa o a la sorpresa.",
+     "explanation": "Edición cómica: menos es más.",
+     "fields": {
+      "technique": "Cortar lo que sobra"
+     },
+     "examples": [
+      {
+       "text": "Quitar «bueno, no sé, el caso es que…»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Cortar lo que sobra» y cómo funciona?",
+       "a": "Eliminar lo que no aporta a la expectativa o a la sorpresa. Edición cómica: menos es más."
+      },
+      {
+       "q": "Ejercicio: Graba un chiste y elimina todas las muletillas.",
+       "a": "Quédate solo con lo necesario."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-05-06",
+     "type": "technique",
+     "title": "No reírse antes",
+     "definition": "No anticipar la gracia con tu propia risa o tono.",
+     "explanation": "Si avisas de que viene algo gracioso, se pierde la sorpresa.",
+     "fields": {
+      "technique": "No reírse antes"
+     },
+     "examples": [
+      {
+       "text": "Contar el setup con seriedad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «No reírse antes» y cómo funciona?",
+       "a": "No anticipar la gracia con tu propia risa o tono. Si avisas de que viene algo gracioso, se pierde la sorpresa."
+      },
+      {
+       "q": "Ejercicio: Cuenta un chiste a alguien sin sonreír hasta después del remate.",
+       "a": "Tono neutro hasta el final."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-05-07",
+     "type": "technique",
+     "title": "Dejar respirar la risa",
+     "definition": "Esperar a que la risa baje antes de seguir.",
+     "explanation": "Si hablas encima, el público deja de reír para oír.",
+     "fields": {
+      "technique": "Dejar respirar la risa"
+     },
+     "examples": [
+      {
+       "text": "Esperar un segundo tras la risa antes del tag."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Dejar respirar la risa» y cómo funciona?",
+       "a": "Esperar a que la risa baje antes de seguir. Si hablas encima, el público deja de reír para oír."
+      },
+      {
+       "q": "Ejercicio: En tu próxima anécdota, espera tras la primera risa.",
+       "a": "Continúa cuando la risa empiece a bajar."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-06-improv",
+   "order": 13,
+   "title": "Improvisación",
+   "era": "Actuar e improvisar",
+   "description": "Técnicas de improvisación teatral para el humor espontáneo.",
+   "affinity": [
+    "improvisation",
+    "situational",
+    "social_humor"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "06 · Improvisación"
+   ],
+   "cards": [
+    {
+     "uid": "hu-06-01",
+     "type": "improv_exercise",
+     "title": "«Sí, y…»",
+     "definition": "Aceptar lo que propone el otro y añadir algo.",
+     "explanation": "Principio central de la improvisación teatral: construir en vez de bloquear.",
+     "fields": {
+      "technique": "«Sí, y…»"
+     },
+     "examples": [
+      {
+       "text": "—Qué frío hace en esta nave. —Sí, y el capitán ha vendido la calefacción."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es ««Sí, y…»» y cómo funciona?",
+       "a": "Aceptar lo que propone el otro y añadir algo. Principio central de la improvisación teatral: construir en vez de bloquear."
+      },
+      {
+       "q": "Ejercicio: Practica 5 minutos de conversación en la que todo empiece por «sí, y…».",
+       "a": "Aceptar y añadir un detalle nuevo cada vez."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-06-02",
+     "type": "improv_exercise",
+     "title": "Escuchar de verdad",
+     "definition": "Responder a lo que el otro ha dicho, no a lo que tenías preparado.",
+     "explanation": "La gracia en improvisación sale de la relación, no de los chistes preparados.",
+     "fields": {
+      "technique": "Escuchar de verdad"
+     },
+     "examples": [
+      {
+       "text": "Usar la última palabra del compañero para empezar tu frase."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Escuchar de verdad» y cómo funciona?",
+       "a": "Responder a lo que el otro ha dicho, no a lo que tenías preparado. La gracia en improvisación sale de la relación, no de los chistes preparados."
+      },
+      {
+       "q": "Ejercicio: Conversa empezando cada frase con la última palabra del otro.",
+       "a": "Obliga a escuchar hasta el final."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-06-03",
+     "type": "improv_exercise",
+     "title": "Aceptar la oferta",
+     "definition": "Tratar todo lo que dice el otro como una realidad de la escena.",
+     "explanation": "Negar la oferta («no, esto no es una nave») detiene la escena.",
+     "fields": {
+      "technique": "Aceptar la oferta"
+     },
+     "examples": [
+      {
+       "text": "Si te llaman «doctor», eres doctor."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Aceptar la oferta» y cómo funciona?",
+       "a": "Tratar todo lo que dice el otro como una realidad de la escena. Negar la oferta («no, esto no es una nave») detiene la escena."
+      },
+      {
+       "q": "Ejercicio: Juega una escena en la que no puedas negar nada.",
+       "a": "Acepta y desarrolla."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-06-04",
+     "type": "improv_exercise",
+     "title": "Estatus",
+     "definition": "Quién domina y quién se somete en una escena.",
+     "explanation": "Los cambios de estatus son fuente de humor.",
+     "fields": {
+      "technique": "Estatus"
+     },
+     "examples": [
+      {
+       "text": "El becario que da órdenes al director con total seguridad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Estatus» y cómo funciona?",
+       "a": "Quién domina y quién se somete en una escena. Los cambios de estatus son fuente de humor."
+      },
+      {
+       "q": "Ejercicio: Interpreta una escena con estatus alto y luego bajo.",
+       "a": "Cambia postura, mirada y ritmo."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-06-05",
+     "type": "improv_exercise",
+     "title": "Ser específico",
+     "definition": "Dar nombres, lugares y detalles concretos en la escena.",
+     "explanation": "Lo concreto da material al compañero.",
+     "fields": {
+      "technique": "Ser específico"
+     },
+     "examples": [
+      {
+       "text": "No «un pueblo», sino «Villaconejos, en la fiesta del melón»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Ser específico» y cómo funciona?",
+       "a": "Dar nombres, lugares y detalles concretos en la escena. Lo concreto da material al compañero."
+      },
+      {
+       "q": "Ejercicio: Inventa una escena con tres detalles concretos en la primera frase.",
+       "a": "Nombre, lugar y objeto concretos."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-06-06",
+     "type": "improv_exercise",
+     "title": "Seguir el error",
+     "definition": "Convertir una equivocación en parte de la escena.",
+     "explanation": "El público disfruta cuando el error se integra.",
+     "fields": {
+      "technique": "Seguir el error"
+     },
+     "examples": [
+      {
+       "text": "Decir «Madrid» por error en Roma y justificar que Roma tiene un barrio llamado Madrid."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Seguir el error» y cómo funciona?",
+       "a": "Convertir una equivocación en parte de la escena. El público disfruta cuando el error se integra."
+      },
+      {
+       "q": "Ejercicio: Equivócate a propósito y justifícalo dentro de la escena.",
+       "a": "Integra el error con lógica."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    },
+    {
+     "uid": "hu-06-07",
+     "type": "improv_exercise",
+     "title": "Hacer quedar bien al compañero",
+     "definition": "Priorizar que la otra persona brille.",
+     "explanation": "Convención de la improvisación: la escena mejora para ambos.",
+     "fields": {
+      "technique": "Hacer quedar bien al compañero"
+     },
+     "examples": [
+      {
+       "text": "Dar al compañero la línea para el remate."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Hacer quedar bien al compañero» y cómo funciona?",
+       "a": "Priorizar que la otra persona brille. Convención de la improvisación: la escena mejora para ambos."
+      },
+      {
+       "q": "Ejercicio: En una escena, prepara el remate para que lo diga otro.",
+       "a": "Deja huecos y ofertas claras."
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia.",
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-11-characters",
+   "order": 14,
+   "title": "Personajes y sketch",
+   "era": "Actuar e improvisar",
+   "description": "Montar una escena cómica que avance.",
+   "affinity": [
+    "situational",
+    "storytelling",
+    "improvisation"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Personajes y sketch"
+   ],
+   "cards": [
+    {
+     "uid": "hu-11-01",
+     "type": "technique",
+     "title": "Juego de la escena",
+     "definition": "Encontrar lo raro de la situación y repetirlo subiendo de nivel.",
+     "explanation": "Un sketch gira sobre una sola idea cómica, no sobre diez.",
+     "fields": {
+      "technique": "Juego de la escena"
+     },
+     "examples": [
+      {
+       "text": "Un camarero que pide perdón por todo, incluso por cosas que ha hecho el cliente."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Juego de la escena» y cómo funciona?",
+       "a": "Encontrar lo raro de la situación y repetirlo subiendo de nivel."
+      },
+      {
+       "q": "¿Cuántas ideas cómicas sostiene un sketch corto?",
+       "a": "Una, con variaciones."
+      },
+      {
+       "q": "Ejercicio: Define el juego: una tienda donde…",
+       "a": "Algo raro y repetible: «donde el cliente tiene que convencer al dependiente»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-11-02",
+     "type": "technique",
+     "title": "El serio",
+     "definition": "Dar a un personaje el papel de quien reacciona como el público.",
+     "explanation": "Sin alguien normal no se nota lo raro. Su paciencia también tiene gracia.",
+     "fields": {
+      "technique": "El serio"
+     },
+     "examples": [
+      {
+       "text": "Uno insiste en facturar una nevera como equipaje de mano y la otra lee la norma en voz baja."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «El serio» y cómo funciona?",
+       "a": "Dar a un personaje el papel de quien reacciona como el público."
+      },
+      {
+       "q": "¿Para qué sirve el personaje serio?",
+       "a": "Para marcar lo normal y que lo raro destaque."
+      },
+      {
+       "q": "Ejercicio: ¿Quién sería el serio en una sesión de espiritismo por videollamada?",
+       "a": "Quien intenta que todos apaguen el micro."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-11-03",
+     "type": "technique",
+     "title": "Rasgo dominante",
+     "definition": "Dar al personaje una sola obsesión que decide todo lo que hace.",
+     "explanation": "Sabes qué hará en cualquier situación, y eso genera escenas.",
+     "fields": {
+      "technique": "Rasgo dominante"
+     },
+     "examples": [
+      {
+       "text": "Un hombre que lo compara todo con su viaje a Albacete."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Rasgo dominante» y cómo funciona?",
+       "a": "Dar al personaje una sola obsesión que decide todo lo que hace."
+      },
+      {
+       "q": "¿Cómo sabes si el rasgo sirve?",
+       "a": "Si puedes meterlo en un funeral, una boda y un ascensor y siempre pasa algo."
+      },
+      {
+       "q": "Ejercicio: Lleva al del ejemplo a una boda.",
+       "a": "Compara a la novia, el arroz y el cura con Albacete."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-11-04",
+     "type": "technique",
+     "title": "Choque de mundos",
+     "definition": "Juntar a dos personas con reglas opuestas en el mismo sitio.",
+     "explanation": "El conflicto sale solo porque los dos creen tener razón.",
+     "fields": {
+      "technique": "Choque de mundos"
+     },
+     "examples": [
+      {
+       "text": "Un instructor militar da clase de meditación."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Choque de mundos» y cómo funciona?",
+       "a": "Juntar a dos personas con reglas opuestas en el mismo sitio."
+      },
+      {
+       "q": "¿Por qué los dos deben tener razón a su manera?",
+       "a": "Porque si uno es tonto, no hay conflicto interesante."
+      },
+      {
+       "q": "Ejercicio: Pon a un crítico gastronómico en un sitio.",
+       "a": "Por ejemplo, en un cumpleaños infantil con ganchitos."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-11-05",
+     "type": "technique",
+     "title": "Cambio de poder",
+     "definition": "Invertir quién manda durante la escena.",
+     "explanation": "Se disfruta más si es poco a poco y nadie lo menciona.",
+     "fields": {
+      "technique": "Cambio de poder"
+     },
+     "examples": [
+      {
+       "text": "La becaria empieza trayendo el café y termina aprobando las vacaciones del director."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Cambio de poder» y cómo funciona?",
+       "a": "Invertir quién manda durante la escena."
+      },
+      {
+       "q": "¿Qué lo hace más divertido, un cambio brusco o gradual?",
+       "a": "Gradual, casi sin que lo noten."
+      },
+      {
+       "q": "Ejercicio: Hazlo entre un perro y su dueño.",
+       "a": "El dueño acaba pidiendo permiso para subir al sofá."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-11-06",
+     "type": "technique",
+     "title": "Punto ciego",
+     "definition": "Que el personaje no vea algo que todos los demás ven.",
+     "explanation": "Cuanto más seguro está, más gracia tiene.",
+     "fields": {
+      "technique": "Punto ciego"
+     },
+     "examples": [
+      {
+       "text": "«Yo no interrumpo nunca. Lo que pasa es que la gente habla mientras yo hablo.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Punto ciego» y cómo funciona?",
+       "a": "Que el personaje no vea algo que todos los demás ven."
+      },
+      {
+       "q": "¿Qué debe creer el personaje?",
+       "a": "Que él es la excepción."
+      },
+      {
+       "q": "Ejercicio: Escribe la frase de alguien tacaño que se cree generoso.",
+       "a": "Por ejemplo, «yo siempre invito; lo que no hago es pagar»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-11-07",
+     "type": "technique",
+     "title": "Entrada tarde, salida pronto",
+     "definition": "Empezar la escena con el problema en marcha y cortar en lo más alto.",
+     "explanation": "Las presentaciones y las despedidas casi nunca hacen gracia.",
+     "fields": {
+      "technique": "Entrada tarde, salida pronto"
+     },
+     "examples": [
+      {
+       "text": "Primera frase del sketch: «Entonces, ¿la jirafa la paga usted?»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Entrada tarde, salida pronto» y cómo funciona?",
+       "a": "Empezar la escena con el problema en marcha y cortar en lo más alto."
+      },
+      {
+       "q": "¿Qué dos partes sueles poder cortar?",
+       "a": "El saludo inicial y la explicación final."
+      },
+      {
+       "q": "Ejercicio: Escribe una primera frase que obligue a preguntar «¿qué ha pasado?».",
+       "a": "Debe dar por hecho algo extraño."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-11-08",
+     "type": "technique",
+     "title": "Remate de oscuro",
+     "definition": "Terminar la escena con una frase o imagen que le da la vuelta a todo.",
+     "explanation": "En teatro se apaga la luz justo después. No se añade nada más.",
+     "fields": {
+      "technique": "Remate de oscuro"
+     },
+     "examples": [
+      {
+       "text": "Tras discutir media hora por una mesa, se descubre que el restaurante es de los que discuten."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Remate de oscuro» y cómo funciona?",
+       "a": "Terminar la escena con una frase o imagen que le da la vuelta a todo."
+      },
+      {
+       "q": "¿Qué haces después de la última risa?",
+       "a": "Cortar."
+      },
+      {
+       "q": "Ejercicio: ¿Qué cambia un buen final?",
+       "a": "La forma de ver lo anterior."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-18-physical",
+   "order": 15,
+   "title": "Humor visual y físico",
+   "era": "Actuar e improvisar",
+   "description": "Lo que hace reír sin decir una palabra.",
+   "affinity": [
+    "comic_timing",
+    "situational"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Humor visual y físico"
+   ],
+   "cards": [
+    {
+     "uid": "hu-18-01",
+     "type": "technique",
+     "title": "Cara de póquer",
+     "definition": "Decir o hacer algo absurdo sin cambiar el gesto.",
+     "explanation": "La seriedad obliga al público a descubrir la broma solo.",
+     "fields": {
+      "technique": "Cara de póquer"
+     },
+     "examples": [
+      {
+       "text": "Explicas con total seriedad que tu jersey es de lana de oveja diplomática."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Cara de póquer» y cómo funciona?",
+       "a": "Decir o hacer algo absurdo sin cambiar el gesto."
+      },
+      {
+       "q": "¿Qué lo rompe al instante?",
+       "a": "Una sonrisa que pide risa."
+      },
+      {
+       "q": "Ejercicio: Di frente al espejo tu frase más absurda sin reírte.",
+       "a": "Aguanta dos segundos después de decirla."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-18-02",
+     "type": "technique",
+     "title": "Doble mirada",
+     "definition": "Mirar algo, seguir como si nada y volver a mirar de golpe.",
+     "explanation": "Retrasa la reacción. Primero no lo procesas y luego sí.",
+     "fields": {
+      "technique": "Doble mirada"
+     },
+     "examples": [
+      {
+       "text": "Saludas al vecino, das dos pasos y te giras: lleva una armadura."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Doble mirada» y cómo funciona?",
+       "a": "Mirar algo, seguir como si nada y volver a mirar de golpe."
+      },
+      {
+       "q": "¿Qué dos tiempos tiene?",
+       "a": "Una mirada normal y otra, tras una pausa, de sorpresa."
+      },
+      {
+       "q": "Ejercicio: Practícala con un objeto de tu mesa.",
+       "a": "Lo importante es la pausa entre las dos miradas."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-18-03",
+     "type": "technique",
+     "title": "Enfado lento",
+     "definition": "Acumular irritación en silencio hasta que estalla.",
+     "explanation": "El público ve venir la explosión y la disfruta.",
+     "fields": {
+      "technique": "Enfado lento"
+     },
+     "examples": [
+      {
+       "text": "Le caen gotas en la cabeza. Mira arriba. Se mueve. La gota también."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Enfado lento» y cómo funciona?",
+       "a": "Acumular irritación en silencio hasta que estalla."
+      },
+      {
+       "q": "¿Qué parte divierte más?",
+       "a": "La espera."
+      },
+      {
+       "q": "Ejercicio: Interpreta a alguien que oye masticar a otro.",
+       "a": "Sube un grado cada vez y retrasa el final."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-18-04",
+     "type": "technique",
+     "title": "Objeto rebelde",
+     "definition": "Pelearse con una cosa que parece tener voluntad.",
+     "explanation": "Trata al objeto como a un rival inteligente.",
+     "fields": {
+      "technique": "Objeto rebelde"
+     },
+     "examples": [
+      {
+       "text": "Una tumbona que se cierra siempre por el lado en que estás tú."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Objeto rebelde» y cómo funciona?",
+       "a": "Pelearse con una cosa que parece tener voluntad."
+      },
+      {
+       "q": "¿Cómo tratas al objeto?",
+       "a": "Como a alguien que lo hace adrede."
+      },
+      {
+       "q": "Ejercicio: Cuenta con gestos tu pelea con el film de cocina.",
+       "a": "Marca intento, derrota y nuevo plan."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-18-05",
+     "type": "technique",
+     "title": "Repetición con cambio",
+     "definition": "Repetir un gesto y variarlo cuando ya se espera.",
+     "explanation": "Las dos primeras veces crean el patrón.",
+     "fields": {
+      "technique": "Repetición con cambio"
+     },
+     "examples": [
+      {
+       "text": "Agacha la cabeza en la puerta baja dos veces. A la tercera se agacha, y era otra puerta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Repetición con cambio» y cómo funciona?",
+       "a": "Repetir un gesto y variarlo cuando ya se espera."
+      },
+      {
+       "q": "¿En qué momento se rompe el patrón?",
+       "a": "Normalmente a la tercera."
+      },
+      {
+       "q": "Ejercicio: Diseña un gesto que puedas repetir tres veces.",
+       "a": "Dos iguales y una con sorpresa."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-18-06",
+     "type": "technique",
+     "title": "Cuerpo contra palabra",
+     "definition": "Decir una cosa y hacer la contraria.",
+     "explanation": "El público cree al cuerpo.",
+     "fields": {
+      "technique": "Cuerpo contra palabra"
+     },
+     "examples": [
+      {
+       "text": "«Estoy tranquilísimo», mientras retuerce la servilleta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Cuerpo contra palabra» y cómo funciona?",
+       "a": "Decir una cosa y hacer la contraria."
+      },
+      {
+       "q": "¿A quién cree el público?",
+       "a": "Al cuerpo."
+      },
+      {
+       "q": "Ejercicio: Di «me encanta tu regalo» con un gesto que lo niegue.",
+       "a": "Un solo gesto pequeño basta."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-18-07",
+     "type": "technique",
+     "title": "Porrazo con consecuencias mínimas",
+     "definition": "Caídas y golpes exagerados en los que nadie sale herido.",
+     "explanation": "Si parece que duele de verdad, se acaba la risa. Se conoce como slapstick.",
+     "fields": {
+      "technique": "Porrazo con consecuencias mínimas"
+     },
+     "examples": [
+      {
+       "text": "Resbala con el jabón, gira, se agarra a la cortina y termina saludando."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Porrazo con consecuencias mínimas» y cómo funciona?",
+       "a": "Caídas y golpes exagerados en los que nadie sale herido."
+      },
+      {
+       "q": "¿Qué condición pone el público para reírse?",
+       "a": "Saber que no hay daño real."
+      },
+      {
+       "q": "Ejercicio: ¿Cómo avisas de que estás bien?",
+       "a": "Con un gesto digno después de la caída."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Comedia física",
+       "url": "https://es.wikipedia.org/wiki/Comedia_física",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-18-08",
+     "type": "technique",
+     "title": "Entrada a destiempo",
+     "definition": "Aparecer justo en el peor momento o decir algo cuando ya no toca.",
+     "explanation": "El ritmo hace el chiste, no el contenido.",
+     "fields": {
+      "technique": "Entrada a destiempo"
+     },
+     "examples": [
+      {
+       "text": "Todos callan por fin y entra él con una bolsa de patatas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Entrada a destiempo» y cómo funciona?",
+       "a": "Aparecer justo en el peor momento o decir algo cuando ya no toca."
+      },
+      {
+       "q": "¿Qué necesita la escena antes de la entrada?",
+       "a": "Un silencio o una tensión clara."
+      },
+      {
+       "q": "Ejercicio: Busca el peor momento para que suene un móvil.",
+       "a": "Justo después de «prometo no volver a mentirte»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-16-recover",
+   "order": 16,
+   "title": "Cuando no se ríen",
+   "era": "Actuar e improvisar",
+   "description": "Salir bien de un silencio y aprender de él.",
+   "affinity": [
+    "comic_timing",
+    "social_humor",
+    "punchlines"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Cuando no se ríen"
+   ],
+   "cards": [
+    {
+     "uid": "hu-16-01",
+     "type": "technique",
+     "title": "Seguir como si nada",
+     "definition": "Pasar a la siguiente frase sin comentar el silencio.",
+     "explanation": "Muchos chistes fallidos solo existen si tú los señalas.",
+     "fields": {
+      "technique": "Seguir como si nada"
+     },
+     "examples": [
+      {
+       "text": "Nadie se ríe, respiras y continúas: «El caso es que llegamos a Burgos»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Seguir como si nada» y cómo funciona?",
+       "a": "Pasar a la siguiente frase sin comentar el silencio."
+      },
+      {
+       "q": "¿Cuándo es la mejor opción?",
+       "a": "Casi siempre, sobre todo al principio."
+      },
+      {
+       "q": "Ejercicio: ¿Qué error lo impide?",
+       "a": "Explicar el chiste."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-16-02",
+     "type": "technique",
+     "title": "Comentar el silencio",
+     "definition": "Reconocer con gracia que no ha funcionado.",
+     "explanation": "Una vez por actuación. Si lo repites, das pena.",
+     "fields": {
+      "technique": "Comentar el silencio"
+     },
+     "examples": [
+      {
+       "text": "«Ese en mi casa funciona. Mi casa es un perro.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Comentar el silencio» y cómo funciona?",
+       "a": "Reconocer con gracia que no ha funcionado."
+      },
+      {
+       "q": "¿Cuántas veces puedes usarlo?",
+       "a": "Una o dos como mucho."
+      },
+      {
+       "q": "Ejercicio: Escribe tu frase de rescate.",
+       "a": "Corta, sobre ti o sobre el chiste, nunca sobre el público."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-16-03",
+     "type": "technique",
+     "title": "No culpar al público",
+     "definition": "Evitar frases como «no lo habéis pillado».",
+     "explanation": "Rompe la complicidad y ya no se recupera.",
+     "fields": {
+      "technique": "No culpar al público"
+     },
+     "examples": [
+      {
+       "text": "Mal: «sois un poco lentos». Bien: «este lo devuelvo a la tienda»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «No culpar al público» y cómo funciona?",
+       "a": "Evitar frases como «no lo habéis pillado»."
+      },
+      {
+       "q": "¿A quién echas la culpa?",
+       "a": "Al chiste o a ti."
+      },
+      {
+       "q": "Ejercicio: Cambia «qué público más frío».",
+       "a": "«Este chiste necesita una manta»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-16-04",
+     "type": "technique",
+     "title": "Disculpa cuando hiere",
+     "definition": "Si has hecho daño, dejar el humor y pedir perdón en serio.",
+     "explanation": "«Era broma» no arregla nada: niega lo que el otro siente.",
+     "fields": {
+      "technique": "Disculpa cuando hiere"
+     },
+     "examples": [
+      {
+       "text": "«Me he pasado. Lo siento, no debí decir eso.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Disculpa cuando hiere» y cómo funciona?",
+       "a": "Si has hecho daño, dejar el humor y pedir perdón en serio."
+      },
+      {
+       "q": "¿Qué hay que evitar al disculparse?",
+       "a": "Hacer otro chiste o decir «era broma»."
+      },
+      {
+       "q": "Ejercicio: ¿Qué señal te dice que has herido y no solo fallado?",
+       "a": "La cara de la persona, no el silencio de la sala."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-16-05",
+     "type": "technique",
+     "title": "Diagnóstico del fallo",
+     "definition": "Averiguar qué pieza falló: tema, orden, claridad o entrega.",
+     "explanation": "Casi siempre falta información en el planteamiento o sobra después del remate.",
+     "fields": {
+      "technique": "Diagnóstico del fallo"
+     },
+     "examples": [
+      {
+       "text": "Nadie rió porque no habías dicho que el suegro era buzo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Diagnóstico del fallo» y cómo funciona?",
+       "a": "Averiguar qué pieza falló: tema, orden, claridad o entrega."
+      },
+      {
+       "q": "¿Cuáles son las cuatro causas que revisas?",
+       "a": "Tema, orden, claridad y entrega."
+      },
+      {
+       "q": "Ejercicio: Toma un chiste que te falló. ¿Se entendía sin contexto?",
+       "a": "Si no, añade el dato que falta al principio."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-16-06",
+     "type": "technique",
+     "title": "Mover la palabra",
+     "definition": "Cambiar de sitio la palabra que revela la sorpresa.",
+     "explanation": "Es el arreglo más barato y el que más mejora un chiste.",
+     "fields": {
+      "technique": "Mover la palabra"
+     },
+     "examples": [
+      {
+       "text": "De «una serpiente había en la cama» a «en la cama había una serpiente»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Mover la palabra» y cómo funciona?",
+       "a": "Cambiar de sitio la palabra que revela la sorpresa."
+      },
+      {
+       "q": "¿Dónde debe quedar la palabra que sorprende?",
+       "a": "Al final."
+      },
+      {
+       "q": "Ejercicio: Arregla: «Un payaso era mi dentista».",
+       "a": "«Mi dentista era un payaso»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-16-07",
+     "type": "technique",
+     "title": "Bajar la promesa",
+     "definition": "No anunciar que algo es graciosísimo.",
+     "explanation": "Cuanto más prometes, más difícil es cumplir.",
+     "fields": {
+      "technique": "Bajar la promesa"
+     },
+     "examples": [
+      {
+       "text": "En lugar de «vais a llorar de risa», empieza: «el martes fui a renovar el DNI»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Bajar la promesa» y cómo funciona?",
+       "a": "No anunciar que algo es graciosísimo."
+      },
+      {
+       "q": "¿Qué frase inicial sube la exigencia sin necesidad?",
+       "a": "«Os voy a contar una cosa buenísima»."
+      },
+      {
+       "q": "Ejercicio: Reescribe el inicio de tu anécdota sin prometer nada.",
+       "a": "Empieza por el hecho."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-16-08",
+     "type": "technique",
+     "title": "Segunda vida",
+     "definition": "Reutilizar un chiste que falló con otro público o formato.",
+     "explanation": "Lo que no va en una cena puede ir en un monólogo o por escrito.",
+     "fields": {
+      "technique": "Segunda vida"
+     },
+     "examples": [
+      {
+       "text": "El chiste del notario murió en la boda y triunfó en la notaría."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Segunda vida» y cómo funciona?",
+       "a": "Reutilizar un chiste que falló con otro público o formato."
+      },
+      {
+       "q": "¿Qué cambias antes de tirar un chiste?",
+       "a": "Público, momento o formato."
+      },
+      {
+       "q": "Ejercicio: ¿Cuántas pruebas le das?",
+       "a": "Tres con cambios; si no, a la libreta."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-14-conversation",
+   "order": 17,
+   "title": "Humor en la conversación",
+   "era": "Día a día",
+   "description": "Tener gracia sin contar chistes.",
+   "affinity": [
+    "social_humor",
+    "situational",
+    "improvisation"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Humor en la conversación"
+   ],
+   "cards": [
+    {
+     "uid": "hu-14-01",
+     "type": "technique",
+     "title": "Decir lo evidente",
+     "definition": "Nombrar lo que todos ven y nadie comenta.",
+     "explanation": "La risa es de alivio y de complicidad.",
+     "fields": {
+      "technique": "Decir lo evidente"
+     },
+     "examples": [
+      {
+       "text": "Ascensor lleno, silencio absoluto: «Bueno, ya nos conocemos todos»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Decir lo evidente» y cómo funciona?",
+       "a": "Nombrar lo que todos ven y nadie comenta."
+      },
+      {
+       "q": "¿Qué risa provoca?",
+       "a": "La de quien estaba pensando lo mismo."
+      },
+      {
+       "q": "Ejercicio: Piensa en una sala de espera. ¿Qué es lo evidente?",
+       "a": "Por ejemplo, que todos fingimos leer una revista de 2014."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-14-02",
+     "type": "technique",
+     "title": "Seguir la broma",
+     "definition": "Aceptar lo que dice el otro y añadir un paso.",
+     "explanation": "Es más fácil y más generoso que inventar una broma nueva.",
+     "fields": {
+      "technique": "Seguir la broma"
+     },
+     "examples": [
+      {
+       "text": "— Este café está frío. — Es que es de temporada. — Claro, cosecha de invierno."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Seguir la broma» y cómo funciona?",
+       "a": "Aceptar lo que dice el otro y añadir un paso."
+      },
+      {
+       "q": "¿De qué técnica de improvisación viene?",
+       "a": "De «sí, y…»."
+      },
+      {
+       "q": "Ejercicio: Continúa: «tu coche hace un ruido raro».",
+       "a": "Acepta y añade: «está practicando para la ópera»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-14-03",
+     "type": "technique",
+     "title": "Respuesta inesperada",
+     "definition": "Contestar algo distinto a una pregunta de rutina.",
+     "explanation": "Debe ser corta. Después, responde de verdad.",
+     "fields": {
+      "technique": "Respuesta inesperada"
+     },
+     "examples": [
+      {
+       "text": "— ¿Qué tal? — Mejor que mi planta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Respuesta inesperada» y cómo funciona?",
+       "a": "Contestar algo distinto a una pregunta de rutina."
+      },
+      {
+       "q": "¿Qué haces después de la broma?",
+       "a": "Contestar en serio para no parecer que esquivas."
+      },
+      {
+       "q": "Ejercicio: Responde a «¿qué tal el fin de semana?».",
+       "a": "Una frase breve y concreta: «gané una discusión con un mueble»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-14-04",
+     "type": "technique",
+     "title": "Broma compartida",
+     "definition": "Volver a algo gracioso que pasó con esa misma gente.",
+     "explanation": "Crea grupo, y por eso mismo excluye a quien no estaba.",
+     "fields": {
+      "technique": "Broma compartida"
+     },
+     "examples": [
+      {
+       "text": "Desde lo del karaoke, cada vez que alguien carraspea, uno dice: «¿la cantamos?»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Broma compartida» y cómo funciona?",
+       "a": "Volver a algo gracioso que pasó con esa misma gente."
+      },
+      {
+       "q": "¿Qué riesgo tiene?",
+       "a": "Dejar fuera a quien no conoce la historia."
+      },
+      {
+       "q": "Ejercicio: ¿Cómo incluyes al nuevo?",
+       "a": "Contándole en una frase de dónde viene."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-14-05",
+     "type": "technique",
+     "title": "Exagerar el acuerdo",
+     "definition": "Dar la razón de forma desmesurada.",
+     "explanation": "Quita hierro a una queja pequeña sin llevar la contraria.",
+     "fields": {
+      "technique": "Exagerar el acuerdo"
+     },
+     "examples": [
+      {
+       "text": "— Hace un poco de frío. — He redactado testamento."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Exagerar el acuerdo» y cómo funciona?",
+       "a": "Dar la razón de forma desmesurada."
+      },
+      {
+       "q": "¿Cuándo no conviene?",
+       "a": "Cuando la queja es seria."
+      },
+      {
+       "q": "Ejercicio: Exagera «ha tardado el camarero».",
+       "a": "Por ejemplo, «he visto crecer a su hijo»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-14-06",
+     "type": "technique",
+     "title": "Lanzar la pelota",
+     "definition": "Dejar al otro la frase fácil para que remate él.",
+     "explanation": "Se recuerda como divertido a quien hace reír y a quien deja reír.",
+     "fields": {
+      "technique": "Lanzar la pelota"
+     },
+     "examples": [
+      {
+       "text": "«Tú que has vivido con tres gatos, explica qué es el respeto.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Lanzar la pelota» y cómo funciona?",
+       "a": "Dejar al otro la frase fácil para que remate él."
+      },
+      {
+       "q": "¿Qué ganas cediendo el remate?",
+       "a": "Que la otra persona disfrute y la conversación siga."
+      },
+      {
+       "q": "Ejercicio: Prepara una frase para que se luzca un amigo.",
+       "a": "Toca un tema en el que siempre es gracioso."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-14-07",
+     "type": "technique",
+     "title": "Reírse de la torpeza propia",
+     "definition": "Comentar con ligereza tu pequeño fallo en cuanto ocurre.",
+     "explanation": "Muestra seguridad y tranquiliza a los demás.",
+     "fields": {
+      "technique": "Reírse de la torpeza propia"
+     },
+     "examples": [
+      {
+       "text": "Se te cae la bandeja: «Y con esto termina la parte acrobática»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Reírse de la torpeza propia» y cómo funciona?",
+       "a": "Comentar con ligereza tu pequeño fallo en cuanto ocurre."
+      },
+      {
+       "q": "¿Qué transmite?",
+       "a": "Que estás cómodo y que no pasa nada."
+      },
+      {
+       "q": "Ejercicio: ¿Qué dirías si olvidas un nombre?",
+       "a": "Algo sobre ti, no sobre el otro: «mi memoria está de vacaciones, ¿me ayudas?»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-14-08",
+     "type": "technique",
+     "title": "Salir a tiempo",
+     "definition": "Dejar la broma en lo más alto.",
+     "explanation": "Un chiste estirado pierde lo que había ganado.",
+     "fields": {
+      "technique": "Salir a tiempo"
+     },
+     "examples": [
+      {
+       "text": "Tres comentarios sobre el sombrero, risas, y cambias de tema."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Salir a tiempo» y cómo funciona?",
+       "a": "Dejar la broma en lo más alto."
+      },
+      {
+       "q": "¿Qué señal te dice que pares?",
+       "a": "Que las risas bajan o que repites la idea."
+      },
+      {
+       "q": "Ejercicio: ¿Qué haces después de la mejor risa?",
+       "a": "Cambiar de tema o ceder la palabra."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-15-work",
+   "order": 18,
+   "title": "Humor en el trabajo y al presentar",
+   "era": "Día a día",
+   "description": "Relajar la sala sin perder autoridad.",
+   "affinity": [
+    "social_humor",
+    "situational",
+    "comic_timing"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Humor en el trabajo y al presentar"
+   ],
+   "cards": [
+    {
+     "uid": "hu-15-01",
+     "type": "technique",
+     "title": "Nombrar el elefante",
+     "definition": "Decir con humor lo que incomoda a todos.",
+     "explanation": "Una vez dicho, deja de estorbar.",
+     "fields": {
+      "technique": "Nombrar el elefante"
+     },
+     "examples": [
+      {
+       "text": "«Sé que soy lo único que os separa de la comida, así que iré al grano.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Nombrar el elefante» y cómo funciona?",
+       "a": "Decir con humor lo que incomoda a todos."
+      },
+      {
+       "q": "¿Qué consigue al inicio de una charla?",
+       "a": "Bajar la tensión y ganarse al público."
+      },
+      {
+       "q": "Ejercicio: Tu presentación es un viernes a las seis. ¿Qué dices?",
+       "a": "Algo que reconozca la hora sin quejarte."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-15-02",
+     "type": "technique",
+     "title": "Analogía ridícula",
+     "definition": "Explicar algo técnico con una comparación cotidiana y absurda.",
+     "explanation": "Se entiende y se recuerda. El humor hace un trabajo.",
+     "fields": {
+      "technique": "Analogía ridícula"
+     },
+     "examples": [
+      {
+       "text": "«Nuestro sistema de permisos es como pedir sal a través de tres notarios.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Analogía ridícula» y cómo funciona?",
+       "a": "Explicar algo técnico con una comparación cotidiana y absurda."
+      },
+      {
+       "q": "¿Qué debe cumplir además de hacer gracia?",
+       "a": "Ser exacta en lo que importa."
+      },
+      {
+       "q": "Ejercicio: Compara una hoja de cálculo muy vieja con algo.",
+       "a": "Por ejemplo, «una casa a la que se le han añadido pisos sin planos»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-15-03",
+     "type": "technique",
+     "title": "Imagen inesperada",
+     "definition": "Mostrar una foto o un título que contradice lo que dices.",
+     "explanation": "El silencio lo hace la pantalla. No la expliques.",
+     "fields": {
+      "technique": "Imagen inesperada"
+     },
+     "examples": [
+      {
+       "text": "Dices «todo está bajo control» y aparece un gato sobre un teclado."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Imagen inesperada» y cómo funciona?",
+       "a": "Mostrar una foto o un título que contradice lo que dices."
+      },
+      {
+       "q": "¿Qué haces mientras se ríen?",
+       "a": "Callar y esperar."
+      },
+      {
+       "q": "Ejercicio: Piensa en una imagen para «plazo ajustado».",
+       "a": "Una que contradiga o exagere, no que ilustre."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-15-04",
+     "type": "technique",
+     "title": "Blanco el problema, no la persona",
+     "definition": "Dirigir la broma a la situación y nunca a un compañero.",
+     "explanation": "Una broma sobre alguien presente obliga a los demás a elegir bando.",
+     "fields": {
+      "technique": "Blanco el problema, no la persona"
+     },
+     "examples": [
+      {
+       "text": "«La impresora y yo hemos pedido terapia de pareja.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Blanco el problema, no la persona» y cómo funciona?",
+       "a": "Dirigir la broma a la situación y nunca a un compañero."
+      },
+      {
+       "q": "¿Sobre quién puedes bromear sin riesgo?",
+       "a": "Sobre ti, los objetos y la situación."
+      },
+      {
+       "q": "Ejercicio: Reescribe «Pedro siempre llega tarde, qué novedad».",
+       "a": "Bromea con el tráfico o contigo, no con Pedro."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-15-05",
+     "type": "technique",
+     "title": "Contraste con el tono serio",
+     "definition": "Colocar una línea ligera entre dos párrafos formales.",
+     "explanation": "Una sola basta para que se lea el resto.",
+     "fields": {
+      "technique": "Contraste con el tono serio"
+     },
+     "examples": [
+      {
+       "text": "«Adjunto el informe de 80 páginas. La 41 tiene un gráfico bonito.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Contraste con el tono serio» y cómo funciona?",
+       "a": "Colocar una línea ligera entre dos párrafos formales."
+      },
+      {
+       "q": "¿Cuántas bromas aguanta un correo de trabajo?",
+       "a": "Una."
+      },
+      {
+       "q": "Ejercicio: ¿Qué correos no admiten ninguna?",
+       "a": "Los de malas noticias, quejas y despidos."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-15-06",
+     "type": "technique",
+     "title": "Humor que también informa",
+     "definition": "Usar la broma para que se recuerde un dato.",
+     "explanation": "Si al quitar el chiste se pierde la idea, está bien puesto.",
+     "fields": {
+      "technique": "Humor que también informa"
+     },
+     "examples": [
+      {
+       "text": "«Perdemos 200 paraguas al año. Tenemos el metro más preparado para la lluvia.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Humor que también informa» y cómo funciona?",
+       "a": "Usar la broma para que se recuerde un dato."
+      },
+      {
+       "q": "¿Cómo sabes si la broma sobra?",
+       "a": "Si al quitarla no se pierde nada."
+      },
+      {
+       "q": "Ejercicio: Añade humor a «gastamos 900 euros en papel».",
+       "a": "Una comparación que dé escala al dato."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-15-07",
+     "type": "technique",
+     "title": "Plan sin risas",
+     "definition": "Escribir la broma de modo que, si nadie ríe, siga teniendo sentido.",
+     "explanation": "Evita el silencio incómodo: la frase funciona como información.",
+     "fields": {
+      "technique": "Plan sin risas"
+     },
+     "examples": [
+      {
+       "text": "«Llevamos tres versiones finales.» Si no se ríen, sigue siendo un dato."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Plan sin risas» y cómo funciona?",
+       "a": "Escribir la broma de modo que, si nadie ríe, siga teniendo sentido."
+      },
+      {
+       "q": "¿Qué frase evitas a toda costa?",
+       "a": "«Era broma»."
+      },
+      {
+       "q": "Ejercicio: Adapta un chiste tuyo para que sirva también en serio.",
+       "a": "Quita la petición de risa y deja el dato."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-15-08",
+     "type": "technique",
+     "title": "Reconocer con cariño",
+     "definition": "Celebrar a alguien con una exageración amable de algo bueno.",
+     "explanation": "El blanco es una virtud, así que nadie sale herido.",
+     "fields": {
+      "technique": "Reconocer con cariño"
+     },
+     "examples": [
+      {
+       "text": "«Marta contestó un correo en su boda. Nos lo enseñó el fotógrafo.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Reconocer con cariño» y cómo funciona?",
+       "a": "Celebrar a alguien con una exageración amable de algo bueno."
+      },
+      {
+       "q": "¿Qué se exagera aquí?",
+       "a": "Una virtud, no un defecto."
+      },
+      {
+       "q": "Ejercicio: Haz uno para alguien muy ordenado.",
+       "a": "Lleva su orden al extremo con admiración."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  },
+  {
+   "key": "hu-19-why-we-laugh",
+   "order": 19,
+   "title": "Por qué nos reímos",
+   "era": "Cultura del humor",
+   "description": "Las explicaciones clásicas de la risa y para qué sirven al escribir.",
+   "affinity": [
+    "observational",
+    "social_humor"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Por qué nos reímos"
+   ],
+   "cards": [
+    {
+     "uid": "hu-19-01",
+     "type": "idea",
+     "title": "Teoría de la superioridad",
+     "definition": "Nos reímos al sentirnos por encima de otro o de nuestro yo anterior.",
+     "explanation": "Se asocia a Platón, Aristóteles y sobre todo a Hobbes, que habló de una «gloria repentina». Explica la burla, pero no el juego de palabras.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Alguien tropieza, no se hace daño y se nos escapa la risa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Teoría de la superioridad»?",
+       "a": "Nos reímos al sentirnos por encima de otro o de nuestro yo anterior."
+      },
+      {
+       "q": "¿Qué autor habló de «gloria repentina»?",
+       "a": "Thomas Hobbes."
+      },
+      {
+       "q": "¿Qué tipo de humor explica mal?",
+       "a": "Los juegos de palabras y el absurdo."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Philosophy of Humor",
+       "url": "https://plato.stanford.edu/archives/fall2025/entries/humor/",
+       "kind": "website",
+       "publisher": "Stanford Encyclopedia of Philosophy",
+       "author": "John Morreall"
+      }
+     ]
+    },
+    {
+     "uid": "hu-19-02",
+     "type": "idea",
+     "title": "Teoría del alivio",
+     "definition": "La risa libera tensión acumulada.",
+     "explanation": "La defendieron Herbert Spencer y Sigmund Freud. Hoy casi nadie la defiende como explicación completa, pero ayuda a entender el humor sobre temas prohibidos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En un funeral alguien dice una tontería y no se puede parar de reír."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Teoría del alivio»?",
+       "a": "La risa libera tensión acumulada."
+      },
+      {
+       "q": "¿Qué dos autores se asocian a ella?",
+       "a": "Spencer y Freud."
+      },
+      {
+       "q": "¿Cómo la usas al escribir?",
+       "a": "Creando tensión antes del remate."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Philosophy of Humor",
+       "url": "https://plato.stanford.edu/archives/fall2025/entries/humor/",
+       "kind": "website",
+       "publisher": "Stanford Encyclopedia of Philosophy",
+       "author": "John Morreall"
+      }
+     ]
+    },
+    {
+     "uid": "hu-19-03",
+     "type": "idea",
+     "title": "Teoría de la incongruencia",
+     "definition": "Nos reímos cuando algo no encaja con lo que esperábamos.",
+     "explanation": "Aparece en Kant y Schopenhauer y es hoy la más aceptada. Es la base de «planteamiento y remate».",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un notario que firma con un sello de dinosaurios."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Teoría de la incongruencia»?",
+       "a": "Nos reímos cuando algo no encaja con lo que esperábamos."
+      },
+      {
+       "q": "¿Con qué parte del chiste conecta?",
+       "a": "Con la suposición que rompe el remate."
+      },
+      {
+       "q": "¿Basta con que algo no encaje?",
+       "a": "No: también hay cosas incongruentes que asustan o confunden."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Philosophy of Humor",
+       "url": "https://plato.stanford.edu/archives/fall2025/entries/humor/",
+       "kind": "website",
+       "publisher": "Stanford Encyclopedia of Philosophy",
+       "author": "John Morreall"
+      }
+     ]
+    },
+    {
+     "uid": "hu-19-04",
+     "type": "idea",
+     "title": "Teoría de la violación benigna",
+     "definition": "Hace gracia lo que transgrede una norma y a la vez parece inofensivo.",
+     "explanation": "La propusieron Peter McGraw y Caleb Warren. Ayuda a entender por qué el mismo chiste divierte a unos y ofende a otros.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un payaso le da un tortazo a otro y todos sabemos que nadie sale herido."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Teoría de la violación benigna»?",
+       "a": "Hace gracia lo que transgrede una norma y a la vez parece inofensivo."
+      },
+      {
+       "q": "¿Qué dos condiciones deben darse a la vez?",
+       "a": "Que haya una transgresión y que se sienta inofensiva."
+      },
+      {
+       "q": "Un chiste ofende. ¿Qué condición falló?",
+       "a": "La de parecer inofensivo."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "People Think Immoral Behavior Is Funny–But Only if It Also Seems Benign",
+       "url": "https://www.psychologicalscience.org/news/releases/people-think-immoral-behavior-is-funny-but-only-if-it-also-seems-benign.html",
+       "kind": "website",
+       "publisher": "Association for Psychological Science"
+      }
+     ]
+    },
+    {
+     "uid": "hu-19-05",
+     "type": "idea",
+     "title": "Lo mecánico sobre lo vivo",
+     "definition": "Para Bergson, reímos cuando una persona se comporta como una máquina.",
+     "explanation": "Lo expuso en su ensayo «La risa». La rigidez y la repetición automática resultan cómicas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Alguien sigue diciendo «adelante, pase» cuando ya no queda nadie en la puerta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Lo mecánico sobre lo vivo»?",
+       "a": "Para Bergson, reímos cuando una persona se comporta como una máquina."
+      },
+      {
+       "q": "¿En qué libro lo explica?",
+       "a": "En «La risa»."
+      },
+      {
+       "q": "¿Qué técnica cómica se apoya en esta idea?",
+       "a": "La repetición de un gesto o de una muletilla."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Henri Bergson",
+       "url": "https://es.wikipedia.org/wiki/Henri_Bergson",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-19-06",
+     "type": "idea",
+     "title": "La risa es social",
+     "definition": "Nos reímos mucho más acompañados que solos.",
+     "explanation": "El psicólogo Robert Provine observó que la mayoría de las risas en conversación no siguen a un chiste.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Dices «bueno, nos vemos» y los dos os reís sin motivo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «La risa es social»?",
+       "a": "Nos reímos mucho más acompañados que solos."
+      },
+      {
+       "q": "¿Qué suele provocar la risa en una charla corriente?",
+       "a": "Frases normales, no chistes."
+      },
+      {
+       "q": "¿Qué consejo práctico sale de aquí?",
+       "a": "Buscar conexión antes que ingenio."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Risa",
+       "url": "https://es.wikipedia.org/wiki/Risa",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-20-masters",
+   "order": 20,
+   "title": "Maestros del humor",
+   "era": "Cultura del humor",
+   "description": "Quién hizo qué y qué puedes aprender de cada uno.",
+   "affinity": [
+    "storytelling",
+    "irony",
+    "wordplay"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Maestros del humor"
+   ],
+   "cards": [
+    {
+     "uid": "hu-20-01",
+     "type": "note",
+     "title": "Aristófanes",
+     "definition": "Comediógrafo de la Atenas clásica que se burló de políticos y filósofos.",
+     "explanation": "En «Lisístrata» las mujeres hacen huelga de sexo para acabar con la guerra. Premisa imposible, consecuencias lógicas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En «Las nubes» convierte a Sócrates en un charlatán colgado de una cesta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Aristófanes?",
+       "a": "Comediógrafo de la Atenas clásica que se burló de políticos y filósofos."
+      },
+      {
+       "q": "¿Cuál es la premisa de «Lisístrata»?",
+       "a": "Una huelga de sexo para acabar con la guerra."
+      },
+      {
+       "q": "¿Qué técnica del absurdo aprendes de él?",
+       "a": "Partir de una locura y seguirla con lógica."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Aristófanes",
+       "url": "https://es.wikipedia.org/wiki/Aristófanes",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      },
+      {
+       "title": "Wikipedia (es): Lisístrata",
+       "url": "https://es.wikipedia.org/wiki/Lisístrata",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      },
+      {
+       "title": "Wikipedia (es): Las nubes",
+       "url": "https://es.wikipedia.org/wiki/Las_nubes",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-20-02",
+     "type": "note",
+     "title": "Plauto",
+     "definition": "Comediógrafo romano maestro del enredo.",
+     "explanation": "Usa gemelos, criados listos y viejos avaros. Sus tramas inspiraron a autores posteriores como Shakespeare.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En «Los gemelos» todo el mundo confunde a dos hermanos idénticos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Plauto?",
+       "a": "Comediógrafo romano maestro del enredo."
+      },
+      {
+       "q": "¿Qué recurso mueve «Los gemelos»?",
+       "a": "La confusión de identidades."
+      },
+      {
+       "q": "¿Qué personaje suele llevar la trama?",
+       "a": "El esclavo astuto."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Plauto",
+       "url": "https://es.wikipedia.org/wiki/Plauto",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      },
+      {
+       "title": "Wikipedia (es): Menecmos",
+       "url": "https://es.wikipedia.org/wiki/Menecmos",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-20-03",
+     "type": "note",
+     "title": "Miguel de Cervantes",
+     "definition": "Autor del Quijote, que nace como parodia de los libros de caballerías.",
+     "explanation": "El humor sale del choque entre lo que ve don Quijote y lo que ve Sancho.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Don Quijote ve gigantes; Sancho, molinos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Miguel de Cervantes?",
+       "a": "Autor del Quijote, que nace como parodia de los libros de caballerías."
+      },
+      {
+       "q": "¿Qué género parodia el Quijote?",
+       "a": "Los libros de caballerías."
+      },
+      {
+       "q": "¿Qué pareja cómica forman los protagonistas?",
+       "a": "El idealista y el serio que ve la realidad."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Don Quijote de la Mancha",
+       "url": "https://es.wikipedia.org/wiki/Don_Quijote_de_la_Mancha",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-20-04",
+     "type": "note",
+     "title": "Francisco de Quevedo",
+     "definition": "Poeta del Siglo de Oro que llevó la caricatura verbal al extremo.",
+     "explanation": "Agranda un solo rasgo hasta que se come a la persona.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Érase un hombre a una nariz pegado.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Francisco de Quevedo?",
+       "a": "Poeta del Siglo de Oro que llevó la caricatura verbal al extremo."
+      },
+      {
+       "q": "¿Qué rasgo exagera ese verso?",
+       "a": "La nariz."
+      },
+      {
+       "q": "Escribe un «érase una persona a un … pegada».",
+       "a": "Elige un objeto o rasgo real: un móvil, una mochila o una prisa."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Francisco de Quevedo",
+       "url": "https://es.wikipedia.org/wiki/Francisco_de_Quevedo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      },
+      {
+       "title": "Wikipedia (es): A una nariz",
+       "url": "https://es.wikipedia.org/wiki/A_una_nariz",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-20-05",
+     "type": "note",
+     "title": "Oscar Wilde",
+     "definition": "Escritor irlandés famoso por sus paradojas y su comedia de salón.",
+     "explanation": "Toma una idea respetable y le da la vuelta con elegancia.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Puedo resistirlo todo, excepto la tentación.»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Oscar Wilde?",
+       "a": "Escritor irlandés famoso por sus paradojas y su comedia de salón."
+      },
+      {
+       "q": "¿Qué figura usa la frase?",
+       "a": "La paradoja."
+      },
+      {
+       "q": "Dale la vuelta a «la puntualidad es una virtud».",
+       "a": "Por ejemplo, «la puntualidad es la manera de esperar solo»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Oscar Wilde",
+       "url": "https://es.wikipedia.org/wiki/Oscar_Wilde",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-20-06",
+     "type": "note",
+     "title": "Charles Chaplin",
+     "definition": "Actor y director que mezcló humor físico y emoción en el cine mudo.",
+     "explanation": "Su personaje, Charlot, conserva la dignidad mientras todo se hunde.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En «La quimera del oro» se come un zapato con modales de restaurante."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Charles Chaplin?",
+       "a": "Actor y director que mezcló humor físico y emoción en el cine mudo."
+      },
+      {
+       "q": "¿Qué contraste hace gracia en la escena del zapato?",
+       "a": "Buenos modales ante una comida desesperada."
+      },
+      {
+       "q": "¿Qué aprendes de su personaje?",
+       "a": "Que la dignidad del que pierde da risa y ternura."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Charles Chaplin",
+       "url": "https://es.wikipedia.org/wiki/Charles_Chaplin",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      },
+      {
+       "title": "Wikipedia (es): La quimera del oro",
+       "url": "https://es.wikipedia.org/wiki/La_quimera_del_oro",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-20-07",
+     "type": "note",
+     "title": "Miguel Gila",
+     "definition": "Humorista español conocido por sus monólogos al teléfono.",
+     "explanation": "Trata la guerra como un trámite doméstico. El tono cotidiano hace el resto.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«¿Es el enemigo? ¡Que se ponga!»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Miguel Gila?",
+       "a": "Humorista español conocido por sus monólogos al teléfono."
+      },
+      {
+       "q": "¿Qué contraste usa Gila?",
+       "a": "Un tema terrible con tono de llamada de vecino."
+      },
+      {
+       "q": "Escribe una llamada corriente a alguien imposible.",
+       "a": "Mantén el tono de gestión y deja huecos para la otra voz."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Miguel Gila",
+       "url": "https://es.wikipedia.org/wiki/Miguel_Gila",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-20-08",
+     "type": "note",
+     "title": "Monty Python",
+     "definition": "Grupo británico que renovó el sketch con el absurdo.",
+     "explanation": "Cortaban escenas sin remate y enlazaban una con otra.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un personaje dice «este es el sketch más absurdo que hemos hecho» y todos se marchan sin rematar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué fue Monty Python?",
+       "a": "Grupo británico que renovó el sketch con el absurdo."
+      },
+      {
+       "q": "¿Qué hacían con el remate final?",
+       "a": "Lo evitaban y pasaban a otra escena."
+      },
+      {
+       "q": "Tienes un sketch divertido sin final. ¿Qué harían ellos?",
+       "a": "Cortarlo ahí y enlazar con la escena siguiente."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Monty Python",
+       "url": "https://es.wikipedia.org/wiki/Monty_Python",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "hu-21-silent",
+   "order": 21,
+   "title": "Cine mudo y gags",
+   "era": "Cultura del humor",
+   "description": "Lo que enseñan quienes hacían reír sin una sola palabra.",
+   "affinity": [
+    "comic_timing",
+    "situational",
+    "storytelling"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Humor",
+    "Cine mudo y gags"
+   ],
+   "cards": [
+    {
+     "uid": "hu-21-01",
+     "type": "note",
+     "title": "Buster Keaton",
+     "definition": "Cómico y director del cine mudo que nunca se reía en pantalla.",
+     "explanation": "Aprendió de niño en el espectáculo de sus padres. Hacía él mismo las caídas y los trucos, y filmaba de lejos para que se viera que eran reales.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En «El héroe del río» se le cae encima la fachada de una casa y se salva porque está justo donde cae la ventana."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Buster Keaton?",
+       "a": "Cómico y director del cine mudo que nunca se reía en pantalla."
+      },
+      {
+       "q": "¿Cómo se le llamaba por su cara seria?",
+       "a": "«Cara de piedra». En España, «Cara de Palo»."
+      },
+      {
+       "q": "¿Qué aprendes de él para contar algo gracioso?",
+       "a": "A no avisar de que es gracioso: la seriedad hace más grande el desastre."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Buster Keaton",
+       "url": "https://es.wikipedia.org/wiki/Buster_Keaton",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      },
+      {
+       "title": "Wikipedia (es): Steamboat Bill Jr.",
+       "url": "https://es.wikipedia.org/wiki/Steamboat_Bill_Jr.",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-21-02",
+     "type": "note",
+     "title": "Harold Lloyd",
+     "definition": "Cómico del cine mudo con gafas redondas y aspecto de chico corriente.",
+     "explanation": "Su personaje era un joven optimista que quería triunfar. La gracia venía del peligro: cuanto más alto subía, más risa y más vértigo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En «El hombre mosca» cuelga de las agujas de un reloj en lo alto de un edificio."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Harold Lloyd?",
+       "a": "Cómico del cine mudo con gafas redondas y aspecto de chico corriente."
+      },
+      {
+       "q": "¿Qué imagen lo hizo famoso?",
+       "a": "Él colgado del reloj de un edificio."
+      },
+      {
+       "q": "¿Qué mezcla de emociones usaba?",
+       "a": "La risa y el vértigo a la vez."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Harold Lloyd",
+       "url": "https://es.wikipedia.org/wiki/Harold_Lloyd",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      },
+      {
+       "title": "Wikipedia (es): El hombre mosca",
+       "url": "https://es.wikipedia.org/wiki/El_hombre_mosca",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-21-03",
+     "type": "note",
+     "title": "Mack Sennett",
+     "definition": "Productor que convirtió la persecución y el porrazo en una fábrica de risas.",
+     "explanation": "Fundó los estudios Keystone en 1912. De allí salieron los policías torpes de los Keystone Cops y las primeras películas de Chaplin.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un ladrón corre, un policía corre detrás y al final corre toda la ciudad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Mack Sennett?",
+       "a": "Productor que convirtió la persecución y el porrazo en una fábrica de risas."
+      },
+      {
+       "q": "¿Qué cómico famoso empezó en el cine con él?",
+       "a": "Charles Chaplin."
+      },
+      {
+       "q": "¿Quiénes eran los Keystone Cops?",
+       "a": "Unos policías torpes que lo destrozaban todo al perseguir a alguien."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Mack Sennett",
+       "url": "https://es.wikipedia.org/wiki/Mack_Sennett",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      },
+      {
+       "title": "Wikipedia (es): Keystone Cops",
+       "url": "https://es.wikipedia.org/wiki/Keystone_Cops",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-21-04",
+     "type": "note",
+     "title": "El Gordo y el Flaco",
+     "definition": "Pareja cómica formada por Stan Laurel y Oliver Hardy.",
+     "explanation": "Uno se cree listo y el otro no se entera, y los dos fracasan juntos. Pasaron del cine mudo al sonoro sin perder público.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En el corto «The Music Box», con el que ganaron un Óscar, intentan subir un piano por una escalera larguísima."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quiénes fueron El Gordo y el Flaco?",
+       "a": "Pareja cómica formada por Stan Laurel y Oliver Hardy."
+      },
+      {
+       "q": "¿Qué hace funcionar a la pareja?",
+       "a": "El contraste: uno manda sin saber y el otro obedece sin enterarse."
+      },
+      {
+       "q": "¿Qué cambio del cine superaron bien?",
+       "a": "El paso del mudo al sonoro."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): El Gordo y el Flaco",
+       "url": "https://es.wikipedia.org/wiki/El_Gordo_y_el_Flaco",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ]
+    },
+    {
+     "uid": "hu-21-05",
+     "type": "wordplay",
+     "title": "Gag",
+     "definition": "Situación o acción cómica breve que se entiende a la primera, muchas veces sin palabras.",
+     "explanation": "Una forma útil de construirlo es en tres pasos: algo normal, un fallo y una consecuencia que no esperabas.",
+     "fields": {
+      "technique": "Gag"
+     },
+     "examples": [
+      {
+       "text": "Un hombre se sienta con mucha dignidad. La silla no."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Gag» y cómo funciona?",
+       "a": "Situación o acción cómica breve que se entiende a la primera, muchas veces sin palabras."
+      },
+      {
+       "q": "¿En qué tres pasos puedes construir un gag visual?",
+       "a": "Una situación normal, un fallo y una consecuencia inesperada."
+      },
+      {
+       "q": "Ejercicio: Cuenta en una frase un gag con un paraguas.",
+       "a": "Por ejemplo: abre el paraguas dentro de casa para que se seque y no cabe por la puerta."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Gag",
+       "url": "https://es.wikipedia.org/wiki/Gag",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-21-06",
+     "type": "technique",
+     "title": "Contar sin palabras",
+     "definition": "Explicar una situación solo con acciones, de modo que se entienda sin oír nada.",
+     "explanation": "Obliga a elegir gestos claros: qué quiere el personaje y qué se lo impide. Es buena prueba para cualquier historia.",
+     "fields": {
+      "technique": "Contar sin palabras"
+     },
+     "examples": [
+      {
+       "text": "Alguien mira el reloj, corre a la parada y el autobús se va. Vuelve a mirar el reloj, muy ofendido con el reloj."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Contar sin palabras» y cómo funciona?",
+       "a": "Explicar una situación solo con acciones, de modo que se entienda sin oír nada."
+      },
+      {
+       "q": "¿Qué dos cosas deben quedar claras sin texto?",
+       "a": "Qué quiere el personaje y qué se lo impide."
+      },
+      {
+       "q": "Ejercicio: Cuenta sin hablar que has perdido las llaves.",
+       "a": "Bolsillo, otro bolsillo, el primero otra vez, la puerta, el felpudo y otra vez el primer bolsillo."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-21-07",
+     "type": "technique",
+     "title": "Persecución que crece",
+     "definition": "Una carrera que suma perseguidores y obstáculos en lugar de repetirse.",
+     "explanation": "Cada vuelta añade algo nuevo. Si solo dura más, cansa; si crece, sube la risa.",
+     "fields": {
+      "technique": "Persecución que crece"
+     },
+     "examples": [
+      {
+       "text": "Le persigue el dueño del perro. Luego el perro. Luego los demás perros."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Persecución que crece» y cómo funciona?",
+       "a": "Una carrera que suma perseguidores y obstáculos en lugar de repetirse."
+      },
+      {
+       "q": "¿Qué diferencia una persecución divertida de una larga?",
+       "a": "Que cada vuelta añade algo nuevo."
+      },
+      {
+       "q": "Ejercicio: Añade tres perseguidores a alguien que solo quería devolver una bufanda.",
+       "a": "Por ejemplo: la dueña, que cree que se la roba, un guardia y un grupo de turistas que cree que es la visita guiada."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    },
+    {
+     "uid": "hu-21-08",
+     "type": "technique",
+     "title": "Guardar la sorpresa fuera de plano",
+     "definition": "Esconder al público un dato que cambia lo que está viendo.",
+     "explanation": "En el cine lo tapa el encuadre. Al contar una historia, lo tapas tú si lo dices al final.",
+     "fields": {
+      "technique": "Guardar la sorpresa fuera de plano"
+     },
+     "examples": [
+      {
+       "text": "En una película de 1921, Chaplin tiembla de espaldas y parece que llora. Se gira: está agitando una coctelera."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Qué es «Guardar la sorpresa fuera de plano» y cómo funciona?",
+       "a": "Esconder al público un dato que cambia lo que está viendo."
+      },
+      {
+       "q": "¿Cómo se hace esto al hablar, sin cámara?",
+       "a": "Dejando para el final el dato que cambia la escena."
+      },
+      {
+       "q": "Ejercicio: Cuenta una escena que parezca triste y termine siendo ridícula.",
+       "a": "Por ejemplo: «Mi padre en silencio ante la caja, con la mano en el corazón. Le habían cambiado la receta de las croquetas»."
+      }
+     ],
+     "tags": [
+      "humor",
+      "ruta de inicio",
+      "heurística práctica"
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): The Idle Class",
+       "url": "https://es.wikipedia.org/wiki/The_Idle_Class",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "notes": "Heurística práctica del oficio cómico: orientación para practicar, no evidencia de eficacia."
+    }
+   ]
+  }
+ ]
+}
