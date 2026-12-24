@@ -1046,7 +1046,7 @@ pub fn get_list(conn: &Connection, id: i64) -> AppResult<ListView> {
 }
 
 /// Nombre corto y emoji de un registro importado. El registro completo sigue en `label`.
-fn short_name(conn: &Connection, food_id: &str) -> AppResult<(Option<String>, Option<String>)> {
+pub fn short_name(conn: &Connection, food_id: &str) -> AppResult<(Option<String>, Option<String>)> {
     let Some((source, fdc, concept, emoji)) = conn
         .prepare_cached(
             "SELECT f.source_id, f.source_food_id, c.name_es, c.emoji

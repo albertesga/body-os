@@ -10,3 +10,6 @@ pub mod handlers;
 pub mod import;
 pub mod setup;
 pub mod videos;
+
+/// La app comparte la conexión y sus errores.
+pub use rusqlite;

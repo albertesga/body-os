@@ -46,7 +46,7 @@ use body_os_domain::goals::phases::{not_applicable, GoalRemaining};
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
 use crate::goal_plans::{phases_of, remaining_of, GoalPhaseView};
-use crate::media::{ranged, serve_clip, MediaResponse, MEDIA_SCHEME};
+use crate::media::{ranged, serve_clip, serve_recipe_video, MediaResponse, MEDIA_SCHEME};
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[ts(export)]
@@ -1134,8 +1134,8 @@ impl AppState {
         if method != "GET" {
             return MediaResponse::status(405);
         }
-        if let Some(clip) = serve_clip(path, range) {
-            return clip;
+        if let Some(video) = serve_clip(path, range).or_else(|| serve_recipe_video(path, range)) {
+            return video;
         }
         let own = self
             .media_token

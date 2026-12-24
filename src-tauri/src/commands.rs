@@ -11,6 +11,7 @@ use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
 
 use crate::error::AppError;
+use crate::food::FoodStore;
 use crate::media::random_token;
 use crate::tutorials::Bridge;
 
@@ -28,6 +29,8 @@ pub struct AppState {
     pub(crate) imports: body_os_import_service::Workspace,
     /// Local page that plays the YouTube tutorials.
     pub(crate) tutorials: Bridge,
+    /// The food module, with its own database.
+    pub(crate) food: Option<FoodStore>,
 }
 
 pub(crate) fn now_utc() -> String {
@@ -56,11 +59,17 @@ impl AppState {
             media_token: random_token(),
             imports: body_os_import_service::Workspace::new(),
             tutorials: Bridge::default(),
+            food: None,
         }
     }
 
     pub fn with_media_dir(mut self, dir: PathBuf) -> Self {
         self.media_dir = Some(dir);
+        self
+    }
+
+    pub(crate) fn with_food(mut self, food: FoodStore) -> Self {
+        self.food = Some(food);
         self
     }
 

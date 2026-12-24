@@ -1,13 +1,14 @@
 //! Commands of the week planner: themes, time islands, the proposal for sessions without
 //! an hour and the copy to the next week. Rules live in `body_os_domain::week`; moving a
-//! linked island follows the calendar's own rules (`AppState::check_move`).
+//! linked island follows the calendar's own rules (`AppState::check_move`). Planned meals are
+//! read from the food module next to the islands; without them the week still works.
 
 use body_os_domain::calendar::{EntryKind, EntryStatus};
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::week::{
     copies_for_next_week, is_placeable, minutes_by_theme, overlaps, propose_week as propose,
-    session_minutes, validate_island, validate_theme, validate_time, IslandInput, PlanIsland,
-    PlanTheme, ProposalContext, ProposedSession, ThemeInput, ThemeKey, ThemeMinutes,
+    session_minutes, validate_island, validate_theme, validate_time, BusyTime, IslandInput,
+    PlanIsland, PlanTheme, ProposalContext, ProposedSession, ThemeInput, ThemeKey, ThemeMinutes,
     UnplacedSession, ValidIsland, WeekProposal, DAY_MIN, MAX_ISLANDS_PER_DAY,
 };
 use body_os_domain::ValidationError;
@@ -18,8 +19,20 @@ use ts_rs::TS;
 use crate::calendar::MAX_ENTRIES_PER_DAY;
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
+use crate::food::PlannedMeal;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum MealsStatus {
+    /// Comida is not set up: there is nothing to show.
+    Off,
+    Ready,
+    /// They could not be read: the week is shown without them, and says so.
+    Failed,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[ts(export)]
 pub struct WeekPlan {
     /// Monday, `YYYY-MM-DD`.
@@ -29,6 +42,9 @@ pub struct WeekPlan {
     pub islands: Vec<PlanIsland>,
     pub unplaced: Vec<UnplacedSession>,
     pub minutes: Vec<ThemeMinutes>,
+    /// Planned meals, by day and hour.
+    pub meals: Vec<PlannedMeal>,
+    pub meals_status: MealsStatus,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -111,14 +127,68 @@ impl AppState {
         Ok(out)
     }
 
+    /// Meals of the week. A problem with the food data never stops the week.
+    fn week_meals(&self, start: CivilDate) -> (Vec<PlannedMeal>, MealsStatus) {
+        if self.food.is_none() {
+            return (vec![], MealsStatus::Off);
+        }
+        let read = self.food_ready().and_then(|ready| {
+            if ready {
+                self.planned_meals(start, start.add_days(6)).map(Some)
+            } else {
+                Ok(None)
+            }
+        });
+        match read {
+            Ok(Some(meals)) => (meals, MealsStatus::Ready),
+            Ok(None) => (vec![], MealsStatus::Off),
+            Err(_) => (vec![], MealsStatus::Failed),
+        }
+    }
+
+    /// Time the meals of the week take, for what looks for a free slot.
+    fn meal_times(&self, start: CivilDate) -> Vec<BusyTime> {
+        self.week_meals(start)
+            .0
+            .iter()
+            .filter(|m| m.takes_time())
+            .map(|m| BusyTime {
+                date: m.date.clone(),
+                start_min: m.start_min,
+                end_min: m.end_min(),
+            })
+            .collect()
+    }
+
     fn week_plan(&self, start: CivilDate) -> Result<WeekPlan, AppError> {
         let islands = self.week_islands(start)?;
+        let themes = self.db()?.plan_themes()?;
+        let (meals, meals_status) = self.week_meals(start);
+        let mut minutes = minutes_by_theme(&islands);
+        let eating: u32 = meals
+            .iter()
+            .filter(|m| m.takes_time())
+            .map(|m| m.duration_min)
+            .sum();
+        if let Some(food) = themes.iter().find(|t| t.key == Some(ThemeKey::Food)) {
+            match minutes.iter_mut().find(|m| m.theme_id == food.id) {
+                Some(m) => m.minutes += eating,
+                None if eating > 0 => minutes.push(ThemeMinutes {
+                    theme_id: food.id,
+                    minutes: eating,
+                }),
+                None => {}
+            }
+            minutes.sort_by_key(|m| m.theme_id);
+        }
         Ok(WeekPlan {
             week_start: start.to_string(),
-            themes: self.db()?.plan_themes()?,
+            themes,
             unplaced: self.unplaced_sessions(start, &islands)?,
-            minutes: minutes_by_theme(&islands),
+            minutes,
             islands,
+            meals,
+            meals_status,
         })
     }
 
@@ -257,6 +327,7 @@ impl AppState {
                 today,
                 now_min,
                 islands: &islands,
+                busy: &self.meal_times(start),
                 entries: &entries,
                 max_entries_per_day: MAX_ENTRIES_PER_DAY,
             },
@@ -284,6 +355,7 @@ impl AppState {
             .ok_or_else(AppError::internal)?;
         let islands = self.week_islands(start)?;
         let unplaced = self.unplaced_sessions(start, &islands)?;
+        let meals = self.meal_times(start);
         let mut valid: Vec<ValidIsland> = Vec::new();
         // Days that get a session from another one, to count them together.
         let mut arriving: Vec<CivilDate> = Vec::new();
@@ -296,10 +368,12 @@ impl AppState {
                 .filter(|_| date.week_start() == start)
                 .ok_or_else(|| AppError::stale(CHANGED))?;
             let end = p.start_min + p.duration_min;
-            let taken = islands
-                .iter()
-                .any(|i| i.date == p.date && overlaps(i.start_min, i.end_min(), p.start_min, end))
-                || valid.iter().any(|v| {
+            let taken =
+                islands.iter().any(|i| {
+                    i.date == p.date && overlaps(i.start_min, i.end_min(), p.start_min, end)
+                }) || meals.iter().any(|m| {
+                    m.date == p.date && overlaps(m.start_min, m.end_min, p.start_min, end)
+                }) || valid.iter().any(|v| {
                     v.date == date
                         && overlaps(v.start_min, v.start_min + v.duration_min, p.start_min, end)
                 });
@@ -722,6 +796,50 @@ mod tests {
         let mut far = p[0].clone();
         far.date = "2026-12-15".into();
         assert!(s.apply_week_proposal(vec![far], "t").is_err());
+    }
+
+    #[test]
+    fn meals_are_read_next_to_the_islands_and_keep_their_time() {
+        use crate::food::testing::{plan, ready, MONDAY, TUESDAY};
+        let s = ready();
+        let lunch = plan(&s, MONDAY, 1, "lentil-stew", 1.0);
+        let dinner = plan(&s, TUESDAY, 2, "salmon-teriyaki-plate", 1.0);
+        s.apply_training_plan(MONDAY, "t").unwrap();
+        let w = s.get_week(TUESDAY, MONDAY, "t").unwrap();
+        assert_eq!(w.meals_status, MealsStatus::Ready);
+        assert_eq!(
+            w.meals.iter().map(|m| m.id).collect::<Vec<_>>(),
+            [lunch.id, dinner.id]
+        );
+        assert!(w.islands.is_empty(), "a meal is not an island");
+        let food = w
+            .themes
+            .iter()
+            .find(|t| t.key == Some(ThemeKey::Food))
+            .unwrap();
+        assert_eq!(w.minutes.len(), 1);
+        assert_eq!((w.minutes[0].theme_id, w.minutes[0].minutes), (food.id, 60));
+
+        // The proposal goes around them, and accepting it on top of one is refused.
+        let session = &w.unplaced[0];
+        let at = |start: u32| s.move_meal(lunch.id, &session.date, start).unwrap();
+        let free = s.propose_week(MONDAY, MONDAY, 0).unwrap().placed[0].clone();
+        at(free.start_min + 15);
+        let around = s.propose_week(MONDAY, MONDAY, 0).unwrap().placed[0].clone();
+        assert_ne!(around.start_min, free.start_min);
+        let err = s.apply_week_proposal(vec![free.clone()], "t").unwrap_err();
+        assert_eq!(err.kind, AppErrorKind::Stale);
+        // Skipped, it takes no time.
+        s.update_meal(lunch.id, None, Some(true)).unwrap();
+        assert_eq!(
+            s.get_week(MONDAY, MONDAY, "t").unwrap().minutes[0].minutes,
+            30
+        );
+        s.apply_week_proposal(vec![free], "t").unwrap();
+        // Copying the week is about islands: meals are created by their own button.
+        s.copy_week(MONDAY, "t").unwrap();
+        let next = s.get_week("2026-12-21", MONDAY, "t").unwrap();
+        assert!(next.meals.is_empty());
     }
 
     #[test]

@@ -2,17 +2,17 @@
 
 - [x] 1.1 `crates/food` con dominio, repositorios, importadores, migraciones y datos de `food-os@2aeb696`, y sus pruebas en verde con las versiones de este repo
 - [x] 1.2 Fotos, vídeos y atribuciones, con prueba de que todo fichero tiene autor y licencia
-- [ ] 1.3 Estado de Comida en `AppState`: abrir `food.sqlite3`, importar alimentos en segundo plano y seguir funcionando si falla, con tests
-- [ ] 1.4 Copia de los datos de Food OS, con tests de original intacto, base dañada, versión más nueva y copia interrumpida
+- [x] 1.3 Estado de Comida en `AppState`: abrir `food.sqlite3`, importar alimentos en segundo plano y seguir funcionando si falla, con tests
+- [x] 1.4 Copia de los datos de Food OS, con tests de original intacto, base dañada, versión más nueva y copia interrumpida
 
 ## 2. Comandos
 
-- [ ] 2.1 Alta, objetivo y perfil compartido (`get_food_state`, `adopt_food_data`, `preview_food_target`, `complete_food_setup`, `save_food_target`), con tests de menor de edad y de objetivo que no cambia solo
-- [ ] 2.2 Recetas y restricciones (`list_recipes`, `get_recipe`, `set_recipe_preference`, `list_ingredient_reviews`, `confirm_ingredient_reviews`), con tests
-- [ ] 2.3 Comidas (`get_food_day`, `fill_meal_week`, `list_meal_options`, `plan_recipe`, `move_meal`, `update_meal`, `remove_meal`, `log_meal`, `undo_meal_log`), con tests
-- [ ] 2.4 Compra y nutrición (`get_shopping_list`, `set_shopping_item`, `add_shopping_item`, `get_shopping_text`, `get_nutrition_week`), con tests
-- [ ] 2.5 Comidas en `get_week`, en el tiempo por tema y como hueco ocupado en la propuesta, con tests
-- [ ] 2.6 Vídeos de recetas por `bodyos-media:`, con tests de ruta desconocida y de rango
+- [x] 2.1 Alta, objetivo y perfil compartido (`get_food_state`, `adopt_food_data`, `preview_food_target`, `complete_food_setup`, `save_food_target`), con tests de menor de edad y de objetivo que no cambia solo
+- [x] 2.2 Recetas y restricciones (`list_recipes`, `get_recipe`, `set_recipe_preference`, `list_ingredient_reviews`, `confirm_ingredient_reviews`), con tests
+- [x] 2.3 Comidas (`get_food_day`, `fill_meal_week`, `list_meal_options`, `plan_recipe`, `move_meal`, `update_meal`, `remove_meal`, `log_meal`, `undo_meal_log`), con tests
+- [x] 2.4 Compra y nutrición (`get_shopping_list`, `set_shopping_item`, `add_shopping_item`, `get_shopping_text`, `get_nutrition_week`), con tests
+- [x] 2.5 Comidas en `get_week`, en el tiempo por tema y como hueco ocupado en la propuesta, con tests
+- [x] 2.6 Vídeos de recetas por `bodyos-media:`, con tests de ruta desconocida y de rango
 
 ## 3. Interfaz
 

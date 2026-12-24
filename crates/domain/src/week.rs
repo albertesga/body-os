@@ -308,6 +308,14 @@ pub fn overlaps(a_start: u32, a_end: u32, b_start: u32, b_end: u32) -> bool {
     a_start < b_end && b_start < a_end
 }
 
+/// Time taken by something that is not an island, such as a planned meal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BusyTime {
+    pub date: String,
+    pub start_min: u32,
+    pub end_min: u32,
+}
+
 /// Everything the proposal looks at.
 pub struct ProposalContext<'a> {
     pub week_start: CivilDate,
@@ -315,6 +323,7 @@ pub struct ProposalContext<'a> {
     pub today: CivilDate,
     pub now_min: u32,
     pub islands: &'a [PlanIsland],
+    pub busy: &'a [BusyTime],
     /// Calendar entries of the week, with or without an island.
     pub entries: &'a [CalendarEntry],
     pub max_entries_per_day: u32,
@@ -336,6 +345,11 @@ pub fn propose_week(ctx: &ProposalContext<'_>, sessions: &[UnplacedSession]) -> 
     for i in ctx.islands {
         if let Some(d) = day_index(&i.date) {
             busy[d].push((i.start_min, i.end_min()));
+        }
+    }
+    for b in ctx.busy {
+        if let Some(d) = day_index(&b.date) {
+            busy[d].push((b.start_min, b.end_min));
         }
     }
     let mut kinds: [Vec<(u32, EntryKind)>; 7] = Default::default();
@@ -573,6 +587,7 @@ mod tests {
                 today: d(today),
                 now_min,
                 islands,
+                busy: &[],
                 entries,
                 max_entries_per_day: 10,
             },

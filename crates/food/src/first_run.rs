@@ -57,6 +57,31 @@ pub fn first_run_import(conn: &rusqlite::Connection, datasets: &[&str]) -> AppRe
     }
 }
 
+/// `true` si todos los datasets están importados.
+pub fn is_complete(conn: &rusqlite::Connection, datasets: &[&str]) -> AppResult<bool> {
+    for id in datasets {
+        if !job_state(conn, bundled::find(id)?.file_name)?.0 {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+/// Deja los fallos de estos datasets como interrumpidos, para que `first_run_import` los reintente.
+/// Aquí no hay pantalla de importación desde la que el usuario pueda hacerlo.
+pub fn retry_failed(conn: &rusqlite::Connection, datasets: &[&str]) -> AppResult<()> {
+    for id in datasets {
+        let file = bundled::find(id)?.file_name;
+        if !job_state(conn, file)?.0 {
+            conn.execute(
+                "UPDATE food_import_job SET failure = ?2 WHERE file_name = ?1 AND status = 'failed'",
+                rusqlite::params![file, foods_repo::INTERRUPTED],
+            )?;
+        }
+    }
+    Ok(())
+}
+
 /// Aplica el mapeo curado a lo importado de `file`, incluido lo que dejó un trabajo interrumpido.
 fn link_imported(conn: &rusqlite::Connection, file: &str) -> AppResult<()> {
     let jobs: Vec<i64> = conn
@@ -253,8 +278,13 @@ mod tests {
             [jobs[0]],
         )
         .unwrap();
-        assert!(first_run_import(&c, &["usda-foundation-2026-10"])
-            .unwrap()
-            .is_empty());
+        let set = ["usda-foundation-2026-10"];
+        assert!(first_run_import(&c, &set).unwrap().is_empty());
+        assert!(!is_complete(&c, &set).unwrap());
+        // Salvo que se pida: así lo hace la app en cada arranque.
+        retry_failed(&c, &set).unwrap();
+        assert_eq!(first_run_import(&c, &set).unwrap().len(), 1);
+        assert!(is_complete(&c, &set).unwrap());
+        assert!(!is_complete(&c, &FIRST_RUN).unwrap());
     }
 }
