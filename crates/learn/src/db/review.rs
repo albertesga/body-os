@@ -1761,10 +1761,14 @@ pub fn card_memory_at(conn: &Connection, item_id: i64, now: i64) -> AppResult<Ca
     // Recognising the answer among others is not remembering it.
     let remembered = super::knowledge::recall_facts(conn, item_id)?.summary();
     let used = s.applications > 0 || super::progress::was_used(conn, item_id)?;
-    let long = facts
-        .state_policy
-        .as_ref()
-        .is_some_and(|sp| sp.total_long_successes() > 0);
+    let long: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM review_log l
+           WHERE l.item_id = ?1 AND l.outcome = 'success' AND l.elapsed_days >= ?2
+             AND l.knowledge_state <> 'recognition' AND l.question_type <> 'timeline_reconstruction'
+             AND NOT EXISTS (SELECT 1 FROM review_log v WHERE v.voids_id = l.id))",
+        params![item_id, policy.long_interval_days],
+        |r| r.get(0),
+    )?;
     let milestones = vec![
         Milestone {
             key: "captured",

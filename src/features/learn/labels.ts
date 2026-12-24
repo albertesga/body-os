@@ -17,8 +17,8 @@ export const cardLang = (domainId: string) => (domainId === "english" ? "en" : u
 
 export const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 export const DAILY_MINUTES = [5, 10, 15, 20, 30];
-/** Longest study session of the week. */
-export const SESSION_MAX = [30, 45, 60, 90];
+/** Longest study session of the week: a guided one lasts an hour at most. */
+export const SESSION_MAX = [20, 30, 45, 60];
 /** Part of the day where the week looks first for room. */
 export const TIME_SLOTS = [
   { id: null, label: "Me da igual" },

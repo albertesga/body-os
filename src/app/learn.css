@@ -175,7 +175,7 @@ textarea.ans { padding: 14px 18px; border-width: 2px; font-size: 1.15rem; line-h
 .rows button > :not(em) { grid-column: 1; }
 .card-form > .btn-text { justify-self: start; }
 .rows em { grid-area: 1 / 2 / 3; align-self: center; font-style: normal; font-weight: 650; }
-.sizes { display: flex; gap: 3px; }
+.sizes { display: flex; flex-wrap: wrap; gap: 3px; }
 .sizes button { min-width: 74px; white-space: nowrap; min-height: 48px; border: 0; border-radius: 0; padding: 0 14px; background: var(--bg-elev-2); font-weight: 750; }
 .sizes button[aria-pressed="true"] { background: var(--text); color: #ffffff; }
 .hero .sizes button, .next .sizes button { background: color-mix(in srgb, var(--on) 18%, transparent); color: inherit; }

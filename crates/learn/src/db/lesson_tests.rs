@@ -1362,10 +1362,14 @@ fn the_sheet_of_a_card_tells_recognising_remembering_and_using_apart() {
             serde_json::from_value(json!({"promptId": p, "rating": rating})).unwrap();
         record_review_at(&mut c, &i, at).unwrap();
     };
+    say("recognition", 3, now - 60 * DAY);
     say("meaning_recall", 1, now - 5 * DAY);
     say("recognition", 3, now - 3 * DAY);
     assert!(reached(&c, item, "recognised"));
-    assert!(!reached(&c, item, "recalled") && !reached(&c, item, "applied"));
+    // Recognising it two months later is still recognising it.
+    for key in ["recalled", "recalled_long", "applied"] {
+        assert!(!reached(&c, item, key), "{key}");
+    }
 
     let p = prompt(&c, "meaning_recall");
     let i: ReviewInput = serde_json::from_value(json!({"promptId": p, "rating": 3})).unwrap();

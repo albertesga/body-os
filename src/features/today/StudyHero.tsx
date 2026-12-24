@@ -29,7 +29,7 @@ export function StudyHero(props: {
   /** The user may prefer another domain to the proposed one. */
   const [other, setOther] = useState<string>();
   const d = plan.domains.find((x) => !block && x.domainId === other) ?? studyDomain(plan, block);
-  // A longer block is studied in several sessions.
+  // A guided session lasts an hour at most, although the block is longer.
   const [minutes, setMinutes] = useState(Math.min(LONGEST, block?.duration_min ?? plan.defaultMinutes));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
