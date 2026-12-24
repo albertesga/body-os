@@ -31,4 +31,4 @@
 ## 4. Verificación
 
 - [x] 4.1 CLAUDE.md, README y CI al día con `crates/learn`
-- [ ] 4.2 `openspec validate --strict`, checks de Rust y frontend, `spec-verifier` y `tauri-security-reviewer`
+- [x] 4.2 `openspec validate --strict`, checks de Rust y frontend, `spec-verifier` y `tauri-security-reviewer`
