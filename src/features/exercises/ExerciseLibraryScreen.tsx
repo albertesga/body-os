@@ -51,7 +51,16 @@ export function ExerciseLibraryScreen(props: {
   const [searchError, setSearchError] = useState<string>();
   const [panel, setPanel] = useState<Panel>({ kind: "none" });
   const [notice, setNotice] = useState<string>();
+  const [planIds, setPlanIds] = useState<string[]>([]);
   const library = lib.library;
+
+  useEffect(() => {
+    // Without a plan, or if it cannot be read, the gallery is a single list.
+    api.getPlan().then(
+      (p) => setPlanIds([...new Set(p.routines.filter((r) => !r.routine.archived).flatMap((r) => r.routine.current.items.map((i) => i.exercise_id)))]),
+      () => setPlanIds([]),
+    );
+  }, []);
 
   useEffect(() => {
     if (!library) return;
@@ -94,6 +103,38 @@ export function ExerciseLibraryScreen(props: {
   const coverage = library.coverage.find((c) => c.muscle_id === muscle)?.coverage ?? "none";
   const entries = active.map((s) => ({ exercise_id: s.exercise_id, role: s.role, alternative_for: s.alternative_for }));
   const open = panel.kind === "sheet" ? lib.byId.get(panel.id) : undefined;
+
+  // Without filters the user's own exercises come first; a search is a single list.
+  const inPlan = dirty ? [] : planIds.filter((id) => ids?.includes(id));
+
+  const tile = (id: string) => {
+    const e = lib.byId.get(id);
+    if (!e) return null;
+    const role = roleOf(id);
+    return (
+      <li key={id} data-zone={zoneOf(e)}>
+        <button type="button" className="tile ex-main" onClick={() => setPanel({ kind: "sheet", id })}>
+          <ExerciseArt exercise={e} decorative />
+          <span className="ex-name tile-name">
+            {e.name.es}
+            {e.origin === "custom" && <span className="tag">propio</span>}
+            {role && <span className="tag tag-role">{ROLE_LABELS[role]}</span>}
+          </span>
+          <span className="tile-note">{ZONE_LABELS[zoneOf(e)]}</span>
+          {favorites.has(id) && (
+            <span className="badge" aria-label="Favorito">
+              ★
+            </span>
+          )}
+        </button>
+        {muscle && (
+          <button type="button" className="btn tile-toggle" aria-pressed={!!role} aria-label={`${role ? "Quitar" : "Añadir"} ${e.name.es}`} onClick={() => void toggleSelected(id)}>
+            {role ? "Quitar" : "Añadir"}
+          </button>
+        )}
+      </li>
+    );
+  };
 
   async function toggleSelected(id: string) {
     if (!muscle) return;
@@ -244,36 +285,18 @@ export function ExerciseLibraryScreen(props: {
               </button>
             </div>
           ) : (
-            <ul className="ex-list">
-              {(ids ?? []).map((id) => {
-                const e = lib.byId.get(id);
-                if (!e) return null;
-                const role = roleOf(id);
-                return (
-                  <li key={id} data-zone={zoneOf(e)}>
-                    <button type="button" className="tile ex-main" onClick={() => setPanel({ kind: "sheet", id })}>
-                      <ExerciseArt exercise={e} decorative />
-                      <span className="ex-name tile-name">
-                        {e.name.es}
-                        {e.origin === "custom" && <span className="tag">propio</span>}
-                        {role && <span className="tag tag-role">{ROLE_LABELS[role]}</span>}
-                      </span>
-                      <span className="tile-note">{ZONE_LABELS[zoneOf(e)]}</span>
-                      {favorites.has(id) && (
-                        <span className="badge" aria-label="Favorito">
-                          ★
-                        </span>
-                      )}
-                    </button>
-                    {muscle && (
-                      <button type="button" className="btn tile-toggle" aria-pressed={!!role} aria-label={`${role ? "Quitar" : "Añadir"} ${e.name.es}`} onClick={() => void toggleSelected(id)}>
-                        {role ? "Quitar" : "Añadir"}
-                      </button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              {inPlan.length > 0 && (
+                <>
+                  <h2 className="ex-group">En tu plan</h2>
+                  <ul className="ex-list" aria-label="En tu plan">
+                    {inPlan.map(tile)}
+                  </ul>
+                  <h2 className="ex-group">Todos los demás</h2>
+                </>
+              )}
+              <ul className="ex-list">{(ids ?? []).filter((id) => !inPlan.includes(id)).map(tile)}</ul>
+            </>
           )}
           <p>
             <button type="button" className="btn btn-ghost" onClick={() => setPanel({ kind: "form", editing: false })}>

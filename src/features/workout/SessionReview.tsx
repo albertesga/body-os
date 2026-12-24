@@ -20,6 +20,9 @@ const minutes = (s: number) => {
   const m = Math.max(1, Math.round(s / 60));
   return `${m} ${m === 1 ? "minuto" : "minutos"}`;
 };
+/** A session left open for hours says nothing about how long it took: no time then. */
+const LEFT_OPEN_S = 6 * 3600;
+const setsAndTime = (sets: number, s: number | null) => `${setsCount(sets)}${s !== null && s > 0 && s <= LEFT_OPEN_S ? ` en ${minutes(s)}` : ""}`;
 const setsCount = (n: number) => `${n} ${n === 1 ? "serie" : "series"}`;
 /** The pain of an exercise without sets goes to the note when the session closes (Rust). */
 const skippedText = (e: WorkoutExercise) => {
@@ -27,6 +30,21 @@ const skippedText = (e: WorkoutExercise) => {
   return pain > 0 ? `${e.exercise_name} (dolor ${pain}/10)` : e.exercise_name;
 };
 const doneExercises = (view: WorkoutView) => view.session.exercises.filter((e) => completedSets(e).length > 0);
+
+const zoneIn = (byId: ById, e: WorkoutExercise) => {
+  const x = byId.get(e.exercise_id);
+  return x ? zoneOf(x) : "push";
+};
+
+/** The loaded bar of the session: one plate per exercise done. */
+function DoneBar(props: { done: WorkoutExercise[]; byId: ById }) {
+  const n = props.done.length;
+  return (
+    <div className="closed-bar">
+      <LoadedBar label={`${n} ${n === 1 ? "ejercicio hecho" : "ejercicios hechos"}`} plates={props.done.map((e) => ({ zone: zoneIn(props.byId, e), done: true }))} />
+    </div>
+  );
+}
 
 function DoneItem(props: { item: WorkoutExercise; view: WorkoutView; byId: ById; onDecide?: Decide }) {
   const { item, view } = props;
@@ -106,8 +124,9 @@ export function SessionReview(props: { view: WorkoutView; byId: ById; elapsedS: 
     <main className="done">
       <h1>Última serie, hecha</h1>
       <p className="lead">
-        {setsCount(view.completed_sets)} en {minutes(props.elapsedS)}.
+        {setsAndTime(view.completed_sets, Math.max(1, props.elapsedS))}.
       </p>
+      <DoneBar done={done} byId={props.byId} />
       <ul className="done-list" aria-label="Ejercicios hechos">
         {done.map((e) => (
           <DoneItem key={e.id} item={e} view={view} byId={props.byId} onDecide={props.onDecide} />
@@ -130,22 +149,15 @@ export function SessionReview(props: { view: WorkoutView; byId: ById; elapsedS: 
 export function SessionClosed(props: { view: WorkoutView; byId: ById; onExit: () => void }) {
   const { view } = props;
   const done = doneExercises(view);
-  const zone = (e: WorkoutExercise) => {
-    const x = props.byId.get(e.exercise_id);
-    return x ? zoneOf(x) : "push";
-  };
   const best = done.filter((e) => (view.details.find((d) => d.workout_exercise_id === e.id)?.summary?.delta ?? 0) > 0);
   const title = `${sessionName(view.session.title)}, hecha`;
   return (
     <Layer label={title} closeLabel="Volver a Hoy" onClose={props.onExit} className="guided">
-      <section className="guided-full" data-zone={done[0] && zone(done[0])}>
+      <section className="guided-full" data-zone={done[0] && zoneIn(props.byId, done[0])}>
         <h1>{title}</h1>
-        <div className="closed-bar">
-          <LoadedBar label={`${done.length} ejercicios hechos`} plates={done.map((e) => ({ zone: zone(e), done: true }))} />
-        </div>
+        <DoneBar done={done} byId={props.byId} />
         <p>
-          {setsCount(view.completed_sets)}
-          {view.session.duration_s ? ` en ${minutes(view.session.duration_s)}` : ""}.
+          {setsAndTime(view.completed_sets, view.session.duration_s)}.
           {best.length > 0 && ` Mejor marca en ${best.map((e) => e.exercise_name.toLowerCase()).join(" y ")}.`}
         </p>
         <button type="button" className="btn btn-on btn-xl" onClick={props.onExit}>

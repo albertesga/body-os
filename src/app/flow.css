@@ -184,8 +184,9 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .rest-clock { font-size: clamp(7rem, 24vw, 18rem); font-weight: 900; font-stretch: 112%; letter-spacing: -0.06em; line-height: 0.9; font-variant-numeric: tabular-nums; }
 .done { max-width: 940px; margin: 0 auto; padding: 72px 28px 60px; display: flex; flex-direction: column; gap: 26px; }
 .done > * { margin: 0; }
-.sheet .done-list { list-style: none; margin: 0; padding: 0; }
-.done-item { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.done-list { list-style: none; margin: 0; padding: 0; }
+.done .closed-bar { width: min(560px, 100%); padding: 0; }
+.done-item { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .done-item p { margin: 2px 0 0; }
 .thumb { display: block; background: var(--z); color: var(--on); }
 .thumb .art-name { font-size: 0.7rem; padding: 3px; }
@@ -358,11 +359,11 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
 .summary-list[data-empty] { background: transparent; border-style: dashed; }
 
 /* --- History --- */
-.sheet .done-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-3); }
-.done-list li { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: var(--space-3); background: var(--bg); }
-.done-list .art { background: var(--z); color: var(--on); padding: 8px; }
-.done-list li > span { display: flex; flex-direction: column; gap: 2px; }
-.done-sets { font-variant-numeric: tabular-nums; }
+.sheet .logged-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-3); }
+.logged-list li { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: var(--space-3); background: var(--bg); }
+.logged-list .art { background: var(--z); color: var(--on); padding: 8px; }
+.logged-list li > span { display: flex; flex-direction: column; gap: 2px; }
+.logged-sets { font-variant-numeric: tabular-nums; }
 
 /* --- Measuring yourself --- */
 .measure .library-main { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -446,3 +447,7 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
 .phase-more > summary, .entry-more > summary { cursor: pointer; color: var(--text-dim); }
 .phase-more > .row { margin-top: 10px; }
 .goal-hero .progress { background: #ffffff; border: 0; color: #111111; height: 24px; }
+
+/* --- Exercises of the plan first --- */
+.library-page .ex-group { margin: 0; font-size: 1.3rem; }
+.library-page .ex-group + .ex-list { margin-bottom: 32px; }

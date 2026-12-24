@@ -142,7 +142,9 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
   const byId = useMemo(() => new Map<string, Exercise>((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
   const names = useMemo(() => byName(library.data?.exercises ?? []), [library.data]);
   // Optional: if the advice cannot be read, the screen goes on without it.
-  const advice = useLoad(useCallback(() => api.getRecommendations(today), [today])).data?.items ?? NO_ADVICE;
+  const loadAdvice = useCallback(() => api.getRecommendations(today), [today]);
+  const recommendations = useLoad(loadAdvice);
+  const advice = recommendations.data?.items ?? NO_ADVICE;
   const settings = useLoad(api.getTrainingSettings);
   const lookOf = useAdviceLook(advice, byId, today);
   const first = advice[0];

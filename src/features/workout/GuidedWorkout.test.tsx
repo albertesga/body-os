@@ -1,12 +1,15 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { Mark } from "../../ipc/bindings/Mark";
+import type { Recommendation } from "../../ipc/bindings/Recommendation";
 import type { SetValues } from "../../ipc/bindings/SetValues";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import type { WorkoutExercise } from "../../ipc/bindings/WorkoutExercise";
 import { EXERCISES, mockBackend, PROFILE } from "../../test/fixtures";
 import { mockWorkoutState, T0 } from "../../test/workoutFixtures";
 import { GuidedWorkout } from "./GuidedWorkout";
+import { markText, recommendationTarget } from "./labels";
 import { alternatives } from "./SwapPicker";
 
 const values = (load_kg: number, reps: number): SetValues => ({ load_kg, reps, duration_s: null, rir: 2, rpe: null, rest_s: null, pain: null, note: null, is_warmup: false });
@@ -269,6 +272,24 @@ describe("GuidedWorkout", () => {
     expect(w.state.closed[0]).toMatchObject({ status: "completed" });
     await user.click(screen.getAllByRole("button", { name: "Volver a Hoy" }).at(-1)!);
     expect(onExit).toHaveBeenCalled();
+  });
+
+  it("loads the bar with what was done and gives no time for a session left open for hours", async () => {
+    const { user } = setup({ prepare: (w) => void (w.state.now += 9 * 3600_000) });
+    await completeAll(user);
+    expect(screen.getByRole("img", { name: "2 ejercicios hechos" })).toBeInTheDocument();
+    expect(screen.getByText("4 series.")).toBeInTheDocument();
+    expect(screen.queryByText(/minuto/)).not.toBeInTheDocument();
+  });
+
+  it("speaks of repetitions, never of 0 kg, for bodyweight marks and targets", () => {
+    const mark = (value: number, reps: number | null): Mark => ({ kind: "load", value, reps, e1rm_excluded: null, without_rir: false }) as unknown as Mark;
+    expect(markText(mark(0, 7), "kg")).toBe("7 repeticiones");
+    expect(markText(mark(0, 1), "kg")).toBe("1 repetición");
+    expect(markText(mark(10, 7), "kg")).toBe("10 kg × 7");
+    const target = (load_kg: number | null) => ({ load_kg, reps_target: [7, 8] }) as unknown as Recommendation;
+    expect(recommendationTarget(target(0), "kg")).toBe("7, 8 repeticiones");
+    expect(recommendationTarget(target(5), "kg")).toBe("5 kg × 7, 8");
   });
 
   it("leaves without losing anything", async () => {

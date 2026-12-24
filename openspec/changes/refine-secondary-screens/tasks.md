@@ -15,7 +15,7 @@
 ## 3. Objetivos, ejercicios y final de sesión
 
 - [x] 3.1 Detalle de objetivo como camino de su zona con una acción principal, con tests de `goals`
-- [ ] 3.2 "En tu plan" en Ejercicios y final de sesión ilustrado sin "0 kg", con tests
+- [x] 3.2 "En tu plan" en Ejercicios y final de sesión ilustrado sin "0 kg", con tests
 
 ## 4. Verificación
 

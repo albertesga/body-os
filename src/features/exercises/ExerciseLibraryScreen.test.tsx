@@ -32,6 +32,22 @@ const items = () => document.querySelectorAll(".ex-list > li");
 const names = () => [...items()].map((li) => li.querySelector(".ex-name")?.textContent ?? "");
 
 describe("ExerciseLibraryScreen", () => {
+  it("starts with the exercises of the plan, without repeating them, and searches in a single list", async () => {
+    const user = userEvent.setup();
+    const routine = (archived: boolean, ids: string[]) => ({ routine: { archived, current: { items: ids.map((exercise_id) => ({ exercise_id })) } } });
+    mockBackend({ profile: null }, { get_plan: () => ({ routines: [routine(false, ["barbell-bench-press", "pull-up", "barbell-bench-press"]), routine(true, ["hammer-curl"])] }) });
+    render(<Harness />);
+    const own = await screen.findByRole("list", { name: "En tu plan" });
+    const ownNames = [...own.querySelectorAll(".ex-name")].map((x) => x.textContent);
+    expect(ownNames).toEqual(["Press de banca con barra", "Dominada prona"]);
+    expect(screen.getByRole("heading", { name: "Todos los demás" })).toBeInTheDocument();
+    for (const n of ownNames) expect(names().filter((x) => x === n)).toHaveLength(1);
+    expect(names()).toContain("Curl martillo");
+    await user.type(screen.getByLabelText("Buscar"), "sentadilla");
+    await waitFor(() => expect(screen.queryByRole("list", { name: "En tu plan" })).not.toBeInTheDocument());
+    expect(screen.queryByRole("heading", { name: "Todos los demás" })).not.toBeInTheDocument();
+  });
+
   it("searches by name without caring about accents or case", async () => {
     const { user } = await setup();
     await user.type(screen.getByLabelText("Buscar"), "BICEPS");

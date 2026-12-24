@@ -101,7 +101,7 @@ function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exerci
       ) : (
         <>
           {s.note && <p>{s.note}</p>}
-          <ul className="done-list">
+          <ul className="logged-list">
             {s.exercises.map((e) => {
               const exercise = props.exercises.get(e.exercise_id);
               const done = setsText(e.sets.filter((x) => x.completed_at !== null).map((x) => x.values), unit);
@@ -110,7 +110,7 @@ function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exerci
                   <ExerciseArt exercise={exercise ?? { name: { es: e.exercise_name, en: e.exercise_name } }} decorative />
                   <span>
                     <strong>{e.exercise_name}</strong>
-                    <span className="done-sets">{done || (e.status === "skipped" ? "Saltado" : "Sin series")}</span>
+                    <span className="logged-sets">{done || (e.status === "skipped" ? "Saltado" : "Sin series")}</span>
                   </span>
                 </li>
               );

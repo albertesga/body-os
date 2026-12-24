@@ -73,7 +73,7 @@ export function ReportsScreen(props: { today: string }) {
   const maxMonth = props.today.slice(0, 7);
   const maxYear = Number(props.today.slice(0, 4));
 
-  const load = useCallback(async () => {
+  const load = async () => {
     try {
       const l = await api.listReports();
       setList(l);
@@ -82,7 +82,7 @@ export function ReportsScreen(props: { today: string }) {
       setError(errorMessage(e));
       return [];
     }
-  }, []);
+  };
   const show = useCallback(async (id: number) => {
     try {
       const r = await api.getReport(id);
@@ -93,11 +93,15 @@ export function ReportsScreen(props: { today: string }) {
   }, []);
   useEffect(() => {
     // The newest saved report, as it was stored.
-    void load().then((l) => {
-      const last = newest(l);
-      if (last) void show(last.id);
-    });
-  }, [load, show]);
+    api.listReports().then(
+      (l) => {
+        setList(l);
+        const last = newest(l);
+        if (last) void show(last.id);
+      },
+      (e) => setError(errorMessage(e)),
+    );
+  }, [show]);
 
   async function open(id: number) {
     setError(undefined);
