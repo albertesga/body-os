@@ -528,3 +528,20 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
 .add-activity .fold { max-width: 720px; margin-top: 28px; }
 .build-fields select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 7px 9px; font: inherit; }
 .build-fields .btn { align-self: end; }
+
+/* Marks */
+.mark-pick { padding: clamp(24px, 3vw, 48px); }
+.mark-pick > h1 { margin-bottom: 24px; padding-right: 60px; }
+.mark-form .btn-text { align-self: flex-start; }
+.mark-values { display: flex; flex-direction: column; gap: 22px; }
+.mark-values > * { margin: 0; }
+.mark-values .btn-text { align-self: flex-start; }
+.mark-day { display: flex; align-items: center; gap: 12px; }
+.mark-day input { min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--bg); color: var(--text); font: inherit; }
+.evolution { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.evolution > *, .exercise-sheet .split-info .evolution > * { margin: 0; }
+.evolution > .chart { width: 100%; }
+.mark-best .display { font-size: 2rem; }
+.mark-list { list-style: none; width: 100%; padding: 0; }
+.mark-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.mark-actions { display: flex; gap: 14px; margin-left: auto; }

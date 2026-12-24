@@ -48,3 +48,8 @@ export function parseNumber(text: string): number | null | undefined {
   const n = Number(t);
   return Number.isFinite(n) ? n : undefined;
 }
+
+/** What is typed plus `delta`, never below zero; text that is not a number counts as zero. */
+export function bumped(text: string, delta: number): string {
+  return formatNumber(Math.max(0, Math.round(((parseNumber(text) ?? 0) + delta) * 100) / 100));
+}

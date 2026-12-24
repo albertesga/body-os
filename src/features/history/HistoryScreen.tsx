@@ -272,9 +272,9 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
       )}
       {progress && (
         <>
-          {!progress.enough_for_trend && <p className="banner banner-warn">Aún no hay datos suficientes para ver una tendencia (menos de 3 sesiones).</p>}
+          {!progress.enough_for_trend && <p className="banner banner-warn">Aún no hay datos suficientes para ver una tendencia (menos de 3 registros).</p>}
           <ProgressChart progress={progress} unit={unit} />
-          <table className="volume-table" aria-label="Sesiones del ejercicio">
+          <table className="volume-table" aria-label="Registros del ejercicio">
             <thead>
               <tr>
                 <th scope="col">Fecha</th>
@@ -285,9 +285,12 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
               </tr>
             </thead>
             <tbody>
-              {progress.points.map((pt) => (
-                <tr key={pt.session_id}>
-                  <td>{new Date(pt.started_at).toLocaleDateString("es-ES")}</td>
+              {progress.points.map((pt, i) => (
+                <tr key={i}>
+                  <td>
+                    {new Date(pt.started_at).toLocaleDateString("es-ES")}
+                    {pt.session_id === null && " · Marca"}
+                  </td>
                   <td>{pt.best_load_kg !== null ? `${formatLoad(pt.best_load_kg, unit)} × ${pt.best_load_reps ?? "—"}` : "—"}</td>
                   <td>
                     {pt.e1rm_kg !== null ? `≈ ${formatLoad(pt.e1rm_kg, unit)}` : pt.e1rm_excluded ? E1RM_EXCLUSION_LABELS[pt.e1rm_excluded] : "—"}
@@ -307,6 +310,7 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
               void compare();
             }}
           >
+            <p className="muted small">Aquí solo cuentan los entrenamientos, no las marcas apuntadas a mano.</p>
             <fieldset>
               <legend>Periodo 1</legend>
               <label>

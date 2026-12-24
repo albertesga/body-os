@@ -171,7 +171,7 @@ describe("ExerciseLibraryScreen", () => {
     expect(within(sheet).getAllByRole("img", { name: /Vista/ })).toHaveLength(2);
     expect(within(sheet).getByLabelText("Vídeo: Press de banca con barra")).toBeInTheDocument();
     expect(await within(sheet).findByRole("button", { name: "Ver tutorial" })).toBeInTheDocument();
-    for (const h of ["Descripción", "Cómo se hace", "Músculos implicados", "Técnica", "Requisitos técnicos", "Historial de rendimiento", "Fuente"]) {
+    for (const h of ["Descripción", "Cómo se hace", "Músculos implicados", "Técnica", "Requisitos técnicos", "Tu marca", "Fuente"]) {
       expect(within(sheet).getByRole("heading", { name: h })).toBeInTheDocument();
     }
     expect(within(sheet).getByRole("heading", { name: /Series, repeticiones y RIR/ })).toBeInTheDocument();
@@ -179,7 +179,7 @@ describe("ExerciseLibraryScreen", () => {
     expect(within(sheet).getAllByText(/Secundario/).length).toBeGreaterThan(0);
     expect(within(sheet).getByText(/Estabilizador/)).toBeInTheDocument();
     expect(within(sheet).getByText(/No es una medida de activación muscular \(EMG\)/)).toBeInTheDocument();
-    expect(within(sheet).getByText(/Aún no hay registros/)).toBeInTheDocument();
+    expect(await within(sheet).findByText("Aún no tienes ninguna.")).toBeInTheDocument();
     expect(within(sheet).getByText(/Exercise Technique Manual/)).toBeInTheDocument();
     // Variants navigate to the other sheet.
     await user.click(within(sheet).getAllByRole("button", { name: "Press de banca con mancuernas" })[0]!);

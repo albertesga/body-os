@@ -5,6 +5,7 @@ import type { DashboardView } from "../../ipc/bindings/DashboardView";
 import type { RuleRecommendation } from "../../ipc/bindings/RuleRecommendation";
 import { card, dashboard, regions } from "../../test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../../test/fixtures";
+import { mockMarks } from "../../test/marksFixtures";
 import { SIDES, STAGNATION, view } from "../../test/recommendations";
 import { mockWorkoutState } from "../../test/workoutFixtures";
 import { lifts, ProgressScreen, trendSentence, type Lift } from "./ProgressScreen";
@@ -23,7 +24,7 @@ function setup(o: { workouts?: boolean; complete?: boolean; data?: DashboardView
         w.handlers.complete_workout_set!({ setId: x.id, input: { load: null, unit: "kg", reps: 8, duration_s: null, rir: null, rpe: null, rest_s: null, pain: null, note: null, is_warmup: false } });
     w.handlers.finish_workout!({ confirmed: true });
   }
-  mockBackend({ profile: PROFILE }, { ...w.handlers, get_dashboard: () => o.data ?? dashboard(), get_recommendations: () => view(o.advice ?? []) });
+  mockBackend({ profile: PROFILE }, { ...w.handlers, ...((o.workouts ?? true) ? {} : mockMarks().handlers), get_dashboard: () => o.data ?? dashboard(), get_recommendations: () => view(o.advice ?? []) });
   const on = { onOpen: vi.fn(), onOpenLibrary: vi.fn(), onNavigate: vi.fn(), onStartTraining: vi.fn() };
   render(<ProgressScreen today="2026-12-10" route={{ screen: "progress", view: "summary" }} {...on} />);
   return { user: userEvent.setup(), on };
@@ -33,7 +34,8 @@ describe("ProgressScreen", () => {
   it("says in plain words what goes up and draws the chosen exercise", async () => {
     const { user, on } = setup({ complete: true });
     expect(await screen.findByText("Sube Press de banca con barra.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Press de banca con barra.*1RM estimado.*≈ 100 kg.*Sube/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /Press de banca con barra.*Mayor peso.*65 kg × 7.*Empezaste con 60 kg × 8/ })).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByText("≈ 80 kg")).toBeInTheDocument();
     expect(await screen.findByRole("img", { name: /Gráfico de progreso/ })).toBeInTheDocument();
     const recent = await screen.findByRole("region", { name: "Últimos entrenamientos" });
     await waitFor(() => expect(recent.querySelector('.tile[data-zone="push"] .art-frame')).toBeInTheDocument());
@@ -45,7 +47,8 @@ describe("ProgressScreen", () => {
   it("offers the chart of exercises without external load, without inventing a trend", async () => {
     const { user } = setup({ data: noLifts(), complete: true });
     const tile = await within(await screen.findByRole("group", { name: "Elige un ejercicio" })).findByRole("button", { name: /Dominada prona/ });
-    expect(screen.getByText("Elige un ejercicio para ver cómo cambian tus repeticiones o tu tiempo.")).toBeInTheDocument();
+    expect(screen.getByText("Elige un ejercicio para ver cómo cambia.")).toBeInTheDocument();
+    expect(tile).toHaveTextContent("Más repeticiones9 reps");
     expect(tile).not.toHaveTextContent("1RM");
     await user.click(tile);
     expect(tile).toHaveAttribute("aria-pressed", "true");
@@ -82,10 +85,36 @@ describe("ProgressScreen", () => {
 
   it("without data draws no chart and says when it will appear", async () => {
     const { user, on } = setup({ workouts: false, data: noLifts() });
-    expect(await screen.findByText("Aparecerá después de tu primer entrenamiento.")).toBeInTheDocument();
+    expect(await screen.findByText(/Empieza por una marca que ya tengas/)).toBeInTheDocument();
     expect(screen.queryByRole("img", { name: /Gráfico/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ir a la sesión de hoy" }));
     expect(on.onStartTraining).toHaveBeenCalled();
+  });
+
+  it("writes the first mark down without any workout and shows it chosen", async () => {
+    const { user } = setup({ workouts: false, data: noLifts() });
+    await user.click(await screen.findByRole("button", { name: "Apuntar una marca" }));
+    await user.type(await screen.findByRole("searchbox", { name: "Buscar ejercicio" }), "sentadilla trasera");
+    await user.click(await screen.findByRole("button", { name: "Sentadilla trasera con barra" }));
+    await user.type(await screen.findByLabelText("kg"), "100");
+    await user.type(screen.getByLabelText("repeticiones"), "3");
+    await user.click(screen.getByRole("button", { name: "Guardar marca" }));
+    const tile = await screen.findByRole("button", { name: /Sentadilla trasera con barra.*Mayor peso.*100 kg × 3/ });
+    expect(tile).toHaveAttribute("aria-pressed", "true");
+    expect(tile).not.toHaveTextContent("Empezaste");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(await screen.findByText("Con 3 registros o más se empieza a ver si subes.")).toBeInTheDocument();
+  });
+
+  it("chooses the exercise just marked among those already there", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("button", { name: "Apuntar marca" }));
+    await user.type(await screen.findByRole("searchbox", { name: "Buscar ejercicio" }), "plancha frontal");
+    await user.click(await screen.findByRole("button", { name: "Plancha frontal" }));
+    await user.type(await screen.findByLabelText("segundos"), "75");
+    await user.click(screen.getByRole("button", { name: "Guardar marca" }));
+    expect(await screen.findByRole("heading", { name: "Evolución de Plancha frontal" })).toBeInTheDocument();
+    expect(within(screen.getByRole("group", { name: "Elige un ejercicio" })).getAllByRole("button")).toHaveLength(3);
   });
 
   it("reaches every other view with one click", async () => {
@@ -107,6 +136,6 @@ describe("lifts", () => {
     expect(trendSentence([l("Sentadilla", "up"), l("Remo", "up"), l("Press", "same"), l("Curl", "down"), l("Fondos", "few")])).toBe(
       "Suben Sentadilla y Remo. Se mantiene Press. Baja Curl.",
     );
-    expect(trendSentence([l("Fondos", "few")])).toMatch(/pocas sesiones/);
+    expect(trendSentence([l("Fondos", "few")])).toMatch(/pocos registros/);
   });
 });

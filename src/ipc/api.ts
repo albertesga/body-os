@@ -4,6 +4,9 @@ import type { AnatomyCatalog } from "./bindings/AnatomyCatalog";
 import type { AppPreferences } from "./bindings/AppPreferences";
 import type { AssessmentLibrary } from "./bindings/AssessmentLibrary";
 import type { CustomMetric } from "./bindings/CustomMetric";
+import type { ExerciseMark } from "./bindings/ExerciseMark";
+import type { ExerciseMarks } from "./bindings/ExerciseMarks";
+import type { MarkInput } from "./bindings/MarkInput";
 import type { CustomMetricInput } from "./bindings/CustomMetricInput";
 import type { MetricHistory } from "./bindings/MetricHistory";
 import type { MonthComparison } from "./bindings/MonthComparison";
@@ -149,6 +152,9 @@ export const api = {
   getExerciseProgress: (exerciseId: string, period: Period | null) => invoke<ExerciseProgress>("get_exercise_progress", { exerciseId, period }),
   compareExercisePeriods: (exerciseId: string, first: Period, second: Period) =>
     invoke<PeriodComparison>("compare_exercise_periods", { exerciseId, first, second }),
+  listExerciseMarks: (exerciseId: string | null) => invoke<ExerciseMarks[]>("list_exercise_marks", { exerciseId }),
+  saveExerciseMark: (markId: number | null, input: MarkInput) => invoke<ExerciseMark>("save_exercise_mark", { markId, input }),
+  deleteExerciseMark: (markId: number) => invoke<null>("delete_exercise_mark", { markId }),
   getAppPreferences: () => invoke<AppPreferences>("get_app_preferences"),
   saveAppPreferences: (input: AppPreferences) => invoke<AppPreferences>("save_app_preferences", { input }),
   getTutorialUrl: (exerciseId: string) => invoke<string>("get_tutorial_url", { exerciseId }),

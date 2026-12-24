@@ -9,19 +9,18 @@ import type { WorkoutExercise } from "../../ipc/bindings/WorkoutExercise";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { Layer } from "../../shared/Layer";
 import { sessionName } from "../../shared/labels";
-import { formatDuration, formatNumber, incrementInUnit, parseNumber, toDisplay } from "../../shared/units";
+import { Dial } from "../../shared/Dial";
+import { bumped, formatDuration, formatNumber, incrementInUnit, parseNumber, toDisplay } from "../../shared/units";
 import { zoneOf, type Zone } from "../../shared/zones";
 import { ExerciseLayer } from "../exercises/ExerciseLayer";
 import { ExerciseStage } from "../exercises/ExerciseStage";
 import { Autosave } from "./autosave";
 import { completedSets, goalText, isTimed, pendingSet, position, startValues, type Position } from "./guided";
-import { PAIN_ADVICE } from "./labels";
+import { EFFORT, PAIN_ADVICE } from "./labels";
 import { remainingS } from "./RestTimerBar";
 import { SessionClosed, SessionReview } from "./SessionReview";
 import { SwapPicker } from "./SwapPicker";
 import { WorkoutScreen } from "./WorkoutScreen";
-
-const EFFORT: [string, number][] = [["0", 0], ["1", 1], ["2", 2], ["3", 3], ["4 o más", 4]];
 
 type Mode = "guided" | "list";
 
@@ -305,7 +304,6 @@ function SetPanel(props: {
     await op();
     setBusy(false);
   };
-  const bump = (text: string, delta: number) => formatNumber(Math.max(0, Math.round(((parseNumber(text) ?? 0) + delta) * 100) / 100));
 
   const problem = (invalid ?? props.error) && (
     <p className="banner banner-error" role="alert">
@@ -359,31 +357,27 @@ function SetPanel(props: {
         <>
           <div className="dials">
             {showLoad && (
-              <div className="dial">
-                <label htmlFor="guided-load">{external ? unit : `${unit} de lastre`}</label>
-                <input id="guided-load" inputMode="decimal" value={load} placeholder="¿?" onChange={(e) => change({ load: e.target.value })} />
-                <div className="dial-steps">
-                  <button type="button" aria-label={`Quitar ${formatNumber(step)} ${unit}`} onClick={() => change({ load: bump(load, -step) })}>
-                    −
-                  </button>
-                  <button type="button" aria-label={`Añadir ${formatNumber(step)} ${unit}`} onClick={() => change({ load: bump(load, step) })}>
-                    +
-                  </button>
-                </div>
-              </div>
+              <Dial
+                id="guided-load"
+                label={external ? unit : `${unit} de lastre`}
+                value={load}
+                placeholder="¿?"
+                decimal
+                less={`Quitar ${formatNumber(step)} ${unit}`}
+                more={`Añadir ${formatNumber(step)} ${unit}`}
+                onType={(text) => change({ load: text })}
+                onStep={(d) => change({ load: bumped(load, d * step) })}
+              />
             )}
-            <div className="dial">
-              <label htmlFor="guided-amount">{timed ? "segundos" : "repeticiones"}</label>
-              <input id="guided-amount" inputMode="numeric" value={amount} onChange={(e) => change({ amount: e.target.value })} />
-              <div className="dial-steps">
-                <button type="button" aria-label={timed ? "Quitar 5 segundos" : "Quitar 1 repetición"} onClick={() => change({ amount: bump(amount, timed ? -5 : -1) })}>
-                  −
-                </button>
-                <button type="button" aria-label={timed ? "Añadir 5 segundos" : "Añadir 1 repetición"} onClick={() => change({ amount: bump(amount, timed ? 5 : 1) })}>
-                  +
-                </button>
-              </div>
-            </div>
+            <Dial
+              id="guided-amount"
+              label={timed ? "segundos" : "repeticiones"}
+              value={amount}
+              less={timed ? "Quitar 5 segundos" : "Quitar 1 repetición"}
+              more={timed ? "Añadir 5 segundos" : "Añadir 1 repetición"}
+              onType={(text) => change({ amount: text })}
+              onStep={(d) => change({ amount: bumped(amount, d * (timed ? 5 : 1)) })}
+            />
           </div>
           {noLoad && <p className="muted">Es tu primera vez con este ejercicio: elige un peso que controles y apúntalo.</p>}
           {!timed && (

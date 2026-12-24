@@ -328,7 +328,10 @@ impl AppState {
                     at: p.at.clone(),
                     value: p.value,
                     estimated: true,
-                    record: format!("workout_e1rm:{session}:{}", t.exercise_id),
+                    record: match session {
+                        Some(id) => format!("workout_e1rm:{id}:{}", t.exercise_id),
+                        None => format!("exercise_mark:{}:{}", p.on, t.exercise_id),
+                    },
                 })
                 .collect();
             let meta = SeriesMeta {

@@ -90,7 +90,7 @@ describe("HistoryScreen", () => {
     render(<HistoryScreen today="2026-12-10" />);
     await user.click(screen.getByRole("button", { name: "Progreso" }));
     await user.selectOptions(screen.getByLabelText("Ejercicio"), "barbell-bench-press");
-    const table = await screen.findByRole("table", { name: "Sesiones del ejercicio" });
+    const table = await screen.findByRole("table", { name: "Registros del ejercicio" });
     expect(within(table).getAllByRole("row")).toHaveLength(5);
     expect(within(table).getByText("Más de 10 repeticiones: estimación poco fiable")).toBeInTheDocument();
     expect(within(table).getByText("≈ 80 kg")).toBeInTheDocument();

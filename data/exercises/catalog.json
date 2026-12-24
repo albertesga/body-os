@@ -929,7 +929,7 @@
     ]
    ],
    "laterality": "bilateral",
-   "load_type": "external",
+   "load_type": "bodyweight",
    "level": "advanced",
    "tracking": [
     "load_kg",
@@ -1114,7 +1114,7 @@
     ]
    ],
    "laterality": "bilateral",
-   "load_type": "external",
+   "load_type": "bodyweight",
    "level": "advanced",
    "tracking": [
     "load_kg",
@@ -1239,7 +1239,7 @@
     ]
    ],
    "laterality": "bilateral",
-   "load_type": "external",
+   "load_type": "bodyweight",
    "level": "intermediate",
    "tracking": [
     "load_kg",

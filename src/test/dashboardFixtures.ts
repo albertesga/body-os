@@ -197,6 +197,7 @@ export const musclePerformance = (muscle: string): MusclePerformance => ({
       ? {
           exercise_id: "barbell-bench-press",
           external_load: true,
+          kind: "load",
           increment_kg: 2.5,
           enough_for_trend: false,
           metric_version: 1,

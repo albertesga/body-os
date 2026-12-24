@@ -9,7 +9,8 @@ use body_os_domain::exercise::{EquipmentKind, Exercise, ExerciseLookup, Library}
 use body_os_domain::plan::{effective_goal, estimated_duration_s, item_prescription, SlotRole};
 use body_os_domain::profile::GoalId;
 use body_os_domain::units::{to_kg, WeightUnit};
-use body_os_domain::workout::progress::{compare_periods, exercise_progress};
+use body_os_domain::workout::marks::{with_marks, ExerciseMark};
+use body_os_domain::workout::progress::{compare_periods, exercise_progress, ExerciseSessionData};
 use body_os_domain::workout::progression::{summarize, ExerciseSummary};
 use body_os_domain::workout::{
     carry_over, check_deletable, check_exercise_capacity, check_set_capacity, check_substitutable,
@@ -148,7 +149,7 @@ fn invalid(field: &str, msg: &str) -> AppError {
     ValidationError::new(field, msg).into()
 }
 
-fn check_id(id: &str, field: &str) -> Result<(), AppError> {
+pub(crate) fn check_id(id: &str, field: &str) -> Result<(), AppError> {
     let kebab = id
         .bytes()
         .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-');
@@ -835,13 +836,25 @@ impl AppState {
             check_instant(&p.from, "from")?;
             check_instant(&p.to, "to")?;
         }
+        let from = period.as_ref().map(|p| p.from.as_str());
+        let to = period.as_ref().map(|p| p.to.as_str());
+        let db = self.db()?;
+        let sessions = db.exercise_sessions(exercise_id, from, to)?;
+        let marks = db.exercise_marks(exercise_id, from, to)?;
+        self.progress_of(exercise_id, &sessions, &marks)
+    }
+
+    /// Evolution of an exercise with its closed workouts and the marks written by hand.
+    pub(crate) fn progress_of(
+        &self,
+        exercise_id: &str,
+        sessions: &[ExerciseSessionData],
+        marks: &[ExerciseMark],
+    ) -> Result<ExerciseProgress, AppError> {
         let (external, inc) = self.external_and_increment(exercise_id)?;
-        let data = self.db()?.exercise_sessions(
-            exercise_id,
-            period.as_ref().map(|p| p.from.as_str()),
-            period.as_ref().map(|p| p.to.as_str()),
-        )?;
-        Ok(exercise_progress(exercise_id, &data, external, inc))
+        let kind = self.record_kind(exercise_id)?;
+        let done = exercise_progress(exercise_id, sessions, external, kind, inc);
+        Ok(with_marks(done, marks))
     }
 
     pub fn compare_exercise_periods(

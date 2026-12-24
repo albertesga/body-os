@@ -180,8 +180,8 @@ pub(crate) struct TrainingE1rm {
     pub exercise_id: String,
     pub name: String,
     pub increment_kg: f64,
-    /// (point, session id), oldest first.
-    pub points: Vec<(SeriesPoint, u32)>,
+    /// (point, session id or `None` for marks written by hand), oldest first.
+    pub points: Vec<(SeriesPoint, Option<u32>)>,
 }
 
 impl AppState {
@@ -211,17 +211,18 @@ impl AppState {
         Ok(specs)
     }
 
-    /// e1RM sessions of every trained external-load exercise, with their session ids.
+    /// e1RM of every external-load exercise trained or with marks, with the session id of
+    /// those that come from a workout.
     pub(crate) fn training_e1rm(&self, offset_min: i32) -> Result<Vec<TrainingE1rm>, AppError> {
         let mut out = Vec::new();
-        for id in self.db()?.trained_exercise_ids()? {
+        for id in self.exercise_ids_with_marks()? {
             let (external, increment) = self.external_and_increment(&id)?;
             if !external {
                 continue;
             }
             let name = self.with_library(|lib| Ok(lib.exercise(&id).map(|e| e.name.es.clone())))?;
             let progress = self.get_exercise_progress(&id, None)?;
-            let points: Vec<(SeriesPoint, u32)> = progress
+            let points: Vec<(SeriesPoint, Option<u32>)> = progress
                 .points
                 .iter()
                 .filter_map(|p| {

@@ -8,6 +8,7 @@
 //! later routine edits never change the past.
 
 pub mod e1rm;
+pub mod marks;
 pub mod progress;
 pub mod progression;
 

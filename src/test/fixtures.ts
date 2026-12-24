@@ -12,6 +12,7 @@ import type { MuscleCoverage } from "../ipc/bindings/MuscleCoverage";
 import type { SelectionEntry } from "../ipc/bindings/SelectionEntry";
 import type { SelectionPeriod } from "../ipc/bindings/SelectionPeriod";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
+import { mockMarks } from "./marksFixtures";
 
 export const CATALOG = catalogJson as unknown as AnatomyCatalog;
 
@@ -91,11 +92,15 @@ export function mockBackend(
   });
   const norm = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const calls: Call[] = [];
+  const marks = mockMarks().handlers;
   mockIPC((cmd, args) => {
     const a = (args ?? {}) as Record<string, unknown>;
     calls.push({ cmd, args: a });
     if (overrides[cmd]) return overrides[cmd](a);
+    if (marks[cmd]) return marks[cmd](a);
     switch (cmd) {
+      case "get_training_settings":
+        return { weight_unit: "kg", equipment_increments: [], exercise_increments: [] };
       case "get_user_profile":
         return state.profile;
       case "save_user_profile":

@@ -1,14 +1,14 @@
 // Exercise sheet, full screen: the movement on one side; the name, how to do it and other
 // exercises to try on the other. Everything else waits in "Más información".
-import { useEffect, useState } from "react";
-import { api } from "../../ipc/api";
 import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { ExerciseLibrary } from "../../ipc/bindings/ExerciseLibrary";
 import type { Participation } from "../../ipc/bindings/Participation";
 import type { Prescription } from "../../ipc/bindings/Prescription";
+import { todayIso } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { ZONE_LABELS, zoneOf } from "../../shared/zones";
+import { ExerciseEvolution } from "../marks/ExerciseEvolution";
 import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseFigure } from "./ExerciseFigure";
 import { ExerciseStage } from "./ExerciseStage";
@@ -102,32 +102,6 @@ function Tries(props: { title: string; list: Exercise[]; onOpen: (id: string) =>
   );
 }
 
-/** How many sessions of the exercise are logged; silent while loading or on failure. */
-function SheetHistory(props: { exerciseId: string }) {
-  const [sessions, setSessions] = useState<{ id: string; n: number }>();
-  useEffect(() => {
-    let live = true;
-    api.getExerciseProgress(props.exerciseId, null).then(
-      (p) => live && setSessions({ id: props.exerciseId, n: p.points.length }),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, [props.exerciseId]);
-  const n = sessions?.id === props.exerciseId ? sessions.n : 0;
-  return (
-    <section aria-labelledby="sheet-history">
-      <h3 id="sheet-history">Historial de rendimiento</h3>
-      <p className="muted small">
-        {n > 0
-          ? `Lo has hecho en ${n} ${n === 1 ? "sesión" : "sesiones"}. En Progreso puedes ver cómo evoluciona.`
-          : "Aún no hay registros de este ejercicio. Aparecerán cuando registres entrenamientos."}
-      </p>
-    </section>
-  );
-}
-
 export function ExerciseSheet(props: {
   exercise: Exercise;
   library: ExerciseLibrary;
@@ -141,6 +115,7 @@ export function ExerciseSheet(props: {
   onCopy?: () => void;
   onArchive?: (archived: boolean) => void;
   onOpenCredits?: () => void;
+  today?: string;
 }) {
   const { exercise: e, library } = props;
   const zone = zoneOf(e);
@@ -166,6 +141,11 @@ export function ExerciseSheet(props: {
         {(e.technique.length > 0 || e.requirements.length > 0 || (e.media?.length ?? 0) > 0 || e.clip) && (
           <ExerciseDemo exercise={e} onOpenCredits={props.onOpenCredits} />
         )}
+
+        <section aria-labelledby="sheet-mark">
+          <h3 id="sheet-mark">Tu marca</h3>
+          <ExerciseEvolution key={e.id} exercise={e} byId={props.byId} today={props.today ?? todayIso()} />
+        </section>
 
         <Tries title="Si no puedes, prueba con" list={refs(e.regressions)} onOpen={props.onOpen} />
         <Tries title="Cuando te resulte fácil" list={refs(e.progressions)} onOpen={props.onOpen} />
@@ -242,8 +222,6 @@ export function ExerciseSheet(props: {
           <p className="muted small" role="note">
             {HEALTH_NOTICE}
           </p>
-
-          <SheetHistory exerciseId={e.id} />
 
           <section aria-labelledby="sheet-source">
             <h3 id="sheet-source">Fuente</h3>
