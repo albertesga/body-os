@@ -20,4 +20,4 @@
 - Lo que se quitó a mano antes de esta versión no está anotado: puede volver la primera vez que se guarde la
   semana tipo, y basta con quitarlo otra vez.
 - Quitar una rutina de la lista conserva sus sesiones movidas o cambiadas a mano, igual que al cambiar el patrón.
-- Migración solo aditiva: la base de Tito ya está en la 0014. Se prueba desde la 14 con datos.
+- Migración solo aditiva: ya hay bases en la 0014. Se prueba desde la 14 con datos.

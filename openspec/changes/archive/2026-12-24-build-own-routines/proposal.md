@@ -1,6 +1,6 @@
 ## Why
 
-Tito quiere crear sus propias rutinas. Hoy se puede, pero está escondido en un plegable, pide elegir
+El usuario quiere crear sus propias rutinas. Hoy se puede, pero está escondido en un plegable, pide elegir
 "un primer ejercicio" de una lista de texto y el resto se añade después en un formulario de números.
 
 ## What Changes

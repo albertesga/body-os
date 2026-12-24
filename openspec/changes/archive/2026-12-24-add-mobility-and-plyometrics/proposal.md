@@ -1,6 +1,6 @@
 ## Why
 
-Tito juega al pádel y quiere trabajar movilidad y pliometría además de fuerza e hipertrofia. El
+Quien juega al pádel quiere trabajar movilidad y pliometría además de fuerza e hipertrofia. El
 catálogo no tiene ningún ejercicio de movilidad y solo uno de salto, y las fichas enseñan la
 técnica pero no dan consejos.
 

@@ -1,6 +1,6 @@
 ## Why
 
-Tito quiere decir sus marcas con facilidad y ver cómo evolucionan en cada ejercicio. Hoy una marca solo
+El usuario quiere decir sus marcas con facilidad y ver cómo evolucionan en cada ejercicio. Hoy una marca solo
 existe si se registra un entrenamiento entero; no hay forma de apuntar "80 kg × 5" suelto, y la evolución
 de un ejercicio por tiempo no tiene gráfico.
 

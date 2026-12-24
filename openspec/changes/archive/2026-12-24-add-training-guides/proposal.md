@@ -1,6 +1,6 @@
 ## Why
 
-Tito pide "un modo de recomendaciones para mejorar en el pádel (qué ejercicios y cómo hacerlos)" y lo mismo
+El usuario pide "un modo de recomendaciones para mejorar en el pádel (qué ejercicios y cómo hacerlos)" y lo mismo
 para hipertrofia, fuerza y longevidad. Los Consejos actuales salen de los datos registrados: no dicen por
 dónde empezar ni qué rutina hacer.
 

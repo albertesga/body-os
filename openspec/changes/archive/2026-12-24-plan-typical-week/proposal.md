@@ -1,6 +1,6 @@
 ## Why
 
-Tito quiere organizar una semana tipo, con sus días de pádel, y luego poder cambiar cada semana o las
+El usuario quiere organizar una semana tipo, con sus días de pádel, y luego poder cambiar cada semana o las
 rutinas. Hoy el patrón semanal está escondido en un plegable con desplegables, añadir pádel pide un
 formulario de cinco campos, y no se puede cambiar una rutina solo para un día. Además, guardar el patrón
 devuelve al calendario lo que se había borrado a mano.

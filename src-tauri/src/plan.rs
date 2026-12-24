@@ -136,8 +136,8 @@ impl AppState {
             };
             match existing {
                 Some(id) => {
-                    db.set_routine_archived(id, false, now)?;
                     db.save_routine_version(&input, plan.goal, now)?;
+                    db.set_routine_archived(id, false, now)?;
                     ids.push((draft.kind, id));
                 }
                 None => ids.push((

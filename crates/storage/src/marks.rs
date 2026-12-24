@@ -47,7 +47,8 @@ impl Db {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Inserts a mark, or replaces the values of `id`; `None` when `id` does not exist.
+    /// Inserts a mark, or replaces the values of `id`; `None` when that exercise has no mark
+    /// with that id: a mark never moves to another exercise.
     pub fn save_exercise_mark(
         &self,
         id: Option<u32>,
@@ -68,8 +69,8 @@ impl Db {
         ];
         let sql = if id.is_some() {
             format!(
-                "UPDATE exercise_mark SET exercise_id = ?2, performed_at = ?3, performed_on = ?4, load_kg = ?5,
-                 reps = ?6, duration_s = ?7, rir = ?8, updated_at = ?9 WHERE id = ?1 RETURNING {COLS}"
+                "UPDATE exercise_mark SET performed_at = ?3, performed_on = ?4, load_kg = ?5,
+                 reps = ?6, duration_s = ?7, rir = ?8, updated_at = ?9 WHERE id = ?1 AND exercise_id = ?2 RETURNING {COLS}"
             )
         } else {
             format!(
@@ -142,6 +143,29 @@ mod tests {
         assert!(db.delete_exercise_mark(b.id).unwrap());
         assert!(!db.delete_exercise_mark(b.id).unwrap());
         assert_eq!(loads(&db, None, None), [Some(75.0)]);
+    }
+
+    #[test]
+    fn a_mark_never_moves_to_another_exercise() {
+        let db = Db::open_in_memory().unwrap();
+        let now = "2026-12-10T12:00:00Z";
+        let bench = db
+            .save_exercise_mark(None, &mark("2026-12-08", Some(80.0), 5), now)
+            .unwrap()
+            .unwrap();
+        let squat = NewMark {
+            exercise_id: "barbell-back-squat".into(),
+            ..mark("2026-12-09", Some(120.0), 3)
+        };
+        assert!(db
+            .save_exercise_mark(Some(bench.id), &squat, now)
+            .unwrap()
+            .is_none());
+        assert_eq!(
+            db.exercise_marks("barbell-bench-press", None, None)
+                .unwrap(),
+            [bench]
+        );
     }
 
     #[test]

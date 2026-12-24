@@ -272,20 +272,23 @@ impl Db {
         note: Option<&str>,
         now: &str,
     ) -> Result<u32> {
-        let conn = self.conn();
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
         // Put back by hand: it is no longer something removed from that day.
-        conn.execute(
+        tx.execute(
             "DELETE FROM calendar_pattern_skip WHERE pattern_date = ?1 AND kind = ?2 AND routine_id IS ?3
                AND (kind = 'strength' OR title = ?4)",
             params![date.to_string(), kind.as_id(), routine_id, title],
         )?;
-        conn.execute(
+        tx.execute(
             "INSERT INTO calendar_entry (date, kind, routine_id, title, planned_duration_s, status, from_pattern,
                moved_manually, note, created_at, updated_at)
              VALUES (?1, ?2, ?3, ?4, ?5, 'pending', 0, 0, ?6, ?7, ?7)",
             params![date.to_string(), kind.as_id(), routine_id, title, planned_duration_s, note, now],
         )?;
-        Ok(conn.last_insert_rowid() as u32)
+        let id = tx.last_insert_rowid() as u32;
+        tx.commit()?;
+        Ok(id)
     }
 
     pub fn move_calendar_entry(&self, id: u32, date: CivilDate, now: &str) -> Result<()> {
@@ -738,6 +741,38 @@ mod tests {
     }
 
     /// The natural way: padel put on this Tuesday, then on every Tuesday.
+    #[test]
+    fn a_failed_addition_does_not_bring_back_what_was_removed() {
+        let (db, a, _) = setup();
+        db.execute_raw(&format!(
+            "INSERT INTO calendar_pattern_skip (pattern_date, kind, routine_id, title)
+             VALUES ('2026-12-14', 'strength', {a}, 'Workout A')"
+        ))
+        .unwrap();
+        let add = |duration| {
+            db.insert_calendar_entry(
+                d("2026-12-14"),
+                EntryKind::Strength,
+                Some(a),
+                "Workout A",
+                duration,
+                None,
+                "t",
+            )
+        };
+        let skips = || -> u32 {
+            db.conn()
+                .query_row("SELECT count(*) FROM calendar_pattern_skip", [], |r| {
+                    r.get(0)
+                })
+                .unwrap()
+        };
+        assert!(add(Some(0)).is_err());
+        assert_eq!(skips(), 1);
+        assert!(add(None).is_ok());
+        assert_eq!(skips(), 0);
+    }
+
     #[test]
     fn a_day_never_gets_the_same_activity_twice() {
         let (db, a, _) = setup();
