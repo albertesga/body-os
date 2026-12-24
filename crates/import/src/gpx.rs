@@ -230,7 +230,7 @@ fn finish(tr: Track, creator: Option<&str>, opts: &ReadOptions<'_>, at: u64) -> 
         duration_s: duration,
         distance_m: has_dist.then_some(tr.dist),
         energy_kj: None,
-        avg_hr: (tr.hr_n > 0).then(|| tr.hr_sum / tr.hr_n as f64),
+        avg_hr: (tr.hr_n > 0).then_some(tr.hr_sum / tr.hr_n as f64),
         max_hr: (tr.hr_n > 0).then_some(tr.hr_max),
         ascent_m: None,
         source_name: source_of(creator, "GPX"),
