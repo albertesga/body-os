@@ -13,11 +13,11 @@
 
 ## 3. Interfaz
 
-- [ ] 3.1 Menú con Semana y el grupo Cuerpo, atajos y marca, con tests
-- [ ] 3.2 Cuadrícula de la semana: islas, solapes, hora actual, arrastrar, alargar y teclado, con tests
-- [ ] 3.3 Panel de la isla, "Por colocar", temas y tiempo por tema, con tests
-- [ ] 3.4 Propuesta con vista previa y copia a la próxima semana, con tests
-- [ ] 3.5 Hora de la sesión en Plan y datos de ejemplo en `preview/`, con capturas a 900 y 1440 px
+- [x] 3.1 Menú con Semana y el grupo Cuerpo, atajos y marca, con tests
+- [x] 3.2 Cuadrícula de la semana: islas, solapes, hora actual, arrastrar, alargar y teclado, con tests
+- [x] 3.3 Panel de la isla, "Por colocar", temas y tiempo por tema, con tests
+- [x] 3.4 Propuesta con vista previa y copia a la próxima semana, con tests
+- [x] 3.5 Hora de la sesión en Plan y datos de ejemplo en `preview/`, con capturas a 900 y 1440 px
 
 ## 4. Verificación
 

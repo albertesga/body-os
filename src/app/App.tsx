@@ -11,6 +11,7 @@ import { PlanScreen } from "../features/plan/PlanScreen";
 import { ProgressScreen } from "../features/progress/ProgressScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { TodayScreen } from "../features/today/TodayScreen";
+import { WeekScreen } from "../features/week/WeekScreen";
 import { GuidedWorkout } from "../features/workout/GuidedWorkout";
 import { todayIso } from "../shared/dates";
 import { useLoad } from "../shared/useLoad";
@@ -55,7 +56,7 @@ export function App(props: { today?: string }) {
   if (state.kind === "error")
     return (
       <main className="fatal" role="alert">
-        <h1>No se puede abrir Body OS</h1>
+        <h1>No se puede abrir Plan OS</h1>
         <p>{state.message}</p>
       </main>
     );
@@ -104,7 +105,9 @@ export function App(props: { today?: string }) {
             </button>
           </div>
         )}
-        {route.screen === "today" ? (
+        {route.screen === "week" ? (
+          <WeekScreen today={today} onStarted={train} />
+        ) : route.screen === "today" ? (
           <TodayScreen
             key={active ? `active-${active.session.id}` : "idle"}
             today={today}

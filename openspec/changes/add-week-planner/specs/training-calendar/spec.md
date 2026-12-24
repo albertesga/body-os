@@ -17,3 +17,7 @@ entrada MUST quitar su isla.
 #### Scenario: Con registro
 - **WHEN** el usuario intenta mover la isla de una sesión con registro
 - **THEN** se rechaza con el mismo mensaje que en Plan
+
+#### Scenario: Cambiar los días fijos
+- **WHEN** el usuario guarda otros días fijos y una sesión sigue el mismo día
+- **THEN** conserva la hora que tenía

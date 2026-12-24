@@ -7,7 +7,7 @@ import type { EntryKind } from "../../ipc/bindings/EntryKind";
 import type { EntryWorkout } from "../../ipc/bindings/EntryWorkout";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { RoutineSummary } from "../../ipc/bindings/RoutineSummary";
-import { addDays, addMonths, dayLabel, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
+import { addDays, addMonths, dayLabel, hourText, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { sessionInText, sessionName } from "../../shared/labels";
 import { zoneOf } from "../../shared/zones";
@@ -22,6 +22,8 @@ const DRAG_TYPE = "application/x-bodyos-entry";
 function EntryCard(props: {
   entry: CalendarEntry;
   workout?: EntryWorkout;
+  /** Hour given in the week planner, in minutes from midnight. */
+  startMin?: number;
   compact?: boolean;
   isToday?: boolean;
   /** Illustrated exercise that represents the session. */
@@ -59,9 +61,10 @@ function EntryCard(props: {
     >
       <div className="entry-head">
         <span className="entry-title">{name}</span>
+        {props.compact && props.startMin !== undefined && <span className="small">{hourText(props.startMin)}</span>}
         {!props.compact && (
           <span className="small">
-            {[e.kind !== "strength" && ENTRY_KIND_LABELS[e.kind], e.status !== "pending" ? STATUS_LABELS[e.status] : e.planned_duration_s && `${Math.round(e.planned_duration_s / 60)} min`].filter(Boolean).join(", ")}
+            {[props.startMin !== undefined && hourText(props.startMin), e.kind !== "strength" && ENTRY_KIND_LABELS[e.kind], e.status !== "pending" ? STATUS_LABELS[e.status] : e.planned_duration_s && `${Math.round(e.planned_duration_s / 60)} min`].filter(Boolean).join(", ")}
           </span>
         )}
         {props.workout?.partial && <span className="small">Registro parcial</span>}
@@ -296,6 +299,7 @@ export function CalendarScreen(props: {
                 key={e.id}
                 entry={e}
                 workout={data?.workouts?.find((w) => w.entry_id === e.id)}
+                startMin={data?.hours?.find((h) => h.entry_id === e.id)?.start_min}
                 onStart={props.onStartWorkout}
                 onOpenWorkout={props.onOpenWorkout}
                 compact={compact}

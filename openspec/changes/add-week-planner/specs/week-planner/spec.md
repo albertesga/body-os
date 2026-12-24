@@ -101,8 +101,8 @@ datos MUST dar el mismo resultado.
 
 ### Requirement: Copiar a la próxima semana
 El usuario SHALL poder copiar las islas propias de una semana a la siguiente, como pendientes. Las
-enlazadas a un entreno MUST NOT copiarse, porque su plan ya crea las sesiones, y una isla idéntica
-MUST NOT duplicarse.
+enlazadas a un entreno MUST NOT copiarse, porque su plan ya crea las sesiones. Tampoco las de un
+tema archivado, y una isla idéntica MUST NOT duplicarse.
 
 #### Scenario: Copiar dos veces
 - **WHEN** el usuario copia la misma semana dos veces seguidas

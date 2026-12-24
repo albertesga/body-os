@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { PROFILE, mockBackend } from "../../test/fixtures";
 import { mockPlanState } from "../../test/planFixtures";
+import { mockWeekState } from "../../test/weekFixtures";
 import { CalendarScreen } from "./CalendarScreen";
 
 async function setup() {
@@ -147,5 +148,22 @@ describe("CalendarScreen", () => {
     expect(partial).toHaveTextContent("Registro parcial");
     await user.click(within(partial).getByRole("button", { name: "Empezar Fuerza: Sesión B" }));
     expect(started).toEqual([b.id]);
+  });
+});
+
+describe("CalendarScreen with the week planner", () => {
+  it("shows the hour of a session, which follows it to another day", async () => {
+    const user = userEvent.setup();
+    const plan = mockPlanState({ withPlan: true, today: "2026-12-08" });
+    const b = plan.state.entries.find((e) => e.date === "2026-12-10")!;
+    const week = mockWeekState(plan, [{ date: b.date, start_min: 1080, theme_id: 1, title: null, calendar_entry_id: b.id }]);
+    mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers });
+    render(<CalendarScreen today="2026-12-08" />);
+    expect(await within(day("jueves 10")).findByText(/^18:00/)).toBeInTheDocument();
+    expect(within(day("lunes 7")).queryByText(/18:00/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mover Fuerza: Sesión B" }));
+    fireEvent.change(screen.getByLabelText("Nueva fecha"), { target: { value: "2026-12-11" } });
+    await user.click(screen.getByRole("button", { name: "Mover aquí" }));
+    expect(await within(day("viernes 11")).findByText(/^18:00/)).toBeInTheDocument();
   });
 });

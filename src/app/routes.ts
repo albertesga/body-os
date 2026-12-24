@@ -1,12 +1,13 @@
-// Where each part of the app lives: five destinations plus Settings. Every link between
+// Where each part of the app lives: the week, the five destinations of Cuerpo and Settings. Every link between
 // screens goes through this module, so nothing points to a screen that no longer exists.
 import type { Destination } from "../ipc/bindings/Destination";
 
-export type Screen = "today" | "plan" | "exercises" | "goals" | "progress" | "settings";
+export type Screen = "week" | "today" | "plan" | "exercises" | "goals" | "progress" | "settings";
 export type ProgressView = "summary" | "body" | "history" | "assessment" | "reports" | "recommendations";
 export type SettingsSection = "credits" | "imports";
 
 export type Route =
+  | { screen: "week" }
   | { screen: "today" }
   | { screen: "plan" }
   | { screen: "exercises"; muscle?: string | null }

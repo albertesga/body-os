@@ -68,3 +68,29 @@ export function monthLabel(s: string): string {
 export function formatMinutes(seconds: number): string {
   return `${Math.round(seconds / 60)} min`;
 }
+
+/** "18:05" from minutes since midnight; the end of the day reads "24:00". */
+export function hourText(min: number): string {
+  return `${pad(Math.floor(min / 60))}:${pad(min % 60)}`;
+}
+
+/** Minutes since midnight of "18:05"; null while the field is incomplete. */
+export function parseHour(s: string): number | null {
+  const m = /^(\d{2}):(\d{2})/.exec(s);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+}
+
+/** "1 h 30 min", "45 min", "2 h". */
+export function durationText(min: number): string {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return [h > 0 && `${h} h`, (m > 0 || h === 0) && `${m} min`].filter(Boolean).join(" ");
+}
+
+/** "Semana del 7 al 13 de diciembre", naming both months when it crosses one. */
+export function weekTitle(monday: string): string {
+  const a = parseIso(monday);
+  const b = parseIso(addDays(monday, 6));
+  const month = (d: Date) => MONTHS[d.getMonth()] ?? "";
+  return `Semana del ${a.getDate()}${a.getMonth() === b.getMonth() ? "" : ` de ${month(a)}`} al ${b.getDate()} de ${month(b)}`;
+}

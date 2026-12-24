@@ -5,6 +5,7 @@ import { dashboard } from "../test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../test/fixtures";
 import { GOAL_CATALOG, lsitSummary } from "../test/goalsFixtures";
 import { mockPlanState } from "../test/planFixtures";
+import { mockWeekState } from "../test/weekFixtures";
 import { view } from "../test/recommendations";
 import { mockWorkoutState } from "../test/workoutFixtures";
 import { App } from "./App";
@@ -19,6 +20,7 @@ function setup(o: { active?: boolean; withPlan?: boolean; profile?: typeof PROFI
   const backend = mockBackend({ profile: o.profile === undefined ? PROFILE : o.profile }, {
     ...workout.handlers,
     ...plan.handlers,
+    ...mockWeekState(plan).handlers,
     get_dashboard: () => dashboard(),
     list_goals: () => [lsitSummary(3)],
     get_goal_catalog: () => GOAL_CATALOG,
@@ -77,10 +79,13 @@ describe("App", () => {
     expect(await screen.findByText(/Actualiza Body OS/)).toBeInTheDocument();
   });
 
-  it("shows five destinations and Settings with their names and marks the current one", async () => {
+  it("shows the week, the five destinations of Cuerpo and Settings with their names and marks the current one", async () => {
     const { user } = setup();
     await today();
-    expect(within(nav()).getAllByRole("button").map((b) => b.textContent)).toEqual(["Hoy", "Plan", "Ejercicios", "Objetivos", "Progreso"]);
+    expect(within(nav()).getAllByRole("button").map((b) => b.textContent)).toEqual(["Semana", "Hoy", "Plan", "Ejercicios", "Objetivos", "Progreso"]);
+    const body = within(nav()).getByRole("group", { name: "Cuerpo" });
+    expect(within(body).getAllByRole("button").map((b) => b.textContent)).toEqual(["Hoy", "Plan", "Ejercicios", "Objetivos", "Progreso"]);
+    expect(screen.queryByRole("button", { name: /Comida|Aprender/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ajustes" }));
     expect(screen.getByRole("button", { name: "Ajustes" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByLabelText("Nombre")).toHaveValue("Alex");
@@ -91,13 +96,16 @@ describe("App", () => {
     await today();
     await user.keyboard("{Meta>}0{/Meta}");
     expect(within(nav()).getByRole("button", { name: "Hoy" })).toHaveAttribute("aria-current", "page");
-    await user.keyboard("{Meta>}5{/Meta}");
+    await user.keyboard("{Meta>}6{/Meta}");
     expect(await screen.findByRole("heading", { level: 1, name: "Tu progreso" })).toBeInTheDocument();
-    await user.keyboard("{Control>}3{/Control}");
+    await user.keyboard("{Control>}4{/Control}");
     expect(await screen.findByRole("heading", { level: 1, name: "Ejercicios" })).toBeInTheDocument();
     await user.click(screen.getByLabelText("Buscar"));
     await user.keyboard("{Control>}1{/Control}");
     expect(screen.getByRole("heading", { level: 1, name: "Ejercicios" })).toBeInTheDocument();
+    (document.activeElement as HTMLElement).blur();
+    await user.keyboard("{Control>}1{/Control}");
+    expect(await screen.findByRole("heading", { level: 1, name: /^Semana del/ })).toBeInTheDocument();
   });
 
   it("starts today's session full screen, and coming back offers to continue it", async () => {
@@ -124,7 +132,7 @@ describe("App", () => {
       await waitFor(() => expect(screen.getAllByRole("heading", { level: 1 }).length, where).toBeGreaterThan(0));
       expect(screen.getAllByRole("heading", { level: 1 }), where).toHaveLength(1);
     };
-    for (const name of ["Plan", "Ejercicios", "Objetivos", "Progreso"]) {
+    for (const name of ["Semana", "Plan", "Ejercicios", "Objetivos", "Progreso"]) {
       await user.click(within(nav()).getByRole("button", { name }));
       await oneTitle(name);
     }

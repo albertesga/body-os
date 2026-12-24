@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "../src/app/App";
 import "../src/app/styles.css";
 import "../src/app/flow.css";
+import "../src/app/week.css";
 import { installDemoBackend } from "./demoBackend";
 
 const q = new URLSearchParams(location.search);

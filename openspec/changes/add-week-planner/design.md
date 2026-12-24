@@ -24,6 +24,8 @@ Aprender y el calendario del Mac puedan conectarse después sin rehacerla.
    sesiones, máximo diario y entradas con registro. Isla y sesión cambian en una transacción.
    Si se mueve la sesión desde Plan, la isla la sigue a la misma hora.
 4. **Quitar una isla enlazada no borra el entreno**: vuelve a "Por colocar".
+   Guardar los días fijos rehace las sesiones futuras: la hora pasa a la sesión equivalente (mismo
+   día, tipo, rutina y título) en la misma transacción.
 5. **Hora local civil** (`date` + `start_min`), como las fechas de `calendar_entry`: las 18:00
    siguen siendo las 18:00 tras un cambio de hora. Las marcas `created_at` y `updated_at`, en UTC.
 6. **Solapes permitidos y marcados.** La persona decide; la propuesta nunca los crea.
@@ -44,6 +46,7 @@ Aprender y el calendario del Mac puedan conectarse después sin rehacerla.
 
 **Comandos nuevos:** `get_week`, `save_island`, `delete_island`, `propose_week`, `apply_week_proposal`,
 `copy_week`, `save_theme`, `set_theme_archived`.
+`get_calendar` devuelve además `hours`, la hora de cada entrada con isla, para enseñarla en Plan.
 **Capabilities:** esos ocho permisos en `main-window`. **CSP y permisos de plugins:** ninguno.
 
 **Migración 0015** (aditiva; se revierte borrando las dos tablas y volviendo a `user_version` 14):

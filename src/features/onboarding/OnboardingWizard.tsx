@@ -92,7 +92,7 @@ export function OnboardingWizard({ today, onComplete }: { today: string; onCompl
         }}
       >
         <header>
-          <p className="brand">Body OS</p>
+          <p className="brand">Plan OS</p>
           <LoadedBar label={`Paso ${index + 1} de ${STEPS.length}`} plates={STEPS.map((s, i) => ({ zone: STAGE[s.id].zone, done: i <= index }))} />
           <h1 ref={title} tabIndex={-1}>
             {step.question}
