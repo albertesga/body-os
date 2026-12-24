@@ -20,6 +20,8 @@ pub(crate) fn answers() -> StudySettings {
         english_level: Some("B1".into()),
         daily_minutes: 15,
         study_days: (0..5).collect(),
+        session_max: 45,
+        time_slot: None,
     }
 }
 

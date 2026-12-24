@@ -300,7 +300,8 @@ pub(crate) fn order_join(conn: &Connection, domain_id: &str) -> AppResult<String
     ))
 }
 
-/// The path of every selected domain (all built-in domains when none is selected).
+/// The path of every selected domain (all built-in domains when none is selected), and the user's
+/// own domains without topics.
 pub fn get_path(conn: &Connection) -> AppResult<StarterPath> {
     let selected: BTreeSet<String> = conn
         .prepare("SELECT domain_id FROM user_domain_config WHERE is_selected = 1")?
@@ -319,6 +320,22 @@ pub fn get_path(conn: &Connection) -> AppResult<StarterPath> {
     for p in list {
         domains.push(domain_path(conn, p)?);
     }
+    // The user's own domains have no topics.
+    let own: Vec<(String, String)> = conn
+        .prepare(
+            "SELECT d.id, d.name FROM learning_domain d JOIN user_domain_config c ON c.domain_id = d.id
+             WHERE c.is_selected = 1 AND d.is_builtin = 0 AND d.archived_at IS NULL
+             ORDER BY d.sort_order, d.id",
+        )?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    domains.extend(own.into_iter().map(|(domain_id, name)| DomainPath {
+        domain_id,
+        name,
+        modules: vec![],
+        next: None,
+        completed: false,
+    }));
     let first = packs().first();
     let library_empty: bool = conn.query_row(
         "SELECT NOT EXISTS (SELECT 1 FROM knowledge_item WHERE archived_at IS NULL)",

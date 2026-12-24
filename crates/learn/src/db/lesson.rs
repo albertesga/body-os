@@ -1,7 +1,7 @@
 //! Guided sessions and exercise rounds: reads the library, asks the pure composer for the steps and
 //! records the session as a Focus session, so its time counts like any other study time. Answers
 //! are saved one by one with the existing review and practice commands.
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -376,6 +376,8 @@ pub fn today(conn: &Connection, utc_offset: Option<i32>) -> AppResult<Today> {
         .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
         .collect::<Result<_, _>>()?;
     let path = sp::get_path(conn)?;
+    let (day, ..) = super::calendar::today_string(conn, utc_offset)?;
+    let planned = super::study_week::blocks(conn, &day, &day)?;
     let mut domains = vec![];
     let mut new_paused = false;
     for (id, name) in selected {
@@ -395,12 +397,22 @@ pub fn today(conn: &Connection, utc_offset: Option<i32>) -> AppResult<Today> {
         if adds_cards > 0 {
             a.fresh = pretend(&id, adds_cards);
         }
-        let sizes = lesson::SIZES
+        // The three on offer, and how long the ones planned for today last.
+        let lengths: BTreeSet<u32> = planned
             .iter()
-            .map(|(minutes, _)| {
-                let s = lesson::select(*minutes, &a);
+            .filter(|b| b.domain_id.as_ref() == Some(&id))
+            .map(|b| {
+                b.minutes
+                    .clamp(crate::domain::focus::MIN_MINUTES, MINUTES_MAX)
+            })
+            .chain(lesson::SIZES.iter().map(|s| s.0))
+            .collect();
+        let sizes = lengths
+            .into_iter()
+            .map(|minutes| {
+                let s = lesson::select(minutes, &a);
                 SizePreview {
-                    minutes: *minutes,
+                    minutes,
                     new_cards: s.fresh.len(),
                     reviews: s.asks.len(),
                 }
@@ -659,7 +671,7 @@ pub fn start(conn: &mut Connection, input: &LessonInput) -> AppResult<LessonRun>
     }
     let mut sel: Selection = lesson::select(input.minutes, &a);
     let note = if a.new_paused {
-        Some("Hoy sin tarjetas nuevas: primero, los repasos atrasados.".to_string())
+        Some("Hoy sin tarjetas nuevas: con los repasos que tocan ya hay bastante.".to_string())
     } else if sel.fresh.is_empty() && !a.fresh.is_empty() {
         Some("Ya has llegado al máximo de preguntas nuevas de hoy.".to_string())
     } else {
@@ -709,7 +721,7 @@ pub fn start(conn: &mut Connection, input: &LessonInput) -> AppResult<LessonRun>
             if pool.is_empty() && title.is_none() {
                 "Todavía no hay tarjetas en este dominio: captura algo o elige otro"
             } else if a.new_paused {
-                "No hay repasos de este dominio para hoy. Ponte al día con los atrasados y volverán las tarjetas nuevas"
+                "Hoy ya hay bastantes repasos de otros temas, y de este no toca ninguno. Cuando bajen volverán sus tarjetas nuevas"
             } else {
                 "Ya has llegado al máximo de preguntas nuevas de hoy. Este tema te espera mañana"
             },
@@ -772,9 +784,17 @@ pub fn close_abandoned(conn: &mut Connection) -> AppResult<bool> {
     if !is_guided(conn, id)? {
         return Ok(false);
     }
-    focus::pause_at_last_activity(conn, id)?;
-    complete(conn, id)?;
+    close_open(conn)?;
     Ok(true)
+}
+
+/// Completes whatever session is open, with its time up to the last activity.
+pub fn close_open(conn: &mut Connection) -> AppResult<()> {
+    if let Some(id) = focus::open_session_id(conn)? {
+        focus::pause_at_last_activity(conn, id)?;
+        complete(conn, id)?;
+    }
+    Ok(())
 }
 
 fn complete(conn: &mut Connection, id: i64) -> AppResult<()> {

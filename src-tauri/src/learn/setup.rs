@@ -1,5 +1,6 @@
 //! Setting Aprender up: what is studied, when and how much, and bringing the data of Learn OS.
 
+use body_os_learn::db::calendar::{session_max, set_session_max};
 use body_os_learn::db::profile as repo;
 use body_os_learn::db::review::{get_settings, update_settings};
 use body_os_learn::domain::lesson::default_minutes;
@@ -75,15 +76,15 @@ impl AppState {
             settings: None,
             session_minutes: default_minutes(0),
         };
-        let p = match self.learn(|c| repo::load(c)) {
-            Ok(p) => p,
+        let (p, session_max) = match self.learn(|c| Ok((repo::load(c)?, session_max(c)?))) {
+            Ok(x) => x,
             Err(e) if e.kind == AppErrorKind::Unavailable => {
                 out.message = Some(e.message);
                 return Ok(out);
             }
             Err(e) => return Err(e),
         };
-        let settings = settings_of(&p.data);
+        let settings = settings_of(&p.data, session_max);
         out.session_minutes = default_minutes(i64::from(settings.daily_minutes));
         if p.onboarding_completed_at.is_some() {
             out.status = LearnStatus::Ready;
@@ -146,7 +147,8 @@ impl AppState {
                     completed_step: STEP_SUMMARY,
                     complete: true,
                 },
-            )
+            )?;
+            set_session_max(c, input.session_max)
         })?;
         self.learn_state()
     }
@@ -271,6 +273,33 @@ mod tests {
     }
 
     #[test]
+    fn the_longest_session_and_the_part_of_the_day_can_be_changed() {
+        let s = ready();
+        let changed = StudySettings {
+            session_max: 60,
+            time_slot: Some("morning".into()),
+            ..answers()
+        };
+        let st = s.learn_save_settings(&changed, false).unwrap();
+        assert_eq!(st.settings, Some(changed));
+        assert_eq!(s.study_session_max().unwrap(), 60);
+        for wrong in [
+            StudySettings {
+                session_max: 4,
+                ..answers()
+            },
+            StudySettings {
+                time_slot: Some("siesta".into()),
+                ..answers()
+            },
+        ] {
+            let e = s.learn_save_settings(&wrong, false).unwrap_err();
+            assert_eq!(e.kind, AppErrorKind::Validation);
+        }
+        assert_eq!(s.study_session_max().unwrap(), 60);
+    }
+
+    #[test]
     fn a_domain_of_the_user_joins_the_others_and_keeps_the_cards() {
         let s = ready();
         s.learn(add_first).unwrap();
@@ -286,6 +315,12 @@ mod tests {
         let st = s.learn_save_settings(&settings, false).unwrap();
         assert_eq!(st.settings, Some(settings));
         assert_eq!(cards(&s), before);
+        // It is in the path, which has no topics for it, and with nothing to study it says so.
+        let path = s
+            .learn(|c| body_os_learn::db::starter_pack::get_path(c))
+            .unwrap();
+        let mine = path.domains.iter().find(|d| d.domain_id == own.id).unwrap();
+        assert!(mine.name == "Filosofía" && mine.modules.is_empty() && mine.next.is_none());
         assert!(s.learn_new_domain("  ").is_err());
     }
 

@@ -12,7 +12,9 @@ const LEARN_OS: Origin = Origin {
     supported: migrations::latest_version() as i64,
     finished: "SELECT onboarding_completed_at IS NOT NULL FROM user_profile WHERE id = 1",
     migrate: |c| Ok(prepare(c)?),
-    adapt: |_| Ok(()),
+    // Plan OS has no screen to go on with a session configured by hand, and an open one does not
+    // let another start: it ends here, with its time.
+    adapt: |c| Ok(crate::db::lesson::close_open(c)?),
 };
 
 /// `true` if `source` is a database of Learn OS with its setup finished, or one that cannot be
@@ -141,6 +143,36 @@ mod tests {
         assert!(found > 0);
         assert_eq!(std::fs::read(s.source()).unwrap(), before);
         assert!(!s.files().iter().any(|f| f.contains("adopting")));
+    }
+
+    #[test]
+    fn a_session_left_open_there_does_not_stop_studying_here() {
+        use crate::db::lesson::{start, LessonInput};
+        let s = Setup::new();
+        let mut c = Connection::open(s.source()).unwrap();
+        let own = serde_json::from_value(serde_json::json!({
+            "domainId": "history", "origin": "domain", "topicId": null, "itemId": null,
+            "objective": "Mi sesión", "plannedMinutes": 30, "stages": [{"stage": "retrieval", "minutes": 30}],
+        }))
+        .unwrap();
+        crate::db::focus::start_session(&mut c, &own).unwrap();
+        drop(c);
+        s.stage().unwrap().install().unwrap();
+        let mut c = open(&s.dest()).unwrap();
+        let input: LessonInput = serde_json::from_value(serde_json::json!({
+            "domainId": "history", "moduleKey": null, "minutes": 5, "seed": 1, "audio": false, "utcOffsetMinutes": 0,
+        }))
+        .unwrap();
+        assert!(!start(&mut c, &input).unwrap().steps.is_empty());
+        // It is kept, with its time.
+        let kept: i64 = c
+            .query_row(
+                "SELECT count(*) FROM focus_session WHERE objective = 'Mi sesión' AND status = 'completed'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(kept, 1);
     }
 
     #[test]

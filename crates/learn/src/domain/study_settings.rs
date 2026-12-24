@@ -9,6 +9,8 @@ use super::profile::*;
 use crate::error::Issue;
 
 pub const DAILY_MINUTES: std::ops::RangeInclusive<u32> = 5..=720;
+pub const SESSION_MAX: std::ops::RangeInclusive<u32> =
+    super::calendar::MIN_MINUTES..=super::calendar::MAX_MINUTES;
 const ENGLISH: &str = "english";
 /// Weekly time is shared among the domains in blocks of this size.
 const BLOCK: u32 = 5;
@@ -24,6 +26,10 @@ pub struct StudySettings {
     pub daily_minutes: u32,
     /// 0 = Monday.
     pub study_days: Vec<u8>,
+    /// Longest study session of the week, in minutes.
+    pub session_max: u32,
+    /// Part of the day where the week looks first for room; one of `TIME_SLOTS`.
+    pub time_slot: Option<String>,
 }
 
 fn ranked(data: &ProfileData) -> Vec<&DomainConfig> {
@@ -36,7 +42,7 @@ fn ranked(data: &ProfileData) -> Vec<&DomainConfig> {
     v
 }
 
-pub fn settings_of(data: &ProfileData) -> StudySettings {
+pub fn settings_of(data: &ProfileData, session_max: u32) -> StudySettings {
     let mut study_days: Vec<u8> = data
         .availability
         .iter()
@@ -53,6 +59,8 @@ pub fn settings_of(data: &ProfileData) -> StudySettings {
             .and_then(|g| g.current_level.clone()),
         daily_minutes: data.budget.daily_minutes,
         study_days,
+        session_max,
+        time_slot: data.profile.preferred_time_slots.first().cloned(),
     }
 }
 
@@ -86,6 +94,18 @@ fn check(data: &ProfileData, s: &StudySettings) -> Vec<Issue> {
     } else if s.study_days.iter().any(|d| *d > 6 || !seen.insert(d)) {
         out.push(Issue::new("studyDays", "Días no válidos"));
     }
+    if !SESSION_MAX.contains(&s.session_max) {
+        out.push(Issue::new(
+            "sessionMax",
+            "La sesión más larga va de 5 a 240 minutos",
+        ));
+    }
+    if s.time_slot
+        .as_deref()
+        .is_some_and(|t| !TIME_SLOTS.contains(&t))
+    {
+        out.push(Issue::new("timeSlot", "Franja horaria no válida"));
+    }
     out
 }
 
@@ -98,7 +118,8 @@ fn shares(weekly: u32, n: usize) -> Vec<u32> {
         .collect()
 }
 
-/// The profile with these answers. The time of the week is shared again only when the domains,
+/// The profile with these answers. `session_max` is not part of it: whoever saves the profile
+/// saves it too. The time of the week is shared again only when the domains,
 /// the minutes or the days change, so changing the order or the level keeps a finer split.
 pub fn apply(
     mut data: ProfileData,
@@ -109,7 +130,7 @@ pub fn apply(
     if !issues.is_empty() {
         return Err(issues);
     }
-    let before = settings_of(&data);
+    let before = settings_of(&data, s.session_max);
     let same = |a: &[String], b: &[String]| {
         a.iter().collect::<HashSet<_>>() == b.iter().collect::<HashSet<_>>()
     };
@@ -140,6 +161,9 @@ pub fn apply(
         for c in &mut data.domain_configs {
             c.weekly_minutes = c.priority_rank.map_or(0, |r| split[r as usize - 1]);
         }
+    }
+    if before.time_slot != s.time_slot {
+        data.profile.preferred_time_slots = s.time_slot.iter().cloned().collect();
     }
     if before.english_level != s.english_level {
         let own = |g: &LevelGoal| g.domain_id == ENGLISH && g.skill_key.is_none();
@@ -173,6 +197,8 @@ mod tests {
             english_level: Some("B1".into()),
             daily_minutes: 15,
             study_days: vec![0, 1, 2, 3, 4],
+            session_max: 45,
+            time_slot: None,
         }
     }
 
@@ -187,7 +213,7 @@ mod tests {
     #[test]
     fn the_answers_share_the_week_and_come_back_as_they_were() {
         let d = apply(valid(), &answers(), true).unwrap();
-        assert_eq!(settings_of(&d), answers());
+        assert_eq!(settings_of(&d, 45), answers());
         assert_eq!((weekly(&d, "history"), weekly(&d, "english")), (40, 35));
         assert_eq!(d.budget.weekly_minutes, 75);
         assert!(d
@@ -209,7 +235,7 @@ mod tests {
         };
         let d = apply(data.clone(), &changed, false).unwrap();
         assert_eq!((weekly(&d, "english"), weekly(&d, "history")), (60, 15));
-        assert_eq!(settings_of(&d), changed);
+        assert_eq!(settings_of(&d, 45), changed);
         // Another day, another split.
         let d = apply(
             data,
@@ -221,7 +247,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!((weekly(&d, "history"), weekly(&d, "english")), (15, 15));
-        assert_eq!(settings_of(&d).study_days, [0, 6]);
+        assert_eq!(settings_of(&d, 45).study_days, [0, 6]);
     }
 
     #[test]

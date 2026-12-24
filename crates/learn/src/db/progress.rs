@@ -45,6 +45,22 @@ pub struct Progress {
 /// Practice where the user produces something.
 const PRODUCTION: &str = "('ge_application','en_productive','en_written','en_oral','rh_written','rh_oral','hu_ideas','hu_delivery')";
 
+/// Whether the user has produced something with the card, and it was not a miss. The last verdict
+/// of an attempt is the one that counts, as in `progress`.
+pub(crate) fn was_used(conn: &Connection, item_id: i64) -> AppResult<bool> {
+    Ok(conn.query_row(
+        &format!(
+            "SELECT EXISTS (SELECT 1 FROM practice_attempt p
+             WHERE p.dimension_key IN {PRODUCTION} AND ifnull(p.outcome, '') <> 'fail'
+               AND EXISTS (SELECT 1 FROM json_each(p.item_ids_json) j WHERE j.value = ?1)
+               AND NOT EXISTS (SELECT 1 FROM practice_attempt r WHERE r.repeats_attempt_id = p.id
+                 AND julianday(r.occurred_at) - julianday(p.occurred_at) < 10.0 / 1440))"
+        ),
+        [item_id],
+        |r| r.get(0),
+    )?)
+}
+
 pub fn progress(conn: &Connection) -> AppResult<Progress> {
     progress_at(conn, db_now(conn)?)
 }

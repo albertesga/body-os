@@ -12,4 +12,12 @@ englishLevel: string | null, dailyMinutes: number,
 /**
  * 0 = Monday.
  */
-studyDays: Array<number>, };
+studyDays: Array<number>, 
+/**
+ * Longest study session of the week, in minutes.
+ */
+sessionMax: number, 
+/**
+ * Part of the day where the week looks first for room; one of `TIME_SLOTS`.
+ */
+timeSlot: string | null, };

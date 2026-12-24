@@ -670,7 +670,7 @@ fn a_backlog_is_asked_up_to_the_daily_limit_and_nothing_new_is_added() {
         asked.len()
     );
     assert!(run.steps.iter().all(|s| s.phase != Phase::Meet));
-    assert!(run.note.unwrap().contains("atrasados"));
+    assert!(run.note.unwrap().contains("sin tarjetas nuevas"));
     // With most of today's reviews done, only the rest is left.
     c.execute("UPDATE review_settings SET max_reviews_per_day = 45", [])
         .unwrap();
@@ -1306,4 +1306,128 @@ fn a_topic_left_behind_by_the_target_is_still_reviewed() {
         .iter()
         .any(|s| s.phase == Phase::Recall && s.item_ids.iter().any(|i| old.contains(i)));
     assert!(reviewed, "{:?}", run.steps);
+}
+
+/// Whether the sheet of a card says it reached `key`.
+fn reached(c: &Connection, item: i64, key: &str) -> bool {
+    review::card_memory(c, item)
+        .unwrap()
+        .milestones
+        .iter()
+        .any(|m| m.key == key && m.reached)
+}
+
+#[test]
+fn leaving_the_reviews_for_tomorrow_does_not_touch_what_was_never_studied() {
+    let mut c = fresh_db();
+    for d in ["english", "history"] {
+        topics(&mut c, d);
+    }
+    let now = db_now(&c).unwrap();
+    let ids: Vec<i64> = c
+        .prepare("SELECT min(p.id) FROM retrieval_prompt p JOIN knowledge_item i ON i.id = p.item_id WHERE i.domain_id = 'english' GROUP BY p.item_id LIMIT 4")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<Result<_, _>>()
+        .unwrap();
+    for id in &ids {
+        let i: ReviewInput = serde_json::from_value(json!({"promptId": id, "rating": 3})).unwrap();
+        record_review_at(&mut c, &i, now - 60 * DAY).unwrap();
+    }
+    let all = serde_json::from_value(json!({"scope": "today", "days": 1, "utcOffsetMinutes": 0}));
+    let moved = review::postpone(&mut c, &all.unwrap()).unwrap();
+    assert_eq!(moved.postponed, 4);
+    // Another domain starts with its new cards, as if nothing had happened.
+    let run = start(&mut c, &input("history", 12)).unwrap();
+    assert!(run.steps.iter().any(|s| s.phase == Phase::Meet));
+    assert_eq!(run.note, None);
+}
+
+#[test]
+fn the_sheet_of_a_card_tells_recognising_remembering_and_using_apart() {
+    let mut c = fresh_db();
+    add_module(&mut c, "english", "en-02-core-verbs").unwrap();
+    let now = db_now(&c).unwrap();
+    let item = count(
+        &c,
+        "SELECT min(item_id) FROM retrieval_prompt WHERE knowledge_state = 'recognition'",
+    );
+    let prompt = |c: &Connection, state: &str| -> i64 {
+        count(c, &format!("SELECT min(id) FROM retrieval_prompt WHERE item_id = {item} AND knowledge_state = '{state}'"))
+    };
+    let mut say = |state: &str, rating: i64, at: i64| {
+        let p = prompt(&c, state);
+        let i: ReviewInput =
+            serde_json::from_value(json!({"promptId": p, "rating": rating})).unwrap();
+        record_review_at(&mut c, &i, at).unwrap();
+    };
+    say("meaning_recall", 1, now - 5 * DAY);
+    say("recognition", 3, now - 3 * DAY);
+    assert!(reached(&c, item, "recognised"));
+    assert!(!reached(&c, item, "recalled") && !reached(&c, item, "applied"));
+
+    let p = prompt(&c, "meaning_recall");
+    let i: ReviewInput = serde_json::from_value(json!({"promptId": p, "rating": 3})).unwrap();
+    record_review_at(&mut c, &i, now - DAY).unwrap();
+    assert!(reached(&c, item, "recalled") && !reached(&c, item, "applied"));
+
+    // The last step of a session, where the card is used.
+    let run = start(&mut c, &input("english", 5)).unwrap();
+    let step = run.steps.iter().find(|s| s.phase == Phase::Use).unwrap();
+    let Record::Practice {
+        method_key,
+        item_ids,
+        ..
+    } = &step.record
+    else {
+        panic!("{step:?}")
+    };
+    let used = item_ids[0];
+    assert!(!reached(&c, used, "applied"));
+    let rubric: serde_json::Map<String, serde_json::Value> = step
+        .criteria
+        .iter()
+        .map(|x| (x.key.clone(), json!(true)))
+        .collect();
+    let attempt: AttemptInput = serde_json::from_value(json!({
+        "domainId": "english", "methodKey": method_key, "itemIds": item_ids, "seed": 1,
+        "answer": {
+            "fields": {"sentence_1": "One.", "sentence_2": "Two."},
+            "responses": ["One."],
+            "rubric": rubric,
+        },
+        "focusSessionId": run.session_id, "stagePosition": 0,
+    }))
+    .unwrap();
+    submit_attempt(&mut c, &attempt).unwrap();
+    assert!(reached(&c, used, "applied"));
+}
+
+#[test]
+fn a_planned_length_says_what_it_brings() {
+    let c = fresh_db();
+    let (day, ..) = crate::db::calendar::today_string(&c, Some(0)).unwrap();
+    let mut c = c;
+    for (domain, minutes) in [("english", 15), ("history", 90)] {
+        crate::db::calendar::set_session_max(&c, 120).unwrap();
+        let b = crate::db::study_week::BlockInput {
+            id: None,
+            domain_id: Some(domain.into()),
+            date: day.clone(),
+            start_time: None,
+            minutes,
+        };
+        crate::db::study_week::save_block(&mut c, &b).unwrap();
+    }
+    let t = today(&c, Some(0)).unwrap();
+    let of = |id: &str| -> Vec<u32> {
+        let d = t.domains.iter().find(|d| d.domain_id == id).unwrap();
+        assert!(d.sizes.iter().all(|s| s.new_cards > 0));
+        d.sizes.iter().map(|s| s.minutes).collect()
+    };
+    assert_eq!(of("english"), [5, 12, 15, 20]);
+    // A guided session lasts an hour at most.
+    assert_eq!(of("history"), [5, 12, 20, 60]);
+    assert_eq!(of("humor"), [5, 12, 20]);
 }

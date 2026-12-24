@@ -6,6 +6,7 @@ use body_os_learn::db::review::{self, ReviewInput, ReviewResult};
 use body_os_learn::db::skill_practice::log_prompt_practice;
 use body_os_learn::db::study_week;
 use body_os_learn::domain::answer_check::Verdict;
+use body_os_learn::error::AppError as EngineError;
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
@@ -65,7 +66,11 @@ impl AppState {
             let summary = repo::finish(c, input.session_id, input.utc_offset_minutes)?;
             if input.completed {
                 let from = input.block_id.map(i64::from);
-                study_week::close_block(c, from, input.session_id, input.utc_offset_minutes)?;
+                match study_week::close_block(c, from, input.session_id, input.utc_offset_minutes) {
+                    // It was removed from the week meanwhile: the session is finished anyway.
+                    Err(EngineError::NotFound(_)) => {}
+                    r => drop(r?),
+                }
             }
             Ok(summary)
         })
@@ -293,6 +298,14 @@ mod tests {
         let run = start(&s, "english");
         s.learn_finish(&finish(&run, None, true)).unwrap();
         assert_eq!(status(english), StudyStatus::Done);
+    }
+
+    #[test]
+    fn a_planned_session_that_no_longer_exists_does_not_stop_the_end() {
+        let s = ready();
+        let run = start(&s, "english");
+        let done = s.learn_finish(&finish(&run, Some(999), true)).unwrap();
+        assert_eq!(done.asked, 0);
     }
 
     #[test]

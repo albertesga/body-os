@@ -1319,7 +1319,8 @@ pub fn postpone_at(
         }
         "today" => load_candidates(&tx, input.domain_id.as_deref(), &settings, now)?
             .into_iter()
-            .filter(|l| l.cand.due_secs <= now)
+            // A question never asked is not a review: it goes on waiting for a session.
+            .filter(|l| l.cand.reviewed_before && l.cand.due_secs <= now)
             .map(|l| l.cand.prompt_id)
             .collect(),
         _ => return Err(invalid("scope", "Ámbito no válido")),
@@ -1757,6 +1758,9 @@ pub fn card_memory_at(conn: &Connection, item_id: i64, now: i64) -> AppResult<Ca
     let policy = resolve_policy(conn, &domain, &type_key)?;
     let facts = super::knowledge::current_facts(conn, item_id)?;
     let s = facts.summary();
+    // Recognising the answer among others is not remembering it.
+    let remembered = super::knowledge::recall_facts(conn, item_id)?.summary();
+    let used = s.applications > 0 || super::progress::was_used(conn, item_id)?;
     let long = facts
         .state_policy
         .as_ref()
@@ -1778,9 +1782,14 @@ pub fn card_memory_at(conn: &Connection, item_id: i64, now: i64) -> AppResult<Ca
             reached: s.practices > 0,
         },
         Milestone {
+            key: "recognised",
+            label: "Reconocido",
+            reached: s.successful_retrievals > 0,
+        },
+        Milestone {
             key: "recalled",
             label: "Recordado con éxito",
-            reached: s.successful_retrievals > 0,
+            reached: remembered.successful_retrievals > 0,
         },
         Milestone {
             key: "recalled_long",
@@ -1790,7 +1799,7 @@ pub fn card_memory_at(conn: &Connection, item_id: i64, now: i64) -> AppResult<Ca
         Milestone {
             key: "applied",
             label: "Aplicado",
-            reached: s.applications > 0,
+            reached: used,
         },
         Milestone {
             key: "consolidated",
