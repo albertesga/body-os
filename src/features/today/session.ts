@@ -5,6 +5,7 @@ import type { CalendarView } from "../../ipc/bindings/CalendarView";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { PlannedPrescription } from "../../ipc/bindings/PlannedPrescription";
 import type { PlanOverview } from "../../ipc/bindings/PlanOverview";
+import type { RoutineItem } from "../../ipc/bindings/RoutineItem";
 import type { RoutineView } from "../../ipc/bindings/RoutineView";
 import { addDays, dayLabel, weekStart } from "../../shared/dates";
 import { zoneOf, type Zone } from "../../shared/zones";
@@ -37,9 +38,14 @@ export function weekSessions(calendar: CalendarView, today: string): CalendarEnt
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/** Exercises of a session: those of its day if they were changed, else those of its routine. */
+export function sessionItems(entry: CalendarEntry | undefined, routine: RoutineView | undefined, calendar: CalendarView | undefined): RoutineItem[] {
+  return calendar?.changed.find((c) => c.entry_id === entry?.id)?.items ?? routine?.routine.current.items ?? [];
+}
+
 /** Zone of a session: the one of its first known exercise. */
-export function routineZone(routine: RoutineView | undefined, byId: ReadonlyMap<string, Exercise>): Zone | undefined {
-  for (const i of routine?.routine.current.items ?? []) {
+export function itemsZone(items: RoutineItem[], byId: ReadonlyMap<string, Exercise>): Zone | undefined {
+  for (const i of items) {
     const e = byId.get(i.exercise_id);
     if (e) return zoneOf(e);
   }

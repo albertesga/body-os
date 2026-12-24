@@ -34,7 +34,7 @@ describe("PlanScreen", () => {
   it("starts today's session from the week and any session from its card", async () => {
     const { user, backend, onStarted } = setup();
     const today = await screen.findByRole("region", { name: "jueves 10" });
-    await user.click(await within(today).findByRole("button", { name: "Empezar Fuerza: Sesión B" }));
+    await user.click(await within(today).findByRole("button", { name: "Empezar Sesión B del jueves 10" }));
     await waitFor(() => expect(onStarted).toHaveBeenCalledTimes(1));
     expect(backend.callsTo("start_workout")[0]!.args.input).toMatchObject({ type: "calendar_entry" });
   });

@@ -6,7 +6,7 @@
 use body_os_domain::calendar::{EntryKind, EntryStatus};
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::exercise::{EquipmentKind, Exercise, ExerciseLookup, Library};
-use body_os_domain::plan::{effective_goal, item_prescription, SlotRole};
+use body_os_domain::plan::{effective_goal, estimated_duration_s, item_prescription, SlotRole};
 use body_os_domain::profile::GoalId;
 use body_os_domain::units::{to_kg, WeightUnit};
 use body_os_domain::workout::progress::{compare_periods, exercise_progress};
@@ -428,11 +428,32 @@ impl AppState {
             ),
             None => None,
         };
+        if entry_id.is_none() && routine.as_ref().is_some_and(|r| r.archived) {
+            return Err(invalid("routine_id", "La rutina está archivada."));
+        }
+        // Today's session of the routine, if there is one: with its own exercises, if
+        // they were changed for the day.
+        let planned = match (entry_id, &routine) {
+            (None, Some(r)) => db
+                .calendar_entries(today, today.add_days(1))?
+                .into_iter()
+                .find(|e| {
+                    e.kind == EntryKind::Strength
+                        && e.status == EntryStatus::Pending
+                        && e.routine_id == Some(r.id)
+                })
+                .map(|e| e.id),
+            (e, _) => e,
+        };
+        let own = match planned {
+            Some(id) => db.entry_routines()?.remove(&id),
+            None => None,
+        };
         let exercises = match &routine {
             None => Vec::new(),
             Some(r) => self.with_library(|lib| {
-                r.current
-                    .items
+                own.as_ref()
+                    .unwrap_or(&r.current.items)
                     .iter()
                     .map(|i| {
                         let planned = PlannedPrescription::from(i);
@@ -450,32 +471,16 @@ impl AppState {
                     .collect()
             })?,
         };
-        let entry_id = match (entry_id, &routine) {
-            (None, Some(r)) => {
-                if r.archived {
-                    return Err(invalid("routine_id", "La rutina está archivada."));
-                }
-                let planned = db
-                    .calendar_entries(today, today.add_days(1))?
-                    .into_iter()
-                    .find(|e| {
-                        e.kind == EntryKind::Strength
-                            && e.status == EntryStatus::Pending
-                            && e.routine_id == Some(r.id)
-                    });
-                Some(match planned {
-                    Some(e) => e.id,
-                    None => db.insert_calendar_entry(
-                        today,
-                        EntryKind::Strength,
-                        Some(r.id),
-                        &r.current.name,
-                        Some(r.current.target_duration_s),
-                        None,
-                        now,
-                    )?,
-                })
-            }
+        let entry_id = match (planned, &routine) {
+            (None, Some(r)) => Some(db.insert_calendar_entry(
+                today,
+                EntryKind::Strength,
+                Some(r.id),
+                &r.current.name,
+                Some(r.current.target_duration_s),
+                None,
+                now,
+            )?),
             (e, _) => e,
         };
         db.start_workout(&NewWorkout {
@@ -486,7 +491,10 @@ impl AppState {
                 || FREE_WORKOUT_TITLE.to_string(),
                 |r| r.current.name.clone(),
             ),
-            planned_duration_s: routine.as_ref().map(|r| r.current.target_duration_s),
+            planned_duration_s: match &own {
+                Some(items) => Some(estimated_duration_s(items)),
+                None => routine.as_ref().map(|r| r.current.target_duration_s),
+            },
             started_at: now.to_string(),
             exercises,
         })?;
@@ -1245,6 +1253,32 @@ mod tests {
             .unwrap();
         assert_eq!(planned(&s), before);
         assert!(v.session.calendar_entry_id.is_some_and(|id| id <= entry));
+    }
+
+    #[test]
+    fn a_day_with_its_own_exercises_starts_with_them() {
+        let (s, entry) = setup();
+        let routine = s.get_plan().unwrap().routines[0].routine.clone();
+        let entry_of_a = s
+            .db()
+            .unwrap()
+            .calendar_entry(entry)
+            .unwrap()
+            .unwrap()
+            .routine_id
+            == Some(routine.id);
+        assert!(entry_of_a);
+        let two = routine.current.items[..2].to_vec();
+        s.save_entry_routine(entry, Some(two), "t").unwrap();
+        let v = start(&s, entry, "2026-12-07T10:00:00Z");
+        assert_eq!(v.session.exercises.len(), 2);
+        assert_eq!(v.session.routine_version, Some(1));
+        // In progress it is no longer a plan to change.
+        assert!(s.save_entry_routine(entry, None, "t").is_err());
+        assert_eq!(
+            s.get_plan().unwrap().routines[0].routine.current,
+            routine.current
+        );
     }
 
     fn complete_all(s: &AppState, ex: usize, load: f64, reps: u32, rir: u32, minute: u32) {

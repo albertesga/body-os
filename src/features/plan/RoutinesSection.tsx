@@ -103,6 +103,8 @@ export function RoutinesSection(props: {
   today?: string;
   onStart?: (routineId: number) => void;
   onOpenExercise?: (id: string) => void;
+  /** Changes when a routine is changed elsewhere in the screen. */
+  refreshKey?: number;
   /** Sessions were created, edited or archived. */
   onChanged?: () => void;
 }) {
@@ -138,6 +140,9 @@ export function RoutinesSection(props: {
 
   useEffect(() => {
     api.getPlan().then(setPlan, (e) => setError(errorMessage(e)));
+  }, [props.refreshKey]);
+
+  useEffect(() => {
     api.getExerciseLibrary().then((l) => setExercises(l.exercises), (e) => setError(errorMessage(e)));
   }, []);
 

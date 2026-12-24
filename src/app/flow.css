@@ -501,3 +501,30 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
   .builder { grid-template-columns: minmax(0, 1fr); overflow: auto; }
   .builder-pick, .builder-scroll { overflow: visible; }
 }
+.builder-saves { display: flex; flex-wrap: wrap; gap: 10px; }
+.builder-saves .btn-go { flex: 1 1 240px; }
+
+/* Week boards: add at the foot of each day, remove on each card. */
+.segmented button { min-height: 40px; }
+.day-add { width: 100%; min-height: 40px; margin-top: auto; border: 1px dashed var(--line-strong); background: transparent; color: var(--text); font-size: 1.3rem; line-height: 1; }
+.day-add:hover, .day-add:focus-visible { background: var(--bg-elev-2); border-style: solid; }
+.entry .entry-head { align-items: flex-start; flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
+.entry .entry-title { min-width: 0; overflow-wrap: break-word; }
+.entry-remove { flex: none; width: 26px; height: 26px; margin: -3px -4px 0 0; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.15rem; line-height: 1; }
+.entry-remove:hover, .entry-remove:focus-visible { background: color-mix(in srgb, currentColor 22%, transparent); }
+.entry[data-zone] .entry-more > summary { color: inherit; }
+.entry-actions .btn { width: 100%; }
+@media (max-width: 1099px) {
+  .entry .entry-head { flex-direction: column-reverse; align-items: stretch; gap: 0; }
+  .entry[data-zone] .entry-title { font-size: 1rem; }
+  .entry-remove { align-self: flex-end; }
+}
+.add-activity { padding: clamp(24px, 3vw, 48px); }
+.add-activity > h1 { margin-bottom: 24px; padding-right: 60px; }
+.add-activity .tile-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.add-activity .tile { min-height: 250px; }
+.add-activity .tile:not([data-zone]) { background: var(--bg-elev-2); color: var(--text); justify-content: flex-end; }
+.add-activity .tile:not([data-zone]) .tile-note { margin-top: 0; }
+.add-activity .fold { max-width: 720px; margin-top: 28px; }
+.build-fields select { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 7px 9px; font: inherit; }
+.build-fields .btn { align-self: end; }

@@ -4,13 +4,16 @@
 //! `body_os_domain::calendar`.
 
 use body_os_domain::calendar::{
-    check_movable, needs_confirmation, next_session, validate_activity, validate_duration,
-    validate_note, validate_pattern, week_summary, CalendarEntry, EntryChange, EntryKind,
-    EntryStatus, NewCalendarEntry, PatternSlot, WeekSummary,
+    check_movable, counts_as_strength, needs_confirmation, next_session, validate_activity,
+    validate_duration, validate_note, validate_pattern, week_summary, CalendarEntry, EntryChange,
+    EntryKind, EntryStatus, NewCalendarEntry, PatternSlot, WeekSummary,
 };
 use body_os_domain::civil_date::CivilDate;
+use body_os_domain::exercise::ExerciseLookup;
+use body_os_domain::plan::{estimated_duration_s, validate_items, RoutineItem};
 use body_os_domain::ValidationError;
 use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
 use tauri::State;
 use ts_rs::TS;
 
@@ -31,8 +34,22 @@ pub struct CalendarView {
     /// Next pending strength session from today (may be outside the range).
     pub next_session: Option<CalendarEntry>,
     pub pattern: Vec<PatternSlot>,
+    /// Strength sessions of the pattern in a week.
+    pub pattern_strength: u32,
     /// Entries of the range with a workout record.
     pub workouts: Vec<EntryWorkout>,
+    /// Entries of the range (and the next session) with their exercises changed for
+    /// that day only.
+    pub changed: Vec<EntryRoutine>,
+}
+
+/// Exercises of one entry that differ from those of its routine.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct EntryRoutine {
+    pub entry_id: u32,
+    pub items: Vec<RoutineItem>,
+    pub estimated_duration_s: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -115,6 +132,91 @@ impl AppState {
         Ok(self.db()?.calendar_entries(start, start.add_days(7))?)
     }
 
+    /// Whether each list of exercises makes a strength session, by its key.
+    fn strength_of(
+        &self,
+        lists: impl IntoIterator<Item = (u32, Vec<RoutineItem>)>,
+    ) -> Result<HashMap<u32, bool>, AppError> {
+        self.with_library(|lib| {
+            let kind = |i: &RoutineItem| lib.exercise(&i.exercise_id).map(|x| x.prescription_kind);
+            Ok(lists
+                .into_iter()
+                .map(|(id, items)| (id, counts_as_strength(items.iter().map(kind))))
+                .collect())
+        })
+    }
+
+    fn strength_routines(&self) -> Result<HashMap<u32, bool>, AppError> {
+        let routines = self.db()?.list_routines(true)?;
+        self.strength_of(routines.into_iter().map(|r| (r.id, r.current.items)))
+    }
+
+    /// Ids of the entries whose exercises make them a strength session: those of their
+    /// day if they were changed, else those of their routine.
+    fn strength_ids(&self, entries: &[CalendarEntry]) -> Result<HashSet<u32>, AppError> {
+        let own = self.strength_of(self.db()?.entry_routines()?)?;
+        let routines = self.strength_routines()?;
+        let counts = |e: &&CalendarEntry| {
+            own.get(&e.id)
+                .or_else(|| routines.get(&e.routine_id?))
+                .is_some_and(|x| *x)
+        };
+        Ok(entries.iter().filter(counts).map(|e| e.id).collect())
+    }
+
+    /// Whether the change leaves the entry's week below the minimum of strength.
+    fn below_minimum_after(
+        &self,
+        entry: &CalendarEntry,
+        change: EntryChange,
+    ) -> Result<bool, AppError> {
+        let week = self.week_entries(&entry.date)?;
+        let strength = self.strength_ids(&week)?;
+        Ok(needs_confirmation(&week, entry, change, &|e| {
+            strength.contains(&e.id)
+        }))
+    }
+
+    /// Changes the exercises of a pending session for its day only. `None`, or the same
+    /// ones as the routine, goes back to the routine.
+    pub fn save_entry_routine(
+        &self,
+        id: u32,
+        items: Option<Vec<RoutineItem>>,
+        now: &str,
+    ) -> Result<(), AppError> {
+        let entry = self.entry_or_err(id)?;
+        let db = self.db()?;
+        let routine = match entry.routine_id {
+            Some(r) => db.routine(r)?,
+            None => None,
+        }
+        .ok_or_else(|| ValidationError::new("id", "Esa actividad no lleva ejercicios."))?;
+        if entry.status != EntryStatus::Pending || db.calendar_entry_workouts(id)?.1 {
+            return Err(ValidationError::new(
+                "id",
+                "Solo se cambian los ejercicios de una sesión pendiente y sin registro.",
+            )
+            .into());
+        }
+        let previous: Vec<String> = routine
+            .current
+            .items
+            .iter()
+            .chain(db.entry_routines()?.remove(&id).iter().flatten())
+            .map(|i| i.exercise_id.clone())
+            .collect();
+        let items = match items {
+            Some(items) => {
+                Some(self.with_library(|lib| Ok(validate_items(items, &previous, lib)?))?)
+                    .filter(|items| *items != routine.current.items)
+            }
+            None => None,
+        };
+        db.save_entry_routine(id, items.as_deref(), now)?;
+        Ok(())
+    }
+
     pub fn get_calendar(
         &self,
         from: &str,
@@ -138,10 +240,11 @@ impl AppState {
                 e.title = name;
             }
         }
+        let strength = self.strength_ids(&all)?;
         let mut weeks = Vec::new();
         let mut w = wk_from;
         while w < wk_to {
-            weeks.push(week_summary(w, &all));
+            weeks.push(week_summary(w, &all, &|e| strength.contains(&e.id)));
             w = w.add_days(7);
         }
         let upcoming = db.calendar_entries(today, today.add_days(7 * 14))?;
@@ -171,11 +274,31 @@ impl AppState {
                 });
             }
         }
+        let changed = db
+            .entry_routines()?
+            .into_iter()
+            .filter(|(id, _)| {
+                next.as_ref().is_some_and(|n| n.id == *id) || all.iter().any(|e| e.id == *id)
+            })
+            .map(|(entry_id, items)| EntryRoutine {
+                entry_id,
+                estimated_duration_s: estimated_duration_s(&items),
+                items,
+            })
+            .collect();
+        let pattern = db.weekly_pattern()?;
+        let routines = self.strength_routines()?;
+        let counts = |s: &&PatternSlot| {
+            s.routine_id
+                .is_some_and(|id| routines.get(&id) == Some(&true))
+        };
         Ok(CalendarView {
+            changed,
+            pattern_strength: pattern.iter().filter(counts).count() as u32,
             entries: all,
             weeks,
             next_session: next,
-            pattern: db.weekly_pattern()?,
+            pattern,
             workouts,
         })
     }
@@ -240,13 +363,7 @@ impl AppState {
                 if to.to_string() != entry.date {
                     self.check_day_capacity(to)?;
                 }
-                if !confirmed
-                    && needs_confirmation(
-                        &self.week_entries(&entry.date)?,
-                        &entry,
-                        EntryChange::Move(to),
-                    )
-                {
+                if !confirmed && self.below_minimum_after(&entry, EntryChange::Move(to))? {
                     return Ok(ask());
                 }
                 db.move_calendar_entry(id, to, now)?;
@@ -259,13 +376,7 @@ impl AppState {
                     )
                     .into());
                 }
-                if !confirmed
-                    && needs_confirmation(
-                        &self.week_entries(&entry.date)?,
-                        &entry,
-                        EntryChange::Skip,
-                    )
-                {
+                if !confirmed && self.below_minimum_after(&entry, EntryChange::Skip)? {
                     return Ok(ask());
                 }
                 db.set_calendar_status(id, EntryStatus::Skipped, now)?;
@@ -306,13 +417,7 @@ impl AppState {
             )
             .into());
         }
-        if !confirmed
-            && needs_confirmation(
-                &self.week_entries(&entry.date)?,
-                &entry,
-                EntryChange::Delete,
-            )
-        {
+        if !confirmed && self.below_minimum_after(&entry, EntryChange::Delete)? {
             return Ok(ask());
         }
         self.db()?.delete_calendar_entry(id)?;
@@ -368,6 +473,15 @@ pub fn delete_calendar_entry(
     confirmed: bool,
 ) -> Result<EntryChangeResult, AppError> {
     state.delete_calendar_entry(id, confirmed)
+}
+
+#[tauri::command]
+pub fn save_entry_routine(
+    state: State<'_, AppState>,
+    id: u32,
+    items: Option<Vec<RoutineItem>>,
+) -> Result<(), AppError> {
+    state.save_entry_routine(id, items, &now_utc())
 }
 
 #[cfg(test)]
@@ -603,5 +717,105 @@ mod tests {
             duration_s: None,
         }];
         assert!(s.save_weekly_pattern(bad, "2026-12-08", "t").is_err());
+    }
+
+    fn first_of(s: &AppState, routine: u32) -> CalendarEntry {
+        week(s)
+            .entries
+            .into_iter()
+            .find(|e| e.routine_id == Some(routine))
+            .unwrap()
+    }
+
+    #[test]
+    fn exercises_change_for_one_day_only() {
+        let (s, a, _) = setup();
+        let entry = first_of(&s, a);
+        let routine = s.get_plan().unwrap().routines[0].routine.current.clone();
+        let mut items = routine.items.clone();
+        items.truncate(2);
+        s.save_entry_routine(entry.id, Some(items.clone()), "t")
+            .unwrap();
+        let view = week(&s);
+        assert_eq!(view.changed.len(), 1);
+        assert_eq!(view.changed[0].entry_id, entry.id);
+        assert_eq!(view.changed[0].items, items);
+        assert!(view.changed[0].estimated_duration_s > 0);
+        assert_eq!(
+            s.get_plan().unwrap().routines[0].routine.current,
+            routine,
+            "the routine does not change"
+        );
+
+        // Same rules as a routine, with the field at fault.
+        let mut bad = items.clone();
+        bad[1].sets = 0;
+        let err = s.save_entry_routine(entry.id, Some(bad), "t").unwrap_err();
+        assert_eq!(err.field.as_deref(), Some("items.1.sets"));
+        assert!(s.save_entry_routine(entry.id, Some(vec![]), "t").is_err());
+
+        // The planned volume of the week counts what will be done.
+        let sets = |s: &AppState| {
+            let v = s.get_weekly_volume("2026-12-07").unwrap();
+            v.muscles.iter().map(|m| m.count.direct).sum::<u32>()
+        };
+        let changed = sets(&s);
+        s.save_entry_routine(entry.id, Some(routine.items.clone()), "t")
+            .unwrap();
+        assert!(
+            week(&s).changed.is_empty(),
+            "same as the routine: no change"
+        );
+        assert!(sets(&s) > changed);
+    }
+
+    #[test]
+    fn only_pending_sessions_with_a_routine_change() {
+        let (s, a, _) = setup();
+        let entry = first_of(&s, a);
+        let items = s.get_plan().unwrap().routines[0]
+            .routine
+            .current
+            .items
+            .clone();
+        s.update_calendar_entry(entry.id, EntryAction::Complete, true, "t")
+            .unwrap();
+        assert!(s
+            .save_entry_routine(entry.id, Some(items[..1].to_vec()), "t")
+            .is_err());
+        let padel = s
+            .add_calendar_entry(
+                NewCalendarEntry {
+                    date: "2026-12-08".into(),
+                    kind: EntryKind::Sport,
+                    routine_id: None,
+                    title: Some("Pádel".into()),
+                    planned_duration_s: Some(5400),
+                    note: None,
+                },
+                "t",
+            )
+            .unwrap();
+        assert!(s.save_entry_routine(padel.id, Some(items), "t").is_err());
+    }
+
+    #[test]
+    fn a_mobility_routine_does_not_count_as_strength() {
+        let (s, _, b) = setup();
+        let items = s
+            .suggest_routine_items(vec![
+                "worlds-greatest-stretch".into(),
+                "wall-calf-stretch".into(),
+            ])
+            .unwrap();
+        let entry = first_of(&s, b);
+        s.save_entry_routine(entry.id, Some(items), "t").unwrap();
+        let view = week(&s);
+        let w = &view.weeks[0];
+        assert_eq!((w.strength_planned, w.below_minimum), (1, true));
+        // It was changed for one day: the typical week keeps its two.
+        assert_eq!(view.pattern_strength, 2);
+        // Removing it does not take the week further below the minimum.
+        assert!(s.delete_calendar_entry(entry.id, false).unwrap().applied);
     }
 }

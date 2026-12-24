@@ -129,6 +129,7 @@ pub fn run() {
             calendar::add_calendar_entry,
             calendar::update_calendar_entry,
             calendar::delete_calendar_entry,
+            calendar::save_entry_routine,
             workout::get_active_workout,
             workout::get_workout,
             workout::start_workout,

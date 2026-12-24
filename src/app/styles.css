@@ -71,6 +71,8 @@
 [data-zone="core"] { --z: var(--core); --on: #ffffff; }
 [data-zone="mobility"] { --z: var(--mobility); --on: #ffffff; }
 [data-zone="plyo"] { --z: var(--plyo); --on: #111111; }
+/* Not a zone of the body: padel, cardio and other activities of the calendar. */
+[data-zone="sport"] { --z: #111111; --on: #ffffff; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }

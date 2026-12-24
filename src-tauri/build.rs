@@ -28,6 +28,7 @@ const COMMANDS: &[&str] = &[
     "add_calendar_entry",
     "update_calendar_entry",
     "delete_calendar_entry",
+    "save_entry_routine",
     "get_active_workout",
     "get_workout",
     "start_workout",

@@ -433,8 +433,10 @@ impl AppState {
                 }
             }
         } else {
+            let mut own = db.entry_routines()?;
             for e in strength {
                 let items = match (e.routine_version_id, e.routine_id) {
+                    _ if own.contains_key(&e.id) => own.remove(&e.id),
                     (Some(v), _) => db.routine_version(v)?.map(|v| v.items),
                     (None, Some(r)) => db.routine(r)?.map(|r| r.current.items),
                     _ => None,

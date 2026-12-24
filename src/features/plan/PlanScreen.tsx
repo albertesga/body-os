@@ -4,31 +4,22 @@ import { useCallback, useMemo, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { StartWorkout } from "../../ipc/bindings/StartWorkout";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
-import { artUrls } from "../../shared/ExerciseArt";
 import { useLoad } from "../../shared/useLoad";
 import { CalendarScreen } from "../calendar/CalendarScreen";
 import { ExerciseLayer } from "../exercises/ExerciseLayer";
 import { RoutinesSection } from "./RoutinesSection";
 
 export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onOpenWorkout: (id: number) => void; onOpenCredits: () => void }) {
-  const plan = useLoad(api.getPlan);
   const library = useLoad(api.getExerciseLibrary);
   const catalog = useLoad(api.listMuscleRegions);
   const [error, setError] = useState<string>();
   const [sheet, setSheet] = useState<string>();
+  /** The routines changed below: the week reads them again; and the other way round. */
   const [version, setVersion] = useState(0);
+  const [routineVersion, setRoutineVersion] = useState(0);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
 
-  const { reload } = plan;
-  const onChanged = useCallback(() => {
-    setVersion((v) => v + 1);
-    reload();
-  }, [reload]);
-  const leadOf = (routineId: number | null) => {
-    const items = plan.data?.routines.find((r) => r.routine.id === routineId)?.routine.current.items ?? [];
-    const known = items.flatMap((i) => byId.get(i.exercise_id) ?? []);
-    return known.find((e) => artUrls(e).length > 0) ?? known[0];
-  };
+  const onChanged = useCallback(() => setVersion((v) => v + 1), []);
   const start = async (input: StartWorkout) => {
     try {
       props.onStarted(await api.startWorkout(input, props.today));
@@ -47,7 +38,8 @@ export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) =
       <CalendarScreen
         today={props.today}
         refreshKey={version}
-        leadOf={leadOf}
+        byId={byId}
+        onRoutineChanged={() => setRoutineVersion((v) => v + 1)}
         onStartWorkout={(entry_id) => void start({ type: "calendar_entry", entry_id })}
         onOpenWorkout={props.onOpenWorkout}
       />
@@ -59,6 +51,7 @@ export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) =
         catalog.data && (
           <RoutinesSection
             catalog={catalog.data}
+            refreshKey={routineVersion}
             today={props.today}
             onStart={(routine_id) => void start({ type: "routine", routine_id })}
             onOpenExercise={setSheet}

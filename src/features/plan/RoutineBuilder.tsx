@@ -41,6 +41,8 @@ export function RoutineBuilder(props: {
   exercises: Exercise[];
   saveLabel: string;
   onSave: (draft: RoutineDraft) => Promise<void>;
+  /** A second way to save the same draft, e.g. in the routine and not only one day. */
+  otherSave?: { label: string; onSave: (draft: RoutineDraft) => Promise<void> };
   onClose: () => void;
 }) {
   const { draft, named = true } = props;
@@ -98,11 +100,11 @@ export function RoutineBuilder(props: {
 
   // Closing again (Escape) goes back to the routine: only the button discards it.
   const close = () => (changed ? setLeaving(!leaving) : props.onClose());
-  const save = async () => {
+  const save = async (how = props.onSave) => {
     setSaving(true);
     setError(undefined);
     try {
-      await props.onSave({ name, items, target_duration_s: target, note: note.trim() || null });
+      await how({ name, items, target_duration_s: target, note: note.trim() || null });
     } catch (e) {
       const field = (e as AppError)?.field ?? null;
       const at = field?.match(/^items\.(\d+)/)?.[1];
@@ -265,9 +267,16 @@ export function RoutineBuilder(props: {
               </button>
             </div>
           ) : (
-            <button type="submit" className="btn-go" disabled={saving || items.length === 0}>
-              {items.length === 0 ? "Añade un ejercicio" : props.saveLabel}
-            </button>
+            <div className="builder-saves">
+              <button type="submit" className="btn-go" disabled={saving || items.length === 0}>
+                {items.length === 0 ? "Añade un ejercicio" : props.saveLabel}
+              </button>
+              {props.otherSave && (
+                <button type="button" className="btn" disabled={saving || items.length === 0} onClick={() => void save(props.otherSave?.onSave)}>
+                  {props.otherSave.label}
+                </button>
+              )}
+            </div>
           )}
         </footer>
       </form>

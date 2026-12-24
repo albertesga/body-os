@@ -38,13 +38,30 @@ fn read_item(r: &Row<'_>) -> rusqlite::Result<(RoutineItem, Option<String>)> {
     ))
 }
 
-fn items_of(conn: &Connection, version_id: u32) -> Result<Vec<RoutineItem>> {
-    let mut stmt = conn.prepare_cached(
+/// Where a list of items is stored: a routine version or one calendar entry.
+#[derive(Clone, Copy)]
+pub(crate) enum ItemsOf {
+    Version,
+    Entry,
+}
+
+impl ItemsOf {
+    fn table(self) -> (&'static str, &'static str) {
+        match self {
+            Self::Version => ("routine_item", "version_id"),
+            Self::Entry => ("calendar_entry_item", "entry_id"),
+        }
+    }
+}
+
+pub(crate) fn read_items(conn: &Connection, of: ItemsOf, id: u32) -> Result<Vec<RoutineItem>> {
+    let (table, key) = of.table();
+    let mut stmt = conn.prepare_cached(&format!(
         "SELECT exercise_id, slot, proposed, sets, reps_min, reps_max, duration_min_s, duration_max_s, rir_target, rest_s, load_intent
-         FROM routine_item WHERE version_id = ?1 ORDER BY position",
-    )?;
+         FROM {table} WHERE {key} = ?1 ORDER BY position"
+    ))?;
     let rows = stmt
-        .query_map([version_id], read_item)?
+        .query_map([id], read_item)?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     rows.into_iter()
         .map(|(mut item, slot)| {
@@ -55,6 +72,38 @@ fn items_of(conn: &Connection, version_id: u32) -> Result<Vec<RoutineItem>> {
             Ok(item)
         })
         .collect()
+}
+
+pub(crate) fn insert_items(
+    tx: &Transaction<'_>,
+    of: ItemsOf,
+    id: u32,
+    items: &[RoutineItem],
+) -> Result<()> {
+    let (table, key) = of.table();
+    let mut stmt = tx.prepare_cached(&format!(
+        "INSERT INTO {table} ({key}, position, exercise_id, slot, proposed, sets, reps_min, reps_max,
+           duration_min_s, duration_max_s, rir_target, rest_s, load_intent)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)"
+    ))?;
+    for (pos, i) in items.iter().enumerate() {
+        stmt.execute(params![
+            id,
+            pos as u32,
+            i.exercise_id,
+            i.slot.map(|s| s.as_id()),
+            i.proposed,
+            i.sets,
+            i.reps.map(|r| r.min),
+            i.reps.map(|r| r.max),
+            i.duration_s.map(|r| r.min),
+            i.duration_s.map(|r| r.max),
+            i.rir_target,
+            i.rest_s,
+            i.load_intent,
+        ])?;
+    }
+    Ok(())
 }
 
 const VERSION_COLS: &str =
@@ -72,7 +121,7 @@ fn read_version(conn: &Connection, r: &Row<'_>) -> Result<RoutineVersion> {
         target_duration_s: r.get(5)?,
         note: r.get(6)?,
         created_at: r.get(7)?,
-        items: items_of(conn, id)?,
+        items: read_items(conn, ItemsOf::Version, id)?,
     })
 }
 
@@ -94,28 +143,7 @@ fn insert_version(
         params![routine_id, next, input.name, goal.as_id(), input.target_duration_s, input.note, now],
     )?;
     let version_id = tx.last_insert_rowid() as u32;
-    for (pos, i) in input.items.iter().enumerate() {
-        tx.execute(
-            "INSERT INTO routine_item (version_id, position, exercise_id, slot, proposed, sets, reps_min, reps_max,
-               duration_min_s, duration_max_s, rir_target, rest_s, load_intent)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
-            params![
-                version_id,
-                pos as u32,
-                i.exercise_id,
-                i.slot.map(|s| s.as_id()),
-                i.proposed,
-                i.sets,
-                i.reps.map(|r| r.min),
-                i.reps.map(|r| r.max),
-                i.duration_s.map(|r| r.min),
-                i.duration_s.map(|r| r.max),
-                i.rir_target,
-                i.rest_s,
-                i.load_intent,
-            ],
-        )?;
-    }
+    insert_items(tx, ItemsOf::Version, version_id, &input.items)?;
     Ok(version_id)
 }
 
@@ -208,7 +236,7 @@ impl Db {
                     target_duration_s: r.get(11)?,
                     note: r.get(12)?,
                     created_at: r.get(13)?,
-                    items: items_of(&conn, id)?,
+                    items: read_items(&conn, ItemsOf::Version, id)?,
                 }
             };
             out.push(RoutineSummary {

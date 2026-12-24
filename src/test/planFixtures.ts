@@ -67,6 +67,8 @@ export const PLAN_B: RoutineItem[] = [
 
 const estimate = (items: RoutineItem[]) => 300 + items.reduce((t, i) => t + i.sets * ((i.duration_s?.max ?? 40) + i.rest_s), 0);
 
+const WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
 export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; today?: string; previewNotes?: string[]; notes?: string[]; unused?: string[]; saveError?: AppError } = {}) {
   const today = opts.today ?? "2026-12-08";
   const state = {
@@ -75,6 +77,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
     pattern: [] as PatternSlot[],
     factor: 0.5,
     nextId: 1,
+    changed: new Map<number, RoutineItem[]>(),
     maxSessionS: opts.maxSessionS ?? 5400,
   };
   const newVersion = (routineId: number, name: string, items: RoutineItem[], note: string | null): RoutineVersion => ({
@@ -261,18 +264,37 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
         weeks.push({ week_start: w, strength_planned: inWeek.length, strength_completed: inWeek.filter((e) => e.status === "completed").length, minimum: 2, below_minimum: inWeek.length < 2 });
       }
       const next = state.entries.filter((e) => e.kind === "strength" && e.status === "pending" && e.date >= (a.today as string)).sort((x, y) => x.date.localeCompare(y.date))[0] ?? null;
-      return { entries, weeks, next_session: next, pattern: state.pattern, workouts: [] };
+      return {
+        entries, weeks, next_session: next, pattern: state.pattern, workouts: [],
+        pattern_strength: state.pattern.filter((p) => p.kind === "strength").length,
+        changed: [...state.changed].map(([entry_id, items]) => ({ entry_id, items, estimated_duration_s: estimate(items) })),
+      };
     },
     save_weekly_pattern: (a) => {
       state.pattern = a.slots as PatternSlot[];
+      const from = a.today as string;
+      const fits = (e: CalendarEntry, p: PatternSlot, date: string) => e.pattern_date === date && e.kind === p.kind && e.routine_id === p.routine_id && (p.kind === "strength" || e.title === p.title);
+      const dates = Array.from({ length: 21 }, (_, i) => addDays(weekStart(from), i)).filter((d) => d >= from);
+      const slotsOn = (d: string) => state.pattern.filter((p) => WEEKDAYS.indexOf(p.weekday) === (new Date(`${d}T12:00:00Z`).getUTCDay() + 6) % 7);
+      state.entries = state.entries.filter((e) => !e.from_pattern || e.moved_manually || e.status !== "pending" || e.date < from || slotsOn(e.date).some((p) => fits(e, p, e.date)));
+      for (const d of dates)
+        for (const p of slotsOn(d)) {
+          if (state.entries.some((e) => fits(e, p, d))) continue;
+          state.entries.push({ ...entry(d, p.routine_id ?? state.routines[0]!.id), kind: p.kind, routine_id: p.routine_id, planned_duration_s: p.duration_s, ...(p.title ? { title: p.title } : {}) });
+        }
       return state.pattern;
+    },
+    save_entry_routine: (a) => {
+      if (a.items) state.changed.set(a.id as number, a.items as RoutineItem[]);
+      else state.changed.delete(a.id as number);
+      return null;
     },
     add_calendar_entry: (a) => {
       const input = a.entry as NewCalendarEntry;
       if (input.kind !== "strength" && !input.title?.trim()) throw { kind: "validation", field: "title", message: "El título debe tener entre 1 y 80 caracteres." };
       const e: CalendarEntry = {
         id: state.nextId++, date: input.date, kind: input.kind, routine_id: input.routine_id, routine_version_id: null,
-        title: input.title ?? "Sesión", planned_duration_s: input.planned_duration_s, status: "pending",
+        title: input.title ?? state.routines.find((r) => r.id === input.routine_id)?.versions.at(-1)!.name ?? "Sesión", planned_duration_s: input.planned_duration_s, status: "pending",
         from_pattern: false, moved_manually: false, pattern_date: null, note: input.note, completed_at: null,
       };
       state.entries.push(e);

@@ -38,6 +38,7 @@
     "allow-add-calendar-entry",
     "allow-update-calendar-entry",
     "allow-delete-calendar-entry",
+    "allow-save-entry-routine",
     "allow-get-active-workout",
     "allow-get-workout",
     "allow-start-workout",

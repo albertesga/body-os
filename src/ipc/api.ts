@@ -122,6 +122,8 @@ export const api = {
   addCalendarEntry: (entry: NewCalendarEntry) => invoke<CalendarEntry>("add_calendar_entry", { entry }),
   updateCalendarEntry: (id: number, action: EntryAction, confirmed: boolean) =>
     invoke<EntryChangeResult>("update_calendar_entry", { id, action, confirmed }),
+  /** Exercises of one session for its day only; `null` goes back to its routine. */
+  saveEntryRoutine: (id: number, items: RoutineItem[] | null) => invoke<null>("save_entry_routine", { id, items }),
   deleteCalendarEntry: (id: number, confirmed: boolean) => invoke<EntryChangeResult>("delete_calendar_entry", { id, confirmed }),
   getActiveWorkout: () => invoke<WorkoutView | null>("get_active_workout"),
   getWorkout: (id: number) => invoke<WorkoutView>("get_workout", { id }),
