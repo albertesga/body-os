@@ -173,11 +173,12 @@ fn steps_of(steps: impl IntoIterator<Item = String>) -> Vec<RecipeStep> {
         .collect()
 }
 
-fn reasons_of(fit: &RecipeFit) -> Vec<String> {
-    let list = if fit.blocks.is_empty() {
-        &fit.needs_review
+/// What forbids it or, if nothing does, what has to be confirmed.
+fn reasons_of(blocks: &[FitIssue], needs_review: &[FitIssue]) -> Vec<String> {
+    let list = if blocks.is_empty() {
+        needs_review
     } else {
-        &fit.blocks
+        blocks
     };
     list.iter()
         .map(
@@ -226,7 +227,7 @@ fn from_catalog(conn: &Connection, id: &str, servings: f64) -> EngineResult<Reci
         video: d.video.as_ref().map(RecipeMedia::from),
         preference: d.preference,
         suitability: (&d.fit).into(),
-        reasons: reasons_of(&d.fit),
+        reasons: reasons_of(&d.fit.blocks, &d.fit.needs_review),
     })
 }
 
@@ -263,6 +264,7 @@ fn from_plan(conn: &Connection, meal: u32) -> EngineResult<RecipeView> {
             .into(),
         });
     }
+    let issues = planner_repo::version_issues(conn, entry.version_id)?;
     let steps = steps_of(parse_instructions(m.instructions.as_deref().unwrap_or("")));
     Ok(RecipeView {
         name: m.name,
@@ -277,10 +279,14 @@ fn from_plan(conn: &Connection, meal: u32) -> EngineResult<RecipeView> {
         photo: base.as_ref().and_then(|b| b.photo.clone()),
         video: base.as_ref().and_then(|b| b.video.clone()),
         preference: base.as_ref().and_then(|b| b.preference),
-        suitability: base
-            .as_ref()
-            .map_or(RecipeSuitability::Suitable, |b| b.suitability),
-        reasons: base.map_or_else(Vec::new, |b| b.reasons),
+        suitability: if !issues.blocks.is_empty() {
+            RecipeSuitability::Blocked
+        } else if !issues.needs_review.is_empty() {
+            RecipeSuitability::NeedsReview
+        } else {
+            RecipeSuitability::Suitable
+        },
+        reasons: reasons_of(&issues.blocks, &issues.needs_review),
         recipe_id: m.recipe_id,
     })
 }
@@ -472,6 +478,102 @@ mod tests {
             .iter()
             .any(|i| i.to_lowercase().contains("lentejas")));
         assert!(card(&all, "miso-soup-tofu").has_video);
+    }
+
+    /// A meal of Food OS made by hand, with salmon and a food that no recipe uses.
+    #[test]
+    fn a_meal_without_recipe_also_says_what_is_wrong_and_can_be_confirmed() {
+        use body_os_food::domain::builder::{BuilderIngredient, MealDraft, PlateFormat};
+        use body_os_food::domain::engine::{quantity::QuantityInput, CulinaryRole};
+        let s = ready();
+        let salmon = catalog().unwrap().def("salmon-cooked").fdc_id.clone();
+        let meal = s
+            .food(|c| {
+                let id = |sql: &str, p: &str| c.query_row(sql, [p], |r| r.get::<_, String>(0));
+                let fish = id("SELECT id FROM food WHERE source_food_id = ?1", &salmon)?;
+                let used: Vec<&str> = catalog()?
+                    .ingredients
+                    .values()
+                    .map(|d| d.fdc_id.as_str())
+                    .collect();
+                let other = c
+                    .prepare(
+                        "SELECT id, source_food_id FROM food
+                         WHERE kind <> 'concept' AND concept_id IS NULL ORDER BY id",
+                    )?
+                    .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
+                    .filter_map(Result::ok)
+                    .find(|(_, fdc)| !used.contains(&fdc.as_str()))
+                    .unwrap()
+                    .0;
+                let ing = |food_id: String, role| BuilderIngredient {
+                    food_id,
+                    quantity: QuantityInput::grams(100.0),
+                    role: Some(role),
+                    allocation: vec![],
+                    locked: false,
+                };
+                let meal_id = meals_repo::save_meal(
+                    c,
+                    meals_repo::SaveMealInput {
+                        meal_id: None,
+                        name: "Lo de casa".into(),
+                        draft: MealDraft {
+                            format: PlateFormat::Plate,
+                            servings: 1.0,
+                            ingredients: vec![
+                                ing(fish, CulinaryRole::Protein),
+                                ing(other, CulinaryRole::Other),
+                            ],
+                            targets: vec![],
+                            margin_pct: 5.0,
+                        },
+                        notes: None,
+                        instructions: None,
+                        tags: vec![],
+                    },
+                )?
+                .id;
+                planner_repo::add_entry(
+                    c,
+                    planner_repo::AddEntryInput {
+                        date: MONDAY.into(),
+                        slot_position: 1,
+                        meal_id,
+                        servings: None,
+                        time_hhmm: None,
+                    },
+                )
+            })
+            .unwrap();
+        let view = || s.get_recipe(None, Some(meal as u32), None).unwrap();
+        assert_eq!(view().suitability, RecipeSuitability::Suitable);
+        s.complete_food_setup(allergic_to(vec![Allergen::Fish]))
+            .unwrap();
+        let v = view();
+        assert_eq!(v.suitability, RecipeSuitability::Blocked);
+        assert_eq!(v.reasons.len(), 1, "{:?}", v.reasons);
+        assert!(v.reasons[0].contains("pescado"), "{:?}", v.reasons);
+
+        // With another allergy the salmon is fine and the rest can be confirmed in the list.
+        s.complete_food_setup(allergic_to(vec![Allergen::Celery]))
+            .unwrap();
+        assert_eq!(view().suitability, RecipeSuitability::NeedsReview);
+        let all = s.list_ingredient_reviews().unwrap();
+        let yes = all
+            .into_iter()
+            .map(|r| IngredientReviewInput {
+                food_id: r.food_id,
+                origin: r.origin.unwrap_or(Origin::Plant),
+                allergens: r
+                    .allergens
+                    .into_iter()
+                    .filter(|a| *a != Allergen::Celery)
+                    .collect(),
+            })
+            .collect();
+        assert!(s.confirm_ingredient_reviews(yes).unwrap().is_empty());
+        assert_eq!(view().suitability, RecipeSuitability::Suitable);
     }
 
     #[test]

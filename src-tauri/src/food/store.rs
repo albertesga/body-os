@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU8, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::thread::JoinHandle;
 
 use body_os_food::db::{self, adopt, foods_repo};
@@ -142,10 +142,12 @@ impl FoodStore {
             .filter(|s| s.is_file())
             .ok_or_else(|| AppError::stale("No hay datos de Food OS en este equipo."))?;
         // Only one copy at a time, and the screens keep reading while it is prepared.
-        let _one = self
-            .adopting
-            .try_lock()
-            .map_err(|_| AppError::stale(REPLACING))?;
+        let _one = match self.adopting.try_lock() {
+            Ok(x) => x,
+            // A panic in a previous copy left nothing behind.
+            Err(TryLockError::Poisoned(e)) => e.into_inner(),
+            Err(TryLockError::WouldBlock) => return Err(AppError::stale(REPLACING)),
+        };
         let check = |db: &Result<Connection, AppError>| ready(db.as_ref().map_err(Clone::clone)?);
         check(&lock(&self.db))?;
         let staged = adopt::stage(source, &self.path)?;

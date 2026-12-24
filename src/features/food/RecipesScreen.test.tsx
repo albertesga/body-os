@@ -116,6 +116,13 @@ describe("RecipesScreen", () => {
     expect(within(sheet).queryByRole("button", { name: "Cocinar" })).not.toBeInTheDocument();
   });
 
+  it("also asks for the ones that only the user's own meals have", async () => {
+    const { user } = await setup({ reviews: REVIEWS.slice(2) });
+    expect(await screen.findByText("Queda 1 ingrediente de tus comidas por confirmar.")).toBeInTheDocument();
+    await user.click(dish(/^Revisar ingredientes$/));
+    expect(await screen.findByRole("checkbox", { name: /Chorizo/ })).toBeInTheDocument();
+  });
+
   it("asks to confirm the ingredients of the recipes that wait for it", async () => {
     const { user, backend } = await setup({ reviews: REVIEWS, review: ["chicken-tikka-bowl"] });
     expect(screen.getByText("Hay 1 receta esperando a que confirmes sus ingredientes.")).toBeInTheDocument();

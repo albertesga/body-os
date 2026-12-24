@@ -136,7 +136,11 @@ fn schema(c: &Connection) -> AppResult<Schema> {
         .collect::<Result<_, _>>()?;
     let code = c
         .prepare("SELECT type, name, sql FROM sqlite_schema WHERE type IN ('trigger', 'view')")?
-        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+        // Compilada en Windows, la otra app pudo guardar los mismos textos con otro fin de línea.
+        .query_map([], |r| {
+            let sql: String = r.get(2)?;
+            Ok((r.get(0)?, r.get(1)?, sql.replace("\r\n", "\n")))
+        })?
         .collect::<Result<_, _>>()?;
     Ok(Schema { columns, code })
 }

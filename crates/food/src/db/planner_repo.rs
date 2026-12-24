@@ -26,6 +26,7 @@ use crate::domain::planner::{
     SlotDef, TemplateKind, MAX_ENTRIES_PER_SLOT, MAX_TEMPLATE_ENTRIES, MAX_WEEKS,
 };
 use crate::domain::preferences::model::PreferenceContext;
+use crate::domain::recipes::affinity::FitIssue;
 use crate::error::{AppError, AppResult};
 
 /// Mes con semanas completas: hasta 6 semanas por consulta.
@@ -160,6 +161,14 @@ pub struct BlockedFoods {
     pub unconfirmed: Vec<String>,
 }
 
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct VersionIssues {
+    /// Alergia, forma de comer o exclusión.
+    pub blocks: Vec<FitIssue>,
+    /// Alérgenos sin confirmar.
+    pub needs_review: Vec<FitIssue>,
+}
+
 /// Permisos de alimentos (Fase 5) con caché.
 pub struct Allowance {
     ctx: PreferenceContext,
@@ -215,6 +224,35 @@ impl Allowance {
         r.blocked.append(&mut r.unconfirmed);
         Ok(r.blocked)
     }
+}
+
+/// Qué impide usar una comida tal como se planificó, alimento a alimento y con su motivo. La receta
+/// de la que salió puede llevar otra cosa, y una comida propia no tiene receta.
+pub fn version_issues(conn: &Connection, version_id: i64) -> AppResult<VersionIssues> {
+    let ctx = preferences_repo::load_context(conn)?;
+    let mut out = VersionIssues::default();
+    for i in &FactsCache::default().get(conn, version_id)?.ingredients {
+        let v = preferences_repo::verdict(conn, &ctx, &i.food_id)?;
+        let firm = v.blocks.iter().any(|b| b.kind != BlockKind::UnverifiedData);
+        for b in &v.blocks {
+            if firm && b.kind == BlockKind::UnverifiedData {
+                continue;
+            }
+            let list = if firm {
+                &mut out.blocks
+            } else {
+                &mut out.needs_review
+            };
+            let issue = FitIssue {
+                ingredient: i.name.clone(),
+                message: b.message.clone(),
+            };
+            if !list.contains(&issue) {
+                list.push(issue);
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// Comprueba la versión que se va a planificar, no la receta de la que salió.

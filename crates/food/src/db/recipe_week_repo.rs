@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 use super::planner_repo;
-use super::preferences_repo::{food_facts, group_name_of, load_context};
+use super::preferences_repo::{food_facts, get_review_hint, group_name_of, load_context};
 use super::recipes_repo::{self, RecipeSummary, SaveRecipeInput};
 use super::repo;
 use crate::domain::cooking::PrepTime;
@@ -21,7 +21,9 @@ use crate::domain::planner::recipe_week::{
 };
 use crate::domain::planner::{check_servings, check_time, dates, EntryOrigin};
 use crate::domain::preferences::hints::review_hint;
-use crate::domain::preferences::{evaluate, needs_verified_data, DataStatus, FoodFacts};
+use crate::domain::preferences::{
+    evaluate, needs_verified_data, DataStatus, FoodFacts, PreferenceContext,
+};
 use crate::domain::recipes::{catalog, Catalog, RecipePreference};
 use crate::error::{AppError, AppResult};
 
@@ -453,8 +455,49 @@ fn may_contain(
     Ok(out)
 }
 
-/// Ingredientes del recetario sin origen y alérgenos confirmados, cuando las restricciones los
-/// exigen. Vacío si no hace falta revisar nada.
+/// Lo mismo para los alimentos de las comidas pendientes que no están en el recetario: las propias de
+/// Food OS. Sin esto se quedarían «por confirmar» y sin sitio donde hacerlo.
+fn review_planned(
+    conn: &Connection,
+    ctx: &PreferenceContext,
+    out: &mut HashMap<String, RecipeReviewItem>,
+) -> AppResult<()> {
+    let versions: Vec<i64> = conn
+        .prepare("SELECT DISTINCT meal_version_id FROM plan_entry WHERE status = 'planned'")?
+        .query_map([], |r| r.get(0))?
+        .collect::<Result<_, _>>()?;
+    let mut cache = planner_repo::FactsCache::default();
+    for v in versions {
+        for i in &cache.get(conn, v)?.ingredients {
+            if out.contains_key(&i.food_id) {
+                continue;
+            }
+            let facts = food_facts(conn, &i.food_id)?;
+            let blocks = evaluate(&facts, ctx).blocks;
+            if blocks.is_empty() || blocks.iter().any(|b| b.kind != BlockKind::UnverifiedData) {
+                continue;
+            }
+            let hint = get_review_hint(conn, &i.food_id)?;
+            out.insert(
+                i.food_id.clone(),
+                RecipeReviewItem {
+                    food_id: i.food_id.clone(),
+                    name: facts.name.clone(),
+                    emoji: None,
+                    origin: hint.origin,
+                    may_contain: may_contain(conn, &facts.related, &hint.allergens)?,
+                    allergens: hint.allergens,
+                    from_catalog: false,
+                    recipe_count: 1,
+                },
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Ingredientes del recetario, y de las comidas pendientes, sin origen y alérgenos confirmados cuando
+/// las restricciones los exigen. Vacío si no hace falta revisar nada.
 pub fn list_recipe_reviews(conn: &Connection) -> AppResult<Vec<RecipeReviewItem>> {
     let ctx = load_context(conn)?;
     if !needs_verified_data(&ctx) {
@@ -524,6 +567,7 @@ pub fn list_recipe_reviews(conn: &Connection) -> AppResult<Vec<RecipeReviewItem>
                 recipe_count: count,
             });
     }
+    review_planned(conn, &ctx, &mut out)?;
     let mut out: Vec<_> = out.into_values().collect();
     out.sort_by(|a, b| {
         (b.recipe_count, a.name.to_lowercase()).cmp(&(a.recipe_count, b.name.to_lowercase()))

@@ -31,6 +31,7 @@ const rank = (r: RecipeCard) => (r.preference === "favorite" ? 0 : r.photo ? 1 :
 
 export function RecipesScreen(props: { state: FoodState; today: string; onCook: (t: CookTarget) => void; onOpenWeek: () => void; onOpenCredits: () => void }) {
   const { data, error, reload } = useLoad(api.listRecipes);
+  const { data: reviews, reload: reloadReviews } = useLoad(api.listIngredientReviews);
   const [text, setText] = useState("");
   const [moment, setMoment] = useState<string>();
   const [extra, setExtra] = useState<string>();
@@ -51,6 +52,8 @@ export function RecipesScreen(props: { state: FoodState; today: string; onCook: 
       (!wanted || plain(r.name).includes(wanted) || r.ingredients.some((i) => plain(i).includes(wanted))),
   );
   const waiting = all.filter((r) => r.suitability === "needs_review").length;
+  /** Also the ones of the meals that are not a recipe. */
+  const pending = reviews?.length ?? 0;
   const filter = (pressed: boolean, label: string, onClick: () => void) => (
     <button
       key={label}
@@ -75,10 +78,12 @@ export function RecipesScreen(props: { state: FoodState; today: string; onCook: 
           {error}
         </p>
       )}
-      {waiting > 0 && (
+      {(waiting > 0 || pending > 0) && (
         <div className="banner banner-warn confirm" role="status">
           <p>
-            {waiting === 1 ? "Hay 1 receta esperando" : `Hay ${waiting} recetas esperando`} a que confirmes sus ingredientes.
+            {waiting > 0
+              ? `${waiting === 1 ? "Hay 1 receta esperando" : `Hay ${waiting} recetas esperando`} a que confirmes sus ingredientes.`
+              : `Queda${pending === 1 ? "" : "n"} ${pending} ${pending === 1 ? "ingrediente" : "ingredientes"} de tus comidas por confirmar.`}
           </p>
           <button type="button" className="btn" onClick={() => setReviewing(true)}>
             Revisar ingredientes
@@ -150,6 +155,7 @@ export function RecipesScreen(props: { state: FoodState; today: string; onCook: 
             setReviewing(false);
             setOpen(undefined);
             reload();
+            reloadReviews();
           }}
         />
       )}
