@@ -5,24 +5,45 @@
 //! What crosses to the WebView are the types of the engine, in `camelCase`; the ones that join
 //! modules (the week, the state) are in `snake_case` as in the rest of the app.
 
+mod capture;
+mod data;
 mod documentaries;
+mod files;
+mod focus;
+mod goals;
 mod library;
+mod map;
+mod methods;
+mod organize;
 mod path;
 mod practice;
+mod reports;
 mod session;
 mod setup;
+mod sources;
 mod store;
 #[cfg(test)]
 pub(crate) mod testing;
+mod videos;
 mod week;
 
+pub use capture::*;
+pub use data::*;
 pub use documentaries::*;
+pub use focus::*;
+pub use goals::*;
 pub use library::*;
+pub use map::*;
+pub use methods::*;
+pub use organize::*;
 pub use path::*;
 pub use practice::*;
+pub use reports::*;
 pub use session::*;
 pub use setup::*;
+pub use sources::*;
 pub(crate) use store::LearnStore;
+pub use videos::*;
 pub use week::*;
 
 use body_os_learn::error::{AppError as EngineError, AppResult as EngineResult};

@@ -1,5 +1,7 @@
 //! Cards: searching, reading, editing and their history. And what the last month was like.
 
+use body_os_learn::db::capture;
+use body_os_learn::db::extraction;
 use body_os_learn::db::knowledge::{self as repo, ItemDetail, ItemSummary, VersionMeta};
 use body_os_learn::db::knowledge_organization::set_favorite;
 use body_os_learn::db::knowledge_search::{search, SearchQuery, SearchResult};
@@ -38,9 +40,24 @@ pub struct SaveCardInput {
     /// Version that was open: if the card changed since, nothing is saved.
     pub expected_version: Option<i64>,
     pub content: ItemInput,
+    /// What a new card comes from: it is linked to it in the same step.
+    #[serde(default)]
+    #[ts(optional)]
+    pub origin: Option<CardOrigin>,
 }
 
-fn detail(c: &Connection, card: ItemDetail) -> EngineResult<CardDetail> {
+/// Something that turns into a card once the user has looked at it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(tag = "from", rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
+pub enum CardOrigin {
+    /// A quick note.
+    Capture { id: i64 },
+    /// A proposal of a source.
+    Proposal { id: i64 },
+}
+
+pub(super) fn detail(c: &Connection, card: ItemDetail) -> EngineResult<CardDetail> {
     let memory = card_memory(c, card.id)?;
     Ok(CardDetail {
         reviews: memory.prompts.iter().map(|p| p.reps).sum(),
@@ -78,6 +95,17 @@ pub fn learn_save_card(
     input: SaveCardInput,
 ) -> Result<CardDetail, AppError> {
     state.learn_save_card(&input)
+}
+
+/// A card filled in with what a note or a proposal has. Nothing is saved.
+#[tauri::command(async)]
+pub fn learn_prepare_card(
+    state: State<'_, AppState>,
+    origin: CardOrigin,
+    domain_id: Option<String>,
+    card_type_id: Option<i64>,
+) -> Result<ItemInput, AppError> {
+    state.learn_prepare_card(origin, domain_id.as_deref(), card_type_id)
 }
 
 #[tauri::command(async)]
@@ -130,9 +158,31 @@ impl AppState {
                     input.expected_version.unwrap_or_default(),
                     &input.content,
                 )?,
-                None => repo::create_item(c, &input.content)?,
+                None => match input.origin {
+                    Some(CardOrigin::Capture { id }) => {
+                        capture::create_item_from_capture(c, id, &input.content)?
+                    }
+                    Some(CardOrigin::Proposal { id }) => {
+                        extraction::approve(c, id, &input.content)?
+                    }
+                    None => repo::create_item(c, &input.content)?,
+                },
             };
             detail(c, card)
+        })
+    }
+
+    pub fn learn_prepare_card(
+        &self,
+        origin: CardOrigin,
+        domain_id: Option<&str>,
+        card_type_id: Option<i64>,
+    ) -> Result<ItemInput, AppError> {
+        self.learn(|c| match origin {
+            CardOrigin::Capture { id } => capture::prepare_card(c, id, domain_id, card_type_id),
+            CardOrigin::Proposal { id } => {
+                extraction::prepare_suggested(c, id, domain_id, card_type_id)
+            }
         })
     }
 }
@@ -177,6 +227,7 @@ mod tests {
             id: None,
             expected_version: None,
             content: expression(&s, "to be on the fence"),
+            origin: None,
         };
         let made = s.learn_save_card(&new).unwrap();
         assert_eq!(made.card.content.domain_id, "english");
@@ -191,6 +242,7 @@ mod tests {
                 id: Some(made.card.id),
                 expected_version: Some(version),
                 content,
+                origin: None,
             })
         };
         let v = made.card.current_version;
@@ -224,6 +276,7 @@ mod tests {
                 id: None,
                 expected_version: None,
                 content: expression(&s, "to be on the fence"),
+                origin: None,
             })
             .unwrap();
         assert_eq!(find(&s, json!({"own": true})), ["to be on the fence"]);
@@ -246,6 +299,7 @@ mod tests {
                 id: None,
                 expected_version: None,
                 content: expression(&s, "  "),
+                origin: None,
             })
             .unwrap_err();
         assert_eq!(e.field.as_deref(), Some("title"));

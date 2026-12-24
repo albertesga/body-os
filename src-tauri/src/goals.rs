@@ -1137,11 +1137,14 @@ impl AppState {
         if let Some(video) = serve_clip(path, range).or_else(|| serve_recipe_video(path, range)) {
             return video;
         }
-        let own = self
+        let private = self
             .media_token
             .as_deref()
-            .and_then(|t| path.strip_prefix('/')?.strip_prefix(t))
-            .and_then(parse_media_path);
+            .and_then(|t| path.strip_prefix('/')?.strip_prefix(t));
+        if let Some(source) = private.and_then(|p| p.strip_prefix("/video/")) {
+            return self.serve_source_video(source, range);
+        }
+        let own = private.and_then(parse_media_path);
         let (Some(id), Some(dir)) = (own, self.media_dir.as_ref()) else {
             return MediaResponse::status(404);
         };
@@ -1161,12 +1164,16 @@ impl AppState {
             return MediaResponse::status(404);
         };
         ranged(t.mime(), len, range, |start, count| {
-            let mut body = vec![0u8; count];
-            file.seek(SeekFrom::Start(start)).ok()?;
-            file.read_exact(&mut body).ok()?;
-            Some(body)
+            read_chunk(&mut file, start, count)
         })
     }
+}
+
+pub(crate) fn read_chunk(file: &mut File, start: u64, count: usize) -> Option<Vec<u8>> {
+    let mut body = vec![0u8; count];
+    file.seek(SeekFrom::Start(start)).ok()?;
+    file.read_exact(&mut body).ok()?;
+    Some(body)
 }
 
 fn read_up_to(r: &mut impl Read, buf: &mut [u8]) -> std::io::Result<usize> {

@@ -2,14 +2,16 @@
 //! (error 153, tauri-apps/tauri#14422), so the player lives in a tiny page that this module
 //! serves over `http://localhost:<port>`. That page is the only thing the server knows: it
 //! reads no files, answers only for the video ids of the bundled catalogs (the tutorials of the
-//! exercises and the documentaries of Aprender) and has no access to
+//! exercises and the documentaries of Aprender) and for the ones of the user's own sources that
+//! they asked to watch since the app started, and has no access to
 //! commands (its origin is remote for Tauri and no capability names it).
 //!
 //! It binds to the loopback interface on a free port the first time a tutorial is played, and
 //! stops answering while internet videos are off. The path carries a random token, so a web
 //! page open in the browser cannot find out that Body OS is running by trying ports. The WebView never sends a video id or a URL:
-//! both are looked up here from the exercise id.
+//! both are looked up here from the exercise id, the key of the documentary or the id of the source.
 
+use std::collections::HashSet;
 use std::io::{ErrorKind, Read, Write};
 use std::net::{Ipv4Addr, Ipv6Addr, TcpListener, TcpStream};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -26,6 +28,8 @@ use crate::error::AppError;
 use crate::learn::is_documentary_video;
 use crate::media::random_token;
 
+/// Longest start of a video, in seconds: six figures, as the marks of a source.
+const MAX_START_DIGITS: usize = 6;
 const MAX_REQUEST: usize = 8 * 1024;
 const MAX_CONNECTIONS: usize = 8;
 const REQUEST_TIME: Duration = Duration::from_secs(5);
@@ -36,6 +40,23 @@ const IO_TIMEOUT: Duration = Duration::from_secs(2);
 pub struct Bridge {
     address: Mutex<Option<Address>>,
     enabled: Arc<AtomicBool>,
+    own: OwnVideos,
+}
+
+/// Videos of the user's own sources that they asked to watch. Forgotten when the app closes.
+#[derive(Clone, Default)]
+struct OwnVideos(Arc<Mutex<HashSet<String>>>);
+
+impl OwnVideos {
+    fn allow(&self, id: &str) {
+        let mut ids = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        ids.insert(id.to_string());
+    }
+
+    fn has(&self, id: &str) -> bool {
+        let ids = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        ids.contains(id)
+    }
 }
 
 /// Where the server answers: `http://localhost:<port>/v/<token>/<video id>`.
@@ -62,9 +83,10 @@ impl Bridge {
         let open = Arc::new(AtomicUsize::new(0));
         for listener in listeners {
             let (a, open, enabled) = (a.clone(), open.clone(), self.enabled.clone());
+            let own = self.own.clone();
             std::thread::Builder::new()
                 .name("tutorial-bridge".into())
-                .spawn(move || accept(&listener, &a, &open, &enabled))
+                .spawn(move || accept(&listener, &a, &open, &enabled, &own))
                 .map_err(failed)?;
         }
         *address = Some(a.clone());
@@ -109,6 +131,7 @@ fn accept(
     address: &Address,
     open: &Arc<AtomicUsize>,
     enabled: &Arc<AtomicBool>,
+    own: &OwnVideos,
 ) {
     for stream in listener.incoming() {
         let Ok(mut stream) = stream else {
@@ -119,23 +142,23 @@ fn accept(
         let Some(slot) = Slot::take(open) else {
             continue;
         };
-        let (address, enabled) = (address.clone(), enabled.clone());
+        let (address, enabled, own) = (address.clone(), enabled.clone(), own.clone());
         // If the thread cannot start, the closure is dropped and the slot with it.
         let _ = std::thread::Builder::new().spawn(move || {
-            serve(&mut stream, &address, &enabled);
+            serve(&mut stream, &address, &enabled, &own);
             drop(slot);
         });
     }
 }
 
-fn serve(stream: &mut TcpStream, address: &Address, enabled: &AtomicBool) {
+fn serve(stream: &mut TcpStream, address: &Address, enabled: &AtomicBool, own: &OwnVideos) {
     let _ = stream.set_read_timeout(Some(IO_TIMEOUT));
     let _ = stream.set_write_timeout(Some(IO_TIMEOUT));
     let Some(head) = read_head(stream) else {
         return;
     };
     let answer = if enabled.load(Ordering::SeqCst) {
-        respond(&head, address, ExerciseCatalog::bundled())
+        respond(&head, address, ExerciseCatalog::bundled(), own)
     } else {
         Answer::empty(404, "Not Found")
     };
@@ -200,10 +223,10 @@ impl Answer {
     }
 }
 
-/// `GET /v/<token>/<id>` for a video of the catalog, asked to this very host. Anything else is an
-/// error without content. The host check stops pages of other sites from reaching the server
+/// `GET /v/<token>/<id>[?start=<seconds>]` for a video of the catalogs or one of `own`, asked to
+/// this very host. Anything else is an error without content. The host check stops pages of other sites from reaching the server
 /// through a name that resolves to this machine.
-fn respond(head: &str, address: &Address, catalog: &ExerciseCatalog) -> Answer {
+fn respond(head: &str, address: &Address, catalog: &ExerciseCatalog, own: &OwnVideos) -> Answer {
     let mut lines = head.split("\r\n");
     let mut request = lines.next().unwrap_or_default().split(' ');
     let (method, target, version) = (request.next(), request.next(), request.next());
@@ -224,31 +247,49 @@ fn respond(head: &str, address: &Address, catalog: &ExerciseCatalog) -> Answer {
     let known = target
         .and_then(|t| t.strip_prefix("/v/"))
         .and_then(|t| t.strip_prefix(address.token.as_str())?.strip_prefix('/'))
-        .filter(|id| is_youtube_id(id))
-        .filter(|id| {
+        .and_then(with_start)
+        .filter(|(id, _)| is_youtube_id(id))
+        .filter(|(id, _)| {
             catalog
                 .exercises
                 .iter()
                 .filter_map(|e| e.tutorial.as_ref())
                 .any(|t| t.youtube_id == *id)
                 || is_documentary_video(id)
+                || own.has(id)
         });
     match known {
-        Some(id) => Answer {
+        Some((id, start)) => Answer {
             status: 200,
             reason: "OK",
-            body: page(id),
+            body: page(id, start),
         },
         None => Answer::empty(404, "Not Found"),
     }
 }
 
+/// Splits `<id>?start=<seconds>`. Any other parameter makes the address unknown.
+fn with_start(target: &str) -> Option<(&str, u32)> {
+    let Some((id, query)) = target.split_once('?') else {
+        return Some((target, 0));
+    };
+    let seconds = query.strip_prefix("start=")?;
+    let valid = !seconds.is_empty()
+        && seconds.len() <= MAX_START_DIGITS
+        && seconds.bytes().all(|b| b.is_ascii_digit());
+    valid.then(|| seconds.parse().ok().map(|s| (id, s)))?
+}
+
 /// `id` has the shape of a video id, so it needs no escaping.
-fn page(id: &str) -> String {
+fn page(id: &str, start: u32) -> String {
+    let start = match start {
+        0 => String::new(),
+        s => format!("&amp;start={s}"),
+    };
     format!(
         "<!doctype html><html lang=\"es\"><head><meta charset=\"utf-8\"><title>Tutorial</title>\
          <style>html,body{{margin:0;height:100%;background:#000}}iframe{{display:block;width:100%;height:100%;border:0}}</style></head>\
-         <body><iframe src=\"https://www.youtube-nocookie.com/embed/{id}?autoplay=1&amp;rel=0&amp;playsinline=1&amp;hl=es\" title=\"Vídeo de YouTube\" \
+         <body><iframe src=\"https://www.youtube-nocookie.com/embed/{id}?autoplay=1&amp;rel=0&amp;playsinline=1&amp;hl=es{start}\" title=\"Vídeo de YouTube\" \
          allow=\"autoplay; encrypted-media; picture-in-picture; fullscreen\" allowfullscreen \
          referrerpolicy=\"strict-origin-when-cross-origin\"></iframe></body></html>"
     )
@@ -310,6 +351,20 @@ impl AppState {
         Ok(format!("http://localhost:{port}/v/{token}/{youtube_id}"))
     }
 
+    /// Address of the local page for a video of one of the user's sources, from a second on.
+    /// `youtube_id` comes from the database, never from the WebView.
+    pub(crate) fn own_player_url(&self, youtube_id: &str, start: u32) -> Result<String, AppError> {
+        if !is_youtube_id(youtube_id) {
+            return Err(AppError::internal());
+        }
+        let url = self.player_url(youtube_id)?;
+        self.tutorials.own.allow(youtube_id);
+        Ok(match start {
+            0 => url,
+            s => format!("{url}?start={s}"),
+        })
+    }
+
     /// Address of the local page that plays the tutorial of an exercise.
     pub fn tutorial_url(&self, exercise_id: &str) -> Result<String, AppError> {
         self.player_url(&self.allowed_tutorial(exercise_id)?.youtube_id)
@@ -351,7 +406,8 @@ pub fn open_tutorial_in_browser(
     open_in_browser(&state.tutorial_page(&exercise_id)?)
 }
 
-/// Only with addresses of the catalogs of the app, never with one of the WebView.
+/// Only with an address of the catalogs of the app or with a web link the user saved in a source,
+/// both read in Rust: never with one that comes from the WebView.
 pub(crate) fn open_in_browser(url: &str) -> Result<(), AppError> {
     open::that_detached(url).map_err(|e| {
         eprintln!("[body-os] cannot open the browser: {e}");
@@ -368,13 +424,17 @@ mod tests {
     const PORT: u16 = 4321;
 
     const TOKEN: &str = "0123456789abcdef0123456789abcdef";
+    /// A video of a source that was asked for.
+    const OWN: &str = "OWNVIDEO_01";
 
     fn ask(head: &str) -> Answer {
         let address = Address {
             port: PORT,
             token: TOKEN.into(),
         };
-        respond(head, &address, ExerciseCatalog::bundled())
+        let own = OwnVideos::default();
+        own.allow(OWN);
+        respond(head, &address, ExerciseCatalog::bundled(), &own)
     }
 
     fn squat() -> &'static str {
@@ -508,6 +568,31 @@ mod tests {
             s.tutorial_page("barbell-back-squat"),
         ] {
             assert_eq!(r.unwrap_err().field.as_deref(), Some("online_videos"));
+        }
+    }
+
+    #[test]
+    fn a_video_of_a_source_plays_from_its_minute() {
+        let get = |target: &str| {
+            ask(&format!(
+                "GET /v/{TOKEN}/{target} HTTP/1.1\r\nHost: localhost:{PORT}"
+            ))
+        };
+        let page = get(&format!("{OWN}?start=750"));
+        assert_eq!(page.status, 200);
+        assert!(page.body.contains(&format!("/embed/{OWN}?autoplay=1")));
+        assert!(page.body.contains("&amp;start=750\""));
+        assert!(!get(OWN).body.contains("start="));
+        for bad in [
+            "NOTASKED_01",
+            "OWNVIDEO_01?start=",
+            "OWNVIDEO_01?start=-1",
+            "OWNVIDEO_01?start=1234567",
+            "OWNVIDEO_01?start=1&autoplay=0",
+            "OWNVIDEO_01?origin=https://example.com",
+            "OWNVIDEO_01?start=1\"",
+        ] {
+            assert_eq!(get(bad).status, 404, "{bad}");
         }
     }
 
