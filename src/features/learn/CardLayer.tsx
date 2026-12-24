@@ -8,8 +8,12 @@ import type { Evidence } from "../../ipc/bindings/learn/Evidence";
 import { Fold } from "../../shared/Fold";
 import { Layer } from "../../shared/Layer";
 import { useLoad } from "../../shared/useLoad";
+import { CardLinks } from "./card/CardLinks";
+import { CardQuestions } from "./card/CardQuestions";
+import { CardUses } from "./card/CardUses";
 import { CardForm } from "./CardForm";
 import { historicalText, isHistoricalDate } from "./dates";
+import type { FocusStart } from "./focus/FocusSetupForm";
 import { cardLang, countOf, domainLook, longDate, whenLabel } from "./labels";
 import { Big } from "./session/Frame";
 import { CHOICES, lines } from "./TypeField";
@@ -26,7 +30,9 @@ const KNOWN: Record<string, string> = {
 const OUTCOME: Record<string, string> = { success: "acierto", partial: "a medias", fail: "fallo" };
 const CHANGE: Record<string, string> = { create: "Creada", update: "Editada", restore: "Restaurada" };
 
-export function CardLayer(props: { id: number; state: LearnState; onClose: () => void }) {
+type Leave = { onOpenCard: (id: number) => void; onStudy: (start: FocusStart) => void };
+
+export function CardLayer(props: { id: number; state: LearnState; onClose: () => void } & Leave) {
   const { id } = props;
   const load = useLoad(useCallback(() => api.getCard(id), [id]));
   const [saved, setSaved] = useState<CardDetail>();
@@ -35,7 +41,7 @@ export function CardLayer(props: { id: number; state: LearnState; onClose: () =>
   return (
     <Layer label={card?.card.content.title ?? "Tarjeta"} onClose={props.onClose}>
       {card ? (
-        <Card key={card.card.currentVersion} card={card} onChanged={setSaved} onEdit={() => setEditing(true)} />
+        <Card key={card.card.currentVersion} card={card} onChanged={setSaved} onEdit={() => setEditing(true)} onOpenCard={props.onOpenCard} onStudy={props.onStudy} />
       ) : load.error ? (
         <div className="layer-form">
           <p className="banner banner-error" role="alert">
@@ -71,7 +77,7 @@ function evidenceText(e: Evidence): string {
   return [what, e.outcome && OUTCOME[e.outcome], longDate(e.occurredAt)].filter(Boolean).join(", ");
 }
 
-function Card({ card, onChanged, onEdit }: { card: CardDetail; onChanged: (next: CardDetail) => void; onEdit: () => void }) {
+function Card({ card, onChanged, onEdit, onOpenCard, onStudy }: { card: CardDetail; onChanged: (next: CardDetail) => void; onEdit: () => void } & Leave) {
   const { card: k } = card;
   const c = k.content;
   const lang = cardLang(c.domainId);
@@ -173,6 +179,16 @@ function Card({ card, onChanged, onEdit }: { card: CardDetail; onChanged: (next:
             </Fold>
           )}
         </section>
+        {!k.archivedAt && (
+          <div className="row">
+            <button type="button" className="btn" onClick={() => onStudy({ domainId: c.domainId, card: { id: k.id, title: c.title } })}>
+              Practicarla ahora
+            </button>
+          </div>
+        )}
+        <CardUses card={card} onChanged={onChanged} />
+        <CardLinks cardId={k.id} title={c.title} onOpenCard={onOpenCard} />
+        <CardQuestions cardId={k.id} />
         {k.citations.length > 0 && (
           <Fold summary="Fuentes">
             <ul className="plain-list">

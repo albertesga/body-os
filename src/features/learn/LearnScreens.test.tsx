@@ -151,7 +151,7 @@ describe("Path", () => {
 describe("Practice", () => {
   const open = async (handlers?: Handlers) => {
     const b = backendOf({}, handlers);
-    const on = { onStudy: vi.fn(), onOpenTopic: vi.fn() };
+    const on = { onStudy: vi.fn(), onOpenTopic: vi.fn(), onOpen: vi.fn() };
     render(<PracticeScreen state={LEARN_READY} refresh={0} {...on} />);
     await screen.findByRole("button", { name: /¿En qué siglo\?/ });
     return { ...b, ...on };
@@ -199,7 +199,7 @@ describe("Practice", () => {
 describe("Progress", () => {
   it("tells the time, what is recalled and what is used apart, by domain", async () => {
     backendOf();
-    render(<LearnProgressScreen />);
+    render(<LearnProgressScreen refresh={0} onOpen={vi.fn()} />);
     const english = await screen.findByRole("region", { name: "Inglés" });
     expect(english).toHaveTextContent("1 h 36 min de estudio");
     expect(english).toHaveTextContent("18 de 27sin mirar");
@@ -210,7 +210,7 @@ describe("Progress", () => {
 
   it("draws no conclusion from a few answers", async () => {
     backendOf({}, { learn_get_progress: () => ({ ...SAMPLE.progress, domains: [{ ...SAMPLE.progress.domains[3]!, asked: 3, recalled: 3, enough: false }] }) });
-    render(<LearnProgressScreen />);
+    render(<LearnProgressScreen refresh={0} onOpen={vi.fn()} />);
     expect(await screen.findByRole("region", { name: "Humor" })).toHaveTextContent("Aún son pocasCon 3 respuestas todavía no se puede saber cómo vas.");
   });
 

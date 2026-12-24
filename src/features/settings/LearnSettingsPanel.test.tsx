@@ -1,13 +1,14 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { mockBackend, PROFILE } from "../../test/fixtures";
+import type { Handlers } from "../../test/learnBackend";
 import { LEARN_NEEDS_SETUP, mockLearnState, type LearnOptions } from "../../test/learnFixtures";
 import { SettingsScreen } from "./SettingsScreen";
 
-async function setup(o: LearnOptions = {}) {
+async function setup(o: LearnOptions = {}, handlers: Handlers = {}) {
   const learn = mockLearnState(o);
-  const backend = mockBackend({ profile: PROFILE }, learn.handlers);
+  const backend = mockBackend({ profile: PROFILE }, { ...learn.handlers, ...handlers });
   render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onClose={() => {}} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Aprender" }));
@@ -73,5 +74,116 @@ describe("Settings of Aprender", () => {
   it("says where to start while Aprender is not set up", async () => {
     await setup({ state: LEARN_NEEDS_SETUP });
     expect(await screen.findByText(/todavía no está configurado/)).toBeInTheDocument();
+  });
+});
+
+describe("Data of Aprender", () => {
+  const button = (name: string | RegExp) => screen.getByRole("button", { name });
+  const COPY = "aprender-2026-12-01.db";
+
+  describe("import", () => {
+    async function pick(handlers?: Handlers) {
+      const b = await setup({}, handlers);
+      await b.user.click(await screen.findByRole("button", { name: "Elegir un fichero" }));
+      return { ...b, preview: await screen.findByRole("group", { name: "Lo que hay en tarjetas.md" }) };
+    }
+
+    it("shows the good ones and why the others can't be added, before saving anything", async () => {
+      const { user, backend, preview } = await pick();
+      expect(preview).toHaveTextContent("tarjetas.md: 2 tarjetas que se pueden añadir y 1 con un problema.");
+      expect(within(preview).getByRole("list", { name: "Lo que no se puede añadir" })).toHaveTextContent("línea 14: El tipo «Modismo» no existe");
+      expect(backend.callsTo("learn_commit_import")).toHaveLength(0);
+      await user.click(button("Añadir 1 tarjeta"));
+      expect(await screen.findByText("Una tarjeta añadida.")).toBeInTheDocument();
+      expect(backend.callsTo("learn_commit_import")[0]!.args).toEqual({ choice: 1, decisions: [{ index: 0, decision: "create" }, { index: 1, decision: "skip" }] });
+    });
+
+    it("one the user already has comes unmarked, and can be marked", async () => {
+      const { user, preview } = await pick();
+      const twin = within(preview).getByRole("checkbox", { name: /^Do/ });
+      expect(twin).not.toBeChecked();
+      expect(twin.closest("li")).toHaveTextContent("Ya tienes «do».");
+      await user.click(twin);
+      await user.click(button("Añadir 2 tarjetas"));
+      expect(await screen.findByText("2 tarjetas añadidas.")).toBeInTheDocument();
+    });
+
+    it("leaving the preview, or the dialog, saves nothing", async () => {
+      const { user, backend } = await pick();
+      await user.click(button("Cancelar"));
+      expect(screen.queryByRole("group", { name: /^Lo que hay en/ })).not.toBeInTheDocument();
+      expect(backend.callsTo("learn_commit_import")).toHaveLength(0);
+    });
+
+    it("says why a file can't be read", async () => {
+      const { user } = await setup({}, { learn_pick_import: () => { throw { kind: "validation", field: null, message: "El fichero no es de texto." }; } });
+      await user.click(await screen.findByRole("button", { name: "Elegir un fichero" }));
+      expect(await screen.findByRole("alert")).toHaveTextContent("El fichero no es de texto.");
+      expect(button("Elegir un fichero")).toBeEnabled();
+    });
+  });
+
+  it("exports in the format asked for, and says nothing if the dialog is closed", async () => {
+    let name: string | null = "aprender.csv";
+    const { user, backend } = await setup({}, { learn_export_data: () => name });
+    await user.selectOptions(await screen.findByRole("combobox", { name: "Qué exportar" }), "csv");
+    await user.click(button("Exportar"));
+    expect(await screen.findByText("Guardado como «aprender.csv».")).toBeInTheDocument();
+    expect(backend.callsTo("learn_export_data")[0]!.args).toEqual({ format: "csv" });
+    name = null;
+    await user.click(button("Exportar"));
+    await waitFor(() => expect(screen.queryByText(/^Guardado como/)).not.toBeInTheDocument());
+  });
+
+  it("saves a copy, and restores one only with its date in sight and the word written", async () => {
+    const { user, backend } = await setup();
+    await user.click(await screen.findByRole("button", { name: "Guardar una copia" }));
+    expect(await screen.findByText("Guardado como «aprender-2026-12-10.db».")).toBeInTheDocument();
+    await user.click(button("Restaurar una copia"));
+    const form = await screen.findByRole("form", { name: `Restaurar «${COPY}»` });
+    expect(form).toHaveTextContent(/Es del 1 de diciembre de 2026/);
+    const word = within(form).getByRole("textbox", { name: "Escribe RESTAURAR para confirmarlo" });
+    expect(word).toHaveFocus();
+    await user.type(word, "restaura");
+    expect(within(form).getByRole("button", { name: "Restaurar" })).toBeDisabled();
+    await user.clear(word);
+    await user.type(word, "RESTAURAR{Enter}");
+    expect(await screen.findByText(/^Copia restaurada\./)).toBeInTheDocument();
+    expect(backend.callsTo("learn_restore_backup").map((c) => c.args)).toEqual([{ choice: 2, word: "RESTAURAR" }]);
+  });
+
+  it("says why a copy is no use, and leaves everything as it was", async () => {
+    const why = "Esta copia es de una versión más nueva de la app.";
+    const { user, backend } = await setup({}, { learn_pick_backup: () => { throw { kind: "validation", field: null, message: why }; } });
+    await user.click(await screen.findByRole("button", { name: "Restaurar una copia" }));
+    expect(await screen.findByText(why)).toBeInTheDocument();
+    expect(backend.callsTo("learn_restore_backup")).toHaveLength(0);
+  });
+
+  it("deletes with the words written, keeping a copy that can be brought back from the setup", async () => {
+    const { user, learn, backend } = await setup();
+    await user.click(await screen.findByRole("button", { name: "Borrar los datos…" }));
+    const form = screen.getByRole("form", { name: "Borrar los datos de Aprender" });
+    expect(within(form).getByRole("checkbox", { name: "Guardar antes una copia en la app" })).toBeChecked();
+    expect(within(form).getByRole("button", { name: "Borrar todo" })).toBeDisabled();
+    await user.type(within(form).getByRole("textbox"), "BORRAR TODO");
+    await user.click(within(form).getByRole("button", { name: "Borrar todo" }));
+    expect(await screen.findByText(/todavía no está configurado/)).toBeInTheDocument();
+    expect(screen.getByText("Los datos de Aprender se han borrado.")).toBeInTheDocument();
+    expect(backend.callsTo("learn_delete_data")[0]!.args).toEqual({ words: "BORRAR TODO", keepCopy: true });
+    expect(learn.state.learn.status).toBe("needs_setup");
+    await user.click(await screen.findByText("Copias que ha hecho la app (1)"));
+    await user.click(button(/^Restaurar la del 10 de diciembre de 2026/));
+    expect(await screen.findByRole("form", { name: "Restaurar «antes-de-borrar.db»" })).toBeInTheDocument();
+  });
+
+  it("without a copy it warns that nothing can be brought back", async () => {
+    const { user, backend } = await setup();
+    await user.click(await screen.findByRole("button", { name: "Borrar los datos…" }));
+    await user.click(screen.getByRole("checkbox", { name: "Guardar antes una copia en la app" }));
+    expect(screen.getByText(/También se borrarán las copias que ha hecho la app/)).toBeInTheDocument();
+    await user.type(screen.getByRole("textbox", { name: "Escribe BORRAR TODO para confirmarlo" }), "BORRAR TODO{Enter}");
+    await waitFor(() => expect(backend.callsTo("learn_delete_data")[0]?.args).toEqual({ words: "BORRAR TODO", keepCopy: false }));
+    expect(screen.queryByText(/^Copias que ha hecho la app/)).not.toBeInTheDocument();
   });
 });

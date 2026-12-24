@@ -1,15 +1,18 @@
 // Creates or edits a card: what it is, what it means and an example. The rest is folded.
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { api, errorMessage, isAppError } from "../../ipc/api";
 import type { LearnState } from "../../ipc/bindings/LearnState";
+import type { CardOrigin } from "../../ipc/bindings/learn/CardOrigin";
 import type { CardDetail } from "../../ipc/bindings/learn/CardDetail";
 import type { CardType } from "../../ipc/bindings/learn/CardType";
 import type { ItemInput } from "../../ipc/bindings/learn/ItemInput";
 import type { JsonValue } from "../../ipc/bindings/serde_json/JsonValue";
+import { tools } from "../../ipc/learnTools";
 import { Fold } from "../../shared/Fold";
 import { Layer } from "../../shared/Layer";
 import { useLoad } from "../../shared/useLoad";
 import { cardLang } from "./labels";
+import { GroupFields } from "./organize/GroupFields";
 import { lines, TypeField } from "./TypeField";
 
 const emptyCard = (domainId: string, cardTypeId: number): ItemInput => ({
@@ -32,16 +35,25 @@ function cleaned(c: ItemInput, type: CardType | undefined): ItemInput {
   return { ...c, title: c.title.trim(), shortDefinition: c.shortDefinition.trim() || lines(fields.spanish_meaning), typeFields: fields, examples: c.examples.filter((e) => e.text.trim()) };
 }
 
-export function CardForm(props: { state: LearnState; card?: CardDetail; onSaved: (card: CardDetail) => void; onReload?: () => void; onClose: () => void }) {
+/** What a new card starts from: a note or a proposal of a source, which stays linked to it. */
+export type CardStart = CardOrigin & { domainId: string | null };
+
+type Props = { state: LearnState; card?: CardDetail; start?: CardStart; /** Theme a new card starts with. */ domainId?: string; onSaved: (card: CardDetail) => void; onReload?: () => void; onClose: () => void };
+
+export function CardForm(props: Props) {
   const types = useLoad(api.listCardTypes);
+  const { from, id } = props.start ?? {};
+  const domainId = props.start?.domainId ?? props.state.settings?.domains[0] ?? null;
+  const filled = useLoad(useCallback(() => (from && id !== undefined ? tools.prepareCard({ from, id }, domainId, null) : Promise.resolve(null)), [from, id, domainId]));
+  const error = types.error ?? filled.error;
   return (
     <Layer label={props.card ? "Editar tarjeta" : "Nueva tarjeta"} onClose={props.onClose}>
-      {types.data ? (
-        <Form {...props} types={types.data} />
-      ) : types.error ? (
+      {types.data && filled.data !== undefined ? (
+        <Form {...props} types={types.data} filled={filled.data} />
+      ) : error ? (
         <div className="layer-form">
           <p className="banner banner-error" role="alert">
-            {types.error}
+            {error}
           </p>
         </div>
       ) : (
@@ -51,18 +63,19 @@ export function CardForm(props: { state: LearnState; card?: CardDetail; onSaved:
   );
 }
 
-function Form(props: { state: LearnState; types: CardType[]; card?: CardDetail; onSaved: (card: CardDetail) => void; onReload?: () => void; onClose: () => void }) {
-  const { state, types, card } = props;
+function Form(props: Props & { types: CardType[]; filled: ItemInput | null }) {
+  const { state, types, card, start, filled } = props;
   const chosen = state.settings?.domains ?? [];
-  const domains = state.domains.filter((d) => chosen.includes(d.id) || d.id === card?.card.content.domainId);
+  const domains = state.domains.filter((d) => chosen.includes(d.id) || d.id === (card?.card.content ?? filled)?.domainId);
   const typesOf = (domainId: string) => types.filter((t) => (!t.archived || t.id === card?.card.content.cardTypeId) && (t.domainId === null || t.domainId === domainId));
   const usualOf = (domainId: string) => {
     const all = typesOf(domainId);
     return all.find((t) => t.key === USUAL[domainId]) ?? all.find((t) => t.domainId === domainId) ?? all[0];
   };
   const [c, setC] = useState<ItemInput>(() => {
-    const domainId = domains[0]?.id ?? "";
-    return card ? { ...card.card.content, examples: card.card.content.examples.length > 0 ? card.card.content.examples : emptyCard("", 0).examples } : emptyCard(domainId, usualOf(domainId)?.id ?? 0);
+    const domainId = domains.find((d) => d.id === props.domainId)?.id ?? domains[0]?.id ?? "";
+    const given = card?.card.content ?? filled;
+    return given ? { ...given, examples: given.examples.length > 0 ? given.examples : emptyCard("", 0).examples } : emptyCard(domainId, usualOf(domainId)?.id ?? 0);
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ text: string; stale: boolean }>();
@@ -77,7 +90,7 @@ function Form(props: { state: LearnState; types: CardType[]; card?: CardDetail; 
     setBusy(true);
     setError(undefined);
     try {
-      props.onSaved(await api.saveCard({ id: card?.card.id ?? null, expectedVersion: card?.card.currentVersion ?? null, content: cleaned(c, type) }));
+      props.onSaved(await api.saveCard({ id: card?.card.id ?? null, expectedVersion: card?.card.currentVersion ?? null, content: cleaned(c, type), ...(start && { origin: { from: start.from, id: start.id } }) }));
     } catch (e) {
       setError({ text: errorMessage(e), stale: isAppError(e) && e.kind === "stale" });
       setBusy(false);
@@ -94,6 +107,7 @@ function Form(props: { state: LearnState; types: CardType[]; card?: CardDetail; 
       }}
     >
       <h1>{card ? "Editar tarjeta" : "Nueva tarjeta"}</h1>
+      {c.citations.some((x) => x.newSource || x.id === null) && <p className="muted">Guardará de dónde sale.</p>}
       <div className="pair">
         <label>
           Tema
@@ -179,6 +193,7 @@ function Form(props: { state: LearnState; types: CardType[]; card?: CardDetail; 
             Notas
             <textarea rows={3} value={c.notes} onChange={(e) => set({ notes: e.target.value })} />
           </label>
+          <GroupFields value={c} domainId={c.domainId} onChange={set} />
         </div>
       </Fold>
       {error && (
