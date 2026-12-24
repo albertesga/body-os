@@ -5,6 +5,7 @@ import type { PlanTheme } from "./PlanTheme";
 import type { PlannedMeal } from "./PlannedMeal";
 import type { ThemeMinutes } from "./ThemeMinutes";
 import type { UnplacedSession } from "./UnplacedSession";
+import type { WeekStudy } from "./WeekStudy";
 
 export type WeekPlan = { 
 /**
@@ -18,4 +19,4 @@ themes: Array<PlanTheme>, islands: Array<PlanIsland>, unplaced: Array<UnplacedSe
 /**
  * Planned meals, by day and hour.
  */
-meals: Array<PlannedMeal>, meals_status: MealsStatus, };
+meals: Array<PlannedMeal>, meals_status: MealsStatus, study: WeekStudy, };

@@ -53,14 +53,14 @@ historial del usuario; que la segunda parte llegue sin rehacer nada.
 **En el frontend:** pantallas, filtros de listas ya cargadas, voz, cronómetros y deshacer.
 
 **Comandos nuevos (36), todos con prefijo `learn_`:**
-- Alta y perfil: `get_state`, `adopt_data`, `complete_setup`, `get_profile`, `save_profile`,
+- Alta y perfil: `get_state` (con las respuestas guardadas), `adopt_data`, `complete_setup`, `save_profile`,
   `create_domain`, `get_review_settings`, `save_review_settings`.
 - Camino: `get_path`, `get_topic`, `add_topic`, `add_all_topics`.
 - Sesión: `get_today`, `start_session`, `finish_session`, `check_answer`, `record_review`,
   `correct_review`, `record_practice`.
 - Practicar: `list_formats`, `compose_round`, `get_review_queue`, `postpone_reviews`.
-- Biblioteca: `search_cards`, `get_card`, `list_card_types`, `save_card`, `set_card_archived`,
-  `set_card_favorite`.
+- Biblioteca: `search_cards`, `get_card`, `list_card_types`, `save_card`, `restore_card_version`,
+  `set_card_archived`, `set_card_favorite`.
 - Documentales: `list_documentaries`, `get_documentary_player`, `open_documentary_page`.
 - Avance: `get_progress`.
 - Semana: `propose_week`, `save_block`, `set_block_status`.

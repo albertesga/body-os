@@ -27,9 +27,9 @@ duplicar tarjetas, y una versión nueva del contenido MUST NOT cambiar las que y
 - **THEN** su versión no cambia
 
 ### Requirement: Añadir todo el contenido
-El usuario SHALL poder añadir de una vez todos los temas que falten. La app MUST seguir respondiendo mientras
+El usuario SHALL poder añadir de una vez todos los temas que falten de sus dominios. La app MUST seguir respondiendo mientras
 tanto y MUST decir cuántas tarjetas ha añadido.
 
 #### Scenario: Biblioteca completa
-- **WHEN** pulsa "Añadir todos los temas" con la biblioteca vacía
+- **WHEN** estudia los cuatro dominios y pulsa "Añadir todos los temas" con la biblioteca vacía
 - **THEN** tiene las 1.573 tarjetas y ninguna cuenta como aprendida

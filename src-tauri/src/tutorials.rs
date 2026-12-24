@@ -1,7 +1,8 @@
-//! YouTube tutorials. YouTube refuses to play inside pages served from `tauri://localhost`
+//! YouTube tutorials and documentaries. YouTube refuses to play inside pages served from `tauri://localhost`
 //! (error 153, tauri-apps/tauri#14422), so the player lives in a tiny page that this module
 //! serves over `http://localhost:<port>`. That page is the only thing the server knows: it
-//! reads no files, answers only for the video ids of the bundled catalog and has no access to
+//! reads no files, answers only for the video ids of the bundled catalogs (the tutorials of the
+//! exercises and the documentaries of Aprender) and has no access to
 //! commands (its origin is remote for Tauri and no capability names it).
 //!
 //! It binds to the loopback interface on a free port the first time a tutorial is played, and
@@ -22,6 +23,7 @@ use tauri::State;
 
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
+use crate::learn::is_documentary_video;
 use crate::media::random_token;
 
 const MAX_REQUEST: usize = 8 * 1024;
@@ -229,6 +231,7 @@ fn respond(head: &str, address: &Address, catalog: &ExerciseCatalog) -> Answer {
                 .iter()
                 .filter_map(|e| e.tutorial.as_ref())
                 .any(|t| t.youtube_id == *id)
+                || is_documentary_video(id)
         });
     match known {
         Some(id) => Answer {
@@ -249,6 +252,14 @@ fn page(id: &str) -> String {
          allow=\"autoplay; encrypted-media; picture-in-picture; fullscreen\" allowfullscreen \
          referrerpolicy=\"strict-origin-when-cross-origin\"></iframe></body></html>"
     )
+}
+
+pub(crate) fn videos_off() -> AppError {
+    ValidationError::new(
+        "online_videos",
+        "Los vídeos de internet están desactivados en Ajustes.",
+    )
+    .into()
 }
 
 fn tutorial_of(exercise_id: &str) -> Result<&'static Tutorial, AppError> {
@@ -279,24 +290,24 @@ impl AppState {
 
     fn allowed_tutorial(&self, exercise_id: &str) -> Result<&'static Tutorial, AppError> {
         if !self.app_preferences()?.online_videos {
-            return Err(ValidationError::new(
-                "online_videos",
-                "Los vídeos de internet están desactivados en Ajustes.",
-            )
-            .into());
+            return Err(videos_off());
         }
         tutorial_of(exercise_id)
     }
 
-    /// Address of the local page that plays the tutorial of an exercise.
-    pub fn tutorial_url(&self, exercise_id: &str) -> Result<String, AppError> {
-        let t = self.allowed_tutorial(exercise_id)?;
+    /// Address of the local page for a video of one of the catalogs of the app.
+    pub(crate) fn player_url(&self, youtube_id: &str) -> Result<String, AppError> {
+        if !self.app_preferences()?.online_videos {
+            return Err(videos_off());
+        }
         let Address { port, token } = self.tutorials.address()?;
         self.tutorials.enabled.store(true, Ordering::SeqCst);
-        Ok(format!(
-            "http://localhost:{port}/v/{token}/{}",
-            t.youtube_id
-        ))
+        Ok(format!("http://localhost:{port}/v/{token}/{youtube_id}"))
+    }
+
+    /// Address of the local page that plays the tutorial of an exercise.
+    pub fn tutorial_url(&self, exercise_id: &str) -> Result<String, AppError> {
+        self.player_url(&self.allowed_tutorial(exercise_id)?.youtube_id)
     }
 
     /// Address of the tutorial on YouTube, to open it in the browser.
@@ -332,7 +343,11 @@ pub fn open_tutorial_in_browser(
     state: State<'_, AppState>,
     exercise_id: String,
 ) -> Result<(), AppError> {
-    let url = state.tutorial_page(&exercise_id)?;
+    open_in_browser(&state.tutorial_page(&exercise_id)?)
+}
+
+/// Only with addresses of the catalogs of the app, never with one of the WebView.
+pub(crate) fn open_in_browser(url: &str) -> Result<(), AppError> {
     open::that_detached(url).map_err(|e| {
         eprintln!("[body-os] cannot open the browser: {e}");
         AppError::unavailable("No se ha podido abrir el navegador.")
@@ -381,6 +396,21 @@ mod tests {
         assert!(http.contains("default-src 'none'; frame-src https://www.youtube-nocookie.com;"));
         assert!(http.contains("Referrer-Policy: strict-origin-when-cross-origin"));
         assert!(http.contains(&format!("Content-Length: {}\r\n", a.body.len())));
+    }
+
+    #[test]
+    fn serves_the_documentaries_of_aprender_too() {
+        let id = body_os_learn::domain::documentary::catalog()
+            .unwrap()
+            .items
+            .iter()
+            .find_map(crate::learn::youtube_id)
+            .unwrap();
+        let a = ask(&format!(
+            "GET /v/{TOKEN}/{id} HTTP/1.1\r\nHost: localhost:{PORT}"
+        ));
+        assert_eq!(a.status, 200);
+        assert!(a.body.contains(&format!("/embed/{id}?")));
     }
 
     #[test]

@@ -22,7 +22,7 @@ tarjetas parecidas sin ser también correctas. Una tarjeta aún sin estudiar MUS
 
 ### Requirement: Repasos del día
 Practicar SHALL decir cuántos repasos tocan hoy y empezarlos con un botón, en el orden y con los límites del motor.
-El usuario SHALL poder aplazarlos con un motivo, sin que se acumulen como retraso ni se le penalice.
+El usuario SHALL poder aplazarlos, sin que se acumulen como retraso ni se le penalice.
 
 #### Scenario: Repasar
 - **WHEN** hay 14 repasos y pulsa "Repasar"

@@ -3,4 +3,4 @@
 /**
  * Why a whole file was refused. Messages never include file contents.
  */
-export type ImportError = { "code": "unsupported_format" } | { "code": "unsupported_schema_version" } | { "code": "too_large", limit_mib: bigint, } | { "code": "too_many_records", max: bigint, } | { "code": "too_many_rows", max: bigint, } | { "code": "corrupt_file" } | { "code": "not_utf8" } | { "code": "xml_limits" } | { "code": "cancelled" } | { "code": "missing_timestamp_column" } | { "code": "nothing_mapped" } | { "code": "invalid_mapping", reason: string, } | { "code": "io" };
+export type ImportError = { "code": "unsupported_format" } | { "code": "unsupported_schema_version" } | { "code": "too_large", limit_mib: number, } | { "code": "too_many_records", max: number, } | { "code": "too_many_rows", max: number, } | { "code": "corrupt_file" } | { "code": "not_utf8" } | { "code": "xml_limits" } | { "code": "cancelled" } | { "code": "missing_timestamp_column" } | { "code": "nothing_mapped" } | { "code": "invalid_mapping", reason: string, } | { "code": "io" };

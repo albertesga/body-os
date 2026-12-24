@@ -9,6 +9,7 @@ mod goal_plans;
 mod goals;
 mod guides;
 mod imports;
+mod learn;
 mod marks;
 mod media;
 mod plan;
@@ -26,6 +27,7 @@ use tauri::Manager;
 
 use commands::AppState;
 use food::FoodStore;
+use learn::LearnStore;
 use media::MEDIA_SCHEME;
 
 const DB_FILE: &str = "body-os.sqlite3";
@@ -34,6 +36,10 @@ const FOOD_DB_FILE: &str = "food.sqlite3";
 /// whether there is something to bring, and once more if the user asks for the copy.
 const FOOD_OS_DIR: &str = "app.foodos.desktop";
 const FOOD_OS_DB_FILE: &str = "food-os.sqlite3";
+const LEARN_DB_FILE: &str = "learn.sqlite3";
+/// The same with Learn OS and Aprender.
+const LEARN_OS_DIR: &str = "com.learnos.app";
+const LEARN_OS_DB_FILE: &str = "learn-os.db";
 const MEDIA_DIR: &str = "goal-media";
 const MAX_MEDIA_REQUESTS: usize = 8;
 static MEDIA_REQUESTS: AtomicUsize = AtomicUsize::new(0);
@@ -104,12 +110,13 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             let media = dir.join(MEDIA_DIR);
             std::fs::create_dir_all(&media)?;
-            let food_os = dir
-                .parent()
-                .map(|p| p.join(FOOD_OS_DIR).join(FOOD_OS_DB_FILE));
+            let other = |folder: &str, file: &str| dir.parent().map(|p| p.join(folder).join(file));
+            let food_os = other(FOOD_OS_DIR, FOOD_OS_DB_FILE);
+            let learn_os = other(LEARN_OS_DIR, LEARN_OS_DB_FILE);
             let state = AppState::new(Db::open(&dir.join(DB_FILE)))
                 .with_media_dir(media)
-                .with_food(FoodStore::open(dir.join(FOOD_DB_FILE), food_os));
+                .with_food(FoodStore::open(dir.join(FOOD_DB_FILE), food_os))
+                .with_learn(LearnStore::open(dir.join(LEARN_DB_FILE), learn_os));
             state.clean_media_dir();
             // Goals created before phase plans existed receive the app's plan once. A
             // failure here only leaves those plans empty; the app still opens.
@@ -261,6 +268,42 @@ pub fn run() {
             food::add_shopping_item,
             food::get_shopping_text,
             food::get_nutrition_week,
+            learn::learn_get_state,
+            learn::learn_adopt_data,
+            learn::learn_complete_setup,
+            learn::learn_save_profile,
+            learn::learn_create_domain,
+            learn::learn_get_review_settings,
+            learn::learn_save_review_settings,
+            learn::learn_get_path,
+            learn::learn_get_topic,
+            learn::learn_add_topic,
+            learn::learn_add_all_topics,
+            learn::learn_get_today,
+            learn::learn_start_session,
+            learn::learn_finish_session,
+            learn::learn_check_answer,
+            learn::learn_record_review,
+            learn::learn_correct_review,
+            learn::learn_record_practice,
+            learn::learn_list_formats,
+            learn::learn_compose_round,
+            learn::learn_get_review_queue,
+            learn::learn_postpone_reviews,
+            learn::learn_search_cards,
+            learn::learn_get_card,
+            learn::learn_list_card_types,
+            learn::learn_save_card,
+            learn::learn_restore_card_version,
+            learn::learn_set_card_archived,
+            learn::learn_set_card_favorite,
+            learn::learn_list_documentaries,
+            learn::learn_get_documentary_player,
+            learn::learn_open_documentary_page,
+            learn::learn_get_progress,
+            learn::learn_propose_week,
+            learn::learn_save_block,
+            learn::learn_set_block_status,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");
