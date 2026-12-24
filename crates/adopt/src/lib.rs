@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use rusqlite::{Connection, OpenFlags};
 
@@ -59,6 +59,14 @@ fn is_plain_file(p: &Path) -> bool {
 
 fn size(p: &Path) -> u64 {
     std::fs::symlink_metadata(p).map_or(0, |m| m.len())
+}
+
+/// Size and time of the database and its journal: they tell whether the other app wrote.
+fn stamp(source: &Path) -> [Option<(u64, SystemTime)>; 2] {
+    [source.to_path_buf(), with_suffix(source, "-wal")].map(|p| {
+        let m = std::fs::symlink_metadata(p).ok()?;
+        Some((m.len(), m.modified().ok()?))
+    })
 }
 
 fn open_source(source: &Path, limit: Duration) -> Result<Connection, Failure> {
@@ -207,6 +215,7 @@ impl Origin {
             module: self.module,
         };
         {
+            let before = stamp(source);
             let src = open_source(source, COPY_LIMIT).map_err(|e| self.explain(e))?;
             let found: i64 = src
                 .query_row("PRAGMA user_version", [], |r| r.get(0))
@@ -223,6 +232,14 @@ impl Origin {
             let path = tmp.to_str().ok_or_else(unprepared)?;
             src.execute("VACUUM INTO ?1", [path])
                 .map_err(|e| self.explain(e))?;
+            // Without a journal nothing kept the other app from writing half way through, and a
+            // copy of two different moments can pass the check.
+            if before[1].is_none() && stamp(source) != before {
+                return Err(self.refused(format!(
+                    "{} ha cambiado mientras se copiaba. Ciérrala y vuelve a intentarlo.",
+                    self.app
+                )));
+            }
         }
         if self.check(&tmp).map_err(|e| self.explain(e))? {
             Ok(staged)
@@ -241,7 +258,8 @@ impl Origin {
             (self.migrate)(&mut c)?;
             schema(&c)?
         };
-        let mut c = Connection::open(tmp)?;
+        // Never created here: without the file there is nothing to check.
+        let mut c = Connection::open_with_flags(tmp, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
         c.pragma_update(None, "trusted_schema", false)?;
         stop_after(&mut c, COPY_LIMIT)?;
         let check: String = c.query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))?;
@@ -336,6 +354,30 @@ mod tests {
             .query_row(ORIGIN.finished, [], |r| r.get(0))
             .unwrap();
         assert!(done && !staging(&to).exists());
+    }
+
+    #[test]
+    fn a_change_of_the_other_app_is_noticed() {
+        let dir = tempfile::tempdir().unwrap();
+        let from = source(dir.path(), true);
+        let before = stamp(&from);
+        assert_eq!(stamp(&from), before);
+        let c = Connection::open(&from).unwrap();
+        c.execute_batch("CREATE TABLE more (x); INSERT INTO more VALUES (zeroblob(9000));")
+            .unwrap();
+        assert_ne!(stamp(&from), before);
+        // With a journal, SQLite itself keeps the copy to one moment.
+        c.pragma_update(None, "journal_mode", "wal").unwrap();
+        c.execute("INSERT INTO more VALUES (1)", []).unwrap();
+        assert!(stamp(&from)[1].is_some());
+    }
+
+    #[test]
+    fn a_lost_temporary_file_is_not_taken_for_an_empty_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        let tmp = dir.path().join("own.db-adopting");
+        assert!(ORIGIN.check(&tmp).is_err());
+        assert!(!tmp.exists());
     }
 
     #[test]
