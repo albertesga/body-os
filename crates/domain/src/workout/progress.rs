@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::e1rm::{self, METRIC_VERSION};
+use super::marks::RecordKind;
 use super::SetValues;
 
 /// Minimum sessions to talk about a trend or a difference between periods.
@@ -23,7 +24,10 @@ pub struct ExerciseSessionData {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct ExercisePoint {
-    pub session_id: u32,
+    /// Closed workout it comes from; `None` for marks written down by hand.
+    pub session_id: Option<u32>,
+    /// Mark written by hand that gives the values, when it comes from one.
+    pub mark_id: Option<u32>,
     pub started_at: String,
     /// Estimate rounded down to the increment; `None` without valid sets.
     pub e1rm_kg: Option<f64>,
@@ -43,6 +47,8 @@ pub struct ExercisePoint {
 pub struct ExerciseProgress {
     pub exercise_id: String,
     pub external_load: bool,
+    /// What its evolution is about: load, repetitions or time.
+    pub kind: RecordKind,
     pub increment_kg: f64,
     pub points: Vec<ExercisePoint>,
     pub enough_for_trend: bool,
@@ -64,7 +70,8 @@ pub fn point(d: &ExerciseSessionData, external: bool, increment_kg: f64) -> Exer
     let est = e1rm::best(&d.sets, external);
     let best = best_load(&d.sets);
     ExercisePoint {
-        session_id: d.session_id,
+        session_id: Some(d.session_id),
+        mark_id: None,
         started_at: d.started_at.clone(),
         e1rm_kg: est.map(|e| e1rm::floor_to(e.value_kg, increment_kg)),
         e1rm_without_rir: est.is_some_and(|e| e.without_rir),
@@ -83,6 +90,7 @@ pub fn exercise_progress(
     exercise_id: &str,
     sessions: &[ExerciseSessionData],
     external: bool,
+    kind: RecordKind,
     increment_kg: f64,
 ) -> ExerciseProgress {
     let points: Vec<ExercisePoint> = sessions
@@ -93,6 +101,7 @@ pub fn exercise_progress(
     ExerciseProgress {
         exercise_id: exercise_id.to_string(),
         external_load: external,
+        kind,
         increment_kg,
         enough_for_trend: points.len() as u32 >= MIN_SESSIONS_FOR_TREND,
         points,
@@ -235,6 +244,7 @@ mod tests {
                 sess(2, &[(62.5, 9, Some(1))]),
             ],
             true,
+            RecordKind::Load,
             2.5,
         );
         assert_eq!(p.points.len(), 2);
@@ -247,7 +257,7 @@ mod tests {
     fn warmup_only_sessions_are_skipped() {
         let mut w = sess(1, &[(20.0, 10, None)]);
         w.sets[0].is_warmup = true;
-        let p = exercise_progress("x", &[w], true, 2.5);
+        let p = exercise_progress("x", &[w], true, RecordKind::Load, 2.5);
         assert!(p.points.is_empty());
     }
 

@@ -35,16 +35,16 @@ export const TREND_LABELS: Record<StrengthTrend, string> = {
 
 export const TREND_HINTS: Record<StrengthTrend, string> = {
   improving:
-    "La mejor de las 3 últimas sesiones del ejercicio de referencia supera a la mejor anterior del periodo (1RM estimado), sin saber si supera la variabilidad normal.",
+    "El mejor de los 3 últimos registros del ejercicio de referencia supera al mejor anterior del periodo (1RM estimado), sin saber si supera la variabilidad normal.",
   stalled:
-    "La mejor de las 3 últimas sesiones del ejercicio de referencia no supera a la mejor anterior del periodo (1RM estimado); puede estar igual o por debajo.",
-  insufficient: "Hacen falta 4 sesiones con 1RM estimado del ejercicio de referencia en el periodo.",
+    "El mejor de los 3 últimos registros del ejercicio de referencia no supera al mejor anterior del periodo (1RM estimado); puede estar igual o por debajo.",
+  insufficient: "Hacen falta 4 registros con 1RM estimado del ejercicio de referencia en el periodo.",
 };
 
 export const TREND_REASON_LABELS: Record<TrendReason, string> = {
   "no-reference": "sin ejercicio de referencia",
   "not-external-load": "el ejercicio de referencia no tiene carga externa",
-  "few-sessions": "menos de 4 sesiones con 1RM estimado",
+  "few-sessions": "menos de 4 registros con 1RM estimado",
 };
 
 export const CLASS_LABELS: Record<ChangeClass, string> = {

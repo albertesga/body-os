@@ -17,6 +17,7 @@ import { sessionInText, sessionName } from "../../shared/labels";
 import { LoadedBar } from "../../shared/LoadedBar";
 import { useLoad } from "../../shared/useLoad";
 import { zoneOf } from "../../shared/zones";
+import { activityLook } from "../calendar/activities";
 import { ExerciseLayer } from "../exercises/ExerciseLayer";
 import type { CookTarget } from "../food/CookLayer";
 import { createMeals } from "../food/createMeals";
@@ -29,7 +30,7 @@ import { detectedText } from "../recommendations/labels";
 import { dayItems, nextUp } from "./day";
 import { DayLine } from "./DayLine";
 import { MealHero } from "./MealHero";
-import { doseText, routineZone, todayState, weekSessions, whenText } from "./session";
+import { doseText, itemsZone, sessionItems, todayState, weekSessions, whenText } from "./session";
 import { useFoodDay } from "./useFoodDay";
 
 const countText = (n: number) => (n > 0 ? `${n} ${n === 1 ? "ejercicio" : "ejercicios"}` : "");
@@ -118,15 +119,17 @@ export function TodayScreen(props: {
 
   const state = plan.data && calendar.data ? todayState(plan.data, calendar.data, today) : undefined;
   const routine = state && state.kind !== "no-plan" ? state.routine : undefined;
-  // Of the session of the day, that may not be the workout in progress.
-  const dayExercises = (routine?.routine.current.items ?? []).map((i) => i.exercise_id);
-  const items = active ? active.session.exercises.map((e) => ({ exercise_id: e.exercise_id, name: e.exercise_name, dose: doseText(e.planned) })) : (routine?.routine.current.items ?? []).map((i) => ({ exercise_id: i.exercise_id, name: byId.get(i.exercise_id)?.name.es ?? (library.data || library.error ? "Ejercicio no disponible" : "Cargando…"), dose: doseText(i) }));
+  const planned = state?.kind === "session" || state?.kind === "done" ? state.entry : state?.kind === "rest" ? state.next : undefined;
+  const plannedItems = sessionItems(planned, routine, calendar.data);
+  const items = active ? active.session.exercises.map((e) => ({ exercise_id: e.exercise_id, name: e.exercise_name, dose: doseText(e.planned) })) : plannedItems.map((i) => ({ exercise_id: i.exercise_id, name: byId.get(i.exercise_id)?.name.es ?? (library.data || library.error ? "Ejercicio no disponible" : "Cargando…"), dose: doseText(i) }));
   const known = items.map((i) => byId.get(i.exercise_id)).filter((e): e is Exercise => !!e);
   const lead = known[0];
   // The big picture moves for real when some exercise of the session has a clip. Before
   // the first plan it shows any clip of the library.
-  const shown = known.find((e) => e.clip) ?? lead ?? (state?.kind === "no-plan" ? library.data?.exercises.find((e) => e.clip) : undefined);
-  const day = food.kind === "ready" ? dayItems(food.day.meals, state, calendar.data?.hours ?? []) : [];
+  const other = !active && state?.kind === "rest" ? state.others.find((o) => o.status !== "skipped") : undefined;
+  const activity = other && activityLook(other, byId);
+  const shown = activity?.art ?? known.find((e) => e.clip) ?? lead ?? (state?.kind === "no-plan" ? library.data?.exercises.find((e) => e.clip) : undefined);
+  const day = food.kind === "ready" ? dayItems(food.day.meals, state, other, calendar.data?.hours ?? []) : [];
   const meals = food.kind === "ready" ? food.day.meals : [];
   // Until the plan answers there is no way to know what comes first.
   const top = !active && (state || plan.error || calendar.error) ? (day.find((i) => i.id === picked) ?? nextUp(day, nowMin)) : undefined;
@@ -137,8 +140,8 @@ export function TodayScreen(props: {
     if (acted.current) main.current?.querySelector("h1")?.focus();
     acted.current = false;
   }, [view]);
-  const zone = active ? lead && zoneOf(lead) : routineZone(routine, byId);
-  const quiet = !active && state && (state.kind === "rest" || state.kind === "no-plan");
+  const zone = active ? lead && zoneOf(lead) : itemsZone(plannedItems, byId);
+  const quiet = !active && !activity?.zone && state && (state.kind === "rest" || state.kind === "no-plan");
 
   const head = () => {
     if (active)
@@ -175,7 +178,8 @@ export function TodayScreen(props: {
           ),
         };
       case "session": {
-        const minutes = Math.round((state.routine?.estimated_duration_s ?? state.entry.planned_duration_s ?? 0) / 60);
+        const changed = calendar.data?.changed.find((c) => c.entry_id === state.entry.id);
+        const minutes = Math.round((changed?.estimated_duration_s ?? state.routine?.estimated_duration_s ?? state.entry.planned_duration_s ?? 0) / 60);
         const n = items.length;
         return {
           title: `Hoy toca ${sessionInText(state.entry.title)}`,
@@ -215,7 +219,6 @@ export function TodayScreen(props: {
         };
       case "rest": {
         const next = state.next;
-        const other = state.others.find((o) => o.status !== "skipped");
         return {
           title: other ? `Hoy, ${other.title}` : next ? "Hoy descansas" : "Sin sesiones a la vista",
           lead: next ? `La próxima es ${sessionInText(next.title)}, ${whenText(next.date, today)}.` : "Elige qué días entrenas y aparecerán aquí.",
@@ -242,7 +245,7 @@ export function TodayScreen(props: {
   const loadError = !active && !state ? (plan.error ?? calendar.error) : undefined;
   const sessions = calendar.data ? weekSessions(calendar.data, today) : [];
   const doneCount = sessions.filter((s) => s.status === "completed").length;
-  const zoneOfEntry = (e: CalendarEntry) => routineZone(plan.data?.routines.find((r) => r.routine.id === e.routine_id), byId) ?? "push";
+  const zoneOfEntry = (e: CalendarEntry) => itemsZone(sessionItems(e, plan.data?.routines.find((r) => r.routine.id === e.routine_id), calendar.data), byId) ?? "push";
   const goal = goals.data && mainGoal(goals.data);
   // Referral notes of the plan: until the first workout is done (Plan always shows them).
   const healthNotes = trained.data && trained.data.total > 0 ? [] : (plan.data?.notes ?? []);
@@ -258,7 +261,7 @@ export function TodayScreen(props: {
           onChanged={mealChanged}
         />
       ) : h ? (
-        <section className={`hero${quiet ? " hero-idle" : ""}`} data-zone={quiet ? undefined : (zone ?? "push")} aria-label="Sesión de hoy">
+        <section className={`hero${quiet ? " hero-idle" : ""}`} data-zone={quiet ? undefined : (activity?.zone ?? zone ?? "push")} aria-label="Sesión de hoy">
           <div className="hero-text">
             <p>{capitalize(dayLabel(today))}</p>
             <div>
@@ -315,9 +318,10 @@ export function TodayScreen(props: {
         <DayLine
           items={day}
           current={top?.id}
-          zone={routineZone(routine, byId) ?? "push"}
-          exercise={dayExercises.map((id) => byId.get(id)).find((e) => !!e)}
-          sessionNote={countText(dayExercises.length)}
+          zone={itemsZone(plannedItems, byId) ?? "push"}
+          exercise={plannedItems.map((i) => byId.get(i.exercise_id)).find((e) => !!e)}
+          sessionNote={countText(plannedItems.length)}
+          activity={activity}
           onPick={active ? undefined : pick}
         />
       )}

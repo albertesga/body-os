@@ -69,6 +69,7 @@ pub fn primary_muscles<'a>(
     exercise_ids
         .into_iter()
         .filter_map(|id| lookup.exercise(id))
+        .filter(|e| e.is_strength())
         .flat_map(|e| {
             e.muscles
                 .iter()
@@ -162,7 +163,7 @@ pub struct WeekSets {
 }
 
 /// Done direct/indirect sets of `muscle_id` per week, same rule as `training-volume`
-/// (stabilizers never count). `sets`: (week start, exercise id, completed working sets).
+/// (stabilizers, mobility and plyometrics never count). `sets`: (week start, exercise id, completed working sets).
 pub fn done_volume(
     muscle_id: &str,
     sets: &[(String, String, u32)],
@@ -170,7 +171,7 @@ pub fn done_volume(
 ) -> BTreeMap<String, (u32, u32)> {
     let mut out: BTreeMap<String, (u32, u32)> = BTreeMap::new();
     for (week, ex, n) in sets {
-        let Some(e) = lookup.exercise(ex) else {
+        let Some(e) = lookup.exercise(ex).filter(|e| e.is_strength()) else {
             continue;
         };
         let Some(m) = e.muscles.iter().find(|m| m.muscle_id == muscle_id) else {
@@ -201,6 +202,15 @@ mod tests {
 
     fn status_of<'a>(v: &'a [RegionStatus], region: &str) -> &'a RegionStatus {
         v.iter().find(|r| r.region_id == region).unwrap()
+    }
+
+    #[test]
+    fn jumps_and_stretches_are_neither_volume_nor_strength_training() {
+        let done = |ex: &str| done_volume("quadriceps", &[("w".into(), ex.into(), 3)], &lib());
+        assert!(done("box-jump").is_empty());
+        assert!(done("standing-quadriceps-stretch").is_empty());
+        assert_eq!(done("barbell-back-squat")["w"], (3, 0));
+        assert!(primary_muscles(["box-jump", "wall-calf-stretch"], &lib()).is_empty());
     }
 
     #[test]

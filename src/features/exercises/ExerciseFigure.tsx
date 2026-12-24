@@ -60,10 +60,12 @@ const GLYPH: Record<string, string[]> = {
   trunk: ["M32 10a4 4 0 1 0 0.1 0", "M32 16V36", "M32 36L24 52", "M32 36L40 52", "M20 28C18 20 24 16 28 20M25 20l3 0l-1 4"],
   carry: ["M32 10a4 4 0 1 0 0.1 0", "M32 16V36", "M32 36L26 54", "M32 36L38 54", "M32 22L20 34", "M32 22L44 34", "M16 34h8v6h-8z", "M40 34h8v6h-8z"],
   isolation: ["M24 10a4 4 0 1 0 0.1 0", "M24 16V36", "M24 36L18 54", "M24 36L30 54", "M24 22L40 22", "M40 22L44 36", "M46 26C50 28 50 34 46 36M44 34l2 4l3-3"],
+  jump: ["M32 8a4 4 0 1 0 0.1 0", "M32 14V30", "M32 30L24 38L20 48", "M32 30L40 38L44 48", "M32 18L22 10", "M32 18L42 10", "M54 44V20M50 24l4-4l4 4", "M20 58H44"],
   other: ["M32 10a4 4 0 1 0 0.1 0", "M32 16V36", "M32 36L24 54", "M32 36L40 54", "M32 22L20 32", "M32 22L44 32"],
 };
 
 const GLYPH_OF: Record<MovementPattern, keyof typeof GLYPH> = {
+  jump: "jump",
   squat: "squat",
   hinge: "hinge",
   lunge: "lunge",

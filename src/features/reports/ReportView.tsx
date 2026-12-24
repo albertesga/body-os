@@ -195,7 +195,7 @@ function MuscleMap(props: { r: Report }) {
             <span className={`swatch swatch-trend-${t}`} aria-hidden="true" /> {TREND_LABELS[t]}
           </span>
         ))}
-        <span className="muted">{MAP_LEGEND_NOTE} La trama indica la tendencia del 1RM estimado del ejercicio de referencia (≥ 4 sesiones).</span>
+        <span className="muted">{MAP_LEGEND_NOTE} La trama indica la tendencia del 1RM estimado del ejercicio de referencia (≥ 4 registros).</span>
       </figcaption>
     </figure>
   );

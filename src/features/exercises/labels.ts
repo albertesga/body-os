@@ -1,6 +1,7 @@
 // Spanish labels for the exercise vocabularies. Ids come from Rust (ts-rs bindings).
 import type { Coverage } from "../../ipc/bindings/Coverage";
 import type { EquipmentKind } from "../../ipc/bindings/EquipmentKind";
+import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { ExerciseLevel } from "../../ipc/bindings/ExerciseLevel";
 import type { MovementPattern } from "../../ipc/bindings/MovementPattern";
 import type { Participation } from "../../ipc/bindings/Participation";
@@ -26,6 +27,7 @@ export const PATTERN_LABELS: Record<MovementPattern, string> = {
   locomotion: "Locomoción",
   "cardio-machine": "Cardio en máquina",
   mobility: "Movilidad",
+  jump: "Salto",
 };
 
 export const EQUIPMENT_KIND_LABELS: Record<EquipmentKind, string> = {
@@ -61,6 +63,13 @@ export const PARTICIPATION_HINTS: Record<Participation, string> = {
   stabilizer: "Sostiene una articulación o el tronco",
 };
 
+/** In mobility, participation says what is stretched or moved. */
+export const MOBILITY_HINTS: Record<Participation, string> = {
+  primary: "Lo que más se estira o se mueve",
+  secondary: "También se estira o se mueve",
+  stabilizer: "Sostiene la postura",
+};
+
 export const ROLE_LABELS: Record<SelectionRole, string> = { reference: "Referencia", secondary: "Secundario", alternative: "Alternativa" };
 
 export const KIND_LABELS: Record<PrescriptionKind, string> = {
@@ -68,7 +77,12 @@ export const KIND_LABELS: Record<PrescriptionKind, string> = {
   compound: "Multiarticular",
   isolation: "Aislamiento",
   isometric: "Isométrico (por tiempo)",
+  mobility: "Movilidad",
+  plyometric: "Pliometría",
 };
+
+/** Recorded by time instead of repetitions (Exercise::is_timed in Rust). */
+export const isTimed = (e: Pick<Exercise, "tracking">) => e.tracking.includes("duration_s");
 
 export const COVERAGE_LABELS: Record<Coverage, string> = { covered: "Cubierto", "secondary-only": "Solo secundario", none: "Sin cubrir" };
 

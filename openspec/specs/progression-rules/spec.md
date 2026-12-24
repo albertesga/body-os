@@ -11,8 +11,8 @@ recomendar, de forma explicable y opcional, la carga y el objetivo de la próxim
 Al completar la última serie planificada de un ejercicio (o al pulsar "Ejercicio
 terminado"), la app SHALL mostrar: mejor marca anterior, marca actual, diferencia entre ambas, carga
 recomendada para la próxima sesión y objetivo de repeticiones. La marca es el e1RM si hay
-series válidas (ver `strength-estimation`); si no, la mejor carga × repeticiones, o las
-mejores repeticiones en ejercicios de peso corporal. La comparación MUST usar solo sesiones
+series válidas (ver `strength-estimation`); si no, la mejor carga × repeticiones (también el
+lastre en peso corporal), o las mejores repeticiones. La comparación MUST usar solo sesiones
 anteriores del mismo `exercise_id`.
 
 #### Scenario: Nueva mejor marca
@@ -22,6 +22,10 @@ anteriores del mismo `exercise_id`.
 #### Scenario: Primera vez
 - **WHEN** el ejercicio no tiene sesiones anteriores
 - **THEN** ve "Primera sesión registrada" sin incremento
+
+#### Scenario: Dominadas con más lastre
+- **WHEN** la mejor marca anterior es 15 kg × 5 y hoy hizo 20 kg × 5
+- **THEN** ve +5 kg, no menos repeticiones que en una sesión sin lastre
 
 ### Requirement: Doble progresión
 Para ejercicios con rango de repeticiones, la recomendación SHALL seguir la doble progresión
@@ -37,6 +41,10 @@ una repetición más en las series por debajo del tope.
 #### Scenario: Mantener
 - **WHEN** con la misma regla la sesión fue 12, 11, 10 con 60 kg
 - **THEN** la recomendación es 60 kg con objetivo 12, 12, 11
+
+#### Scenario: Peso corporal con lastre
+- **WHEN** el rango es 8–12 y la sesión de dominadas fue 3×8 con 20 kg
+- **THEN** la recomendación mantiene 20 kg y busca una repetición más
 
 #### Scenario: Peso corporal
 - **WHEN** el ejercicio es de peso corporal sin lastre

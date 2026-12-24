@@ -171,7 +171,7 @@ describe("ExerciseLibraryScreen", () => {
     expect(within(sheet).getAllByRole("img", { name: /Vista/ })).toHaveLength(2);
     expect(within(sheet).getByLabelText("Vídeo: Press de banca con barra")).toBeInTheDocument();
     expect(await within(sheet).findByRole("button", { name: "Ver tutorial" })).toBeInTheDocument();
-    for (const h of ["Descripción", "Cómo se hace", "Músculos implicados", "Técnica", "Requisitos técnicos", "Historial de rendimiento", "Fuente"]) {
+    for (const h of ["Descripción", "Cómo se hace", "Músculos implicados", "Técnica", "Requisitos técnicos", "Tu marca", "Fuente"]) {
       expect(within(sheet).getByRole("heading", { name: h })).toBeInTheDocument();
     }
     expect(within(sheet).getByRole("heading", { name: /Series, repeticiones y RIR/ })).toBeInTheDocument();
@@ -179,7 +179,7 @@ describe("ExerciseLibraryScreen", () => {
     expect(within(sheet).getAllByText(/Secundario/).length).toBeGreaterThan(0);
     expect(within(sheet).getByText(/Estabilizador/)).toBeInTheDocument();
     expect(within(sheet).getByText(/No es una medida de activación muscular \(EMG\)/)).toBeInTheDocument();
-    expect(within(sheet).getByText(/Aún no hay registros/)).toBeInTheDocument();
+    expect(await within(sheet).findByText("Aún no tienes ninguna.")).toBeInTheDocument();
     expect(within(sheet).getByText(/Exercise Technique Manual/)).toBeInTheDocument();
     // Variants navigate to the other sheet.
     await user.click(within(sheet).getAllByRole("button", { name: "Press de banca con mancuernas" })[0]!);
@@ -251,11 +251,34 @@ describe("ExerciseLibraryScreen", () => {
     expect(names().some((n) => n.startsWith("Prensa de piernas"))).toBe(false);
   });
 
-  it("draws every exercise, or writes its name on the colour of its zone", async () => {
+  it("draws every exercise on the colour of its zone", async () => {
     await setup();
-    const noImage = [...items()].find((li) => li.textContent?.startsWith("Caminar de talones"))!;
-    expect(noImage.querySelector(".art-name")).toHaveTextContent("Caminar de talones");
-    expect(noImage).toHaveAttribute("data-zone", "legs");
-    expect([...items()].every((li) => li.querySelector(".art"))).toBe(true);
+    expect([...items()].every((li) => li.querySelector(".art") && !li.querySelector(".art-name"))).toBe(true);
+    const heel = [...items()].find((li) => li.textContent?.startsWith("Caminar de talones"))!;
+    expect(heel).toHaveAttribute("data-zone", "legs");
+  });
+
+  it("has a tab for mobility and another for plyometrics", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: "Movilidad" }));
+    expect(items().length).toBeGreaterThanOrEqual(36);
+    expect([...items()].every((li) => li.getAttribute("data-zone") === "mobility")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Pliometría" }));
+    expect(items().length).toBeGreaterThanOrEqual(29);
+    expect([...items()].every((li) => li.getAttribute("data-zone") === "plyo")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Pierna" }));
+    expect([...items()].some((li) => li.textContent?.startsWith("Salto al cajón"))).toBe(false);
+  });
+
+  it.each([
+    [/^Estiramiento de gemelo/, "Duración", /Repeticiones|RIR/],
+    [/^Salto al cajón ?Pliometría/, "Repeticiones", /Duración|RIR/],
+  ])("gives %s its dose in %s, without RIR", async (name, shown, hidden) => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name }));
+    await user.click(screen.getByText(/^Más información/));
+    const dose = screen.getByRole("region", { name: "Cuánto hacer (orientativo)" });
+    expect(dose).toHaveTextContent(shown);
+    expect(dose).not.toHaveTextContent(hidden);
   });
 });

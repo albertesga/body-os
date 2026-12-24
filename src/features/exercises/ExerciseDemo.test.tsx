@@ -28,11 +28,19 @@ describe("ExerciseDemo", () => {
   });
 
   it("keeps only the text when there is no licensed image", () => {
-    render(<ExerciseDemo exercise={byId("heel-walk")} />);
-    expect(byId("heel-walk").media ?? []).toEqual([]);
+    render(<ExerciseDemo exercise={{ ...byId("heel-walk"), media: [] }} />);
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
     expect(screen.queryByText(/Ilustración/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Técnica" })).toBeInTheDocument();
+  });
+
+  it("shows the tips in sight, next to the technique, and credits our own drawings", () => {
+    const jump = byId("box-jump");
+    render(<ExerciseDemo exercise={jump} />);
+    expect(screen.getByRole("heading", { name: "Consejos" })).toBeInTheDocument();
+    expect(jump.tips!.length).toBeGreaterThanOrEqual(2);
+    for (const t of jump.tips!) expect(screen.getByText(t)).toBeVisible();
+    expect(screen.getByText(/Ilustración: Body OS/)).toBeInTheDocument();
   });
 
   it("bundles every image the catalog declares", () => {

@@ -21,9 +21,9 @@ export const SLOT_LABELS: Record<SlotId, string> = {
 };
 
 export const ENTRY_KIND_LABELS: Record<EntryKind, string> = {
-  strength: "Fuerza",
+  strength: "Rutina",
   sport: "Deporte",
-  cardio: "Cardio (opcional)",
+  cardio: "Cardio",
   mobility: "Movilidad",
   test: "Test",
   rest: "Día libre",

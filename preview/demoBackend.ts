@@ -15,6 +15,7 @@ import { ALL_RECS, SETTINGS, view } from "../src/test/recommendations";
 import annualJson from "../src/test/reports/annual.json";
 import monthlyJson from "../src/test/reports/monthly.json";
 import { ANALYSIS, BATCH, DUPS_CLEAN, INTEGRATIONS, NIGHT, RESULT, SLEEP_BATCH } from "../src/test/importsFixtures";
+import { mockMarks, SAMPLE_WORKOUTS } from "../src/test/marksFixtures";
 import { mockWeekState } from "../src/test/weekFixtures";
 import { mockWorkoutState } from "../src/test/workoutFixtures";
 
@@ -46,6 +47,20 @@ const MEALS = [
   ["toast-tuna-avocado", "white-bean-chorizo-stew", "shrimp-mango-bowl"],
   ["breakfast-burrito", "greek-lamb-bowl", "caprese-farro-salad"],
   ["pancakes-buckwheat-berries", "tuna-poke-bowl", "mushroom-barley-bowl"],
+];
+
+const byHand = (id: number, exercise_id: string, on: string, load_kg: number | null, reps: number | null, duration_s: number | null) => ({
+  id, exercise_id, performed_at: `${on}T11:00:00Z`, performed_on: on, load_kg, reps, duration_s, rir: null,
+});
+const DEMO_WORKOUTS = {
+  ...SAMPLE_WORKOUTS,
+  "barbell-back-squat": [["2026-10-20T17:00:00Z", 80, 8, 100], ["2026-11-05T17:00:00Z", 90, 6, 107.5], ["2026-11-24T17:00:00Z", 100, 5, 115]] as [string, number, number, number][],
+  "front-plank": [["2026-11-01T17:00:00Z", null, 40], ["2026-11-18T17:00:00Z", null, 60]] as [string, null, number][],
+};
+const DEMO_MARKS = [
+  byHand(1, "barbell-bench-press", "2026-12-09", 70, 5, null),
+  byHand(2, "pull-up", "2026-12-06", 15, 5, null),
+  byHand(3, "front-plank", "2026-12-02", null, null, 90),
 ];
 
 export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; food?: "off" | "adopt" };
@@ -102,6 +117,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     ...week.handlers,
     ...food.handlers,
     ...h,
+    ...mockMarks(opts.empty ? {} : { workouts: DEMO_WORKOUTS, marks: DEMO_MARKS }).handlers,
     get_dashboard: () => {
       const d = dashboard();
       if (!opts.empty) return d;

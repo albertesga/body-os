@@ -1,14 +1,14 @@
 // Exercise sheet, full screen: the movement on one side; the name, how to do it and other
 // exercises to try on the other. Everything else waits in "Más información".
-import { useEffect, useState } from "react";
-import { api } from "../../ipc/api";
 import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { ExerciseLibrary } from "../../ipc/bindings/ExerciseLibrary";
 import type { Participation } from "../../ipc/bindings/Participation";
 import type { Prescription } from "../../ipc/bindings/Prescription";
+import { todayIso } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { ZONE_LABELS, zoneOf } from "../../shared/zones";
+import { ExerciseEvolution } from "../marks/ExerciseEvolution";
 import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseFigure } from "./ExerciseFigure";
 import { ExerciseStage } from "./ExerciseStage";
@@ -16,8 +16,10 @@ import {
   EQUIPMENT_KIND_LABELS,
   formatRange,
   HEALTH_NOTICE,
+  isTimed,
   KIND_LABELS,
   LEVEL_LABELS,
+  MOBILITY_HINTS,
   muscleLabel,
   PARTICIPATION_DISCLAIMER,
   PARTICIPATION_HINTS,
@@ -28,25 +30,29 @@ import {
 const ORDER: Participation[] = ["primary", "secondary", "stabilizer"];
 const GOAL_LABEL = { strength: "fuerza", hypertrophy: "hipertrofia", general: "salud general" } as const;
 
-function PrescriptionBlock({ p }: { p: Prescription }) {
+/** Shows the dose the way the exercise is recorded: by time or by repetitions. */
+function PrescriptionBlock({ p, timed }: { p: Prescription; timed: boolean }) {
+  const reps = timed && p.duration_s ? null : p.reps;
+  const duration = timed || !p.reps ? p.duration_s : null;
+  const unused = reps ? "duration_s" : "reps";
   return (
     <section aria-labelledby="sheet-rx">
-      <h3 id="sheet-rx">Series, repeticiones y RIR (orientativo · {GOAL_LABEL[p.goal]})</h3>
+      <h3 id="sheet-rx">{p.rir ? `Series, repeticiones y RIR (orientativo · ${GOAL_LABEL[p.goal]})` : "Cuánto hacer (orientativo)"}</h3>
       <dl className="rx">
         <div>
           <dt>Series</dt>
           <dd>{formatRange(p.sets)}</dd>
         </div>
-        {p.reps && (
+        {reps && (
           <div>
             <dt>Repeticiones</dt>
-            <dd>{formatRange(p.reps)}</dd>
+            <dd>{formatRange(reps)}</dd>
           </div>
         )}
-        {p.duration_s && (
+        {duration && (
           <div>
             <dt>Duración</dt>
-            <dd>{formatRange(p.duration_s, " s")}</dd>
+            <dd>{formatRange(duration, " s")}</dd>
           </div>
         )}
         {p.rir && (
@@ -64,7 +70,7 @@ function PrescriptionBlock({ p }: { p: Prescription }) {
       <details className="sources">
         <summary>Base de cada valor</summary>
         <ul>
-          {p.bases.map((b) => (
+          {p.bases.filter((b) => b.field !== unused).map((b) => (
             <li key={b.field}>
               {b.field === "sets" ? "Series" : b.field === "reps" ? "Repeticiones" : b.field === "rir" ? "RIR" : "Duración"}: {b.text}
               {!b.verified && " (sin referencia verificada)"}
@@ -96,32 +102,6 @@ function Tries(props: { title: string; list: Exercise[]; onOpen: (id: string) =>
   );
 }
 
-/** How many sessions of the exercise are logged; silent while loading or on failure. */
-function SheetHistory(props: { exerciseId: string }) {
-  const [sessions, setSessions] = useState<{ id: string; n: number }>();
-  useEffect(() => {
-    let live = true;
-    api.getExerciseProgress(props.exerciseId, null).then(
-      (p) => live && setSessions({ id: props.exerciseId, n: p.points.length }),
-      () => {},
-    );
-    return () => {
-      live = false;
-    };
-  }, [props.exerciseId]);
-  const n = sessions?.id === props.exerciseId ? sessions.n : 0;
-  return (
-    <section aria-labelledby="sheet-history">
-      <h3 id="sheet-history">Historial de rendimiento</h3>
-      <p className="muted small">
-        {n > 0
-          ? `Lo has hecho en ${n} ${n === 1 ? "sesión" : "sesiones"}. En Progreso puedes ver cómo evoluciona.`
-          : "Aún no hay registros de este ejercicio. Aparecerán cuando registres entrenamientos."}
-      </p>
-    </section>
-  );
-}
-
 export function ExerciseSheet(props: {
   exercise: Exercise;
   library: ExerciseLibrary;
@@ -135,6 +115,7 @@ export function ExerciseSheet(props: {
   onCopy?: () => void;
   onArchive?: (archived: boolean) => void;
   onOpenCredits?: () => void;
+  today?: string;
 }) {
   const { exercise: e, library } = props;
   const zone = zoneOf(e);
@@ -160,6 +141,11 @@ export function ExerciseSheet(props: {
         {(e.technique.length > 0 || e.requirements.length > 0 || (e.media?.length ?? 0) > 0 || e.clip) && (
           <ExerciseDemo exercise={e} onOpenCredits={props.onOpenCredits} />
         )}
+
+        <section aria-labelledby="sheet-mark">
+          <h3 id="sheet-mark">Tu marca</h3>
+          <ExerciseEvolution key={e.id} exercise={e} byId={props.byId} today={props.today ?? todayIso()} />
+        </section>
 
         <Tries title="Si no puedes, prueba con" list={refs(e.regressions)} onOpen={props.onOpen} />
         <Tries title="Cuando te resulte fácil" list={refs(e.progressions)} onOpen={props.onOpen} />
@@ -200,7 +186,7 @@ export function ExerciseSheet(props: {
                 <div key={part} className="muscle-group" data-part={part}>
                   <p className="part-title">
                     <span className={`swatch swatch-${part}`} aria-hidden="true" /> {PARTICIPATION_LABELS[part]}{" "}
-                    <span className="muted">· {PARTICIPATION_HINTS[part]}</span>
+                    <span className="muted">· {(zone === "mobility" ? MOBILITY_HINTS : PARTICIPATION_HINTS)[part]}</span>
                   </p>
                   <ul>
                     {ms.map((m) => (
@@ -232,12 +218,10 @@ export function ExerciseSheet(props: {
             </div>
           </dl>
 
-          {rx && <PrescriptionBlock p={rx} />}
+          {rx && <PrescriptionBlock p={rx} timed={isTimed(e)} />}
           <p className="muted small" role="note">
             {HEALTH_NOTICE}
           </p>
-
-          <SheetHistory exerciseId={e.id} />
 
           <section aria-labelledby="sheet-source">
             <h3 id="sheet-source">Fuente</h3>

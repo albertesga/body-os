@@ -8,12 +8,10 @@ directo e indirecto, sin imponer el mismo volumen a todos los músculos.
 ## Requirements
 
 ### Requirement: Volumen semanal planificado por músculo
-La app SHALL calcular en Rust, para cada músculo y cada semana del calendario, las series
-**directas** (ejercicios en los que el músculo es principal) y las **indirectas** (en los
-que es secundario) de las sesiones de fuerza programadas o completadas esa semana. Los
-estabilizadores MUST NOT contar. Si la semana no tiene sesiones, se usa una semana tipo con
-cada rutina activa del patrón semanal una vez. El resultado SHALL indicar que es volumen
-planificado, no realizado.
+La app SHALL calcular en Rust, por músculo y semana del calendario, las series **directas** (el músculo es
+principal) y las **indirectas** (es secundario) de las sesiones con rutina programadas o completadas, con los
+ejercicios de cada día si se cambiaron. Los estabilizadores MUST NOT contar. Si la semana no tiene sesiones, se
+usa una semana tipo con cada rutina del patrón una vez. SHALL indicar que es volumen planificado, no realizado.
 
 #### Scenario: Directas e indirectas
 - **WHEN** la semana contiene 3 series de press de banca y nada más
@@ -22,6 +20,10 @@ planificado, no realizado.
 #### Scenario: Estabilizador
 - **WHEN** la semana contiene press de banca, donde los romboides son estabilizadores
 - **THEN** los romboides tienen 0 directas y 0 indirectas
+
+#### Scenario: Día cambiado
+- **WHEN** una sesión de la semana se cambió para llevar solo dos de sus ejercicios
+- **THEN** el volumen de esa semana cuenta esos dos y el de las demás semanas no cambia
 
 ### Requirement: Estimación ponderada configurable
 La app SHALL ofrecer una estimación ponderada = directas + factor × indirectas, con factor
@@ -64,3 +66,16 @@ marcar error en el panel de volumen.
 #### Scenario: Grupo desconocido
 - **WHEN** se envía un objetivo para el grupo `tail`
 - **THEN** el comando devuelve un error de validación
+
+### Requirement: Movilidad y pliometría fuera del volumen
+El volumen semanal, planificado y hecho, MUST NOT contar las series de ejercicios de tipo `mobility` o
+`plyometric`: no son series de fuerza. El volumen planificado y los informes nuevos SHALL declarar
+`metric_version` 2; los informes ya guardados no cambian.
+
+#### Scenario: Rutina con estiramientos
+- **WHEN** una rutina tiene 3 series de sentadilla y 2 de estiramiento de cuádriceps
+- **THEN** el cuádriceps suma 3 series directas
+
+#### Scenario: Saltos registrados
+- **WHEN** el usuario completa 3 series de salto al cajón
+- **THEN** el volumen hecho de cuádriceps no cambia

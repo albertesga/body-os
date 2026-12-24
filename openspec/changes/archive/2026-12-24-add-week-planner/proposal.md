@@ -26,7 +26,7 @@ y conserva su diseño. Hoy su calendario guarda el día de cada entreno, pero no
 
 ## Impact
 
-- **Datos**: migración 0015, solo añade dos tablas (`plan_theme` y `plan_island`). Ninguna tabla
+- **Datos**: migración 0017, solo añade dos tablas (`plan_theme` y `plan_island`). Ninguna tabla
   existente cambia. Una versión anterior de la app no abrirá la base de datos ya migrada.
 - **Permisos**: ocho comandos nuevos en la capability `main-window`. Ningún plugin nuevo.
 - **Seguridad**: CSP, red y `tauri.conf.json` sin cambios.

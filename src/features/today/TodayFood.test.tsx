@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { CalendarEntry } from "../../ipc/bindings/CalendarEntry";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { mockBackend, PROFILE } from "../../test/fixtures";
 import { mockFoodState, NEEDS_SETUP, type FoodOptions } from "../../test/foodFixtures";
@@ -15,8 +16,9 @@ const TODAY = "2026-12-10";
 const DAY: FoodOptions["meals"] = [[TODAY, 0, "overnight-oats-kiwi", "completed"], [TODAY, 1, "salmon-teriyaki-plate"], [TODAY, 2, "chickpea-cod-stew"]];
 
 /** Thursday 10 with session B at 18:30. */
-function setup(o: FoodOptions & { at?: [number, number]; hour?: number | null; active?: boolean; withPlan?: boolean; handlers?: Record<string, (a: Record<string, unknown>) => unknown> } = {}) {
+function setup(o: FoodOptions & { at?: [number, number]; hour?: number | null; active?: boolean; withPlan?: boolean; prepare?: (p: ReturnType<typeof mockPlanState>) => void; handlers?: Record<string, (a: Record<string, unknown>) => unknown> } = {}) {
   const plan = mockPlanState({ withPlan: o.withPlan ?? true, today: TODAY });
+  o.prepare?.(plan);
   const food = mockFoodState({ meals: DAY, ...o });
   const hour = o.hour === undefined ? 1110 : o.hour;
   const entry = plan.state.entries.find((e) => e.date === TODAY);
@@ -81,6 +83,16 @@ describe("Today with meals", () => {
     setup({ hour: null });
     expect(await title()).toHaveTextContent("Hoy toca la sesión B");
     expect((await line()).getAllByRole("listitem")[0]!.querySelector("b")).toHaveTextContent("Sesión B");
+  });
+
+  it("shows padel in the day without putting it before the meals", async () => {
+    const other = (entries: CalendarEntry[]) => entries.map((e) => (e.date === TODAY ? { ...e, kind: "sport" as const, title: "Pádel", routine_id: null, planned_duration_s: 5400 } : e));
+    const { user } = setup({ hour: null, prepare: (p) => void (p.state.entries = other(p.state.entries)) });
+    expect(await title()).toHaveTextContent(/^A las 14:00, salmón teriyaki/);
+    const padel = (await line()).getAllByRole("listitem")[0]!;
+    expect(padel).toHaveTextContent("Pádel90 min");
+    await user.click(within(padel).getByRole("button"));
+    expect(await title()).toHaveTextContent("Hoy, Pádel");
   });
 
   it("keeps a workout in progress first, with the day only to look at", async () => {

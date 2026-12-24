@@ -6,7 +6,8 @@ import type { ValueRange } from "./ValueRange";
 
 export type Prescription = { kind: PrescriptionKind, goal: PrescriptionGoal, sets: ValueRange, 
 /**
- * `None` for isometric exercises, which use `duration_s`.
+ * `None` for isometric exercises, which use `duration_s`. Mobility and plyometrics
+ * carry both: each exercise uses the one it is recorded with (`Exercise::is_timed`).
  */
 reps: ValueRange | null, duration_s: ValueRange | null, rir: ValueRange | null, 
 /**

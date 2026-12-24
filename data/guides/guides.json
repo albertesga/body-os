@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "acsm-2026",
+      "label": "ACSM 2026",
+      "citation": "Currier et al., Med Sci Sports Exerc 2026;58(4):851–872",
+      "doi": "10.1249/MSS.0000000000003897",
+      "limits": "Posición oficial para adultos sanos. No da repeticiones, descansos ni pautas para combinar con otros deportes."
+    },
+    {
+      "id": "refalo-2023",
+      "label": "Refalo 2023",
+      "citation": "Refalo et al., Sports Med 2023;53(3):649–665",
+      "doi": "10.1007/s40279-022-01784-y",
+      "limits": "Revisión con metaanálisis: no aclara cuántas repeticiones en reserva son las mejores."
+    },
+    {
+      "id": "garber-2011",
+      "label": "ACSM 2011",
+      "citation": "Garber et al., Med Sci Sports Exerc 2011;43(7):1334–1359",
+      "doi": "10.1249/MSS.0b013e318213fefb",
+      "limits": "Posición oficial para adultos aparentemente sanos."
+    },
+    {
+      "id": "who-2020",
+      "label": "OMS 2020",
+      "citation": "Bull et al., Br J Sports Med 2020;54(24):1451–1462",
+      "doi": "10.1136/bjsports-2020-102955",
+      "limits": "Recomendación general para la población: no es una pauta individual."
+    },
+    {
+      "id": "dahmen-2023",
+      "label": "Dahmen 2023",
+      "citation": "Dahmen et al., BMJ Open Sport Exerc Med 2023;9(2):e001607",
+      "doi": "10.1136/bmjsem-2023-001607",
+      "limits": "8 estudios y 2.022 jugadores de pádel. Describe las lesiones; no prueba cómo evitarlas."
+    },
+    {
+      "id": "mellado-2022",
+      "label": "Mellado-Arbelo 2022",
+      "citation": "Mellado-Arbelo y Baiget, Kinesiology 2022;54(1):51–61",
+      "doi": "10.26582/k.54.1.6",
+      "limits": "12 estudios y 203 jugadores. Describe el esfuerzo de un partido, no qué entrenar."
+    },
+    {
+      "id": "deng-2022",
+      "label": "Deng 2022",
+      "citation": "Deng et al., Front Physiol 2022;13:1024418",
+      "doi": "10.3389/fphys.2022.1024418",
+      "limits": "12 estudios y 443 tenistas sanos de 12 a 25 años, siempre con supervisión. No son jugadores de pádel. Certeza de muy baja a moderada."
+    },
+    {
+      "id": "saez-2023",
+      "label": "Sáez de Villarreal 2023",
+      "citation": "Sáez de Villarreal et al., Kinesiology 2023;55(1):38–48",
+      "doi": "10.26582/k.55.1.5",
+      "limits": "24 hombres jóvenes muy entrenados durante 8 semanas. Los dos grupos entrenaban: no compara con no hacer nada."
+    },
+    {
+      "id": "chaabene-2019",
+      "label": "Chaabene 2019",
+      "citation": "Chaabene et al., Front Physiol 2019;10:1468",
+      "doi": "10.3389/fphys.2019.01468",
+      "limits": "Efecto inmediato sobre fuerza y potencia, no sobre el juego."
+    },
+    {
+      "id": "momma-2022",
+      "label": "Momma 2022",
+      "citation": "Momma et al., Br J Sports Med 2022;56(13):755–763",
+      "doi": "10.1136/bjsports-2021-105061",
+      "limits": "Estudios que observan a personas durante años: muestran una relación, no una causa. Certeza muy baja, o baja en diabetes."
+    },
+    {
+      "id": "lang-2024",
+      "label": "Lang 2024",
+      "citation": "Lang et al., Br J Sports Med 2024;58(10):556–566",
+      "doi": "10.1136/bjsports-2023-107849",
+      "limits": "Estudios que observan a personas durante años: muestran una relación, no una causa. Certeza de muy baja a moderada."
+    },
+    {
+      "id": "sherrington-2019",
+      "label": "Cochrane 2019",
+      "citation": "Sherrington et al., Cochrane Database Syst Rev 2019;1:CD012424",
+      "doi": "10.1002/14651858.CD012424.pub2",
+      "limits": "108 ensayos con personas de 60 años o más que viven en su casa. No dice qué pasa en adultos jóvenes."
+    }
+  ],
+  "guides": [
+    {
+      "id": "padel",
+      "title": "Mejorar en el pádel",
+      "summary": "Piernas para llegar, tronco para girar y hombro para las bolas altas.",
+      "art": "lateral-bound",
+      "warnings": [
+        "Si notas dolor en el pecho, mareo o una falta de aire que no es normal en ti, para y busca atención médica.",
+        "Con una enfermedad, una lesión, osteoporosis, embarazo o mucho tiempo sin moverte, consulta a un profesional sanitario antes de empezar, sobre todo antes de saltar.",
+        "Deja los saltos para cuando domines la sentadilla y la zancada, y solo sin dolor. Si un dolor no se va, consulta."
+      ],
+      "ideas": [
+        {
+          "title": "Fuerza dos días por semana",
+          "text": "Trabaja todo el cuerpo, con más atención a piernas, tronco y hombro. Dos días con todos los grandes grupos es lo mínimo que se recomienda a adultos.",
+          "sources": ["acsm-2026"]
+        },
+        {
+          "title": "Pocos saltos, y descansado",
+          "text": "En tenistas jóvenes, entrenar saltos mejoró la agilidad, el esprint y el salto. En pádel hay muy poco: un ensayo con 24 jugadores, y todos entrenaban.",
+          "sources": ["deng-2022", "saez-2023"]
+        },
+        {
+          "title": "Refuerza lo que más se lesiona",
+          "text": "Codo, rodilla, hombro y zona lumbar. No conocemos ningún programa que haya demostrado evitarlo en pádel: fortalecerlos es sensato, no una garantía.",
+          "sources": ["dahmen-2023"]
+        },
+        {
+          "title": "Antes de jugar, muévete",
+          "text": "Calienta en movimiento. Si estiras quieto justo antes, no pases de 60 segundos por músculo: más rato puede restar fuerza.",
+          "sources": ["chaabene-2019"]
+        },
+        {
+          "title": "Pierna fuerte, lejos del partido",
+          "text": "Deja al menos un día entre la fuerza de piernas o los saltos y el partido que más te importe.",
+          "sources": []
+        }
+      ],
+      "routines": [
+        {
+          "id": "padel-strength",
+          "name": "Pádel: fuerza",
+          "summary": "Para llegar antes, frenar mejor y golpear con el cuerpo.",
+          "when": "2 días por semana",
+          "goal": "health-longevity",
+          "items": [
+            { "why": "Frenar y volver a salir", "options": ["bulgarian-split-squat", "split-squat"] },
+            { "why": "Llegar a las bolas de lado", "options": ["lateral-lunge"] },
+            { "why": "Cadera fuerte para agacharte y arrancar", "options": ["dumbbell-romanian-deadlift", "single-leg-glute-bridge"] },
+            { "why": "Espalda fuerte", "options": ["one-arm-dumbbell-row", "seated-cable-row", "machine-seated-row", "band-row", "inverted-row"] },
+            { "why": "Pecho y brazos", "options": ["dumbbell-bench-press", "push-up", "incline-push-up"] },
+            { "why": "Tronco firme", "options": ["cable-pallof-press", "band-pallof-press", "side-plank"] },
+            { "why": "Hombro estable para las bolas altas", "options": ["band-external-rotation", "prone-y-raise"] },
+            { "why": "Antebrazo para sujetar la pala", "options": ["wrist-extension", "reverse-curl"] }
+          ]
+        },
+        {
+          "id": "padel-jumps",
+          "name": "Pádel: saltos y pies rápidos",
+          "summary": "Primeros pasos, cambios de dirección y potencia.",
+          "when": "1 o 2 días por semana, descansado y antes de la fuerza",
+          "goal": "agility",
+          "items": [
+            { "why": "Aprender a caer sin ruido y con la rodilla alineada", "options": ["snap-down"], "sets": 2 },
+            { "why": "Tobillos rápidos", "options": ["pogo-jump"], "sets": 2 },
+            { "why": "El saltito justo antes de que golpee el rival", "options": ["split-step"], "sets": 2 },
+            { "why": "Impulso hacia los lados", "options": ["lateral-bound", "lateral-line-hop"], "sets": 2 },
+            { "why": "Desplazarte sin cruzar los pies", "options": ["lateral-shuffle"], "sets": 2 },
+            { "why": "Potencia de todo el cuerpo", "options": ["medicine-ball-rotational-throw", "countermovement-jump"], "sets": 2 }
+          ]
+        },
+        {
+          "id": "padel-warm-up",
+          "name": "Pádel: calentar antes de jugar",
+          "summary": "De menos a más: mover, activar y acelerar.",
+          "when": "Antes de cada partido, tras unos minutos de trote suave",
+          "goal": "mobility",
+          "items": [
+            { "why": "Preparar los hombros", "options": ["arm-circles"], "sets": 1, "rest_s": 15 },
+            { "why": "Soltar la cadera", "options": ["leg-swing"], "sets": 1, "rest_s": 15 },
+            { "why": "Cadera y espalda a la vez", "options": ["worlds-greatest-stretch"], "sets": 1, "rest_s": 15 },
+            { "why": "Tobillos para agacharte", "options": ["knee-to-wall-ankle-rock"], "sets": 1, "rest_s": 15 },
+            { "why": "Subir pulsaciones", "options": ["high-knees"], "sets": 1, "rest_s": 15 },
+            { "why": "Pies en marcha", "options": ["lateral-shuffle"], "sets": 1, "rest_s": 15 },
+            { "why": "Reaccionar al golpe del rival", "options": ["split-step"], "sets": 1, "rest_s": 15 }
+          ]
+        },
+        {
+          "id": "padel-mobility",
+          "name": "Pádel: movilidad",
+          "summary": "Cadera, espalda, hombro y antebrazo, sin prisa.",
+          "when": "2 días por semana o más, después de jugar o en un día libre",
+          "goal": "mobility",
+          "items": [
+            { "why": "Girar desde la parte alta de la espalda", "options": ["quadruped-thoracic-rotation"] },
+            { "why": "Soltar la parte de delante de la cadera", "options": ["half-kneeling-hip-flexor-stretch"] },
+            { "why": "Abrir las piernas con comodidad", "options": ["adductor-rock-back"] },
+            { "why": "Rotar la cadera", "options": ["hip-90-90-switch"] },
+            { "why": "Parte baja de la pantorrilla", "options": ["bent-knee-calf-stretch"] },
+            { "why": "Hombro de la pala", "options": ["cross-body-shoulder-stretch"] },
+            { "why": "Antebrazo de la pala", "options": ["wrist-extensor-stretch"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muscle",
+      "title": "Ganar músculo",
+      "summary": "Series suficientes, cerca de tu límite y semana tras semana.",
+      "art": "dumbbell-incline-bench-press",
+      "warnings": [
+        "Si tienes una enfermedad, una lesión, síntomas o estás embarazada, consulta a un profesional sanitario antes de empezar.",
+        "Para si aparece dolor. La molestia muscular del día siguiente es normal; el dolor en una articulación, no."
+      ],
+      "ideas": [
+        {
+          "title": "Unas 10 series por músculo a la semana",
+          "text": "A más series, más músculo, por lo general. Es una referencia, no una obligación: con dos días de cada rutina te acercas en los músculos grandes.",
+          "sources": ["acsm-2026"],
+          "only_for": "adults"
+        },
+        {
+          "title": "Acaba cerca de tu límite, sin llegar siempre",
+          "text": "Ir al fallo no ha demostrado dar claramente más músculo. Dejar 1 a 3 repeticiones en reserva es criterio práctico: el estudio no fija un número.",
+          "sources": ["refalo-2023"]
+        },
+        {
+          "title": "El peso exacto importa menos",
+          "text": "Se gana músculo parecido con cargas ligeras o pesadas, del 30 al 100 % de tu máximo, si te esfuerzas de verdad.",
+          "sources": ["acsm-2026"],
+          "only_for": "adults"
+        },
+        {
+          "title": "Primero repeticiones, luego kilos",
+          "text": "Cuando llegues arriba del rango en todas las series, sube un poco el peso y vuelve a empezar. La app te avisa.",
+          "sources": []
+        }
+      ],
+      "routines": [
+        {
+          "id": "muscle-upper",
+          "name": "Músculo: torso",
+          "summary": "Pecho, espalda, hombro y brazos.",
+          "when": "2 días por semana, alternando con pierna. Si empiezas, 1 de cada",
+          "goal": "hypertrophy",
+          "items": [
+            { "why": "Pecho", "options": ["barbell-bench-press", "dumbbell-bench-press", "machine-chest-press", "band-chest-press", "push-up"] },
+            { "why": "Espalda", "options": ["lat-pulldown", "pull-up", "chin-up", "inverted-row"] },
+            { "why": "Pecho, con otro ángulo", "options": ["dumbbell-incline-bench-press", "barbell-incline-bench-press", "incline-push-up"] },
+            { "why": "Espalda, juntando los omóplatos", "options": ["seated-cable-row", "machine-seated-row", "one-arm-dumbbell-row", "band-row"] },
+            { "why": "Hombro", "options": ["dumbbell-lateral-raise", "cable-lateral-raise", "band-lateral-raise", "pike-push-up"] },
+            { "why": "Bíceps", "options": ["barbell-curl", "hammer-curl", "band-curl"] },
+            { "why": "Tríceps", "options": ["triceps-pushdown", "band-triceps-pushdown", "bench-dip"] }
+          ]
+        },
+        {
+          "id": "muscle-lower",
+          "name": "Músculo: pierna y abdomen",
+          "summary": "Muslo por delante y por detrás, gemelo y abdomen.",
+          "when": "2 días por semana, alternando con torso. Si empiezas, 1 de cada",
+          "goal": "hypertrophy",
+          "items": [
+            { "why": "Muslo por delante y glúteo", "options": ["barbell-back-squat", "leg-press", "goblet-squat", "split-squat"] },
+            { "why": "Muslo por detrás y glúteo", "options": ["barbell-romanian-deadlift", "dumbbell-romanian-deadlift", "single-leg-glute-bridge"] },
+            { "why": "Muslo por delante", "options": ["leg-extension", "bulgarian-split-squat", "reverse-lunge"] },
+            { "why": "Muslo por detrás", "options": ["seated-leg-curl", "lying-leg-curl", "nordic-hamstring-curl", "hamstring-walkout"] },
+            { "why": "Gemelo", "options": ["standing-calf-raise", "single-leg-dumbbell-calf-raise"] },
+            { "why": "Abdomen", "options": ["reverse-crunch"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strength",
+      "title": "Ganar fuerza",
+      "summary": "Pocos ejercicios, bien hechos y bien descansado.",
+      "art": "barbell-back-squat",
+      "warnings": [
+        "Con barra, pon los topes de seguridad o ten a alguien cerca. Para si aparece dolor o pierdes la técnica.",
+        "Si empiezas, dedica las primeras semanas a la técnica, con un peso que te deje 3 o 4 repeticiones en reserva."
+      ],
+      "ideas": [
+        {
+          "title": "Pesado: 80 % de tu máximo o más",
+          "text": "Dos o tres series por ejercicio y sesión. Con cargas altas se gana más fuerza que con ligeras.",
+          "sources": ["acsm-2026"],
+          "only_for": "adults"
+        },
+        {
+          "title": "Lo importante, primero",
+          "text": "Haz los ejercicios que quieres mejorar al principio de la sesión, cuando estás fresco.",
+          "sources": ["acsm-2026"]
+        },
+        {
+          "title": "Dos días por semana o más",
+          "text": "Haz una sesión A y una B cada semana: juntas trabajan los grandes grupos. Si tienes más días, sigue alternando.",
+          "sources": ["acsm-2026"]
+        },
+        {
+          "title": "Sube hasta el peso de trabajo",
+          "text": "Haz antes dos o tres series ligeras y descansa unos minutos entre las de trabajo.",
+          "sources": []
+        }
+      ],
+      "routines": [
+        {
+          "id": "strength-a",
+          "name": "Fuerza: sesión A",
+          "summary": "Sentadilla, empuje y tirón.",
+          "when": "1 día por semana, junto con la B",
+          "goal": "strength",
+          "items": [
+            { "why": "Fuerza de piernas", "options": ["barbell-back-squat", "leg-press", "goblet-squat", "split-squat"] },
+            { "why": "Fuerza de empuje", "options": ["barbell-bench-press", "dumbbell-bench-press", "machine-chest-press", "band-chest-press", "push-up"] },
+            { "why": "Fuerza de tirón", "options": ["barbell-bent-over-row", "seated-cable-row", "machine-seated-row", "one-arm-dumbbell-row", "band-row"] },
+            { "why": "Tronco firme", "options": ["front-plank"] }
+          ]
+        },
+        {
+          "id": "strength-b",
+          "name": "Fuerza: sesión B",
+          "summary": "Cadera, empuje y espalda.",
+          "when": "1 día por semana, junto con la A",
+          "goal": "strength",
+          "items": [
+            { "why": "Fuerza de cadera", "options": ["conventional-deadlift", "trap-bar-deadlift", "barbell-romanian-deadlift", "dumbbell-romanian-deadlift", "single-leg-glute-bridge"] },
+            { "why": "Fuerza de empuje", "options": ["barbell-overhead-press", "seated-dumbbell-shoulder-press", "machine-shoulder-press", "pike-push-up", "incline-push-up"] },
+            { "why": "Fuerza de espalda", "options": ["pull-up", "chin-up", "lat-pulldown", "inverted-row", "band-row"] },
+            { "why": "Tronco firme por los lados", "options": ["side-plank"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "longevity",
+      "title": "Longevidad",
+      "summary": "Fuerza, fondo y movilidad para seguir haciendo lo que te gusta.",
+      "art": "farmers-carry",
+      "warnings": [
+        "Si notas dolor en el pecho, mareo o una falta de aire que no es normal en ti, para y busca atención médica.",
+        "Con una enfermedad crónica, una operación reciente o mucho tiempo sin moverte, consulta antes a un profesional sanitario.",
+        "Consulta también si te has caído en el último año, te notas inestable al andar o te da miedo caerte."
+      ],
+      "ideas": [
+        {
+          "title": "Muévete entre 150 y 300 minutos a la semana",
+          "text": "A ritmo moderado, o la mitad si es intenso. Caminar rápido, la bici o el pádel cuentan: apúntalos en tu semana tipo.",
+          "sources": ["who-2020", "mellado-2022"],
+          "only_for": "adults"
+        },
+        {
+          "title": "Muévete una hora al día",
+          "text": "De media, a ritmo moderado o intenso. Y al menos tres días por semana, algo intenso que refuerce músculos y huesos.",
+          "sources": ["who-2020"],
+          "only_for": "minors"
+        },
+        {
+          "title": "Fuerza dos días por semana",
+          "text": "Con todos los grandes grupos. Quienes hacen algo de fuerza tienen un 10–17 % menos riesgo de varias enfermedades y de morir antes que quienes no; eso no prueba la causa.",
+          "sources": ["who-2020", "momma-2022"],
+          "only_for": "adults"
+        },
+        {
+          "title": "Mejora tu fondo poco a poco",
+          "text": "Tener mejor forma cardiorrespiratoria va unido a menor mortalidad. Sube minutos o ritmo sin prisa.",
+          "sources": ["lang-2024"]
+        },
+        {
+          "title": "Practica el equilibrio desde los 60",
+          "text": "Con ejercicios funcionales, reduce las caídas cerca de una cuarta parte. Desde los 65, tres días por semana: por ejemplo, a una pierna junto a la pared.",
+          "sources": ["sherrington-2019", "who-2020"]
+        },
+        {
+          "title": "Movilidad dos días por semana",
+          "text": "Unos 60 segundos en total por ejercicio, con tensión suave y sin dolor.",
+          "sources": ["garber-2011"]
+        }
+      ],
+      "routines": [
+        {
+          "id": "longevity-strength",
+          "name": "Longevidad: fuerza de todo el cuerpo",
+          "summary": "Levantarte, empujar, tirar y agacharte.",
+          "when": "2 o 3 días por semana, con un día en medio",
+          "goal": "health-longevity",
+          "items": [
+            { "why": "Levantarte y sentarte con facilidad", "options": ["goblet-squat", "leg-press", "bodyweight-squat"] },
+            { "why": "Empujar", "options": ["machine-chest-press", "dumbbell-bench-press", "band-chest-press", "incline-push-up"] },
+            { "why": "Tirar", "options": ["seated-cable-row", "machine-seated-row", "one-arm-dumbbell-row", "band-row"] },
+            { "why": "Cadera fuerte para recoger cosas del suelo", "options": ["dumbbell-romanian-deadlift", "glute-bridge"] },
+            { "why": "Tronco estable", "options": ["bird-dog"] }
+          ]
+        },
+        {
+          "id": "longevity-mobility",
+          "name": "Longevidad: piernas y movilidad",
+          "summary": "Pisar firme y moverte sin rigidez. Ten un apoyo cerca.",
+          "when": "2 días por semana o más",
+          "goal": "health-longevity",
+          "items": [
+            { "why": "Piernas fuertes, una a una", "options": ["step-up", "single-leg-glute-bridge"] },
+            { "why": "Levantar bien la punta del pie", "options": ["wall-tibialis-raise"] },
+            { "why": "Pantorrilla sin rigidez", "options": ["wall-calf-stretch"] },
+            { "why": "Cadera sin rigidez", "options": ["hip-controlled-circles"] },
+            { "why": "Girar la espalda", "options": ["side-lying-open-book"] },
+            { "why": "Subir los brazos", "options": ["wall-slide"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

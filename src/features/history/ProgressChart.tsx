@@ -1,11 +1,14 @@
 import { useState } from "react";
 import type { ExerciseProgress } from "../../ipc/bindings/ExerciseProgress";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
+import type { ExercisePoint } from "../../ipc/bindings/ExercisePoint";
 import { formatNumber, toDisplay } from "../../shared/units";
 import { E1RM_EXCLUSION_LABELS } from "../workout/labels";
 
-// Two series on one kg axis (dataviz skill: one axis, legend + direct labels,
-// estimate dashed). Blue and orange on white: contrast ≥3:1 (zones.test.ts).
+// One axis per chart (dataviz skill): load and its estimate share the kg axis, with legend
+// and direct labels and the estimate dashed; repetitions, seconds and added load go apart.
+// Hollow points are marks written by hand. Blue and orange on white: contrast ≥3:1
+// (zones.test.ts).
 export const LOAD_COLOR = "#1456c8";
 export const E1RM_COLOR = "#c2570c";
 const W = 640;
@@ -21,16 +24,56 @@ export function niceStep(raw: number): number {
 
 type Series = { name: string; color: string; dashed: boolean; values: (number | null)[] };
 
+/** Load with its estimate, repetitions or seconds, as the exercise is recorded; in the last
+ * two, the added load goes in a chart of its own when there is enough of it. */
 export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightUnit }) {
   const { progress: p, unit } = props;
-  const [hover, setHover] = useState<number | null>(null);
   const pts = p.points;
-  const series: Series[] = p.external_load
-    ? [
-        { name: "Mejor carga", color: LOAD_COLOR, dashed: false, values: pts.map((x) => (x.best_load_kg === null ? null : toDisplay(x.best_load_kg, unit))) },
-        { name: "1RM estimado", color: E1RM_COLOR, dashed: true, values: pts.map((x) => (x.e1rm_kg === null ? null : toDisplay(x.e1rm_kg, unit))) },
-      ]
-    : [{ name: "Máx. repeticiones", color: LOAD_COLOR, dashed: false, values: pts.map((x) => x.max_reps) }];
+  const load = (x: ExercisePoint) => `${formatNumber(toDisplay(x.best_load_kg ?? 0, unit))} ${unit}${x.best_load_reps ? ` × ${x.best_load_reps}` : ""}`;
+  if (p.kind === "load")
+    return (
+      <Chart
+        title={`Carga y 1RM estimado (${unit})`}
+        points={pts}
+        series={[
+          { name: "Mejor carga", color: LOAD_COLOR, dashed: false, values: pts.map((x) => (x.best_load_kg === null ? null : toDisplay(x.best_load_kg, unit))) },
+          { name: "1RM estimado", color: E1RM_COLOR, dashed: true, values: pts.map((x) => (x.e1rm_kg === null ? null : toDisplay(x.e1rm_kg, unit))) },
+        ]}
+        tip={(x) => [
+          `Mejor carga: ${x.best_load_kg !== null ? load(x) : "—"}`,
+          `1RM estimado: ${x.e1rm_kg !== null ? `≈ ${formatNumber(toDisplay(x.e1rm_kg, unit))} ${unit}` : x.e1rm_excluded ? E1RM_EXCLUSION_LABELS[x.e1rm_excluded] : "—"}`,
+        ]}
+      />
+    );
+  const timed = p.kind === "duration";
+  const weighted = pts.filter((x) => x.best_load_kg !== null);
+  // Repetitions done only with added load go in the other chart: here they would look like a drop.
+  const free = timed ? pts : pts.filter((x) => x.best_load_kg === null || x.best_load_reps !== x.max_reps);
+  return (
+    <>
+      {(free.length > 0 || weighted.length === 0) && (
+        <Chart
+          title={timed ? "Segundos de la mejor serie" : "Repeticiones de la mejor serie"}
+          points={free}
+          series={[{ name: timed ? "Segundos" : "Repeticiones", color: LOAD_COLOR, dashed: false, values: free.map((x) => (timed ? x.max_duration_s : x.max_reps)) }]}
+          tip={(x) => [timed ? `${x.max_duration_s ?? "—"} segundos` : `${x.max_reps ?? "—"} repeticiones`]}
+        />
+      )}
+      {(weighted.length > 1 || (weighted.length > 0 && free.length === 0)) && (
+        <Chart
+          title={`Peso añadido (${unit})`}
+          points={weighted}
+          series={[{ name: "Peso añadido", color: LOAD_COLOR, dashed: false, values: weighted.map((x) => toDisplay(x.best_load_kg ?? 0, unit)) }]}
+          tip={(x) => [load(x)]}
+        />
+      )}
+    </>
+  );
+}
+
+function Chart(props: { title: string; points: ExercisePoint[]; series: Series[]; tip: (point: ExercisePoint) => string[] }) {
+  const { points: pts, series } = props;
+  const [hover, setHover] = useState<number | null>(null);
   const all = series.flatMap((s) => s.values.filter((v): v is number => v !== null));
   if (pts.length === 0 || all.length === 0) return <p className="muted">Sin registros de este ejercicio.</p>;
   const lo = Math.min(...all);
@@ -44,21 +87,38 @@ export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightU
   for (let t = y0; t <= y1 + step / 2; t += step) ticks.push(Math.round(t * 100) / 100);
   const date = (s: string) => new Date(s).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
   const h = hover === null ? null : pts[hover];
+  const byHand = pts.some((x) => x.session_id === null);
+
+  const point = (i: number, [cx, cy]: readonly [number, number], color: string) =>
+    pts[i]?.session_id === null ? (
+      <circle key={i} cx={cx} cy={cy} r={4.5} fill="var(--bg-elev)" stroke={color} strokeWidth="2" />
+    ) : (
+      <circle key={i} cx={cx} cy={cy} r={4} fill={color} stroke="var(--bg-elev)" strokeWidth="2" />
+    );
 
   return (
     <figure className="chart">
       <figcaption>
-        {p.external_load ? `Carga y 1RM estimado por sesión (${unit})` : "Repeticiones máximas por sesión"}
-        {series.length > 1 && (
+        {props.title}
+        {(series.length > 1 || byHand) && (
           <span className="legend">
-            {series.map((s) => (
-              <span key={s.name} className="legend-item">
-                <svg width="22" height="8" aria-hidden="true">
-                  <line x1="0" y1="4" x2="22" y2="4" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} />
+            {series.length > 1 &&
+              series.map((s) => (
+                <span key={s.name} className="legend-item">
+                  <svg width="22" height="8" aria-hidden="true">
+                    <line x1="0" y1="4" x2="22" y2="4" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? "5 4" : undefined} />
+                  </svg>
+                  {s.name}
+                </span>
+              ))}
+            {byHand && (
+              <span className="legend-item">
+                <svg width="12" height="12" aria-hidden="true">
+                  <circle cx="6" cy="6" r="4" fill="var(--bg-elev)" stroke={LOAD_COLOR} strokeWidth="2" />
                 </svg>
-                {s.name}
+                Marca apuntada
               </span>
-            ))}
+            )}
           </span>
         )}
       </figcaption>
@@ -66,7 +126,7 @@ export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightU
         <svg
           viewBox={`0 0 ${W} ${H}`}
           role="img"
-          aria-label={`Gráfico de progreso con ${pts.length} sesiones; los datos están en la tabla`}
+          aria-label={`Gráfico de progreso con ${pts.length} ${pts.length === 1 ? "registro" : "registros"}: ${props.title.toLowerCase()}`}
           onMouseLeave={() => setHover(null)}
           onMouseMove={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
@@ -88,7 +148,7 @@ export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightU
           ))}
           {pts.map((pt, i) =>
             i === 0 || i === pts.length - 1 ? (
-              <text key={pt.session_id} x={x(i)} y={H - 8} textAnchor="middle" className="chart-axis">
+              <text key={i} x={x(i)} y={H - 8} textAnchor="middle" className="chart-axis">
                 {date(pt.started_at)}
               </text>
             ) : null,
@@ -102,7 +162,7 @@ export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightU
             return (
               <g key={s.name}>
                 <path d={d} fill="none" stroke={s.color} strokeWidth="2" strokeDasharray={s.dashed ? "6 5" : undefined} />
-                {coords.map((c, i) => (c ? <circle key={i} cx={c[0]} cy={c[1]} r={4} fill={s.color} stroke="var(--bg-elev)" strokeWidth="2" /> : null))}
+                {coords.map((c, i) => c && point(i, c, s.color))}
                 {last && series.length > 1 && (
                   <text x={last[0] + 8} y={last[1] + 4} className="chart-label">
                     {s.name}
@@ -115,14 +175,10 @@ export function ProgressChart(props: { progress: ExerciseProgress; unit: WeightU
         {h && (
           <div className="chart-tip" role="status">
             <strong>{date(h.started_at)}</strong>
-            {p.external_load ? (
-              <>
-                <span>Mejor carga: {h.best_load_kg !== null ? `${formatNumber(toDisplay(h.best_load_kg, unit))} ${unit} × ${h.best_load_reps ?? "—"}` : "—"}</span>
-                <span>1RM estimado: {h.e1rm_kg !== null ? `≈ ${formatNumber(toDisplay(h.e1rm_kg, unit))} ${unit}` : h.e1rm_excluded ? E1RM_EXCLUSION_LABELS[h.e1rm_excluded] : "—"}</span>
-              </>
-            ) : (
-              <span>Máx. repeticiones: {h.max_reps ?? "—"}</span>
-            )}
+            {h.session_id === null && <span>Marca apuntada</span>}
+            {props.tip(h).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
           </div>
         )}
       </div>

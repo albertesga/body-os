@@ -11,6 +11,16 @@
 //! - Refalo et al. 2023 (Sports Med 53(3):649–665): proximity to failure and
 //!   hypertrophy; failure is optional.
 //!
+//! - Garber et al. 2011 (ACSM Position Stand, Med Sci Sports Exerc 43(7):1334–1359),
+//!   verified 2026-12-24: flexibility exercises for each major muscle–tendon group, a
+//!   total of 60 s per exercise, on ≥2 days/week.
+//! - Chaabene et al. 2019 (Front Physiol 10:1468), verified 2026-12-24: static
+//!   stretching up to 60 s per muscle group before effort costs a trivial 1–2 % of
+//!   strength; longer stretching costs 4–7.5 %.
+//!
+//! Plyometrics: ACSM 2026 limits power work with loads to repetitions × sets ≤24.
+//! Using that ceiling for jumps is our own prudent choice, so it is labelled heuristic.
+//!
 //! Repetition ranges, per-session sets for hypertrophy and RIR targets are
 //! professional heuristics and are labelled as such.
 
@@ -52,7 +62,8 @@ pub struct Prescription {
     pub kind: PrescriptionKind,
     pub goal: PrescriptionGoal,
     pub sets: ValueRange,
-    /// `None` for isometric exercises, which use `duration_s`.
+    /// `None` for isometric exercises, which use `duration_s`. Mobility and plyometrics
+    /// carry both: each exercise uses the one it is recorded with (`Exercise::is_timed`).
     pub reps: Option<ValueRange>,
     pub duration_s: Option<ValueRange>,
     pub rir: Option<ValueRange>,
@@ -64,6 +75,15 @@ pub struct Prescription {
 const ACSM: &str = "ACSM 2026 (Currier et al., Med Sci Sports Exerc 2026;58(4):851–872)";
 const REFALO: &str = "Refalo et al., Sports Med 2023;53(3):649–665";
 const HEURISTIC: &str = "Heurística de práctica profesional, sin referencia verificada";
+
+const GARBER: &str = "ACSM 2011 (Garber et al., Med Sci Sports Exerc 2011;43(7):1334–1359)";
+const CHAABENE: &str = "Chaabene et al., Front Physiol 2019;10:1468";
+
+/// Total static stretching per muscle that barely affects strength when done before effort;
+/// also the total per exercise of the ACSM 2011 position stand.
+pub const PRE_EFFORT_STRETCH_MAX_S: u32 = 60;
+/// Ceiling of repetitions × sets for one plyometric exercise.
+pub const PLYOMETRIC_MAX_CONTACTS: u32 = 24;
 
 fn basis(field: &str, text: impl Into<String>, verified: bool) -> PrescriptionBasis {
     PrescriptionBasis {
@@ -105,6 +125,13 @@ pub fn prescription(goal: Option<GoalId>, kind: PrescriptionKind) -> Prescriptio
             notes,
             bases,
         };
+    }
+
+    if kind == PrescriptionKind::Mobility {
+        return mobility(table);
+    }
+    if kind == PrescriptionKind::Plyometric {
+        return plyometric(table);
     }
 
     let compound = matches!(
@@ -165,6 +192,49 @@ pub fn prescription(goal: Option<GoalId>, kind: PrescriptionKind) -> Prescriptio
     }
 }
 
+/// Same for every goal: mobility has no goal table.
+fn mobility(goal: PrescriptionGoal) -> Prescription {
+    Prescription {
+        kind: PrescriptionKind::Mobility,
+        goal,
+        sets: r(1, 2),
+        reps: Some(r(6, 10)),
+        duration_s: Some(r(30, 30)),
+        rir: None,
+        notes: vec![
+            "Valores orientativos: busca tensión suave, nunca dolor. Si el dolor no se va, consulta a un profesional sanitario.".into(),
+            format!("Si mantienes el estiramiento quieto justo antes de entrenar fuerza o de un partido, no pases de {PRE_EFFORT_STRETCH_MAX_S} s en total por músculo: más rato puede restar algo de fuerza ({CHAABENE})."),
+        ],
+        bases: vec![
+            basis("sets", format!("Contexto: flexibilidad dos o más días por semana ({GARBER}). Series: {HEURISTIC}"), false),
+            basis("duration_s", format!("Contexto: 60 s en total por ejercicio ({GARBER}). Repartirlos en dos series de 30 s: {HEURISTIC}"), false),
+            basis("reps", HEURISTIC, false),
+        ],
+    }
+}
+
+/// Same for every goal: few jumps at full intent, far from fatigue.
+fn plyometric(goal: PrescriptionGoal) -> Prescription {
+    Prescription {
+        kind: PrescriptionKind::Plyometric,
+        goal,
+        sets: r(2, 3),
+        reps: Some(r(4, 8)),
+        duration_s: Some(r(15, 30)),
+        rir: None,
+        notes: vec![
+            "Valores orientativos: haz cada repetición con toda la intención.".into(),
+            "Para la serie en cuanto saltes menos, lances con menos fuerza, hagas ruido al caer o pierdas la técnica.".into(),
+            "Con dolor en una articulación, un tendón o la espalda, no hagas el ejercicio y consulta a un profesional sanitario.".into(),
+        ],
+        bases: vec![
+            basis("sets", HEURISTIC, false),
+            basis("reps", format!("Contexto: en potencia con cargas, repeticiones × series ≤{PLYOMETRIC_MAX_CONTACTS} ({ACSM}). Aplicar ese techo a los saltos: {HEURISTIC}"), false),
+            basis("duration_s", HEURISTIC, false),
+        ],
+    }
+}
+
 /// One prescription per exercise type, for the given goal.
 pub fn prescriptions_for(goal: Option<GoalId>) -> Vec<Prescription> {
     PrescriptionKind::ALL
@@ -217,6 +287,22 @@ mod tests {
     }
 
     #[test]
+    fn mobility_and_plyometrics_have_their_own_table() {
+        let m = prescription(Some(GoalId::Strength), Mobility);
+        assert!(m.sets.max * m.duration_s.unwrap().max <= PRE_EFFORT_STRETCH_MAX_S);
+        assert!(m.notes.iter().any(|n| n.contains("Chaabene")));
+        let p = prescription(Some(GoalId::Hypertrophy), Plyometric);
+        assert!(p.sets.max * p.reps.unwrap().max <= PLYOMETRIC_MAX_CONTACTS);
+        assert!(p.notes.iter().any(|n| n.contains("saltes menos")));
+        for x in [m, p] {
+            assert_eq!(x.rir, None);
+            for f in ["sets", "reps", "duration_s"] {
+                assert!(x.bases.iter().any(|b| b.field == f), "{f}");
+            }
+        }
+    }
+
+    #[test]
     fn every_value_has_a_basis_and_ranges_are_ordered() {
         for g in [
             None,
@@ -229,7 +315,7 @@ mod tests {
                 assert!(p.bases.iter().any(|b| b.field == "sets"));
                 if p.reps.is_some() {
                     assert!(p.bases.iter().any(|b| b.field == "reps"));
-                    assert!(p.bases.iter().any(|b| b.field == "rir"));
+                    assert_eq!(p.rir.is_some(), p.bases.iter().any(|b| b.field == "rir"));
                 }
             }
         }
