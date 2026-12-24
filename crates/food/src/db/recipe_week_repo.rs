@@ -11,6 +11,7 @@ use super::planner_repo;
 use super::preferences_repo::{food_facts, get_review_hint, group_name_of, load_context};
 use super::recipes_repo::{self, RecipeSummary, SaveRecipeInput};
 use super::repo;
+use super::shopping_repo::short_name;
 use crate::domain::cooking::PrepTime;
 use crate::domain::engine::CulinaryRole;
 use crate::domain::foods::BlockKind;
@@ -456,14 +457,18 @@ fn may_contain(
 }
 
 /// Lo mismo para los alimentos de las comidas pendientes que no están en el recetario: las propias de
-/// Food OS. Sin esto se quedarían «por confirmar» y sin sitio donde hacerlo.
+/// Food OS. Sin esto se quedarían «por confirmar» y sin sitio donde hacerlo. Las de semanas pasadas
+/// que nadie registró ya no se van a comer: no se preguntan.
 fn review_planned(
     conn: &Connection,
     ctx: &PreferenceContext,
     out: &mut HashMap<String, RecipeReviewItem>,
 ) -> AppResult<()> {
     let versions: Vec<i64> = conn
-        .prepare("SELECT DISTINCT meal_version_id FROM plan_entry WHERE status = 'planned'")?
+        .prepare(
+            "SELECT DISTINCT meal_version_id FROM plan_entry
+             WHERE status = 'planned' AND date >= date('now', 'localtime', 'weekday 0', '-6 days')",
+        )?
         .query_map([], |r| r.get(0))?
         .collect::<Result<_, _>>()?;
     let mut cache = planner_repo::FactsCache::default();
@@ -482,7 +487,9 @@ fn review_planned(
                 i.food_id.clone(),
                 RecipeReviewItem {
                     food_id: i.food_id.clone(),
-                    name: facts.name.clone(),
+                    name: short_name(conn, &i.food_id)?
+                        .0
+                        .unwrap_or_else(|| facts.name.clone()),
                     emoji: None,
                     origin: hint.origin,
                     may_contain: may_contain(conn, &facts.related, &hint.allergens)?,

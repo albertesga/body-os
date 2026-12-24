@@ -118,7 +118,7 @@ describe("RecipesScreen", () => {
 
   it("also asks for the ones that only the user's own meals have", async () => {
     const { user } = await setup({ reviews: REVIEWS.slice(2) });
-    expect(await screen.findByText("Queda 1 ingrediente de tus comidas por confirmar.")).toBeInTheDocument();
+    expect(await screen.findByText("Queda 1 ingrediente por confirmar.")).toBeInTheDocument();
     await user.click(dish(/^Revisar ingredientes$/));
     expect(await screen.findByRole("checkbox", { name: /Chorizo/ })).toBeInTheDocument();
   });

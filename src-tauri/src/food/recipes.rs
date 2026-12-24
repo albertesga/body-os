@@ -487,7 +487,7 @@ mod tests {
         use body_os_food::domain::engine::{quantity::QuantityInput, CulinaryRole};
         let s = ready();
         let salmon = catalog().unwrap().def("salmon-cooked").fdc_id.clone();
-        let meal = s
+        let (meal, past) = s
             .food(|c| {
                 let id = |sql: &str, p: &str| c.query_row(sql, [p], |r| r.get::<_, String>(0));
                 let fish = id("SELECT id FROM food WHERE source_food_id = ?1", &salmon)?;
@@ -496,16 +496,19 @@ mod tests {
                     .values()
                     .map(|d| d.fdc_id.as_str())
                     .collect();
-                let other = c
+                let mut others = c
                     .prepare(
                         "SELECT id, source_food_id FROM food
                          WHERE kind <> 'concept' AND concept_id IS NULL ORDER BY id",
                     )?
                     .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
                     .filter_map(Result::ok)
-                    .find(|(_, fdc)| !used.contains(&fdc.as_str()))
-                    .unwrap()
-                    .0;
+                    .filter(|(_, fdc)| !used.contains(&fdc.as_str()))
+                    .map(|(id, _)| id)
+                    .collect::<Vec<_>>()
+                    .into_iter();
+                let (other, past) = (others.next().unwrap(), others.next().unwrap());
+                let today = preferences_repo::today(c)?;
                 let ing = |food_id: String, role| BuilderIngredient {
                     food_id,
                     quantity: QuantityInput::grams(100.0),
@@ -513,37 +516,49 @@ mod tests {
                     allocation: vec![],
                     locked: false,
                 };
-                let meal_id = meals_repo::save_meal(
-                    c,
-                    meals_repo::SaveMealInput {
-                        meal_id: None,
-                        name: "Lo de casa".into(),
-                        draft: MealDraft {
-                            format: PlateFormat::Plate,
-                            servings: 1.0,
-                            ingredients: vec![
-                                ing(fish, CulinaryRole::Protein),
-                                ing(other, CulinaryRole::Other),
-                            ],
-                            targets: vec![],
-                            margin_pct: 5.0,
+                let mut plan = |date: String, ingredients| {
+                    let meal_id = meals_repo::save_meal(
+                        c,
+                        meals_repo::SaveMealInput {
+                            meal_id: None,
+                            name: "Lo de casa".into(),
+                            draft: MealDraft {
+                                format: PlateFormat::Plate,
+                                servings: 1.0,
+                                ingredients,
+                                targets: vec![],
+                                margin_pct: 5.0,
+                            },
+                            notes: None,
+                            instructions: None,
+                            tags: vec![],
                         },
-                        notes: None,
-                        instructions: None,
-                        tags: vec![],
-                    },
-                )?
-                .id;
-                planner_repo::add_entry(
-                    c,
-                    planner_repo::AddEntryInput {
-                        date: MONDAY.into(),
-                        slot_position: 1,
-                        meal_id,
-                        servings: None,
-                        time_hhmm: None,
-                    },
-                )
+                    )?
+                    .id;
+                    planner_repo::add_entry(
+                        c,
+                        planner_repo::AddEntryInput {
+                            date,
+                            slot_position: 1,
+                            meal_id,
+                            servings: None,
+                            time_hhmm: None,
+                        },
+                    )
+                };
+                // Never logged and long gone: nobody is going to eat it.
+                plan(
+                    "2020-01-06".into(),
+                    vec![ing(past.clone(), CulinaryRole::Other)],
+                )?;
+                let meal = plan(
+                    today,
+                    vec![
+                        ing(fish, CulinaryRole::Protein),
+                        ing(other, CulinaryRole::Other),
+                    ],
+                )?;
+                Ok((meal, past))
             })
             .unwrap();
         let view = || s.get_recipe(None, Some(meal as u32), None).unwrap();
@@ -553,13 +568,14 @@ mod tests {
         let v = view();
         assert_eq!(v.suitability, RecipeSuitability::Blocked);
         assert_eq!(v.reasons.len(), 1, "{:?}", v.reasons);
-        assert!(v.reasons[0].contains("pescado"), "{:?}", v.reasons);
+        assert_eq!(v.reasons[0], "Salmón cocinado: Contiene pescado (alergia)");
 
         // With another allergy the salmon is fine and the rest can be confirmed in the list.
         s.complete_food_setup(allergic_to(vec![Allergen::Celery]))
             .unwrap();
         assert_eq!(view().suitability, RecipeSuitability::NeedsReview);
         let all = s.list_ingredient_reviews().unwrap();
+        assert!(all.iter().all(|r| r.food_id != past));
         let yes = all
             .into_iter()
             .map(|r| IngredientReviewInput {

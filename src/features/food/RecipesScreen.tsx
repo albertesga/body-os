@@ -83,7 +83,7 @@ export function RecipesScreen(props: { state: FoodState; today: string; onCook: 
           <p>
             {waiting > 0
               ? `${waiting === 1 ? "Hay 1 receta esperando" : `Hay ${waiting} recetas esperando`} a que confirmes sus ingredientes.`
-              : `Queda${pending === 1 ? "" : "n"} ${pending} ${pending === 1 ? "ingrediente" : "ingredientes"} de tus comidas por confirmar.`}
+              : `Queda${pending === 1 ? "" : "n"} ${pending} ${pending === 1 ? "ingrediente" : "ingredientes"} por confirmar.`}
           </p>
           <button type="button" className="btn" onClick={() => setReviewing(true)}>
             Revisar ingredientes

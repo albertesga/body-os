@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import photos from "../../../crates/food/resources/recipes/photos.json";
@@ -33,10 +33,11 @@ describe("ImageCreditsPanel", () => {
     mockBackend({ profile: PROFILE });
     render(<ImageCreditsPanel />);
     expect(await screen.findByRole("heading", { name: "Vídeos de los ejercicios" })).toBeInTheDocument();
-    expect(screen.getByText("FitnessScape")).toBeInTheDocument();
-    expect(screen.getByText(/CC BY 3\.0/)).toBeInTheDocument();
-    expect(screen.getByText(/rótulo original sustituido/)).toBeInTheDocument();
-    expect(screen.getByText(/^Dominada.*Sentadilla trasera con barra$/)).toBeInTheDocument();
+    // Only its own source: the credits of the recipes load on their own and share licences.
+    const source = within(screen.getByText("FitnessScape").closest("article")!);
+    expect(source.getByText(/CC BY 3\.0/)).toBeInTheDocument();
+    expect(source.getByText(/rótulo original sustituido/)).toBeInTheDocument();
+    expect(source.getByText(/^Dominada.*Sentadilla trasera con barra$/)).toBeInTheDocument();
   });
 
   it("opens on the credits tab when asked", async () => {

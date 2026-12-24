@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, HashMap};
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 
+use super::shopping_repo::short_name;
 use super::{meals_repo, preferences_repo, repo};
 use crate::domain::engine::meal::MealResult;
 use crate::domain::foods::BlockKind;
@@ -233,6 +234,12 @@ pub fn version_issues(conn: &Connection, version_id: i64) -> AppResult<VersionIs
     let mut out = VersionIssues::default();
     for i in &FactsCache::default().get(conn, version_id)?.ingredients {
         let v = preferences_repo::verdict(conn, &ctx, &i.food_id)?;
+        if v.blocks.is_empty() {
+            continue;
+        }
+        let name = short_name(conn, &i.food_id)?
+            .0
+            .unwrap_or_else(|| i.name.clone());
         let firm = v.blocks.iter().any(|b| b.kind != BlockKind::UnverifiedData);
         for b in &v.blocks {
             if firm && b.kind == BlockKind::UnverifiedData {
@@ -244,7 +251,7 @@ pub fn version_issues(conn: &Connection, version_id: i64) -> AppResult<VersionIs
                 &mut out.needs_review
             };
             let issue = FitIssue {
-                ingredient: i.name.clone(),
+                ingredient: name.clone(),
                 message: b.message.clone(),
             };
             if !list.contains(&issue) {
