@@ -57,7 +57,8 @@ pub struct PlanContext<'a> {
     pub notes: Vec<String>,
 }
 
-fn max_level(exp: TrainingExperience) -> ExerciseLevel {
+/// Highest level the app offers by itself for an experience.
+pub(crate) fn max_level(exp: TrainingExperience) -> ExerciseLevel {
     match exp {
         TrainingExperience::None | TrainingExperience::Beginner => ExerciseLevel::Beginner,
         TrainingExperience::Intermediate => ExerciseLevel::Intermediate,

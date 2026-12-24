@@ -21,6 +21,7 @@ use crate::exercise::{ExerciseLookup, ValueRange};
 use crate::profile::GoalId;
 use crate::ValidationError;
 
+pub(crate) use generate::max_level;
 pub use generate::{
     generate_plan, slot_alternatives, EmptySlot, GeneratedPlan, PlanContext, RoutineDraft,
 };

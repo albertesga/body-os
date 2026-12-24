@@ -131,7 +131,7 @@ export function TypicalWeek(props: {
         {status && <strong>{status.text} </strong>}
         Cada cambio se guarda solo y vale desde hoy. Lo que muevas, cambies o quites en una semana concreta se queda como lo dejes.
       </p>
-      {unplaced.length > 0 && <p className="muted">Sin día fijo: {unplaced.map((r) => sessionName(r.routine.current.name)).join(", ")}.</p>}
+      {unplaced.length > 0 && <p className="muted">Sin día fijo: {unplaced.map((r) => sessionName(r.routine.current.name)).join(", ")}. Pulsa + en el día que quieras.</p>}
       {adding && (
         <AddActivity
           title={`Añadir a todos los ${plural(adding.label)}`}

@@ -6,6 +6,7 @@ import type { AssessmentLibrary } from "./bindings/AssessmentLibrary";
 import type { CustomMetric } from "./bindings/CustomMetric";
 import type { ExerciseMark } from "./bindings/ExerciseMark";
 import type { ExerciseMarks } from "./bindings/ExerciseMarks";
+import type { TrainingGuides } from "./bindings/TrainingGuides";
 import type { MarkInput } from "./bindings/MarkInput";
 import type { CustomMetricInput } from "./bindings/CustomMetricInput";
 import type { MetricHistory } from "./bindings/MetricHistory";
@@ -116,6 +117,8 @@ export const api = {
   suggestRoutineItems: (exerciseIds: string[]) => invoke<RoutineItem[]>("suggest_routine_items", { exerciseIds }),
   getRoutineVersions: (routineId: number) => invoke<RoutineVersion[]>("get_routine_versions", { routineId }),
   createRoutine: (input: NewRoutineInput) => invoke<PlanOverview>("create_routine", { input }),
+  getTrainingGuides: () => invoke<TrainingGuides>("get_training_guides"),
+  addGuideRoutine: (guideId: string, routineId: string) => invoke<PlanOverview>("add_guide_routine", { guideId, routineId }),
   setRoutineArchived: (routineId: number, archived: boolean, today: string) =>
     invoke<PlanOverview>("set_routine_archived", { routineId, archived, today }),
   getWeeklyVolume: (weekStart: string) => invoke<WeeklyVolume>("get_weekly_volume", { weekStart }),

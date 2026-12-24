@@ -16,7 +16,7 @@ import { DRAG_TYPE } from "./board";
 import { EntryCard } from "./EntryCard";
 import { TypicalWeek } from "./TypicalWeek";
 
-type Mode = "week" | "typical" | "month";
+export type Mode = "week" | "typical" | "month";
 type Pending = { kind: "update"; id: number; action: EntryAction } | { kind: "delete"; id: number };
 
 const MODES: { id: Mode; label: string }[] = [
@@ -32,6 +32,8 @@ export function CalendarScreen(props: {
   today?: string;
   /** Changes when the sessions change elsewhere in the screen. */
   refreshKey?: number;
+  /** Sent here from elsewhere in the screen: starts in this view with the focus on its title. */
+  openIn?: Mode;
   /** The library, to draw each session and to change its exercises. */
   byId?: ReadonlyMap<string, Exercise>;
   /** Something on the calendar, or a routine from it, was changed. */
@@ -41,7 +43,7 @@ export function CalendarScreen(props: {
 }) {
   const today = props.today ?? todayIso();
   const byId = props.byId ?? NO_EXERCISES;
-  const [mode, setMode] = useState<Mode>("week");
+  const [mode, setMode] = useState<Mode>(props.openIn ?? "week");
   const [anchor, setAnchor] = useState(today);
   const [data, setData] = useState<CalendarView>();
   const [routines, setRoutines] = useState<RoutineView[]>([]);
@@ -109,6 +111,12 @@ export function CalendarScreen(props: {
     const entry = data?.entries.find((e) => e.id === id);
     if (entry && entry.date !== date) void apply({ kind: "update", id, action: { type: "move", date } }, false);
   };
+
+  const title = useRef<HTMLHeadingElement>(null);
+  const [sent] = useState(props.openIn !== undefined);
+  useEffect(() => {
+    if (sent) title.current?.focus();
+  }, [sent]);
 
   const question = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -190,7 +198,7 @@ export function CalendarScreen(props: {
     <section className="calendar" aria-label="Calendario">
       <header className="plan-head">
         <div>
-          <h1>{mode === "typical" ? "Tu semana tipo" : mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu semana" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
+          <h1 ref={title} tabIndex={-1}>{mode === "typical" ? "Tu semana tipo" : mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu semana" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
           <p className="lead next-session" aria-live="polite">
             {mode === "typical" ? "Lo que se repite cada semana." : next ? `La próxima es ${sessionInText(next.title)}, el ${weekdayName(next.date)} ${Number(next.date.slice(8))}.` : "Aún no hay ninguna sesión puesta."}
           </p>

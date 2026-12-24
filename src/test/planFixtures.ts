@@ -13,6 +13,8 @@ import type { RoutineVersionInput } from "../ipc/bindings/RoutineVersionInput";
 import type { RoutineView } from "../ipc/bindings/RoutineView";
 import type { WeeklyVolume } from "../ipc/bindings/WeeklyVolume";
 import { addDays, weekStart } from "../shared/dates";
+import guidesJson from "../../data/guides/guides.json";
+import type { TrainingGuides } from "../ipc/bindings/TrainingGuides";
 import { CATALOG, EXERCISES } from "./fixtures";
 
 const item = (exercise_id: string, slot: RoutineItem["slot"], extra: Partial<RoutineItem> = {}): RoutineItem => ({
@@ -206,7 +208,34 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
     notes: opts.previewNotes ?? [],
   });
 
+  /** The guides for a gym and an intermediate level: the first exercise of each place. */
+  const guides = (): TrainingGuides => ({
+    sources: guidesJson.sources,
+    guides: guidesJson.guides.map((g) => ({
+      ...g,
+      warnings: g.id === "strength" ? [...g.warnings, "Antes de usar cargas altas, si tienes síntomas, una enfermedad o una lesión, consulta a un profesional sanitario. Body OS no diagnostica."] : g.warnings,
+      ideas: g.ideas.filter((i) => !("only_for" in i) || i.only_for !== "minors"),
+      routines: g.routines.map((r) => {
+        const items = r.items.map((d: { why: string; options: string[]; sets?: number; rest_s?: number }) => {
+          const level = (id: string) => EXERCISES.exercises.find((e) => e.id === id)?.level;
+          const base = suggested(d.options.find((id) => level(id) !== "advanced")!);
+          const general = base.rir_target !== null && r.goal !== "strength" && r.goal !== "hypertrophy" ? { sets: 2, reps: { min: 8, max: 15 }, rir_target: 3 } : {};
+          const heavy = r.goal === "strength" && base.reps ? { reps: { min: 3, max: 6 }, load_intent: "≥80 % 1RM" } : {};
+          return { why: d.why, item: { ...base, ...general, ...heavy, ...(d.sets ? { sets: d.sets } : {}), rest_s: d.rest_s ?? base.rest_s } };
+        });
+        const added = overview().routines.some((v) => v.routine.current.name === r.name);
+        return { ...r, goal: r.goal as RoutineVersion["goal"], items, duration_s: estimate(items.map((i) => i.item)), light: false, missing: [], added };
+      }),
+    })),
+  });
+
   const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {
+    get_training_guides: () => guides(),
+    add_guide_routine: (a) => {
+      const r = guides().guides.find((g) => g.id === a.guideId)!.routines.find((x) => x.id === a.routineId)!;
+      addRoutine("extra", r.name, r.items.map((i) => i.item));
+      return overview();
+    },
     preview_training_plan: () => preview(),
     apply_training_plan: () => {
       apply();

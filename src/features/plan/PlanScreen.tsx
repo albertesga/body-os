@@ -1,4 +1,4 @@
-// Plan: the week on top, the sessions below. One screen for what used to be Calendar,
+// Plan: the week on top, the guides and the sessions below. One screen for what used to be Calendar,
 // Plan and Train.
 import { useCallback, useMemo, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
@@ -7,6 +7,7 @@ import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { useLoad } from "../../shared/useLoad";
 import { CalendarScreen } from "../calendar/CalendarScreen";
 import { ExerciseLayer } from "../exercises/ExerciseLayer";
+import { GuidesSection } from "../guides/GuidesSection";
 import { RoutinesSection } from "./RoutinesSection";
 
 export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onOpenWorkout: (id: number) => void; onOpenCredits: () => void }) {
@@ -17,10 +18,16 @@ export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) =
   /** The routines changed below: the week reads them again; and the other way round. */
   const [version, setVersion] = useState(0);
   const [routineVersion, setRoutineVersion] = useState(0);
+  /** Grows each time a guide sends the user to the typical week: the calendar starts over there. */
+  const [placing, setPlacing] = useState(0);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
 
   const onChanged = useCallback(() => setVersion((v) => v + 1), []);
   const onWeekChanged = useCallback(() => setRoutineVersion((v) => v + 1), []);
+  const onAdded = useCallback(() => {
+    onChanged();
+    onWeekChanged();
+  }, [onChanged, onWeekChanged]);
   const start = async (input: StartWorkout) => {
     try {
       props.onStarted(await api.startWorkout(input, props.today));
@@ -37,6 +44,8 @@ export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) =
         </p>
       )}
       <CalendarScreen
+        key={placing}
+        openIn={placing ? "typical" : undefined}
         today={props.today}
         refreshKey={version}
         byId={byId}
@@ -44,6 +53,7 @@ export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) =
         onStartWorkout={(entry_id) => void start({ type: "calendar_entry", entry_id })}
         onOpenWorkout={props.onOpenWorkout}
       />
+      <GuidesSection byId={byId} refreshKey={version} onOpenExercise={setSheet} onAdded={onAdded} onPlaceInWeek={() => setPlacing((n) => n + 1)} />
       {catalog.error ? (
         <p className="banner banner-error" role="alert">
           {catalog.error}

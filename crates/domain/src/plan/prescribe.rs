@@ -54,7 +54,7 @@ pub fn effective_goal(goal: GoalId, age_years: u8) -> (GoalId, Vec<String>) {
     let mut notes = Vec::new();
     let intense = matches!(goal, GoalId::Strength | GoalId::Power);
     if age_years < ADULT_AGE {
-        notes.push("Eres menor de 18 años: el plan usa valores generales de salud, sin cargas máximas. Antes de entrenar con cargas altas, consulta a un profesional del deporte o sanitario.".to_string());
+        notes.push("Eres menor de 18 años: la app no te propone cargas máximas y, en fuerza y potencia, usa valores generales de salud. Antes de entrenar con cargas altas, consulta a un profesional del deporte o sanitario.".to_string());
         return (
             if intense {
                 GoalId::HealthLongevity

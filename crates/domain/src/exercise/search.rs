@@ -6,7 +6,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{
-    EquipmentKind, Exercise, ExerciseLevel, ExerciseOrigin, Library, MovementPattern, Participation,
+    EquipmentKind, Exercise, ExerciseLevel, ExerciseOrigin, Library, MovementPattern,
+    Participation, TrackingField,
 };
 use crate::profile::EquipmentId;
 
@@ -50,6 +51,32 @@ pub fn normalize(s: &str) -> String {
 pub fn available_with(e: &Exercise, user_equipment: &[EquipmentId]) -> bool {
     let owned: HashSet<&str> = user_equipment.iter().map(|e| e.as_id()).collect();
     available(e, &owned, user_equipment.contains(&EquipmentId::FullGym))
+}
+
+/// Whether the user can add enough weight to the exercise to train maximal strength: with
+/// weights or machines, or hanging it from the body on a pull-up bar or dip bars.
+pub fn loadable_with(e: &Exercise, user_equipment: &[EquipmentId]) -> bool {
+    use EquipmentKind::*;
+    let mut gear = e.clone();
+    gear.equipment.retain(|set| {
+        set.iter().any(|k| {
+            matches!(
+                k,
+                Barbell
+                    | Dumbbell
+                    | Kettlebell
+                    | Cable
+                    | Machine
+                    | Smith
+                    | Sled
+                    | PullUpBar
+                    | DipBars
+            )
+        })
+    });
+    e.tracking.contains(&TrackingField::LoadKg)
+        && !gear.equipment.is_empty()
+        && available_with(&gear, user_equipment)
 }
 
 fn available(e: &Exercise, owned: &HashSet<&str>, full_gym: bool) -> bool {

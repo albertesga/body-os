@@ -2,7 +2,8 @@
 
 ## Purpose
 
-TBD - created by archiving change track-personal-marks. Update Purpose after archive.
+Que el usuario pueda decir en segundos lo que ha hecho en un ejercicio ("80 kg × 5") y ver cómo evolucionan
+sus mejores marcas, vengan de un entrenamiento o apuntadas a mano, sin que cuenten como entrenamiento.
 
 ## Requirements
 

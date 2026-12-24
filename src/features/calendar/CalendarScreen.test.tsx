@@ -127,7 +127,7 @@ describe("CalendarScreen", () => {
     // One session of strength less: it warns, it does not stop.
     await user.click(screen.getByRole("button", { name: "Quitar Sesión A del lunes" }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Por debajo del mínimo recomendado de 2"));
-    expect(screen.getByText("Sin día fijo: Sesión A.")).toBeInTheDocument();
+    expect(screen.getByText("Sin día fijo: Sesión A. Pulsa + en el día que quieras.")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Semana a semana" }));
     expect(await within(day("martes 8")).findByText("Pádel")).toBeInTheDocument();
   });

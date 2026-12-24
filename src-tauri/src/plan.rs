@@ -80,7 +80,7 @@ fn no_profile() -> AppError {
 }
 
 impl AppState {
-    fn profile(&self) -> Result<UserProfile, AppError> {
+    pub(crate) fn profile(&self) -> Result<UserProfile, AppError> {
         self.db()?.get_profile()?.ok_or_else(no_profile)
     }
 
@@ -186,7 +186,7 @@ impl AppState {
                 .iter()
                 .flat_map(|r| r.current.items.iter().map(|i| i.exercise_id.clone()))
                 .collect();
-            let views = routines
+            let views: Vec<RoutineView> = routines
                 .into_iter()
                 .map(|r| {
                     let items = &r.current.items;
@@ -230,6 +230,15 @@ impl AppState {
                     }
                 })
                 .collect();
+            // A strength routine brings its warning whatever the goal of the profile is.
+            let mut notes = ctx.notes.clone();
+            for v in &views {
+                for note in effective_goal(v.routine.current.goal, profile.age_years).1 {
+                    if !notes.contains(&note) {
+                        notes.push(note);
+                    }
+                }
+            }
             PlanOverview {
                 goal: profile.primary_goal,
                 max_session_duration_s: profile.max_session_duration_s,
@@ -240,7 +249,7 @@ impl AppState {
                     .into_iter()
                     .filter(|id| !in_plan.contains(id))
                     .collect(),
-                notes: ctx.notes.clone(),
+                notes,
                 archived,
             }
         })
@@ -595,7 +604,12 @@ pub(crate) mod tests {
         state_with_age(goal, max_s, days, 34)
     }
 
-    fn state_with_age(goal: GoalId, max_s: u32, days: &[Weekday], age_years: u8) -> AppState {
+    pub(crate) fn state_with_age(
+        goal: GoalId,
+        max_s: u32,
+        days: &[Weekday],
+        age_years: u8,
+    ) -> AppState {
         let s = AppState::new(Db::open_in_memory());
         s.save_user_profile(
             UserProfileInput {

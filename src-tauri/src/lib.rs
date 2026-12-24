@@ -6,6 +6,7 @@ mod error;
 mod exercises;
 mod goal_plans;
 mod goals;
+mod guides;
 mod imports;
 mod marks;
 mod media;
@@ -152,6 +153,8 @@ pub fn run() {
             workout::delete_workout_record,
             workout::get_exercise_progress,
             workout::compare_exercise_periods,
+            guides::get_training_guides,
+            guides::add_guide_routine,
             marks::list_exercise_marks,
             marks::save_exercise_mark,
             marks::delete_exercise_mark,

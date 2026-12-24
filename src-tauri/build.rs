@@ -50,6 +50,8 @@ const COMMANDS: &[&str] = &[
     "delete_workout_record",
     "get_exercise_progress",
     "compare_exercise_periods",
+    "get_training_guides",
+    "add_guide_routine",
     "list_exercise_marks",
     "save_exercise_mark",
     "delete_exercise_mark",
