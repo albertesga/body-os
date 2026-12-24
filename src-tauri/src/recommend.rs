@@ -26,6 +26,7 @@ use body_os_domain::recommend::{
     RuleCoverage, RuleRecommendation, RuleUsefulness, SeriesSource,
 };
 use body_os_domain::volume::{weekly_volume, VolumeBasis, DEFAULT_INDIRECT_FACTOR};
+use body_os_domain::workout::marks::RecordKind;
 use body_os_domain::workout::progress::exercise_progress;
 use body_os_domain::ValidationError;
 use serde::{Deserialize, Serialize};
@@ -109,7 +110,7 @@ impl AppState {
                 .unwrap_or_else(|| id.clone());
             let data = db.exercise_sessions(&id, None, None)?;
             if external {
-                let progress = exercise_progress(&id, &data, true, inc);
+                let progress = exercise_progress(&id, &data, true, RecordKind::Load, inc);
                 let points: Vec<InputPoint> = progress
                     .points
                     .iter()

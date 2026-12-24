@@ -21,10 +21,13 @@ use crate::exercise::{ExerciseLookup, ValueRange};
 use crate::profile::GoalId;
 use crate::ValidationError;
 
+pub(crate) use generate::max_level;
 pub use generate::{
     generate_plan, slot_alternatives, EmptySlot, GeneratedPlan, PlanContext, RoutineDraft,
 };
-pub use prescribe::{effective_goal, item_prescription, ItemPrescription, ADULT_AGE};
+pub use prescribe::{
+    effective_goal, item_prescription, role_without_slot, ItemPrescription, ADULT_AGE,
+};
 pub use slots::{slot_spec, SlotRole, SlotSpec, ROUTINE_A, ROUTINE_B};
 
 vocabulary!(
@@ -171,30 +174,22 @@ fn range_ok(r: ValueRange, min: u32, max: u32) -> bool {
     r.min >= min && r.max <= max && r.min <= r.max
 }
 
-/// Validates a version's contents. `previous` are the exercise ids of the version
-/// being replaced: those may stay even if they were archived or retired since.
-pub fn validate_version(
-    input: RoutineVersionInput,
+/// Validates the exercises of a routine, or of one day of it. `previous` are the ids
+/// it had: those may stay even if they were archived or retired since.
+pub fn validate_items(
+    raw: Vec<RoutineItem>,
     previous: &[String],
     lookup: &dyn ExerciseLookup,
-) -> Result<RoutineVersionInput, ValidationError> {
-    let name = validate_name(&input.name)?;
-    let note = validate_note(input.note)?;
-    if !(TARGET_DURATION_MIN_S..=TARGET_DURATION_MAX_S).contains(&input.target_duration_s) {
-        return Err(ValidationError::new(
-            "target_duration_s",
-            "La duración objetivo debe estar entre 10 y 180 minutos.",
-        ));
-    }
-    if input.items.is_empty() || input.items.len() > MAX_ITEMS {
+) -> Result<Vec<RoutineItem>, ValidationError> {
+    if raw.is_empty() || raw.len() > MAX_ITEMS {
         return Err(ValidationError::new(
             "items",
             format!("Una rutina necesita entre 1 y {MAX_ITEMS} ejercicios."),
         ));
     }
     let mut seen = HashSet::new();
-    let mut items = Vec::with_capacity(input.items.len());
-    for (i, mut item) in input.items.into_iter().enumerate() {
+    let mut items = Vec::with_capacity(raw.len());
+    for (i, mut item) in raw.into_iter().enumerate() {
         let field = |f: &str| format!("items.{i}.{f}");
         match lookup.exercise(&item.exercise_id) {
             Some(e) if !e.is_hidden() || previous.contains(&item.exercise_id) => {}
@@ -267,6 +262,25 @@ pub fn validate_version(
         }
         items.push(item);
     }
+    Ok(items)
+}
+
+/// Validates a version's contents. `previous` are the exercise ids of the version
+/// being replaced: those may stay even if they were archived or retired since.
+pub fn validate_version(
+    input: RoutineVersionInput,
+    previous: &[String],
+    lookup: &dyn ExerciseLookup,
+) -> Result<RoutineVersionInput, ValidationError> {
+    let name = validate_name(&input.name)?;
+    let note = validate_note(input.note)?;
+    if !(TARGET_DURATION_MIN_S..=TARGET_DURATION_MAX_S).contains(&input.target_duration_s) {
+        return Err(ValidationError::new(
+            "target_duration_s",
+            "La duración objetivo debe estar entre 10 y 180 minutos.",
+        ));
+    }
+    let items = validate_items(input.items, previous, lookup)?;
     Ok(RoutineVersionInput {
         routine_id: input.routine_id,
         name,

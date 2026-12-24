@@ -148,7 +148,7 @@ pub fn pick_alternatives<'a>(
     }
     let mut found: Vec<Alternative> = exercises
         .into_iter()
-        .filter(|e| !e.is_hidden() && !in_plan.contains(&e.id))
+        .filter(|e| !e.is_hidden() && e.is_strength() && !in_plan.contains(&e.id))
         .filter(|e| !e.is_only_on_request() || preferred.contains(&e.id))
         .filter(|e| {
             e.muscles.iter().any(|m| {
@@ -313,5 +313,28 @@ mod tests {
         assert_eq!(ids(suggest(&BTreeSet::new())), ["glute-bridge"]);
         let chosen = BTreeSet::from(["burpee".to_string()]);
         assert_eq!(ids(suggest(&chosen)), ["burpee", "glute-bridge"]);
+    }
+
+    #[test]
+    fn stretches_and_jumps_never_raise_volume() {
+        let ids = ["standing-quadriceps-stretch", "box-jump", "leg-extension"];
+        let found = pick_alternatives(
+            AnatomyCatalog::bundled()
+                .regions
+                .iter()
+                .find(|r| r.muscle_id == "quadriceps")
+                .map(|r| r.group_id.as_str())
+                .unwrap(),
+            AnatomyCatalog::bundled(),
+            ExerciseCatalog::bundled()
+                .exercises
+                .iter()
+                .filter(|e| ids.contains(&e.id.as_str())),
+            &BTreeSet::new(),
+            &ids.iter().map(|x| x.to_string()).collect(),
+            &[EquipmentId::FullGym],
+        );
+        let found: Vec<_> = found.iter().map(|a| a.exercise_id.as_str()).collect();
+        assert_eq!(found, ["leg-extension"]);
     }
 }

@@ -365,7 +365,7 @@ pub(crate) mod tests {
         let lib = state().get_exercise_library().unwrap();
         assert!(lib.exercises.len() >= 90);
         assert_eq!(lib.primary_goal, None);
-        assert_eq!(lib.prescriptions.len(), 4);
+        assert_eq!(lib.prescriptions.len(), PrescriptionKind::ALL.len());
         assert!(lib.coverage.iter().all(|c| c.coverage == Coverage::None));
     }
 

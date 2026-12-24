@@ -16,6 +16,7 @@ import type { WorkoutRecordEdit } from "../ipc/bindings/WorkoutRecordEdit";
 import type { WorkoutSession } from "../ipc/bindings/WorkoutSession";
 import type { WorkoutView } from "../ipc/bindings/WorkoutView";
 import { EXERCISES } from "./fixtures";
+import { mockMarks, SAMPLE_WORKOUTS } from "./marksFixtures";
 
 const KG_PER_LB = 0.45359237;
 export const T0 = Date.parse("2026-12-08T17:00:00Z");
@@ -331,23 +332,7 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
         }));
       return { items: items.slice(f.offset, f.offset + f.limit), total: items.length };
     },
-    get_exercise_progress: (a) => ({
-      exercise_id: a.exerciseId,
-      external_load: true,
-      increment_kg: 2.5,
-      enough_for_trend: true,
-      metric_version: 1,
-      points: [
-        ["2026-11-20T17:00:00Z", 60, 8, 74],
-        ["2026-11-27T17:00:00Z", 62.5, 8, 77.5],
-        ["2026-12-04T17:00:00Z", 65, 7, 80],
-        ["2026-12-08T17:00:00Z", 50, 15, null],
-      ].map(([at, load, reps, e1rm], i) => ({
-        session_id: i + 1, started_at: at as string, e1rm_kg: e1rm as number | null, e1rm_without_rir: false,
-        e1rm_excluded: e1rm === null ? ("too-many-reps" as const) : null, best_load_kg: load as number, best_load_reps: reps as number,
-        max_reps: reps, max_duration_s: null, total_reps: (reps as number) * 3, working_sets: 3,
-      })),
-    }),
+    ...mockMarks({ workouts: SAMPLE_WORKOUTS }).handlers,
     compare_exercise_periods: (a) => ({
       exercise_id: a.exerciseId,
       external_load: true,

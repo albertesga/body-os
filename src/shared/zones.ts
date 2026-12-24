@@ -1,13 +1,14 @@
-// Body zones: how the UI colours exercises, sessions and muscles. Presentation only;
-// the movement pattern and the muscles come from the catalog.
+// Zones: how the UI groups and colours exercises, sessions and muscles. Presentation only;
+// the kind, the movement pattern and the muscles come from the catalog. Mobility and jumps
+// are their own zones, whatever the body part.
 import type { Exercise } from "../ipc/bindings/Exercise";
 import type { MovementPattern } from "../ipc/bindings/MovementPattern";
 
-export type Zone = "push" | "pull" | "legs" | "core";
+export type Zone = "push" | "pull" | "legs" | "core" | "mobility" | "plyo";
 
-export const ZONES: Zone[] = ["push", "pull", "legs", "core"];
+export const ZONES: Zone[] = ["push", "pull", "legs", "core", "mobility", "plyo"];
 
-export const ZONE_LABELS: Record<Zone, string> = { push: "Empuje", pull: "Tirón", legs: "Pierna", core: "Core" };
+export const ZONE_LABELS: Record<Zone, string> = { push: "Empuje", pull: "Tirón", legs: "Pierna", core: "Core", mobility: "Movilidad", plyo: "Pliometría" };
 
 /** Background and text of each zone. Mirrors `[data-zone]` in styles.css (checked by test). */
 export const ZONE_COLORS: Record<Zone, { bg: string; on: string }> = {
@@ -15,6 +16,8 @@ export const ZONE_COLORS: Record<Zone, { bg: string; on: string }> = {
   pull: { bg: "#1456c8", on: "#ffffff" },
   legs: { bg: "#f7b500", on: "#111111" },
   core: { bg: "#0a8445", on: "#ffffff" },
+  mobility: { bg: "#6b3fb5", on: "#ffffff" },
+  plyo: { bg: "#ff7a1a", on: "#111111" },
 };
 
 const PATTERN_ZONE: Partial<Record<MovementPattern, Zone>> = {
@@ -64,8 +67,11 @@ export function zoneOfMuscle(muscleId: string): Zone {
   return MUSCLE_ZONE[muscleId] ?? "core";
 }
 
-/** Zone of an exercise: its pattern when it is clear, else its first primary muscle. */
-export function zoneOf(e: Pick<Exercise, "pattern" | "muscles">): Zone {
+/** Zone of an exercise: mobility and jumps by kind; the rest by pattern when it is clear, else by
+ * its first primary muscle. */
+export function zoneOf(e: Pick<Exercise, "pattern" | "muscles" | "prescription_kind">): Zone {
+  if (e.prescription_kind === "mobility") return "mobility";
+  if (e.prescription_kind === "plyometric") return "plyo";
   const byPattern = PATTERN_ZONE[e.pattern];
   if (byPattern) return byPattern;
   const first = e.muscles.find((m) => m.participation === "primary") ?? e.muscles[0];

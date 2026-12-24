@@ -27,14 +27,14 @@ describe("PlanScreen", () => {
   it("shows the health notes, the gaps and what was left out", async () => {
     setup(true, { notes: ["Consulta a un profesional sanitario."], unused: ["dumbbell-lateral-raise"] });
     expect(await screen.findByRole("complementary", { name: "Antes de empezar" })).toHaveTextContent("Consulta a un profesional sanitario.");
-    expect(await screen.findByText(/no tienen sitio en estas sesiones: Elevaciones? lateral/)).toBeInTheDocument();
+    expect(await screen.findByText(/no están en ninguna rutina: Elevaciones? lateral/)).toBeInTheDocument();
     expect(within(screen.getByRole("article", { name: "Sesión A" })).getByText(/Opcional: añade un ejercicio de aislamiento/)).toBeInTheDocument();
   });
 
   it("starts today's session from the week and any session from its card", async () => {
     const { user, backend, onStarted } = setup();
     const today = await screen.findByRole("region", { name: "jueves 10" });
-    await user.click(await within(today).findByRole("button", { name: "Empezar Fuerza: Sesión B" }));
+    await user.click(await within(today).findByRole("button", { name: "Empezar Sesión B del jueves 10" }));
     await waitFor(() => expect(onStarted).toHaveBeenCalledTimes(1));
     expect(backend.callsTo("start_workout")[0]!.args.input).toMatchObject({ type: "calendar_entry" });
   });
@@ -47,7 +47,7 @@ describe("PlanScreen", () => {
 
   it("refreshes the week after creating the sessions", async () => {
     const { user } = setup(false);
-    await user.click(await screen.findByRole("button", { name: "Crear mis sesiones" }));
+    await user.click(await screen.findByRole("button", { name: "Que las proponga la app" }));
     const preview = await screen.findByRole("region", { name: "Vista previa del plan" });
     await user.click(within(preview).getByRole("button", { name: "Guardar plan" }));
     const today = await screen.findByRole("region", { name: "jueves 10" });

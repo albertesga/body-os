@@ -28,7 +28,7 @@ pub use custom::{
 pub use prescription::{
     prescription, prescriptions_for, Prescription, PrescriptionBasis, PrescriptionGoal, ValueRange,
 };
-pub use search::{available_with, normalize, search, ExerciseFilters};
+pub use search::{available_with, loadable_with, normalize, search, ExerciseFilters};
 pub use selection::{
     validate_muscle_selection, ActiveSelection, SelectionEntry, SelectionPeriod, SelectionRole,
 };
@@ -57,6 +57,7 @@ vocabulary!(
         Locomotion => "locomotion",
         CardioMachine => "cardio-machine",
         Mobility => "mobility",
+        Jump => "jump",
     }
 );
 
@@ -124,8 +125,22 @@ vocabulary!(
         Compound => "compound",
         Isolation => "isolation",
         Isometric => "isometric",
+        Mobility => "mobility",
+        Plyometric => "plyometric",
     }
 );
+
+impl PrescriptionKind {
+    /// Strength work: its sets count as training volume and cover a muscle. Mobility
+    /// and plyometrics are trained for other reasons and never do.
+    pub fn is_strength(self) -> bool {
+        !matches!(
+            self,
+            PrescriptionKind::Mobility | PrescriptionKind::Plyometric
+        )
+    }
+}
+
 vocabulary!(ExerciseOrigin { Catalog => "catalog", Custom => "custom" });
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -248,6 +263,10 @@ pub struct Exercise {
     pub muscles: Vec<ExerciseMuscle>,
     pub description: String,
     pub technique: Vec<String>,
+    /// Short practical advice: the usual mistake, an easier version or when to do it.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<String>>", optional)]
+    pub tips: Vec<String>,
     pub requirements: Vec<String>,
     /// Execution images (catalog only). Empty when there is no licensed illustration.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -295,6 +314,15 @@ impl Exercise {
 
     pub fn is_only_on_request(&self) -> bool {
         self.only_on_request.unwrap_or(false)
+    }
+
+    /// Recorded in seconds instead of repetitions.
+    pub fn is_timed(&self) -> bool {
+        self.tracking.contains(&TrackingField::DurationS)
+    }
+
+    pub fn is_strength(&self) -> bool {
+        self.prescription_kind.is_strength()
     }
 
     pub fn is_archived(&self) -> bool {

@@ -22,6 +22,8 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0012_editable_workouts.sql"),
     include_str!("../migrations/0013_goal_plans.sql"),
     include_str!("../migrations/0014_app_preferences.sql"),
+    include_str!("../migrations/0015_typical_week.sql"),
+    include_str!("../migrations/0016_exercise_marks.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -522,5 +524,59 @@ mod tests {
                 .reps,
             Some(9)
         );
+    }
+
+    #[test]
+    fn upgrade_from_version_14_keeps_the_calendar() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v14.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..14] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 14).unwrap();
+            tx.execute_batch(
+                "INSERT INTO weekly_pattern (weekday, position, kind, title, duration_s) VALUES (2, 0, 'sport', 'Pádel', 5400);
+                 INSERT INTO calendar_entry (id, date, kind, title, status, from_pattern, moved_manually, pattern_date, created_at, updated_at)
+                   VALUES (7, '2026-12-08', 'sport', 'Pádel', 'pending', 1, 0, '2026-12-08', 't', 't');",
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
+        assert_eq!(db.weekly_pattern().unwrap().len(), 1);
+        assert_eq!(db.calendar_entry(7).unwrap().unwrap().title, "Pádel");
+        assert!(db.entry_routines().unwrap().is_empty());
+        assert!(db
+            .execute_raw("INSERT INTO calendar_entry_item (entry_id, position, exercise_id, proposed, sets, reps_min, reps_max, rest_s) VALUES (99, 0, 'x', 0, 3, 8, 12, 90)")
+            .is_err());
+        assert!(db.delete_calendar_entry(7).unwrap());
+    }
+
+    #[test]
+    fn upgrade_from_version_15_keeps_workouts_and_adds_marks() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v15.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..15] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 15).unwrap();
+            tx.execute_batch(
+                "INSERT INTO metric_target (target_kind, ref_id, value_si, created_at)
+                   VALUES ('exercise-e1rm', 'barbell-bench-press', 100, 't');",
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
+        assert_eq!(db.active_targets().unwrap().len(), 1);
+        assert!(db.marked_exercise_ids().unwrap().is_empty());
     }
 }

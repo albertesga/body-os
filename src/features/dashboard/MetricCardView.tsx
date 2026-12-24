@@ -70,7 +70,7 @@ export function MetricCardView(props: {
         </span>
         <span className="perf-card-class small">
           {classLabel(c)}
-          {tr && c.trend?.recent_best != null && c.trend.earlier_best != null ? " · 3 últimas sesiones frente a antes" : ""}
+          {tr && c.trend?.recent_best != null && c.trend.earlier_best != null ? " · 3 últimos registros frente a antes" : ""}
         </span>
         <HistoryChart title={title} points={c.points} unit={c.display_unit} step={step} compact />
       </button>
@@ -128,7 +128,7 @@ export function MetricCardView(props: {
           {c.change && <p className="small verdict">Último cambio: {verdictText(c, c.verdict)}.</p>}
           {tr && c.trend && (
             <p className="small muted">
-              {c.trend.sessions} sesiones con 1RM estimado en el periodo
+              {c.trend.sessions} registros con 1RM estimado en el periodo
               {c.trend.recent_best !== null && c.trend.earlier_best !== null
                 ? ` · mejor de las 3 últimas ${fmt(c.trend.recent_best, "kg", step)} frente a ${fmt(c.trend.earlier_best, "kg", step)} antes`
                 : " · hacen falta 4 para valorar la tendencia"}

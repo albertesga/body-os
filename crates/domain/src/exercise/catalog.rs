@@ -8,8 +8,8 @@ use ts_rs::TS;
 
 use super::{
     is_kebab_case, is_youtube_id, Exercise, ExerciseLookup, ExerciseOrigin, MediaCredit,
-    MediaMatch, MediaRole, Participation, PrescriptionKind, TrackingField, ALLOWED_CLIP_LICENSES,
-    ALLOWED_MEDIA_LICENSES, CUSTOM_PREFIX,
+    MediaMatch, MediaRole, MovementPattern, Participation, PrescriptionKind, TrackingField,
+    ALLOWED_CLIP_LICENSES, ALLOWED_MEDIA_LICENSES, CUSTOM_PREFIX,
 };
 use crate::anatomy::AnatomyCatalog;
 use crate::civil_date::CivilDate;
@@ -72,6 +72,7 @@ impl ExerciseCatalog {
                 || e.technique
                     .iter()
                     .chain(&e.requirements)
+                    .chain(&e.tips)
                     .any(|t| t.trim().is_empty())
             {
                 return Err(format!("{id}: faltan textos"));
@@ -83,12 +84,7 @@ impl ExerciseCatalog {
             if e.equipment.is_empty() || e.equipment.iter().any(|set| set.is_empty()) {
                 return Err(format!("{id}: equipamiento vacío"));
             }
-            let isometric = e.prescription_kind == PrescriptionKind::Isometric;
-            if isometric != e.tracking.contains(&TrackingField::DurationS) {
-                return Err(format!(
-                    "{id}: isométrico y registro por tiempo no coinciden"
-                ));
-            }
+            check_kind(e)?;
             for r in e
                 .progressions
                 .iter()
@@ -113,6 +109,43 @@ impl ExerciseCatalog {
         }
         Ok(())
     }
+}
+
+/// How each kind is recorded: isometric always in seconds and strength in repetitions.
+/// Mobility and plyometrics choose per exercise, never carry RIR and bring advice; the
+/// app never proposes plyometrics by itself.
+fn check_kind(e: &Exercise) -> Result<(), String> {
+    let id = &e.id;
+    let timed = e.is_timed();
+    let kind = e.prescription_kind;
+    if e.is_strength() {
+        return if timed == (kind == PrescriptionKind::Isometric) {
+            Ok(())
+        } else {
+            Err(format!(
+                "{id}: isométrico y registro por tiempo no coinciden"
+            ))
+        };
+    }
+    if timed == e.tracking.contains(&TrackingField::Reps) {
+        return Err(format!("{id}: se registra por tiempo o por repeticiones"));
+    }
+    if e.tracking.contains(&TrackingField::Rir) || e.tracking.contains(&TrackingField::Rpe) {
+        return Err(format!("{id}: movilidad y pliometría no llevan RIR ni RPE"));
+    }
+    if e.tips.len() < 2 {
+        return Err(format!("{id}: faltan consejos"));
+    }
+    if (kind == PrescriptionKind::Mobility) != (e.pattern == MovementPattern::Mobility) {
+        return Err(format!("{id}: patrón y tipo de movilidad no coinciden"));
+    }
+    if kind == PrescriptionKind::Plyometric && !e.is_only_on_request() {
+        return Err(format!("{id}: la pliometría solo se añade a petición"));
+    }
+    if kind == PrescriptionKind::Plyometric && e.requirements.is_empty() {
+        return Err(format!("{id}: falta qué hay que dominar antes"));
+    }
+    Ok(())
 }
 
 /// Execution images: either one `single` image or `start` (+ optional `end`), files under
@@ -254,7 +287,7 @@ mod tests {
 
     #[test]
     fn bundled_catalog_is_valid() {
-        assert!(catalog().exercises.len() >= 150);
+        assert!(catalog().exercises.len() >= 235);
     }
 
     #[test]
@@ -352,7 +385,7 @@ mod tests {
     fn no_emg_numbers_or_rankings_in_texts() {
         for e in &catalog().exercises {
             let mut texts = vec![e.description.clone()];
-            texts.extend(e.technique.iter().cloned());
+            texts.extend(e.technique.iter().chain(&e.tips).cloned());
             texts.extend(e.muscles.iter().filter_map(|m| m.function.clone()));
             for t in texts {
                 let l = t.to_lowercase();
@@ -424,17 +457,17 @@ mod tests {
                 }
             }
         }
-        assert!(images <= 3 * 1024 * 1024, "{images} bytes");
+        assert!(images <= 5 * 1024 * 1024, "{images} bytes");
     }
 
-    /// Ids of the 116 exercises of the previous version: an id never disappears, because the
+    /// Ids of the 156 exercises already published: an id never disappears, because the
     /// user's history points to it.
     const PUBLISHED_IDS: &str = include_str!("published_ids.txt");
 
     #[test]
     fn published_ids_are_kept() {
         let ids: Vec<&str> = PUBLISHED_IDS.lines().collect();
-        assert_eq!(ids.len(), 116);
+        assert_eq!(ids.len(), 156);
         for id in ids {
             assert!(catalog().exercise(id).is_some(), "{id}");
         }
@@ -447,11 +480,14 @@ mod tests {
             .iter()
             .filter(|e| !PUBLISHED_IDS.lines().any(|id| id == e.id))
             .collect();
-        assert_eq!(new.len(), 40);
+        let of = |k| new.iter().filter(|e| e.prescription_kind == k).count();
+        assert!(of(PrescriptionKind::Mobility) >= 35);
+        assert!(of(PrescriptionKind::Plyometric) >= 29);
         for e in new {
             assert!(!e.media.is_empty(), "{}: sin imagen", e.id);
+            assert!(e.tutorial.is_some(), "{}: sin tutorial", e.id);
             assert!(
-                !e.regressions.is_empty() || !e.variants.is_empty(),
+                !(e.regressions.is_empty() && e.variants.is_empty() && e.progressions.is_empty()),
                 "{}: sin alternativa",
                 e.id
             );
@@ -460,29 +496,57 @@ mod tests {
     }
 
     #[test]
-    fn most_catalog_exercises_have_images() {
-        let with = catalog()
-            .exercises
-            .iter()
-            .filter(|e| !e.media.is_empty())
-            .count();
-        assert!(with >= 140, "{with} fichas con imagen");
+    fn every_catalog_exercise_has_an_image() {
+        for e in &catalog().exercises {
+            assert!(!e.media.is_empty(), "{}: sin imagen", e.id);
+        }
         let bench = catalog().exercise("barbell-bench-press").unwrap();
         assert_eq!(bench.media.len(), 2);
         assert_eq!(bench.media[0].credit.license, "CC BY-SA 4.0");
-        assert!(catalog().exercise("heel-walk").unwrap().media.is_empty());
+        let own = &catalog().exercise("heel-walk").unwrap().media[0].credit;
+        assert_eq!(own.creator, "Body OS");
     }
 
     fn with_media(edit: impl FnOnce(&mut serde_json::Value)) -> Result<ExerciseCatalog, String> {
+        with_exercise("barbell-bench-press", edit)
+    }
+
+    fn with_exercise(
+        id: &str,
+        edit: impl FnOnce(&mut serde_json::Value),
+    ) -> Result<ExerciseCatalog, String> {
         let mut v: serde_json::Value = serde_json::from_str(CATALOG_JSON).unwrap();
-        let bench = v["exercises"]
+        let e = v["exercises"]
             .as_array_mut()
             .unwrap()
             .iter_mut()
-            .find(|e| e["id"] == "barbell-bench-press")
+            .find(|e| e["id"] == id)
             .unwrap();
-        edit(bench);
+        edit(e);
         ExerciseCatalog::from_json(&v.to_string(), AnatomyCatalog::bundled())
+    }
+
+    #[test]
+    fn mobility_and_plyometrics_are_checked() {
+        let err = with_exercise("cat-cow", |e| e["tips"] = serde_json::json!([])).unwrap_err();
+        assert!(err.contains("consejos"), "{err}");
+        let err = with_exercise("cat-cow", |e| {
+            e["tracking"] = serde_json::json!(["reps", "duration_s"])
+        })
+        .unwrap_err();
+        assert!(err.contains("por tiempo o por repeticiones"), "{err}");
+        let err = with_exercise("box-jump", |e| {
+            e["tracking"] = serde_json::json!(["reps", "rir"])
+        })
+        .unwrap_err();
+        assert!(err.contains("no llevan RIR"), "{err}");
+        let err = with_exercise("box-jump", |e| {
+            e["only_on_request"] = serde_json::Value::Bool(false)
+        })
+        .unwrap_err();
+        assert!(err.contains("a petición"), "{err}");
+        let err = with_exercise("cat-cow", |e| e["pattern"] = "rotation".into()).unwrap_err();
+        assert!(err.contains("patrón"), "{err}");
     }
 
     #[test]

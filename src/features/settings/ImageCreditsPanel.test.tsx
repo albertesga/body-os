@@ -11,6 +11,7 @@ describe("ImageCreditsPanel", () => {
     const names = groups.map((g) => g.credit.source_name);
     expect(names).toContain("Everkinetic open data");
     expect(names).toContain("Workout Guide");
+    expect(names).toContain("Body OS");
     expect(groups.every((g) => g.credit.license === "CC BY-SA 4.0")).toBe(true);
     const total = groups.reduce((n, g) => n + g.exercises.length, 0);
     expect(total).toBeGreaterThanOrEqual(95);
@@ -23,7 +24,8 @@ describe("ImageCreditsPanel", () => {
     expect(screen.getByRole("heading", { name: "Workout Guide" })).toBeInTheDocument();
     expect(screen.getAllByText(/CC BY-SA 4\.0/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("Bryl Lim")).toBeInTheDocument();
-    expect(screen.getAllByText(/^\d+ ejercicios$/)).toHaveLength(3);
+    expect(screen.getByRole("heading", { name: "Body OS" })).toBeInTheDocument();
+    expect(screen.getAllByText(/^\d+ ejercicios$/)).toHaveLength(4);
   });
 
   it("credits the clips with their author, licence, changes and exercises", async () => {

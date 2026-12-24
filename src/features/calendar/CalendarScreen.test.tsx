@@ -1,15 +1,17 @@
 import { createEvent, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { PROFILE, mockBackend } from "../../test/fixtures";
+import { EXERCISES, PROFILE, mockBackend } from "../../test/fixtures";
 import { mockPlanState } from "../../test/planFixtures";
 import { CalendarScreen } from "./CalendarScreen";
+
+const BY_ID = new Map(EXERCISES.exercises.map((e) => [e.id, e]));
 
 async function setup() {
   const user = userEvent.setup();
   const plan = mockPlanState({ withPlan: true, today: "2026-12-08" });
   const backend = mockBackend({ profile: PROFILE }, plan.handlers);
-  render(<CalendarScreen today="2026-12-08" />);
+  render(<CalendarScreen today="2026-12-08" byId={BY_ID} />);
   await screen.findByText(/La próxima es/);
   return { user, plan, backend };
 }
@@ -33,16 +35,37 @@ describe("CalendarScreen", () => {
     expect(within(day("martes 8")).getByText("Libre")).toBeInTheDocument();
   });
 
-  it("adds padel and shows it on its day", async () => {
+  it("adds padel to a day with two taps, and removes it with one", async () => {
     const { user, plan } = await setup();
-    const form = screen.getByRole("form", { name: "Añadir actividad" });
-    const date = within(form).getByLabelText("Fecha");
-    await user.clear(date);
-    await user.type(date, "2026-12-09");
+    await user.click(screen.getByRole("button", { name: "Añadir al miércoles 9" }));
+    const layer = screen.getByRole("dialog", { name: "Añadir al miércoles 9" });
+    await user.click(within(layer).getByRole("button", { name: "Pádel" }));
+    const card = await within(day("miércoles 9")).findByRole("listitem", { name: /Pádel/ });
+    expect(card).toHaveTextContent("90 min");
+    expect(plan.state.entries.find((e) => e.title === "Pádel")).toMatchObject({ kind: "sport", planned_duration_s: 5400, date: "2026-12-09" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(within(card).getByRole("button", { name: "Quitar Pádel del miércoles 9" }));
+    await waitFor(() => expect(within(day("miércoles 9")).getByText("Libre")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "Añadir al miércoles 9" })).toHaveFocus();
+  });
+
+  it("adds one of my routines, or any other activity with its length", async () => {
+    const { user, plan } = await setup();
+    await user.click(screen.getByRole("button", { name: "Añadir al martes 8" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sesión B" }));
+    await within(day("martes 8")).findByRole("listitem", { name: /Sesión B/ });
+    await user.click(screen.getByRole("button", { name: "Añadir al martes 8" }));
+    const form = within(screen.getByRole("dialog")).getByRole("form", { name: "Otra actividad" });
+    await user.clear(within(form).getByLabelText("Nombre"));
     await user.click(within(form).getByRole("button", { name: "Añadir" }));
-    await waitFor(() => expect(within(day("miércoles 9")).getByText("Pádel")).toBeInTheDocument());
-    expect(plan.state.entries.find((e) => e.title === "Pádel")).toMatchObject({ kind: "sport", planned_duration_s: 5400 });
-    expect(within(day("miércoles 9")).getByRole("listitem", { name: /Pádel/ })).toHaveTextContent("90 min");
+    expect(await within(screen.getByRole("dialog")).findByRole("alert")).toHaveTextContent("El título debe tener");
+    await user.type(within(form).getByLabelText("Nombre"), "Yoga");
+    await user.selectOptions(within(form).getByLabelText("Tipo"), "mobility");
+    await user.clear(within(form).getByLabelText("Minutos"));
+    await user.type(within(form).getByLabelText("Minutos"), "45");
+    await user.click(within(form).getByRole("button", { name: "Añadir" }));
+    await within(day("martes 8")).findByRole("listitem", { name: /Yoga/ });
+    expect(plan.state.entries.find((e) => e.title === "Yoga")).toMatchObject({ kind: "mobility", planned_duration_s: 2700 });
   });
 
   it("moves a session by drag and drop", async () => {
@@ -56,7 +79,7 @@ describe("CalendarScreen", () => {
 
   it("moves a session with the keyboard and a date field", async () => {
     const { user } = await setup();
-    await user.click(screen.getByRole("button", { name: "Mover Fuerza: Sesión B" }));
+    await user.click(screen.getByRole("button", { name: "Mover Sesión B" }));
     const input = screen.getByLabelText("Nueva fecha");
     await user.clear(input);
     await user.type(input, "2026-12-11");
@@ -66,7 +89,7 @@ describe("CalendarScreen", () => {
 
   it("asks before leaving the week below two strength sessions and never blocks", async () => {
     const { user, plan } = await setup();
-    await user.click(screen.getByRole("button", { name: "Omitir Fuerza: Sesión A" }));
+    await user.click(screen.getByRole("button", { name: "Omitir Sesión A" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Confirmar cambio" });
     expect(dialog).toHaveTextContent("menos de 2 sesiones");
     expect(plan.state.entries.find((e) => e.date === "2026-12-07")!.status).toBe("pending");
@@ -77,7 +100,7 @@ describe("CalendarScreen", () => {
 
   it("offers moving the session to another day instead of skipping it", async () => {
     const { user, plan } = await setup();
-    await user.click(screen.getByRole("button", { name: "Omitir Fuerza: Sesión A" }));
+    await user.click(screen.getByRole("button", { name: "Omitir Sesión A" }));
     const dialog = await screen.findByRole("alertdialog", { name: "Confirmar cambio" });
     const form = within(dialog).getByRole("form", { name: "Mover a otro día" });
     const date = within(form).getByLabelText("Otro día");
@@ -89,28 +112,75 @@ describe("CalendarScreen", () => {
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
-  it("edits the weekly pattern with padel and warns below two strength sessions", async () => {
-    const { user, backend } = await setup();
-    await user.click(screen.getByText("Días fijos de la semana"));
-    const rows = () => screen.getAllByRole("button", { name: /Quitar fila/ });
-    const before = rows().length;
-    await user.click(screen.getByRole("button", { name: "Añadir otro día" }));
-    expect(rows()).toHaveLength(before + 1);
-    expect(screen.getByLabelText(`Título ${before + 1}`)).toHaveValue("Pádel");
-    await user.click(screen.getByRole("button", { name: "Quitar fila 1" }));
-    expect(screen.getByText(/el mínimo recomendado es 2/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Guardar días" }));
-    expect(await screen.findByText("Días guardados.")).toBeInTheDocument();
-    const slots = backend.callsTo("save_weekly_pattern")[0]!.args.slots as { kind: string; title: string | null }[];
-    expect(slots.some((s) => s.kind === "sport" && s.title === "Pádel")).toBe(true);
-    expect(slots.filter((s) => s.kind === "strength")).toHaveLength(1);
+  it("sets the typical week, saving each change at once", async () => {
+    const { user, plan } = await setup();
+    await user.click(screen.getByRole("button", { name: "Semana tipo" }));
+    expect(screen.getByRole("heading", { name: "Tu semana tipo" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("2 sesiones de fuerza a la semana");
+    for (const [d, all] of [["martes", "martes"], ["sábado", "sábados"]] as const) {
+      await user.click(screen.getByRole("button", { name: `Añadir al ${d}` }));
+      await user.click(within(screen.getByRole("dialog", { name: `Añadir a todos los ${all}` })).getByRole("button", { name: "Pádel" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    }
+    expect(within(await screen.findByRole("region", { name: "Sábado" })).getByText("Pádel")).toBeInTheDocument();
+    expect(plan.state.pattern.filter((s) => s.title === "Pádel").map((s) => [s.weekday, s.duration_s])).toEqual([["tuesday", 5400], ["saturday", 5400]]);
+    // One session of strength less: it warns, it does not stop.
+    await user.click(screen.getByRole("button", { name: "Quitar Sesión A del lunes" }));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Por debajo del mínimo recomendado de 2"));
+    expect(screen.getByText("Sin día fijo: Sesión A. Pulsa + en el día que quieras.")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Semana a semana" }));
+    expect(await within(day("martes 8")).findByText("Pádel")).toBeInTheDocument();
+  });
+
+  it("keeps both changes when they are made faster than they are saved", async () => {
+    const { user, plan, backend } = await setup();
+    await user.click(screen.getByRole("button", { name: "Semana tipo" }));
+    for (const name of ["Quitar Sesión A del lunes", "Quitar Sesión B del jueves"]) fireEvent.click(screen.getByRole("button", { name }));
+    await waitFor(() => expect(backend.callsTo("save_weekly_pattern")).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("0 sesiones"));
+    expect(plan.state.pattern).toEqual([]);
+  });
+
+  it("moves an activity of the typical week to another weekday", async () => {
+    const { user, plan } = await setup();
+    await user.click(screen.getByRole("button", { name: "Semana tipo" }));
+    drag(within(day("Jueves")).getByRole("listitem", { name: "Sesión B" }), day("Viernes"));
+    await waitFor(() => expect(within(day("Viernes")).getByText("Sesión B")).toBeInTheDocument());
+    expect(plan.state.pattern.map((s) => s.weekday).sort()).toEqual(["friday", "monday"]);
+  });
+
+  it("changes the exercises of one day only and goes back to the routine", async () => {
+    const { user, plan, backend } = await setup();
+    const b = plan.state.entries.find((e) => e.title === "Workout B" && e.date === "2026-12-10")!;
+    await user.click(screen.getByRole("button", { name: "Cambiar los ejercicios de Sesión B" }));
+    const layer = screen.getByRole("dialog", { name: "Sesión B, jueves 10" });
+    const removed = within(layer).getAllByRole("button", { name: /^Quitar / })[0]!;
+    await user.click(removed);
+    await user.click(within(layer).getByRole("button", { name: "Guardar solo este día" }));
+    const card = await screen.findByRole("listitem", { name: /Sesión B/ });
+    await waitFor(() => expect(card).toHaveTextContent("Cambiada solo este día"));
+    expect(plan.state.changed.get(b.id)).toHaveLength(plan.state.routines[1]!.versions[0]!.items.length - 1);
+    expect(backend.callsTo("save_routine_version")).toHaveLength(0);
+    await user.click(within(card).getByRole("button", { name: "Volver a la rutina en Sesión B" }));
+    await waitFor(() => expect(card).not.toHaveTextContent("Cambiada solo este día"));
+  });
+
+  it("changes the routine for good from the week", async () => {
+    const { user, plan } = await setup();
+    await user.click(screen.getByRole("button", { name: "Cambiar los ejercicios de Sesión B" }));
+    const layer = screen.getByRole("dialog", { name: "Sesión B, jueves 10" });
+    await user.click(within(layer).getAllByRole("button", { name: /^Quitar / })[0]!);
+    await user.click(within(layer).getByRole("button", { name: "Cambiar la rutina siempre" }));
+    await waitFor(() => expect(plan.state.routines[1]!.versions).toHaveLength(2));
+    expect(plan.state.routines[1]!.versions[1]!.name).toBe("Workout B");
+    expect(plan.state.changed.size).toBe(0);
   });
 
   it("marks a session completed and counts it", async () => {
     const { user } = await setup();
-    await user.click(screen.getByRole("button", { name: "Completar Fuerza: Sesión A" }));
+    await user.click(screen.getByRole("button", { name: "Marcar Sesión A como hecha" }));
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("1 hecha"));
-    expect(screen.queryByRole("button", { name: "Mover Fuerza: Sesión A" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Mover Sesión A" })).not.toBeInTheDocument();
   });
 
   it("switches to the month view with weekly counters", async () => {
@@ -140,12 +210,12 @@ describe("CalendarScreen", () => {
     await screen.findByText(/La próxima es/);
     const done = within(day("lunes 7")).getByRole("listitem", { name: /Sesión A/ });
     expect(within(done).queryByRole("button", { name: /Reabrir/ })).not.toBeInTheDocument();
-    expect(within(done).queryByRole("button", { name: /Borrar/ })).not.toBeInTheDocument();
-    await user.click(within(done).getByRole("button", { name: "Ver registro de Fuerza: Sesión A" }));
+    expect(within(done).queryByRole("button", { name: /Quitar/ })).not.toBeInTheDocument();
+    await user.click(within(done).getByRole("button", { name: "Ver registro de Sesión A" }));
     expect(opened).toEqual([42]);
     const partial = within(day("jueves 10")).getByRole("listitem", { name: /Sesión B/ });
     expect(partial).toHaveTextContent("Registro parcial");
-    await user.click(within(partial).getByRole("button", { name: "Empezar Fuerza: Sesión B" }));
+    await user.click(within(partial).getByRole("button", { name: "Empezar Sesión B del jueves 10" }));
     expect(started).toEqual([b.id]);
   });
 });

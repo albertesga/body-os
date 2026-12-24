@@ -75,6 +75,29 @@ describe("TodayScreen", () => {
     expect(plan.state.entries.find((e) => e.title === "Workout B")).toMatchObject({ date: "2026-12-08", moved_manually: true });
   });
 
+  it("shows the exercises changed for today only", async () => {
+    setup({
+      prepare: (p) => {
+        const entry = p.state.entries.find((e) => e.date === "2026-12-10")!;
+        p.state.changed.set(entry.id, p.state.routines[0]!.versions[0]!.items.slice(0, 2));
+      },
+    });
+    expect(await screen.findByText(/^2 ejercicios, unos \d+ minutos$/)).toBeInTheDocument();
+    const strip = screen.getByRole("list", { name: "Ejercicios de la sesión" });
+    await waitFor(() => expect(within(strip).getByText("Press de banca con barra")).toBeInTheDocument());
+    expect(within(strip).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("on a padel day names it, draws it and says when the next session is", async () => {
+    setup({
+      today: "2026-12-08",
+      prepare: (p) => p.handlers.add_calendar_entry!({ entry: { date: "2026-12-08", kind: "sport", routine_id: null, title: "Pádel", planned_duration_s: 5400, note: null } }),
+    });
+    expect(await title()).toHaveTextContent("Hoy, Pádel");
+    expect(screen.getByText(/La próxima es la sesión B/)).toBeInTheDocument();
+    expect(await within(screen.getByRole("region", { name: "Sesión de hoy" })).findByRole("img", { name: /Split step|Ilustración/ })).toBeInTheDocument();
+  });
+
   it("continues an open workout", async () => {
     const { user, on } = setup({ active: true });
     expect(await title()).toHaveTextContent("Sigue con la sesión A");

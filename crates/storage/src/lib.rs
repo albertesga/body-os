@@ -9,6 +9,7 @@ mod exercises;
 mod goal_plans;
 mod goals;
 mod imports;
+mod marks;
 mod migrations;
 mod plan;
 mod preferences;

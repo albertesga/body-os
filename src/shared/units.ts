@@ -13,6 +13,13 @@ export function toDisplay(kg: number, unit: WeightUnit): number {
   return Math.round(v / s) * s;
 }
 
+/** Like `toDisplay`, but never more than the stored value. */
+export function toDisplayDown(kg: number, unit: WeightUnit): number {
+  const s = step(unit);
+  const v = unit === "kg" ? kg : kg / KG_PER_LB;
+  return Math.floor(v / s + 1e-6) * s;
+}
+
 /** Increment in kg shown in `unit` (not rounded to the step: 2.5 kg ≈ 5.5 lb). */
 export function incrementInUnit(kg: number, unit: WeightUnit): number {
   return unit === "kg" ? kg : Math.round((kg / KG_PER_LB) * 2) / 2;
@@ -47,4 +54,9 @@ export function parseNumber(text: string): number | null | undefined {
   if (t === "") return null;
   const n = Number(t);
   return Number.isFinite(n) ? n : undefined;
+}
+
+/** What is typed plus `delta`, never below zero; text that is not a number counts as zero. */
+export function bumped(text: string, delta: number): string {
+  return formatNumber(Math.max(0, Math.round(((parseNumber(text) ?? 0) + delta) * 100) / 100));
 }

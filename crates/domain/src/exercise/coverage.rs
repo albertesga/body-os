@@ -1,6 +1,7 @@
 //! Muscle coverage derived from the current selection. There is no program yet, so
 //! coverage is qualitative (covered, secondary only, not covered) and never a
-//! volume or a percentage. Stabilizers do not count.
+//! volume or a percentage. Stabilizers do not count, nor do mobility and plyometrics:
+//! coverage is about strength work.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -34,7 +35,7 @@ pub fn coverage(
         .collect();
     let exercises: BTreeSet<&str> = selection.iter().map(|s| s.exercise_id.as_str()).collect();
     for id in exercises {
-        let Some(ex) = lookup.exercise(id) else {
+        let Some(ex) = lookup.exercise(id).filter(|e| e.is_strength()) else {
             continue;
         };
         for m in &ex.muscles {
@@ -76,6 +77,20 @@ mod tests {
 
     fn of(c: &[MuscleCoverage], m: &str) -> Coverage {
         c.iter().find(|x| x.muscle_id == m).unwrap().coverage
+    }
+
+    #[test]
+    fn a_stretch_does_not_cover_the_muscle() {
+        let lib = Library {
+            catalog: ExerciseCatalog::bundled(),
+            custom: &[],
+        };
+        let c = coverage(
+            &[sel("hamstrings", "elevated-hamstring-stretch")],
+            AnatomyCatalog::bundled(),
+            &lib,
+        );
+        assert_eq!(of(&c, "hamstrings"), Coverage::None);
     }
 
     #[test]

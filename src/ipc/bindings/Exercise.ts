@@ -22,7 +22,11 @@ export type Exercise = { id: string, origin: ExerciseOrigin, name: LocalizedName
  * Alternative equipment sets: the exercise can be done with any one of them, and
  * each set lists everything it needs.
  */
-equipment: Array<Array<EquipmentKind>>, laterality: Laterality, load_type: LoadType, level: ExerciseLevel, tracking: Array<TrackingField>, prescription_kind: PrescriptionKind, muscles: Array<ExerciseMuscle>, description: string, technique: Array<string>, requirements: Array<string>, 
+equipment: Array<Array<EquipmentKind>>, laterality: Laterality, load_type: LoadType, level: ExerciseLevel, tracking: Array<TrackingField>, prescription_kind: PrescriptionKind, muscles: Array<ExerciseMuscle>, description: string, technique: Array<string>, 
+/**
+ * Short practical advice: the usual mistake, an easier version or when to do it.
+ */
+tips?: Array<string>, requirements: Array<string>, 
 /**
  * Execution images (catalog only). Empty when there is no licensed illustration.
  */

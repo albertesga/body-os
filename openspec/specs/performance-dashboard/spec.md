@@ -10,15 +10,15 @@ afirmar más precisión de la que tienen los datos guardados.
 ## Requirements
 
 ### Requirement: Rendimiento dentro de Progreso
-Progreso SHALL abrir con un resumen en lenguaje llano: ejercicios que suben, se mantienen o
-bajan, la evolución del elegido, una figura del cuerpo con los músculos entrenados o evaluados,
-los últimos entrenamientos con imagen y el primer consejo activo. El mapa con capa de rendimiento
-y los cinco paneles de dimensión SHALL estar en "Mi cuerpo". Todos los datos MUST salir de los
-registros guardados; sin datos, cada sección MUST decirlo o no mostrarse, sin valores de ejemplo.
+Progreso SHALL abrir con "Mis marcas" en lenguaje llano: qué ejercicios suben, se mantienen o bajan,
+la mejor marca de cada uno, el botón para apuntar otra y la evolución del elegido. Después SHALL
+mostrar una figura del cuerpo con los músculos entrenados o evaluados, los últimos entrenamientos con
+imagen y el primer consejo activo. El mapa con capa de rendimiento y los cinco paneles de dimensión
+SHALL estar en "Mi cuerpo". Todos los datos MUST salir de lo guardado, sin valores de ejemplo.
 
 #### Scenario: Primer uso sin datos
-- **WHEN** el usuario no ha registrado entrenamientos ni evaluaciones
-- **THEN** Progreso dice que aparecerá tras el primer entrenamiento, no dibuja ningún gráfico y "Mi cuerpo" muestra los cinco paneles con "falta por medir"
+- **WHEN** el usuario no ha registrado entrenamientos, marcas ni evaluaciones
+- **THEN** Progreso dice que aparecerá tras el primer entrenamiento o al apuntar una marca, ofrece las dos cosas, no dibuja ningún gráfico y "Mi cuerpo" muestra los cinco paneles con "falta por medir"
 
 #### Scenario: Datos reales
 - **WHEN** el usuario registró 74,2 kg de peso ayer
@@ -95,9 +95,9 @@ unidades ordinales o si el valor anterior es 0.
 - **THEN** la mejor marca aparece como "no aplica (sin sentido de mejora)"
 
 ### Requirement: Fuerza de entrenamiento separada de los tests
-En fuerza, la app SHALL mostrar además una tarjeta por ejercicio con e1RM de entrenamiento,
-etiquetada "entrenamiento · estimación", y MUST NOT mezclarla con el e1RM del test del mismo
-ejercicio ni con otros ejercicios.
+En fuerza, la app SHALL mostrar además una tarjeta por ejercicio con el e1RM de entrenamientos y
+marcas apuntadas, etiquetada "entrenamiento · estimación", y MUST NOT mezclarla con el e1RM del test
+del mismo ejercicio ni con otros ejercicios.
 
 #### Scenario: Press banca en test y entrenamiento
 - **WHEN** hay e1RM de test de press banca y e1RM de sesiones de press banca
@@ -163,7 +163,7 @@ no, MUST mostrar "sin dato de fiabilidad: no se sabe si supera el error".
 Métricas de sentido neutro sin objetivo MUST clasificarse como "cambio sin sentido de
 mejora" (sube o baja); con objetivo, el sentido lo marca el objetivo y la UI MUST decir
 "Hacia tu objetivo" o "Lejos de tu objetivo", nunca que la persona ha mejorado. El e1RM de
-entrenamiento MUST requerir 4 o más sesiones en el periodo; con menos, "sin datos
+entrenamiento MUST requerir 4 o más sesiones o marcas en el periodo; con menos, "sin datos
 suficientes".
 
 #### Scenario: Entrenamiento con pocas sesiones

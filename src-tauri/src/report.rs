@@ -33,7 +33,7 @@ use tauri::State;
 use ts_rs::TS;
 
 use crate::commands::{now_utc, AppState};
-use crate::dashboard::series_key;
+use crate::dashboard::{series_key, E1rmSource};
 use crate::error::AppError;
 
 /// Result of an export: the chosen file's name (never its folder), or None when the
@@ -46,6 +46,8 @@ pub struct ExportOutcome {
 
 const TRAINING_SUBSECTION: &str = "training-e1rm";
 const TRAINING_SUBSECTION_NAME: &str = "1RM estimado en entrenamiento";
+/// Origin of the values that come from a mark written by hand.
+const MARK_RECORD: &str = "exercise_mark";
 
 /// Local midnight of `date` as a UTC instant, for a zone `offset` minutes east.
 fn local_midnight_utc(date: CivilDate, offset: i32) -> String {
@@ -323,12 +325,15 @@ impl AppState {
             let pts: Vec<ReportPoint> = t
                 .points
                 .iter()
-                .map(|(p, session)| ReportPoint {
+                .map(|(p, source)| ReportPoint {
                     on: p.on.clone(),
                     at: p.at.clone(),
                     value: p.value,
                     estimated: true,
-                    record: format!("workout_e1rm:{session}:{}", t.exercise_id),
+                    record: match source {
+                        E1rmSource::Workout(id) => format!("workout_e1rm:{id}:{}", t.exercise_id),
+                        E1rmSource::Mark(id) => format!("{MARK_RECORD}:{id}:{}", t.exercise_id),
+                    },
                 })
                 .collect();
             let meta = SeriesMeta {
@@ -375,7 +380,11 @@ impl AppState {
                         p.record.split(':').nth(1).unwrap_or("").to_string(),
                     ),
                     CardSource::Training => (
-                        "workout_session",
+                        if p.record.starts_with(MARK_RECORD) {
+                            MARK_RECORD
+                        } else {
+                            "workout_session"
+                        },
                         p.record.split(':').nth(1).unwrap_or("").to_string(),
                     ),
                 };

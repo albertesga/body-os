@@ -19,7 +19,7 @@ function Item(props: { item: SummaryItem; cards: Cards; onOpen: (key: string) =>
   const towardTarget = card?.direction === "neutral";
   const why =
     training && i.trend?.recent_best != null && i.trend.earlier_best != null
-      ? `mejor 1RM estimado de las 3 últimas sesiones ${fmt(i.trend.recent_best, "kg", step)} frente a ${fmt(i.trend.earlier_best, "kg", step)} antes`
+      ? `mejor 1RM estimado de los 3 últimos registros ${fmt(i.trend.recent_best, "kg", step)} frente a ${fmt(i.trend.earlier_best, "kg", step)} antes`
       : span(i.from, i.to, i.display_unit, step);
   return (
     <li>
@@ -105,7 +105,7 @@ export function SummaryPanel(props: { summary: Summary; cards: Cards; onOpen: (k
       </div>
       <Fold summary="Cómo se decide cada lista">
         <p className="muted small">
-          Según la dirección del último cambio; en fuerza de entrenamiento, la mejor de las 3 últimas sesiones frente a la mejor anterior. Cada
+          Según la dirección del último cambio; en fuerza de entrenamiento, el mejor de los 3 últimos registros frente al mejor anterior. Cada
           elemento dice si el cambio supera el error de medición o si no hay dato de fiabilidad para saberlo. Peso, cintura y FC en reposo solo
           cuentan como mejora o empeoramiento respecto a un objetivo tuyo. «Cerca» es el 80 % o más del camino desde el valor al fijarlo: umbral de
           la app, sin referencia científica.

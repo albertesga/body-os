@@ -1,13 +1,12 @@
-// Progress: in plain words, what goes up, what stays and what goes down; the chosen
-// exercise over time, the body with what has been trained, one advice and the last workouts.
+// Progress: my marks and, in plain words, what goes up, what stays and what goes down; the
+// chosen exercise over time, the body with what has been trained, one advice and the last workouts.
 // Everything else is one click away.
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../ipc/api";
 import type { DashboardView } from "../../ipc/bindings/DashboardView";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { MetricCard } from "../../ipc/bindings/MetricCard";
 import type { RuleRecommendation } from "../../ipc/bindings/RuleRecommendation";
-import type { WorkoutSummary } from "../../ipc/bindings/WorkoutSummary";
 import { Crumb } from "../../app/Crumb";
 import { EmptyState } from "../../app/EmptyState";
 import type { ProgressView, Route } from "../../app/routes";
@@ -16,21 +15,20 @@ import { BodyFigure } from "../../shared/BodyFigure";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import type { Visual } from "../../shared/pictures";
 import { useLoad } from "../../shared/useLoad";
-import { zoneOf } from "../../shared/zones";
 import { AssessmentScreen } from "../assessment/AssessmentScreen";
 import { DashboardScreen } from "../dashboard/DashboardScreen";
-import { fmt } from "../dashboard/labels";
 import { muscleLabel } from "../exercises/labels";
-import { ProgressChart } from "../history/ProgressChart";
 import { HistoryScreen } from "../history/HistoryScreen";
 import { byName, WorkoutTile } from "../history/WorkoutTile";
+import { MarkLayer } from "../marks/MarkLayer";
+import { MyMarks } from "../marks/MyMarks";
+import { RemovedMark, type Removed } from "../marks/RemovedMark";
 import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { adviceTitle, detectedText } from "../recommendations/labels";
 import type { Navigate } from "../recommendations/RecommendationCard";
 import { RecommendationsScreen } from "../recommendations/RecommendationsScreen";
 import { useAdviceLook } from "../recommendations/useAdviceLook";
 import { ReportsScreen } from "../reports/ReportsScreen";
-import { ESTIMATE_NOTE } from "../workout/labels";
 
 const LINKS: { view: ProgressView; title: string; text: string }[] = [
   { view: "body", title: "Mi cuerpo", text: "Mapa de músculos y evolución de tus medidas" },
@@ -43,17 +41,8 @@ const LINKS: { view: ProgressView; title: string; text: string }[] = [
 const NO_ADVICE: RuleRecommendation[] = [];
 
 type Trend = "up" | "same" | "down" | "few";
-const TREND_TEXT: Record<Trend, string> = { up: "Sube", same: "Se mantiene", down: "Baja", few: "Aún hay pocos datos" };
 const ORDER: Trend[] = ["up", "same", "down", "few"];
 export type Lift = { card: MetricCard; trend: Trend };
-
-/** Trained lately without an estimated 1RM (bodyweight or by time): they have a chart of
- * their own but no trend, which is only computed for external loads. */
-export function otherExercises(recent: WorkoutSummary[], exercises: Exercise[], shown: Lift[]): Exercise[] {
-  const names = new Set(recent.flatMap((w) => w.exercises));
-  const taken = new Set(shown.map((l) => l.card.ref_id));
-  return exercises.filter((e) => names.has(e.name.es) && !taken.has(e.id));
-}
 
 /** Exercises with an estimated 1RM in the period, grouped as Rust classified them. */
 export function lifts(d: DashboardView): Lift[] {
@@ -78,26 +67,7 @@ export function trendSentence(all: Lift[]): string {
   };
   const parts = [...part("up", "Sube", "Suben"), ...part("same", "Se mantiene", "Se mantienen"), ...part("down", "Baja", "Bajan")];
   if (parts.length > 0) return parts.join(" ");
-  return all.length > 0 ? "Todavía hay pocas sesiones para saber si subes." : "Elige un ejercicio para ver cómo cambian tus repeticiones o tu tiempo.";
-}
-
-function LiftChart(props: { exerciseId: string }) {
-  const { exerciseId } = props;
-  const progress = useLoad(useCallback(() => api.getExerciseProgress(exerciseId, null), [exerciseId]));
-  const settings = useLoad(api.getTrainingSettings);
-  if (progress.error)
-    return (
-      <p className="banner banner-error" role="alert">
-        {progress.error}
-      </p>
-    );
-  if (!progress.data) return <p className="loading">Cargando…</p>;
-  return (
-    <>
-      <ProgressChart progress={progress.data} unit={settings.data?.weight_unit ?? "kg"} />
-      {progress.data.external_load && <p className="muted small">{ESTIMATE_NOTE}</p>}
-    </>
-  );
+  return all.length > 0 ? "Todavía hay pocos registros para saber si subes." : "Elige un ejercicio para ver cómo cambia.";
 }
 
 /** The body with what has been trained or measured, and by name what is still waiting. */
@@ -136,9 +106,12 @@ function AdviceButton(props: { rec: RuleRecommendation; look: Visual; text: stri
   );
 }
 
+const loadMarks = () => api.listExerciseMarks(null);
+
 function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOpenWorkout: (id: number) => void; onStartTraining: () => void }) {
   const { today } = props;
   const dashboard = useLoad(useCallback(() => api.getDashboard("three-months", false, today), [today]));
+  const marks = useLoad(loadMarks);
   const history = useLoad(useCallback(() => api.listWorkoutHistory({ from: null, to: null, exercise_id: null, limit: 6, offset: 0 }), []));
   const library = useLoad(api.getExerciseLibrary);
   const byId = useMemo(() => new Map<string, Exercise>((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
@@ -151,61 +124,91 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
   const lookOf = useAdviceLook(advice, byId, today);
   const first = advice[0];
   const [chosen, setChosen] = useState<string>();
-  const all = dashboard.data ? lifts(dashboard.data) : [];
+  const [writing, setWriting] = useState(false);
+  const [removed, setRemoved] = useState<Removed>();
+  const [refresh, setRefresh] = useState(0);
   const recent = history.data?.items ?? [];
-  const others = dashboard.data ? otherExercises(recent, library.data?.exercises ?? [], all) : [];
-  const shown = chosen ?? all[0]?.card.ref_id ?? others[0]?.id;
-  const nothingYet = dashboard.data !== undefined && history.data !== undefined && all.length === 0 && history.data.total === 0;
+  const nothingYet = marks.data !== undefined && history.data !== undefined && marks.data.length === 0 && history.data.total === 0;
+  const reload = () => {
+    marks.reload();
+    dashboard.reload();
+  };
+  const changedHere = () => {
+    setRemoved(undefined);
+    setRefresh((n) => n + 1);
+    reload();
+  };
+  // The button of the empty screen goes away with it: the title takes the focus.
+  const title = useRef<HTMLHeadingElement>(null);
+  const wasEmpty = useRef(false);
+  useEffect(() => {
+    if (wasEmpty.current && !nothingYet) title.current?.focus();
+    wasEmpty.current = nothingYet;
+  }, [nothingYet]);
 
   return (
     <main className="page page-pad">
       <header className="page-head">
-        <h1>Tu progreso</h1>
+        <h1 ref={title} tabIndex={-1}>
+          Tu progreso
+        </h1>
+        {!nothingYet && (
+          <button type="button" className="btn btn-primary" onClick={() => setWriting(true)}>
+            Apuntar marca
+          </button>
+        )}
       </header>
+      {removed && (
+        <RemovedMark
+          key={removed.mark.id}
+          removed={removed}
+          onRestored={() => {
+            setChosen(removed.mark.exercise_id);
+            changedHere();
+            title.current?.focus();
+          }}
+        />
+      )}
       {nothingYet ? (
-        <EmptyState title="Aquí verás si vas a más" action={{ label: "Ir a la sesión de hoy", onClick: props.onStartTraining }} exercise={byId.get("barbell-back-squat")}>
-          Aparecerá después de tu primer entrenamiento.
+        <EmptyState
+          title="Aquí verás si vas a más"
+          action={{ label: "Apuntar una marca", onClick: () => setWriting(true) }}
+          other={{ label: "Ir a la sesión de hoy", onClick: props.onStartTraining }}
+          exercise={byId.get("barbell-back-squat")}
+        >
+          Empieza por una marca que ya tengas. Con cada entrenamiento se irán sumando solas.
         </EmptyState>
       ) : (
         <>
-          {dashboard.error && (
+          {(marks.error ?? dashboard.error) && (
             <p className="banner banner-error" role="alert">
-              {dashboard.error}
+              {marks.error ?? dashboard.error}
             </p>
           )}
-          {dashboard.data && (
-            <div className="progress-top">
-              <section aria-labelledby="lifts-title">
-                <h2 id="lifts-title">Tus ejercicios, en los últimos 3 meses</h2>
-                <p className="lead">{trendSentence(all)}</p>
-                {all.length + others.length > 0 && (
-                  <div className="lift-tabs" role="group" aria-label="Elige un ejercicio">
-                    {all.map((l) => {
-                      const e = byId.get(l.card.ref_id);
-                      return (
-                        <button key={l.card.key} type="button" data-zone={e && zoneOf(e)} aria-pressed={l.card.ref_id === shown} onClick={() => setChosen(l.card.ref_id)}>
-                          {e && <ExerciseArt exercise={e} decorative />}
-                          <span>{l.card.name}</span>
-                          <span className="small">1RM estimado</span>
-                          <span className="display">≈ {fmt(l.card.current?.value, l.card.display_unit, l.card.display_step_si)}</span>
-                          <span className="small">{TREND_TEXT[l.trend]}</span>
-                        </button>
-                      );
-                    })}
-                    {others.map((e) => (
-                      <button key={e.id} type="button" data-zone={zoneOf(e)} aria-pressed={e.id === shown} onClick={() => setChosen(e.id)}>
-                        <ExerciseArt exercise={e} decorative />
-                        <span>{e.name.es}</span>
-                        <span className="small">Ver su evolución</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-                {shown && <LiftChart key={shown} exerciseId={shown} />}
-              </section>
-              <BodyPanel regions={dashboard.data.regions} onOpen={() => props.onOpen("body")} />
-            </div>
-          )}
+          <div className="progress-top">
+            <section aria-labelledby="marks-title">
+              <h2 id="marks-title">Mis marcas</h2>
+              {marks.data && library.data && marks.data.length === 0 && <p>Aún no tienes ninguna. Apunta la primera o registra un entrenamiento.</p>}
+              {marks.data && library.data && marks.data.length > 0 && (
+                <MyMarks
+                  marks={marks.data}
+                  byId={byId}
+                  unit={settings.data?.weight_unit ?? "kg"}
+                  today={today}
+                  sentence={dashboard.data ? trendSentence(lifts(dashboard.data)) : ""}
+                  chosen={chosen}
+                  onChoose={setChosen}
+                  refreshKey={refresh}
+                  onChanged={() => {
+                    setRemoved(undefined);
+                    reload();
+                  }}
+                  onRemoved={setRemoved}
+                />
+              )}
+            </section>
+            {dashboard.data && <BodyPanel regions={dashboard.data.regions} onOpen={() => props.onOpen("body")} />}
+          </div>
           {first && (
             <section aria-labelledby="advice-title">
               <h2 id="advice-title">Un consejo para ti</h2>
@@ -245,6 +248,18 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
           ))}
         </ul>
       </section>
+      {writing && (
+        <MarkLayer
+          byId={byId}
+          today={today}
+          onSaved={(m) => {
+            setWriting(false);
+            setChosen(m.exercise_id);
+            changedHere();
+          }}
+          onClose={() => setWriting(false)}
+        />
+      )}
     </main>
   );
 }

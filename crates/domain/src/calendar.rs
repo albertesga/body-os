@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::civil_date::CivilDate;
+use crate::exercise::PrescriptionKind;
 use crate::profile::Weekday;
 use crate::ValidationError;
 
@@ -144,13 +145,10 @@ pub fn validate_activity(
             })?;
             Ok((Some(id), name))
         }
-        (EntryKind::Strength, None) => Err(ValidationError::new(
-            "routine_id",
-            "Elige una rutina de fuerza.",
-        )),
+        (EntryKind::Strength, None) => Err(ValidationError::new("routine_id", "Elige una rutina.")),
         (_, Some(_)) => Err(ValidationError::new(
             "routine_id",
-            "Solo las sesiones de fuerza llevan rutina.",
+            "Ese tipo de actividad no lleva rutina.",
         )),
         (EntryKind::Rest, None) => Ok((
             None,
@@ -264,10 +262,30 @@ pub fn expand_pattern(pattern: &[PatternSlot], from: CivilDate) -> Vec<(CivilDat
     out
 }
 
-pub fn week_summary(week_start: CivilDate, entries: &[CalendarEntry]) -> WeekSummary {
+/// Whether a routine counts as a strength session of the week: at least half of its
+/// exercises are neither mobility nor plyometrics. An exercise that is no longer in the
+/// library (`None`) counts as strength. Product criterion, not a scientific threshold.
+pub fn counts_as_strength(kinds: impl IntoIterator<Item = Option<PrescriptionKind>>) -> bool {
+    let (mut strength, mut other) = (0, 0);
+    for k in kinds {
+        match k {
+            Some(PrescriptionKind::Mobility | PrescriptionKind::Plyometric) => other += 1,
+            _ => strength += 1,
+        }
+    }
+    strength >= other
+}
+
+/// `is_strength` says which entries with a routine count (see [`counts_as_strength`]).
+pub fn week_summary(
+    week_start: CivilDate,
+    entries: &[CalendarEntry],
+    is_strength: &dyn Fn(&CalendarEntry) -> bool,
+) -> WeekSummary {
     let end = week_start.add_days(7);
     let in_week = entries.iter().filter(|e| {
         e.kind == EntryKind::Strength
+            && is_strength(e)
             && e.status != EntryStatus::Skipped
             && CivilDate::parse(&e.date).is_some_and(|d| d >= week_start && d < end)
     });
@@ -287,7 +305,7 @@ pub fn week_summary(week_start: CivilDate, entries: &[CalendarEntry]) -> WeekSum
     }
 }
 
-/// Next pending strength session on or after `today`.
+/// Next pending session with a routine on or after `today`.
 pub fn next_session(entries: &[CalendarEntry], today: CivilDate) -> Option<&CalendarEntry> {
     entries
         .iter()
@@ -310,8 +328,12 @@ pub fn needs_confirmation(
     entries: &[CalendarEntry],
     entry: &CalendarEntry,
     change: EntryChange,
+    is_strength: &dyn Fn(&CalendarEntry) -> bool,
 ) -> bool {
-    if entry.kind != EntryKind::Strength || entry.status == EntryStatus::Skipped {
+    if entry.kind != EntryKind::Strength
+        || entry.status == EntryStatus::Skipped
+        || !is_strength(entry)
+    {
         return false;
     }
     let Some(date) = CivilDate::parse(&entry.date) else {
@@ -328,7 +350,7 @@ pub fn needs_confirmation(
         .filter(|e| e.id != entry.id)
         .cloned()
         .collect();
-    week_summary(week, &after).below_minimum
+    week_summary(week, &after, is_strength).below_minimum
 }
 
 /// Completed sessions stay where they happened.
@@ -424,7 +446,7 @@ mod tests {
             entry(2, "2026-12-10", EntryKind::Strength, EntryStatus::Pending),
             entry(3, "2026-12-08", EntryKind::Sport, EntryStatus::Pending),
         ];
-        let w = week_summary(d("2026-12-07"), &es);
+        let w = week_summary(d("2026-12-07"), &es, &|_| true);
         assert_eq!(
             (w.strength_planned, w.strength_completed, w.below_minimum),
             (2, 1, false)
@@ -439,20 +461,67 @@ mod tests {
             entry(1, "2026-12-07", EntryKind::Strength, EntryStatus::Pending),
             entry(2, "2026-12-09", EntryKind::Strength, EntryStatus::Pending),
         ];
-        assert!(needs_confirmation(&es, &es[0], EntryChange::Skip));
-        assert!(needs_confirmation(&es, &es[0], EntryChange::Delete));
+        assert!(needs_confirmation(&es, &es[0], EntryChange::Skip, &|_| {
+            true
+        }));
         assert!(needs_confirmation(
             &es,
             &es[0],
-            EntryChange::Move(d("2026-12-14"))
+            EntryChange::Delete,
+            &|_| true
+        ));
+        assert!(needs_confirmation(
+            &es,
+            &es[0],
+            EntryChange::Move(d("2026-12-14")),
+            &|_| true
         ));
         assert!(!needs_confirmation(
             &es,
             &es[0],
-            EntryChange::Move(d("2026-12-11"))
+            EntryChange::Move(d("2026-12-11")),
+            &|_| true
         ));
         let sport = entry(3, "2026-12-08", EntryKind::Sport, EntryStatus::Pending);
-        assert!(!needs_confirmation(&es, &sport, EntryChange::Delete));
+        assert!(!needs_confirmation(
+            &es,
+            &sport,
+            EntryChange::Delete,
+            &|_| true
+        ));
+    }
+
+    #[test]
+    fn a_mobility_routine_is_not_a_strength_session() {
+        use PrescriptionKind::*;
+        assert!(counts_as_strength([Some(CompoundFree), Some(Isolation)]));
+        // Half and half still counts; more jumps and stretches than lifts does not.
+        assert!(counts_as_strength([Some(Isometric), Some(Mobility)]));
+        assert!(!counts_as_strength([
+            Some(Compound),
+            Some(Mobility),
+            Some(Plyometric)
+        ]));
+        assert!(counts_as_strength([None]));
+        let es = vec![
+            entry(1, "2026-12-07", EntryKind::Strength, EntryStatus::Pending),
+            entry(2, "2026-12-09", EntryKind::Strength, EntryStatus::Pending),
+        ];
+        let only_first = |e: &CalendarEntry| e.id == 1;
+        let w = week_summary(d("2026-12-07"), &es, &only_first);
+        assert_eq!((w.strength_planned, w.below_minimum), (1, true));
+        assert!(!needs_confirmation(
+            &es,
+            &es[1],
+            EntryChange::Delete,
+            &only_first
+        ));
+        assert!(needs_confirmation(
+            &es,
+            &es[0],
+            EntryChange::Delete,
+            &only_first
+        ));
     }
 
     #[test]

@@ -29,7 +29,7 @@ usa ese prefijo y actualizarlo no toca datos del usuario.
     { "muscle_id": "quadriceps", "participation": "primary", "function": "Extiende la rodilla." },
     { "muscle_id": "erector-spinae", "participation": "stabilizer", "function": "Mantiene la columna neutra." }
   ],
-  "description": "…", "technique": ["…"], "requirements": ["…"],
+  "description": "…", "technique": ["…"], "tips": ["…"], "requirements": ["…"],
   "progressions": ["barbell-front-squat"], "regressions": ["bodyweight-squat"], "variants": [],
   "source": { "id": "nsca-etm-4", "locator": "5.7" }
 }
@@ -41,8 +41,18 @@ usa ese prefijo y actualizarlo no toca datos del usuario.
   técnica NSCA, nunca por amplitud EMG: la sEMG no mide activación ni predice hipertrofia
   (Vigotsky et al. 2018). Ante la duda, `secondary`. Un músculo, una sola participación.
 - `prescription_kind`: `compound-free` (multiarticular con peso libre y alta demanda
-  técnica), `compound`, `isolation`, `isometric` (se mide en segundos). La prescripción
-  orientativa por objetivo vive en Rust (`crates/domain`), no en la ficha.
+  técnica), `compound`, `isolation`, `isometric` (se mide en segundos), `mobility` (estirar o
+  ganar recorrido) y `plyometric` (saltos, lanzamientos y desplazamientos explosivos). Los dos
+  últimos no llevan RIR, no cuentan como series de fuerza (volumen, cobertura ni propuestas) y
+  se miden en segundos **o** en repeticiones, nunca en ambos. La prescripción orientativa vive
+  en Rust (`crates/domain`), no en la ficha.
+- En `mobility`, `participation` dice qué se estira o se mueve (`primary`) y qué sostiene la
+  postura (`stabilizer`), no qué músculo hace la fuerza.
+- `tips`: consejos cortos y prácticos (el error típico, cómo hacerlo más fácil, cuándo).
+  Obligatorios (2 o más) en `mobility` y `plyometric`; se ven siempre, sin desplegar.
+- `plyometric` lleva `only_on_request: true`: solo sale si el usuario lo busca o lo elige.
+- Toda ficha del catálogo lleva al menos una imagen (`media`). Si ninguna fuente con licencia la
+  tiene, se dibuja con `scripts/exercise-media/figures.py` y `poses.py`.
 - `source`: `{ id, locator }` con `id` en `sources` del catálogo, o `null` (la UI muestra
   "Sin fuente verificada").
 - `progressions`, `regressions`, `variants`: ids existentes del catálogo.
@@ -54,7 +64,7 @@ Reglas del esquema:
   - `pattern`: squat, hinge, lunge, horizontal-push, vertical-push, horizontal-pull,
     trunk-flexion, anti-lateral-flexion,
     vertical-pull, carry, rotation, anti-rotation, anti-extension, isolation-upper,
-    isolation-lower, locomotion, cardio-machine, mobility.
+    isolation-lower, locomotion, cardio-machine, mobility, jump.
   - `equipment`: bodyweight, barbell, dumbbell, kettlebell, cable, machine, band,
     smith, rack, bench, pull-up-bar, dip-bars, medicine-ball, plyo-box, trx, sled, bike,
     rower, treadmill, other. El perfil de usuario añade `full-gym` (gimnasio completo), que
@@ -65,7 +75,7 @@ Reglas del esquema:
   - `tracking`: subconjunto de load_kg, reps, rir, rpe, duration_s, distance_m,
     heart_rate_bpm, side.
   - `participation`: primary, secondary, stabilizer.
-  - `prescription_kind`: compound-free, compound, isolation, isometric.
+  - `prescription_kind`: compound-free, compound, isolation, isometric, mobility, plyometric.
 - Músculos: usar la lista de [muscles.md](muscles.md). Un músculo solo es `primary` si es motor
   principal del patrón según la fuente; ante la duda, `secondary`.
 - Unidades internas SI (kg, m, s). La UI convierte a lb/mi.
