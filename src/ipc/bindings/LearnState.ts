@@ -15,4 +15,8 @@ domains: Array<LearnDomain>,
 /**
  * The answers, or what the setup proposes.
  */
-settings: StudySettings | null, };
+settings: StudySettings | null, 
+/**
+ * Length of a session that fits the daily minutes; it can be changed when starting.
+ */
+session_minutes: number, };

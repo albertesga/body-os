@@ -2,6 +2,7 @@
 
 use body_os_learn::db::profile as repo;
 use body_os_learn::db::review::{get_settings, update_settings};
+use body_os_learn::domain::lesson::default_minutes;
 use body_os_learn::domain::profile::{SaveProfileInput, STEP_SUMMARY};
 use body_os_learn::domain::review::Settings as ReviewSettings;
 use body_os_learn::domain::study_settings::{apply, settings_of, StudySettings};
@@ -44,6 +45,8 @@ pub struct LearnState {
     pub domains: Vec<LearnDomain>,
     /// The answers, or what the setup proposes.
     pub settings: Option<StudySettings>,
+    /// Length of a session that fits the daily minutes; it can be changed when starting.
+    pub session_minutes: u32,
 }
 
 pub(super) fn is_set_up(c: &Connection) -> EngineResult<bool> {
@@ -70,6 +73,7 @@ impl AppState {
             adoptable: false,
             domains: vec![],
             settings: None,
+            session_minutes: default_minutes(0),
         };
         let p = match self.learn(|c| repo::load(c)) {
             Ok(p) => p,
@@ -80,6 +84,7 @@ impl AppState {
             Err(e) => return Err(e),
         };
         let settings = settings_of(&p.data);
+        out.session_minutes = default_minutes(i64::from(settings.daily_minutes));
         if p.onboarding_completed_at.is_some() {
             out.status = LearnStatus::Ready;
             out.settings = Some(settings);
@@ -230,6 +235,7 @@ mod tests {
         let st = s.learn_save_settings(&answers(), true).unwrap();
         assert_eq!(st.status, LearnStatus::Ready);
         assert_eq!(st.settings, Some(answers()));
+        assert_eq!(st.session_minutes, 12, "la más cercana a un cuarto de hora");
         let weekly: Vec<u32> = s
             .learn(|c| Ok(repo::load(c)?.data.domain_configs))
             .unwrap()
