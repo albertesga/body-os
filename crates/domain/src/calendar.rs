@@ -93,7 +93,7 @@ pub struct WeekSummary {
     pub below_minimum: bool,
 }
 
-fn title_ok(t: &str) -> Result<String, ValidationError> {
+pub(crate) fn title_ok(t: &str) -> Result<String, ValidationError> {
     let t = t.trim();
     let n = t.chars().count();
     if n == 0 || n > TITLE_MAX_CHARS {

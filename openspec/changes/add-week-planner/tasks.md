@@ -1,15 +1,15 @@
 ## 1. Dominio y datos
 
-- [ ] 1.1 `crates/domain/src/week.rs`: isla, tema, paleta, validaciones y minutos por tema, con tests
-- [ ] 1.2 Propuesta de semana determinista, con tests de huecos, pasado, día propio y sin sitio
-- [ ] 1.3 Migración 0015 y repositorio `week.rs`, con tests de migración desde la 14, enlace único y borrado en cascada
+- [x] 1.1 `crates/domain/src/week.rs`: isla, tema, paleta, validaciones y minutos por tema, con tests
+- [x] 1.2 Propuesta de semana determinista, con tests de huecos, pasado, día propio y sin sitio
+- [x] 1.3 Migración 0015 y repositorio `week.rs`, con tests de migración desde la 14, enlace único y borrado en cascada
 
 ## 2. Comandos
 
-- [ ] 2.1 `get_week`, `save_island` y `delete_island`, con permisos y tests
-- [ ] 2.2 Mover una isla enlazada y su sesión en una transacción, desde Semana y desde Plan, con tests cruzados
-- [ ] 2.3 `propose_week`, `apply_week_proposal` y `copy_week`, con tests
-- [ ] 2.4 `save_theme` y `set_theme_archived`, con tests
+- [x] 2.1 `get_week`, `save_island` y `delete_island`, con permisos y tests
+- [x] 2.2 Mover una isla enlazada y su sesión en una transacción, desde Semana y desde Plan, con tests cruzados
+- [x] 2.3 `propose_week`, `apply_week_proposal` y `copy_week`, con tests
+- [x] 2.4 `save_theme` y `set_theme_archived`, con tests
 
 ## 3. Interfaz
 

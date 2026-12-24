@@ -106,6 +106,21 @@ fn expand(
     Ok(())
 }
 
+/// Date change of an entry that is not completed. Its island follows at the same hour.
+pub(crate) fn move_entry(tx: &Transaction<'_>, id: u32, date: CivilDate, now: &str) -> Result<()> {
+    let moved = tx.execute(
+        "UPDATE calendar_entry SET date = ?2, moved_manually = 1, updated_at = ?3 WHERE id = ?1 AND status <> 'completed'",
+        params![id, date.to_string(), now],
+    )?;
+    if moved == 1 {
+        tx.execute(
+            "UPDATE plan_island SET date = ?2, updated_at = ?3 WHERE calendar_entry_id = ?1",
+            params![id, date.to_string(), now],
+        )?;
+    }
+    Ok(())
+}
+
 /// Last day materialized: Sunday of the 12th week after today's week.
 fn horizon_for(today: CivilDate) -> CivilDate {
     today.week_start().add_days(7 * (HORIZON_WEEKS + 1) - 1)
@@ -161,11 +176,32 @@ impl Db {
                 params![iso(s.weekday), pos as u32, s.kind.as_id(), s.routine_id, s.title, s.duration_s],
             )?;
         }
+        // Regenerating replaces the entries, and deleting one deletes its island. The hour
+        // the user gave a session is kept for the equivalent new one (same day, kind,
+        // routine and, for the rest, title).
+        tx.execute_batch(
+            "CREATE TEMP TABLE kept_island AS
+               SELECT i.*, e.kind AS e_kind, e.routine_id AS e_routine, e.title AS e_title
+               FROM plan_island i JOIN calendar_entry e ON e.id = i.calendar_entry_id",
+        )?;
         tx.execute(
             "DELETE FROM calendar_entry WHERE from_pattern = 1 AND moved_manually = 0 AND status = 'pending' AND date >= ?1 AND NOT EXISTS (SELECT 1 FROM workout_session w WHERE w.calendar_entry_id = calendar_entry.id)",
             [today.to_string()],
         )?;
         expand(&tx, slots, today, horizon_for(today), now)?;
+        tx.execute(
+            "INSERT INTO plan_island (id, date, start_min, duration_min, theme_id, note, calendar_entry_id, created_at, updated_at)
+             SELECT k.id, k.date, k.start_min, k.duration_min, k.theme_id, k.note, min(e.id), k.created_at, ?1
+             FROM kept_island k
+             JOIN calendar_entry e ON e.date = k.date AND e.kind = k.e_kind AND e.routine_id IS k.e_routine
+               AND (e.kind = 'strength' OR e.title = k.e_title) AND e.status = 'pending' AND e.from_pattern = 1
+             WHERE NOT EXISTS (SELECT 1 FROM plan_island p WHERE p.id = k.id)
+               AND NOT EXISTS (SELECT 1 FROM plan_island p WHERE p.calendar_entry_id = e.id)
+             GROUP BY k.id
+             ON CONFLICT (calendar_entry_id) DO NOTHING",
+            [now],
+        )?;
+        tx.execute_batch("DROP TABLE kept_island")?;
         tx.commit()?;
         Ok(())
     }
@@ -238,11 +274,12 @@ impl Db {
         Ok(conn.last_insert_rowid() as u32)
     }
 
+    /// Moves the entry and, if it has one, its island of the week at the same hour.
     pub fn move_calendar_entry(&self, id: u32, date: CivilDate, now: &str) -> Result<()> {
-        self.conn().execute(
-            "UPDATE calendar_entry SET date = ?2, moved_manually = 1, updated_at = ?3 WHERE id = ?1 AND status <> 'completed'",
-            params![id, date.to_string(), now],
-        )?;
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        move_entry(&tx, id, date, now)?;
+        tx.commit()?;
         Ok(())
     }
 
