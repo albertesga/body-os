@@ -41,7 +41,7 @@ pub fn derive_salt_sodium(nutrients: &mut Vec<NutrientValue>) {
 /// Valor por ración → por 100 (g o ml). `serving` en la misma unidad que la base.
 pub fn per_100(value_per_serving: f64, serving: f64) -> Option<f64> {
     (serving.is_finite() && serving > 0.0 && value_per_serving.is_finite())
-        .then(|| value_per_serving * 100.0 / serving)
+        .then_some(value_per_serving * 100.0 / serving)
 }
 
 #[cfg(test)]

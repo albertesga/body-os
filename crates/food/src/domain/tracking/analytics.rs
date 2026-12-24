@@ -251,7 +251,7 @@ pub fn adherence(days: &[DayPoint], tolerance_pct: f64) -> Vec<Adherence> {
                 days_within: within,
                 days_under: under,
                 days_over: over,
-                pct_within: (n > 0).then(|| within as f64 / n as f64 * 100.0),
+                pct_within: (n > 0).then_some(within as f64 / n as f64 * 100.0),
             }
         })
         .collect()

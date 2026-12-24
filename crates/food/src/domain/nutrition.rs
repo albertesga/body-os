@@ -305,7 +305,7 @@ pub fn energy_distribution(
     let ck = carbs_g.max(0.0) * KCAL_PER_G_CARBS;
     let fk = fat_g.max(0.0) * KCAL_PER_G_FAT;
     let total = pk + ck + fk;
-    let pct = |k: f64| (total > 0.0).then(|| k / total * 100.0);
+    let pct = |k: f64| (total > 0.0).then_some(k / total * 100.0);
     EnergyDistribution {
         protein: MacroEnergy {
             grams: protein_g,

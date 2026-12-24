@@ -564,7 +564,7 @@ fn deviations(d: &DayPoint) -> Vec<Deviation> {
                 let diff = v - t;
                 (
                     Some(diff),
-                    (t > 0.0).then(|| diff / t * 100.0),
+                    (t > 0.0).then_some(diff / t * 100.0),
                     DeviationStatus::Ok,
                 )
             };
