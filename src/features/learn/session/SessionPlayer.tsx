@@ -212,7 +212,7 @@ function Steps({ steps, at }: { steps: Step[]; at: number }) {
   }, [steps]);
   const now = steps[at]?.phase;
   return (
-    <div className="steps">
+    <div className="ses-steps">
       <ol aria-label="Partes de la sesión">
         {parts.map(({ phase, of }) => (
           <li key={phase} aria-current={parts.length > 1 && phase === now ? "step" : undefined}>
