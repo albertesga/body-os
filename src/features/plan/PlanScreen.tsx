@@ -20,6 +20,7 @@ export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
 
   const onChanged = useCallback(() => setVersion((v) => v + 1), []);
+  const onWeekChanged = useCallback(() => setRoutineVersion((v) => v + 1), []);
   const start = async (input: StartWorkout) => {
     try {
       props.onStarted(await api.startWorkout(input, props.today));
@@ -39,7 +40,7 @@ export function PlanScreen(props: { today: string; onStarted: (w: WorkoutView) =
         today={props.today}
         refreshKey={version}
         byId={byId}
-        onRoutineChanged={() => setRoutineVersion((v) => v + 1)}
+        onChanged={onWeekChanged}
         onStartWorkout={(entry_id) => void start({ type: "calendar_entry", entry_id })}
         onOpenWorkout={props.onOpenWorkout}
       />

@@ -2,7 +2,7 @@
 
 ### Requirement: Hoy sigue lo que haya cambiado en el día
 Si los ejercicios de la sesión de hoy se cambiaron solo para ese día, Hoy SHALL mostrar esos ejercicios y su
-duración estimada. Un día sin sesión pero con otra actividad SHALL nombrarla y mostrar su dibujo si lo tiene.
+duración estimada. Con rutinas creadas, un día sin sesión pero con otra actividad SHALL nombrarla y mostrar su dibujo si lo tiene.
 
 #### Scenario: Sesión cambiada
 - **WHEN** la sesión de hoy se cambió para llevar solo dos ejercicios

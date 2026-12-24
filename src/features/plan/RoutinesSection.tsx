@@ -103,7 +103,7 @@ export function RoutinesSection(props: {
   today?: string;
   onStart?: (routineId: number) => void;
   onOpenExercise?: (id: string) => void;
-  /** Changes when a routine is changed elsewhere in the screen. */
+  /** Grows when the week or a routine is changed elsewhere in the screen. */
   refreshKey?: number;
   /** Sessions were created, edited or archived. */
   onChanged?: () => void;
@@ -375,7 +375,7 @@ export function RoutinesSection(props: {
           <p className="muted">
             Objetivo principal: {GOAL_LABELS[plan.goal] ?? "salud (tabla general)"}. {FULL_BODY_NOTE}
           </p>
-          <VolumePanel catalog={props.catalog} today={today} refreshKey={refresh} />
+          <VolumePanel catalog={props.catalog} today={today} refreshKey={refresh + (props.refreshKey ?? 0)} />
         </details>
       )}
 

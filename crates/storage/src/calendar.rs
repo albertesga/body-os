@@ -73,8 +73,8 @@ fn pattern_title(tx: &Transaction<'_>, s: &PatternSlot) -> Result<String> {
 
 /// Inserts pattern occurrences from `from` (inclusive) that are not there yet, and
 /// records the horizon. An occurrence exists if an entry came from the pattern on
-/// that date with the same kind, routine and title, wherever it was moved since, or if
-/// it was removed by hand from that date.
+/// that date with the same kind, routine and title, wherever it was moved since; if that
+/// date already has the same activity, put by hand; or if it was removed by hand.
 fn expand(
     tx: &Transaction<'_>,
     pattern: &[PatternSlot],
@@ -89,7 +89,7 @@ fn expand(
         let title = pattern_title(tx, &slot)?;
         let d = date.to_string();
         let exists: bool = tx.query_row(
-            "SELECT EXISTS (SELECT 1 FROM calendar_entry WHERE from_pattern = 1 AND pattern_date = ?1
+            "SELECT EXISTS (SELECT 1 FROM calendar_entry WHERE (date = ?1 OR (from_pattern = 1 AND pattern_date = ?1))
                AND kind = ?2 AND routine_id IS ?3 AND (kind = 'strength' OR title = ?4))
              OR EXISTS (SELECT 1 FROM calendar_pattern_skip WHERE pattern_date = ?1
                AND kind = ?2 AND routine_id IS ?3 AND (kind = 'strength' OR title = ?4))",
@@ -273,6 +273,12 @@ impl Db {
         now: &str,
     ) -> Result<u32> {
         let conn = self.conn();
+        // Put back by hand: it is no longer something removed from that day.
+        conn.execute(
+            "DELETE FROM calendar_pattern_skip WHERE pattern_date = ?1 AND kind = ?2 AND routine_id IS ?3
+               AND (kind = 'strength' OR title = ?4)",
+            params![date.to_string(), kind.as_id(), routine_id, title],
+        )?;
         conn.execute(
             "INSERT INTO calendar_entry (date, kind, routine_id, title, planned_duration_s, status, from_pattern,
                moved_manually, note, created_at, updated_at)
@@ -382,8 +388,8 @@ impl Db {
     }
 
     /// Takes an archived routine out of the weekly pattern and drops its future
-    /// pending sessions that came from the pattern and were not moved by hand.
-    /// Completed, skipped and manually placed entries are kept.
+    /// pending sessions that came from the pattern and were not touched by hand.
+    /// Completed, skipped, moved, changed and manually placed entries are kept.
     pub fn remove_routine_from_pattern(&self, routine_id: u32, today: CivilDate) -> Result<()> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
@@ -393,8 +399,13 @@ impl Db {
         )?;
         tx.execute(
             "DELETE FROM calendar_entry WHERE routine_id = ?1 AND from_pattern = 1 AND moved_manually = 0
-               AND status = 'pending' AND date >= ?2 AND NOT EXISTS (SELECT 1 FROM workout_session w WHERE w.calendar_entry_id = calendar_entry.id)",
+               AND status = 'pending' AND date >= ?2 AND NOT EXISTS (SELECT 1 FROM workout_session w WHERE w.calendar_entry_id = calendar_entry.id)
+               AND NOT EXISTS (SELECT 1 FROM calendar_entry_item i WHERE i.entry_id = calendar_entry.id)",
             params![routine_id, today.to_string()],
+        )?;
+        tx.execute(
+            "DELETE FROM calendar_pattern_skip WHERE routine_id = ?1",
+            [routine_id],
         )?;
         tx.commit()?;
         Ok(())
@@ -724,6 +735,87 @@ mod tests {
         assert!(titles(&db, "2026-12-15").is_empty());
         db.save_weekly_pattern(&p, today, "t").unwrap();
         assert_eq!(titles(&db, "2026-12-08"), ["Pádel"]);
+    }
+
+    /// The natural way: padel put on this Tuesday, then on every Tuesday.
+    #[test]
+    fn a_day_never_gets_the_same_activity_twice() {
+        let (db, a, _) = setup();
+        let today = d("2026-12-07");
+        let by_hand = |day: &str| {
+            db.insert_calendar_entry(
+                d(day),
+                EntryKind::Sport,
+                None,
+                "Pádel",
+                Some(3600),
+                None,
+                "t",
+            )
+            .unwrap()
+        };
+        by_hand("2026-12-08");
+        db.save_weekly_pattern(&[padel(Weekday::Tuesday)], today, "t")
+            .unwrap();
+        assert_eq!(titles(&db, "2026-12-08"), ["Pádel"]);
+        assert_eq!(titles(&db, "2026-12-15"), ["Pádel"]);
+
+        // Removed and put back by hand, and then the typical week is saved again.
+        let next = db
+            .calendar_entries(d("2026-12-15"), d("2026-12-16"))
+            .unwrap()[0]
+            .id;
+        assert!(db.delete_calendar_entry(next).unwrap());
+        let again = by_hand("2026-12-15");
+        db.save_weekly_pattern(
+            &[padel(Weekday::Tuesday), strength(Weekday::Monday, a)],
+            today,
+            "t",
+        )
+        .unwrap();
+        assert_eq!(titles(&db, "2026-12-15"), ["Pádel"]);
+        // It was not left as "removed": without the one put by hand, the pattern's comes.
+        assert!(db.delete_calendar_entry(again).unwrap());
+        db.save_weekly_pattern(&[padel(Weekday::Tuesday)], today, "t")
+            .unwrap();
+        assert_eq!(titles(&db, "2026-12-15"), ["Pádel"]);
+
+        // Moved by hand to Thursday, and then every week on Thursday.
+        let this = db
+            .calendar_entries(d("2026-12-22"), d("2026-12-23"))
+            .unwrap()[0]
+            .id;
+        db.move_calendar_entry(this, d("2026-12-24"), "t").unwrap();
+        db.save_weekly_pattern(&[padel(Weekday::Thursday)], today, "t")
+            .unwrap();
+        assert_eq!(titles(&db, "2026-12-24"), ["Pádel"]);
+        assert!(titles(&db, "2026-12-22").is_empty());
+    }
+
+    #[test]
+    fn archiving_forgets_what_was_removed_and_keeps_what_was_changed() {
+        let (db, a, _) = setup();
+        let today = d("2026-12-07");
+        let p = [strength(Weekday::Monday, a)];
+        db.save_weekly_pattern(&p, today, "t").unwrap();
+        let monday = |from: &str| {
+            db.calendar_entries(d(from), d(from).add_days(1))
+                .unwrap()
+                .into_iter()
+                .map(|e| e.id)
+                .collect::<Vec<_>>()
+        };
+        assert!(db.delete_calendar_entry(monday("2026-12-07")[0]).unwrap());
+        let changed = monday("2026-12-14")[0];
+        let own = crate::plan::tests::input(0, 2).items;
+        db.save_entry_routine(changed, Some(&own), "t").unwrap();
+        db.remove_routine_from_pattern(a, today).unwrap();
+        assert_eq!(monday("2026-12-14"), [changed]);
+        assert!(monday("2026-12-21").is_empty());
+        // Recovered and put back on Mondays: also the one that had been removed.
+        db.save_weekly_pattern(&p, today, "t").unwrap();
+        assert_eq!(monday("2026-12-07").len(), 1);
+        assert_eq!(monday("2026-12-14"), [changed]);
     }
 
     #[test]

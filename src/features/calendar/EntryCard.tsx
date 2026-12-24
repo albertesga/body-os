@@ -41,12 +41,21 @@ export function EntryCard(props: {
     </button>
   );
   const option = (text: string, onClick: () => void, label = `${text} ${name}`) => (
-    <button type="button" className="btn btn-ghost small" onClick={onClick} aria-label={label}>
+    <button
+      type="button"
+      className="btn btn-ghost small"
+      aria-label={label}
+      onClick={(ev) => {
+        // Most options go away once used: the focus waits on "Opciones".
+        ev.currentTarget.closest("details")?.querySelector("summary")?.focus();
+        onClick();
+      }}
+    >
       {text}
     </button>
   );
   const info = [
-    e.kind !== "strength" && e.kind !== "rest" && name !== ENTRY_KIND_LABELS[e.kind] && !props.look.art && ENTRY_KIND_LABELS[e.kind],
+    e.kind !== "strength" && name !== ENTRY_KIND_LABELS[e.kind] && ENTRY_KIND_LABELS[e.kind],
     !pending ? STATUS_LABELS[e.status] : e.planned_duration_s && `${Math.round(e.planned_duration_s / 60)} min`,
     props.changed && "Cambiada solo este día",
     props.workout?.partial && "Registro parcial",
@@ -83,7 +92,7 @@ export function EntryCard(props: {
       {!props.compact && info.length > 0 && <span className="small">{info.join(", ")}</span>}
       {props.look.art && !props.compact && <ExerciseArt exercise={props.look.art} decorative />}
       {props.isToday && !props.compact && start}
-      {!props.compact && e.kind !== "rest" && (
+      {!props.compact && (
         <details className="entry-more">
           <summary aria-label={`Opciones de ${name}`}>Opciones</summary>
           <div className="entry-actions">
@@ -96,8 +105,8 @@ export function EntryCard(props: {
                 Mover
               </button>
             )}
-            {pending && option("Hecha", () => props.onAction({ type: "complete" }), `Marcar ${name} como hecha`)}
-            {pending && option("Omitir", () => props.onAction({ type: "skip" }))}
+            {pending && e.kind !== "rest" && option("Hecha", () => props.onAction({ type: "complete" }), `Marcar ${name} como hecha`)}
+            {pending && e.kind !== "rest" && option("Omitir", () => props.onAction({ type: "skip" }))}
             {!pending && !logged && option("Reabrir", () => props.onAction({ type: "reopen" }))}
           </div>
         </details>

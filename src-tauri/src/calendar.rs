@@ -152,12 +152,19 @@ impl AppState {
     }
 
     /// Ids of the entries whose exercises make them a strength session: those of their
-    /// day if they were changed, else those of their routine.
+    /// day if they were changed, else those of the version done or of the routine now.
     fn strength_ids(&self, entries: &[CalendarEntry]) -> Result<HashSet<u32>, AppError> {
         let own = self.strength_of(self.db()?.entry_routines()?)?;
         let routines = self.strength_routines()?;
+        let db = self.db()?;
+        let mut versions = Vec::new();
+        for id in entries.iter().filter_map(|e| e.routine_version_id) {
+            versions.extend(db.routine_version(id)?.map(|v| (v.id, v.items)));
+        }
+        let versions = self.strength_of(versions)?;
         let counts = |e: &&CalendarEntry| {
             own.get(&e.id)
+                .or_else(|| versions.get(&e.routine_version_id?))
                 .or_else(|| routines.get(&e.routine_id?))
                 .is_some_and(|x| *x)
         };

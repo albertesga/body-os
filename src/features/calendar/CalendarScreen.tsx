@@ -34,8 +34,8 @@ export function CalendarScreen(props: {
   refreshKey?: number;
   /** The library, to draw each session and to change its exercises. */
   byId?: ReadonlyMap<string, Exercise>;
-  /** A routine was changed from here. */
-  onRoutineChanged?: () => void;
+  /** Something on the calendar, or a routine from it, was changed. */
+  onChanged?: () => void;
   onStartWorkout?: (entryId: number) => void;
   onOpenWorkout?: (workoutId: number) => void;
 }) {
@@ -62,17 +62,25 @@ export function CalendarScreen(props: {
   const from = days[0] ?? anchor;
   const to = addDays(days[days.length - 1] ?? anchor, 1);
 
-  const load = useCallback(() => {
-    api.getCalendar(from, to, today).then(
-      (d) => {
-        setData(d);
-        setError(undefined);
-      },
-      (e) => setError(errorMessage(e)),
-    );
-  }, [from, to, today]);
+  const load = useCallback(
+    () =>
+      api.getCalendar(from, to, today).then(
+        (d) => {
+          setData(d);
+          setError(undefined);
+        },
+        (e) => setError(errorMessage(e)),
+      ),
+    [from, to, today],
+  );
+  const reload = async () => {
+    await load();
+    props.onChanged?.();
+  };
 
-  useEffect(load, [load, props.refreshKey]);
+  useEffect(() => {
+    void load();
+  }, [load, props.refreshKey]);
   useEffect(() => {
     api.getPlan().then((p) => setRoutines(p.routines), () => setRoutines([]));
   }, [props.refreshKey]);
@@ -87,7 +95,7 @@ export function CalendarScreen(props: {
       }
       else {
         setPending(undefined);
-        load();
+        await reload();
       }
     } catch (e) {
       setError(errorMessage(e));
@@ -104,13 +112,16 @@ export function CalendarScreen(props: {
 
   const question = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (pending) question.current?.focus();
+    if (!pending) return;
+    const before = document.activeElement as HTMLElement | null;
+    question.current?.focus();
+    return () => before?.focus();
   }, [pending]);
 
   const routineOf = (e: CalendarEntry) => routines.find((r) => r.routine.id === e.routine_id);
   const ownItems = (e: CalendarEntry) => data?.changed.find((c) => c.entry_id === e.id)?.items;
   const lookOf = (e: CalendarEntry) => (e.kind === "strength" ? routineLook(ownItems(e) ?? routineOf(e)?.routine.current.items ?? [], byId) : activityLook(e, byId));
-  const restore = (id: number) => void api.saveEntryRoutine(id, null).then(load, (e: unknown) => setError(errorMessage(e)));
+  const restore = (id: number) => void api.saveEntryRoutine(id, null).then(reload, (e: unknown) => setError(errorMessage(e)));
 
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarEntry[]>();
@@ -172,7 +183,7 @@ export function CalendarScreen(props: {
   const add = async (date: string, a: Activity) => {
     await api.addCalendarEntry({ date, kind: a.kind, routine_id: a.routine_id, title: a.title, planned_duration_s: a.duration_s, note: null });
     setAdding(undefined);
-    load();
+    await reload();
   };
 
   return (
@@ -263,7 +274,7 @@ export function CalendarScreen(props: {
             byId={byId}
             onSave={async (slots) => {
               await api.saveWeeklyPattern(slots, today);
-              load();
+              await reload();
             }}
           />
         )
@@ -295,10 +306,9 @@ export function CalendarScreen(props: {
           items={ownItems(changing)}
           exercises={[...byId.values()]}
           onClose={() => setChanging(undefined)}
-          onSaved={(routineToo) => {
+          onSaved={() => {
             setChanging(undefined);
-            load();
-            if (routineToo) props.onRoutineChanged?.();
+            void reload();
           }}
         />
       )}
@@ -309,7 +319,7 @@ export function CalendarScreen(props: {
 const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** The exercises of one session: changed for its day only, or in the routine for good. */
-function ChangeDay(props: { entry: CalendarEntry; routine?: RoutineView; items?: RoutineItem[]; exercises: Exercise[]; onClose: () => void; onSaved: (routineToo: boolean) => void }) {
+function ChangeDay(props: { entry: CalendarEntry; routine?: RoutineView; items?: RoutineItem[]; exercises: Exercise[]; onClose: () => void; onSaved: () => void }) {
   const { entry, routine } = props;
   const name = sessionName(entry.title);
   const [draft] = useState({ name, items: props.items ?? routine?.routine.current.items ?? [], target_duration_s: null });
@@ -326,15 +336,15 @@ function ChangeDay(props: { entry: CalendarEntry; routine?: RoutineView; items?:
       saveLabel="Guardar solo este día"
       onSave={async ({ items }) => {
         await api.saveEntryRoutine(entry.id, items);
-        props.onSaved(false);
+        props.onSaved();
       }}
       otherSave={{
         label: "Cambiar la rutina siempre",
         onSave: async ({ items }) => {
-          await api.saveRoutineVersion({ routine_id: routine.routine.id, name: current.name, target_duration_s: current.target_duration_s, items, note: null });
-          // This day follows the routine again, now with the change in it.
+          // This day follows the routine again, which gets the change right after.
           if (props.items) await api.saveEntryRoutine(entry.id, null);
-          props.onSaved(true);
+          await api.saveRoutineVersion({ routine_id: routine.routine.id, name: current.name, target_duration_s: current.target_duration_s, items, note: null });
+          props.onSaved();
         },
       }}
       onClose={props.onClose}

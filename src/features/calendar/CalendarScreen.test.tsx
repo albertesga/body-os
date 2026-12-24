@@ -132,6 +132,15 @@ describe("CalendarScreen", () => {
     expect(await within(day("martes 8")).findByText("Pádel")).toBeInTheDocument();
   });
 
+  it("keeps both changes when they are made faster than they are saved", async () => {
+    const { user, plan, backend } = await setup();
+    await user.click(screen.getByRole("button", { name: "Semana tipo" }));
+    for (const name of ["Quitar Sesión A del lunes", "Quitar Sesión B del jueves"]) fireEvent.click(screen.getByRole("button", { name }));
+    await waitFor(() => expect(backend.callsTo("save_weekly_pattern")).toHaveLength(2));
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("0 sesiones"));
+    expect(plan.state.pattern).toEqual([]);
+  });
+
   it("moves an activity of the typical week to another weekday", async () => {
     const { user, plan } = await setup();
     await user.click(screen.getByRole("button", { name: "Semana tipo" }));

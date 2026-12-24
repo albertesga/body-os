@@ -24,7 +24,7 @@ aplicándolo desde hoy. MUST avisar si tiene menos de 2 sesiones de fuerza.
 ### Requirement: Cambiar los ejercicios de un solo día
 El usuario SHALL poder cambiar los ejercicios de una sesión pendiente solo para ese día, con las mismas
 reglas que una rutina, o cambiar la rutina para siempre desde el mismo sitio. La sesión cambiada SHALL
-distinguirse a la vista y poder volver a la rutina. Una sesión con registro MUST NOT cambiarse.
+distinguirse a la vista y poder volver a la rutina. Una sesión en curso o terminada MUST NOT cambiarse.
 
 #### Scenario: Solo este día
 - **WHEN** el usuario quita la sentadilla de la sesión A de este lunes y elige "Solo este día"
@@ -62,6 +62,10 @@ mano en una semana.
 #### Scenario: Lo quitado no vuelve
 - **WHEN** el usuario quita el pádel de este martes y luego añade cardio al miércoles en la semana tipo
 - **THEN** este martes sigue sin pádel y los siguientes lo mantienen
+
+#### Scenario: Sin repetidas
+- **WHEN** el usuario añade pádel a este martes y después a todos los martes en la semana tipo
+- **THEN** este martes tiene un solo pádel
 
 #### Scenario: Volver a poner una actividad
 - **WHEN** quita el pádel de la semana tipo y lo vuelve a añadir

@@ -1,6 +1,6 @@
 // The week that repeats: what goes on each weekday. Every change is saved at once and fills
 // the calendar from today; what was changed by hand in a given week stays.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { errorMessage } from "../../ipc/api";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { PatternSlot } from "../../ipc/bindings/PatternSlot";
@@ -20,15 +20,27 @@ export function TypicalWeek(props: {
   byId: ReadonlyMap<string, Exercise>;
   onSave: (slots: PatternSlot[]) => Promise<void>;
 }) {
-  const { pattern, routines } = props;
+  const { routines } = props;
+  /** What is on screen while it is being saved. */
+  const [draft, setDraft] = useState<PatternSlot[]>();
+  const pattern = draft ?? props.pattern;
+  const queue = useRef<Promise<void>>(Promise.resolve());
   const [adding, setAdding] = useState<{ id: Weekday; label: string }>();
   const [over, setOver] = useState<Weekday>();
   const [status, setStatus] = useState<{ error: boolean; text: string }>();
   const routineOf = (s: PatternSlot) => routines.find((r) => r.routine.id === s.routine_id);
   const nameOf = (s: PatternSlot) => (s.kind === "strength" ? sessionName(routineOf(s)?.routine.current.name ?? "Rutina") : (s.title ?? ""));
   const save = async (slots: PatternSlot[]) => {
-    await props.onSave(slots);
-    setStatus({ error: false, text: "Guardado." });
+    setDraft(slots);
+    // One at a time and in order: each one saves the whole week.
+    const mine = queue.current.catch(() => {}).then(() => props.onSave(slots));
+    queue.current = mine;
+    try {
+      await mine;
+      setStatus({ error: false, text: "Guardado." });
+    } finally {
+      if (queue.current === mine) setDraft(undefined);
+    }
   };
   const change = (slots: PatternSlot[]) => void save(slots).catch((e: unknown) => setStatus({ error: true, text: errorMessage(e) }));
   /** The same activity goes once a day: putting it again changes its length. */
@@ -60,8 +72,9 @@ export function TypicalWeek(props: {
               onDrop={(ev) => {
                 ev.preventDefault();
                 setOver(undefined);
-                const from = Number(ev.dataTransfer.getData(DRAG_TYPE) || ev.dataTransfer.getData("text/plain"));
-                const moved = pattern[from];
+                const dragged = ev.dataTransfer.getData(DRAG_TYPE);
+                const from = Number(dragged);
+                const moved = dragged ? pattern[from] : undefined;
                 if (moved && moved.weekday !== d.id) change(place(pattern.filter((_, i) => i !== from), { ...moved, weekday: d.id }));
               }}
             >
