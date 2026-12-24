@@ -177,7 +177,7 @@ pub const ALLOWED_MEDIA_LICENSES: &[&str] = &["CC0 1.0", "CC BY 4.0", "CC BY-SA 
 
 /// Licences accepted for bundled clips. YouTube's "Creative Commons" option was CC BY 3.0
 /// until August 2025.
-pub const ALLOWED_CLIP_LICENSES: &[&str] = &["CC0 1.0", "CC BY 3.0", "CC BY 4.0"];
+pub const ALLOWED_CLIP_LICENSES: &[&str] = &["CC0 1.0", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 4.0"];
 
 /// Attribution of one bundled illustration or clip.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -243,6 +243,30 @@ pub fn is_youtube_id(id: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
+/// What usually goes wrong and how to put it right.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Mistake {
+    pub wrong: String,
+    pub fix: String,
+}
+
+/// How to do an exercise well: practical criteria, never a health promise.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Coaching {
+    /// Two or three.
+    pub mistakes: Vec<Mistake>,
+    /// Sign that it is going well.
+    pub check: String,
+    /// When and how to make it harder.
+    pub advance: String,
+    /// What it is for on a padel court.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub on_court: Option<String>,
+}
+
 /// One exercise, from the catalog or created by the user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -268,6 +292,10 @@ pub struct Exercise {
     #[ts(as = "Option<Vec<String>>", optional)]
     pub tips: Vec<String>,
     pub requirements: Vec<String>,
+    /// Usual mistakes and when to progress (catalog only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub coaching: Option<Coaching>,
     /// Execution images (catalog only). Empty when there is no licensed illustration.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ExerciseMedia>>", optional)]

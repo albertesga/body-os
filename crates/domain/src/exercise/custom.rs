@@ -221,6 +221,7 @@ impl CustomExerciseRecord {
             technique: vec![],
             tips: vec![],
             requirements: vec![],
+            coaching: None,
             media: vec![],
             clip: None,
             tutorial: None,
