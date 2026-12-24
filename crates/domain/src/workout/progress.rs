@@ -26,6 +26,8 @@ pub struct ExerciseSessionData {
 pub struct ExercisePoint {
     /// Closed workout it comes from; `None` for marks written down by hand.
     pub session_id: Option<u32>,
+    /// Mark written by hand that gives the values, when it comes from one.
+    pub mark_id: Option<u32>,
     pub started_at: String,
     /// Estimate rounded down to the increment; `None` without valid sets.
     pub e1rm_kg: Option<f64>,
@@ -69,6 +71,7 @@ pub fn point(d: &ExerciseSessionData, external: bool, increment_kg: f64) -> Exer
     let best = best_load(&d.sets);
     ExercisePoint {
         session_id: Some(d.session_id),
+        mark_id: None,
         started_at: d.started_at.clone(),
         e1rm_kg: est.map(|e| e1rm::floor_to(e.value_kg, increment_kg)),
         e1rm_without_rir: est.is_some_and(|e| e.without_rir),

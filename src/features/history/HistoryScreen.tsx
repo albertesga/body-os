@@ -278,8 +278,9 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
             <thead>
               <tr>
                 <th scope="col">Fecha</th>
+                {progress.kind === "duration" && <th scope="col">Más tiempo</th>}
                 <th scope="col">Mejor carga</th>
-                <th scope="col">1RM estimado</th>
+                {progress.kind === "load" && <th scope="col">1RM estimado</th>}
                 <th scope="col">Reps totales</th>
                 <th scope="col">Series</th>
               </tr>
@@ -291,11 +292,14 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
                     {new Date(pt.started_at).toLocaleDateString("es-ES")}
                     {pt.session_id === null && " · Marca"}
                   </td>
-                  <td>{pt.best_load_kg !== null ? `${formatLoad(pt.best_load_kg, unit)} × ${pt.best_load_reps ?? "—"}` : "—"}</td>
-                  <td>
-                    {pt.e1rm_kg !== null ? `≈ ${formatLoad(pt.e1rm_kg, unit)}` : pt.e1rm_excluded ? E1RM_EXCLUSION_LABELS[pt.e1rm_excluded] : "—"}
-                    {pt.e1rm_without_rir ? ` (${WITHOUT_RIR_NOTE})` : ""}
-                  </td>
+                  {progress.kind === "duration" && <td>{pt.max_duration_s === null ? "—" : `${pt.max_duration_s} s`}</td>}
+                  <td>{pt.best_load_kg === null ? "—" : `${formatLoad(pt.best_load_kg, unit)}${pt.best_load_reps ? ` × ${pt.best_load_reps}` : ""}`}</td>
+                  {progress.kind === "load" && (
+                    <td>
+                      {pt.e1rm_kg !== null ? `≈ ${formatLoad(pt.e1rm_kg, unit)}` : pt.e1rm_excluded ? E1RM_EXCLUSION_LABELS[pt.e1rm_excluded] : "—"}
+                      {pt.e1rm_without_rir ? ` (${WITHOUT_RIR_NOTE})` : ""}
+                    </td>
+                  )}
                   <td>{pt.total_reps}</td>
                   <td>{pt.working_sets}</td>
                 </tr>

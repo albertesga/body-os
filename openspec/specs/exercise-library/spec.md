@@ -136,13 +136,17 @@ equipamiento, dificultad, favoritos, ejercicios propios y "solo mi equipamiento"
 - **THEN** se muestra un estado vacío con la opción de limpiar filtros o crear un ejercicio propio
 
 ### Requirement: Historial de rendimiento en la ficha
-La ficha SHALL reservar una sección de historial de rendimiento que muestre los registros
-cuando existan y, mientras no haya registro de entrenamientos, un estado vacío rotulado. La
-sección MUST NOT mostrar datos ficticios.
+La ficha SHALL mostrar a la vista "Tu marca": la mejor marca del ejercicio con su fecha, un botón para
+apuntar otra y, con dos registros o más, su evolución. Mientras no haya registros SHALL ofrecer
+apuntar la primera. La sección MUST NOT mostrar datos ficticios.
 
 #### Scenario: Sin registros
 - **WHEN** el usuario abre la ficha de un ejercicio sin registros
-- **THEN** la sección "Historial de rendimiento" indica que aún no hay registros
+- **THEN** la sección "Tu marca" indica que aún no hay ninguna y ofrece apuntarla
+
+#### Scenario: Con registros
+- **WHEN** el ejercicio tiene entrenamientos o marcas
+- **THEN** la ficha muestra la mejor marca con su fecha y el gráfico de su evolución
 
 ### Requirement: Imágenes de ejecución en la ficha
 Cuando una ficha del catálogo tenga imágenes de ejecución, la ficha SHALL mostrar la posición

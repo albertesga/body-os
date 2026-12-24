@@ -5,7 +5,11 @@ export type ExercisePoint = {
 /**
  * Closed workout it comes from; `None` for marks written down by hand.
  */
-session_id: number | null, started_at: string, 
+session_id: number | null, 
+/**
+ * Mark written by hand that gives the values, when it comes from one.
+ */
+mark_id: number | null, started_at: string, 
 /**
  * Estimate rounded down to the increment; `None` without valid sets.
  */

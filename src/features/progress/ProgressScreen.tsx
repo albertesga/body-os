@@ -1,7 +1,7 @@
 // Progress: my marks and, in plain words, what goes up, what stays and what goes down; the
 // chosen exercise over time, the body with what has been trained, one advice and the last workouts.
 // Everything else is one click away.
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../ipc/api";
 import type { DashboardView } from "../../ipc/bindings/DashboardView";
 import type { Exercise } from "../../ipc/bindings/Exercise";
@@ -22,6 +22,7 @@ import { HistoryScreen } from "../history/HistoryScreen";
 import { byName, WorkoutTile } from "../history/WorkoutTile";
 import { MarkLayer } from "../marks/MarkLayer";
 import { MyMarks } from "../marks/MyMarks";
+import { RemovedMark, type Removed } from "../marks/RemovedMark";
 import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { adviceTitle, detectedText } from "../recommendations/labels";
 import type { Navigate } from "../recommendations/RecommendationCard";
@@ -124,23 +125,50 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
   const first = advice[0];
   const [chosen, setChosen] = useState<string>();
   const [writing, setWriting] = useState(false);
+  const [removed, setRemoved] = useState<Removed>();
+  const [refresh, setRefresh] = useState(0);
   const recent = history.data?.items ?? [];
   const nothingYet = marks.data !== undefined && history.data !== undefined && marks.data.length === 0 && history.data.total === 0;
   const reload = () => {
     marks.reload();
     dashboard.reload();
   };
+  const changedHere = () => {
+    setRemoved(undefined);
+    setRefresh((n) => n + 1);
+    reload();
+  };
+  // The button of the empty screen goes away with it: the title takes the focus.
+  const title = useRef<HTMLHeadingElement>(null);
+  const wasEmpty = useRef(false);
+  useEffect(() => {
+    if (wasEmpty.current && !nothingYet) title.current?.focus();
+    wasEmpty.current = nothingYet;
+  }, [nothingYet]);
 
   return (
     <main className="page page-pad">
       <header className="page-head">
-        <h1>Tu progreso</h1>
+        <h1 ref={title} tabIndex={-1}>
+          Tu progreso
+        </h1>
         {!nothingYet && (
           <button type="button" className="btn btn-primary" onClick={() => setWriting(true)}>
             Apuntar marca
           </button>
         )}
       </header>
+      {removed && (
+        <RemovedMark
+          key={removed.mark.id}
+          removed={removed}
+          onRestored={() => {
+            setChosen(removed.mark.exercise_id);
+            changedHere();
+            title.current?.focus();
+          }}
+        />
+      )}
       {nothingYet ? (
         <EmptyState
           title="Aquí verás si vas a más"
@@ -170,7 +198,12 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
                   sentence={dashboard.data ? trendSentence(lifts(dashboard.data)) : ""}
                   chosen={chosen}
                   onChoose={setChosen}
-                  onChanged={reload}
+                  refreshKey={refresh}
+                  onChanged={() => {
+                    setRemoved(undefined);
+                    reload();
+                  }}
+                  onRemoved={setRemoved}
                 />
               )}
             </section>
@@ -222,7 +255,7 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
           onSaved={(m) => {
             setWriting(false);
             setChosen(m.exercise_id);
-            reload();
+            changedHere();
           }}
           onClose={() => setWriting(false)}
         />

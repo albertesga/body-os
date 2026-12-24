@@ -10,7 +10,7 @@ import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import { Dial } from "../../shared/Dial";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { Layer } from "../../shared/Layer";
-import { bumped, formatNumber, incrementInUnit, parseNumber, toDisplay } from "../../shared/units";
+import { bumped, formatNumber, incrementInUnit, parseNumber, toDisplay, toDisplayDown } from "../../shared/units";
 import { useLoad } from "../../shared/useLoad";
 import { zoneOf } from "../../shared/zones";
 import { toUtcInstant } from "../assessment/labels";
@@ -110,7 +110,9 @@ function Values(props: {
   const { kind } = props.progress;
   const timed = kind === "duration";
   const start = mark ?? marks?.best;
-  const [load, setLoad] = useState(start?.load_kg ? formatNumber(toDisplay(start.load_kg, unit)) : "");
+  // As it is when correcting; for a new one, rounded down so it is never more than the best.
+  const startLoad = !start?.load_kg ? "" : formatNumber(mark ? toDisplay(start.load_kg, unit) : toDisplayDown(start.load_kg, unit));
+  const [load, setLoad] = useState(startLoad);
   const [amount, setAmount] = useState(String((timed ? start?.duration_s : start?.reps) ?? ""));
   const [effort, setEffort] = useState(mark?.rir ?? null);
   const [day, setDay] = useState(mark?.performed_on ?? props.today);
@@ -126,14 +128,16 @@ function Values(props: {
     const a = parseNumber(amount);
     if (l === undefined || a === undefined || (a !== null && !Number.isInteger(a))) return setError("Escribe un número válido.");
     if (!day) return setError("Elige la fecha.");
+    // Not touched: the stored kilos go back, not what was rounded to show it.
+    const same = l !== null && load === startLoad && start?.load_kg;
     setBusy(true);
     try {
       const saved = await api.saveExerciseMark(mark?.id ?? null, {
         exercise_id: props.exercise.id,
         performed_at: mark?.performed_on === day ? mark.performed_at : day === props.today ? new Date().toISOString().replace(/\.\d{3}Z$/, "Z") : toUtcInstant(day, "12:00"),
         performed_on: day,
-        load: l,
-        unit,
+        load: same || l,
+        unit: same ? "kg" : unit,
         reps: timed ? null : a,
         duration_s: timed ? a : null,
         rir: timed ? null : effort,

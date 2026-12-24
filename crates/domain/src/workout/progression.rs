@@ -78,7 +78,9 @@ fn working(sets: &[SetValues]) -> Vec<&SetValues> {
     sets.iter().filter(|s| !s.is_warmup).collect()
 }
 
-/// Mark of one session's completed sets, by priority: e1RM, load, reps, duration.
+/// Mark of one session's completed sets, by priority: e1RM, load × reps, reps, duration.
+/// Bodyweight exercises done with added load are marked by that load, never by an e1RM:
+/// fewer repetitions with more load are not a step back.
 pub fn mark(sets: &[SetValues], external: bool) -> Option<Mark> {
     let w = working(sets);
     if external {
@@ -91,24 +93,24 @@ pub fn mark(sets: &[SetValues], external: bool) -> Option<Mark> {
                 e1rm_excluded: None,
             });
         }
-        if let Some(s) = w
-            .iter()
-            .filter(|s| s.load_kg.is_some_and(|l| l > 0.0))
-            .max_by(|a, b| {
-                a.load_kg
-                    .unwrap_or(0.0)
-                    .total_cmp(&b.load_kg.unwrap_or(0.0))
-                    .then(a.reps.cmp(&b.reps))
-            })
-        {
-            return Some(Mark {
-                kind: MarkKind::Load,
-                value: s.load_kg.unwrap_or(0.0),
-                reps: s.reps,
-                without_rir: false,
-                e1rm_excluded: e1rm::exclusion(w.iter().copied(), true),
-            });
-        }
+    }
+    if let Some(s) = w
+        .iter()
+        .filter(|s| s.load_kg.is_some_and(|l| l > 0.0) && (external || s.reps.is_some()))
+        .max_by(|a, b| {
+            a.load_kg
+                .unwrap_or(0.0)
+                .total_cmp(&b.load_kg.unwrap_or(0.0))
+                .then(a.reps.cmp(&b.reps))
+        })
+    {
+        return Some(Mark {
+            kind: MarkKind::Load,
+            value: s.load_kg.unwrap_or(0.0),
+            reps: s.reps,
+            without_rir: false,
+            e1rm_excluded: e1rm::exclusion(w.iter().copied(), external),
+        });
     }
     if let Some(r) = w.iter().filter_map(|s| s.reps).filter(|r| *r > 0).max() {
         return Some(Mark {
@@ -139,7 +141,7 @@ pub fn best_mark(
         marks
             .iter()
             .filter(|m| m.kind == kind)
-            .max_by(|a, b| a.value.total_cmp(&b.value))
+            .max_by(|a, b| a.value.total_cmp(&b.value).then(a.reps.cmp(&b.reps)))
             .cloned()
     };
     prefer.and_then(pick).or_else(|| {
@@ -158,7 +160,6 @@ pub fn best_mark(
 pub fn recommend(
     planned: &PlannedPrescription,
     sets: &[SetValues],
-    external: bool,
     increment_kg: f64,
 ) -> Option<Recommendation> {
     let range = planned.reps?;
@@ -181,7 +182,8 @@ pub fn recommend(
     let all_at_top = w.len() >= planned_sets && reps.iter().all(|r| *r >= range.max);
     // Any completed set counts, warm-ups and sets without reps included.
     let pain = has_pain(sets);
-    let bodyweight = !external || w.iter().all(|s| s.load_kg.is_none_or(|l| l <= 0.0));
+    // Added load on a bodyweight exercise progresses like any other load.
+    let bodyweight = w.iter().all(|s| s.load_kg.is_none_or(|l| l <= 0.0));
     let load = w.iter().filter_map(|s| s.load_kg).fold(0.0_f64, f64::max);
 
     if pain {
@@ -279,7 +281,7 @@ pub fn summarize(
     ExerciseSummary {
         exercise_id: exercise_id.to_string(),
         pain_reported: has_pain(today),
-        recommendation: recommend(planned, today, external, increment_kg),
+        recommendation: recommend(planned, today, increment_kg),
         previous_best,
         current,
         delta,
@@ -315,13 +317,7 @@ mod tests {
 
     #[test]
     fn increase_when_top_of_range_at_target_rir() {
-        let r = recommend(
-            &planned(),
-            &sets(Some(60.0), &[12, 12, 12], Some(2)),
-            true,
-            2.5,
-        )
-        .unwrap();
+        let r = recommend(&planned(), &sets(Some(60.0), &[12, 12, 12], Some(2)), 2.5).unwrap();
         assert_eq!(r.action, RecommendationAction::Increase);
         assert_eq!(r.load_kg, Some(62.5));
         assert_eq!(r.reps_target, vec![8, 8, 8]);
@@ -330,13 +326,7 @@ mod tests {
 
     #[test]
     fn hold_and_add_reps_below_top() {
-        let r = recommend(
-            &planned(),
-            &sets(Some(60.0), &[12, 11, 10], Some(2)),
-            true,
-            2.5,
-        )
-        .unwrap();
+        let r = recommend(&planned(), &sets(Some(60.0), &[12, 11, 10], Some(2)), 2.5).unwrap();
         assert_eq!(r.action, RecommendationAction::Hold);
         assert_eq!(r.load_kg, Some(60.0));
         assert_eq!(r.reps_target, vec![12, 12, 11]);
@@ -346,7 +336,7 @@ mod tests {
     fn hold_when_harder_than_planned() {
         let mut s = sets(Some(60.0), &[12, 12, 12], Some(2));
         s[2].rir = Some(0);
-        let r = recommend(&planned(), &s, true, 2.5).unwrap();
+        let r = recommend(&planned(), &s, 2.5).unwrap();
         assert_eq!(r.action, RecommendationAction::Hold);
         assert_eq!(r.reason, RecommendationReason::HarderThanPlanned);
     }
@@ -355,7 +345,7 @@ mod tests {
     fn pain_never_raises_the_load() {
         let mut s = sets(Some(60.0), &[12, 12, 12], Some(2));
         s[1].pain = Some(4);
-        let r = recommend(&planned(), &s, true, 2.5).unwrap();
+        let r = recommend(&planned(), &s, 2.5).unwrap();
         assert_eq!(r.action, RecommendationAction::Hold);
         assert_eq!(r.reason, RecommendationReason::PainReported);
         assert_eq!(r.load_kg, Some(60.0));
@@ -367,7 +357,7 @@ mod tests {
         // Bodyweight: no extra reps when pain is logged.
         let mut s = sets(None, &[9, 8, 8], None);
         s[0].pain = Some(3);
-        let r = recommend(&planned(), &s, false, 2.5).unwrap();
+        let r = recommend(&planned(), &s, 2.5).unwrap();
         assert_eq!(r.action, RecommendationAction::Hold);
         assert_eq!(r.reason, RecommendationReason::PainReported);
         assert_eq!(r.load_kg, None);
@@ -385,7 +375,7 @@ mod tests {
                 ..SetValues::default()
             },
         );
-        let r = recommend(&planned(), &s, true, 2.5).unwrap();
+        let r = recommend(&planned(), &s, 2.5).unwrap();
         assert_eq!(r.reason, RecommendationReason::PainReported);
         assert_eq!(r.load_kg, Some(60.0));
         let sum = summarize("x", &planned(), &s, &[], true, 2.5);
@@ -394,19 +384,13 @@ mod tests {
 
     #[test]
     fn missing_rir_holds_instead_of_raising() {
-        let r = recommend(
-            &planned(),
-            &sets(Some(60.0), &[12, 12, 12], None),
-            true,
-            2.5,
-        )
-        .unwrap();
+        let r = recommend(&planned(), &sets(Some(60.0), &[12, 12, 12], None), 2.5).unwrap();
         assert_eq!(r.reason, RecommendationReason::MissingRir);
     }
 
     #[test]
     fn bodyweight_progresses_by_reps_only() {
-        let r = recommend(&planned(), &sets(None, &[12, 12, 12], Some(2)), false, 2.5).unwrap();
+        let r = recommend(&planned(), &sets(None, &[12, 12, 12], Some(2)), 2.5).unwrap();
         assert_eq!(r.action, RecommendationAction::RepsOnly);
         assert_eq!(r.load_kg, None);
         assert_eq!(r.reason, RecommendationReason::BodyweightTopReached);
@@ -417,7 +401,6 @@ mod tests {
         let r = recommend(
             &planned(),
             &sets(Some(60.0), &[12, 12, 12, 12], Some(2)),
-            true,
             2.5,
         )
         .unwrap();
@@ -429,7 +412,7 @@ mod tests {
         let mut p = planned();
         p.reps = None;
         p.duration_s = Some(ValueRange { min: 20, max: 40 });
-        assert!(recommend(&p, &sets(None, &[1], None), false, 2.5).is_none());
+        assert!(recommend(&p, &sets(None, &[1], None), 2.5).is_none());
     }
 
     #[test]
@@ -456,5 +439,46 @@ mod tests {
         );
         assert!(s.previous_best.is_none());
         assert!(s.delta.is_none());
+    }
+
+    #[test]
+    fn bodyweight_with_added_load_keeps_and_raises_that_load() {
+        let r = recommend(&planned(), &sets(Some(20.0), &[8, 8, 8], Some(2)), 2.5).unwrap();
+        assert_eq!(
+            (r.action, r.load_kg),
+            (RecommendationAction::Hold, Some(20.0))
+        );
+        let r = recommend(&planned(), &sets(Some(20.0), &[12, 12, 12], Some(2)), 2.5).unwrap();
+        assert_eq!(
+            (r.action, r.load_kg),
+            (RecommendationAction::Increase, Some(22.5))
+        );
+    }
+
+    #[test]
+    fn bodyweight_with_added_load_is_not_compared_with_free_repetitions() {
+        let previous = [sets(None, &[12], None), sets(Some(15.0), &[5], None)];
+        let s = summarize(
+            "pull-up",
+            &planned(),
+            &sets(Some(20.0), &[5], None),
+            &previous,
+            false,
+            2.5,
+        );
+        assert_eq!(s.current.as_ref().unwrap().kind, MarkKind::Load);
+        assert_eq!(s.delta, Some(5.0));
+        let free = summarize(
+            "pull-up",
+            &planned(),
+            &sets(None, &[13], None),
+            &previous,
+            false,
+            2.5,
+        );
+        assert_eq!(
+            (free.current.unwrap().kind, free.delta),
+            (MarkKind::Reps, Some(1.0))
+        );
     }
 }

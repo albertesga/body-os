@@ -15,7 +15,7 @@ pub mod progression;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::exercise::{EquipmentKind, Exercise, LoadType, ValueRange};
+use crate::exercise::{EquipmentKind, Exercise, LoadType, TrackingField, ValueRange};
 use crate::plan::RoutineItem;
 use crate::units::{to_kg, WeightUnit};
 use crate::ValidationError;
@@ -585,9 +585,24 @@ pub fn effective_increment(
         .unwrap_or(FALLBACK_INCREMENT_KG)
 }
 
-/// Whether e1RM and load progression apply (external load only).
+/// Whether the load written down is the whole load, in kilos: e1RM and load marks only make
+/// sense then. The tension of a band is not a load in kilos, and a thrown ball is not
+/// recorded by its weight.
 pub fn is_external(e: Option<&Exercise>) -> bool {
-    e.is_some_and(|e| e.load_type == LoadType::External)
+    use EquipmentKind::{Band, Bench, Bodyweight, Rack};
+    let only_band = |e: &Exercise| {
+        e.equipment.iter().all(|option| {
+            option.contains(&Band)
+                && option
+                    .iter()
+                    .all(|k| matches!(k, Band | Bench | Rack | Bodyweight))
+        })
+    };
+    e.is_some_and(|e| {
+        e.load_type == LoadType::External
+            && e.tracking.contains(&TrackingField::LoadKg)
+            && !only_band(e)
+    })
 }
 
 /// Values to pre-fill the draft sets of a new session: the accepted target if any,

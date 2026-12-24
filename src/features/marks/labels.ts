@@ -16,8 +16,8 @@ function seconds(s: number): string {
 /** "80 kg × 5", "12 reps", "5 reps con 20 kg" or "45 s". */
 export function markText(kind: RecordKind, v: Values, unit: WeightUnit): string {
   const load = v.load_kg === null ? null : formatLoad(v.load_kg, unit);
-  if (kind === "load") return `${load ?? "—"} × ${v.reps ?? "—"}`;
-  const done = kind === "duration" ? seconds(v.duration_s ?? 0) : `${v.reps ?? 0} ${v.reps === 1 ? "rep" : "reps"}`;
+  if (v.duration_s === null && kind === "load") return `${load ?? "—"} × ${v.reps ?? "—"}`;
+  const done = v.duration_s !== null ? seconds(v.duration_s) : `${v.reps ?? 0} ${v.reps === 1 ? "rep" : "reps"}`;
   return load === null ? done : `${done} con ${load}`;
 }
 

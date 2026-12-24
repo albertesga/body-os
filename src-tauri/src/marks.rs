@@ -121,6 +121,7 @@ mod tests {
     use super::*;
     use crate::dashboard::tests::train;
     use crate::plan::tests::state_with_profile;
+    use crate::workout::Period;
 
     const BENCH: &str = "barbell-bench-press";
     const TODAY: &str = "2026-12-10";
@@ -268,5 +269,81 @@ mod tests {
             field(s.save_exercise_mark(None, input("front-plank", TODAY, None, Some(5)), NOW)),
             "duration_s"
         );
+    }
+
+    #[test]
+    fn marks_stay_out_of_training_advice_periods_and_calendar() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        for on in ["2026-10-06", "2026-11-09", "2026-11-23", "2026-12-07"] {
+            train(&s, on, BENCH, 80.0, 3);
+        }
+        let period = |from: &str, to: &str| Period {
+            from: format!("{from}T00:00:00Z"),
+            to: format!("{to}T00:00:00Z"),
+        };
+        let seen = |s: &AppState| {
+            let advice = s.get_recommendations(TODAY, 60, NOW).unwrap();
+            let periods = s
+                .compare_exercise_periods(
+                    BENCH,
+                    period("2026-10-01", "2026-11-01"),
+                    period("2026-11-01", "2026-12-11"),
+                )
+                .unwrap();
+            let calendar = s
+                .get_calendar("2026-12-07", "2026-12-14", TODAY, NOW)
+                .unwrap();
+            serde_json::to_string(&(advice.items, periods, calendar)).unwrap()
+        };
+        let before = seen(&s);
+        s.save_exercise_mark(None, input(BENCH, "2026-12-08", Some(100.0), Some(3)), NOW)
+            .unwrap();
+        assert_eq!(seen(&s), before);
+    }
+
+    #[test]
+    fn bands_give_no_estimate_nor_accept_a_target_of_it() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        s.save_exercise_mark(None, input("band-row", TODAY, None, Some(15)), NOW)
+            .unwrap();
+        s.save_exercise_mark(None, input("band-row", TODAY, Some(20.0), Some(8)), NOW)
+            .unwrap();
+        let v = s
+            .get_dashboard(PeriodKind::ThreeMonths, false, TODAY, 60, NOW)
+            .unwrap();
+        assert!(!serde_json::to_string(&v)
+            .unwrap()
+            .contains("training:band-row"));
+        let target = TargetInput {
+            kind: TargetKind::ExerciseE1rm,
+            ref_id: "band-row".into(),
+            side: Side::None,
+            value_si: 40.0,
+            due_date: None,
+        };
+        assert!(s.save_metric_target(target, TODAY, NOW).is_err());
+    }
+
+    #[test]
+    fn a_report_traces_its_value_back_to_the_mark() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        train(&s, "2026-11-03", BENCH, 80.0, 3);
+        let m = s
+            .save_exercise_mark(None, input(BENCH, "2026-11-20", Some(100.0), Some(1)), NOW)
+            .unwrap();
+        let id = s
+            .generate_monthly_report("2026-11", TODAY, 60, NOW)
+            .unwrap()
+            .id;
+        let sources = s.get_report(id).unwrap().sources;
+        let origin = |table: &str| {
+            sources
+                .iter()
+                .filter(|x| x.table == table && x.key.ends_with(BENCH))
+                .map(|x| (x.id.clone(), x.value_si))
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(origin("exercise_mark"), [(m.id.to_string(), Some(100.0))]);
+        assert!(origin("workout_session").iter().all(|(id, _)| id == "1"));
     }
 }

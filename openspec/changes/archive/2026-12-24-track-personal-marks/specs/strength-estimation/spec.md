@@ -3,7 +3,8 @@
 ### Requirement: e1RM con Epley y criterio de validez
 La app SHALL estimar el 1RM con Epley, `e1RM = carga × (1 + reps_efectivas / 30)`, con
 `reps_efectivas = reps + RIR` y `e1RM = carga` si `reps_efectivas = 1` (fitness-assessments).
-Una serie MUST ser válida solo si no es de calentamiento, el ejercicio es de carga externa,
+Una serie MUST ser válida solo si no es de calentamiento, el ejercicio es de carga externa en
+kilos (no bandas ni lanzamientos),
 carga > 0, reps ≥ 1, `reps_efectivas ≤ 10` (Reynolds et al. 2006, JSCR 20(3):584–592) y RIR
 ≤ 2 o sin registrar. Si no es válida, la app SHALL mostrar el motivo en lugar de un número.
 

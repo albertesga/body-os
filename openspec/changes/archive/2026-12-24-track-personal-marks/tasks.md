@@ -12,4 +12,4 @@
 
 ## 3. Verificación
 
-- [ ] 3.1 Capturas a 900 y 1440, checks del proyecto y `spec-verifier`
+- [x] 3.1 Capturas a 900 y 1440, checks del proyecto y `spec-verifier`

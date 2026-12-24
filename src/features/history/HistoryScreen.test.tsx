@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { mockBackend } from "../../test/fixtures";
+import { mockMarks, SAMPLE_WORKOUTS } from "../../test/marksFixtures";
 import { mockWorkoutState } from "../../test/workoutFixtures";
 import { HistoryScreen } from "./HistoryScreen";
 
@@ -98,6 +99,28 @@ describe("HistoryScreen", () => {
     expect(screen.getAllByText(/estimación/i).length).toBeGreaterThan(0);
     await user.click(screen.getByRole("button", { name: "Comparar" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Dentro de la variabilidad normal o sin datos suficientes");
+  });
+});
+
+describe("HistoryScreen: marks and time in the table", () => {
+  it("says which rows are marks and shows the seconds of exercises by time", async () => {
+    const user = userEvent.setup();
+    const w = mockWorkoutState();
+    const mark = (id: number, exercise_id: string, load_kg: number | null, reps: number | null, duration_s: number | null) => ({
+      id, exercise_id, performed_at: "2026-12-09T11:00:00Z", performed_on: "2026-12-09", load_kg, reps, duration_s, rir: null,
+    });
+    const marks = mockMarks({ workouts: SAMPLE_WORKOUTS, marks: [mark(1, "barbell-bench-press", 70, 5, null), mark(2, "front-plank", null, null, 90)] });
+    mockBackend({}, { ...w.handlers, ...marks.handlers });
+    render(<HistoryScreen today="2026-12-10" />);
+    await user.click(screen.getByRole("button", { name: "Progreso" }));
+    await user.selectOptions(screen.getByLabelText("Ejercicio"), "barbell-bench-press");
+    const rows = within(await screen.findByRole("table", { name: "Registros del ejercicio" })).getAllByRole("row");
+    expect(rows.filter((r) => r.textContent?.includes("· Marca"))).toHaveLength(1);
+    expect(rows.at(-1)).toHaveTextContent(/9\/12\/2026 · Marca70 kg × 5/);
+    await user.selectOptions(screen.getByLabelText("Ejercicio"), "front-plank");
+    expect(await screen.findByRole("columnheader", { name: "Más tiempo" })).toBeInTheDocument();
+    expect(screen.getByRole("cell", { name: "90 s" })).toBeInTheDocument();
+    expect(screen.queryByRole("columnheader", { name: "1RM estimado" })).not.toBeInTheDocument();
   });
 });
 

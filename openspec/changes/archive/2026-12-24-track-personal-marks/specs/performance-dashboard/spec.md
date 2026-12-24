@@ -31,3 +31,22 @@ del mismo ejercicio ni con otros ejercicios.
 #### Scenario: Press banca en test y entrenamiento
 - **WHEN** hay e1RM de test de press banca y e1RM de sesiones de press banca
 - **THEN** aparecen dos tarjetas distintas, cada una con su serie
+
+### Requirement: Casos especiales de la clasificación
+Métricas de sentido neutro sin objetivo MUST clasificarse como "cambio sin sentido de
+mejora" (sube o baja); con objetivo, el sentido lo marca el objetivo y la UI MUST decir
+"Hacia tu objetivo" o "Lejos de tu objetivo", nunca que la persona ha mejorado. El e1RM de
+entrenamiento MUST requerir 4 o más sesiones o marcas en el periodo; con menos, "sin datos
+suficientes".
+
+#### Scenario: Entrenamiento con pocas sesiones
+- **WHEN** el press de banca tiene 3 sesiones con e1RM en el periodo
+- **THEN** su tarjeta de entrenamiento aparece como "sin datos suficientes" y no en mejorado ni empeorado
+
+#### Scenario: Peso con objetivo
+- **WHEN** el objetivo de peso es 73 kg y el peso baja de 78 a 74 kg
+- **THEN** la tarjeta dice "Hacia tu objetivo" y no "Ha mejorado"
+
+#### Scenario: Peso sin objetivo
+- **WHEN** el peso baja de 75 kg a 74,2 kg sin objetivo
+- **THEN** aparece como "Cambio sin sentido de mejora" con "−0,8 kg", sin decir mejorado ni empeorado

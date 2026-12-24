@@ -12,13 +12,14 @@ use std::cmp::Ordering;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::e1rm;
 use super::progress::{
     point, ExercisePoint, ExerciseProgress, ExerciseSessionData, MIN_SESSIONS_FOR_TREND,
 };
 use super::{is_external, SetInput, SetValues};
 use crate::assessment::result::is_utc_instant;
 use crate::civil_date::CivilDate;
-use crate::exercise::{EquipmentKind, Exercise, TrackingField};
+use crate::exercise::Exercise;
 use crate::units::WeightUnit;
 use crate::ValidationError;
 
@@ -27,25 +28,14 @@ vocabulary!(
     RecordKind { Load => "load", Reps => "reps", Duration => "duration" }
 );
 
-/// By time if it is recorded in seconds, by load if there are kilos to write down, else by
-/// repetitions. The tension of a band is not a load in kilos and a thrown ball is not
-/// recorded by its weight: both go by repetitions.
+/// By time if it is recorded in seconds, by load with external load, else by repetitions.
 pub fn record_kind(e: Option<&Exercise>) -> RecordKind {
-    let only_bands = |e: &Exercise| {
-        e.equipment
-            .iter()
-            .all(|option| option.contains(&EquipmentKind::Band))
-    };
-    match e {
-        Some(e) if e.is_timed() => RecordKind::Duration,
-        Some(e)
-            if is_external(Some(e))
-                && e.tracking.contains(&TrackingField::LoadKg)
-                && !only_bands(e) =>
-        {
-            RecordKind::Load
-        }
-        _ => RecordKind::Reps,
+    if e.is_some_and(Exercise::is_timed) {
+        RecordKind::Duration
+    } else if is_external(e) {
+        RecordKind::Load
+    } else {
+        RecordKind::Reps
     }
 }
 
@@ -176,8 +166,19 @@ fn mark_points(marks: &[ExerciseMark], external: bool, increment_kg: f64) -> Vec
                 started_at: day[0].performed_at.clone(),
                 sets: day.iter().map(ExerciseMark::as_set).collect(),
             };
+            // The mark that gives the values of the day, so they can be traced back to it.
+            let value = |m: &ExerciseMark| {
+                let set = m.as_set();
+                let estimate = e1rm::estimate(&set, external).map_or(0.0, |e| e.value_kg);
+                (estimate, m.load_kg.unwrap_or(0.0))
+            };
+            let source = day.iter().max_by(|a, b| {
+                let (a, b) = (value(a), value(b));
+                a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1))
+            });
             ExercisePoint {
                 session_id: None,
+                mark_id: source.map(|m| m.id),
                 ..point(&data, external, increment_kg)
             }
         })
@@ -214,7 +215,8 @@ pub struct ExerciseMarks {
     pub first: Option<MarkValue>,
     /// Bodyweight exercises: the heaviest added load, when the best mark is not that one.
     pub heaviest: Option<MarkValue>,
-    /// Best estimate so far, rounded down to the increment.
+    /// Best estimate so far, rounded down to the increment; `None` when it says no more
+    /// than the best mark.
     pub best_e1rm_kg: Option<f64>,
     pub last_at: String,
     /// Written by hand, newest first.
@@ -244,6 +246,14 @@ fn counts(kind: RecordKind, s: &SetValues) -> bool {
         }
 }
 
+/// One set done, for the comparison of marks.
+#[derive(Clone)]
+struct Done<'a> {
+    at: &'a str,
+    day: &'a str,
+    set: SetValues,
+}
+
 /// Best mark, first one and evolution data of an exercise; `None` when nothing done in it
 /// can be a mark. Both lists must come in chronological order.
 pub fn summarize_marks(
@@ -253,55 +263,75 @@ pub fn summarize_marks(
     marks: Vec<ExerciseMark>,
     progress: &ExerciseProgress,
 ) -> Option<ExerciseMarks> {
-    // Every set that can be a mark, with its instant.
-    let mut all: Vec<(&str, SetValues)> = sessions
+    // Every set done, with its instant and its day (local for marks written by hand).
+    let mut all: Vec<Done> = sessions
         .iter()
-        .flat_map(|d| d.sets.iter().map(|s| (d.started_at.as_str(), s.clone())))
-        .chain(marks.iter().map(|m| (m.performed_at.as_str(), m.as_set())))
-        .filter(|(_, s)| counts(kind, s))
+        .flat_map(|d| {
+            d.sets.iter().map(|s| Done {
+                at: &d.started_at,
+                day: &d.started_at[..10],
+                set: s.clone(),
+            })
+        })
+        .chain(marks.iter().map(|m| Done {
+            at: &m.performed_at,
+            day: &m.performed_on,
+            set: m.as_set(),
+        }))
         .collect();
-    all.sort_by(|a, b| a.0.cmp(b.0));
-    let value = |(at, s): &(&str, SetValues)| MarkValue {
-        performed_at: at.to_string(),
-        load_kg: s.load_kg.filter(|l| *l > 0.0),
-        reps: s.reps.filter(|_| kind != RecordKind::Duration),
-        duration_s: s.duration_s.filter(|_| kind == RecordKind::Duration),
+    // An own exercise can change from repetitions to seconds: what was written down before
+    // is still shown, the way it was recorded.
+    let kind = [
+        kind,
+        RecordKind::Load,
+        RecordKind::Reps,
+        RecordKind::Duration,
+    ]
+    .into_iter()
+    .find(|k| all.iter().any(|d| counts(*k, &d.set)))?;
+    all.retain(|d| counts(kind, &d.set));
+    all.sort_by(|a, b| a.at.cmp(b.at));
+    let value = |d: &Done| MarkValue {
+        performed_at: d.at.to_string(),
+        load_kg: d.set.load_kg.filter(|l| *l > 0.0),
+        reps: d.set.reps.filter(|_| kind != RecordKind::Duration),
+        duration_s: d.set.duration_s.filter(|_| kind == RecordKind::Duration),
     };
     // Ties keep the first time it was done: that is when the mark was set.
-    let best_of = |list: &[(&str, SetValues)], by: RecordKind| -> Option<MarkValue> {
+    let best_of = |list: &[Done], by: RecordKind| -> Option<MarkValue> {
         list.iter()
             .rev()
-            .max_by(|a, b| compare(by, &a.1, &b.1))
+            .max_by(|a, b| compare(by, &a.set, &b.set))
             .map(value)
     };
     let best = best_of(&all, kind)?;
-    let day = |at: &str| at[..10].to_string();
-    let start = day(all[0].0);
-    let first_day = all.partition_point(|(at, _)| day(at) == start);
+    let first_day = all.partition_point(|d| d.day == all[0].day);
     let first = best_of(&all[..first_day], kind).filter(|f| !same_values(f, &best));
     let loaded: Vec<_> = all
         .iter()
-        .filter(|(_, s)| s.load_kg.is_some_and(|l| l > 0.0))
+        .filter(|d| d.set.load_kg.is_some_and(|l| l > 0.0))
         .cloned()
         .collect();
     let heaviest = (kind != RecordKind::Load)
         .then(|| best_of(&loaded, RecordKind::Load))
         .flatten()
         .filter(|h| !same_values(h, &best));
-    let last_at = all.last().map(|(at, _)| at.to_string())?;
+    let last_at = all.last()?.at.to_string();
     let mut marks = marks;
     marks.reverse();
     Some(ExerciseMarks {
         exercise_id: exercise_id.to_string(),
         kind,
-        best,
         first,
         heaviest,
         best_e1rm_kg: progress
             .points
             .iter()
             .filter_map(|p| p.e1rm_kg.filter(|_| kind == RecordKind::Load))
-            .max_by(f64::total_cmp),
+            .max_by(f64::total_cmp)
+            // Rounded down, a single would "estimate" less than what was lifted.
+            .filter(|e| *e > best.load_kg.unwrap_or(0.0)),
+        best,
         last_at,
         marks,
     })
@@ -379,17 +409,26 @@ mod tests {
     #[test]
     fn the_kind_of_mark_follows_how_the_exercise_is_recorded() {
         use crate::exercise::ExerciseLookup;
-        let c = crate::exercise::Library {
+        let lib = crate::exercise::Library {
             catalog: crate::exercise::ExerciseCatalog::bundled(),
             custom: &[],
         };
-        let kind = |id: &str| record_kind(c.exercise(id));
+        let kind = |id: &str| record_kind(lib.exercise(id));
         assert_eq!(kind("barbell-bench-press"), RecordKind::Load);
         assert_eq!(kind("smith-squat"), RecordKind::Load);
         assert_eq!(kind("pull-up"), RecordKind::Reps);
         assert_eq!(kind("weighted-pull-up"), RecordKind::Reps);
         assert_eq!(kind("band-row"), RecordKind::Reps);
         assert_eq!(kind("medicine-ball-slam"), RecordKind::Reps);
+        for id in [
+            "band-row",
+            "medicine-ball-slam",
+            "pull-up",
+            "chin-up",
+            "parallel-bar-dip",
+        ] {
+            assert!(!is_external(lib.exercise(id)), "{id}");
+        }
         assert_eq!(kind("front-plank"), RecordKind::Duration);
         assert_eq!(kind("cable-pallof-press"), RecordKind::Duration);
     }
@@ -572,6 +611,54 @@ mod tests {
     }
 
     #[test]
+    fn an_estimate_below_the_single_lifted_is_not_shown() {
+        let single = |kg| {
+            summary(
+                RecordKind::Load,
+                &[],
+                vec![mark(1, "2026-12-01", Some(kg), Some(1))],
+            )
+            .unwrap()
+            .best_e1rm_kg
+        };
+        assert_eq!((single(81.0), single(80.0)), (None, None));
+    }
+
+    #[test]
+    fn the_first_day_of_marks_is_the_local_one() {
+        // 17:00 and 20:00 of the same day in UTC−5: two UTC days.
+        let late = ExerciseMark {
+            performed_at: "2026-12-02T01:00:00Z".into(),
+            ..mark(2, "2026-12-01", Some(70.0), Some(5))
+        };
+        let m = summary(
+            RecordKind::Load,
+            &[],
+            vec![
+                mark(1, "2026-12-01", Some(60.0), Some(8)),
+                late,
+                mark(3, "2026-12-08", Some(75.0), Some(5)),
+            ],
+        )
+        .unwrap();
+        assert_eq!(m.first.unwrap().load_kg, Some(70.0));
+    }
+
+    #[test]
+    fn marks_of_an_exercise_that_now_goes_by_time_are_kept() {
+        let m = summary(
+            RecordKind::Duration,
+            &[],
+            vec![mark(1, "2026-12-01", None, Some(12))],
+        )
+        .unwrap();
+        assert_eq!(
+            (m.kind, m.best.reps, m.marks.len()),
+            (RecordKind::Reps, Some(12), 1)
+        );
+    }
+
+    #[test]
     fn marks_by_time_and_nothing_done() {
         let plank = [session(
             1,
@@ -618,5 +705,10 @@ mod tests {
         // 70 × (1 + 5/30) = 81.7 beats the single of 75.
         assert_eq!(p.points[1].e1rm_kg, Some(80.0));
         assert!(p.enough_for_trend);
+        // The five give the estimate of the day: that is the record to trace.
+        assert_eq!(
+            p.points.iter().map(|x| x.mark_id).collect::<Vec<_>>(),
+            [None, Some(1), None]
+        );
     }
 }

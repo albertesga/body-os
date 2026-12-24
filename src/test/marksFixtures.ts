@@ -39,6 +39,7 @@ function point(kind: RecordKind, session: number | null, at: string, load: numbe
   const timed = kind === "duration";
   return {
     session_id: session,
+    mark_id: session === null ? 1 : null,
     started_at: at,
     e1rm_kg: e1rm,
     e1rm_without_rir: false,

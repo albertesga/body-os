@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { DashboardView } from "../../ipc/bindings/DashboardView";
+import type { ExerciseMark } from "../../ipc/bindings/ExerciseMark";
 import type { RuleRecommendation } from "../../ipc/bindings/RuleRecommendation";
 import { card, dashboard, regions } from "../../test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../../test/fixtures";
@@ -15,7 +16,7 @@ const noLifts = (): DashboardView => {
   return { ...d, dimensions: d.dimensions.map((x) => ({ ...x, subdimensions: x.subdimensions.map((s) => ({ ...s, cards: s.cards.filter((c) => c.source !== "training") })) })) };
 };
 
-function setup(o: { workouts?: boolean; complete?: boolean; data?: DashboardView; advice?: RuleRecommendation[] } = {}) {
+function setup(o: { workouts?: boolean; marks?: ExerciseMark[]; complete?: boolean; data?: DashboardView; advice?: RuleRecommendation[] } = {}) {
   const w = mockWorkoutState();
   if (o.workouts ?? true) {
     w.handlers.start_workout!({ input: { type: "routine", routine_id: 1 } });
@@ -24,7 +25,7 @@ function setup(o: { workouts?: boolean; complete?: boolean; data?: DashboardView
         w.handlers.complete_workout_set!({ setId: x.id, input: { load: null, unit: "kg", reps: 8, duration_s: null, rir: null, rpe: null, rest_s: null, pain: null, note: null, is_warmup: false } });
     w.handlers.finish_workout!({ confirmed: true });
   }
-  mockBackend({ profile: PROFILE }, { ...w.handlers, ...((o.workouts ?? true) ? {} : mockMarks().handlers), get_dashboard: () => o.data ?? dashboard(), get_recommendations: () => view(o.advice ?? []) });
+  mockBackend({ profile: PROFILE }, { ...w.handlers, ...((o.workouts ?? true) ? {} : mockMarks({ marks: o.marks }).handlers), get_dashboard: () => o.data ?? dashboard(), get_recommendations: () => view(o.advice ?? []) });
   const on = { onOpen: vi.fn(), onOpenLibrary: vi.fn(), onNavigate: vi.fn(), onStartTraining: vi.fn() };
   render(<ProgressScreen today="2026-12-10" route={{ screen: "progress", view: "summary" }} {...on} />);
   return { user: userEvent.setup(), on };
@@ -115,6 +116,40 @@ describe("ProgressScreen", () => {
     await user.click(screen.getByRole("button", { name: "Guardar marca" }));
     expect(await screen.findByRole("heading", { name: "Evolución de Plancha frontal" })).toBeInTheDocument();
     expect(within(screen.getByRole("group", { name: "Elige un ejercicio" })).getAllByRole("button")).toHaveLength(3);
+  });
+
+  const byHand = (id: number, on: string, load_kg: number) => ({
+    id, exercise_id: "barbell-back-squat", performed_at: `${on}T11:00:00Z`, performed_on: on, load_kg, reps: 5, duration_s: null, rir: null,
+  });
+
+  it("offers to undo the last mark of an exercise, even the only one there was", async () => {
+    const { user } = setup({ workouts: false, data: noLifts(), marks: [byHand(1, "2026-12-08", 100)] });
+    await user.click(await screen.findByRole("button", { name: /^Quitar 100 kg × 5/ }));
+    const notice = await screen.findByText(/Has quitado 100 kg × 5/);
+    expect(await screen.findByText(/Empieza por una marca que ya tengas/)).toBeInTheDocument();
+    expect(notice).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Deshacer" }));
+    expect(await screen.findByRole("button", { name: /Sentadilla trasera con barra.*100 kg × 5/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Has quitado/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Tu progreso" })).toHaveFocus();
+  });
+
+  it("keeps the undo of the most recent mark and reads an older one written from the top", async () => {
+    const { user } = setup({ workouts: false, data: noLifts(), marks: [byHand(1, "2026-12-01", 90), byHand(2, "2026-12-08", 100)] });
+    await user.click(await screen.findByRole("button", { name: /^Quitar 100 kg × 5/ }));
+    expect(await screen.findByText(/Has quitado 100 kg × 5/)).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Apuntar marca" }));
+    await user.type(await screen.findByRole("searchbox", { name: "Buscar ejercicio" }), "sentadilla trasera");
+    await user.click(await screen.findByRole("button", { name: "Sentadilla trasera con barra" }));
+    const load = await screen.findByLabelText("kg");
+    await user.clear(load);
+    await user.type(load, "70");
+    await user.clear(screen.getByLabelText("¿Cuándo?"));
+    await user.type(screen.getByLabelText("¿Cuándo?"), "2026-11-02");
+    await user.click(screen.getByRole("button", { name: "Guardar marca" }));
+    expect(await screen.findByRole("button", { name: /^Quitar 70 kg × 5/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /con 2 registros/ })).toBeInTheDocument();
+    expect(screen.queryByText(/Has quitado/)).not.toBeInTheDocument();
   });
 
   it("reaches every other view with one click", async () => {

@@ -10,6 +10,7 @@ import { ProgressChart } from "../history/ProgressChart";
 import { ESTIMATE_NOTE, WITHOUT_RIR_NOTE } from "../workout/labels";
 import { RECORD_KIND_LABELS, markText, shortDay } from "./labels";
 import { MarkLayer } from "./MarkLayer";
+import { RemovedMark, type Removed } from "./RemovedMark";
 
 const SHOWN = 5;
 
@@ -19,7 +20,11 @@ export function ExerciseEvolution(props: {
   today: string;
   /** The best mark is already on screen. */
   bare?: boolean;
+  /** Changes when the marks changed outside. */
+  refreshKey?: number;
   onChanged?: () => void;
+  /** Who offers to undo it, when it is not this block (the exercise may leave the screen). */
+  onRemoved?: (removed: Removed) => void;
 }) {
   const { exercise } = props;
   const known = useLoad(
@@ -29,13 +34,17 @@ export function ExerciseEvolution(props: {
     ),
   );
   const [editing, setEditing] = useState<ExerciseMark | "new">();
-  const [removed, setRemoved] = useState<ExerciseMark>();
+  const [removed, setRemoved] = useState<Removed>();
   const [error, setError] = useState<string>();
   const [all, setAll] = useState(false);
-  const undoRef = useRef<HTMLParagraphElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  // Something changed outside: read again, keeping what is on screen meanwhile.
+  const { reload } = known;
+  const seen = useRef(props.refreshKey);
   useEffect(() => {
-    if (removed) undoRef.current?.focus();
-  }, [removed]);
+    if (seen.current !== props.refreshKey) reload();
+    seen.current = props.refreshKey;
+  }, [props.refreshKey, reload]);
 
   if (known.error && !known.data)
     return (
@@ -45,28 +54,20 @@ export function ExerciseEvolution(props: {
     );
   if (!known.data) return <p className="loading">Cargando…</p>;
   const [progress, [marks], { weight_unit: unit }] = known.data;
-  const { kind } = progress;
+  const kind = marks?.kind ?? progress.kind;
 
   const changed = () => {
     setError(undefined);
-    known.reload();
+    reload();
     props.onChanged?.();
   };
   const remove = async (m: ExerciseMark) => {
     try {
       await api.deleteExerciseMark(m.id);
-      setRemoved(m);
+      const gone = { mark: m, text: markText(kind, m, unit) };
       changed();
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  };
-  const restore = async (m: ExerciseMark) => {
-    try {
-      const { performed_at, performed_on, load_kg, reps, duration_s, rir } = m;
-      await api.saveExerciseMark(null, { exercise_id: m.exercise_id, performed_at, performed_on, load: load_kg, unit: "kg", reps, duration_s, rir });
-      setRemoved(undefined);
-      changed();
+      if (props.onRemoved) props.onRemoved(gone);
+      else setRemoved(gone);
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -114,21 +115,24 @@ export function ExerciseEvolution(props: {
         </p>
       )}
       {removed && (
-        <p className="banner undo" role="status" tabIndex={-1} ref={undoRef}>
-          Has quitado {markText(kind, removed, unit)}.{" "}
-          <button type="button" className="btn-text" onClick={() => void restore(removed)}>
-            Deshacer
-          </button>
-        </p>
+        <RemovedMark
+          key={removed.mark.id}
+          removed={removed}
+          onRestored={() => {
+            setRemoved(undefined);
+            changed();
+            addRef.current?.focus();
+          }}
+        />
       )}
-      <button type="button" className="btn" onClick={() => setEditing("new")}>
+      <button type="button" className="btn" ref={addRef} onClick={() => setEditing("new")}>
         {marks ? "Apuntar otra marca" : "Apuntar tu primera marca"}
       </button>
       {written.length > 0 && (
         <ul className="mark-list" aria-label="Marcas apuntadas a mano">
           {(all ? written : written.slice(0, SHOWN)).map((m) => {
             const text = markText(kind, m, unit);
-            const day = shortDay(m.performed_at);
+            const day = shortDay(`${m.performed_on}T12:00:00`);
             return (
               <li key={m.id}>
                 <strong>{text}</strong>

@@ -175,13 +175,20 @@ pub(crate) struct AssessmentSeries {
     pub other_sources_excluded: bool,
 }
 
-/// e1RM sessions of one trained external-load exercise (shared with reports).
+/// Record an estimated 1RM comes from.
+#[derive(Clone, Copy)]
+pub(crate) enum E1rmSource {
+    Workout(u32),
+    Mark(u32),
+}
+
+/// Estimated 1RM over time of one external-load exercise (shared with reports).
 pub(crate) struct TrainingE1rm {
     pub exercise_id: String,
     pub name: String,
     pub increment_kg: f64,
-    /// (point, session id or `None` for marks written by hand), oldest first.
-    pub points: Vec<(SeriesPoint, Option<u32>)>,
+    /// Oldest first, each with the record it comes from.
+    pub points: Vec<(SeriesPoint, E1rmSource)>,
 }
 
 impl AppState {
@@ -211,8 +218,7 @@ impl AppState {
         Ok(specs)
     }
 
-    /// e1RM of every external-load exercise trained or with marks, with the session id of
-    /// those that come from a workout.
+    /// e1RM of every external-load exercise trained or with marks written by hand.
     pub(crate) fn training_e1rm(&self, offset_min: i32) -> Result<Vec<TrainingE1rm>, AppError> {
         let mut out = Vec::new();
         for id in self.exercise_ids_with_marks()? {
@@ -222,7 +228,7 @@ impl AppState {
             }
             let name = self.with_library(|lib| Ok(lib.exercise(&id).map(|e| e.name.es.clone())))?;
             let progress = self.get_exercise_progress(&id, None)?;
-            let points: Vec<(SeriesPoint, Option<u32>)> = progress
+            let points: Vec<(SeriesPoint, E1rmSource)> = progress
                 .points
                 .iter()
                 .filter_map(|p| {
@@ -233,7 +239,9 @@ impl AppState {
                             value: p.e1rm_kg?,
                             estimated: true,
                         },
-                        p.session_id,
+                        p.session_id
+                            .map(E1rmSource::Workout)
+                            .or(p.mark_id.map(E1rmSource::Mark))?,
                     ))
                 })
                 .collect();

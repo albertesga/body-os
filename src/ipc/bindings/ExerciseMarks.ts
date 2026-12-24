@@ -16,7 +16,8 @@ first: MarkValue | null,
  */
 heaviest: MarkValue | null, 
 /**
- * Best estimate so far, rounded down to the increment.
+ * Best estimate so far, rounded down to the increment; `None` when it says no more
+ * than the best mark.
  */
 best_e1rm_kg: number | null, last_at: string, 
 /**

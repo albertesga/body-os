@@ -8,6 +8,7 @@ import { ExerciseArt } from "../../shared/ExerciseArt";
 import { zoneOf } from "../../shared/zones";
 import { ExerciseEvolution } from "./ExerciseEvolution";
 import { RECORD_KIND_LABELS, markText } from "./labels";
+import type { Removed } from "./RemovedMark";
 
 const SHOWN = 8;
 
@@ -20,7 +21,9 @@ export function MyMarks(props: {
   sentence: string;
   chosen: string | undefined;
   onChoose: (exerciseId: string) => void;
+  refreshKey: number;
   onChanged: () => void;
+  onRemoved: (removed: Removed) => void;
 }) {
   const { byId, unit } = props;
   const [all, setAll] = useState(false);
@@ -54,7 +57,16 @@ export function MyMarks(props: {
       {exercise && (
         <section aria-labelledby="evolution-title">
           <h3 id="evolution-title">Evolución de {exercise.name.es}</h3>
-          <ExerciseEvolution key={`${exercise.id}-${chosen.last_at}`} exercise={exercise} byId={byId} today={props.today} bare onChanged={props.onChanged} />
+          <ExerciseEvolution
+            key={exercise.id}
+            exercise={exercise}
+            byId={byId}
+            today={props.today}
+            bare
+            refreshKey={props.refreshKey}
+            onChanged={props.onChanged}
+            onRemoved={props.onRemoved}
+          />
         </section>
       )}
     </>

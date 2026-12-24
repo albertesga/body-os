@@ -109,6 +109,19 @@ describe("MarkLayer", () => {
   });
 });
 
+describe("MarkLayer in pounds", () => {
+  it("never proposes more than the best mark nor moves the load that was not touched", async () => {
+    // 82.5 kg are 181.88 lb: shown as 181.5, never as 182.
+    const { saved } = backend({ marks: [mark(1, "2026-12-01", 82.5, 5)] }, "lb");
+    const { user, on } = layer({ exerciseId: "barbell-bench-press" });
+    expect(await screen.findByLabelText("lb")).toHaveValue("181,5");
+    await user.click(screen.getByRole("button", { name: "Añadir 1 repetición" }));
+    await user.click(screen.getByRole("button", { name: "Guardar marca" }));
+    await waitFor(() => expect(on.onSaved).toHaveBeenCalled());
+    expect(saved()[0]!.input).toMatchObject({ load: 82.5, unit: "kg", reps: 6 });
+  });
+});
+
 describe("ExerciseEvolution", () => {
   const bench = BY_ID.get("barbell-bench-press")!;
   const evolution = (exercise = bench) => {
@@ -164,6 +177,7 @@ describe("ExerciseEvolution", () => {
     expect(state.marks).toHaveLength(1);
     await user.click(within(notice).getByRole("button", { name: "Deshacer" }));
     expect(await screen.findByRole("button", { name: /^Quitar 75 kg × 5/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apuntar otra marca" })).toHaveFocus();
     expect(state.marks.find((m) => m.load_kg === 75)).toMatchObject({ performed_on: "2026-12-08", reps: 5 });
   });
 });
