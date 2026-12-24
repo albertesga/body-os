@@ -90,10 +90,11 @@ def bend(root: Vec, target: Vec, a: float, b: float, hint: Vec) -> tuple[Vec, Ve
 
 
 def limb(root: Vec, spec, a: float, b: float, hint: Vec) -> tuple[Vec, Vec]:
-    """`spec`: a point (x, y, z), a direction string (straight limb) or two directions."""
+    """`spec`: a point (x, y, z), a direction string (straight limb) or two directions,
+    each a string or a vector."""
     if isinstance(spec, str):
         spec = (spec, spec)
-    if isinstance(spec[0], str):
+    if isinstance(spec[0], (str, tuple)):
         mid = add(root, direction(spec[0]), a)
         return mid, add(mid, direction(spec[1]), b)
     return bend(root, spec, a, b, hint)
@@ -278,17 +279,9 @@ def extent(items: list) -> tuple[float, float, float, float]:
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def draw(items: list, box: tuple[float, float, float, float]) -> Image.Image:
-    px = SIZE * SCALE
-    x0, y0, x1, y1 = box
-    side = max(x1 - x0, y1 - y0) * (1 + 2 * MARGIN)
-    k = px / side
-    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
-
-    def to(p: tuple[float, float]) -> tuple[float, float]:
-        return (px / 2 + (p[0] - cx) * k, px / 2 - (p[1] - cy) * k)
-
-    ink = Image.new("L", (px, px), 0)
+def paint(items: list, size: tuple[int, int], to, k: float) -> Image.Image:
+    """Ink mask of the items; `to` turns body units into pixels at `k` pixels per unit."""
+    ink = Image.new("L", size, 0)
     d = ImageDraw.Draw(ink)
     depth = lambda it: it.depth if isinstance(it, Part) else it[1]
     for it in sorted(items, key=depth):
@@ -313,6 +306,20 @@ def draw(items: list, box: tuple[float, float, float, float]) -> Image.Image:
             (x, y), r = to(it[2]), it[3]
             for rr, fill in ((r + STROKE, 255), (r, 0)):
                 d.ellipse([x - rr * k, y - rr * k, x + rr * k, y + rr * k], fill=fill)
+    return ink
+
+
+def draw(items: list, box: tuple[float, float, float, float]) -> Image.Image:
+    px = SIZE * SCALE
+    x0, y0, x1, y1 = box
+    side = max(x1 - x0, y1 - y0) * (1 + 2 * MARGIN)
+    k = px / side
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+
+    def to(p: tuple[float, float]) -> tuple[float, float]:
+        return (px / 2 + (p[0] - cx) * k, px / 2 - (p[1] - cy) * k)
+
+    ink = paint(items, (px, px), to, k)
     alpha = ink.resize((SIZE, SIZE), Image.LANCZOS)
     step = 32
     alpha = alpha.point(lambda v: 0 if v < 16 else min(255, (v // step) * step + step - 1))
