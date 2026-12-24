@@ -24,7 +24,10 @@ campo `media` de `data/exercises/catalog.json`. Se generan con
 
 ## Clips (`clip.mp4`)
 
-Los 8 clips (`barbell-back-squat`, `barbell-bench-press`, `barbell-bent-over-row`,
+Los clips de pliometría son animaciones originales de **Body OS** (CC BY-SA 4.0). Se generan con
+`scripts/exercise-media/animate.py` a partir de `scripts/exercise-media/motions.py`.
+
+Los otros 8 clips (`barbell-back-squat`, `barbell-bench-press`, `barbell-bent-over-row`,
 `barbell-incline-bench-press`, `barbell-overhead-press`, `conventional-deadlift`,
 `hanging-knee-raise` y `pull-up`) son adaptaciones de vídeos de **FitnessScape** publicados en
 Wikimedia Commons bajo [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).

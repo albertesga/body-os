@@ -142,6 +142,15 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 12px; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; font-size: 1.06rem; }
 .steps li::before { content: counter(s); font-weight: 800; font-stretch: 118%; font-size: 1.25rem; line-height: 1.2; }
+.mistakes { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.mistakes p { position: relative; margin: 0 !important; padding-left: 34px; }
+.mistakes p::before { position: absolute; left: 2px; font-weight: 800; }
+.mistakes .wrong::before { content: "✕"; color: var(--push); }
+.mistakes .fix { font-weight: 650; }
+.mistakes .fix::before { content: "✓"; color: var(--core); }
+.coaching dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.coaching dt { font-weight: 700; }
+.coaching dd { margin: 0; }
 .more-info > summary { cursor: pointer; font-weight: 700; padding: 12px 0; border-top: 1px solid var(--line); }
 .exercise-sheet .split-info section > :first-child { margin-top: 0; }
 .exercise-sheet .split-info p { margin: 0 0 10px; }
