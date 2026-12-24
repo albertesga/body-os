@@ -192,6 +192,12 @@ pub fn validate_theme(
             format!("El nombre debe tener entre 1 y {THEME_NAME_MAX_CHARS} caracteres."),
         ));
     }
+    if name.chars().any(char::is_control) {
+        return Err(ValidationError::new(
+            "name",
+            "El nombre tiene caracteres que no se pueden guardar.",
+        ));
+    }
     let lower = name.to_lowercase();
     if existing
         .iter()
@@ -603,6 +609,8 @@ mod tests {
         assert!(validate_island(input(MONDAY, 0, 720)).is_ok());
         let mut empty = input(MONDAY, 600, 60);
         empty.title = Some("  ".into());
+        assert_eq!(field(empty.clone()), "title");
+        empty.title = Some("a\0b".into());
         assert_eq!(field(empty), "title");
     }
 
@@ -632,6 +640,7 @@ mod tests {
         assert_eq!(t(None, "LECTURA", None).unwrap_err().field, "name");
         assert!(t(Some(2), "Lectura", None).is_ok());
         assert_eq!(t(None, "", None).unwrap_err().field, "name");
+        assert_eq!(t(None, "a\0b", None).unwrap_err().field, "name");
         assert_eq!(t(None, &"x".repeat(25), None).unwrap_err().field, "name");
         assert_eq!(
             t(None, "Casa", Some(14)).unwrap_err().field,

@@ -102,6 +102,12 @@ pub(crate) fn title_ok(t: &str) -> Result<String, ValidationError> {
             format!("El título debe tener entre 1 y {TITLE_MAX_CHARS} caracteres."),
         ));
     }
+    if t.chars().any(char::is_control) {
+        return Err(ValidationError::new(
+            "title",
+            "El título tiene caracteres que no se pueden guardar.",
+        ));
+    }
     Ok(t.to_string())
 }
 

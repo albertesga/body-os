@@ -1,10 +1,13 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockBackend, PROFILE } from "../../test/fixtures";
 import { mockPlanState } from "../../test/planFixtures";
 import { mockWeekState } from "../../test/weekFixtures";
 import { WeekScreen } from "./WeekScreen";
+
+/** Handlers a test replaces once the screen is loaded. */
+let slow: Record<string, (a: Record<string, unknown>) => unknown> = {};
 
 type Seed = NonNullable<Parameters<typeof mockWeekState>[1]>;
 
@@ -14,8 +17,9 @@ async function setup(seed: Seed = [], opts: { withPlan?: boolean; overrides?: Re
   const plan = mockPlanState({ withPlan: opts.withPlan ?? true, today: "2026-12-08" });
   const week = mockWeekState(plan, seed);
   const calls: string[] = [];
+  slow = {};
   const handlers = Object.fromEntries(
-    Object.entries({ ...plan.handlers, ...week.handlers, ...opts.overrides }).map(([k, f]) => [k, (a: Record<string, unknown>) => (calls.push(k), f(a))]),
+    Object.entries({ ...plan.handlers, ...week.handlers, ...opts.overrides }).map(([k, f]) => [k, (a: Record<string, unknown>) => (calls.push(k), (slow[k] ?? f)(a))]),
   );
   mockBackend({ profile: PROFILE }, handlers);
   const onStarted = vi.fn();
@@ -136,6 +140,53 @@ describe("WeekScreen", () => {
     await waitFor(() => expect(island(/Inglés, miércoles 9, de 19:00 a 20:15/)).toHaveFocus());
   });
 
+  it("starts from the hour typed in the panel when the island moves on the grid", async () => {
+    const { user, week } = await setup([english]);
+    measure();
+    await user.click(island(/Inglés/));
+    await user.type(screen.getByLabelText("Nombre"), " oral");
+    fireEvent.change(screen.getByLabelText("Empieza"), { target: { value: "20:00" } });
+    const shown = island(/Inglés, martes 8, de 20:00/);
+    shown.focus();
+    await user.keyboard("{ArrowDown}");
+    await waitFor(() => expect(week.state.islands[0]!.start_min).toBe(1215));
+    expect(island(/de 20:15/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Empieza")).toHaveValue("20:15");
+    // What was typed and not saved is still there.
+    expect(screen.getByLabelText("Nombre")).toHaveValue("Inglés oral");
+
+    fireEvent.change(screen.getByLabelText("Empieza"), { target: { value: "19:00" } });
+    drag(island(/de 19:00/), at(1, 1150), at(1, 1225));
+    await waitFor(() => expect(week.state.islands[0]!.start_min).toBe(1215));
+    await waitFor(() => expect(screen.getByLabelText("Empieza")).toHaveValue("20:15"));
+  });
+
+  it("applies every step of fast key presses, even if a reading arrives late", async () => {
+    const { user, week } = await setup([english]);
+    const real = week.handlers.get_week!;
+    let n = 0;
+    slow.get_week = async (a) => {
+      const answer = real(a);
+      await new Promise((r) => setTimeout(r, n++ % 2 ? 5 : 60));
+      return answer;
+    };
+    island(/Inglés/).focus();
+    for (let i = 0; i < 6; i++) {
+      await user.keyboard("{ArrowUp}");
+      await act(() => new Promise((r) => setTimeout(r, 20)));
+    }
+    await waitFor(() => expect(week.state.islands[0]!.start_min).toBe(1110 - 6 * 15));
+    expect(island(/Inglés, martes 8, de 17:00/)).toBeInTheDocument();
+  });
+
+  it("opens where the first island is seen whole", async () => {
+    await setup([{ date: "2026-12-08", start_min: 315 }]);
+    expect(document.querySelector(".wk-scroll")!.scrollTop).toBeLessThan(5);
+    cleanup();
+    await setup([english]);
+    expect(document.querySelector(".wk-scroll")!.scrollTop).toBeGreaterThan(0);
+  });
+
   it("marks islands that share a moment with words, not only colour", async () => {
     await setup([
       { date: "2026-12-11", start_min: 810, title: "Comer" },
@@ -150,8 +201,9 @@ describe("WeekScreen", () => {
   it("removes an island and undoes it", async () => {
     const { user, week } = await setup([english]);
     await user.click(island(/Inglés/));
-    await user.click(screen.getByRole("button", { name: "Quitar" }));
+    await user.dblClick(screen.getByRole("button", { name: "Quitar" }));
     await waitFor(() => expect(week.state.islands).toHaveLength(0));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: "Deshacer" }));
     expect(await screen.findByRole("button", { name: /Inglés, martes 8, de 18:30/ })).toBeInTheDocument();
   });
@@ -230,15 +282,16 @@ describe("WeekScreen", () => {
   });
 
   it("previews the proposed hours and saves them only when accepted", async () => {
-    const { user, week } = await setup([{ date: "2026-12-10", start_min: 1080 }]);
+    const { user, week, calls } = await setup([{ date: "2026-12-10", start_min: 1080 }]);
     await user.click(screen.getByRole("button", { name: "Proponer horas" }));
     expect(await screen.findByRole("img", { name: /Propuesta: Sesión B, jueves 10, de 17:00/ })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
     expect(week.state.islands).toHaveLength(1);
     expect(screen.queryByRole("img", { name: /Propuesta/ })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Proponer horas" }));
-    await user.click(await screen.findByRole("button", { name: "Aceptar" }));
+    await user.dblClick(await screen.findByRole("button", { name: "Aceptar" }));
     await waitFor(() => expect(week.state.islands).toHaveLength(3));
+    expect(calls.filter((c) => c === "apply_week_proposal")).toHaveLength(1);
     expect(await screen.findByRole("heading", { name: "Todo tiene hora" })).toBeInTheDocument();
   });
 

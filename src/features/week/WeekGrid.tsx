@@ -33,6 +33,8 @@ export function WeekGrid(props: {
   weekStart: string;
   today: string;
   nowMin: number;
+  /** The islands of this week have arrived. */
+  ready: boolean;
   /** First minute shown. */
   from: number;
   blocks: GridBlock[];
@@ -44,7 +46,7 @@ export function WeekGrid(props: {
   onDragStart: (e: PointerEvent, b: GridBlock, kind: "move" | "resize") => void;
   onKey: (e: KeyboardEvent, b: GridBlock) => void;
 }) {
-  const { from, weekStart, today, focus, areaRef } = props;
+  const { from, weekStart, today, focus, areaRef, ready } = props;
   const scroll = useRef<HTMLDivElement>(null);
   const px = (min: number) => (min * HOUR) / 60;
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
@@ -52,10 +54,15 @@ export function WeekGrid(props: {
   for (let h = from + 60; h < DAY_END; h += 60) hours.push(h);
   const placed = layOut(props.blocks, weekStart);
 
-  // Early mornings are usually empty: start a little lower.
+  // Early mornings are usually empty: start at 07:00, unless an island comes before. Another
+  // week keeps the hour on screen unless it would hide its first island.
+  const top = Math.max(0, px(Math.min(7 * 60, ...props.blocks.map((b) => b.start_min)) - from) - 12);
+  const scrolled = useRef<string>(undefined);
   useEffect(() => {
-    if (scroll.current) scroll.current.scrollTop = HOUR - 12;
-  }, []);
+    if (!ready || !scroll.current || scrolled.current === weekStart) return;
+    scroll.current.scrollTop = scrolled.current === undefined ? top : Math.min(scroll.current.scrollTop, top);
+    scrolled.current = weekStart;
+  }, [ready, weekStart, top]);
   useEffect(() => {
     if (focus) areaRef.current?.querySelector<HTMLElement>(`[data-block="${focus.id}"]`)?.focus();
   }, [focus, areaRef]);

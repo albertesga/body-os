@@ -12,7 +12,7 @@ import type { WeekProposal } from "../../ipc/bindings/WeekProposal";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { addDays, weekStart, weekTitle } from "../../shared/dates";
 import { sessionName } from "../../shared/labels";
-import { IslandPanel, type Slot } from "./IslandPanel";
+import { IslandPanel, sameSlot, type Slot } from "./IslandPanel";
 import { ProposalPanel } from "./ProposalPanel";
 import { clamp, DAY_END, firstMinute, MAX_DURATION, MIN_DURATION, slotAt, snap, STEP } from "./layout";
 import { COLOR_IDS } from "./palette";
@@ -64,6 +64,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const [toast, setToast] = useState<Toast | null>(null);
   /** Island that takes the focus; a new object each time, so the same one can take it again. */
   const [focus, setFocus] = useState<{ id: string }>();
+  const [moves, setMoves] = useState(0);
   const [lastTheme, setLastTheme] = useState<number>();
   const area = useRef<HTMLDivElement>(null);
   const shown = useRef(monday);
@@ -72,20 +73,24 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const dragged = useRef(false);
   const drafts = useRef(0);
   const stopDrag = useRef<(() => void) | null>(null);
+  /** Number of the last reading asked for. A change or a newer reading makes the rest stale. */
+  const reading = useRef(0);
+  const running = useRef(new Set<string>());
 
+  /** Reads the week on screen, also when it was called from a change made on another one. */
   const load = useCallback(async () => {
+    const mine = ++reading.current;
     try {
-      const d = await api.getWeek(monday, today);
-      if (shown.current !== monday) return;
+      const d = await api.getWeek(shown.current, today);
+      if (reading.current !== mine) return;
       setData(d);
       setLocal({});
     } catch (e) {
-      setError(errorMessage(e));
+      if (reading.current === mine) setError(errorMessage(e));
     }
-  }, [monday, today]);
+  }, [today]);
   useEffect(() => {
     shown.current = monday;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- every update happens after the call returns
     void load();
   }, [monday, load]);
   useEffect(() => {
@@ -102,6 +107,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   /** Runs changes one after another and reads the week again after the last one. */
   const change = async <T,>(job: () => Promise<T>): Promise<T> => {
     waiting.current++;
+    reading.current++;
     const run = queue.current.then(job);
     queue.current = run.catch(() => undefined);
     try {
@@ -109,6 +115,19 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     } finally {
       waiting.current--;
       if (waiting.current === 0) await load();
+    }
+  };
+
+  /** Ignores a second press of the same button while the first one is on its way. */
+  const once = async (key: string, job: () => Promise<void>) => {
+    if (running.current.has(key)) return;
+    running.current.add(key);
+    try {
+      await job();
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      running.current.delete(key);
     }
   };
 
@@ -133,6 +152,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     try {
       const r = await change(() => api.saveIsland(input, confirmed));
       if (r.needs_confirmation) {
+        if (onGrid) setMoves((n) => n + 1);
         setQuestion({
           message: r.message ?? "",
           confirm: () => void save(input, true, onGrid).then((e) => e && setError(e.message)),
@@ -149,30 +169,41 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       return toError(e);
     }
   };
-  /** A change made on the grid: its error goes on top of the week. */
+  /** A change made on the grid: its error goes on top of the week. An open panel takes the
+   * new hour, also over one typed there and not saved. */
   const moveTo = (i: PlanIsland, s: Slot) => {
+    setMoves((n) => n + 1);
+    setPreview((p) => (p?.block === blockId(i.id) ? null : p));
     setLocal((l) => ({ ...l, [i.id]: s }));
     // Moving a block reorders the page, and the browser drops the focus of what it moves.
     setFocus({ id: blockId(i.id) });
     void save({ ...toInput(i), ...s }, false, true).then((e) => e && setError(e.message));
   };
 
-  const remove = async (i: PlanIsland) => {
-    setError(undefined);
-    try {
+  const remove = (i: PlanIsland) =>
+    once(`remove-${i.id}`, async () => {
+      setError(undefined);
       await change(() => api.deleteIsland(i.id));
-      close();
-      setToast({
+      if (panel?.kind === "island" && panel.id === i.id) close();
+      const undone: Toast = {
         text: i.session ? `${islandName(i)} se queda sin hora` : `«${i.title}» quitada`,
-        undo: () => void save({ ...toInput(i), id: null }).then((e) => e && setError(e.message)),
-      });
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  };
+        undo: () =>
+          void save({ ...toInput(i), id: null }, false, true).then((e) => {
+            if (!e) return;
+            setError(e.message);
+            setToast(undone);
+          }),
+      };
+      setToast(undone);
+    });
 
   const plan = data?.week_start === monday ? data : undefined;
   const islands = (plan?.islands ?? []).map((i) => ({ ...i, ...local[i.id] }));
+  /** Where the grid draws an island: also while it is dragged or edited in the panel. */
+  const slotOf = (i: PlanIsland): Slot => {
+    const { date, start_min, duration_min } = preview?.block === blockId(i.id) ? preview : i;
+    return { date, start_min, duration_min };
+  };
   const themes = plan?.themes ?? [];
   const themeOf = (id: number) => themes.find((t) => t.id === id);
   const active = themes.filter((t) => !t.archived);
@@ -211,25 +242,22 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       setError(errorMessage(e));
     }
   };
-  const accept = async (p: WeekProposal) => {
-    try {
-      await change(() => api.applyWeekProposal(p.placed));
-      setToast({ text: p.placed.length === 1 ? "1 sesión con hora" : `${p.placed.length} sesiones con hora` });
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-    setProposal(null);
-  };
-  const copy = async () => {
-    setError(undefined);
-    try {
+  const accept = (p: WeekProposal) =>
+    once("accept", async () => {
+      try {
+        await change(() => api.applyWeekProposal(p.placed));
+        setToast({ text: p.placed.length === 1 ? "1 sesión con hora" : `${p.placed.length} sesiones con hora` });
+      } finally {
+        setProposal(null);
+      }
+    });
+  const copy = () =>
+    once("copy", async () => {
+      setError(undefined);
       const n = await change(() => api.copyWeek(monday));
       if (n > 0) openWeek(addDays(monday, 7));
       setToast({ text: n === 0 ? "No hay islas nuevas que copiar" : n === 1 ? "1 isla copiada a esta semana" : `${n} islas copiadas a esta semana` });
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-  };
+    });
 
   const setStatus = async (entryId: number, type: "complete" | "reopen") => {
     setError(undefined);
@@ -268,14 +296,16 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     }
   };
 
-  const extra = panel?.kind === "draft" ? [{ start_min: preview?.start_min ?? panel.island.start_min }] : [];
-  const from = firstMinute([...islands, ...extra]);
+  // A drag never goes above the first hour shown, so the grid does not move under it.
+  const from = firstMinute([...islands, ...(preview ? [preview] : []), ...(panel?.kind === "draft" ? [panel.island] : [])]);
 
   /** Follows the pointer from the press to the release; `at` turns a point into a slot. */
   const drag = (e: PointerEvent, block: string, at: (x: number, y: number) => Slot | null, drop: (s: Slot) => void) => {
     if (e.button !== 0) return;
     stopDrag.current?.();
     dragged.current = false;
+    // An hour typed in the panel comes back if the drag ends in nothing.
+    const before = preview;
     const [x0, y0] = [e.clientX, e.clientY];
     let last: Slot | null = null;
     const move = (ev: globalThis.PointerEvent) => {
@@ -290,7 +320,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("keydown", key);
       stopDrag.current = null;
-      setPreview(null);
+      setPreview(before);
       // The click that follows the release must not open anything.
       setTimeout(() => (dragged.current = false));
     };
@@ -312,18 +342,18 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     const i = islands.find((x) => blockId(x.id) === b.id);
     const grab = point(e.clientX, e.clientY);
     if (!i || !grab) return;
-    const slot: Slot = { date: i.date, start_min: i.start_min, duration_min: i.duration_min };
+    const slot = slotOf(i);
     drag(
       e,
       b.id,
       (x, y) => {
         const p = point(x, y);
         if (!p) return null;
-        if (kind === "resize") return { ...slot, duration_min: clamp(snap(p.min - i.start_min), MIN_DURATION, Math.min(MAX_DURATION, DAY_END - i.start_min)) };
-        return { ...slot, date: addDays(monday, p.day), start_min: clamp(snap(p.min - (grab.min - i.start_min)), from, DAY_END - i.duration_min) };
+        if (kind === "resize") return { ...slot, duration_min: clamp(snap(p.min - slot.start_min), MIN_DURATION, Math.min(MAX_DURATION, DAY_END - slot.start_min)) };
+        return { ...slot, date: addDays(monday, p.day), start_min: clamp(snap(p.min - (grab.min - slot.start_min)), from, DAY_END - slot.duration_min) };
       },
       (s) => {
-        if (s.date !== i.date || s.start_min !== i.start_min || s.duration_min !== i.duration_min) moveTo(i, s);
+        if (!sameSlot(s, slot)) moveTo(i, s);
       },
     );
   };
@@ -361,24 +391,22 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     if (!days && !minutes) return;
     e.preventDefault();
     if (!b.movable) return;
-    const slot: Slot = { date: i.date, start_min: i.start_min, duration_min: i.duration_min };
-    if (e.shiftKey && minutes) slot.duration_min = clamp(i.duration_min + minutes, MIN_DURATION, Math.min(MAX_DURATION, DAY_END - i.start_min));
+    const was = slotOf(i);
+    const slot = { ...was };
+    if (e.shiftKey && minutes) slot.duration_min = clamp(was.duration_min + minutes, MIN_DURATION, Math.min(MAX_DURATION, DAY_END - was.start_min));
     else {
-      const to = addDays(i.date, days);
+      const to = addDays(was.date, days);
       if (to >= monday && to < addDays(monday, 7)) slot.date = to;
-      slot.start_min = clamp(i.start_min + minutes, 0, DAY_END - i.duration_min);
+      slot.start_min = clamp(was.start_min + minutes, 0, DAY_END - was.duration_min);
     }
-    if (slot.date !== i.date || slot.start_min !== i.start_min || slot.duration_min !== i.duration_min) moveTo(i, slot);
+    if (!sameSlot(slot, was)) moveTo(i, slot);
   };
 
   const blocks: GridBlock[] = islands.map((i) => {
     const id = blockId(i.id);
-    const at = preview?.block === id ? preview : i;
     return {
       id,
-      date: at.date,
-      start_min: at.start_min,
-      duration_min: at.duration_min,
+      ...slotOf(i),
       title: islandName(i),
       color: themeOf(i.theme_id)?.color,
       kind: "island",
@@ -469,6 +497,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           today={today}
           nowMin={nowMin}
           from={from}
+          ready={plan !== undefined}
           blocks={blocks}
           focus={focus}
           areaRef={area}
@@ -506,6 +535,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
             <IslandPanel
               key={open.id}
               island={toInput(open)}
+              moves={moves}
               sessionTitle={islandName(open)}
               session={open.session}
               themes={themes}
@@ -516,7 +546,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
                 close();
                 setFocus({ id: blockId(open.id) });
               }}
-              onStart={open.session?.kind === "strength" && open.session.status === "pending" ? () => void start(open.session?.calendar_entry_id ?? 0) : undefined}
+              onStart={open.session?.kind === "strength" && open.session.status === "pending" && open.session.movable ? () => void start(open.session?.calendar_entry_id ?? 0) : undefined}
               onStatus={open.session ? (to) => void setStatus(open.session?.calendar_entry_id ?? 0, to) : undefined}
             />
           ) : panel?.kind === "theme" ? (

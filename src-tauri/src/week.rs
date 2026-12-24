@@ -129,7 +129,7 @@ impl AppState {
         self.week_plan(start)
     }
 
-    fn check_island_room(&self, date: CivilDate, adding: u32) -> Result<(), AppError> {
+    pub(crate) fn check_island_room(&self, date: CivilDate, adding: u32) -> Result<(), AppError> {
         let have = self.db()?.plan_islands(date, date.add_days(1))?.len() as u32;
         if have + adding > MAX_ISLANDS_PER_DAY {
             return Err(ValidationError::new(
@@ -162,16 +162,10 @@ impl AppState {
                 .into());
             }
         }
-        let theme = db
-            .plan_themes()?
-            .into_iter()
-            .find(|t| t.id == valid.theme_id)
-            .ok_or_else(|| ValidationError::new("theme_id", "El tema no existe."))?;
-        let keeps_theme = before.as_ref().is_some_and(|b| b.theme_id == theme.id);
-        // A session goes by default to Cuerpo, also if the user archived that theme.
-        let session_theme = valid.calendar_entry_id.is_some() && theme.key == Some(ThemeKey::Body);
-        if theme.archived && !keeps_theme && !session_theme {
-            return Err(ValidationError::new("theme_id", "Ese tema está archivado.").into());
+        // An archived theme is valid: the UI does not offer it, but undoing the removal of an
+        // old island creates it again with its theme.
+        if !db.plan_themes()?.iter().any(|t| t.id == valid.theme_id) {
+            return Err(ValidationError::new("theme_id", "El tema no existe.").into());
         }
         let day = valid.date.to_string();
         if before.as_ref().is_none_or(|b| b.date != day) {
@@ -291,6 +285,8 @@ impl AppState {
         let islands = self.week_islands(start)?;
         let unplaced = self.unplaced_sessions(start, &islands)?;
         let mut valid: Vec<ValidIsland> = Vec::new();
+        // Days that get a session from another one, to count them together.
+        let mut arriving: Vec<CivilDate> = Vec::new();
         for p in &placed {
             let date = CivilDate::parse_field(&p.date, "date")?;
             validate_time(p.start_min, p.duration_min)?;
@@ -319,6 +315,11 @@ impl AppState {
             if session.date != p.date {
                 // Same week, so the two-session minimum cannot change.
                 self.check_move(&self.entry_or_err(p.calendar_entry_id)?, date, true)?;
+                arriving.push(date);
+                let here = arriving.iter().filter(|d| **d == date).count() as u32;
+                if db.entries_on(date)? + here > MAX_ENTRIES_PER_DAY {
+                    return Err(AppError::stale(CHANGED));
+                }
             }
             valid.push(ValidIsland {
                 date,
@@ -347,6 +348,8 @@ impl AppState {
     /// Copies the user's own islands to the next week as pending. Returns how many.
     pub fn copy_week(&self, date: &str, now: &str) -> Result<u32, AppError> {
         let start = CivilDate::parse_field(date, "date")?.week_start();
+        // The next week must end on a date the app can read back.
+        CivilDate::parse_field(&start.add_days(13).to_string(), "date")?;
         let db = self.db()?;
         let copies = copies_for_next_week(
             &self.week_islands(start)?,
@@ -753,13 +756,18 @@ mod tests {
         let i = save(&s, i);
         assert!(s.set_theme_archived(t.id, true, "t").unwrap().archived);
         assert_eq!(week(&s).islands[0].theme_id, t.id);
-        // Its island can still move, but the theme takes no new ones.
+        // Its island can still move, and come back after being removed.
         let mut e = edit(&i);
         e.start_min = 660;
         save(&s, e);
-        let mut n = own("2026-12-08", 800, "Otra");
-        n.theme_id = t.id;
-        let err = s.save_island(n, false, "t").unwrap_err();
+        let kept = week(&s).islands[0].clone();
+        s.delete_island(kept.id).unwrap();
+        let mut again = edit(&kept);
+        again.id = None;
+        assert_eq!(save(&s, again).theme_id, t.id);
+        let mut unknown = own("2026-12-08", 800, "Otra");
+        unknown.theme_id = 99;
+        let err = s.save_island(unknown, false, "t").unwrap_err();
         assert_eq!(err.field.as_deref(), Some("theme_id"));
         for id in 1..=3 {
             s.set_theme_archived(id, true, "t").unwrap();
@@ -769,13 +777,96 @@ mod tests {
     }
 
     #[test]
+    fn finishing_the_workout_marks_its_island_as_done() {
+        let s = setup();
+        let u = week(&s).unplaced;
+        save(&s, place(&u[0], &u[0].date, 1080));
+        let workout = s
+            .start_workout(
+                crate::workout::StartWorkout::CalendarEntry {
+                    entry_id: u[0].calendar_entry_id,
+                },
+                MONDAY,
+                "2026-12-07T10:00:00Z",
+            )
+            .unwrap();
+        let open = &week(&s).islands[0];
+        assert!(!open.done && !open.session.as_ref().unwrap().movable);
+        let set = workout.session.exercises[0].sets[0].id;
+        s.complete_workout_set(
+            set,
+            serde_json::from_value(serde_json::json!({
+                "load": 60, "unit": "kg", "reps": 8, "duration_s": null, "rir": 2, "rpe": null,
+                "rest_s": null, "pain": null, "note": null, "is_warmup": false
+            }))
+            .unwrap(),
+            "2026-12-07T10:05:00Z",
+        )
+        .unwrap();
+        s.finish_workout(true, "2026-12-07T11:00:00Z").unwrap();
+        let done = &week(&s).islands[0];
+        assert!(done.done);
+        let mut e = edit(done);
+        e.date = "2026-12-08".into();
+        assert!(s.save_island(e, true, "t").is_err());
+    }
+
+    #[test]
+    fn a_batch_counts_every_session_that_reaches_a_day() {
+        let s = setup();
+        let sport = |date: &str, title: String| body_os_domain::calendar::NewCalendarEntry {
+            date: date.into(),
+            kind: EntryKind::Sport,
+            routine_id: None,
+            title: Some(title),
+            planned_duration_s: None,
+            note: None,
+        };
+        for i in 0..MAX_ENTRIES_PER_DAY - 1 {
+            s.add_calendar_entry(sport("2026-12-12", format!("S{i}")), "t")
+                .unwrap();
+        }
+        let slot = |u: &UnplacedSession, start_min| ProposedSession {
+            calendar_entry_id: u.calendar_entry_id,
+            title: u.title.clone(),
+            date: "2026-12-12".into(),
+            start_min,
+            duration_min: 60,
+            changes_day: true,
+        };
+        let u = week(&s).unplaced;
+        let (a, b) = (slot(&u[0], 600), slot(&u[1], 700));
+        assert!(s.apply_week_proposal(vec![a.clone(), b], "t").is_err());
+        assert!(week(&s).islands.is_empty());
+        assert!(s.apply_week_proposal(vec![a], "t").is_ok());
+    }
+
+    #[test]
+    fn copying_stops_at_the_last_date_the_app_reads() {
+        let s = setup();
+        save(&s, own("2200-12-31", 600, "Leer"));
+        let err = s.copy_week("2200-12-31", "t").unwrap_err();
+        assert_eq!(err.field.as_deref(), Some("date"));
+    }
+
+    #[test]
     fn days_have_a_cap_of_islands() {
         let s = setup();
+        let u = week(&s).unplaced;
+        save(&s, place(&u[1], &u[1].date, 1080));
         for n in 0..MAX_ISLANDS_PER_DAY {
             save(&s, own("2026-12-08", n * 15, "Leer"));
         }
         let err = s
             .save_island(own("2026-12-08", 0, "Más"), false, "t")
+            .unwrap_err();
+        assert_eq!(err.field.as_deref(), Some("date"));
+        // A session with an hour that arrives from Plan counts too.
+        let to = EntryAction::Move {
+            date: "2026-12-08".into(),
+        };
+        let err = s
+            .update_calendar_entry(u[1].calendar_entry_id, to, true, "t")
             .unwrap_err();
         assert_eq!(err.field.as_deref(), Some("date"));
     }

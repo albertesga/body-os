@@ -133,6 +133,9 @@ impl AppState {
         check_movable(entry)?;
         if to.to_string() != entry.date {
             self.check_day_capacity(to)?;
+            if self.db()?.island_of_entry(entry.id)?.is_some() {
+                self.check_island_room(to, 1)?;
+            }
         }
         let asks = !confirmed
             && needs_confirmation(

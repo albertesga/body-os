@@ -12,10 +12,12 @@ import { colorVars } from "./palette";
 
 export type Slot = { date: string; start_min: number; duration_min: number };
 
-const sameSlot = (a: Slot, b: Slot) => a.date === b.date && a.start_min === b.start_min && a.duration_min === b.duration_min;
+export const sameSlot = (a: Slot, b: Slot) => a.date === b.date && a.start_min === b.start_min && a.duration_min === b.duration_min;
 
 export function IslandPanel(props: {
   island: IslandInput;
+  /** Grows each time the island is moved on the grid. */
+  moves?: number;
   /** Name of the session it stands for. */
   sessionTitle?: string;
   session?: IslandSession | null;
@@ -39,10 +41,10 @@ export function IslandPanel(props: {
   const name = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
-  // The island was dragged while open: take its new hour, keep what is being typed.
-  const [seen, setSeen] = useState<Slot>(island);
-  if (!sameSlot(seen, island)) {
-    setSeen(island);
+  // The island was dragged while open: take its new hour, keep the rest of what is typed.
+  const [seen, setSeen] = useState({ slot: island as Slot, moves: props.moves });
+  if (seen.moves !== props.moves || !sameSlot(seen.slot, island)) {
+    setSeen({ slot: island, moves: props.moves });
     setForm({ ...form, date: island.date, start_min: island.start_min, duration_min: island.duration_min });
     setMinutes(String(island.duration_min));
     setHour(hourText(island.start_min));
