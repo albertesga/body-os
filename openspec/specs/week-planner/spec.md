@@ -1,4 +1,12 @@
-## ADDED Requirements
+# week-planner Specification
+
+## Purpose
+
+Planificar la semana por horas con islas de tiempo de varios temas (cuerpo, comida, aprender y los que
+añada el usuario), dar hora a las sesiones del plan de entrenamiento y ver cuánto tiempo se lleva cada
+tema.
+
+## Requirements
 
 ### Requirement: Semana por horas
 La app SHALL mostrar una semana de lunes a domingo por horas, de 06:00 a 24:00, con cada isla en su
@@ -29,7 +37,7 @@ Rust.
 
 ### Requirement: Mover y alargar
 El usuario SHALL poder mover y alargar islas arrastrando, en pasos de 15 minutos, y hacer lo mismo
-con el teclado y con el formulario.
+con el teclado, dentro de la semana que se ve, y con el formulario, a cualquier día.
 
 #### Scenario: Arrastrar a otro día
 - **WHEN** el usuario arrastra una isla del martes 18:30 al jueves 16:30
@@ -55,6 +63,10 @@ opcional en minutos y archivarse. Los textos sobre cada color MUST tener contras
 #### Scenario: Tema propio
 - **WHEN** el usuario crea el tema "Lectura"
 - **THEN** puede elegirlo en cualquier isla y sigue ahí tras reabrir
+
+#### Scenario: Deshacer con el tema archivado
+- **WHEN** el usuario quita una isla de un tema archivado y pulsa "Deshacer"
+- **THEN** la isla vuelve con su tema
 
 #### Scenario: Archivar con islas
 - **WHEN** el usuario archiva un tema con islas pasadas
@@ -90,6 +102,10 @@ datos MUST dar el mismo resultado.
 #### Scenario: Esquiva lo ocupado
 - **WHEN** el miércoles está ocupado de 18:00 a 19:00 y se propone hora para "Workout A" de 60 minutos ese día
 - **THEN** la propuesta no coincide con ese tramo
+
+#### Scenario: Cambia el día con la app abierta
+- **WHEN** la semana sigue abierta después de medianoche
+- **THEN** el día marcado como hoy cambia solo y la propuesta no usa el día anterior
 
 #### Scenario: Nada guardado sin aceptar
 - **WHEN** el usuario ve la propuesta y la cancela

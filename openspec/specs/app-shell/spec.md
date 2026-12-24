@@ -7,15 +7,15 @@ Navegación principal, estructura común de pantalla, Ajustes unificado y estado
 ## Requirements
 
 ### Requirement: Navegación principal de cinco destinos
-La app SHALL mostrar en una barra lateral cinco destinos (Hoy, Plan, Ejercicios, Objetivos y
-Progreso) y Ajustes al pie, con el destino actual marcado con `aria-current="page"` y todos
-visibles con su nombre entre 900 y 1440 px de ancho. Calendario MUST estar en Plan; Historial,
-Medirte (evaluaciones), Informes, Consejos (recomendaciones) y Mi cuerpo (mapa de rendimiento),
-en Progreso; e Importar, en Ajustes.
+La app SHALL mostrar en una barra lateral Semana, el grupo Cuerpo con sus cinco destinos (Hoy, Plan,
+Ejercicios, Objetivos y Progreso) y Ajustes al pie, con el actual marcado con `aria-current="page"` y
+todos con su nombre visible entre 900 y 1440 px. SHALL abrirse en Hoy. Calendario MUST estar en
+Plan, Importar en Ajustes y el resto de vistas de Cuerpo en Progreso. Un módulo sin pantallas MUST
+NOT aparecer en el menú.
 
 #### Scenario: Ventana ancha
 - **WHEN** la ventana mide 1440 px de ancho
-- **THEN** se ven los cinco destinos y Ajustes con su nombre, sin scroll horizontal
+- **THEN** se ven Semana, el grupo Cuerpo con sus cinco destinos y Ajustes con su nombre, sin scroll horizontal
 
 #### Scenario: Ventana estrecha
 - **WHEN** la ventana mide 900 px de ancho
@@ -26,8 +26,12 @@ en Progreso; e Importar, en Ajustes.
 - **THEN** puede llegar con un clic a Historial, Medirte, Informes, Consejos y Mi cuerpo
 
 #### Scenario: Atajo de teclado
-- **WHEN** el usuario pulsa ⌘ (o Ctrl) con un número del 1 al 5 fuera de un campo de texto
-- **THEN** la app abre el destino de esa posición del menú
+- **WHEN** el usuario pulsa ⌘ (o Ctrl) con un número del 1 al 6 fuera de un campo de texto
+- **THEN** la app abre el destino de esa posición del menú, con Semana en el 1
+
+#### Scenario: Comida sin pantallas
+- **WHEN** el módulo de Comida todavía no tiene pantallas
+- **THEN** no aparece en el menú, aunque su tema se pueda usar en la semana
 
 ### Requirement: Estructura común de pantalla
 Cada pantalla principal SHALL tener un único encabezado de nivel 1 (contextual: puede ser el nombre del destino o un título propio como "Rutinas de fuerza"; visible en

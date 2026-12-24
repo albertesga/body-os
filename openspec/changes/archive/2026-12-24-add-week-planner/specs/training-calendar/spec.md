@@ -11,7 +11,7 @@ entrada MUST quitar su isla.
 - **THEN** su isla queda el viernes a las 18:00
 
 #### Scenario: Mover desde Semana con aviso
-- **WHEN** arrastrar la isla de "Workout B" a la semana siguiente dejaría la actual con una sesión de fuerza
+- **WHEN** el usuario cambia el día de la isla de "Workout B" a la semana siguiente y la actual se quedaría con una sesión de fuerza
 - **THEN** se pide la misma confirmación que en Plan y, si se cancela, ni la isla ni la sesión cambian
 
 #### Scenario: Con registro

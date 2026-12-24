@@ -21,4 +21,4 @@
 
 ## 4. Verificación
 
-- [ ] 4.1 `openspec validate --strict`, checks de Rust y frontend, `spec-verifier` y `tauri-security-reviewer`
+- [x] 4.1 `openspec validate --strict`, checks de Rust y frontend, `spec-verifier` y `tauri-security-reviewer`
