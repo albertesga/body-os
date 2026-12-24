@@ -791,12 +791,46 @@ mod tests {
                 today: d(MONDAY),
                 now_min: 0,
                 islands: &busy,
+                busy: &[],
                 entries: &e,
                 max_entries_per_day: 10,
             },
             &[fixed.clone()],
         );
         assert_eq!((p.placed.len(), p.no_room), (0, vec![fixed]));
+    }
+
+    /// Time taken by another module (a meal) is as good as an island.
+    #[test]
+    fn proposal_goes_around_the_time_of_other_modules() {
+        let e = [entry(1, MONDAY, EntryKind::Strength)];
+        let at = |date: &str, start_min, end_min| BusyTime {
+            date: date.into(),
+            start_min,
+            end_min,
+        };
+        let start = |busy: &[BusyTime]| {
+            let p = propose_week(
+                &ProposalContext {
+                    week_start: d(MONDAY),
+                    today: d(MONDAY),
+                    now_min: 0,
+                    islands: &[],
+                    busy,
+                    entries: &e,
+                    max_entries_per_day: 10,
+                },
+                &[session(&e[0])],
+            );
+            (p.placed[0].date.to_string(), p.placed[0].start_min)
+        };
+        let free = start(&[]);
+        let same_day = start(&[at(MONDAY, free.1 + 15, free.1 + 45)]);
+        assert_eq!(same_day.0, free.0);
+        assert_ne!(same_day.1, free.1);
+        // Another day or another week does not matter.
+        assert_eq!(start(&[at("2026-12-08", free.1, free.1 + 30)]), free);
+        assert_eq!(start(&[at("2026-12-21", free.1, free.1 + 30)]), free);
     }
 
     #[test]
@@ -814,6 +848,7 @@ mod tests {
                 today: d("2026-12-12"),
                 now_min: 0,
                 islands: &busy,
+                busy: &[],
                 entries: &e,
                 max_entries_per_day: 1,
             },
