@@ -100,6 +100,7 @@ function Meals(props: { plan: WeekPlan; canFill: boolean; onFill: () => void; on
   const { meals, meals_status } = props.plan;
   if (meals_status === "off") return null;
   const eaten = meals.filter((m) => m.status === "completed").length;
+  const wrong = meals.filter((m) => m.status === "planned" && m.blocked_foods.length > 0).length;
   return (
     <section aria-labelledby="wk-meals">
       <h2 id="wk-meals">Comidas</h2>
@@ -114,6 +115,11 @@ function Meals(props: { plan: WeekPlan; canFill: boolean; onFill: () => void; on
               ? "Esta semana no tiene comidas."
               : `${meals.length} ${meals.length === 1 ? "planificada" : "planificadas"}${eaten > 0 ? `, ${eaten} ya ${eaten === 1 ? "comida" : "comidas"}` : ""}.`}
           </p>
+          {wrong > 0 && (
+            <p className="banner banner-warn" role="note">
+              {wrong === 1 ? "Una comida lleva algo que no comes" : `${wrong} comidas llevan algo que no comes`}. Ábrela y cámbiala.
+            </p>
+          )}
           {props.canFill && (
             <div className="wk-fill">
               <button type="button" className={`btn ${meals.length === 0 ? "btn-primary" : "btn-ghost"}`} onClick={(e) => isFirstClick(e) && props.onFill()}>

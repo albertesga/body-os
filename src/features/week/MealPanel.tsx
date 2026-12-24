@@ -6,7 +6,7 @@ import type { PlannedMeal } from "../../ipc/bindings/PlannedMeal";
 import { hourText, parseHour } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
 import { DishPhoto } from "../food/DishPhoto";
-import { kcalText, proteinText, servingsText } from "../food/labels";
+import { kcalText, mealWarning, proteinText, servingsText } from "../food/labels";
 import { Field, invalidProps } from "./Field";
 import type { Slot } from "./IslandPanel";
 import { DAY_END } from "./layout";
@@ -36,6 +36,7 @@ export function MealPanel(props: {
   const [error, setError] = useState<AppError>();
   const start = parseHour(hour);
   const pending = meal.status === "planned";
+  const warning = mealWarning(meal);
   const moved = date !== meal.date || hour !== hourText(meal.start_min);
 
   const draw = (d: string, at: number | null) => {
@@ -55,9 +56,9 @@ export function MealPanel(props: {
       <p>
         {meal.slot_name}, {kcalText(meal.energy_kcal)}, {proteinText(meal.protein_g)}
       </p>
-      {meal.blocked_foods.length > 0 && (
+      {pending && warning && (
         <p className="banner banner-warn" role="note">
-          Lleva {meal.blocked_foods.join(", ")}, que ya no comes. Cámbiala por otra.
+          {warning}
         </p>
       )}
       {props.error && (

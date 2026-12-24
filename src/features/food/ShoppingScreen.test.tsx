@@ -75,6 +75,20 @@ describe("ShoppingScreen", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido copiar la lista.");
   });
 
+  it("says that nothing is pending when the meals were eaten, and keeps what the user added", async () => {
+    const { user, food } = setup();
+    await user.type(await screen.findByLabelText("Añadir algo más"), "Café");
+    await user.click(screen.getByRole("button", { name: "Añadir" }));
+    expect(await screen.findByText("Café")).toBeInTheDocument();
+    for (const m of food.state.meals) m.status = "completed";
+    await user.click(screen.getByRole("button", { name: "La próxima" }));
+    await screen.findByText(/^Semana del 14 al 20/);
+    await user.click(screen.getByRole("button", { name: "Esta semana" }));
+    expect(await screen.findByText("Café")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "No hay comidas que comprar" })).toBeInTheDocument();
+    expect(screen.getByText(/0 de 1 en el carro/)).toBeInTheDocument();
+  });
+
   it("offers to create the meals of a week without them", async () => {
     const { user, backend } = setup({});
     expect(await screen.findByRole("heading", { name: "No hay comidas que comprar" })).toBeInTheDocument();

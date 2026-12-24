@@ -11,7 +11,7 @@ import type { SetupForm, Target } from "./setupForm";
 type Props = { form: SetupForm; onChange: (patch: Partial<SetupForm>) => void };
 
 export const NOT_MEDICAL =
-  "Es una estimación con un margen de error grande, no una prescripción, y no sustituye a un profesional. Si estás embarazada o en lactancia, tienes una enfermedad o un trastorno de la conducta alimentaria, consulta a un profesional sanitario.";
+  "Es una estimación con un margen de error grande, no una prescripción, y no sustituye a un profesional. Si estás embarazada o en lactancia, tienes una enfermedad (también del riñón) o un trastorno de la conducta alimentaria, consulta a un profesional sanitario.";
 
 export function GoalFields({ form, onChange, errors = {} }: Props & { errors?: { goal?: string; activity?: string } }) {
   return (
@@ -74,9 +74,12 @@ export function TargetFields({ form, target, onChange }: { form: Pick<SetupForm,
       ))}
       <p className="muted small">{NOT_MEDICAL}</p>
       <Fold summary="Cómo se ha calculado">
-        <p>
-          {p.method}. Para tu perfil sale entre {roundText(p.estimate_low_kcal)} y {roundText(p.estimate_high_kcal)} kcal al día. La edad, la altura y el peso son los de tu perfil, en Ajustes.
-        </p>
+        <ul>
+          {p.how.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+          <li>La edad, la altura y el peso son los de tu perfil, en Ajustes.</li>
+        </ul>
       </Fold>
     </section>
   );

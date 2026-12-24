@@ -139,8 +139,11 @@ describe("Food setup", () => {
     const layer = await screen.findByRole("dialog", { name: "Confirma los ingredientes" });
     // What depends on the brand is not ticked.
     expect(await within(layer).findByRole("checkbox", { name: /Yogur griego/ })).toBeChecked();
-    expect(within(layer).getByRole("checkbox", { name: /Chorizo/ })).not.toBeChecked();
-    await press(user, "He comprobado estos 2");
+    const chorizo = within(layer).getByRole("checkbox", { name: /Chorizo/ });
+    expect(chorizo).not.toBeChecked();
+    // Nothing is known about it: that is not the same as having none.
+    expect(chorizo).toHaveAccessibleName(/Mira la etiqueta: puede llevar leche/);
+    await press(user, "Confirmo estos 2");
     await waitFor(() => expect(backend.callsTo("confirm_ingredient_reviews")).toHaveLength(1));
     expect(backend.callsTo("confirm_ingredient_reviews")[0]!.args.confirmed).toEqual([
       { food_id: "yogurt", origin: "dairy", allergens: ["milk"] },
@@ -175,6 +178,14 @@ describe("Food settings", () => {
     await waitFor(() => expect(backend.callsTo("complete_food_setup")).toHaveLength(1));
     expect(backend.callsTo("complete_food_setup")[0]!.args.setup).toMatchObject({ pattern: "vegetarian", energy_kcal: 2150.4, protein_g: 130.2, meal_times: ["08:30", "14:00", "17:30", "21:00"] });
     expect(await screen.findByText("Cambios guardados.")).toBeInTheDocument();
+  });
+
+  it("shows what else came from Food OS and is never proposed", async () => {
+    const food = mockFoodState();
+    food.state.food.settings!.also_excluded = ["Alergia a gambas"];
+    mockBackend({ profile: PROFILE }, food.handlers);
+    render(<FoodSettingsPanel />);
+    expect(within(await screen.findByRole("region", { name: "También de Food OS" })).getByRole("listitem")).toHaveTextContent("Alergia a gambas");
   });
 
   it("sends to Recetas while it is not set up", async () => {

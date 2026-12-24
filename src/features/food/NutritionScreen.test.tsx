@@ -68,7 +68,7 @@ describe("NutritionScreen", () => {
 
   it("offers the new target when the profile changed, with the one of before", async () => {
     const after = {
-      estimate_low_kcal: 2200, estimate_high_kcal: 2400, suggested_kcal: 2300, suggested_protein_g: 125, energy_kcal: 2300, protein_g: 125, carbs_g: 260, fat_g: 76, method: "", warnings: [],
+      suggested_kcal: 2300, suggested_protein_g: 125, energy_kcal: 2300, protein_g: 125, carbs_g: 260, fat_g: 76, how: [], warnings: [],
     };
     const { user, backend } = setup((w) => ({ ...w, recalculation: { before: { energy_kcal: 2150, protein_g: 130, carbs_g: 240, fat_g: 72 }, after } }));
     expect(await screen.findByText(/Ahora tienes 2\.150 kcal y 130 g de proteína; con los datos de hoy saldrían 2\.300 kcal y 125 g/)).toBeInTheDocument();

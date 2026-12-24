@@ -2,15 +2,15 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mockBackend, PROFILE } from "../../test/fixtures";
-import { mockFoodState } from "../../test/foodFixtures";
+import { mockFoodState, type FoodOptions } from "../../test/foodFixtures";
 import { CookLayer, type CookTarget } from "./CookLayer";
 
 const TODAY = "2026-12-10";
 let clock = new Date(2026, 11, 10, 14, 5).getTime();
 
 /** Lunch with one and a half servings; its second step takes 25 minutes. */
-async function setup(target?: CookTarget) {
-  const food = mockFoodState({ meals: [[TODAY, 1, "beef-bolognese"]] });
+async function setup(target?: CookTarget, o: FoodOptions = {}) {
+  const food = mockFoodState({ meals: [[TODAY, 1, "beef-bolognese"]], ...o });
   const backend = mockBackend({ profile: PROFILE }, food.handlers);
   const meal = food.state.meals[0]!;
   meal.servings = 1.5;
@@ -32,6 +32,11 @@ describe("CookLayer", () => {
     expect(first.closest("li")).toHaveTextContent(/\d+ g$/);
     await user.click(first);
     expect(first).toBeChecked();
+  });
+
+  it("warns before starting when a planned meal does not fit any more", async () => {
+    await setup(undefined, { blocked: ["beef-bolognese"] });
+    expect(screen.getByRole("note")).toHaveTextContent("No encaja con lo que comes:Contiene pescado");
   });
 
   it("goes one step at a time, also with the arrows, and records only when asked", async () => {

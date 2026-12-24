@@ -167,6 +167,18 @@ describe("Meals in the week", () => {
     expect(await block(/^Avena remojada.*ya comida$/)).toBeInTheDocument();
   });
 
+  it("tells what the user does not eat from what is waiting to be confirmed", async () => {
+    const { user } = await setup(undefined, (w) => ({
+      ...w,
+      meals: w.meals.map((m) => (m.slot === 1 ? { ...m, blocked_foods: ["salmón"], unconfirmed_foods: ["arroz"] } : { ...m, unconfirmed_foods: ["ajo", "arroz", "comino", "caldo"] })),
+    }));
+    expect(screen.getByText("Una comida lleva algo que no comes. Ábrela y cámbiala.")).toBeInTheDocument();
+    await user.click(await block(LUNCH));
+    expect(within(panel()).getByRole("note")).toHaveTextContent("Lleva salmón, que no encaja con lo que comes.");
+    await user.click(await block(DINNER));
+    expect(within(panel()).getByRole("note")).toHaveTextContent("Falta confirmar los alérgenos de ajo, arroz, comino y 1 más.");
+  });
+
   it("says when no recipe fits", async () => {
     const { user } = await setup({ blocked: [...new Set(mockFoodState().handlers.list_recipes!({}) as { id: string }[])].map((r) => r.id) });
     await user.click(screen.getByRole("button", { name: "Crear mis comidas" }));

@@ -116,6 +116,21 @@ export function CookLayer(props: { target: CookTarget; today: string; now?: () =
                   </h1>
                   <p className="lead">Saca esto, para {servingsText(r.servings)}.</p>
                 </header>
+                {r.suitability === "blocked" && (
+                  <div className="banner banner-warn" role="note">
+                    <p>No encaja con lo que comes:</p>
+                    <ul>
+                      {r.reasons.map((x) => (
+                        <li key={x}>{x}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {r.suitability === "needs_review" && (
+                  <p className="banner banner-warn" role="note">
+                    Lleva ingredientes que aún no has confirmado. Mira sus etiquetas antes de cocinar.
+                  </p>
+                )}
                 <Ingredients list={r.ingredients} ticks={{ on: out, onChange: setOut }} />
                 {last === 0 && <p className="muted">Esta comida no tiene pasos guardados.</p>}
               </>

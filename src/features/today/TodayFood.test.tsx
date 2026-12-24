@@ -103,7 +103,7 @@ describe("Today with meals", () => {
     const food = mockFoodState({ meals: DAY });
     food.state.meals[1]!.blocked_foods = ["salmón"];
     setup({ handlers: { get_food_day: food.handlers.get_food_day! } });
-    expect(await screen.findByText("Lleva salmón, que ya no comes. Cámbiala por otra.")).toBeInTheDocument();
+    expect(await screen.findByText("Lleva salmón, que no encaja con lo que comes. Cámbiala por otra.")).toBeInTheDocument();
   });
 
   it("is the one of always while Comida is not set up", async () => {

@@ -6,7 +6,7 @@ import { hourText } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
 import type { CookTarget } from "../food/CookLayer";
 import { DishPhoto } from "../food/DishPhoto";
-import { dishInText, kcalText, proteinText } from "../food/labels";
+import { dishInText, kcalText, mealWarning, proteinText } from "../food/labels";
 import { MealOptionsLayer } from "../food/MealOptionsLayer";
 
 export function MealHero(props: {
@@ -22,6 +22,7 @@ export function MealHero(props: {
   const [error, setError] = useState<string>();
   const [changing, setChanging] = useState(false);
   const pending = meal.status === "planned";
+  const warning = mealWarning(meal);
 
   const run = async (op: () => Promise<PlannedMeal>) => {
     setBusy(true);
@@ -45,7 +46,7 @@ export function MealHero(props: {
             <p className="lead">
               {meal.slot_name}, {kcalText(meal.energy_kcal)}, {proteinText(meal.protein_g)}
             </p>
-            {pending && meal.blocked_foods.length > 0 && <p className="hero-warn">Lleva {meal.blocked_foods.join(", ")}, que ya no comes. Cámbiala por otra.</p>}
+            {pending && warning && <p className="hero-warn">{warning}</p>}
           </div>
           <div>
             <div className="row">

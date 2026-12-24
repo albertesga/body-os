@@ -85,13 +85,23 @@ export function ReviewLayer(props: { onClose: () => void; onDone: () => void }) 
               </p>
             )}
             <button type="button" className="btn btn-primary btn-xl" disabled={busy || confirmed.length === 0} onClick={() => void save()}>
-              {confirmed.length === 1 ? "He comprobado este ingrediente" : `He comprobado estos ${confirmed.length}`}
+              {confirmed.length === 1 ? "Confirmo este ingrediente" : `Confirmo estos ${confirmed.length}`}
             </button>
           </footer>
         )}
       </div>
     </Layer>
   );
+}
+
+const names = (list: Allergen[]) => list.map((x) => ALLERGENS[x].toLowerCase()).join(", ");
+
+/** Without data of the very ingredient, "none" is not known until the user looks at the label. */
+function contains(item: IngredientReview, a: Answer): string {
+  if (a.allergens.length > 0) return `Contiene ${names(a.allergens)}`;
+  if (item.known) return "Sin alérgenos propios";
+  if (a.on) return "Sin alérgenos en su etiqueta";
+  return item.may_contain.length > 0 ? `Mira la etiqueta: puede llevar ${names(item.may_contain)}` : "No tenemos datos: mira la etiqueta";
 }
 
 function Row(props: { item: IngredientReview; answer: Answer; onChange: (a: Answer) => void }) {
@@ -104,7 +114,7 @@ function Row(props: { item: IngredientReview; answer: Answer; onChange: (a: Answ
         <span>
           {item.name}
           <small>
-            {a.origin ? ORIGINS[a.origin] : "Origen sin indicar"}. {a.allergens.length > 0 ? `Contiene ${a.allergens.map((x) => ALLERGENS[x].toLowerCase()).join(", ")}` : "Sin alérgenos declarados"}
+            {a.origin ? ORIGINS[a.origin] : "Origen sin indicar"}. {contains(item, a)}
           </small>
         </span>
       </label>

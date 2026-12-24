@@ -57,9 +57,9 @@ const KINDS = (meal: string): RecipeKind[] => (meal === "Desayuno" ? ["breakfast
 
 export const NEEDS_SETUP: FoodState = { status: "needs_setup", message: null, data: "ready", adoptable: false, settings: null, target: null, schedules: SCHEDULES };
 export const REVIEWS: IngredientReview[] = [
-  { food_id: "yogurt", name: "Yogur griego", origin: "dairy", allergens: ["milk"], known: true, recipe_count: 31 },
-  { food_id: "rice", name: "Arroz blanco", origin: "plant", allergens: [], known: true, recipe_count: 48 },
-  { food_id: "chorizo", name: "Chorizo", origin: "meat", allergens: [], known: false, recipe_count: 4 },
+  { food_id: "yogurt", name: "Yogur griego", origin: "dairy", allergens: ["milk"], may_contain: [], known: true, recipe_count: 31 },
+  { food_id: "rice", name: "Arroz blanco", origin: "plant", allergens: [], may_contain: [], known: true, recipe_count: 48 },
+  { food_id: "chorizo", name: "Chorizo", origin: "meat", allergens: [], may_contain: ["milk"], known: false, recipe_count: 4 },
 ];
 
 const invalid = (field: string, message: string) => ({ kind: "validation", field, message });
@@ -72,7 +72,7 @@ export function mockFoodState(o: FoodOptions = {}) {
     food: {
       ...NEEDS_SETUP,
       status: "ready",
-      settings: { goal: "weight_maintenance", activity_level: "active_moderate", pattern: "omnivore", allergens: [], meals: SCHEDULES[1]!, cooking_time: "from20_to40", repeat_meals: true },
+      settings: { goal: "weight_maintenance", activity_level: "active_moderate", pattern: "omnivore", allergens: [], also_excluded: [], meals: SCHEDULES[1]!, cooking_time: "from20_to40", repeat_meals: true },
       target: { energy_kcal: 2150, protein_g: 130, carbs_g: 240, fat_g: 72 },
       ...o.state,
     } as FoodState,
@@ -118,7 +118,7 @@ export function mockFoodState(o: FoodOptions = {}) {
     const old = p.replace_id ? pending(p.replace_id) : undefined;
     const meal: PlannedMeal = {
       id: state.nextId++, date: p.date, start_min: p.start_min ?? old?.start_min ?? parseHour(slots()[p.slot]!.time)!, duration_min: 30, slot: p.slot, slot_name: slots()[p.slot]!.name, name: r.name,
-      recipe_id: r.id, photo: photoOf(r.id)?.file ?? null, kind: r.kind, servings: 1, energy_kcal: 0, protein_g: 0, status: "planned", generated, blocked_foods: [],
+      recipe_id: r.id, photo: photoOf(r.id)?.file ?? null, kind: r.kind, servings: 1, energy_kcal: 0, protein_g: 0, status: "planned", generated, blocked_foods: [], unconfirmed_foods: [],
     };
     setServings(meal, p.servings ?? 1);
     state.meals = [...state.meals.filter((m) => m !== old), meal].sort((a, b) => a.date.localeCompare(b.date) || a.start_min - b.start_min);
@@ -164,8 +164,8 @@ export function mockFoodState(o: FoodOptions = {}) {
       return row(key, i.nameEs.replace(/ cocid[oa]s?$/, ""), { detail: i.nameEs, group: GROUP[i.role] ?? "other", quantity, unit: "g", note: / cocid/.test(i.nameEs) ? "cooked" : null });
     });
     const own = state.own.flatMap((x, n) => (x.week === week_start ? [row(x.name, x.name, { id: 9000 + n, own: true })] : []));
-    const has_list = items.length > 0 || own.length > 0;
-    return { week_start, has_list, items: [...items, ...own].filter((i) => !state.removed.has(keyOf(i.id))) };
+    // As in Rust: an emptied list still exists, but there is nothing to buy.
+    return { week_start, has_meals: need.size > 0, items: [...items, ...own].filter((i) => !state.removed.has(keyOf(i.id))) };
   };
   const keyOf = (id: number) => (id >= 9000 ? state.own[id - 9000]!.name : [...INGREDIENTS.keys()][id - 1]!);
 
@@ -176,11 +176,11 @@ export function mockFoodState(o: FoodOptions = {}) {
       const [low, high] = a.goal === "fat_loss" ? [1950, 2150] : a.goal === "muscle_gain" ? [2550, 2750] : [2350, 2550];
       const suggested = (low + high) / 2;
       const energy = (a.energyKcal as number | null) ?? suggested;
-      if (energy < 500 || energy > 10000) throw invalid("energy_kcal", "La energía debe estar entre 500 y 10.000 kcal.");
+      if (energy < 800 || energy > 10000) throw invalid("energy_kcal", "Comer menos de 800 kcal al día solo se hace con seguimiento sanitario. Elige 800 o más.");
       const protein = (a.proteinG as number | null) ?? 120;
       return {
-        estimate_low_kcal: low, estimate_high_kcal: high, suggested_kcal: suggested, suggested_protein_g: 120, energy_kcal: energy, protein_g: protein, carbs_g: 250, fat_g: 75,
-        method: "Ecuación de Mifflin-St Jeor con el factor de tu actividad", warnings: energy < 1600 ? ["Es menos de lo que gasta tu cuerpo en reposo. No lo hagas sin un profesional sanitario."] : [],
+        suggested_kcal: suggested, suggested_protein_g: 120, energy_kcal: energy, protein_g: protein, carbs_g: 250, fat_g: 75,
+        how: [`Gastas entre ${low} y ${high} kcal al día, según la ecuación de Mifflin-St Jeor y lo que te mueves.`, "Proteína: 1,6 g por kilo de peso, porque entrenas dos días o más a la semana."], warnings: energy < 1600 ? ["Es menos de lo que gasta tu cuerpo en reposo. No lo hagas sin un profesional sanitario."] : [],
       };
     },
     complete_food_setup: (a) => {
@@ -191,7 +191,7 @@ export function mockFoodState(o: FoodOptions = {}) {
         ...state.food,
         status: "ready",
         adoptable: false,
-        settings: { goal: s.goal, activity_level: s.activity_level, pattern: s.pattern, allergens: s.allergens, meals: s.meal_times.map((time, i) => at(names[i]!.name, time)), cooking_time: s.cooking_time, repeat_meals: s.repeat_meals },
+        settings: { goal: s.goal, activity_level: s.activity_level, pattern: s.pattern, allergens: s.allergens, also_excluded: state.food.settings?.also_excluded ?? [], meals: s.meal_times.map((time, i) => at(names[i]!.name, time)), cooking_time: s.cooking_time, repeat_meals: s.repeat_meals },
         target: { energy_kcal: s.energy_kcal, protein_g: s.protein_g, carbs_g: 250, fat_g: 75 },
       };
       return { ...state.food };

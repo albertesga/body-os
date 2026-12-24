@@ -6,6 +6,7 @@ import type { DietaryPattern } from "../../ipc/bindings/DietaryPattern";
 import type { FoodGoal } from "../../ipc/bindings/FoodGoal";
 import type { FoodOrigin } from "../../ipc/bindings/FoodOrigin";
 import type { MealWeekResult } from "../../ipc/bindings/MealWeekResult";
+import type { PlannedMeal } from "../../ipc/bindings/PlannedMeal";
 import type { RecipeKind } from "../../ipc/bindings/RecipeKind";
 import type { ShoppingGroup } from "../../ipc/bindings/ShoppingGroup";
 
@@ -26,7 +27,7 @@ export const MAIN_GOALS: FoodGoal[] = ["fat_loss", "weight_maintenance", "muscle
 
 export const ACTIVITY: Record<ActivityLevel, Option> = {
   sedentary_light: { label: "Poco", hint: "Trabajo sentado y poco más" },
-  active_moderate: { label: "Bastante", hint: "De pie, andando o entrenando a menudo" },
+  active_moderate: { label: "Bastante", hint: "De pie, andando o una hora de ejercicio al día" },
   vigorous: { label: "Muchísimo", hint: "Trabajo físico o mucho deporte" },
 };
 
@@ -122,4 +123,13 @@ export function filledText(r: MealWeekResult): string {
   if (r.created === 0) return r.empty > 0 ? "Ninguna receta encaja con lo que comes. Revisa tus ingredientes en Recetas." : "No queda ningún hueco por llenar.";
   const done = r.replaced > 0 ? `${meals(r.created)} con otra propuesta` : `${meals(r.created)} en tu semana`;
   return r.empty > 0 ? `${done}. ${r.empty === 1 ? "Queda 1 hueco" : `Quedan ${r.empty} huecos`} sin receta que encaje.` : done;
+}
+
+/** Why a planned meal needs a look: what the user does not eat goes first. */
+export function mealWarning(m: PlannedMeal): string | undefined {
+  if (m.blocked_foods.length > 0) return `Lleva ${m.blocked_foods.join(", ")}, que no encaja con lo que comes. Cámbiala por otra.`;
+  const n = m.unconfirmed_foods.length;
+  if (n === 0) return undefined;
+  const names = m.unconfirmed_foods.slice(0, 3).join(", ");
+  return `Falta confirmar los alérgenos de ${names}${n > 3 ? ` y ${n - 3} más` : ""}. Puedes hacerlo en Recetas.`;
 }

@@ -113,6 +113,7 @@ describe("RecipesScreen", () => {
     const sheet = await screen.findByRole("dialog", { name: /^Salmón teriyaki/ });
     expect(within(sheet).getByRole("note")).toHaveTextContent("Contiene pescado");
     expect(within(sheet).queryByRole("button", { name: "Ponerla en la semana" })).not.toBeInTheDocument();
+    expect(within(sheet).queryByRole("button", { name: "Cocinar" })).not.toBeInTheDocument();
   });
 
   it("asks to confirm the ingredients of the recipes that wait for it", async () => {
@@ -125,7 +126,7 @@ describe("RecipesScreen", () => {
     await user.click(within(layer).getByRole("button", { name: "Corregir Chorizo" }));
     await user.click(within(within(layer).getByRole("group", { name: "Alérgenos de Chorizo" })).getByRole("button", { name: "Leche y lactosa" }));
     await user.click(within(layer).getByRole("checkbox", { name: /Chorizo/ }));
-    await user.click(within(layer).getByRole("button", { name: "He comprobado estos 3" }));
+    await user.click(within(layer).getByRole("button", { name: "Confirmo estos 3" }));
     await waitFor(() => expect(screen.queryByText(/esperando a que confirmes/)).not.toBeInTheDocument());
     expect(backend.callsTo("confirm_ingredient_reviews")[0]!.args.confirmed).toContainEqual({ food_id: "chorizo", origin: "meat", allergens: ["milk"] });
   });

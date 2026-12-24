@@ -68,6 +68,17 @@ function Answers({ state, settings }: { state: FoodState; settings: FoodSettings
         <GoalFields form={form} onChange={change} />
         <TargetFields form={form} target={target} onChange={change} />
         <EatingFields form={form} onChange={change} />
+        {settings.also_excluded.length > 0 && (
+          <section aria-label="También de Food OS">
+            <h3>También de Food OS</h3>
+            <ul>
+              {settings.also_excluded.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+            <p className="muted small">Se sigue aplicando. De momento no se puede cambiar desde aquí.</p>
+          </section>
+        )}
         <CookingFields form={form} onChange={change} schedules={schedules} />
       </div>
       {banner && (

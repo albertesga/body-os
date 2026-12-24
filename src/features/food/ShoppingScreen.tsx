@@ -25,6 +25,8 @@ export function ShoppingScreen(props: { today: string }) {
   const items = week?.items ?? [];
   const isDone = (i: ShoppingItem) => local[i.id] ?? i.done;
   const done = items.filter(isDone).length;
+  /** Without pending meals, what the user added is still there. */
+  const listed = week !== undefined && (week.has_meals || items.length > 0);
 
   const run = async (job: () => Promise<string | void>) => {
     setBusy(true);
@@ -73,7 +75,7 @@ export function ShoppingScreen(props: { today: string }) {
           <h1>Compra</h1>
           <p className="lead">
             {weekTitle(monday)}
-            {week?.has_list && `. ${items.length > 0 && done === items.length ? "Compra hecha" : `${done} de ${items.length} en el carro`}`}
+            {listed && `. ${items.length > 0 && done === items.length ? "Compra hecha" : `${done} de ${items.length} en el carro`}`}
           </p>
         </div>
         <div className="row">
@@ -112,12 +114,12 @@ export function ShoppingScreen(props: { today: string }) {
         {note}
       </p>
       {!week && !loadError && <p className="loading">Cargando…</p>}
-      {week && !week.has_list && (
+      {week && !week.has_meals && (
         <EmptyState title="No hay comidas que comprar" action={{ label: busy ? "Creando…" : "Crear mis comidas", onClick: () => void (!busy && create()) }}>
           La lista sale sola de las comidas pendientes de esta semana, con las cantidades sumadas.
         </EmptyState>
       )}
-      {week?.has_list && (
+      {week && listed && (
         <>
           <Aisles week={week} isDone={isDone} busy={busy} onTick={(i) => void tick(i)} onRemove={(i) => void remove(i)} />
           <form

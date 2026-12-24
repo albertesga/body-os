@@ -71,16 +71,18 @@ export function RecipeLayer(props: {
             {r.fat_g !== null && <li>{roundText(r.fat_g)} g de grasa</li>}
           </ul>
           {!usable && <WhyNot recipe={r} onReview={props.onReview} />}
-          <div className="row">
-            <button type="button" className="btn btn-primary btn-xl" onClick={() => props.onCook({ kind: "recipe", id: recipeId, name: r.name })}>
-              Cocinar
-            </button>
-            {usable && !planning && (
-              <button type="button" className="btn dish-plan" onClick={() => setPlanning(true)}>
-                Ponerla en la semana
+          {usable && (
+            <div className="row">
+              <button type="button" className="btn btn-primary btn-xl" onClick={() => props.onCook({ kind: "recipe", id: recipeId, name: r.name })}>
+                Cocinar
               </button>
-            )}
-          </div>
+              {!planning && (
+                <button type="button" className="btn dish-plan" onClick={() => setPlanning(true)}>
+                  Ponerla en la semana
+                </button>
+              )}
+            </div>
+          )}
           {planning && <PlanForm recipeId={recipeId} today={props.today} meals={props.meals} onOpenWeek={props.onOpenWeek} />}
           <div className="row" role="group" aria-label="Tu opinión">
             <button type="button" className="btn btn-toggle" aria-pressed={r.preference === "favorite"} onClick={() => void mark("favorite")}>
@@ -121,7 +123,7 @@ function WhyNot(props: { recipe: RecipeView; onReview: () => void }) {
   const blocked = suitability === "blocked";
   return (
     <div className="banner banner-warn" role="note">
-      <p>{blocked ? "No encaja con lo que comes, así que no se puede poner en la semana:" : "Antes de ponerla en la semana, confirma estos ingredientes:"}</p>
+      <p>{blocked ? "No encaja con lo que comes:" : "Antes de cocinarla, confirma estos ingredientes:"}</p>
       <ul>
         {reasons.map((x) => (
           <li key={x}>{x}</li>

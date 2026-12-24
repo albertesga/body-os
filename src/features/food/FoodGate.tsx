@@ -86,7 +86,7 @@ function FirstMeals(props: { today: string; onOpenWeek: () => void; onLater: () 
         photo="greek-salad-chickpeas.jpg"
         lead={
           pending > 0
-            ? "Solo usamos ingredientes que hayas comprobado tú. Es una lista y se hace una vez."
+            ? "Solo usamos ingredientes que hayas comprobado tú. Es una lista; si algún día añades una alergia, te volveremos a preguntar por los que dependen de la marca."
             : "Ponemos una receta en cada comida, con las cantidades para tu objetivo. Luego puedes cambiar lo que quieras."
         }
         onSubmit={() => (pending > 0 ? setReviewing(true) : void create())}
