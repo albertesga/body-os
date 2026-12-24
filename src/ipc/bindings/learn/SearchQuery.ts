@@ -19,4 +19,4 @@ overdueBefore: string | null, favoritesOnly: boolean,
 /**
  * `true`: only the cards the user made; `false`: only the ones that came with the app.
  */
-own: boolean | null, includeArchived: boolean, sort: SortBy, limit: number | null, offset: number | null, };
+own: boolean | null, includeArchived: boolean, onlyArchived: boolean, sort: SortBy, limit: number | null, offset: number | null, };

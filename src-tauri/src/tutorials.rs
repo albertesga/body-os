@@ -302,6 +302,11 @@ impl AppState {
         }
         let Address { port, token } = self.tutorials.address()?;
         self.tutorials.enabled.store(true, Ordering::SeqCst);
+        // Turned off at the same time in Settings: the last word is what is stored.
+        if !self.app_preferences()?.online_videos {
+            self.tutorials.enabled.store(false, Ordering::SeqCst);
+            return Err(videos_off());
+        }
         Ok(format!("http://localhost:{port}/v/{token}/{youtube_id}"))
     }
 

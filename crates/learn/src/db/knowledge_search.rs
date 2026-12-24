@@ -157,7 +157,7 @@ pub fn ensure_index(conn: &mut Connection) -> AppResult<()> {
 /// Returns None when nothing searchable remains.
 pub fn fts_query(text: &str) -> Option<String> {
     let terms: Vec<String> = text
-        .split_whitespace()
+        .split(|c: char| c.is_whitespace() || c.is_control())
         .map(|w| w.replace('"', ""))
         .filter(|w| w.chars().any(char::is_alphanumeric))
         .take(20)
@@ -214,6 +214,7 @@ pub struct SearchQuery {
     /// `true`: only the cards the user made; `false`: only the ones that came with the app.
     pub own: Option<bool>,
     pub include_archived: bool,
+    pub only_archived: bool,
     pub sort: SortBy,
     pub limit: Option<u32>,
     pub offset: Option<u32>,
@@ -265,6 +266,8 @@ fn check_date(path: &str, v: &Option<String>) -> AppResult<()> {
 
 /// Upper bound for each list filter (keeps generated SQL small).
 pub const FILTER_LIST_MAX: usize = 50;
+/// Characters of a search.
+pub const TEXT_MAX: usize = 200;
 
 pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchResult> {
     let longest = [
@@ -280,6 +283,14 @@ pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchResult> {
     if longest > FILTER_LIST_MAX {
         return Err(AppError::validation(format!(
             "Máximo {FILTER_LIST_MAX} valores por filtro"
+        )));
+    }
+    if q.text
+        .as_ref()
+        .is_some_and(|t| t.chars().count() > TEXT_MAX)
+    {
+        return Err(AppError::validation(format!(
+            "Busca con {TEXT_MAX} caracteres como mucho"
         )));
     }
     for (p, v) in [
@@ -302,7 +313,9 @@ pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchResult> {
         let p = a.push(m.clone().into());
         wh.push(format!("knowledge_fts MATCH {p}"));
     }
-    if !q.include_archived {
+    if q.only_archived {
+        wh.push("i.archived_at IS NOT NULL".into());
+    } else if !q.include_archived {
         wh.push("i.archived_at IS NULL".into());
     }
     if !q.domain_ids.is_empty() {
@@ -801,6 +814,11 @@ mod tests {
             titles(&search(&conn, &all).unwrap()),
             vec!["Ethos", "Pathos"]
         );
+        let only = SearchQuery {
+            only_archived: true,
+            ..Default::default()
+        };
+        assert_eq!(titles(&search(&conn, &only).unwrap()), vec!["Ethos"]);
         let col = crate::db::knowledge_organization::create_collection(
             &mut conn,
             &crate::db::knowledge_organization::NodeInput {
@@ -816,6 +834,15 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(titles(&search(&conn, &q).unwrap()), vec!["Ethos"]);
+    }
+
+    #[test]
+    fn strange_or_endless_text_is_not_an_internal_error() {
+        let mut conn = db::open_in_memory().unwrap();
+        mk(&mut conn, "Ethos", "rhetoric", "technique", |_| {});
+        assert_eq!(titles(&search(&conn, &text("eth\0")).unwrap()), ["Ethos"]);
+        let e = search(&conn, &text(&"a".repeat(TEXT_MAX + 1))).unwrap_err();
+        assert!(matches!(e, AppError::Validation { .. }), "{e:?}");
     }
 
     #[test]

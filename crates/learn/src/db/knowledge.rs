@@ -1417,7 +1417,7 @@ pub(crate) fn record_evidence_tx(
 
 /// The facts of a card without the retrievals that had the answer in view: recognising a meaning or
 /// ordering facts that are on screen does not show that the card is remembered.
-fn recall_facts(conn: &Connection, id: i64) -> AppResult<EvidenceFacts> {
+pub(crate) fn recall_facts(conn: &Connection, id: i64) -> AppResult<EvidenceFacts> {
     let in_view: HashSet<i64> = conn
         .prepare(
             "SELECT e.id FROM knowledge_evidence e

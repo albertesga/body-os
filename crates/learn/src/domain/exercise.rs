@@ -743,6 +743,19 @@ pub fn evaluate(
     if a.responses.len() > RESPONSES_MAX || a.responses.iter().any(|r| !text_ok(r)) {
         issues.push(Issue::new("answer.responses", "Respuestas no válidas"));
     }
+    // An attempt cannot be edited or deleted: what its method does not use is limited too.
+    if a.choice.as_deref().is_some_and(|c| !text_ok(c)) {
+        issues.push(Issue::new("answer.choice", "Opción no válida"));
+    }
+    if a.order.len() > RESPONSES_MAX {
+        issues.push(Issue::new("answer.order", "Orden no válido"));
+    }
+    if a.rubric
+        .keys()
+        .any(|k| !assessment.criteria.iter().any(|c| c.key == *k))
+    {
+        issues.push(Issue::new("answer.rubric", "Criterio desconocido"));
+    }
     let allowed: BTreeMap<&str, &str> = method
         .params
         .fields
@@ -829,9 +842,6 @@ pub fn evaluate(
         },
         AssessmentKind::Rubric | AssessmentKind::ReferenceScales => {
             let keys: BTreeSet<&str> = assessment.criteria.iter().map(|c| c.key.as_str()).collect();
-            if a.rubric.keys().any(|k| !keys.contains(k.as_str())) {
-                issues.push(Issue::new("answer.rubric", "Criterio desconocido"));
-            }
             if keys.iter().any(|k| !a.rubric.contains_key(*k)) {
                 issues.push(Issue::new(
                     "answer.rubric",

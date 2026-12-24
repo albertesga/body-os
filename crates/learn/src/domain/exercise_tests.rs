@@ -224,6 +224,36 @@ fn choosing_the_right_fallacy_is_auto_graded() {
 }
 
 #[test]
+fn what_the_method_does_not_use_is_limited_too() {
+    let cards = fallacies();
+    let ex = ready(generate(&fallacy_method(), &cards, &[], 42));
+    let mut m = fallacy_method();
+    m.interaction = Interaction::Recall;
+    let asmt = assessment(AssessmentKind::SelfRating, &[]);
+    let good = || AttemptAnswer {
+        self_outcome: Some(RetrievalOutcome::Success),
+        ..Default::default()
+    };
+    assert!(evaluate(&m, &asmt, &ex, &cards, &good()).is_ok());
+    for wrong in [
+        AttemptAnswer {
+            choice: Some("a".repeat(RESPONSE_MAX + 1)),
+            ..good()
+        },
+        AttemptAnswer {
+            order: (0..=RESPONSES_MAX as i64).collect(),
+            ..good()
+        },
+        AttemptAnswer {
+            rubric: [("inventado".to_string(), true)].into(),
+            ..good()
+        },
+    ] {
+        assert!(evaluate(&m, &asmt, &ex, &cards, &wrong).is_err());
+    }
+}
+
+#[test]
 fn collocation_distractors_come_from_other_cards() {
     let a = card(
         1,

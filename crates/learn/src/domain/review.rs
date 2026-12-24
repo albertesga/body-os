@@ -330,6 +330,9 @@ pub fn validate_settings(s: &Settings) -> Vec<Issue> {
             )),
         }
     }
+    if s.domain_priority.len() > 200 {
+        out.push(Issue::new("domainPriority", "Demasiados dominios"));
+    }
     for (k, v) in &s.domain_priority {
         if k.trim().is_empty() || k.len() > 64 || *v > 2 {
             out.push(Issue::new(

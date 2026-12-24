@@ -539,7 +539,8 @@ impl AppState {
     }
 }
 
-#[tauri::command]
+// Not in the main thread: it waits for Aprender while it is working.
+#[tauri::command(async)]
 pub fn get_week(
     state: State<'_, AppState>,
     date: String,
@@ -564,7 +565,8 @@ pub fn delete_island(state: State<'_, AppState>, id: u32) -> Result<(), AppError
     state.delete_island(id)
 }
 
-#[tauri::command]
+// Not in the main thread: it waits for Aprender while it is working.
+#[tauri::command(async)]
 pub fn propose_week(
     state: State<'_, AppState>,
     date: String,
@@ -575,7 +577,8 @@ pub fn propose_week(
     state.propose_week(&date, &today, now_min)
 }
 
-#[tauri::command]
+// Not in the main thread: it waits for Aprender while it is working.
+#[tauri::command(async)]
 pub fn apply_week_proposal(
     state: State<'_, AppState>,
     placed: Vec<ProposedSession>,

@@ -497,6 +497,20 @@ pub fn validate_item(input: &ItemInput, ctx: &ItemContext) -> Vec<Issue> {
             TEXT_MAX,
         );
     }
+    for (field, label, n) in [
+        ("citations", "fuentes", input.citations.len()),
+        (
+            "relatedItemIds",
+            "tarjetas relacionadas",
+            input.related_item_ids.len(),
+        ),
+        ("topicIds", "temas", input.topic_ids.len()),
+        ("collectionIds", "colecciones", input.collection_ids.len()),
+    ] {
+        if n > LIST_MAX {
+            c.err(field, format!("Máximo {LIST_MAX} {label}"));
+        }
+    }
     for (i, cit) in input.citations.iter().enumerate() {
         validate_citation(&mut c, &format!("citations.{i}"), cit);
     }
