@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::source::validate_web_url;
 use super::starter_pack::{parse_pack, BUNDLED};
@@ -18,8 +19,9 @@ const MAX_QUESTIONS_CHARS: usize = 450;
 const MAX_MINUTES: u32 = 600;
 const FILMAFFINITY: &str = "https://www.filmaffinity.com/es/film";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum DocumentaryKind {
     Documentary,
     Lecture,
@@ -28,8 +30,9 @@ pub enum DocumentaryKind {
 }
 
 /// Where it can be watched for free, on the site of whoever made or broadcasts it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export, export_to = "learn/")]
 pub struct Watch {
     /// Channel or institution that publishes it.
     pub channel: String,
@@ -42,8 +45,9 @@ pub struct Watch {
 }
 
 /// Its page in FilmAffinity. Rating and votes are missing while it has too few votes.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export, export_to = "learn/")]
 pub struct FilmAffinity {
     pub url: String,
     #[serde(default)]
@@ -52,8 +56,9 @@ pub struct FilmAffinity {
     pub votes: Option<u32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export, export_to = "learn/")]
 pub struct Documentary {
     pub key: String,
     pub domain_id: String,
@@ -81,8 +86,9 @@ pub struct Documentary {
     pub modules: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export, export_to = "learn/")]
 pub struct Catalog {
     pub format: String,
     pub version: u32,

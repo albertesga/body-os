@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::knowledge::{self as kn, EvidenceInput};
 use super::retrieval_prompts::{get_prompt, RetrievalPrompt};
@@ -308,8 +309,9 @@ pub struct ScheduleSummary {
 
 // ---------- reviewing ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ReviewInput {
     pub prompt_id: i64,
     /// 1 Otra vez, 2 Difícil, 3 Bien, 4 Fácil.
@@ -335,8 +337,9 @@ fn default_origin() -> String {
     "review".into()
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ReviewResult {
     pub review_id: i64,
     pub rating: i64,
@@ -696,8 +699,9 @@ pub fn correct_review(
 
 // ---------- queue ----------
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct QueueItem {
     pub prompt: RetrievalPrompt,
     pub item_title: String,
@@ -709,8 +713,9 @@ pub struct QueueItem {
     pub model_retrievability: Option<f32>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DeferredItem {
     pub prompt_id: i64,
     pub item_id: i64,
@@ -721,16 +726,18 @@ pub struct DeferredItem {
     pub reason_label: String,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DeferredCount {
     pub reason: DeferReason,
     pub label: String,
     pub count: u32,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PostponedItem {
     pub prompt_id: i64,
     pub item_id: i64,
@@ -740,16 +747,18 @@ pub struct PostponedItem {
     pub kind: String,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DoneTodaySummary {
     pub reviews: u32,
     pub new_introduced: u32,
     pub minutes: u32,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ReviewQueue {
     pub items: Vec<QueueItem>,
     pub deferred: Vec<DeferredItem>,
@@ -1182,8 +1191,9 @@ fn list_postponed(
 
 // ---------- postponing ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PostponeInput {
     /// "prompt", "card" or "today" (everything due now).
     pub scope: String,
@@ -1200,8 +1210,9 @@ pub struct PostponeInput {
     pub utc_offset_minutes: Option<i32>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+#[derive(Debug, Clone, Serialize, PartialEq, Eq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PostponeResult {
     pub postponed: u32,
     pub until: String,
@@ -1673,8 +1684,9 @@ pub struct PromptMemory {
     pub model_retrievability: Option<f32>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Milestone {
     pub key: &'static str,
     pub label: &'static str,

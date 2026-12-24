@@ -46,7 +46,7 @@ fn no_profile(date: &str) -> Plan {
 }
 
 /// Minutes of completed Focus and video sessions per local date (last `days` days).
-fn spent_by_day(
+pub(crate) fn spent_by_day(
     conn: &Connection,
     off: i32,
     from_day: i64,

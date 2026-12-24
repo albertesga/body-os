@@ -3,6 +3,7 @@
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ts_rs::TS;
 
 use super::knowledge::json;
 use super::practice::{card_from_row, load_examples, CARD_SELECT};
@@ -23,8 +24,9 @@ fn invalid(path: &str, msg: impl Into<String>) -> AppError {
     AppError::issues(vec![Issue::new(path, msg)])
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct RetrievalPrompt {
     pub id: i64,
     pub uid: String,

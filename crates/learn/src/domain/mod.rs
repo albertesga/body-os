@@ -31,6 +31,8 @@ pub mod skill_schedule;
 pub mod source;
 pub mod speaking;
 pub mod starter_pack;
+pub mod study_settings;
+pub mod study_week;
 pub mod transcript;
 pub mod video;
 pub mod video_consolidation;

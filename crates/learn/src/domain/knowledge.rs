@@ -1,6 +1,7 @@
 //! Knowledge cards: types, card-type field definitions and deterministic validation.
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use ts_rs::TS;
 
 use super::historical_date::HistoricalDate;
 use super::profile_rules::has_unsafe_chars;
@@ -14,8 +15,9 @@ pub const TAGS_MAX: usize = 30;
 pub const TAG_MAX: usize = 50;
 pub const FIELDS_MAX: usize = 40;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum FieldKind {
     Text,
     LongText,
@@ -26,8 +28,9 @@ pub enum FieldKind {
     Choice,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FieldDef {
     pub key: String,
     pub label: String,
@@ -39,8 +42,9 @@ pub struct FieldDef {
     pub archived: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CardType {
     pub id: i64,
     /// `None` = available in every domain.
@@ -52,8 +56,9 @@ pub struct CardType {
     pub archived: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum KnowledgeStatus {
     Captured,
     NeedsOrganization,
@@ -108,8 +113,9 @@ impl KnowledgeStatus {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum ExampleKind {
     Example,
     Counterexample,
@@ -117,15 +123,17 @@ pub enum ExampleKind {
     Own,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum QuestionKind {
     Question,
     PracticeTask,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum SourceKind {
     Book,
     Video,
@@ -138,8 +146,9 @@ pub enum SourceKind {
     Other,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ExampleInput {
     #[serde(default)]
     pub id: Option<i64>,
@@ -149,8 +158,9 @@ pub struct ExampleInput {
     pub translation: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct QuestionInput {
     #[serde(default)]
     pub id: Option<i64>,
@@ -160,8 +170,9 @@ pub struct QuestionInput {
     pub answer: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SourceInput {
     pub kind: SourceKind,
     pub title: String,
@@ -179,8 +190,9 @@ pub struct SourceInput {
 
 /// A citation either keeps an existing one (`id`), or links an existing source (`source_id`)
 /// or a new source (`new_source`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CitationInput {
     #[serde(default)]
     pub id: Option<i64>,
@@ -207,8 +219,9 @@ pub struct CitationInput {
 }
 
 /// Everything the user edits on a card. Also the payload stored in each version snapshot.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "learn/")]
 pub struct ItemInput {
     pub title: String,
     pub domain_id: String,

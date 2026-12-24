@@ -1,3 +1,4 @@
+pub mod adopt;
 pub mod analytics;
 pub mod backup;
 pub mod calendar;
@@ -18,12 +19,14 @@ pub mod migrations;
 pub mod planning;
 pub mod practice;
 pub mod profile;
+pub mod progress;
 pub mod reports;
 pub mod retrieval_prompts;
 pub mod review;
 pub mod skill_practice;
 pub mod sources;
 pub mod starter_pack;
+pub mod study_week;
 pub mod transcripts;
 pub mod video;
 pub mod video_consolidation;
@@ -77,20 +80,23 @@ pub const DB_FILE_NAME: &str = "learn-os.db";
 /// Opens (or creates) the database file and applies pending migrations.
 pub fn open(path: &Path) -> AppResult<Connection> {
     let mut conn = Connection::open(path)?;
-    configure(&conn)?;
-    migrations::migrations().to_latest(&mut conn)?;
-    knowledge_search::ensure_index(&mut conn)?;
-    retrieval_prompts::backfill(&mut conn)?;
+    prepare(&mut conn)?;
     Ok(conn)
 }
 
-#[cfg(test)]
+/// Settings of a connection, pending migrations and the data derived from the cards.
+fn prepare(conn: &mut Connection) -> AppResult<()> {
+    configure(conn)?;
+    migrations::migrations().to_latest(conn)?;
+    knowledge_search::ensure_index(conn)?;
+    retrieval_prompts::backfill(conn)?;
+    Ok(())
+}
+
+#[cfg(any(test, feature = "test-util"))]
 pub fn open_in_memory() -> AppResult<Connection> {
     let mut conn = Connection::open_in_memory()?;
-    configure(&conn)?;
-    migrations::migrations().to_latest(&mut conn)?;
-    knowledge_search::ensure_index(&mut conn)?;
-    retrieval_prompts::backfill(&mut conn)?;
+    prepare(&mut conn)?;
     Ok(conn)
 }
 

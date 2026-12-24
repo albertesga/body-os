@@ -2,13 +2,15 @@
 //! leading articles and parenthetical notes do not matter, any of the listed meanings is valid and
 //! a slight typo is forgiven. Tolerances are product conventions, not evidence.
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::knowledge::normalize;
 
 pub const GIVEN_MAX: usize = 500;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum Verdict {
     Correct,
     /// Accepted with a slight typo: the right form is shown.

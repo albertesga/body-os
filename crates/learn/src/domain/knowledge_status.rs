@@ -5,12 +5,14 @@
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::historical_date::iso_day_number;
 use super::knowledge::KnowledgeStatus;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum RetrievalOutcome {
     Success,
     Partial,
@@ -90,8 +92,9 @@ pub struct EvidenceFacts {
     pub state_policy: Option<StatePolicyFacts>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct StatusOption {
     pub status: KnowledgeStatus,
     pub label: &'static str,

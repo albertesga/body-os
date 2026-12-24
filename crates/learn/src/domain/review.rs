@@ -11,6 +11,7 @@ use std::sync::OnceLock;
 
 use fsrs::{MemoryState, FSRS, FSRS6_DEFAULT_PARAMETERS};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::historical_date::days_from_civil;
 use super::knowledge_status::RetrievalOutcome;
@@ -208,14 +209,16 @@ impl From<MemState> for MemoryState {
 
 // ---------- settings ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "learn/")]
 pub struct Window {
     pub start: String,
     pub end: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Settings {
     pub max_reviews_per_day: u32,
     pub max_minutes_per_day: u32,

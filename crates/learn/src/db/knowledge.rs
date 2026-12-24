@@ -4,6 +4,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::domain::knowledge::*;
 use crate::domain::knowledge_status::{
@@ -13,8 +14,9 @@ use crate::error::{AppError, AppResult, Issue};
 
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Source {
     pub id: i64,
     pub kind: SourceKind,
@@ -27,8 +29,9 @@ pub struct Source {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Citation {
     pub id: i64,
     pub source: Source,
@@ -45,8 +48,9 @@ pub struct Citation {
     pub timestamp_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct RelatedItem {
     pub id: i64,
     pub title: String,
@@ -54,8 +58,9 @@ pub struct RelatedItem {
     pub status: KnowledgeStatus,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Evidence {
     pub id: i64,
     pub kind: String,
@@ -68,8 +73,9 @@ pub struct Evidence {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Application {
     pub id: i64,
     pub kind: String,
@@ -80,8 +86,9 @@ pub struct Application {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ItemDetail {
     pub id: i64,
     pub uid: String,
@@ -105,8 +112,9 @@ pub struct ItemDetail {
     pub captured_from: Option<crate::db::capture::CapturedFrom>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ItemSummary {
     pub id: i64,
     pub uid: String,
@@ -123,8 +131,9 @@ pub struct ItemSummary {
     pub archived_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct VersionMeta {
     pub version_no: i64,
     pub change_kind: String,

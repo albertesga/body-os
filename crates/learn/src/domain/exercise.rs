@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use ts_rs::TS;
 
 use super::historical_date::{iso_day_number, DateCertainty, HistoricalDate};
 use super::knowledge_status::RetrievalOutcome;
@@ -694,8 +695,9 @@ pub fn feedback(method: &PracticeMethod, ex: &Exercise, cards: &[CardData]) -> F
 }
 
 /// What the user submits for an exercise.
-#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct AttemptAnswer {
     #[serde(default)]
     pub text: String,

@@ -6,6 +6,7 @@ use std::collections::BTreeMap;
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use ts_rs::TS;
 
 use super::knowledge::{self as kn, json, EvidenceInput};
 use super::methodology::{engine_for_domain, ensure_domain, load_valid_registry};
@@ -167,8 +168,9 @@ pub fn generate_exercise(conn: &Connection, input: &GenerateInput) -> AppResult<
     ))
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct AttemptInput {
     pub domain_id: String,
     pub method_key: String,

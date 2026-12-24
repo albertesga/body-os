@@ -1,6 +1,7 @@
 //! The daily review queue: deterministic ordering, daily limits and an explanation of whatever is
 //! left for later. Everything numeric comes from the user's settings (product conventions).
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::retrieval_prompt::KnowledgeState;
 use super::review::{local_day, local_minutes, parse_hhmm, Settings, Window, SECS_PER_DAY};
@@ -24,8 +25,9 @@ pub struct Candidate {
     pub card_first_review_secs: Option<i64>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum DeferReason {
     /// Daily review-count limit.
     LimitReviews,
@@ -262,8 +264,9 @@ pub fn build_queue(
 
 // ---------- preferred windows ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct WindowStatus {
     /// `false` when windows exist and now is outside all of them.
     pub inside: bool,

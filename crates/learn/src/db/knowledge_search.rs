@@ -3,6 +3,7 @@ use rusqlite::types::Value as SqlValue;
 use rusqlite::{params, params_from_iter, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ts_rs::TS;
 
 use super::knowledge::{summary_row, ItemSummary, SUMMARY_COLS};
 use crate::domain::historical_date::HistoricalDate;
@@ -175,8 +176,9 @@ const HISTORICAL_KEY: &str = "(SELECT CAST(json_extract(i.type_fields_json, '$.\
      LIMIT 1)";
 const HISTORICAL_ORDER: &str = "hist_key IS NULL, hist_key, i.id";
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum SortBy {
     #[default]
     Relevance,
@@ -188,8 +190,9 @@ pub enum SortBy {
     HistoricalDate,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "learn/")]
 pub struct SearchQuery {
     pub text: Option<String>,
     pub domain_ids: Vec<String>,
@@ -208,14 +211,17 @@ pub struct SearchQuery {
     /// Local "today" (YYYY-MM-DD): only cards whose next review is before it.
     pub overdue_before: Option<String>,
     pub favorites_only: bool,
+    /// `true`: only the cards the user made; `false`: only the ones that came with the app.
+    pub own: Option<bool>,
     pub include_archived: bool,
     pub sort: SortBy,
     pub limit: Option<u32>,
     pub offset: Option<u32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SearchHit {
     #[serde(flatten)]
     pub item: ItemSummary,
@@ -223,8 +229,9 @@ pub struct SearchHit {
     pub snippet: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SearchResult {
     pub total: i64,
     pub items: Vec<SearchHit>,
@@ -387,6 +394,14 @@ pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchResult> {
     }
     if q.favorites_only {
         wh.push("i.is_favorite = 1".into());
+    }
+    if let Some(own) = q.own {
+        let own_card = super::starter_pack::own_card("i.id");
+        wh.push(if own {
+            own_card
+        } else {
+            format!("NOT ({own_card})")
+        });
     }
     let where_sql = if wh.is_empty() {
         String::new()

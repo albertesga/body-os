@@ -44,7 +44,7 @@ pub fn sources() -> &'static [&'static str] {
 }
 
 /// Number of migrations known to this build (the latest schema version).
-pub fn latest_version() -> usize {
+pub const fn latest_version() -> usize {
     MIGRATIONS.len()
 }
 

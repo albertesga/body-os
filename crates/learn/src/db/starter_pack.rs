@@ -5,12 +5,13 @@ use std::sync::OnceLock;
 
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::knowledge_import::{self as imp, CardDecision, ImportSummary, PendingImport, UidLink};
 use crate::domain::knowledge::KnowledgeStatus;
 use crate::domain::knowledge_import::ImportFormat;
 use crate::domain::starter_pack::{
-    self as sp, below_level, matched_options, next_module, ModuleProgress, PackFile,
+    self as sp, below_level, full_uid, matched_options, next_module, ModuleProgress, PackFile,
     ProfileAffinity, Recommendation, BUNDLED,
 };
 use crate::error::{AppError, AppResult};
@@ -38,15 +39,17 @@ fn pack_for(domain_id: &str) -> AppResult<&'static PackFile> {
         .ok_or_else(|| AppError::validation(format!("No hay ruta de inicio para «{domain_id}»")))
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct AffinityMatch {
     pub label: String,
     pub importance: u8,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ModuleStatus {
     pub key: String,
     pub order: u32,
@@ -68,8 +71,9 @@ pub struct ModuleStatus {
     pub below_level: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DomainPath {
     pub domain_id: String,
     pub name: String,
@@ -78,8 +82,9 @@ pub struct DomainPath {
     pub completed: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct NextModule {
     pub key: String,
     pub title: String,
@@ -87,8 +92,9 @@ pub struct NextModule {
     pub reason: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct StarterPath {
     pub pack_id: String,
     pub pack_version: String,
@@ -499,6 +505,57 @@ pub fn module_cards(domain_id: &str, module_key: &str) -> AppResult<Vec<ModuleCa
             question_count: c.questions.len(),
         })
         .collect())
+}
+
+/// A card of a topic: as the user has it, or as it will be added.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
+pub struct TopicCard {
+    pub title: String,
+    pub definition: String,
+    /// `None` until the topic is added; also if the user archived it.
+    pub item_id: Option<i64>,
+    /// Remembered at least once without seeing the answer.
+    pub known: bool,
+}
+
+pub fn topic_cards(
+    conn: &Connection,
+    domain_id: &str,
+    module_key: &str,
+) -> AppResult<Vec<TopicCard>> {
+    let pack = pack_for(domain_id)?;
+    let mut linked = conn.prepare(
+        "SELECT i.id, i.title, i.short_definition, i.status
+         FROM starter_pack_item s JOIN knowledge_item i ON i.id = s.item_id
+         WHERE s.pack_id = ?1 AND s.uid = ?2 AND i.archived_at IS NULL",
+    )?;
+    module_cards(domain_id, module_key)?
+        .into_iter()
+        .map(|m| {
+            let own = linked
+                .query_row(
+                    params![pack.pack_id, full_uid(&pack.pack_id, &m.uid)],
+                    |r| {
+                        Ok(TopicCard {
+                            item_id: r.get(0)?,
+                            title: r.get(1)?,
+                            definition: r.get(2)?,
+                            known: KnowledgeStatus::parse(&r.get::<_, String>(3)?)
+                                .is_some_and(|s| s >= KnowledgeStatus::Retrieved),
+                        })
+                    },
+                )
+                .optional()?;
+            Ok(own.unwrap_or(TopicCard {
+                title: m.title,
+                definition: m.definition,
+                item_id: None,
+                known: false,
+            }))
+        })
+        .collect()
 }
 
 /// Path information used by the daily plan for one domain.

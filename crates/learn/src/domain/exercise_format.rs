@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::answer_check::{canonical, meanings, wordings};
 use super::exercise::{find_ci, CardData, Rng};
@@ -21,8 +22,9 @@ pub const PAIRS: usize = 4;
 const NEAR: usize = 12;
 const TEXT_MAX: usize = 110;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum Format {
     /// The card itself, before asking anything.
     Card,
@@ -221,15 +223,17 @@ pub struct Material {
     pub met: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct StepOption {
     pub id: String,
     pub text: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Pair {
     pub item_id: i64,
     pub left: String,
@@ -239,12 +243,13 @@ pub struct Pair {
 }
 
 /// How the result of a step is saved. `None` = warm-up, nothing is recorded.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(
     tag = "kind",
     rename_all = "snake_case",
     rename_all_fields = "camelCase"
 )]
+#[ts(export, export_to = "learn/")]
 pub enum Record {
     None,
     /// `record_review` on this question.
@@ -259,8 +264,9 @@ pub enum Record {
     },
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum Phase {
     Meet,
     Recognise,
@@ -269,8 +275,9 @@ pub enum Phase {
 }
 
 /// What the answer is.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum Target {
     /// Answer in the user's language (meaning).
     Meaning,
@@ -279,8 +286,9 @@ pub enum Target {
 }
 
 /// What a speaking task adds to its question (situation in `detail`, model in `answer`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct TaskGuide {
     pub points: Vec<String>,
     /// Expressions to try. The first one is the card the attempt counts for, if there is one.
@@ -291,8 +299,9 @@ pub struct TaskGuide {
     pub repeat_seconds: u32,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Step {
     pub id: String,
     pub phase: Phase,

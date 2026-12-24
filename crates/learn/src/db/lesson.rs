@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::focus::{self, CompleteInput, FocusStartInput};
 use super::knowledge::json;
@@ -268,16 +269,18 @@ fn available(
 
 // ---------- today ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SizePreview {
     pub minutes: u32,
     pub new_cards: usize,
     pub reviews: usize,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DomainToday {
     pub domain_id: String,
     pub name: String,
@@ -292,8 +295,9 @@ pub struct DomainToday {
     pub known: usize,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Today {
     /// ready | rest | no_profile
     pub status: String,
@@ -451,8 +455,9 @@ pub fn today(conn: &Connection, utc_offset: Option<i32>) -> AppResult<Today> {
 
 // ---------- starting ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct LessonInput {
     pub domain_id: String,
     #[serde(default)]
@@ -466,8 +471,9 @@ pub struct LessonInput {
     pub utc_offset_minutes: Option<i32>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct LessonRun {
     pub session_id: i64,
     pub domain_id: String,
@@ -480,8 +486,9 @@ pub struct LessonRun {
     pub steps: Vec<Step>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ModuleAdded {
     pub created: usize,
     pub linked: usize,
@@ -783,15 +790,17 @@ fn complete(conn: &mut Connection, id: i64) -> AppResult<()> {
     Ok(())
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct NextReview {
     pub title: String,
     pub due_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct GoalProgress {
     pub title: String,
     pub current: i64,
@@ -799,8 +808,9 @@ pub struct GoalProgress {
     pub unit: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct LessonSummary {
     pub minutes: i64,
     /// Questions answered without seeing the answer, and how many were right.
@@ -935,8 +945,9 @@ pub fn check_answer(
 
 // ---------- gallery ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FormatStatus {
     pub key: String,
     pub domain_id: String,
@@ -986,8 +997,9 @@ pub fn list_formats(conn: &Connection) -> AppResult<Vec<FormatStatus>> {
     Ok(out)
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct RoundInput {
     pub format: String,
     pub domain_id: String,
@@ -996,8 +1008,9 @@ pub struct RoundInput {
     pub seed: u32,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Round {
     pub format: String,
     pub domain_id: String,

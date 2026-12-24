@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::knowledge::{self as cards, json, ChangeKind, ItemDetail};
 use crate::db::sources;
@@ -90,8 +91,9 @@ pub struct CapturePage {
 }
 
 /// Link of a card to the capture it was created from (shown on the card).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CapturedFrom {
     pub capture_id: i64,
     pub created_at: String,
