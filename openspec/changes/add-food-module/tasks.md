@@ -1,7 +1,7 @@
 ## 1. Motor
 
-- [ ] 1.1 `crates/food` con dominio, repositorios, importadores, migraciones y datos de `food-os@2aeb696`, y sus pruebas en verde con las versiones de este repo
-- [ ] 1.2 Fotos, vídeos y atribuciones, con prueba de que todo fichero tiene autor y licencia
+- [x] 1.1 `crates/food` con dominio, repositorios, importadores, migraciones y datos de `food-os@2aeb696`, y sus pruebas en verde con las versiones de este repo
+- [x] 1.2 Fotos, vídeos y atribuciones, con prueba de que todo fichero tiene autor y licencia
 - [ ] 1.3 Estado de Comida en `AppState`: abrir `food.sqlite3`, importar alimentos en segundo plano y seguir funcionando si falla, con tests
 - [ ] 1.4 Copia de los datos de Food OS, con tests de original intacto, base dañada, versión más nueva y copia interrumpida
 
