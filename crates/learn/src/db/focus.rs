@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::analytics::{FROM_MEMORY, STANDING};
 use super::knowledge::json;
@@ -144,8 +145,9 @@ impl StageRegistry {
 
 // ---------- Setup ----------
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusMethod")]
 pub struct OfferedMethod {
     pub key: String,
     pub label: String,
@@ -154,16 +156,18 @@ pub struct OfferedMethod {
     pub evidence_strength: EvidenceStrength,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusSetupStage")]
 pub struct SetupStage {
     #[serde(flatten)]
     pub def: StageDef,
     pub methods: Vec<OfferedMethod>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FocusSetup {
     pub domain_id: String,
     pub stages: Vec<SetupStage>,
@@ -249,8 +253,9 @@ pub fn get_setup(conn: &Connection, domain_id: &str) -> AppResult<FocusSetup> {
 
 // ---------- Review queue and scope ----------
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ReviewQueueItem {
     pub id: i64,
     pub title: String,
@@ -274,8 +279,9 @@ pub fn review_queue(conn: &Connection, domain_id: &str) -> AppResult<Vec<ReviewQ
     )
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FocusStartInput {
     pub domain_id: String,
     pub origin: String,
@@ -423,8 +429,9 @@ fn resolve_start(conn: &Connection, input: &FocusStartInput) -> AppResult<Resolv
     })
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusPreviewStage")]
 pub struct PlanPreviewStage {
     #[serde(flatten)]
     pub stage: PlannedStage,
@@ -638,8 +645,9 @@ pub fn ensure_running(
     }
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusEventInput")]
 pub struct EventInput {
     pub session_id: i64,
     pub kind: String,
@@ -698,8 +706,9 @@ pub fn record_event(conn: &mut Connection, input: &EventInput) -> AppResult<Focu
     get_session(conn, s.id)
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusNotesInput")]
 pub struct NotesInput {
     pub session_id: i64,
     pub notes: String,
@@ -720,8 +729,9 @@ pub fn save_notes(conn: &Connection, input: &NotesInput) -> AppResult<()> {
     Ok(())
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusMarkInput")]
 pub struct MarkItemInput {
     pub session_id: i64,
     pub item_id: i64,
@@ -769,8 +779,9 @@ pub fn mark_item(conn: &Connection, input: &MarkItemInput) -> AppResult<()> {
     Ok(())
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusScopeItem")]
 pub struct ScopeItem {
     pub id: i64,
     pub title: String,
@@ -780,8 +791,9 @@ pub struct ScopeItem {
     pub studied: bool,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusScopeItems")]
 pub struct ScopeItems {
     /// New cards (no evidence before the session), limited to the profile's max per session.
     pub new_items: Vec<ScopeItem>,
@@ -841,8 +853,9 @@ pub fn scope_items(conn: &Connection, session_id: i64) -> AppResult<ScopeItems> 
     })
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusCompleteInput")]
 pub struct CompleteInput {
     pub session_id: i64,
     #[serde(default)]
@@ -964,6 +977,14 @@ pub(crate) fn pause_at_last_activity(conn: &mut Connection, id: i64) -> AppResul
     }
 }
 
+/// Whether the open session is one of the daily ones, that end by themselves.
+pub fn open_is_guided(conn: &Connection) -> AppResult<bool> {
+    match open_session_id(conn)? {
+        Some(id) => super::lesson::is_guided(conn, id),
+        None => Ok(false),
+    }
+}
+
 /// The open session, if any. An interrupted session is paused first.
 pub fn get_open_session(conn: &mut Connection) -> AppResult<Option<FocusSessionDetail>> {
     let Some(id) = open_session_id(conn)? else {
@@ -975,8 +996,9 @@ pub fn get_open_session(conn: &mut Connection) -> AppResult<Option<FocusSessionD
 
 // ---------- Detail, results and history ----------
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusStage")]
 pub struct SessionStage {
     pub position: u32,
     pub stage: String,
@@ -988,24 +1010,27 @@ pub struct SessionStage {
     pub active_seconds: i64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusItemRef")]
 pub struct ItemRef {
     pub id: i64,
     pub title: String,
     pub type_label: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusAttempt")]
 pub struct SessionAttempt {
     #[serde(flatten)]
     pub attempt: AttemptRecord,
     pub stage_position: Option<u32>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FocusSessionDetail {
     pub id: i64,
     pub domain_id: String,
@@ -1223,8 +1248,9 @@ fn session_detail(conn: &Connection, sr: &StageRegistry, id: i64) -> AppResult<F
     })
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FocusSessionSummary {
     pub id: i64,
     pub domain_id: String,
@@ -1245,8 +1271,9 @@ pub struct FocusSessionSummary {
     pub results: FocusResults,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusSessionFilter")]
 pub struct SessionFilter {
     #[serde(default)]
     pub domain_id: Option<String>,

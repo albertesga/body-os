@@ -25,8 +25,9 @@ pub const GENERAL_FIELDS: [&str; 8] = [
     "real_world_application",
 ];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum EvidenceStrength {
     Strong,
     Moderate,
@@ -42,16 +43,18 @@ impl EvidenceStrength {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "ReferenceVerification")]
 pub enum Verification {
     Verified,
     MetadataOnly,
     Unverified,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "MethodInteraction")]
 pub enum Interaction {
     Recall,
     Cloze,
@@ -63,8 +66,9 @@ pub enum Interaction {
     Log,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum AssessmentKind {
     SelfRating,
     AutoCheck,
@@ -72,8 +76,9 @@ pub enum AssessmentKind {
     ReferenceScales,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct EvidenceReference {
     pub id: String,
     pub authors: String,
@@ -90,23 +95,26 @@ pub struct EvidenceReference {
     pub notes: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ReferenceLink {
     pub reference_id: String,
     pub supports: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CoreComponent {
     pub key: String,
     pub label: String,
     pub description: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Technique {
     pub key: String,
     pub label: String,
@@ -117,8 +125,9 @@ pub struct Technique {
     pub references: Vec<ReferenceLink>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "MethodEngine")]
 pub struct Engine {
     pub id: String,
     pub domain_id: Option<String>,
@@ -127,8 +136,9 @@ pub struct Engine {
     pub portfolio_card_types: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "MethodDimension")]
 pub struct Dimension {
     pub key: String,
     pub engine_id: String,
@@ -144,8 +154,9 @@ pub struct Criterion {
     pub label: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "MethodAssessment")]
 pub struct Assessment {
     pub key: String,
     pub engine_id: String,
@@ -156,8 +167,9 @@ pub struct Assessment {
 }
 
 /// A field to fill in a structured exercise.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct TaskField {
     pub key: String,
     pub label: String,
@@ -167,8 +179,9 @@ pub struct TaskField {
 
 /// Method parameters (`params_json`). Which ones apply depends on the interaction.
 /// Numeric values are product conventions, not evidence-based values.
-#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[ts(export, export_to = "learn/")]
 pub struct MethodParams {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub prompt_field: Vec<String>,
@@ -216,8 +229,9 @@ impl MethodParams {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PracticeMethod {
     pub key: String,
     pub engine_id: String,
@@ -238,15 +252,17 @@ pub struct PracticeMethod {
     pub references: Vec<ReferenceLink>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct TemplateStep {
     pub method: String,
     pub minutes: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SessionTemplate {
     pub key: String,
     pub engine_id: String,

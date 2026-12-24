@@ -5,6 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Deserialize;
+use ts_rs::TS;
 
 use super::calendar::{
     self as cal_db, availability, create_entry, day_info, local_date_of, session_max, today_string,
@@ -457,7 +458,8 @@ fn snapshot(conn: &Connection, o: Option<i32>) -> AppResult<Snapshot> {
         }
     }
 
-    // connect_concepts: same topic or simple relation, and no typed link between the cards.
+    // connect_concepts: two cards already recalled, same topic or simple relation, and no typed
+    // link between them.
     {
         let mut st = conn.prepare(
             "WITH pairs AS (
@@ -469,7 +471,9 @@ fn snapshot(conn: &Connection, o: Option<i32>) -> AppResult<Snapshot> {
              SELECT p.lo, x.title, p.hi, y.title, min(p.topic) FROM pairs p
                JOIN knowledge_item x ON x.id = p.lo AND x.archived_at IS NULL
                JOIN knowledge_item y ON y.id = p.hi AND y.archived_at IS NULL
-             WHERE NOT EXISTS (SELECT 1 FROM graph_link g WHERE g.removed_at IS NULL AND g.from_kind = 'card' AND g.to_kind = 'card'
+             WHERE x.status IN ('retrieved', 'applied', 'consolidating', 'consolidated')
+               AND y.status IN ('retrieved', 'applied', 'consolidating', 'consolidated')
+               AND NOT EXISTS (SELECT 1 FROM graph_link g WHERE g.removed_at IS NULL AND g.from_kind = 'card' AND g.to_kind = 'card'
                                AND ((g.from_id = p.lo AND g.to_id = p.hi) OR (g.from_id = p.hi AND g.to_id = p.lo)))
              GROUP BY p.lo, p.hi ORDER BY p.lo, p.hi LIMIT 30",
         )?;
@@ -579,8 +583,9 @@ pub fn get_recommendations(
     ))
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "RecommendationFeedback")]
 pub struct FeedbackInput {
     pub rule_key: String,
     pub subject_kind: String,

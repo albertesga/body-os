@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use rusqlite::params;
 
 use super::*;
-use crate::db::{self, knowledge as kn};
+use crate::db::{self, knowledge as kn, migrations};
 use crate::domain::knowledge::ItemInput;
 
 struct Env {
@@ -151,7 +151,7 @@ fn round_trip_restores_every_table_and_the_audio() {
     assert_ne!(before, mutated);
 
     let pre = env.path("pre.learnosbackup");
-    let out = restore_backup(&mut conn, &backup, Some(&audio), &pre).unwrap();
+    let out = restore_backup(&mut conn, &backup, Source::File, Some(&audio), &pre).unwrap();
     assert_eq!(out.audio_files, 2);
     let mut after = fingerprint(&conn);
     // The restore adds its own content-free event; everything else is exactly as backed up.
@@ -218,6 +218,7 @@ fn tampered_audio_is_rejected_and_live_data_is_untouched() {
     let err = restore_backup(
         &mut conn,
         &bad,
+        Source::File,
         Some(&audio),
         &env.path("pre.learnosbackup"),
     )
@@ -314,7 +315,14 @@ fn older_backup_is_upgraded_on_the_copy_and_keeps_its_data() {
     create_backup(&old, None, &backup).unwrap();
 
     let mut live = env.db();
-    restore_backup(&mut live, &backup, None, &env.path("pre.learnosbackup")).unwrap();
+    restore_backup(
+        &mut live,
+        &backup,
+        Source::File,
+        None,
+        &env.path("pre.learnosbackup"),
+    )
+    .unwrap();
     assert_eq!(schema_version(&live).unwrap(), latest_schema());
     let title: String = live
         .query_row("SELECT title FROM knowledge_item", [], |r| r.get(0))
@@ -349,6 +357,7 @@ fn reset_removes_all_learning_data_and_audio_but_keeps_a_content_free_event() {
     restore_backup(
         &mut conn,
         &safety,
+        Source::App,
         Some(&audio),
         &env.path("pre2.learnosbackup"),
     )
@@ -395,4 +404,110 @@ fn data_events_are_append_only() {
         .execute("UPDATE data_event SET kind = 'backup'", [])
         .is_err());
     assert!(conn.execute("DELETE FROM data_event", []).is_err());
+}
+
+/// A backup whose database was changed by someone who knows how to write its hash.
+fn rebuilt(env: &Env, name: &str, sql: &str) -> PathBuf {
+    let own = env.path(&format!("{name}.db"));
+    let conn = db::open(&own).unwrap();
+    conn.execute_batch(sql).unwrap();
+    let out = env.path(&format!("{name}.learnosbackup"));
+    create_backup(&conn, None, &out).unwrap();
+    out
+}
+
+#[test]
+fn a_backup_that_is_not_exactly_of_aprender_changes_nothing() {
+    let env = Env::new();
+    let mut conn = env.db();
+    card(&mut conn, "stays");
+    let before = fingerprint(&conn);
+    for (name, sql) in [
+        (
+            "trigger",
+            "CREATE TRIGGER own AFTER INSERT ON knowledge_item BEGIN DELETE FROM review_log; END",
+        ),
+        ("view", "CREATE VIEW own AS SELECT 1"),
+        ("missing", "DROP TABLE data_event"),
+        (
+            "profile",
+            "PRAGMA foreign_keys = OFF; DELETE FROM user_profile",
+        ),
+    ] {
+        let bad = rebuilt(&env, name, sql);
+        let pre = env.path("pre.learnosbackup");
+        let err = restore_backup(&mut conn, &bad, Source::File, None, &pre).unwrap_err();
+        assert!(matches!(err, AppError::Validation { .. }), "{name}: {err}");
+        assert!(!pre.exists(), "{name}");
+        assert_eq!(fingerprint(&conn), before, "{name}");
+    }
+    card(&mut conn, "still works");
+}
+
+/// The data brought from Learn OS can have tables of their own: their copies have to come back.
+#[test]
+fn a_backup_with_more_tables_and_columns_keeps_them() {
+    let env = Env::new();
+    let mut conn = env.db();
+    card(&mut conn, "stays");
+    conn.execute_batch(
+        "CREATE TABLE own (id INTEGER); INSERT INTO own VALUES (7);
+         ALTER TABLE learning_goal ADD COLUMN own TEXT",
+    )
+    .unwrap();
+    let safety = env.path("before-delete.learnosbackup");
+    reset_all(&mut conn, None, Some(&safety)).unwrap();
+    let pre = env.path("pre.learnosbackup");
+    restore_backup(&mut conn, &safety, Source::App, None, &pre).unwrap();
+    let own: i64 = conn
+        .query_row("SELECT id FROM own", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(own, 7);
+}
+
+#[test]
+fn a_backup_from_elsewhere_only_brings_the_names_of_unknown_videos() {
+    let env = Env::new();
+    let paths = |c: &Connection| -> Vec<String> {
+        c.prepare("SELECT local_path FROM video_source ORDER BY source_id")
+            .unwrap()
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap()
+    };
+    let video = |c: &Connection, path: &str| {
+        c.execute(
+            "INSERT INTO knowledge_source (kind, title) VALUES ('video', 'v')",
+            [],
+        )
+        .unwrap();
+        c.execute(
+            "INSERT INTO video_source (source_id, video_kind, location, local_path) VALUES (?1, 'other', 'local', ?2)",
+            params![c.last_insert_rowid(), path],
+        )
+        .unwrap();
+    };
+    let mut conn = env.db();
+    video(&conn, "/videos/mine.mp4");
+    let other = db::open(&env.path("other.db")).unwrap();
+    video(&other, "/videos/mine.mp4");
+    video(&other, "/home/me/private.mp4");
+    video(&other, "\\\\server\\share\\a.mp4");
+    let backup = env.path("other.learnosbackup");
+    create_backup(&other, None, &backup).unwrap();
+
+    let restore = |c: &mut Connection, source, n: u8| {
+        let pre = env.path(&format!("pre{n}.learnosbackup"));
+        restore_backup(c, &backup, source, None, &pre).unwrap();
+        paths(c)
+    };
+    assert_eq!(
+        restore(&mut conn, Source::File, 1),
+        ["/videos/mine.mp4", "private.mp4", "a.mp4"]
+    );
+    assert_eq!(
+        restore(&mut conn, Source::App, 2)[1],
+        "/home/me/private.mp4"
+    );
 }

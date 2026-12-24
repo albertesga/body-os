@@ -673,8 +673,9 @@ fn validate_type_fields(c: &mut Checker, values: &Map<String, Value>, ty: &CardT
 }
 
 /// Input to create or edit a custom card type.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CardTypeInput {
     #[serde(default)]
     pub domain_id: Option<String>,

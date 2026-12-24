@@ -120,7 +120,7 @@ fn linked_cards_define_the_scope() {
     i.card_ids = ids.clone();
     let g = save_goal(&mut c, None, &i, None).unwrap();
     assert_eq!(g.progress.current, 3);
-    assert!(g.progress.explanation.contains("3 tarjetas vinculadas"));
+    assert!(g.progress.explanation.contains("de las 3 que has elegido"));
 }
 
 #[test]
@@ -159,6 +159,8 @@ fn manual_checks_are_immutable_and_corrections_void() {
     )
     .unwrap();
     assert_eq!(g.progress.current, 1);
+    let long = "a".repeat(TEXT_MAX + 1);
+    assert!(add_check(&mut c, g.id, None, &long, None, None).is_err());
     let check = g.checks[0].id;
     assert!(c
         .execute("UPDATE study_goal_check SET note = 'x'", [])

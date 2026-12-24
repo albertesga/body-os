@@ -289,6 +289,29 @@ fn history_activities_suggest_person_event_and_custom_domains_fall_back_to_note(
 }
 
 #[test]
+fn what_was_noted_is_proposed_and_what_is_left_to_check_is_not() {
+    let mut conn = db::open_in_memory().unwrap();
+    let (_, id) = session(&mut conn, "history");
+    note(&mut conn, id, "1:10", NoteKind::Note, "Vino de Alemania");
+    note(&mut conn, id, "2:00", NoteKind::Verify, "¿Fue en 1066?");
+    note(&mut conn, id, "3:00", NoteKind::Concept, "Sin confirmar");
+    finish(&mut conn, id);
+    let c = generate_candidates(&mut conn, id, T0 + 1000).unwrap();
+    let all: Vec<_> = c
+        .candidates
+        .iter()
+        .map(|x| {
+            (
+                x.title.as_str(),
+                x.body.as_str(),
+                x.suggested_type_key.as_deref(),
+            )
+        })
+        .collect();
+    assert_eq!(all, [("Vino de Alemania", "Minuto 1:10", Some("note"))]);
+}
+
+#[test]
 fn only_confirmed_concepts_become_proposals() {
     let mut conn = db::open_in_memory().unwrap();
     let (_, id) = session(&mut conn, "history");

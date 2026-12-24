@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::knowledge::{summary_row, ItemSummary, SUMMARY_COLS};
 use super::knowledge_search::reindex_item;
@@ -29,8 +30,9 @@ fn clean_name(name: &str) -> AppResult<String> {
 }
 
 /// A node of a nestable tree (topics or collections).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct TreeNode {
     pub id: i64,
     pub parent_id: Option<i64>,
@@ -171,8 +173,9 @@ fn check_parent_exists(conn: &Connection, tree: Tree, parent: Option<i64>) -> Ap
     Ok(())
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "learn/")]
 pub struct NodeInput {
     pub name: String,
     pub parent_id: Option<i64>,
@@ -182,21 +185,45 @@ pub struct NodeInput {
     pub description: String,
 }
 
-/// Update: every field is optional; `parent_id: Some(None)` moves to the root.
-#[derive(Debug, Clone, Default, Deserialize)]
+/// Update: every field is optional; `parent_id: Some(None)` moves to the root and
+/// `domain_id: Some(None)` leaves a topic for any domain. Collections have no domain.
+#[derive(Debug, Clone, Default, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "learn/")]
 pub struct NodeUpdate {
     pub name: Option<String>,
     #[serde(with = "double_option")]
+    #[ts(as = "Option<Option<i64>>", optional)]
     pub parent_id: Option<Option<i64>>,
+    #[serde(with = "double_option")]
+    #[ts(as = "Option<Option<String>>", optional)]
+    pub domain_id: Option<Option<String>>,
     pub description: Option<String>,
     pub archived: Option<bool>,
 }
 
 mod double_option {
     use serde::{Deserialize, Deserializer};
-    pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<Option<i64>>, D::Error> {
-        Ok(Some(Option::<i64>::deserialize(d)?))
+    pub fn deserialize<'de, D: Deserializer<'de>, T: Deserialize<'de>>(
+        d: D,
+    ) -> Result<Option<Option<T>>, D::Error> {
+        Ok(Some(Option::<T>::deserialize(d)?))
+    }
+}
+
+fn check_domain_exists(c: &Connection, domain: Option<&str>) -> AppResult<()> {
+    let Some(d) = domain else {
+        return Ok(());
+    };
+    let ok: bool = c.query_row(
+        "SELECT EXISTS (SELECT 1 FROM learning_domain WHERE id = ?1)",
+        [d],
+        |r| r.get(0),
+    )?;
+    if ok {
+        Ok(())
+    } else {
+        Err(invalid("domainId", "El dominio no existe"))
     }
 }
 
@@ -211,16 +238,7 @@ fn create_node(conn: &mut Connection, tree: Tree, input: &NodeInput) -> AppResul
     check_sibling_name(&tx, tree, input.parent_id, &norm, None)?;
     match tree {
         Tree::Topic => {
-            if let Some(d) = &input.domain_id {
-                let ok: bool = tx.query_row(
-                    "SELECT EXISTS (SELECT 1 FROM learning_domain WHERE id = ?1)",
-                    [d],
-                    |r| r.get(0),
-                )?;
-                if !ok {
-                    return Err(invalid("domainId", "El dominio no existe"));
-                }
-            }
+            check_domain_exists(&tx, input.domain_id.as_deref())?;
             tx.execute(
                 "INSERT INTO knowledge_topic (domain_id, parent_id, name, norm_name) VALUES (?1, ?2, ?3, ?4)",
                 params![input.domain_id, input.parent_id, name, norm],
@@ -264,6 +282,13 @@ fn update_node(conn: &mut Connection, tree: Tree, id: i64, u: &NodeUpdate) -> Ap
         ),
         params![id, name, norm, parent],
     )?;
+    if let (Tree::Topic, Some(d)) = (tree, &u.domain_id) {
+        check_domain_exists(&tx, d.as_deref())?;
+        tx.execute(
+            "UPDATE knowledge_topic SET domain_id = ?2 WHERE id = ?1",
+            params![id, d],
+        )?;
+    }
     if let (Tree::Collection, Some(d)) = (tree, &u.description) {
         if d.chars().count() > TEXT_MAX || has_unsafe_chars(d) {
             return Err(invalid("description", "Descripción no válida"));
@@ -414,8 +439,9 @@ pub fn collection_items(conn: &Connection, collection_id: i64) -> AppResult<Vec<
 
 // ---------- tags ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Tag {
     pub id: i64,
     pub name: String,

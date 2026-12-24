@@ -1,11 +1,12 @@
 //! Portable exports of all learning data: JSON (`learn-os.export` v1), CSV (one file per table in a
 //! ZIP) and a readable Markdown of the knowledge cards. Exports are read-only, complete (history
-//! and review logs are never summarised) and never include credentials (the core stores none).
+//! and review logs are never summarised) and never include credentials (the core stores none) or
+//! where the files of the user are: of a video of the computer only the name of the file goes out.
 //! Restoring is done with the complete backup, not with these files.
 use std::io::Write;
 
 use rusqlite::types::ValueRef;
-use rusqlite::Connection;
+use rusqlite::{Connection, Row};
 use serde_json::{json, Map, Value};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipWriter};
@@ -48,12 +49,44 @@ fn json_value(v: ValueRef<'_>) -> Value {
     }
 }
 
+/// A text that a spreadsheet would read as a formula goes with an
+/// apostrophe in front, as in the CSV of the reports (OWASP "CSV Injection").
+fn csv_text(s: String) -> String {
+    let formula = |c: Option<char>| {
+        matches!(
+            c,
+            Some('=' | '+' | '-' | '@' | '\t' | '\r' | '\n' | '＝' | '＋' | '－' | '＠')
+        )
+    };
+    let first = s.trim_start_matches([' ', '\u{a0}', '\u{3000}', '\n', '\r', '\t']);
+    if formula(s.chars().next()) || formula(first.chars().next()) {
+        format!("'{s}")
+    } else {
+        s
+    }
+}
+
+/// The value of a column as it goes out.
+fn shown<T>(
+    row: &Row<'_>,
+    (i, column): (usize, &String),
+    write: fn(ValueRef<'_>) -> T,
+) -> rusqlite::Result<T> {
+    let v = row.get_ref(i)?;
+    Ok(match v {
+        ValueRef::Text(path) if column == "local_path" => write(ValueRef::Text(
+            super::video::file_name(&String::from_utf8_lossy(path)).as_bytes(),
+        )),
+        v => write(v),
+    })
+}
+
 fn csv_value(v: ValueRef<'_>) -> String {
     match v {
         ValueRef::Null => String::new(),
         ValueRef::Integer(i) => i.to_string(),
         ValueRef::Real(f) => f.to_string(),
-        ValueRef::Text(t) => String::from_utf8_lossy(t).into_owned(),
+        ValueRef::Text(t) => csv_text(String::from_utf8_lossy(t).into_owned()),
         ValueRef::Blob(b) => hex(b),
     }
 }
@@ -66,7 +99,7 @@ fn now(conn: &Connection) -> AppResult<String> {
     )
 }
 
-/// Full export as pretty JSON: every table with its rows, exactly as stored.
+/// Full export as pretty JSON: every table with its rows, as stored.
 pub fn export_json(conn: &Connection) -> AppResult<String> {
     let mut tables = Map::new();
     for t in export_tables(conn)? {
@@ -77,7 +110,7 @@ pub fn export_json(conn: &Connection) -> AppResult<String> {
         while let Some(r) = q.next()? {
             let mut o = Map::new();
             for (i, c) in cols.iter().enumerate() {
-                o.insert(c.clone(), json_value(r.get_ref(i)?));
+                o.insert(c.clone(), shown(r, (i, c), json_value)?);
             }
             rows.push(Value::Object(o));
         }
@@ -108,8 +141,10 @@ pub fn export_csv_zip<W: Write + std::io::Seek>(conn: &Connection, out: W) -> Ap
         let mut st = conn.prepare(&format!("SELECT * FROM \"{t}\""))?;
         let mut q = st.query([])?;
         while let Some(r) = q.next()? {
-            let rec: Vec<String> = (0..cols.len())
-                .map(|i| r.get_ref(i).map(csv_value))
+            let rec: Vec<String> = cols
+                .iter()
+                .enumerate()
+                .map(|c| shown(r, c, csv_value))
                 .collect::<Result<_, _>>()?;
             w.write_record(&rec).map_err(|e| io(&e))?;
         }
@@ -124,7 +159,7 @@ pub fn export_csv_zip<W: Write + std::io::Seek>(conn: &Connection, out: W) -> Ap
 
 /// Readable Markdown of the cards by domain (also a handy way to keep notes outside the app).
 pub fn export_markdown(conn: &Connection) -> AppResult<String> {
-    let mut out = String::from("# LEARN OS — Tarjetas de conocimiento\n\n");
+    let mut out = String::from("# Aprender: tus tarjetas\n\n");
     out.push_str(&format!(
         "Exportado el {}. Este archivo es de lectura: para restaurar usa una copia de seguridad.\n",
         now(conn)?

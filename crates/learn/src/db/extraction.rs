@@ -2,6 +2,7 @@
 //! the user approves a candidate (after reviewing it in the card editor).
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::knowledge::{self as cards, ChangeKind, ItemDetail};
 use crate::db::sources;
@@ -11,16 +12,18 @@ use crate::error::{AppError, AppResult, Issue};
 
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum CandidateStatus {
     Pending,
     Approved,
     Rejected,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Candidate {
     pub id: i64,
     pub source_id: i64,
@@ -42,16 +45,18 @@ pub struct Candidate {
     pub video_session_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "CandidatesResult")]
 pub struct GenerateResult {
     pub created: usize,
     pub missing: Vec<String>,
     pub candidates: Vec<Candidate>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ManualCandidateInput {
     pub source_id: i64,
     pub title: String,
@@ -251,6 +256,34 @@ pub fn prepare_card(
         input.notes = c.body.clone();
     }
     Ok(input)
+}
+
+/// Like [`prepare_card`], with the domain and the type the proposal suggests when the user has not
+/// chosen others. Without a suggestion, the type is the plain note every domain has.
+pub fn prepare_suggested(
+    conn: &Connection,
+    candidate_id: i64,
+    domain_id: Option<&str>,
+    card_type_id: Option<i64>,
+) -> AppResult<ItemInput> {
+    let c = get_candidate(conn, candidate_id)?;
+    let domain = domain_id
+        .map(str::to_string)
+        .or(c.suggested_domain_id)
+        .ok_or_else(|| invalid("domainId", "Elige un dominio"))?;
+    let key = c.suggested_type_key.unwrap_or_else(|| "note".into());
+    let kind = match card_type_id {
+        Some(id) => id,
+        None => conn.query_row(
+            "SELECT id FROM knowledge_card_type
+             WHERE archived_at IS NULL AND (key = ?1 OR key = 'note')
+               AND (domain_id IS NULL OR domain_id = ?2)
+             ORDER BY key = ?1 DESC, domain_id IS NULL LIMIT 1",
+            params![key, domain],
+            |r| r.get(0),
+        )?,
+    };
+    prepare_card(conn, candidate_id, &domain, kind)
 }
 
 /// Creates the reviewed card (with its source link) and marks the candidate approved.

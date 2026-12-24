@@ -3,6 +3,7 @@
 //! (outcome + share of rubric criteria met). No FSRS and no recall probability is used here.
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::knowledge::json;
 use super::review::{db_now, get_settings as review_settings, remember_offset};
@@ -78,8 +79,9 @@ pub fn update_settings(conn: &Connection, s: &SkillSettings) -> AppResult<SkillS
 
 // ---------- catalog ----------
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PracticeSkill {
     pub key: String,
     pub label: String,
@@ -112,8 +114,9 @@ fn get_skill(conn: &Connection, key: &str) -> AppResult<PracticeSkill> {
 
 // ---------- plans ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "SkillPlanInput")]
 pub struct PlanInput {
     pub skill_key: String,
     pub domain_id: String,
@@ -126,8 +129,9 @@ pub struct PlanInput {
     pub target_repetitions: Option<u32>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SkillPlan {
     pub id: i64,
     pub skill_key: String,
@@ -627,8 +631,9 @@ pub fn log_prompt_practice(
     })
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PromptPractice {
     pub next_due_at: String,
     pub interval_days: u32,
@@ -651,8 +656,9 @@ pub(crate) fn rubric_ratio_of(answer_json: &str) -> Option<f64> {
 
 // ---------- history ----------
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SkillPracticeLog {
     pub id: i64,
     pub attempt_id: i64,
@@ -665,16 +671,18 @@ pub struct SkillPracticeLog {
     pub reason: serde_json::Value,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PlanEdit {
     pub created_at: String,
     pub reason: String,
     pub snapshot: serde_json::Value,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PlanHistory {
     pub practices: Vec<SkillPracticeLog>,
     pub edits: Vec<PlanEdit>,
@@ -718,8 +726,9 @@ pub fn prompt_practices(conn: &Connection, prompt_id: i64) -> AppResult<Vec<Skil
 
 // ---------- daily queue ----------
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SkillDue {
     /// "plan" or "prompt"
     pub kind: &'static str,
@@ -743,8 +752,9 @@ pub struct SkillDue {
     pub target_repetitions: Option<u32>,
 }
 
-#[derive(Debug, Clone, Serialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, PartialEq, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DifficultySuggestion {
     pub plan_id: i64,
     pub title: String,
@@ -754,8 +764,9 @@ pub struct DifficultySuggestion {
     pub message: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SkillQueue {
     pub today: Vec<SkillDue>,
     pub deferred: Vec<SkillDue>,
@@ -781,14 +792,37 @@ pub fn get_queue_at(
     utc_offset: Option<i32>,
     now: i64,
 ) -> AppResult<SkillQueue> {
+    queue_at(conn, domain_id, utc_offset, now, true)
+}
+
+/// Only the skills the user asked to repeat. The production questions of the cards have their
+/// own place in the sessions, and here they would take the room of the plans.
+pub fn get_plan_queue(conn: &Connection, utc_offset: Option<i32>) -> AppResult<SkillQueue> {
+    let now = db_now(conn)?;
+    queue_at(conn, None, utc_offset, now, false)
+}
+
+fn queue_at(
+    conn: &Connection,
+    domain_id: Option<&str>,
+    utc_offset: Option<i32>,
+    now: i64,
+    with_prompts: bool,
+) -> AppResult<SkillQueue> {
     remember_offset(conn, utc_offset)?;
     let settings = get_settings(conn)?;
     let offset = review_settings(conn)?.utc_offset_minutes;
     let today_day = local_day(now, offset);
     let done_today: u32 = {
         let stamps: Vec<String> = conn
-            .prepare("SELECT occurred_at FROM skill_practice_log WHERE occurred_at >= ?1")?
-            .query_map([iso_from_secs(now - 2 * SECS_PER_DAY)], |r| r.get(0))?
+            .prepare(
+                "SELECT occurred_at FROM skill_practice_log
+                 WHERE occurred_at >= ?1 AND (?2 OR plan_id IS NOT NULL)",
+            )?
+            .query_map(
+                params![iso_from_secs(now - 2 * SECS_PER_DAY), with_prompts],
+                |r| r.get(0),
+            )?
             .collect::<Result<Vec<_>, _>>()?;
         stamps
             .iter()
@@ -863,7 +897,9 @@ pub fn get_queue_at(
             target_repetitions: plan.target_repetitions,
         });
     }
-    due.extend(prompt_dues(conn, domain_id, &settings, now)?);
+    if with_prompts {
+        due.extend(prompt_dues(conn, domain_id, &settings, now)?);
+    }
 
     let room = (settings.max_per_day.saturating_sub(done_today)) as usize;
     let pending: Vec<Pending> = due

@@ -4,6 +4,7 @@ use std::collections::HashMap;
 
 use rusqlite::{params, params_from_iter, Connection, OptionalExtension, Transaction};
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::knowledge::json;
 use super::review::{db_now, get_settings as review_settings, remember_offset};
@@ -11,12 +12,13 @@ use super::starter_pack::own_card;
 use crate::domain::goal_templates::{self, Template};
 use crate::domain::goals::{self as g, Deadline, GoalInput, Measure, MeasureKind, Progress};
 use crate::domain::historical_date::iso_day_number;
-use crate::domain::knowledge::KnowledgeStatus;
+use crate::domain::knowledge::{KnowledgeStatus, TEXT_MAX};
 use crate::domain::review::{local_date_string, local_day};
 use crate::error::{AppError, AppResult, Issue};
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GoalMilestone")]
 pub struct Milestone {
     pub id: i64,
     pub title: String,
@@ -25,8 +27,9 @@ pub struct Milestone {
     pub reached: bool,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GoalCheck")]
 pub struct Check {
     pub id: i64,
     pub occurred_on: String,
@@ -37,8 +40,9 @@ pub struct Check {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Goal {
     pub id: i64,
     pub domain_id: String,
@@ -62,8 +66,9 @@ pub struct Goal {
     pub deadline: Deadline,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GoalHistoryEntry")]
 pub struct HistoryEntry {
     pub id: i64,
     pub created_at: String,
@@ -330,7 +335,7 @@ fn load_goal(conn: &Connection, id: i64, today_day: i64) -> AppResult<Goal> {
         vec![]
     };
     let status: String = row.8.clone();
-    let explanation = g::explain(kind, &measure, &row.11, card_ids.len());
+    let explanation = g::explain(kind, &measure, card_ids.len());
     let progress = Progress {
         current,
         target: row.4,
@@ -586,6 +591,12 @@ pub fn add_check(
         return Err(invalid(
             "rubricRatio",
             "El porcentaje de rúbrica va de 0 a 1",
+        ));
+    }
+    if note.chars().count() > TEXT_MAX {
+        return Err(invalid(
+            "note",
+            format!("Escribe como mucho {TEXT_MAX} caracteres"),
         ));
     }
     let tx = conn.transaction()?;

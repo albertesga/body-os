@@ -101,6 +101,39 @@ fn csv_zip_has_one_rfc4180_file_per_table_that_parses_back() {
 }
 
 #[test]
+fn neither_formulas_nor_folders_go_out() {
+    assert_eq!(csv_text("=1+1".into()), "'=1+1");
+    for s in ["+a", "-a", "@a", "\ta", " =a", "\u{a0}+a", "＝a"] {
+        assert_eq!(csv_text(s.into()), format!("'{s}"));
+    }
+    for s in ["", "a=b", "1066", "2026-01-01", "{\"a\":\"=1\"}"] {
+        assert_eq!(csv_text(s.into()), s);
+    }
+    let mut conn = db::open_in_memory().unwrap();
+    card(&mut conn, "=HYPERLINK(\"https://example.com\")", "");
+    conn.execute_batch(
+        "INSERT INTO knowledge_source (id, kind, title) VALUES (900, 'video', 'Charla');
+         INSERT INTO video_source (source_id, video_kind, location, local_path)
+         VALUES (900, 'talk', 'local', '/Users/me/Clases/charla.mp4');",
+    )
+    .unwrap();
+    let mut buf = Cursor::new(Vec::new());
+    export_csv_zip(&conn, &mut buf).unwrap();
+    let mut zip = zip::ZipArchive::new(buf).unwrap();
+    let mut csv = |name: &str| {
+        let mut text = String::new();
+        let mut f = zip.by_name(name).unwrap();
+        f.read_to_string(&mut text).unwrap();
+        text
+    };
+    assert!(csv("knowledge_item.csv").contains("\"'=HYPERLINK("));
+    let json = export_json(&conn).unwrap();
+    for text in [csv("video_source.csv"), json] {
+        assert!(text.contains("charla.mp4") && !text.contains("Clases"));
+    }
+}
+
+#[test]
 fn markdown_groups_cards_by_domain_and_lists_applications() {
     let mut conn = db::open_in_memory().unwrap();
     let a = card(&mut conn, "break the ice", "Empezar una conversación.");

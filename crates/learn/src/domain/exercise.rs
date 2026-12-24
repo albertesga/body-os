@@ -165,16 +165,18 @@ impl Rng {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum DateFlag {
     Approximate,
     Uncertain,
     Disputed,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ExerciseItem {
     pub id: i64,
     pub title: String,
@@ -187,8 +189,9 @@ pub struct ExerciseItem {
     pub date_flag: Option<DateFlag>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Exercise {
     pub method_key: String,
     pub interaction: Interaction,
@@ -208,23 +211,26 @@ pub struct Exercise {
     pub repeat_after_days: Option<u32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase", tag = "status")]
+#[ts(export, export_to = "learn/", rename = "GeneratedExercise")]
 pub enum Generated {
     Ready(Exercise),
     Insufficient { reason: String },
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ModelEntry {
     pub item_id: i64,
     pub label: String,
     pub value: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct OrderedEntry {
     pub id: i64,
     pub title: String,
@@ -232,8 +238,9 @@ pub struct OrderedEntry {
 }
 
 /// What is revealed after the attempt.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "ExerciseFeedback")]
 pub struct Feedback {
     pub answer: Option<String>,
     pub correct_option: Option<String>,

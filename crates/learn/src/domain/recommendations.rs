@@ -2,10 +2,12 @@
 //! stable key, a documented condition, the concrete data that triggered it and an action. There
 //! is no score and no AI. Thresholds are PRODUCT CONVENTIONS (configurable later), not evidence.
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::daily_plan::Reason;
 
-pub const MAX_SHOWN: usize = 7;
+/// A few at a time, each one from a different rule.
+pub const MAX_SHOWN: usize = 3;
 
 #[derive(Debug, Clone)]
 pub struct Thresholds {
@@ -114,8 +116,9 @@ pub struct Snapshot {
     pub feedback: Vec<Feedback>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "RecommendationAction")]
 pub struct Action {
     /// Screen to open: review | practice | card | source | graph | goals
     pub screen: String,
@@ -124,8 +127,9 @@ pub struct Action {
     pub target_ids: Vec<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Recommendation {
     pub rule_key: String,
     pub rule_name: String,
@@ -140,11 +144,12 @@ pub struct Recommendation {
     pub fingerprint: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Recommendations {
     pub items: Vec<Recommendation>,
-    /// Active recommendations left out by the limit of 7 (shown with "Ver más").
+    /// Active recommendations left out by the limit (shown with "Ver más").
     pub more: u32,
     pub total: u32,
 }
@@ -182,6 +187,17 @@ fn names(cards: &[CardRef], max: usize) -> String {
     out
 }
 
+fn many(n: i64, one: &str, more: &str) -> String {
+    format!("{n} {}", if n == 1 { one } else { more })
+}
+
+/// One decimal, with a comma, and none when it is a whole number.
+fn spanish(n: f64) -> String {
+    let text = format!("{n:.1}");
+    text.strip_suffix(".0")
+        .map_or_else(|| text.replace('.', ","), String::from)
+}
+
 fn ids(cards: &[CardRef]) -> Vec<i64> {
     cards.iter().map(|c| c.id).collect()
 }
@@ -191,7 +207,10 @@ fn rank(rule: &str) -> u8 {
         "overdue_review" => 0,
         "skill_stale" => 1,
         "goal_pace" => 2,
-        _ => 3,
+        "receptive_only_vocabulary" => 3,
+        "timeline_reconstruction" => 4,
+        "revisit_source" => 5,
+        _ => 6,
     }
 }
 
@@ -240,9 +259,25 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
                 "Hay repasos con fecha anterior a hoy.",
                 "review",
                 "all".into(),
-                format!("Tienes {} repasos vencidos", o.count),
-                vec![why("overdue_review", format!("{} repasos vencidos; el más antiguo lleva {} días. Se atienden con los límites de hoy, sin acumular tiempo.", o.count, o.oldest_days))],
-                Action { screen: "review".into(), label: "Abrir repaso".into(), target_id: None, target_ids: vec![] },
+                "Repasa lo que se quedó esperando".into(),
+                vec![why(
+                    "overdue_review",
+                    format!(
+                        "{}; {}. Hoy entra lo que cabe en tu límite.",
+                        many(i64::from(o.count), "pregunta espera", "preguntas esperan"),
+                        if o.oldest_days == 1 {
+                            "la más antigua, desde ayer".to_string()
+                        } else {
+                            format!("la más antigua, desde hace {} días", o.oldest_days)
+                        }
+                    ),
+                )],
+                Action {
+                    screen: "review".into(),
+                    label: "Repasar".into(),
+                    target_id: None,
+                    target_ids: vec![],
+                },
                 format!("{}", o.count),
             );
         }
@@ -254,8 +289,8 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
             &format!("Al menos {} tarjetas de Inglés se han recuperado solo con reconocimiento o significado y ninguna con producción oral.", t.receptive_min_cards),
             "domain",
             "english".into(),
-            format!("Practica el uso hablado de {} expresiones", s.receptive.len()),
-            vec![why("receptive_only_vocabulary", format!("{} tarjetas sin producción oral: {}.", s.receptive.len(), names(&s.receptive, 5)))],
+            format!("Di en voz alta {} expresiones que ya reconoces", s.receptive.len()),
+            vec![why("receptive_only_vocabulary", format!("Las recuerdas al leerlas, pero aún no las has dicho: {}.", names(&s.receptive, 4)))],
             Action { screen: "practice".into(), label: "Practicar hablando".into(), target_id: None, target_ids: ids(&s.receptive) },
             ids(&s.receptive).iter().map(i64::to_string).collect::<Vec<_>>().join(","),
         );
@@ -264,8 +299,8 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
         let stale = g.days_since_attempt.is_none_or(|d| d >= t.timeline_days);
         if g.events.len() as u32 >= t.timeline_min_events && stale {
             let since = g.days_since_attempt.map_or(
-                "nunca has intentado una cronología con ellos".to_string(),
-                |d| format!("el último intento de cronología fue hace {d} días"),
+                "todavía no los has ordenado en el tiempo".to_string(),
+                |d| format!("los ordenaste por última vez hace {d} días"),
             );
             push(
                 "timeline_reconstruction",
@@ -273,9 +308,9 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
                 &format!("Al menos {} acontecimientos con fecha en un tema o dominio y ningún intento de cronología en {} días.", t.timeline_min_events, t.timeline_days),
                 &g.kind,
                 g.id.clone(),
-                format!("Reconstruye la cronología de «{}»", g.name),
-                vec![why("timeline_reconstruction", format!("{} acontecimientos con fecha en «{}» ({}); {since}.", g.events.len(), g.name, names(&g.events, 4)))],
-                Action { screen: "practice".into(), label: "Practicar cronología".into(), target_id: None, target_ids: ids(&g.events) },
+                format!("Ordena en el tiempo lo de «{}»", g.name),
+                vec![why("timeline_reconstruction", format!("Tienes {} acontecimientos con fecha ({}) y {since}.", g.events.len(), names(&g.events, 4)))],
+                Action { screen: "practice".into(), label: "Practicar la cronología".into(), target_id: None, target_ids: ids(&g.events) },
                 format!("{}|{}", g.events.len(), g.days_since_attempt.is_some()),
             );
         }
@@ -291,17 +326,19 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
                 ),
                 "skill_plan",
                 k.plan_id.to_string(),
-                format!("Retoma la práctica de {}", k.label),
+                format!("Vuelve a practicar «{}»", k.label),
                 vec![why(
                     "skill_stale",
                     format!(
-                        "{} ({}): {} días sin practicar; el intervalo esperado es de {} días.",
-                        k.label, k.domain_name, k.days_since, k.interval_days
+                        "{}: llevas {} días sin practicarla y la tenías cada {}.",
+                        k.domain_name,
+                        k.days_since,
+                        many(k.interval_days, "día", "días")
                     ),
                 )],
                 Action {
                     screen: "review".into(),
-                    label: "Ver práctica".into(),
+                    label: "Ver la práctica".into(),
                     target_id: Some(k.plan_id),
                     target_ids: vec![],
                 },
@@ -313,12 +350,12 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
         push(
             "connect_concepts",
             "Conectar conceptos",
-            "Dos tarjetas comparten un tema (o la relación simple de la Fase 2) y no tienen relación con tipo en el mapa de conexiones.",
+            "Dos tarjetas ya recordadas comparten un tema y no tienen una conexión que diga cómo se relacionan.",
             "card_pair",
             format!("{}-{}", p.a.id.min(p.b.id), p.a.id.max(p.b.id)),
             format!("Conecta «{}» con «{}»", p.a.title, p.b.title),
-            vec![why("connect_concepts", format!("{} y no hay relación tipada entre ellas. Solo se crea si la guardas tú.", if p.topic.is_empty() { "Están unidas por la relación simple de las tarjetas".to_string() } else { format!("Comparten el tema «{}»", p.topic) }))],
-            Action { screen: "graph".into(), label: "Abrir en el mapa".into(), target_id: Some(p.a.id), target_ids: vec![p.a.id, p.b.id] },
+            vec![why("connect_concepts", format!("Recuerdas las dos{}, pero no has dicho cómo se relacionan.", if p.topic.is_empty() { String::new() } else { format!(" y son del tema «{}»", p.topic) }))],
+            Action { screen: "graph".into(), label: "Conectarlas".into(), target_id: Some(p.a.id), target_ids: vec![p.a.id, p.b.id] },
             String::new(),
         );
     }
@@ -331,12 +368,23 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
         push(
             "revisit_source",
             "Revisitar fuente",
-            "Una tarjeta sin explicación propia o en «necesita organización» cita una fuente.",
+            "Una tarjeta sin explicación propia o por ordenar cita una fuente.",
             "card",
             r.card.id.to_string(),
-            format!("Revisa «{}»{at}", r.source_title),
-            vec![why("revisit_source", format!("La tarjeta «{}» aún necesita tu propia explicación u organización y cita «{}»{at}.", r.card.title, r.source_title))],
-            Action { screen: "source".into(), label: "Abrir fuente".into(), target_id: Some(r.source_id), target_ids: vec![r.card.id] },
+            format!("Vuelve a «{}»{at}", r.source_title),
+            vec![why(
+                "revisit_source",
+                format!(
+                    "La tarjeta «{}» sale de ahí y todavía no tiene tu propia explicación.",
+                    r.card.title
+                ),
+            )],
+            Action {
+                screen: "source".into(),
+                label: "Abrir la fuente".into(),
+                target_id: Some(r.source_id),
+                target_ids: vec![r.card.id],
+            },
             r.locator.clone(),
         );
     }
@@ -348,15 +396,20 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
                 "Un objetivo con fecha va por debajo del ritmo semanal necesario (ritmo desde su inicio).",
                 "goal",
                 g.id.to_string(),
-                format!("Objetivo «{}»: ritmo semanal", g.title),
+                format!("Mira la fecha de «{}»", g.title),
                 vec![why(
                     "goal_pace",
                     format!(
-                        "Llevas {} de {} {} y quedan {} días (hasta {}). Para llegar harían falta ≈ {:.1} por semana; tu ritmo desde el inicio es ≈ {:.1}. Es solo información: puedes ajustar la fecha o el objetivo.",
-                        g.current, g.target, g.unit, g.days_left, g.deadline_on, g.needed_per_week, g.observed_per_week
+                        "Llevas {} de {} {} y quedan {}. Para llegar harían falta unas {} por semana y vas a unas {}. Es solo información: puedes cambiar la fecha o la cantidad.",
+                        g.current,
+                        g.target,
+                        g.unit,
+                        many(g.days_left, "día", "días"),
+                        spanish(g.needed_per_week),
+                        spanish(g.observed_per_week)
                     ),
                 )],
-                Action { screen: "goals".into(), label: "Ver objetivo".into(), target_id: Some(g.id), target_ids: vec![] },
+                Action { screen: "goals".into(), label: "Ver la meta".into(), target_id: Some(g.id), target_ids: vec![] },
                 format!("{}|{}", g.target, g.deadline_on),
             );
         }
@@ -372,14 +425,12 @@ pub fn recommend(s: &Snapshot, t: &Thresholds, show_all: bool) -> Recommendation
             .then(a.subject_id.cmp(&b.subject_id))
     });
     let total = out.len() as u32;
-    let more = if show_all {
-        0
-    } else {
-        total.saturating_sub(MAX_SHOWN as u32)
-    };
     if !show_all {
+        // Only the first of each rule: ten pairs to connect are not ten things to do.
+        out.dedup_by(|b, a| a.rule_key == b.rule_key);
         out.truncate(MAX_SHOWN);
     }
+    let more = total - out.len() as u32;
     Recommendations {
         items: out,
         more,

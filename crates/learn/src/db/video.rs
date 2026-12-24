@@ -5,6 +5,7 @@ use std::path::Path;
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::Serialize;
+use ts_rs::TS;
 
 use crate::db::sources::{self, LearningSource};
 use crate::domain::knowledge::SourceKind;
@@ -12,19 +13,24 @@ use crate::domain::source::{
     format_timestamp, parse_timestamp, validate_learning_source, LearningSourceInput, MediaKind,
 };
 use crate::domain::video::{
-    embed_url, validate_video_source, youtube_id, MarkerKind, VideoKind, VideoLocation,
-    VideoSourceInput,
+    embed_url, validate_local_video_path, validate_video_source, youtube_id, MarkerKind, VideoKind,
+    VideoLocation, VideoSourceInput,
 };
 use crate::error::{AppError, AppResult, Issue};
 
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoData")]
 pub struct VideoSourceDto {
     pub video_kind: VideoKind,
     pub location: VideoLocation,
+    /// Where the file is. It never leaves Rust: the interface gets `file_name`.
+    #[serde(skip)]
     pub local_path: String,
+    /// Name of the file, only for local videos.
+    pub file_name: Option<String>,
     pub duration_seconds: Option<u32>,
     pub duration_display: String,
     pub language: String,
@@ -32,8 +38,9 @@ pub struct VideoSourceDto {
     pub file_exists: Option<bool>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoMarker")]
 pub struct Marker {
     pub id: i64,
     pub kind: MarkerKind,
@@ -44,8 +51,9 @@ pub struct Marker {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct VideoPlayer {
     pub source: LearningSource,
     pub video: VideoSourceDto,
@@ -185,6 +193,14 @@ fn read_row(conn: &Connection, id: i64) -> AppResult<Option<Row>> {
         .optional()?)
 }
 
+/// Last part of a saved path, also of one written by another system.
+pub(super) fn file_name(path: &str) -> String {
+    path.rsplit(['/', '\\'])
+        .next()
+        .unwrap_or_default()
+        .to_string()
+}
+
 /// The video data of a source; a video created through the generic source commands gets its row
 /// the first time it is opened (web, subtype from the source).
 pub fn ensure_video(conn: &Connection, id: i64) -> AppResult<(LearningSource, VideoSourceDto)> {
@@ -216,7 +232,13 @@ pub fn ensure_video(conn: &Connection, id: i64) -> AppResult<(LearningSource, Vi
             .ok_or_else(|| AppError::Internal("subtipo de vídeo desconocido".into()))?,
         location,
         file_exists: (location == VideoLocation::Local)
-            .then(|| Path::new(&row.local_path).is_file()),
+            // Only looked for if it can be played: on Windows, asking for a file of the network
+            // already talks to that computer.
+            .then(|| {
+                validate_local_video_path(&row.local_path).is_ok()
+                    && Path::new(&row.local_path).is_file()
+            }),
+        file_name: (location == VideoLocation::Local).then(|| file_name(&row.local_path)),
         local_path: row.local_path,
         duration_seconds: row.duration,
         duration_display: row.duration.map(format_timestamp).unwrap_or_default(),
@@ -257,6 +279,13 @@ pub fn get_player(conn: &Connection, id: i64) -> AppResult<VideoPlayer> {
         youtube_id: youtube,
         markers,
     })
+}
+
+/// Where a new version of a source keeps its video, for a form that does not say it again.
+pub fn saved_local_path(conn: &Connection, id: i64) -> AppResult<Option<String>> {
+    Ok(read_row(conn, id)?
+        .filter(|r| r.location == VideoLocation::Local.as_str())
+        .map(|r| r.local_path))
 }
 
 /// Adds a mark or chapter at `at` (`h:mm:ss`, `mm:ss` or seconds). A chapter needs a title.
@@ -317,8 +346,7 @@ pub fn local_video_path(conn: &Connection, source_id: i64) -> AppResult<String> 
     if video.location != VideoLocation::Local {
         return Err(AppError::validation("Este vídeo no es un archivo local"));
     }
-    crate::domain::video::validate_local_video_path(&video.local_path)
-        .map_err(AppError::validation)?;
+    validate_local_video_path(&video.local_path).map_err(AppError::validation)?;
     if video.file_exists != Some(true) {
         return Err(AppError::validation(
             "missing_file: No se encuentra el archivo",

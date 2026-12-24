@@ -19,8 +19,9 @@ const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 /// A postponed capture is due again once its date (YYYY-MM-DD) is today or earlier.
 const DUE: &str = "(c.postponed_until IS NOT NULL AND c.postponed_until <= date('now'))";
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Capture {
     pub id: i64,
     pub uid: String,
@@ -45,8 +46,9 @@ pub struct Capture {
     pub updated_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CaptureCard {
     pub item_id: i64,
     pub title: String,
@@ -54,8 +56,9 @@ pub struct CaptureCard {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CaptureDetail {
     pub capture: Capture,
     pub cards: Vec<CaptureCard>,
@@ -64,8 +67,9 @@ pub struct CaptureDetail {
     pub suggested_domain_id: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Default, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum InboxView {
     #[default]
     Pending,
@@ -74,8 +78,9 @@ pub enum InboxView {
     Archived,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Default, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct InboxCounts {
     pub pending: i64,
     pub postponed: i64,
@@ -83,8 +88,9 @@ pub struct InboxCounts {
     pub archived: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CapturePage {
     pub items: Vec<Capture>,
     pub counts: InboxCounts,
@@ -161,7 +167,7 @@ pub fn get_capture(conn: &Connection, id: i64) -> AppResult<Capture> {
         row,
     )
     .optional()?
-    .ok_or_else(|| AppError::NotFound("La captura no existe".into()))
+    .ok_or_else(|| AppError::NotFound("El apunte no existe".into()))
 }
 
 /// Checks references and validates; returns the timestamp in seconds.
@@ -208,7 +214,7 @@ pub fn update_capture(conn: &mut Connection, id: i64, input: &CaptureInput) -> A
     let current = get_capture(conn, id)?;
     if current.status == CaptureStatus::Merged {
         return Err(AppError::validation(
-            "Una captura fusionada no se puede editar",
+            "Un apunte que se juntó con otro no se puede editar",
         ));
     }
     let secs = check(conn, input)?;
@@ -332,7 +338,7 @@ pub fn get_detail(conn: &Connection, id: i64) -> AppResult<CaptureDetail> {
 
 fn ensure_open(c: &Capture) -> AppResult<()> {
     match c.status {
-        CaptureStatus::Merged => Err(AppError::validation("La captura está fusionada en otra")),
+        CaptureStatus::Merged => Err(AppError::validation("El apunte se juntó con otro")),
         _ => Ok(()),
     }
 }
@@ -342,7 +348,7 @@ pub fn postpone(conn: &mut Connection, id: i64, until: Option<&str>) -> AppResul
     ensure_open(&c)?;
     if !matches!(c.status, CaptureStatus::Pending | CaptureStatus::Postponed) || c.card_count > 0 {
         return Err(AppError::validation(
-            "Solo se pueden posponer capturas pendientes",
+            "Solo se deja para más tarde lo que está por ordenar",
         ));
     }
     if let Some(d) = until {
@@ -402,17 +408,17 @@ pub fn delete(conn: &mut Connection, id: i64) -> AppResult<()> {
     )?;
     if c.card_count > 0 {
         return Err(AppError::validation(
-            "Esta captura generó tarjetas: archívala para conservar su procedencia",
+            "De este apunte salió una tarjeta: archívalo para conservar de dónde viene",
         ));
     }
     if c.status == CaptureStatus::Merged {
         return Err(AppError::validation(
-            "Una captura fusionada se conserva como historial de la captura en la que se fusionó",
+            "Un apunte que se juntó con otro se conserva con él",
         ));
     }
     if merged_in {
         return Err(AppError::validation(
-            "Otras capturas se fusionaron en esta: archívala en lugar de eliminarla",
+            "A este apunte se juntaron otros: archívalo en lugar de borrarlo",
         ));
     }
     conn.execute("DELETE FROM capture_record WHERE id = ?1", [id])?;
@@ -423,7 +429,7 @@ pub fn create_source_from_capture(conn: &mut Connection, id: i64) -> AppResult<C
     let c = get_capture(conn, id)?;
     ensure_open(&c)?;
     if c.source_id.is_some() {
-        return Err(AppError::validation("La captura ya tiene una fuente"));
+        return Err(AppError::validation("El apunte ya tiene una fuente"));
     }
     let kind = source_kind_for(c.kind);
     let title = if !c.title.trim().is_empty() {
@@ -488,30 +494,21 @@ pub fn merge_captures(
 ) -> AppResult<CaptureDetail> {
     let others: BTreeSet<i64> = other_ids.iter().copied().collect();
     if others.is_empty() || others.contains(&target_id) {
-        return Err(invalid("otherIds", "Elige otras capturas para fusionar"));
+        return Err(invalid("otherIds", "Elige los apuntes que quieres juntar"));
     }
     if others.len() > 50 {
-        return Err(invalid(
-            "otherIds",
-            "Fusiona como máximo 50 capturas a la vez",
-        ));
+        return Err(invalid("otherIds", "Junta como mucho 50 apuntes a la vez"));
     }
     let open = |c: &Capture| matches!(c.status, CaptureStatus::Pending | CaptureStatus::Postponed);
     let target = get_capture(conn, target_id)?;
     if !open(&target) {
-        return Err(invalid(
-            "targetId",
-            "Solo se fusionan capturas pendientes o pospuestas",
-        ));
+        return Err(invalid("targetId", "Solo se juntan apuntes por ordenar"));
     }
     let mut list = vec![];
     for id in &others {
         let c = get_capture(conn, *id)?;
         if !open(&c) {
-            return Err(invalid(
-                "otherIds",
-                "Solo se fusionan capturas pendientes o pospuestas",
-            ));
+            return Err(invalid("otherIds", "Solo se juntan apuntes por ordenar"));
         }
         list.push(c);
     }

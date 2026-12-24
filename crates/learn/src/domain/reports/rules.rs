@@ -2,6 +2,7 @@
 //! No AI is involved: every finding names its rule and the figures that triggered it. The
 //! thresholds are product conventions (configurable later), not scientific values.
 use serde::Serialize;
+use ts_rs::TS;
 
 use crate::domain::analytics::stats::DEFAULT_MIN_OBSERVATIONS;
 
@@ -32,8 +33,9 @@ pub struct Facts {
     pub completed: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Finding {
     pub rule_id: String,
     pub domain_id: Option<String>,
@@ -44,8 +46,9 @@ pub struct Finding {
     pub reference: Option<String>,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Findings {
     pub attention: Vec<Finding>,
     pub suggestions: Vec<Finding>,
@@ -74,18 +77,15 @@ pub fn evaluate(f: &Facts) -> Findings {
         out.attention.push(finding(
             "overdue_reviews",
             None,
-            "Tienes repasos vencidos acumulados.".into(),
-            format!(
-                "{} repasos vencidos (umbral {OVERDUE_THRESHOLD}, convención del producto)",
-                f.overdue_reviews
-            ),
+            "Se te han juntado muchos repasos.".into(),
+            format!("{} repasos esperan", f.overdue_reviews),
             None,
         ));
         out.suggestions.push(finding(
             "suggest_review_session",
             None,
-            "Dedica una sesión corta de repaso a ponerte al día antes de capturar más.".into(),
-            format!("{} repasos vencidos", f.overdue_reviews),
+            "Dedica una sesión corta a repasar antes de añadir más.".into(),
+            format!("{} repasos esperan", f.overdue_reviews),
             None,
         ));
     }
@@ -94,15 +94,16 @@ pub fn evaluate(f: &Facts) -> Findings {
         out.attention.push(finding(
             "plan_completion",
             None,
-            "Completaste menos de la mitad de lo planificado; puede que el plan sea demasiado ambicioso.".into(),
-            format!("{} completadas de {} planificadas", f.completed, f.planned),
+            "Hiciste menos de la mitad de lo que habías planificado; puede que fuera demasiado."
+                .into(),
+            format!("{} de {} sesiones", f.completed, f.planned),
             None,
         ));
         out.suggestions.push(finding(
             "suggest_lighter_plan",
             None,
-            "Prueba a planificar menos sesiones o más cortas el mes siguiente.".into(),
-            format!("{} de {}", f.completed, f.planned),
+            "Prueba con menos sesiones, o más cortas.".into(),
+            format!("{} de {} sesiones", f.completed, f.planned),
             None,
         ));
     }
@@ -113,7 +114,7 @@ pub fn evaluate(f: &Facts) -> Findings {
                 "domain_inactive",
                 Some(d),
                 format!(
-                    "{} no tuvo actividad este periodo, pero sí en el anterior.",
+                    "No has estudiado {}, y en el periodo anterior sí.",
                     d.domain_name
                 ),
                 format!("0 min ahora, {} min antes", d.previous_minutes.unwrap_or(0)),
@@ -124,17 +125,17 @@ pub fn evaluate(f: &Facts) -> Findings {
             out.attention.push(finding(
                 "capture_without_recall",
                 Some(d),
-                format!("En {} capturaste conocimiento pero no lo recuperaste: capturar no es haber aprendido.", d.domain_name),
-                format!("{} tarjetas capturadas, 0 repasos", d.captured),
+                format!(
+                    "Añadiste tarjetas de {} y no las repasaste: añadirlas no es aprenderlas.",
+                    d.domain_name
+                ),
+                format!("{} tarjetas nuevas y ningún repaso", d.captured),
                 None,
             ));
             out.suggestions.push(finding(
                 "suggest_retrieval",
                 Some(d),
-                format!(
-                    "Haz una sesión de recuperación activa de {} antes de capturar más.",
-                    d.domain_name
-                ),
+                format!("Repasa lo de {} antes de añadir más.", d.domain_name),
                 format!("{} tarjetas sin repasar", d.captured),
                 Some("ROEDIGER-KARPICKE-2006"),
             ));
@@ -143,11 +144,11 @@ pub fn evaluate(f: &Facts) -> Findings {
                 "suggest_more_data",
                 Some(d),
                 format!(
-                    "Faltan respuestas en {} para valorar el recuerdo: sigue repasando.",
+                    "En {} hay pocas respuestas para saber cuánto recuerdas. Sigue repasando.",
                     d.domain_name
                 ),
                 format!(
-                    "{} respuestas de un día para otro; se necesitan al menos {DEFAULT_MIN_OBSERVATIONS} por periodo",
+                    "{} respuestas de un día para otro; hacen falta al menos {DEFAULT_MIN_OBSERVATIONS}",
                     d.recall_n
                 ),
                 None,
@@ -157,8 +158,11 @@ pub fn evaluate(f: &Facts) -> Findings {
             out.suggestions.push(finding(
                 "suggest_application",
                 Some(d),
-                format!("Registra alguna aplicación real de lo que repasas en {}: recordar y aplicar son cosas distintas.", d.domain_name),
-                format!("{} repasos, 0 aplicaciones", d.reviews),
+                format!(
+                    "Usa algo de lo que repasas de {}: recordar y usar son cosas distintas.",
+                    d.domain_name
+                ),
+                format!("{} repasos y ningún uso", d.reviews),
                 None,
             ));
         }
@@ -246,7 +250,7 @@ mod tests {
             completed: 3,
             ..Default::default()
         });
-        assert!(r.attention[0].data.contains("3 completadas de 10"));
+        assert!(r.attention[0].data.contains("3 de 10 sesiones"));
     }
 
     #[test]

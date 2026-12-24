@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::historical_date::days_from_civil;
 use super::methodology::Interaction;
@@ -21,8 +22,9 @@ pub const OBJECTIVE_MAX: usize = 500;
 pub const NOTES_MAX: usize = 20_000;
 pub const REFLECTION_MAX: usize = 5_000;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "FocusOrigin")]
 pub enum Origin {
     Domain,
     Topic,
@@ -57,8 +59,9 @@ impl Origin {
 }
 
 /// A stage of the registry (`focus_stage`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusStageDef")]
 pub struct StageDef {
     pub key: String,
     pub label: String,
@@ -143,8 +146,9 @@ pub fn allocate_minutes(total: u32, weights: &[u32]) -> Option<Vec<u32>> {
     Some(out)
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusStageRequest")]
 pub struct StageRequest {
     pub stage: String,
     #[serde(default)]
@@ -153,8 +157,9 @@ pub struct StageRequest {
     pub minutes: Option<u32>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusPlannedStage")]
 pub struct PlannedStage {
     pub position: u32,
     pub stage: String,
@@ -177,7 +182,7 @@ pub fn plan_stages(
         issues.push(i);
     }
     if requests.is_empty() {
-        issues.push(Issue::new("stages", "Elige al menos una etapa"));
+        issues.push(Issue::new("stages", "Elige al menos una parte"));
         return Err(issues);
     }
     let mut last_order: Option<usize> = None;
@@ -186,13 +191,13 @@ pub fn plan_stages(
     for (i, r) in requests.iter().enumerate() {
         let path = format!("stages.{i}");
         let Some(order) = stages.iter().position(|s| s.key == r.stage) else {
-            issues.push(Issue::new(path, "Etapa desconocida"));
+            issues.push(Issue::new(path, "Parte desconocida"));
             continue;
         };
         if last_order.is_some_and(|l| order <= l) {
             issues.push(Issue::new(
                 path.clone(),
-                "Las etapas van en orden y sin repetirse",
+                "Las partes van en orden y sin repetirse",
             ));
         }
         last_order = Some(order);
@@ -233,7 +238,7 @@ pub fn plan_stages(
         if r.minutes == Some(0) {
             issues.push(Issue::new(
                 format!("{path}.minutes"),
-                "Cada etapa necesita al menos 1 minuto",
+                "Cada parte necesita al menos 1 minuto",
             ));
         }
     }
@@ -249,7 +254,7 @@ pub fn plan_stages(
         if fixed != total {
             return Err(vec![Issue::new(
                 "stages",
-                format!("Los minutos de las etapas suman {fixed} y la sesión dura {total}"),
+                format!("Los minutos de las partes suman {fixed} y la sesión dura {total}"),
             )]);
         }
     } else {
@@ -260,7 +265,7 @@ pub fn plan_stages(
         else {
             return Err(vec![Issue::new(
                 "stages",
-                "No quedan minutos suficientes para el resto de etapas",
+                "No quedan minutos suficientes para el resto de partes",
             )]);
         };
         for (i, m) in free.iter().zip(split) {
@@ -290,8 +295,9 @@ pub fn iso_seconds(s: &str) -> Option<i64> {
     Some(days_from_civil(y, mo, d) * 86_400 + h * 3600 + mi * 60 + se)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "SessionEventKind")]
 pub enum EventKind {
     Start,
     Pause,
@@ -339,8 +345,9 @@ pub struct Event {
     pub at: i64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "FocusStageState")]
 pub enum StageState {
     Pending,
     Current,
@@ -483,30 +490,30 @@ pub fn check_transition(
         EventKind::StageStart => {
             let p = pos()?;
             if status != "active" {
-                return Err("Reanuda la sesión para cambiar de etapa".into());
+                return Err("Reanuda la sesión para cambiar de parte".into());
             }
             match t.stage_states[p] {
                 StageState::Pending => Ok(()),
-                StageState::Current => Err("La etapa ya está en curso".into()),
-                _ => Err("Esa etapa ya terminó".into()),
+                StageState::Current => Err("La parte ya está en curso".into()),
+                _ => Err("Esa parte ya terminó".into()),
             }
         }
         EventKind::StageComplete | EventKind::StageSkip if status != "active" => {
-            Err("Reanuda la sesión para cambiar de etapa".into())
+            Err("Reanuda la sesión para cambiar de parte".into())
         }
         EventKind::StageComplete => {
             let p = pos()?;
             if t.stage_states[p] == StageState::Current {
                 Ok(())
             } else {
-                Err("Solo se puede completar la etapa en curso".into())
+                Err("Solo se puede completar la parte en curso".into())
             }
         }
         EventKind::StageSkip => {
             let p = pos()?;
             match t.stage_states[p] {
                 StageState::Pending | StageState::Current => Ok(()),
-                _ => Err("Esa etapa ya terminó".into()),
+                _ => Err("Esa parte ya terminó".into()),
             }
         }
         EventKind::Start | EventKind::AutoPause | EventKind::Complete => {
@@ -654,8 +661,9 @@ pub struct AttemptBrief {
     pub rubric: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FocusDimensionResult")]
 pub struct DimensionResult {
     pub key: String,
     pub label: String,
@@ -666,8 +674,9 @@ pub struct DimensionResult {
 }
 
 /// What the session demonstrates, kept apart from the time spent.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FocusResults {
     pub reviews_completed: u32,
     pub reviews_success: u32,

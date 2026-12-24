@@ -1,11 +1,13 @@
 //! Goal templates: starting points the user adds or customises. Nothing is created from them
 //! without an action of the user. The amounts are product conventions, not evidence.
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::goals::MeasureKind;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GoalTemplate")]
 pub struct Template {
     pub key: String,
     pub domain_id: String,

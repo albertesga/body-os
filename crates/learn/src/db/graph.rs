@@ -5,14 +5,16 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::domain::graph::{
     self as g, Edge, NodeKind, NodeRef, Origin, RelationType, DEFAULT_MAX_NODES,
 };
 use crate::error::{AppError, AppResult, Issue};
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct GraphNode {
     pub kind: NodeKind,
     pub id: i64,
@@ -23,8 +25,9 @@ pub struct GraphNode {
     pub card_type_key: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct GraphEdge {
     pub key: String,
     pub from: NodeRef,
@@ -38,8 +41,9 @@ pub struct GraphEdge {
     pub link_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Graph {
     pub nodes: Vec<GraphNode>,
     pub edges: Vec<GraphEdge>,
@@ -48,8 +52,9 @@ pub struct Graph {
     pub total_nodes: usize,
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "learn/")]
 pub struct GraphFilter {
     pub domain_id: Option<String>,
     pub card_type_key: Option<String>,
@@ -62,8 +67,9 @@ pub struct GraphFilter {
     pub max_nodes: Option<usize>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GraphLinkInput")]
 pub struct LinkInput {
     pub from: NodeRef,
     pub to: NodeRef,
@@ -72,8 +78,9 @@ pub struct LinkInput {
     pub explanation: String,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GraphLinkUpdate")]
 pub struct LinkUpdate {
     pub relation_type: RelationType,
     #[serde(default)]
@@ -83,8 +90,9 @@ pub struct LinkUpdate {
     pub reverse: bool,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GraphLinkHistory")]
 pub struct LinkHistory {
     pub id: i64,
     pub change_kind: String,

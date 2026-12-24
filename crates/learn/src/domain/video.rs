@@ -1,6 +1,7 @@
 //! Pure rules for video sources and the video player: YouTube ids and embed URLs, local video
 //! paths, chapters and the viewing-clock position. No I/O.
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::domain::source::{format_timestamp, host_and_path, parse_timestamp, validate_web_url};
 use crate::error::Issue;
@@ -8,8 +9,9 @@ use crate::error::Issue;
 /// Extensions accepted for a local video (compared in lowercase).
 pub const LOCAL_VIDEO_EXTENSIONS: [&str; 4] = ["mp4", "m4v", "mov", "webm"];
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum VideoKind {
     Youtube,
     Documentary,
@@ -50,8 +52,9 @@ impl VideoKind {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum VideoLocation {
     Web,
     Local,
@@ -73,8 +76,9 @@ impl VideoLocation {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum MarkerKind {
     Mark,
     Chapter,
@@ -174,13 +178,18 @@ fn extension(path: &str) -> Option<String> {
     (!stem.is_empty()).then(|| ext.to_ascii_lowercase())
 }
 
-/// A local video path must be absolute and have a supported video extension.
+/// A local video path must be absolute, of this computer, and have a supported video extension.
 pub fn validate_local_video_path(path: &str) -> Result<(), String> {
     let p = path.trim();
     if p.is_empty() || p.chars().any(char::is_control) {
         return Err("Elige un archivo de vídeo".into());
     }
-    let absolute = p.starts_with('/') || (p.len() > 2 && p.as_bytes()[1] == b':');
+    // Two slashes are another computer on Windows, which sends it the user's credentials.
+    if p.starts_with(['/', '\\']) && p[1..].starts_with(['/', '\\']) {
+        return Err("Elige un archivo de este ordenador".into());
+    }
+    let absolute = p.starts_with('/')
+        || matches!(p.as_bytes(), [d, b':', b'/' | b'\\', ..] if d.is_ascii_alphabetic());
     if !absolute {
         return Err("La ruta del vídeo debe ser absoluta".into());
     }
@@ -350,9 +359,17 @@ mod tests {
         assert!(validate_local_video_path("/Users/t/Clases/retorica.mp4").is_ok());
         assert!(validate_local_video_path("/a/b.MOV").is_ok());
         assert!(validate_local_video_path("C:\\v\\x.webm").is_ok());
+        for shared in [
+            "\\\\server\\v\\x.mp4",
+            "//server/v/x.mp4",
+            "\\/server/x.mp4",
+        ] {
+            assert!(validate_local_video_path(shared).is_err(), "{shared}");
+        }
         let e = validate_local_video_path("/Users/t/doc.pdf").unwrap_err();
         assert!(e.contains(".mp4"));
         assert!(validate_local_video_path("relativo/x.mp4").is_err());
+        assert!(validate_local_video_path("C:x.mp4").is_err());
         assert!(validate_local_video_path("").is_err());
         assert!(validate_local_video_path("/a/.mp4").is_err());
         assert!(validate_local_video_path("/a/b\u{0}.mp4").is_err());

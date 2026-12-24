@@ -8,6 +8,7 @@ use std::time::Instant;
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ts_rs::TS;
 
 use super::knowledge::{
     self as repo, current_facts, insert_status_change, record_application_tx, record_evidence_tx,
@@ -21,8 +22,9 @@ use crate::error::{AppError, AppResult};
 
 pub const PREVIEW_TTL_SECS: u64 = 30 * 60;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum DuplicateKind {
     /// Same normalized title, domain and type as an existing card.
     Exact,
@@ -32,8 +34,9 @@ pub enum DuplicateKind {
     InFile,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PreviewDuplicate {
     pub kind: DuplicateKind,
     pub item_id: Option<i64>,
@@ -42,15 +45,17 @@ pub struct PreviewDuplicate {
     pub position: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "ImportDecision")]
 pub enum Decision {
     Create,
     Skip,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PreviewCard {
     pub index: usize,
     pub position: String,
@@ -68,8 +73,9 @@ pub struct PreviewCard {
     pub application_count: usize,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ImportPreview {
     pub preview_id: String,
     pub file_name: String,
@@ -504,15 +510,17 @@ pub fn prepare(
     Ok(pending)
 }
 
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct CardDecision {
     pub index: usize,
     pub decision: Decision,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ImportSummary {
     pub import_id: i64,
     pub created: usize,
@@ -836,8 +844,9 @@ pub fn commit_with(
     Ok(summary)
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ImportMeta {
     pub id: i64,
     pub format: String,
@@ -856,8 +865,9 @@ pub fn list_imports(conn: &Connection) -> AppResult<Vec<ImportMeta>> {
     Ok(rows)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ImportRecord {
     pub id: i64,
     pub import_id: i64,
@@ -897,8 +907,9 @@ pub fn get_import_record(conn: &Connection, id: i64) -> AppResult<ImportRecord> 
 
 // ---------- duplicates (manual editor) ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DuplicateMatch {
     pub item_id: i64,
     pub title: String,

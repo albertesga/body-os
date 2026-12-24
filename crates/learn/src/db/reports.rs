@@ -4,12 +4,14 @@
 use rusqlite::{params, Connection};
 use serde::Serialize;
 use serde_json::Value;
+use ts_rs::TS;
 
 use super::analytics::{self as an, scalar, secs, within, DomainAnalytics, FROM_MEMORY, STANDING};
 use super::calendar::today_string;
 use super::starter_pack::own_card;
 use crate::domain::analytics::model::{IndicatorKind, IndicatorValue};
 use crate::domain::analytics::period::Windows;
+use crate::domain::knowledge::{TEXT_MAX, TITLE_MAX};
 use crate::domain::reports::period::{month_windows, year_windows};
 use crate::domain::reports::rules::{evaluate, DomainFacts, Facts, Findings};
 use crate::domain::review::{local_date_string, local_day};
@@ -17,8 +19,9 @@ use crate::error::{AppError, AppResult, Issue};
 
 pub const SCHEMA_VERSION: i64 = 1;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "ReportActivity")]
 pub struct Activity {
     pub planned: i64,
     pub completed: i64,
@@ -30,16 +33,18 @@ pub struct Activity {
     pub captured: i64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct StatusReached {
     pub domain_id: String,
     pub status: String,
     pub count: i64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ApplicationItem {
     pub item_id: i64,
     pub item_title: String,
@@ -49,8 +54,9 @@ pub struct ApplicationItem {
     pub occurred_on: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct GoalsSection {
     pub active: i64,
     pub achieved: i64,
@@ -59,16 +65,18 @@ pub struct GoalsSection {
     pub achieved_in_period: Vec<GoalRef>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct GoalRef {
     pub id: i64,
     pub title: String,
     pub domain_id: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct TimelineEvent {
     pub date: String,
     /// `derived` from real records or `manual` (created by the user).
@@ -79,8 +87,9 @@ pub struct TimelineEvent {
     pub milestone_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct RetentionAchievement {
     pub item_id: i64,
     pub title: String,
@@ -88,8 +97,9 @@ pub struct RetentionAchievement {
     pub interval_days: f64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SelfAssessment {
     pub date: String,
     pub domain_id: String,
@@ -97,16 +107,18 @@ pub struct SelfAssessment {
     pub level: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct MonthlyCount {
     pub month: u32,
     pub domain_id: String,
     pub count: i64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "YearlySummary")]
 pub struct Yearly {
     pub captured_by_month: Vec<MonthlyCount>,
     pub strongest_retention: Vec<RetentionAchievement>,
@@ -115,8 +127,9 @@ pub struct Yearly {
     pub connections_created: i64,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Report {
     pub kind: String,
     pub period_start: String,
@@ -131,17 +144,20 @@ pub struct Report {
     pub yearly: Option<Yearly>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct StoredReport {
     pub id: i64,
     pub generated_at: String,
     /// The stored payload exactly as generated (a serialized `Report`).
+    #[ts(as = "Report")]
     pub report: Value,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ReportSummary {
     pub id: i64,
     pub kind: String,
@@ -522,7 +538,7 @@ pub fn timeline(
                 &r.get::<_, String>(2)?,
                 "derived",
                 format!(
-                    "Primera tarjeta consolidada en {}: {}",
+                    "Primera tarjeta de {} que recuerdas al cabo de mucho tiempo: {}",
                     r.get::<_, String>(3)?,
                     r.get::<_, String>(1)?
                 ),
@@ -541,7 +557,7 @@ pub fn timeline(
                 &r.get::<_, String>(2)?,
                 "derived",
                 format!(
-                    "Primera aplicación registrada en {}: {}",
+                    "Primera vez que usas algo de {}: {}",
                     r.get::<_, String>(3)?,
                     r.get::<_, String>(1)?
                 ),
@@ -560,7 +576,7 @@ pub fn timeline(
             Ok(ev(
                 &at.unwrap_or_default(),
                 "derived",
-                format!("Objetivo logrado: {}", r.get::<_, String>(1)?),
+                format!("Meta conseguida: {}", r.get::<_, String>(1)?),
                 Some(r.get(0)?),
                 String::new(),
                 None,
@@ -568,11 +584,11 @@ pub fn timeline(
         },
     )?;
     collect(
-        "SELECT NULL, 'Primera sesión de estudio completada', MIN(ended_at) FROM focus_session WHERE status = 'completed' HAVING COUNT(*) > 0",
+        "SELECT NULL, 'Primera sesión de estudio terminada', MIN(ended_at) FROM focus_session WHERE status = 'completed' HAVING COUNT(*) > 0",
         &|r| Ok(ev(&r.get::<_, String>(2)?, "derived", r.get(1)?, None, String::new(), None)),
     )?;
     collect(
-        "SELECT NULL, 'Primera sesión de vídeo completada', MIN(ended_at) FROM video_session WHERE status = 'completed' HAVING COUNT(*) > 0",
+        "SELECT NULL, 'Primer vídeo estudiado hasta el final', MIN(ended_at) FROM video_session WHERE status = 'completed' HAVING COUNT(*) > 0",
         &|r| Ok(ev(&r.get::<_, String>(2)?, "derived", r.get(1)?, None, String::new(), None)),
     )?;
     collect(
@@ -608,6 +624,14 @@ pub fn add_milestone(
 ) -> AppResult<i64> {
     if title.trim().is_empty() {
         return Err(invalid("title", "El título es obligatorio"));
+    }
+    for (path, text, max) in [("title", title, TITLE_MAX), ("note", note, TEXT_MAX)] {
+        if text.chars().count() > max {
+            return Err(invalid(
+                path,
+                &format!("Escribe como mucho {max} caracteres"),
+            ));
+        }
     }
     let ok: bool = conn
         .query_row("SELECT date(?1) = ?1", [occurred_on], |r| {
