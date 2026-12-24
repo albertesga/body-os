@@ -9,15 +9,29 @@ const svg = (d: ReactNode) => (
 
 type Item = { screen: Screen; label: string; icon: ReactNode };
 
-const WEEK: Item = { screen: "week", label: "Semana", icon: svg(<path d="M4 5h16v15H4zM8 9v7M12 9v4M16 9v9" />) };
-
-/** The training module. Comida and Aprender will get their own group with their screens. */
-const BODY: Item[] = [
+/** Common to every module. */
+const SHARED: Item[] = [
   { screen: "today", label: "Hoy", icon: svg(<path d="M4 11 12 4l8 7v9H4z" />) },
+  { screen: "week", label: "Semana", icon: svg(<path d="M4 5h16v15H4zM8 9v7M12 9v4M16 9v9" />) },
+];
+
+const BODY: Item[] = [
   { screen: "plan", label: "Plan", icon: svg(<path d="M4 6h16v14H4zM4 11h16M9 3v5M15 3v5" />) },
   { screen: "exercises", label: "Ejercicios", icon: svg(<path d="M3 12h18M6 7v10M18 7v10" />) },
   { screen: "goals", label: "Objetivos", icon: svg(<path d="M6 21V4h12l-3 4 3 4H6" />) },
   { screen: "progress", label: "Progreso", icon: svg(<path d="M4 19 10 12l4 3 6-9" />) },
+];
+
+const FOOD: Item[] = [
+  { screen: "recipes", label: "Recetas", icon: svg(<path d="M4 12h16a8 8 0 0 1-16 0zM8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4" />) },
+  { screen: "shopping", label: "Compra", icon: svg(<path d="M4 9h16l-2 11H6zM9 9l2-5M15 9l-2-5" />) },
+  { screen: "nutrition", label: "Nutrición", icon: svg(<path d="M5 20V11M12 20V5M19 20v-7" />) },
+];
+
+/** One group per module with screens: Aprender will get its own when it has them. */
+const MODULES = [
+  { id: "nav-body", name: "Cuerpo", items: BODY },
+  { id: "nav-food", name: "Comida", items: FOOD },
 ];
 
 const SETTINGS: Item = {
@@ -26,8 +40,8 @@ const SETTINGS: Item = {
   icon: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2" /></>),
 };
 
-/** Position in the menu (1-based) → destination, for the ⌘1…⌘6 shortcuts. */
-export const SHORTCUTS: Screen[] = [WEEK, ...BODY].map((i) => i.screen);
+/** Position in the menu (1-based) → destination, for the ⌘1…⌘9 shortcuts. */
+export const SHORTCUTS: Screen[] = [...SHARED, ...MODULES.flatMap((m) => m.items)].map((i) => i.screen);
 
 function isTyping(t: EventTarget | null) {
   const el = t as HTMLElement | null;
@@ -71,11 +85,13 @@ export function Sidebar(props: { current: Screen; onNavigate: (s: Screen) => voi
         Plan<span>OS</span>
       </div>
       <nav aria-label="Principal">
-        {button(WEEK)}
-        <div className="nav-group" role="group" aria-labelledby="nav-body">
-          <p id="nav-body">Cuerpo</p>
-          {BODY.map(button)}
-        </div>
+        {SHARED.map(button)}
+        {MODULES.map((m) => (
+          <div key={m.id} className="nav-group" role="group" aria-labelledby={m.id}>
+            <p id={m.id}>{m.name}</p>
+            {m.items.map(button)}
+          </div>
+        ))}
       </nav>
       {button(SETTINGS)}
     </aside>

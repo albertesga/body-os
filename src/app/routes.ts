@@ -1,10 +1,11 @@
-// Where each part of the app lives: the week, the five destinations of Cuerpo and Settings. Every link between
-// screens goes through this module, so nothing points to a screen that no longer exists.
+// Where each part of the app lives: today and the week, common to every module, the screens of
+// Cuerpo, the ones of Comida and Settings. Every link between screens goes through this module,
+// so nothing points to a screen that no longer exists.
 import type { Destination } from "../ipc/bindings/Destination";
 
-export type Screen = "week" | "today" | "plan" | "exercises" | "goals" | "progress" | "settings";
+export type Screen = "week" | "today" | "plan" | "exercises" | "goals" | "progress" | "recipes" | "shopping" | "nutrition" | "settings";
 export type ProgressView = "summary" | "body" | "history" | "assessment" | "reports" | "recommendations";
-export type SettingsSection = "credits" | "imports";
+export type SettingsSection = "credits" | "imports" | "food";
 
 export type Route =
   | { screen: "week" }
@@ -20,6 +21,9 @@ export type Route =
       historyTab?: "records" | "progress";
       metricId?: string | null;
     }
+  | { screen: "recipes" }
+  | { screen: "shopping" }
+  | { screen: "nutrition" }
   | { screen: "settings"; section?: SettingsSection };
 
 /** What a menu entry opens. */
