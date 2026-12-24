@@ -2,25 +2,32 @@
 import type { PointerEvent } from "react";
 import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
 import type { UnplacedSession } from "../../ipc/bindings/UnplacedSession";
+import type { StudyBlock } from "../../ipc/bindings/StudyBlock";
 import type { WeekPlan } from "../../ipc/bindings/WeekPlan";
 import { dayLabel, durationText } from "../../shared/dates";
 import { Fold } from "../../shared/Fold";
 import { isFirstClick } from "../../shared/firstClick";
 import { sessionName } from "../../shared/labels";
 import { colorVars } from "./palette";
+import { StudySummary } from "./WeekStudy";
 
 export function WeekSummary(props: {
   plan: WeekPlan;
   onPlace: (s: UnplacedSession) => void;
   onDragStart: (e: PointerEvent, s: UnplacedSession) => void;
+  onPlaceStudy: (b: StudyBlock) => void;
+  onDragStudy: (e: PointerEvent, b: StudyBlock) => void;
   onEditTheme: (t: PlanTheme | null) => void;
   onRestoreTheme: (t: PlanTheme) => void;
   /** Part of this week is still to come. */
   canFill: boolean;
   onFillMeals: () => void;
   onOtherMeals: () => void;
+  onShareStudy: () => void;
 }) {
-  const { themes, unplaced, minutes } = props.plan;
+  const { themes, unplaced, minutes, study } = props.plan;
+  const waiting = study.blocks.filter((b) => b.start_min === null && b.status === "pending");
+  const learn = themes.find((t) => t.key === "learn");
   const body = themes.find((t) => t.key === "body");
   const of = (id: number) => minutes.find((m) => m.theme_id === id)?.minutes ?? 0;
   const shown = themes.filter((t) => !t.archived || of(t.id) > 0);
@@ -28,8 +35,8 @@ export function WeekSummary(props: {
   return (
     <>
       <section aria-labelledby="wk-unplaced">
-        <h2 id="wk-unplaced">{unplaced.length > 0 ? "Por colocar" : "Todo tiene hora"}</h2>
-        {unplaced.length > 0 ? (
+        <h2 id="wk-unplaced">{unplaced.length + waiting.length > 0 ? "Por colocar" : "Todo tiene hora"}</h2>
+        {unplaced.length + waiting.length > 0 ? (
           <ul className="wk-tray">
             {unplaced.map((s) => (
               <li key={s.calendar_entry_id} style={colorVars(body?.color)} onPointerDown={(e) => props.onDragStart(e, s)}>
@@ -44,12 +51,26 @@ export function WeekSummary(props: {
                 </button>
               </li>
             ))}
+            {waiting.map((b) => (
+              <li key={`study-${b.id}`} style={colorVars(learn?.color)} onPointerDown={(e) => props.onDragStudy(e, b)}>
+                <span>
+                  {b.title}
+                  <small>
+                    {dayLabel(b.date)}, {durationText(b.duration_min)}
+                  </small>
+                </span>
+                <button type="button" onClick={() => props.onPlaceStudy(b)} aria-label={`Dar hora a ${b.title}, ${dayLabel(b.date)}`}>
+                  Dar hora
+                </button>
+              </li>
+            ))}
           </ul>
         ) : (
           <p className="muted">Pulsa un hueco de la semana para añadir una isla.</p>
         )}
       </section>
       <Meals plan={props.plan} canFill={props.canFill} onFill={props.onFillMeals} onOther={props.onOtherMeals} />
+      <StudySummary study={study} canShare={props.canFill} onShare={props.onShareStudy} />
       <section aria-labelledby="wk-time">
         <h2 id="wk-time">Tiempo de la semana</h2>
         <ul className="wk-time">

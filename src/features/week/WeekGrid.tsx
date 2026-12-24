@@ -14,15 +14,15 @@ export type GridBlock = Block & {
   title: string;
   color?: ThemeColor;
   /** Already saved, a draft being edited or a suggestion waiting for an answer. */
-  kind: "island" | "meal" | "draft" | "proposal";
+  kind: "island" | "meal" | "study" | "draft" | "proposal";
   state?: "done" | "skipped";
   selected?: boolean;
   /** `false` for what is already done or recorded. */
   movable: boolean;
 };
 
-const STATE_TEXT = { island: { done: ", hecha", skipped: ", omitida" }, meal: { done: ", ya comida", skipped: ", saltada" } };
-const isSaved = (b: GridBlock): b is GridBlock & { kind: "island" | "meal" } => b.kind === "island" || b.kind === "meal";
+const STATE_TEXT = { island: { done: ", hecha", skipped: ", omitida" }, meal: { done: ", ya comida", skipped: ", saltada" }, study: { done: ", hecha", skipped: ", saltada" } };
+const isSaved = (b: GridBlock): b is GridBlock & { kind: "island" | "meal" | "study" } => b.kind === "island" || b.kind === "meal" || b.kind === "study";
 
 function blockLabel(b: Placed<GridBlock>): string {
   const what = b.kind === "proposal" ? "Propuesta: " : b.kind === "draft" ? "Sin guardar: " : "";
@@ -156,7 +156,7 @@ export function WeekGrid(props: {
               title={blockLabel(b)}
             >
               {text(b)}
-              {b.kind === "island" && b.movable && (
+              {(b.kind === "island" || b.kind === "study") && b.movable && (
                 <i
                   className="wk-grip"
                   onPointerDown={(e) => {
