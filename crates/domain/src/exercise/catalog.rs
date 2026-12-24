@@ -81,6 +81,7 @@ impl ExerciseCatalog {
             check_media(e)?;
             check_clip(e)?;
             check_tutorial(e)?;
+            check_coaching(e)?;
             if e.equipment.is_empty() || e.equipment.iter().any(|set| set.is_empty()) {
                 return Err(format!("{id}: equipamiento vacío"));
             }
@@ -224,6 +225,31 @@ pub(super) fn check_tutorial(e: &Exercise) -> Result<(), String> {
             "{id}: fecha de revisión no válida {}",
             t.reviewed_on
         ));
+    }
+    Ok(())
+}
+
+/// Two or three mistakes with their fix, and no empty text. Plyometrics always bring it.
+fn check_coaching(e: &Exercise) -> Result<(), String> {
+    let id = &e.id;
+    let Some(c) = &e.coaching else {
+        return if e.prescription_kind == PrescriptionKind::Plyometric {
+            Err(format!("{id}: falta cómo hacerlo bien"))
+        } else {
+            Ok(())
+        };
+    };
+    if !(2..=3).contains(&c.mistakes.len()) {
+        return Err(format!("{id}: hacen falta dos o tres errores típicos"));
+    }
+    if c.mistakes
+        .iter()
+        .flat_map(|m| [&m.wrong, &m.fix])
+        .chain([&c.check, &c.advance])
+        .chain(&c.on_court)
+        .any(|t| t.trim().is_empty())
+    {
+        return Err(format!("{id}: cómo hacerlo bien tiene textos vacíos"));
     }
     Ok(())
 }
@@ -386,11 +412,24 @@ mod tests {
         for e in &catalog().exercises {
             let mut texts = vec![e.description.clone()];
             texts.extend(e.technique.iter().chain(&e.tips).cloned());
+            if let Some(c) = &e.coaching {
+                texts.extend(
+                    c.mistakes
+                        .iter()
+                        .flat_map(|m| [m.wrong.clone(), m.fix.clone()]),
+                );
+                texts.extend([c.check.clone(), c.advance.clone()]);
+                texts.extend(c.on_court.clone());
+            }
             texts.extend(e.muscles.iter().filter_map(|m| m.function.clone()));
             for t in texts {
                 let l = t.to_lowercase();
                 assert!(
-                    !l.contains('%') && !l.contains("emg") && !l.contains("mejor ejercicio"),
+                    !l.contains("evita lesiones")
+                        && !l.contains("previene")
+                        && !l.contains('%')
+                        && !l.contains("emg")
+                        && !l.contains("mejor ejercicio"),
                     "{}: {t}",
                     e.id
                 );
@@ -584,6 +623,40 @@ mod tests {
         }
         let with = c.exercises.iter().filter(|e| e.tutorial.is_some()).count();
         assert!(with >= 50, "{with} fichas con tutorial");
+    }
+
+    #[test]
+    fn plyometrics_have_their_own_clip_and_say_how_to_do_it_well() {
+        let of_kind = |e: &&Exercise| e.prescription_kind == PrescriptionKind::Plyometric;
+        for e in catalog().exercises.iter().filter(of_kind) {
+            let clip = e
+                .clip
+                .as_ref()
+                .unwrap_or_else(|| panic!("{}: sin clip", e.id));
+            assert_eq!(clip.credit.creator, "Body OS", "{}", e.id);
+            assert_eq!(clip.credit.license, "CC BY-SA 4.0", "{}", e.id);
+            assert!(e.coaching.is_some() && e.technique.len() >= 4, "{}", e.id);
+        }
+        let bound = catalog().exercise("lateral-bound").unwrap();
+        assert!(bound.coaching.as_ref().unwrap().on_court.is_some());
+    }
+
+    #[test]
+    fn rejects_incomplete_coaching() {
+        let edit = |f: fn(&mut serde_json::Value)| with_exercise("box-jump", f).unwrap_err();
+        let err = edit(|e| {
+            e.as_object_mut().unwrap().remove("coaching");
+        });
+        assert!(err.contains("cómo hacerlo bien"), "{err}");
+        let err = edit(|e| {
+            e["coaching"]["mistakes"]
+                .as_array_mut()
+                .unwrap()
+                .truncate(1);
+        });
+        assert!(err.contains("errores"), "{err}");
+        let err = edit(|e| e["coaching"]["check"] = " ".into());
+        assert!(err.contains("vacíos"), "{err}");
     }
 
     #[test]

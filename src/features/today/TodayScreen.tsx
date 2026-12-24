@@ -125,7 +125,8 @@ export function TodayScreen(props: {
   const known = items.map((i) => byId.get(i.exercise_id)).filter((e): e is Exercise => !!e);
   const lead = known[0];
   // The big picture moves for real when some exercise of the session has a clip. Before
-  // the first plan it shows any clip of the library.
+  // the first plan it shows any clip of the library. Another activity keeps the drawing,
+  // which takes its colours; the clip brings those of its zone.
   const other = !active && state?.kind === "rest" ? state.others.find((o) => o.status !== "skipped") : undefined;
   const activity = other && activityLook(other, byId);
   const shown = activity?.art ?? known.find((e) => e.clip) ?? lead ?? (state?.kind === "no-plan" ? library.data?.exercises.find((e) => e.clip) : undefined);
@@ -290,7 +291,7 @@ export function TodayScreen(props: {
               )}
             </div>
           </div>
-          <div className="hero-art">{shown && <ExerciseMotion key={shown.id} exercise={shown} />}</div>
+          <div className="hero-art">{shown && <ExerciseMotion key={shown.id} exercise={activity ? { ...shown, clip: undefined } : shown} />}</div>
         </section>
       ) : loadError ? (
         <div className="page-pad">

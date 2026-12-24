@@ -484,6 +484,25 @@ mod tests {
         assert!(!routine(&bands, "longevity-strength").light);
     }
 
+    #[test]
+    fn every_padel_exercise_says_how_to_do_it_well() {
+        let padel = GuideCatalog::bundled()
+            .guides
+            .iter()
+            .find(|g| g.id == "padel")
+            .unwrap();
+        for id in padel
+            .routines
+            .iter()
+            .flat_map(|r| &r.items)
+            .flat_map(|i| &i.options)
+        {
+            let e = ExerciseCatalog::bundled().exercise(id).unwrap();
+            assert!(e.coaching.is_some(), "{id}: sin errores típicos");
+            assert!(e.tutorial.is_some(), "{id}: sin tutorial");
+        }
+    }
+
     /// The first thing a guide says is how to do each exercise: with a gym, all of them but
     /// one can be watched.
     #[test]

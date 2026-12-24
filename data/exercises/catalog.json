@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "sources": {
   "nsca-etm-4": "NSCA. Exercise Technique Manual for Resistance Training, 4.ª ed. Human Kinetics, 2022. ISBN 9781492597001."
  },
@@ -292,6 +292,24 @@
    "requirements": [
     "Coordinación para controlar dos cargas independientes."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Los codos se abren en cruz.",
+      "fix": "Llévalos a medio camino entre el cuerpo y la cruz."
+     },
+     {
+      "wrong": "Las muñecas se doblan hacia atrás.",
+      "fix": "Nudillos hacia el techo, muñeca encima del codo."
+     },
+     {
+      "wrong": "Despegas los omóplatos del banco.",
+      "fix": "Júntalos antes de la primera repetición y mantenlos."
+     }
+    ],
+    "check": "Las dos mancuernas suben a la vez y a la misma altura.",
+    "advance": "Cuando completes el rango en todas las series, sube el siguiente par."
+   },
    "media": [
     {
      "file": "dumbbell-bench-press/start.webp",
@@ -865,6 +883,24 @@
    "requirements": [
     "Mantener una plancha frontal estable."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La cadera se hunde o se levanta.",
+      "fix": "Aprieta glúteos y abdomen, como en una plancha."
+     },
+     {
+      "wrong": "Los codos se abren en cruz.",
+      "fix": "Llévalos hacia atrás, en flecha y no en T."
+     },
+     {
+      "wrong": "Haces medio recorrido.",
+      "fix": "Eleva las manos y baja del todo."
+     }
+    ],
+    "check": "El pecho y la cadera llegan abajo a la vez.",
+    "advance": "Cuando pases de 15 con buena forma, prueba las declinadas o añade peso."
+   },
    "media": [
     {
      "file": "push-up/start.webp",
@@ -1650,13 +1686,33 @@
    ],
    "description": "Remo unilateral con apoyo en banco; el apoyo reduce la demanda sobre la zona lumbar.",
    "technique": [
-    "Apoya rodilla y mano del mismo lado en el banco con la espalda neutra.",
-    "Tira de la mancuerna hacia la cadera llevando el codo atrás.",
-    "Baja controlado hasta extender el brazo."
+    "Apoya rodilla y mano del mismo lado en el banco, con la espalda recta.",
+    "Deja colgar la mancuerna con el hombro lejos de la oreja.",
+    "Tira hacia la cadera, llevando el codo atrás.",
+    "Baja despacio hasta estirar el brazo."
    ],
    "requirements": [
     "Ninguno específico."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Giras el tronco para subirla.",
+      "fix": "Baja peso; el pecho mira siempre al suelo."
+     },
+     {
+      "wrong": "Tiras hacia el pecho encogiendo el hombro.",
+      "fix": "Lleva la mano al bolsillo."
+     },
+     {
+      "wrong": "Sueltas la bajada.",
+      "fix": "Cuenta dos segundos al bajar."
+     }
+    ],
+    "check": "Notas trabajar la espalda antes que el bíceps.",
+    "advance": "Cuando el tronco no se mueva en la última repetición, sube peso.",
+    "on_court": "Espalda fuerte para frenar el brazo después de golpear."
+   },
    "media": [
     {
      "file": "one-arm-dumbbell-row/start.webp",
@@ -1764,13 +1820,33 @@
    ],
    "description": "Tracción horizontal sentado en polea baja.",
    "technique": [
-    "Siéntate con rodillas algo flexionadas y tronco erguido.",
-    "Tira del asa hacia el abdomen juntando las escápulas.",
-    "Vuelve extendiendo los brazos sin balancear el tronco."
+    "Siéntate con las rodillas algo dobladas y el tronco erguido.",
+    "Deja que los brazos se estiren sin redondear la espalda.",
+    "Tira hacia el abdomen, juntando los omóplatos.",
+    "Vuelve despacio, sin balancearte."
    ],
    "requirements": [
     "Ninguno específico."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Te balanceas para mover el peso.",
+      "fix": "Baja peso y deja el tronco quieto."
+     },
+     {
+      "wrong": "Los hombros suben a las orejas.",
+      "fix": "Bájalos antes de tirar."
+     },
+     {
+      "wrong": "Acortas la vuelta.",
+      "fix": "Estira los brazos del todo en cada repetición."
+     }
+    ],
+    "check": "El tronco parece una estatua: solo se mueven los brazos.",
+    "advance": "Cuando puedas parar un segundo atrás en todas, sube peso.",
+    "on_court": "Espalda fuerte para frenar el brazo después de golpear."
+   },
    "media": [
     {
      "file": "seated-cable-row/start.webp",
@@ -1870,12 +1946,32 @@
    "description": "Remo con apoyo de pecho; el tronco queda estable y la técnica es sencilla.",
    "technique": [
     "Ajusta el asiento para que las asas queden a la altura del pecho.",
-    "Apoya el pecho en el respaldo.",
-    "Tira hasta llevar los codos atrás y vuelve controlado."
+    "Apoya el pecho en el respaldo y los pies en el suelo.",
+    "Tira llevando los codos atrás y juntando los omóplatos.",
+    "Vuelve despacio hasta estirar los brazos."
    ],
    "requirements": [
     "Ninguno específico."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Despegas el pecho para tirar.",
+      "fix": "Baja peso y mantenlo apoyado."
+     },
+     {
+      "wrong": "Doblas las muñecas.",
+      "fix": "Agarra firme y tira desde los codos."
+     },
+     {
+      "wrong": "Los hombros suben a las orejas.",
+      "fix": "Bájalos antes de cada repetición."
+     }
+    ],
+    "check": "Puedes parar un segundo con los codos atrás.",
+    "advance": "Cuando completes el rango sin despegar el pecho, sube un punto.",
+    "on_court": "Espalda fuerte para frenar el brazo después de golpear."
+   },
    "media": [
     {
      "file": "machine-seated-row/start.webp",
@@ -1912,6 +2008,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.17"
+   },
+   "tutorial": {
+    "youtube_id": "VWyhefUKTp4",
+    "title": "Remo sentado en máquina: Tutorial en 1 minuto",
+    "channel": "EresFitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
    }
   },
   {
@@ -2064,12 +2167,32 @@
    "description": "Remo con el peso corporal colgado bajo una barra fija; cuanto más horizontal el cuerpo, más difícil.",
    "technique": [
     "Barra fija a la altura de la cadera; cuélgate debajo con el cuerpo recto.",
-    "Tira llevando el pecho a la barra.",
-    "Baja controlado hasta extender los brazos sin hundir la cadera."
+    "Aprieta glúteos y abdomen.",
+    "Tira llevando el pecho a la barra, con los codos cerca del cuerpo.",
+    "Baja despacio hasta estirar los brazos."
    ],
    "requirements": [
     "Mantener el cuerpo alineado como en una plancha."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La cadera se hunde.",
+      "fix": "Dobla las rodillas para hacerlo más fácil y mantén la línea."
+     },
+     {
+      "wrong": "Llegas con la barbilla y no con el pecho.",
+      "fix": "Sube la barra hasta que puedas tocarla con el pecho."
+     },
+     {
+      "wrong": "Los hombros suben a las orejas.",
+      "fix": "Bájalos antes de tirar."
+     }
+    ],
+    "check": "El cuerpo sube como una tabla.",
+    "advance": "Baja la barra o estira las piernas.",
+    "on_court": "Espalda fuerte para frenar el brazo después de golpear."
+   },
    "media": [
     {
      "file": "inverted-row/start.webp",
@@ -2165,13 +2288,33 @@
    ],
    "description": "Remo con banda elástica anclada delante, sentado o de pie.",
    "technique": [
-    "Ancla la banda a la altura del pecho.",
-    "Tira hacia el abdomen juntando las escápulas.",
-    "Vuelve controlado."
+    "Ancla la banda a la altura del pecho y comprueba que no se suelta.",
+    "Aléjate hasta notar tensión con los brazos estirados.",
+    "Tira hacia el abdomen, juntando los omóplatos.",
+    "Vuelve despacio, sin que la banda te lleve."
    ],
    "requirements": [
     "Un anclaje seguro para la banda."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La banda está floja al empezar.",
+      "fix": "Da un paso atrás."
+     },
+     {
+      "wrong": "Te echas hacia atrás para tirar.",
+      "fix": "Rodillas algo dobladas y tronco quieto."
+     },
+     {
+      "wrong": "Vuelves de golpe.",
+      "fix": "Cuenta dos segundos en la vuelta."
+     }
+    ],
+    "check": "Hay tensión en todo el recorrido.",
+    "advance": "Aléjate un paso o usa una banda más dura.",
+    "on_court": "Espalda fuerte para frenar el brazo después de golpear."
+   },
    "media": [
     {
      "file": "band-row/single.webp",
@@ -2194,7 +2337,14 @@
    "variants": [
     "inverted-row"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "RBs3SqAwXOs",
+    "title": "REMO con GOMAS ELÁSTICAS, BANDAS O LIGAS 💪 (Te ENSEÑO a Hacerlo paso a paso) ✅",
+    "channel": "Javier Giménez - Healthy Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
+   }
   },
   {
    "id": "band-pull-apart",
@@ -5056,13 +5206,33 @@
    ],
    "description": "Extensión de muñeca con los antebrazos apoyados y las palmas hacia abajo.",
    "technique": [
-    "Apoya los antebrazos con las palmas hacia abajo.",
-    "Extiende las muñecas elevando la carga.",
-    "Baja controlado."
+    "Apoya los antebrazos en el banco, con las palmas hacia abajo y las manos fuera.",
+    "Sube el dorso de las manos todo lo que puedas.",
+    "Aguanta un segundo.",
+    "Baja despacio, en unos tres segundos."
    ],
    "requirements": [
     "Ninguno específico."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Levantas el antebrazo del apoyo.",
+      "fix": "Baja peso y muévete solo desde la muñeca."
+     },
+     {
+      "wrong": "Sueltas la bajada.",
+      "fix": "Baja más lento de lo que subes."
+     },
+     {
+      "wrong": "Empiezas con demasiado peso.",
+      "fix": "Uno o dos kilos son suficientes para aprender."
+     }
+    ],
+    "check": "Notas el antebrazo por arriba, sin dolor en el codo.",
+    "advance": "Sube de medio en medio kilo cuando la bajada siga siendo lenta.",
+    "on_court": "Fuerza de antebrazo para sujetar la pala."
+   },
    "media": [
     {
      "file": "wrist-extension/start.webp",
@@ -5152,13 +5322,33 @@
    ],
    "description": "Curl con agarre prono; exige mantener la muñeca extendida.",
    "technique": [
-    "De pie, agarre prono a la anchura de los hombros.",
-    "Flexiona los codos sin dejar caer las muñecas.",
-    "Baja controlado."
+    "De pie, agarra la barra con las palmas hacia abajo, a la anchura de los hombros.",
+    "Pega los codos al cuerpo y mantén las muñecas rectas.",
+    "Sube doblando los codos.",
+    "Baja despacio hasta estirar los brazos."
    ],
    "requirements": [
     "Ninguno específico."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Las muñecas caen al subir.",
+      "fix": "Baja peso: nudillos en línea con el antebrazo."
+     },
+     {
+      "wrong": "Balanceas el cuerpo.",
+      "fix": "Apóyate en una pared."
+     },
+     {
+      "wrong": "Los codos se adelantan.",
+      "fix": "Déjalos quietos junto a las costillas."
+     }
+    ],
+    "check": "La muñeca no cambia de posición en todo el recorrido.",
+    "advance": "Cuando completes el rango sin que caiga la muñeca, sube el mínimo.",
+    "on_court": "Sujetar la pala con firmeza sin apretar de más."
+   },
    "media": [
     {
      "file": "reverse-curl/start.webp",
@@ -5196,6 +5386,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.39"
+   },
+   "tutorial": {
+    "youtube_id": "V2Pmo2vuiVw",
+    "title": "Curl Inverso con Barra (Prone Barbell Curl)",
+    "channel": "DrVíctorLópez",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
    }
   },
   {
@@ -6118,6 +6315,25 @@
    "requirements": [
     "Hombro de apoyo sin dolor."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La cadera cae.",
+      "fix": "Empuja el suelo con el antebrazo; si no aguantas, apoya las rodillas."
+     },
+     {
+      "wrong": "El cuerpo gira hacia delante.",
+      "fix": "Pecho y cadera miran a la pared de enfrente."
+     },
+     {
+      "wrong": "El hombro se hunde hacia la oreja.",
+      "fix": "Aleja la oreja del hombro."
+     }
+    ],
+    "check": "Cabeza, cadera y pies forman una línea recta.",
+    "advance": "Cuando pases de 40 segundos, levanta la pierna de arriba.",
+    "on_court": "Estabilidad al golpear estirado hacia un lado."
+   },
    "media": [
     {
      "file": "side-plank/single.webp",
@@ -6204,6 +6420,25 @@
    "requirements": [
     "Ninguno específico."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "El tronco gira hacia el anclaje.",
+      "fix": "Baja peso y separa un poco los pies."
+     },
+     {
+      "wrong": "Encoges los hombros.",
+      "fix": "Bájalos y estira los brazos a la altura del pecho."
+     },
+     {
+      "wrong": "Arqueas la espalda.",
+      "fix": "Costillas abajo, glúteos apretados y rodillas sueltas."
+     }
+    ],
+    "check": "Desde fuera parece que no haces nada: solo se mueven los brazos.",
+    "advance": "Junta los pies o aguanta más tiempo con los brazos estirados antes de subir peso.",
+    "on_court": "Tronco firme para que la fuerza de las piernas llegue a la pala."
+   },
    "media": [
     {
      "file": "cable-pallof-press/start.webp",
@@ -6296,6 +6531,25 @@
    "requirements": [
     "Un anclaje seguro para la banda."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "El tronco gira hacia el anclaje.",
+      "fix": "Acércate un paso o baja la tensión."
+     },
+     {
+      "wrong": "Encoges los hombros.",
+      "fix": "Bájalos y estira los brazos a la altura del pecho."
+     },
+     {
+      "wrong": "Arqueas la espalda.",
+      "fix": "Costillas abajo, glúteos apretados y rodillas sueltas."
+     }
+    ],
+    "check": "Desde fuera parece que no haces nada: solo se mueven los brazos.",
+    "advance": "Aléjate un paso, junta los pies o usa una banda más dura.",
+    "on_court": "Tronco firme para que la fuerza de las piernas llegue a la pala."
+   },
    "media": [
     {
      "file": "band-pallof-press/start.webp",
@@ -8123,13 +8377,33 @@
    ],
    "description": "Sentadilla a una pierna con el pie trasero apoyado en un banco.",
    "technique": [
-    "Pie trasero sobre el banco y pie delantero adelantado.",
-    "Baja la rodilla trasera hacia el suelo con el tronco estable.",
-    "Sube empujando con la pierna delantera."
+    "Empeine o punta del pie de atrás sobre el banco; el de delante, a un paso largo.",
+    "Reparte el peso en todo el pie de delante, con el tronco algo inclinado.",
+    "Baja la rodilla de atrás hacia el suelo, despacio.",
+    "Sube empujando con la pierna de delante, sin ayudarte de la de atrás."
    ],
    "requirements": [
     "Equilibrio en apoyo unilateral."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La rodilla de delante se mete hacia dentro.",
+      "fix": "Guíala hacia el segundo dedo del pie."
+     },
+     {
+      "wrong": "El talón de delante se levanta.",
+      "fix": "Adelanta un poco más el pie."
+     },
+     {
+      "wrong": "Empujas con la pierna de atrás.",
+      "fix": "Úsala solo para el equilibrio."
+     }
+    ],
+    "check": "Notas el trabajo en el muslo y el glúteo de delante, sin tambalearte.",
+    "advance": "Cuando llegues arriba del rango en todas las series, sube un poco las mancuernas.",
+    "on_court": "Frenar en zancada y volver a salir."
+   },
    "media": [
     {
      "file": "bulgarian-split-squat/start.webp",
@@ -8723,13 +8997,33 @@
    ],
    "description": "Peso muerto rumano con una mancuerna en cada mano.",
    "technique": [
-    "Mancuernas delante de los muslos y rodillas algo flexionadas.",
-    "Lleva la cadera atrás con la espalda neutra.",
-    "Extiende la cadera para volver."
+    "De pie, mancuernas delante de los muslos y rodillas algo dobladas.",
+    "Lleva la cadera atrás, como si cerraras un cajón con ella.",
+    "Baja las mancuernas pegadas a las piernas hasta notar tensión detrás del muslo.",
+    "Sube empujando la cadera hacia delante, sin echarte atrás."
    ],
    "requirements": [
     "Dominio de la bisagra de cadera."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Redondeas la espalda.",
+      "fix": "Baja solo hasta donde la mantengas recta; suele ser bajo la rodilla."
+     },
+     {
+      "wrong": "Lo conviertes en una sentadilla.",
+      "fix": "Las rodillas casi no se mueven; la cadera sí."
+     },
+     {
+      "wrong": "Las mancuernas se alejan de las piernas.",
+      "fix": "Deja que rocen el muslo y la espinilla."
+     }
+    ],
+    "check": "Notas estirarse la parte de atrás del muslo, no la espalda.",
+    "advance": "Cuando completes el rango con la espalda recta, sube peso.",
+    "on_court": "Cadera fuerte para agacharte a por la bola y arrancar."
+   },
    "media": [
     {
      "file": "dumbbell-romanian-deadlift/start.webp",
@@ -10881,6 +11175,24 @@
    "requirements": [
     "Un apoyo estable que no se deslice."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La cadera se queda atrás.",
+      "fix": "Cuerpo en línea de la cabeza a los talones."
+     },
+     {
+      "wrong": "Los codos se abren en cruz.",
+      "fix": "Llévalos hacia atrás, en flecha y no en T."
+     },
+     {
+      "wrong": "El apoyo se mueve.",
+      "fix": "Pégalo a la pared o usa una barra fija."
+     }
+    ],
+    "check": "Tocas el borde con el pecho sin perder la línea.",
+    "advance": "Baja la altura del apoyo hasta llegar al suelo."
+   },
    "media": [
     {
      "file": "incline-push-up/start.webp",
@@ -13106,13 +13418,33 @@
    ],
    "description": "Zancada hacia el lado: una pierna se dobla y la otra queda estirada.",
    "technique": [
-    "Da un paso amplio hacia un lado con los dos pies apuntando al frente.",
+    "De pie, pies juntos y mirando al frente.",
+    "Da un paso amplio hacia un lado, con los dos pies apuntando adelante.",
     "Lleva la cadera atrás y dobla esa rodilla; la otra pierna, estirada.",
-    "Empuja para volver al centro."
+    "Empuja con todo el pie para volver al centro."
    ],
    "requirements": [
     "Ninguno específico."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La rodilla va hacia delante y el talón se levanta.",
+      "fix": "Siéntate hacia atrás, como en una silla baja."
+     },
+     {
+      "wrong": "El pie apunta hacia fuera.",
+      "fix": "Los dos pies miran al frente, como raíles."
+     },
+     {
+      "wrong": "Vuelves en dos pasos.",
+      "fix": "Acorta la zancada hasta volver de un empujón."
+     }
+    ],
+    "check": "Notas el glúteo del lado que dobla y el muslo por dentro del otro.",
+    "advance": "Baja más antes que cargar; luego sujeta una mancuerna en el pecho.",
+    "on_court": "Llegar a la bola de lado y volver al centro."
+   },
    "media": [
     {
      "file": "lateral-lunge/start.webp",
@@ -13387,9 +13719,10 @@
    ],
    "description": "Sentadilla que termina en un salto vertical.",
    "technique": [
-    "Baja a media sentadilla con el peso en todo el pie.",
-    "Salta tan alto como puedas extendiendo cadera, rodillas y tobillos.",
-    "Aterriza suave, con las rodillas flexionadas, y recoloca los pies antes de repetir."
+    "Pies a la anchura de los hombros y peso en todo el pie.",
+    "Baja a media sentadilla con la espalda recta.",
+    "Empuja el suelo y salta estirando cadera, rodillas y tobillos.",
+    "Aterriza suave, doblando las rodillas, y recoloca los pies antes de repetir."
    ],
    "tips": [
     "Pocas repeticiones y lejos del fallo: para cuando saltes menos.",
@@ -13399,6 +13732,24 @@
     "Hacer sentadillas sin dolor de rodilla ni de tobillo.",
     "Una superficie firme que no resbale."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Encadenas saltos cada vez más bajos.",
+      "fix": "Pocas repeticiones; descansa y salta fuerte cada vez."
+     },
+     {
+      "wrong": "Aterrizas y te hundes hasta abajo.",
+      "fix": "Frena a media sentadilla: absorbe, no te sientes."
+     },
+     {
+      "wrong": "Se levantan los talones al bajar.",
+      "fix": "Lleva la cadera atrás y reparte el peso en todo el pie."
+     }
+    ],
+    "check": "La última repetición es tan alta como la primera.",
+    "advance": "Añade altura antes que repeticiones; después prueba el salto con rodillas al pecho."
+   },
    "media": [
     {
      "file": "jump-squat/start.webp",
@@ -13444,6 +13795,17 @@
     "channel": "Facu neyra",
     "lang": "es",
     "reviewed_on": "2026-11-12"
+   },
+   "clip": {
+    "file": "jump-squat/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -14807,6 +15169,21 @@
    "requirements": [
     "Una esterilla o alfombra si te molestan las rodillas."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Se te redondea la espalda.",
+      "fix": "Échate un poco atrás sobre las manos y crece por la cabeza."
+     },
+     {
+      "wrong": "Dejas caer las rodillas de golpe.",
+      "fix": "Baja contando dos segundos."
+     }
+    ],
+    "check": "Las rodillas bajan a los dos lados con el mismo control.",
+    "advance": "Hazlo sin apoyar las manos.",
+    "on_court": "Cadera que gira con más soltura al preparar el golpe."
+   },
    "media": [
     {
      "file": "hip-90-90-switch/start.webp",
@@ -15098,6 +15475,21 @@
    "requirements": [
     "Un apoyo firme y espacio libre delante y detrás."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "El tronco se balancea con la pierna.",
+      "fix": "Haz el recorrido más corto y sujétate mejor."
+     },
+     {
+      "wrong": "Lanzas la pierna con fuerza desde el principio.",
+      "fix": "Empieza pequeño y crece en cada balanceo."
+     }
+    ],
+    "check": "La pierna va y vuelve como un péndulo.",
+    "advance": "Añade balanceos de lado a lado.",
+    "on_court": "Cadera suelta para las zancadas largas."
+   },
    "media": [
     {
      "file": "leg-swing/start.webp",
@@ -15386,6 +15778,21 @@
    "requirements": [
     "Una esterilla o alfombra si te molestan las rodillas."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Redondeas la espalda al ir atrás.",
+      "fix": "Ve solo hasta donde la mantengas recta."
+     },
+     {
+      "wrong": "Rebotas al final.",
+      "fix": "Para un segundo y vuelve."
+     }
+    ],
+    "check": "Notas el muslo por dentro, sin pinchazos en la ingle.",
+    "advance": "Separa un poco más la pierna estirada.",
+    "on_court": "Abrir las piernas para llegar a una bola lejana."
+   },
    "media": [
     {
      "file": "adductor-rock-back/start.webp",
@@ -15755,6 +16162,21 @@
    "requirements": [
     "Una esterilla o alfombra si te molestan las rodillas."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Arqueas la espalda para llegar más lejos.",
+      "fix": "Mete la pelvis antes de avanzar, aunque avances menos."
+     },
+     {
+      "wrong": "Te inclinas hacia delante.",
+      "fix": "Crece por la cabeza, con el pecho alto."
+     }
+    ],
+    "check": "Notas el estiramiento delante de la cadera, no en la espalda.",
+    "advance": "Sube el brazo del lado de la rodilla apoyada e inclínate un poco al otro lado.",
+    "on_court": "Cadera que se estira bien después de un rato en posición baja."
+   },
    "media": [
     {
      "file": "half-kneeling-hip-flexor-stretch/start.webp",
@@ -16341,6 +16763,21 @@
    "requirements": [
     "Espacio para una zancada larga."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La rodilla de delante se mete hacia dentro al girar.",
+      "fix": "Mantén el pie entero apoyado y la rodilla encima."
+     },
+     {
+      "wrong": "Giras solo el brazo.",
+      "fix": "Sigue la mano con la mirada y gira el pecho."
+     }
+    ],
+    "check": "El pecho llega a mirar hacia la pierna de delante.",
+    "advance": "Encadénalo andando, un lado cada vez.",
+    "on_court": "Cadera y espalda listas para girar y agacharte."
+   },
    "media": [
     {
      "file": "worlds-greatest-stretch/start.webp",
@@ -16430,6 +16867,21 @@
    "requirements": [
     "Una pared."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "El talón se levanta.",
+      "fix": "Acerca el pie a la pared."
+     },
+     {
+      "wrong": "La rodilla cae hacia dentro.",
+      "fix": "Llévala hacia el segundo dedo del pie."
+     }
+    ],
+    "check": "La rodilla toca la pared con el talón pegado al suelo.",
+    "advance": "Aleja el pie un centímetro cuando toques sin esfuerzo.",
+    "on_court": "Tobillos que doblan para agacharte sin levantar el talón."
+   },
    "media": [
     {
      "file": "knee-to-wall-ankle-rock/start.webp",
@@ -16593,6 +17045,21 @@
    "requirements": [
     "Una pared."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "El talón de atrás se levanta.",
+      "fix": "Acerca el pie a la pared."
+     },
+     {
+      "wrong": "El pie se gira hacia fuera.",
+      "fix": "Apunta con los dedos a la pared."
+     }
+    ],
+    "check": "Notas el estiramiento abajo, cerca del talón.",
+    "advance": "Dobla un poco más las rodillas sin levantar el talón.",
+    "on_court": "Un rato tranquilo para la pantorrilla después de jugar."
+   },
    "media": [
     {
      "file": "bent-knee-calf-stretch/start.webp",
@@ -17056,6 +17523,21 @@
    "requirements": [
     "Una esterilla o alfombra si te molestan las rodillas."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La cadera se va hacia un lado.",
+      "fix": "Siéntate un poco sobre los talones."
+     },
+     {
+      "wrong": "Solo abres el codo.",
+      "fix": "Gira el pecho y mira al techo."
+     }
+    ],
+    "check": "El pecho gira y la cadera se queda quieta.",
+    "advance": "Estira el brazo hacia el techo en vez de dejar la mano en la cabeza.",
+    "on_court": "Girar desde la espalda alta al preparar la derecha y el revés."
+   },
    "media": [
     {
      "file": "quadruped-thoracic-rotation/start.webp",
@@ -17458,6 +17940,21 @@
    "requirements": [
     "Espacio libre alrededor."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Subes los hombros hacia las orejas.",
+      "fix": "Alarga los brazos hacia las paredes."
+     },
+     {
+      "wrong": "Arqueas la espalda con los círculos grandes.",
+      "fix": "Hazlos más pequeños, con las costillas quietas."
+     }
+    ],
+    "check": "Los hombros se mueven sueltos, sin tirones.",
+    "advance": "Pasa a los círculos lentos y controlados de hombro.",
+    "on_court": "Hombros listos antes del primer remate."
+   },
    "media": [
     {
      "file": "arm-circles/start.webp",
@@ -17942,6 +18439,21 @@
    "requirements": [
     "Nada: se hace de pie o sentado."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Subes el hombro hacia la oreja.",
+      "fix": "Bájalo antes de acercar el brazo."
+     },
+     {
+      "wrong": "Giras el tronco con el brazo.",
+      "fix": "Mira al frente y mueve solo el brazo."
+     }
+    ],
+    "check": "Notas estirarse la parte de atrás del hombro, sin que pinche por delante.",
+    "advance": "Quédate unos segundos más; no hace falta apretar más.",
+    "on_court": "El hombro de la pala, después del partido."
+   },
    "media": [
     {
      "file": "cross-body-shoulder-stretch/start.webp",
@@ -18106,6 +18618,21 @@
    "requirements": [
     "No tener dolor agudo de codo ni de muñeca."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Aprietas la mano con fuerza.",
+      "fix": "Busca una tensión suave y mantenla."
+     },
+     {
+      "wrong": "Doblas el codo.",
+      "fix": "Estíralo y relaja el hombro."
+     }
+    ],
+    "check": "Notas estirarse el antebrazo por arriba, sin dolor en el codo.",
+    "advance": "Cierra el puño con suavidad para notarlo un poco más.",
+    "on_court": "Antebrazo de la pala, después del partido."
+   },
    "media": [
     {
      "file": "wrist-extensor-stretch/start.webp",
@@ -18196,9 +18723,10 @@
    ],
    "description": "De puntillas con los brazos arriba, bajas de golpe a la posición de caída: enseña a frenar.",
    "technique": [
-    "Ponte de puntillas con los brazos arriba.",
-    "Baja rápido a un cuarto de sentadilla, con los brazos atrás.",
-    "Quédate quieto dos segundos, con todo el pie apoyado."
+    "De puntillas, con los brazos arriba y el cuerpo largo.",
+    "Baja de golpe, más rápido que si te dejaras caer, y lleva los brazos atrás.",
+    "Frena a un cuarto de sentadilla, con la cadera atrás y todo el pie apoyado.",
+    "Quédate quieto dos segundos y vuelve arriba sin prisa."
    ],
    "tips": [
     "Es el primer ejercicio para quien nunca ha saltado.",
@@ -18208,6 +18736,25 @@
     "Hacer sentadillas sin dolor.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Las rodillas se juntan al frenar.",
+      "fix": "Llévalas hacia el segundo dedo del pie, como si separaras el suelo."
+     },
+     {
+      "wrong": "Te quedas en las puntas o te vas hacia delante.",
+      "fix": "Lleva la cadera atrás hasta notar el peso en medio del pie."
+     },
+     {
+      "wrong": "Bajas despacio, como en una sentadilla.",
+      "fix": "Tira de los brazos hacia abajo: ellos marcan la velocidad."
+     }
+    ],
+    "check": "Clavas la postura a la primera, sin dar un pasito ni mover los brazos.",
+    "advance": "Diez seguidas igual de quietas: pasa a la caída desde cajón y al salto vertical.",
+    "on_court": "Es la postura en la que frenas antes de cada golpe bajo."
+   },
    "media": [
     {
      "file": "snap-down/start.webp",
@@ -18252,6 +18799,17 @@
     "channel": "SPARC Physiotherapy",
     "lang": "en",
     "reviewed_on": "2026-11-16"
+   },
+   "clip": {
+    "file": "snap-down/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -18314,8 +18872,9 @@
    "description": "Bajas de un cajón bajo y clavas la caída sin rebotar.",
    "technique": [
     "Sube a un cajón bajo y adelanta un pie.",
-    "Déjate caer, sin saltar hacia arriba.",
-    "Cae con los dos pies a la vez, dobla cadera y rodillas y quédate quieto."
+    "Déjate caer: no saltes hacia arriba ni bajes la cadera antes.",
+    "Toca el suelo con los dos pies a la vez, primero la parte delantera y enseguida el talón.",
+    "Dobla cadera y rodillas para absorber y quédate quieto dos segundos."
    ],
    "tips": [
     "Cae en silencio: si suena mucho, el cajón es alto.",
@@ -18325,6 +18884,24 @@
     "Dominar la bajada rápida.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Un pie llega antes que el otro.",
+      "fix": "Iguala los dos pies en el aire, a la anchura de la cadera, y baja el cajón."
+     },
+     {
+      "wrong": "Caes con las piernas rígidas y suena fuerte.",
+      "fix": "Empieza a doblar en cuanto tocas, como si pisaras sin despertar a nadie."
+     },
+     {
+      "wrong": "El pecho cae sobre las rodillas.",
+      "fix": "Mira al frente y lleva la cadera atrás, no la cabeza abajo."
+     }
+    ],
+    "check": "Caes casi en silencio y podrías quedarte ahí cinco segundos.",
+    "advance": "Cuando las claves todas y domines el salto vertical, prueba el salto en profundidad, no un cajón más alto."
+   },
    "media": [
     {
      "file": "drop-landing/start.webp",
@@ -18363,11 +18940,22 @@
    "variants": [],
    "source": null,
    "tutorial": {
-    "youtube_id": "LU_tguSegSc",
-    "title": "Bilateral Drop Lands from Step/Box",
-    "channel": "Boston PT & Wellness",
-    "lang": "en",
-    "reviewed_on": "2026-12-19"
+    "youtube_id": "sLsVUdKF4co",
+    "title": "Drop Landing & Stick | Aterriza Seguro y Cuida tus Rodillas",
+    "channel": "Sebastián Reynoso",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "drop-landing/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -18413,9 +19001,10 @@
    ],
    "description": "Rebotes cortos y rápidos con las piernas casi rectas: el muelle es el tobillo.",
    "technique": [
-    "De pie, con las rodillas casi estiradas y los brazos sueltos.",
+    "De pie, cuerpo alto y rodillas casi estiradas, sin bloquearlas.",
+    "Sube la punta de los pies en el aire, antes de cada contacto.",
     "Rebota con la parte delantera del pie, tocando el suelo lo menos posible.",
-    "Mantén el cuerpo alto y el ritmo constante."
+    "Mantén el ritmo y la mirada al frente; los brazos ayudan un poco."
    ],
    "tips": [
     "Piensa en que el suelo quema.",
@@ -18425,6 +19014,25 @@
     "Elevar los talones de pie sin dolor en el tendón de Aquiles.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Doblas las rodillas y se convierte en un salto normal.",
+      "fix": "Haz el salto más bajo: el movimiento sale del tobillo."
+     },
+     {
+      "wrong": "El talón golpea el suelo en cada bote.",
+      "fix": "Tobillo firme antes de tocar; el talón solo puede rozar."
+     },
+     {
+      "wrong": "Te vas desplazando hacia delante.",
+      "fix": "Marca un punto en el suelo y rebota encima."
+     }
+    ],
+    "check": "Suena rápido y seco, como una comba, y todos los botes son iguales.",
+    "advance": "Tres series sin perder ritmo: prueba los pogos a una pierna o los saltos sobre una línea.",
+    "on_court": "Tobillos con muelle para los pasos cortos de ajuste antes de golpear."
+   },
    "media": [
     {
      "file": "pogo-jump/start.webp",
@@ -18466,11 +19074,22 @@
    ],
    "source": null,
    "tutorial": {
-    "youtube_id": "s_qM8NDHp1k",
-    "title": "Tips for the perfect Pogo",
-    "channel": "Health & High Performance",
-    "lang": "en",
-    "reviewed_on": "2026-09-29"
+    "youtube_id": "Lmj-ISe-rAo",
+    "title": "Saltos Pogo (Pogo Jumps) | Human Power",
+    "channel": "HUMAN POWER",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "pogo-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -18526,9 +19145,11 @@
    ],
    "description": "Bajas rápido y saltas lo más alto que puedas: el salto de referencia.",
    "technique": [
-    "De pie, con los pies a la anchura de la cadera.",
-    "Baja rápido llevando los brazos atrás y salta con todo.",
-    "Cae suave, recoloca los pies y descansa un par de segundos antes del siguiente."
+    "De pie, pies a la anchura de la cadera.",
+    "Baja rápido a un cuarto de sentadilla, con los brazos atrás.",
+    "Sin pararte abajo, lanza los brazos y estira cadera, rodillas y tobillos.",
+    "Cae donde despegaste: primero la parte delantera del pie, enseguida el talón, y dobla las rodillas.",
+    "Quédate quieto un instante, recolócate y repite."
    ],
    "tips": [
     "Cada salto es uno: recolócate antes de repetir.",
@@ -18538,6 +19159,25 @@
     "Caer bien en la bajada rápida.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Te paras abajo antes de saltar.",
+      "fix": "Bajar y subir es un solo gesto: cuanto más corto el cambio, mejor."
+     },
+     {
+      "wrong": "Bajas demasiado.",
+      "fix": "Con un cuarto de sentadilla basta; prueba a bajar menos y más rápido."
+     },
+     {
+      "wrong": "Las rodillas se juntan al despegar o al caer.",
+      "fix": "Piensa en separar el suelo con los pies."
+     }
+    ],
+    "check": "Caes en el mismo sitio del que saliste, sin ruido y en equilibrio.",
+    "advance": "Saltos iguales de alto en todas las series: pasa al salto al cajón o al salto con rodillas al pecho.",
+    "on_court": "Salto para un remate o para llegar a un globo."
+   },
    "media": [
     {
      "file": "countermovement-jump/start.webp",
@@ -18585,6 +19225,17 @@
     "channel": "HUMAN POWER",
     "lang": "es",
     "reviewed_on": "2026-12-02"
+   },
+   "clip": {
+    "file": "countermovement-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -18641,9 +19292,11 @@
    ],
    "description": "Saltas y caes sobre un cajón: mucha potencia y una caída más suave.",
    "technique": [
-    "Colócate a un paso corto del cajón.",
-    "Baja rápido, salta y apoya los dos pies enteros encima.",
-    "Ponte de pie y baja andando, un pie cada vez."
+    "Colócate a un paso corto del cajón, pies a la anchura de la cadera.",
+    "Baja rápido con los brazos atrás.",
+    "Salta hacia arriba, no contra el cajón, y sube las rodillas.",
+    "Apoya los dos pies enteros, con las rodillas alineadas con ellos.",
+    "Ponte de pie del todo y baja andando, un pie cada vez."
    ],
    "tips": [
     "Elige una altura en la que caigas casi de pie, no hecho una bola.",
@@ -18653,6 +19306,24 @@
     "Un cajón estable que no se mueva.",
     "Dominar el salto vertical y su caída."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Caes en cuclillas profundas.",
+      "fix": "El cajón es demasiado alto: bájalo hasta caer casi de pie."
+     },
+     {
+      "wrong": "Los talones quedan fuera.",
+      "fix": "Acércate un poco y apunta al centro del cajón."
+     },
+     {
+      "wrong": "Bajas saltando hacia atrás.",
+      "fix": "Baja andando: el ejercicio es subir."
+     }
+    ],
+    "check": "La postura al caer se parece a la de despegar.",
+    "advance": "Sube la altura solo si sigues cayendo casi de pie; después, prueba desde sentado."
+   },
    "media": [
     {
      "file": "box-jump/start.webp",
@@ -18698,6 +19369,17 @@
     "channel": "DeportesUncomo",
     "lang": "es",
     "reviewed_on": "2026-10-27"
+   },
+   "clip": {
+    "file": "box-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -18755,9 +19437,11 @@
    ],
    "description": "Saltas al cajón partiendo sentado: sin rebote, toda la fuerza sale de cero.",
    "technique": [
-    "Siéntate en un banco con los pies firmes en el suelo.",
-    "Balancea los brazos y levántate de golpe para saltar al cajón.",
-    "Cae con los pies enteros y baja andando."
+    "Siéntate en el borde del banco, con los pies firmes bajo las rodillas.",
+    "Inclina un poco el tronco y lleva los brazos atrás.",
+    "Quédate quieto un segundo: así no hay rebote.",
+    "Levántate de golpe y salta al cajón lanzando los brazos.",
+    "Cae con los pies enteros, ponte de pie y baja andando."
    ],
    "tips": [
     "Usa un cajón más bajo que en el salto normal.",
@@ -18767,6 +19451,25 @@
     "Hacer el salto al cajón con buena técnica.",
     "Un banco y un cajón estables."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Te balanceas para coger impulso.",
+      "fix": "Para un segundo antes de salir."
+     },
+     {
+      "wrong": "Los pies salen de muy adelante y saltas hacia atrás.",
+      "fix": "Mételos un poco bajo las rodillas."
+     },
+     {
+      "wrong": "Usas la misma altura que en el salto normal.",
+      "fix": "Empieza con un cajón más bajo: aquí no hay rebote que ayude."
+     }
+    ],
+    "check": "Despegas del banco y del suelo en un solo golpe, sin pasos.",
+    "advance": "Cuando caigas casi de pie en todas, sube el cajón un poco.",
+    "on_court": "Arrancar desde parado, como cuando la bola te sorprende."
+   },
    "media": [
     {
      "file": "seated-box-jump/start.webp",
@@ -18808,6 +19511,17 @@
     "channel": "Alex Paddison",
     "lang": "en",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "seated-box-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -18863,9 +19577,11 @@
    ],
    "description": "Saltas hacia delante lo más lejos posible y clavas la caída.",
    "technique": [
-    "Baja rápido llevando los brazos atrás.",
+    "Pies a la anchura de la cadera, detrás de una marca.",
+    "Baja rápido con los brazos atrás y el tronco algo inclinado.",
     "Salta hacia delante y arriba, lanzando los brazos.",
-    "Cae con los dos pies y quédate quieto antes de repetir."
+    "Lleva los pies por delante de la cadera antes de caer.",
+    "Cae con los dos pies, dobla bien y quédate quieto dos segundos."
    ],
    "tips": [
     "Cuenta solo los saltos que acabes en equilibrio.",
@@ -18875,6 +19591,25 @@
     "Dominar la caída a dos piernas.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Caes y das un paso adelante.",
+      "fix": "Salta algo menos: solo valen los que clavas."
+     },
+     {
+      "wrong": "Saltas plano, sin altura.",
+      "fix": "Apunta a un punto a media altura delante de ti, no al suelo."
+     },
+     {
+      "wrong": "Caes con las rodillas estiradas.",
+      "fix": "Llega con las rodillas ya algo dobladas y sigue doblando al tocar."
+     }
+    ],
+    "check": "Te quedas quieto donde caes, con el pecho alto.",
+    "advance": "Mide la distancia; cuando se estabilice, prueba el salto a una pierna.",
+    "on_court": "Primer paso potente hacia la red."
+   },
    "media": [
     {
      "file": "broad-jump/start.webp",
@@ -18919,6 +19654,17 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-09-25"
+   },
+   "clip": {
+    "file": "broad-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -18974,9 +19720,11 @@
    ],
    "description": "Salto vertical en el que subes las rodillas al pecho antes de caer.",
    "technique": [
-    "Baja rápido y salta con todo.",
-    "Sube las rodillas hacia el pecho en el aire.",
-    "Estira las piernas para caer suave y repite."
+    "De pie, pies a la anchura de la cadera.",
+    "Baja rápido y salta con todo, ayudándote de los brazos.",
+    "Arriba, sube las rodillas hacia el pecho con el tronco alto.",
+    "Baja las piernas antes de tocar el suelo, sin bloquear las rodillas, y cae suave.",
+    "Recolócate antes del siguiente."
    ],
    "tips": [
     "Las rodillas suben; el pecho no baja a buscarlas.",
@@ -18986,6 +19734,24 @@
     "Varias series de saltos verticales con buena caída.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Bajas el pecho para tocar las rodillas.",
+      "fix": "Primero salta alto; las rodillas suben solo lo que puedan."
+     },
+     {
+      "wrong": "Caes con las piernas aún encogidas.",
+      "fix": "Bájalas en cuanto empieces a caer, sin bloquear las rodillas."
+     },
+     {
+      "wrong": "Los pies caen juntos y las rodillas se tocan.",
+      "fix": "Aterriza con los pies a la anchura de la cadera."
+     }
+    ],
+    "check": "Aterrizas igual de estable que en un salto vertical normal.",
+    "advance": "Cuando cada caída sea silenciosa, encadena dos o tres seguidos."
+   },
    "media": [
     {
      "file": "tuck-jump/start.webp",
@@ -19029,6 +19795,17 @@
     "channel": "AFJ777 Sport Videos",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "tuck-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19085,8 +19862,10 @@
    "description": "Encadenas saltos sobre vallas bajas con el menor tiempo de contacto posible.",
    "technique": [
     "Coloca de tres a cinco vallas bajas, a un paso largo entre ellas.",
-    "Salta la primera y rebota hacia la siguiente nada más tocar el suelo.",
-    "Mantén el tronco alto y mira al frente."
+    "Salta la primera con los dos pies, subiendo rodillas y talones.",
+    "Rebota en cuanto tocas el suelo, sin hundirte.",
+    "Mantén el tronco alto y la mirada en la última valla.",
+    "Clava la última caída antes de volver."
    ],
    "tips": [
     "Usa conos o cajas de zapatos si no tienes vallas.",
@@ -19096,6 +19875,24 @@
     "Dominar los pogos y el salto vertical.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Das un botecito extra entre vallas.",
+      "fix": "Baja la altura o acércalas hasta enlazarlas con un solo contacto."
+     },
+     {
+      "wrong": "Miras cada valla.",
+      "fix": "Mira al frente: la distancia ya la conoces."
+     },
+     {
+      "wrong": "Pasas una pierna antes que la otra.",
+      "fix": "Despega y cae con los dos pies a la vez."
+     }
+    ],
+    "check": "El ritmo es igual entre todas las vallas.",
+    "advance": "Añade una valla antes que altura."
+   },
    "media": [
     {
      "file": "hurdle-hop/start.webp",
@@ -19135,11 +19932,22 @@
    ],
    "source": null,
    "tutorial": {
-    "youtube_id": "J3gEHtnqBkU",
-    "title": "Hurdle Hops. Brief Demo w Instruction. Exercise tutorial. #plyometrics #exercise #technique",
-    "channel": "Advancing Athletics",
-    "lang": "en",
-    "reviewed_on": "2026-10-07"
+    "youtube_id": "Rtl8YSbpMVc",
+    "title": "EJERCICIOS PLIOMÉTRICOS HABITUALES | SALTOS CON VALLAS O HURDLE JUMPS/HOPS",
+    "channel": "Raúl Ortega (TKI)",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "hurdle-hop/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19201,9 +20009,11 @@
    ],
    "description": "Bajas de un cajón bajo y rebotas hacia arriba en cuanto tocas el suelo.",
    "technique": [
-    "Sube a un cajón bajo y déjate caer con los dos pies.",
-    "En cuanto toques el suelo, salta lo más alto que puedas.",
-    "Cae suave y vuelve a subir andando."
+    "Sube a un cajón bajo, de unos 20 centímetros.",
+    "Da un paso al vacío y déjate caer con los dos pies.",
+    "Toca con la parte delantera del pie, piernas activas, y rebota al instante.",
+    "Salta lo más alto que puedas.",
+    "Cae suave, para y vuelve a subir andando."
    ],
    "tips": [
     "Es de los más exigentes: pocas repeticiones y descansos largos.",
@@ -19213,6 +20023,25 @@
     "Dominar la caída desde cajón y el salto vertical.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Te hundes y tardas en rebotar.",
+      "fix": "Baja el cajón: el contacto debe ser muy corto."
+     },
+     {
+      "wrong": "Saltas desde el cajón hacia arriba.",
+      "fix": "Solo da un paso: la altura la pone el cajón."
+     },
+     {
+      "wrong": "El talón golpea en el rebote.",
+      "fix": "Llega con el tobillo firme y la punta del pie algo arriba."
+     }
+    ],
+    "check": "El contacto suena a un golpe seco y saltas tan alto como desde el suelo.",
+    "advance": "No subas el cajón mientras no saltes igual de alto que en el salto vertical.",
+    "on_court": "Frenar y volver a salir en el mismo apoyo."
+   },
    "media": [
     {
      "file": "drop-jump/start.webp",
@@ -19252,11 +20081,22 @@
    ],
    "source": null,
    "tutorial": {
-    "youtube_id": "EqKPPvjciZ0",
-    "title": "How To: Depth Jumps",
-    "channel": "Tom Houpt",
-    "lang": "en",
-    "reviewed_on": "2026-11-23"
+    "youtube_id": "7v1k9vpFQO4",
+    "title": "DROP JUMP | TECNICA ERRORES Y CONSEJOS",
+    "channel": "Pablo Pizzurno",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "drop-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19313,9 +20153,11 @@
    ],
    "description": "Desde la zancada saltas y cambias de pierna en el aire.",
    "technique": [
-    "Baja a una zancada con el tronco recto.",
-    "Salta y cambia de pierna en el aire.",
-    "Cae suave y estabiliza antes de repetir."
+    "Colócate en zancada, con el tronco recto y el peso en el pie de delante.",
+    "Baja un poco y salta recto hacia arriba.",
+    "Cambia de pierna en el aire.",
+    "Cae en zancada, con los pies en dos raíles, y dobla para amortiguar.",
+    "Estabiliza un segundo antes de repetir."
    ],
    "tips": [
     "Primero salta sin cambiar de pierna; añade el cambio después.",
@@ -19325,6 +20167,25 @@
     "Hacer zancadas estables y sin dolor.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Caes con los pies en línea y pierdes el equilibrio.",
+      "fix": "Mantén la anchura de la cadera entre los dos pies."
+     },
+     {
+      "wrong": "La rodilla de atrás choca con el suelo.",
+      "fix": "Frena antes: la zancada no necesita bajar del todo."
+     },
+     {
+      "wrong": "El tronco cae hacia delante.",
+      "fix": "Mira al frente y salta hacia arriba, no hacia delante."
+     }
+    ],
+    "check": "Podrías pararte en cada caída sin tambalearte.",
+    "advance": "Cuando cambies de pierna con control, quita la pausa.",
+    "on_court": "Salir y frenar en zancada para las bolas bajas."
+   },
    "media": [
     {
      "file": "split-squat-jump/start.webp",
@@ -19369,6 +20230,17 @@
     "channel": "Estudio Training",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "split-squat-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19420,9 +20292,10 @@
    ],
    "description": "Rebotes cortos sobre un solo pie.",
    "technique": [
-    "Apoya un pie y dobla un poco la otra pierna.",
-    "Rebota con la parte delantera del pie, con la rodilla casi recta.",
-    "Mantén la cadera nivelada."
+    "De pie sobre una pierna, con la otra algo doblada.",
+    "Rodilla de apoyo casi recta y cadera nivelada.",
+    "Rebota con la parte delantera del pie, botes bajos y rápidos.",
+    "Para y cambia de pierna antes de perder el ritmo."
    ],
    "tips": [
     "Empieza con 4 o 6 rebotes por pierna.",
@@ -19432,6 +20305,25 @@
     "Hacer pogos a dos piernas y elevaciones de talón a una pierna sin dolor.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La cadera cae hacia el lado que está en el aire.",
+      "fix": "Aprieta el glúteo de la pierna de apoyo o usa la pared."
+     },
+     {
+      "wrong": "El pie rueda hacia fuera.",
+      "fix": "Apoya sobre el dedo gordo y mira a un punto fijo."
+     },
+     {
+      "wrong": "Buscas altura.",
+      "fix": "Botes bajos: lo que cuenta es que el contacto sea corto."
+     }
+    ],
+    "check": "Los botes suenan igual en las dos piernas.",
+    "advance": "Suma dos botes por pierna cada vez; después, pasa al salto a una pierna.",
+    "on_court": "Apoyos firmes cuando golpeas sobre una pierna."
+   },
    "media": [
     {
      "file": "single-leg-pogo/start.webp",
@@ -19475,6 +20367,17 @@
     "channel": "APC Physio & Sports Clinic",
     "lang": "en",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "single-leg-pogo/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19536,9 +20439,10 @@
    ],
    "description": "Saltas hacia delante y caes sobre la misma pierna, quieto.",
    "technique": [
-    "De pie sobre una pierna, dobla un poco la rodilla.",
-    "Salta hacia delante con ayuda de los brazos.",
-    "Cae sobre la misma pierna y aguanta dos segundos."
+    "De pie sobre una pierna, dobla un poco la rodilla y lleva los brazos atrás.",
+    "Salta hacia delante sobre la misma pierna.",
+    "Cae con el pie entero y la rodilla en línea con el segundo dedo.",
+    "Dobla cadera y rodilla y aguanta dos segundos."
    ],
    "tips": [
     "Mejor un salto corto bien clavado que uno largo sin control.",
@@ -19548,6 +20452,24 @@
     "Equilibrio sobre una pierna y dominar el salto horizontal.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La rodilla se va hacia dentro al caer.",
+      "fix": "Acorta el salto y empuja la rodilla hacia fuera."
+     },
+     {
+      "wrong": "Apoyas el otro pie para no caerte.",
+      "fix": "Salta la mitad: vale más clavarlo que llegar lejos."
+     },
+     {
+      "wrong": "Caes con la pierna casi recta.",
+      "fix": "Lleva la cadera atrás para que trabaje el glúteo."
+     }
+    ],
+    "check": "Aguantas dos segundos sin que baile el pie ni la rodilla.",
+    "advance": "Cuando las dos piernas claven lo mismo, alarga el salto o encadena dos."
+   },
    "media": [
     {
      "file": "single-leg-hop/start.webp",
@@ -19594,6 +20516,17 @@
     "channel": "Stride Fitness",
     "lang": "en",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "single-leg-hop/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19650,9 +20583,11 @@
    ],
    "description": "Saltas de lado de una pierna a la otra y te quedas quieto al caer.",
    "technique": [
-    "Carga el peso en una pierna, con la cadera atrás.",
-    "Empuja de lado y cae sobre la otra pierna.",
-    "Aguanta dos segundos en equilibrio y vuelve."
+    "Apoya el peso en una pierna, con la cadera atrás y el pecho sobre el muslo.",
+    "Empuja el suelo de lado con el borde interno del pie.",
+    "Vuela bajo y cae sobre la otra pierna, con el pie mirando al frente.",
+    "Dobla cadera y rodilla para frenar y aguanta dos segundos.",
+    "Vuelve hacia el otro lado."
    ],
    "tips": [
     "Empuja con el borde interno del pie.",
@@ -19662,6 +20597,25 @@
     "Zancadas laterales sin dolor y buena caída a una pierna.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La rodilla se mete hacia dentro al caer.",
+      "fix": "Cae con la cadera atrás y la rodilla encima del pie."
+     },
+     {
+      "wrong": "El tronco sigue de lado después de caer.",
+      "fix": "Acorta el salto y frena con la cadera, no con la espalda."
+     },
+     {
+      "wrong": "Saltas hacia arriba más que de lado.",
+      "fix": "Piensa en empujar la pared que tienes al lado."
+     }
+    ],
+    "check": "Te paras en seco y podrías salir hacia cualquier lado.",
+    "advance": "Cuando las claves todas, gana distancia; luego quita la pausa y pasa al patinador.",
+    "on_court": "La salida lateral en la red y el frenazo para volver al centro."
+   },
    "media": [
     {
      "file": "lateral-bound/start.webp",
@@ -19701,11 +20655,22 @@
    "variants": [],
    "source": null,
    "tutorial": {
-    "youtube_id": "Biqvx8sMuvs",
-    "title": "How To Perform The Lateral Bound and Stick",
-    "channel": "Exercise Healthcare Australia",
-    "lang": "en",
-    "reviewed_on": "2026-11-17"
+    "youtube_id": "g9xSricVsx0",
+    "title": "Tipos de lateral bound - Todos - Explicación",
+    "channel": "levitasalud - Tomás Muñoz",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "lateral-bound/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19763,8 +20728,9 @@
    "description": "Saltos laterales encadenados de una pierna a la otra, como un patinador.",
    "technique": [
     "Empieza sobre una pierna, con el tronco algo inclinado.",
-    "Salta de lado y cae sobre la otra, llevando la pierna libre por detrás.",
-    "Encadena con ritmo, sin perder el equilibrio."
+    "Empuja de lado y cae sobre la otra pierna.",
+    "Deja que la pierna libre pase por detrás sin apoyarla.",
+    "Dobla para frenar y sal enseguida hacia el otro lado."
    ],
    "tips": [
     "Primero domina la versión con parada.",
@@ -19774,6 +20740,25 @@
     "Dominar el salto lateral con parada.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Apoyas el pie de atrás para no caerte.",
+      "fix": "Acorta el salto hasta poder tenerlo en el aire."
+     },
+     {
+      "wrong": "Cada vez caes más tieso.",
+      "fix": "Para la serie: si no doblas, ya estás cansado."
+     },
+     {
+      "wrong": "Giras el tronco entero.",
+      "fix": "El pecho mira al frente; solo cruzan los brazos."
+     }
+    ],
+    "check": "Mantienes el ritmo y la cabeza va a la misma altura.",
+    "advance": "Gana distancia solo si sigues cayendo estable.",
+    "on_court": "Cubrir la red de lado a lado sin quedarte clavado."
+   },
    "media": [
     {
      "file": "skater-jump/start.webp",
@@ -19817,6 +20802,17 @@
     "channel": "Esos Tipos Que Entrenan",
     "lang": "es",
     "reviewed_on": "2026-12-02"
+   },
+   "clip": {
+    "file": "skater-jump/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19867,9 +20863,10 @@
    ],
    "description": "Con los pies juntos, saltas de lado a lado de una línea tan rápido como puedas.",
    "technique": [
-    "Pies juntos al lado de una línea del suelo.",
-    "Salta al otro lado y vuelve, con contactos cortos.",
-    "Mantén el tronco quieto y las rodillas sueltas."
+    "Pies juntos al lado de una línea y rodillas sueltas.",
+    "Salta al otro lado, muy bajo.",
+    "Vuelve en cuanto toques el suelo.",
+    "Mantén el tronco quieto encima de la línea."
    ],
    "tips": [
     "La línea de la pista o una cinta en el suelo sirven.",
@@ -19879,6 +20876,25 @@
     "Hacer pogos sin dolor.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "El cuerpo se va de lado a lado.",
+      "fix": "Mueve solo las piernas: la cabeza se queda sobre la línea."
+     },
+     {
+      "wrong": "Saltas demasiado alto.",
+      "fix": "Lo justo para no pisar la línea."
+     },
+     {
+      "wrong": "Los pies se separan.",
+      "fix": "Imagina que llevas los tobillos atados."
+     }
+    ],
+    "check": "Se oye un solo contacto por salto y no pisas la línea.",
+    "advance": "Cuando aguantes la serie al mismo ritmo y caigas estable a una pierna, prueba el salto lateral con parada.",
+    "on_court": "Pies vivos para ajustar la distancia a la bola."
+   },
    "media": [
     {
      "file": "lateral-line-hop/start.webp",
@@ -19922,6 +20938,17 @@
     "channel": "Horton Barbell",
     "lang": "en",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "lateral-line-hop/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -19985,7 +21012,9 @@
    "technique": [
     "Coge un poco de carrerilla.",
     "Empuja fuerte con una pierna y sube la otra rodilla.",
-    "Queda un instante en el aire y cae sobre la otra pierna."
+    "Queda un instante en el aire, con el brazo contrario delante.",
+    "Pisa casi bajo la cadera, con el pie activo, y empuja otra vez.",
+    "Frena poco a poco al terminar."
    ],
    "tips": [
     "Busca saltar lejos, no dar muchos pasos.",
@@ -19995,6 +21024,24 @@
     "Dominar el salto a una pierna y correr sin molestias.",
     "Espacio de unos 20 metros."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Alargas el pie por delante y cada apoyo te frena.",
+      "fix": "Pisa hacia abajo y atrás, cerca de la cadera."
+     },
+     {
+      "wrong": "Corres en vez de saltar.",
+      "fix": "Menos pasos y más tiempo en el aire."
+     },
+     {
+      "wrong": "Rebotas hacia arriba sin avanzar.",
+      "fix": "Empuja el suelo hacia atrás."
+     }
+    ],
+    "check": "Cada salto parece una foto: rodilla arriba y pierna de atrás larga.",
+    "advance": "Cubre la misma distancia con un salto menos."
+   },
    "media": [
     {
      "file": "alternate-leg-bound/start.webp",
@@ -20032,11 +21079,22 @@
    "variants": [],
    "source": null,
    "tutorial": {
-    "youtube_id": "eIjuMzIFREs",
-    "title": "How To: Alternating Leg Bounds | Sprint Bounding",
-    "channel": "Simple Speed Coach",
-    "lang": "en",
-    "reviewed_on": "2026-11-29"
+    "youtube_id": "nx5zJwHksKY",
+    "title": "#Multisaltos con Pablo Villalobos: Primero y segundo de triple",
+    "channel": "Pablo Villalobos",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "alternate-leg-bound/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20088,9 +21146,10 @@
    ],
    "description": "Avanzas saltando como un niño, pero subiendo la rodilla con toda la fuerza.",
    "technique": [
-    "Avanza con un paso y un salto en cada pierna.",
-    "Sube la rodilla y el brazo contrario a la vez.",
-    "Cae sobre la misma pierna y cambia."
+    "Avanza con un paso y un saltito sobre la misma pierna.",
+    "En cada salto sube con fuerza la rodilla y el brazo contrario.",
+    "Estira del todo la pierna que empuja.",
+    "Cae sobre el mismo pie, da un paso y cambia."
    ],
    "tips": [
     "Una buena forma de empezar a saltar a una pierna.",
@@ -20101,6 +21160,24 @@
     "Espacio de unos 20 metros.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Se mueven a la vez el brazo y la pierna del mismo lado.",
+      "fix": "Empieza andando: rodilla derecha con brazo izquierdo."
+     },
+     {
+      "wrong": "Avanzas mucho y subes poco.",
+      "fix": "Busca altura; la distancia da igual."
+     },
+     {
+      "wrong": "Te echas hacia atrás al subir la rodilla.",
+      "fix": "Tronco alto y mirada al frente."
+     }
+    ],
+    "check": "Notas que el brazo te ayuda a subir.",
+    "advance": "Cuando el ritmo salga solo y claves el salto a una pierna, prueba los multisaltos alternos."
+   },
    "media": [
     {
      "file": "power-skip/start.webp",
@@ -20144,6 +21221,17 @@
     "channel": "Live Lean TV Daily Exercises",
     "lang": "en",
     "reviewed_on": "2026-10-13"
+   },
+   "clip": {
+    "file": "power-skip/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20194,8 +21282,9 @@
    ],
    "description": "Saltos pequeños y rítmicos con comba: pies rápidos y tobillos preparados.",
    "technique": [
-    "Codos cerca del cuerpo; la cuerda gira con las muñecas.",
-    "Salta lo justo para que pase la cuerda.",
+    "Codos cerca del cuerpo y manos a la altura de la cadera.",
+    "Gira la cuerda con las muñecas, no con los brazos.",
+    "Salta lo justo para que pase.",
     "Cae con la parte delantera del pie y las rodillas sueltas."
    ],
    "tips": [
@@ -20207,6 +21296,25 @@
     "Una comba de tu medida.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Saltas muy alto o recoges los talones.",
+      "fix": "Un par de centímetros bastan."
+     },
+     {
+      "wrong": "Los brazos se abren y la cuerda se acorta.",
+      "fix": "Pega los codos al cuerpo."
+     },
+     {
+      "wrong": "Caes con todo el pie.",
+      "fix": "Quédate en la parte delantera, con el talón cerca del suelo."
+     }
+    ],
+    "check": "La cuerda roza el suelo siempre en el mismo sitio y casi no se te oye.",
+    "advance": "Alarga los tramos; después alterna los pies como si corrieras en el sitio.",
+    "on_court": "Tobillos y ritmo para llegar al partido con los pies despiertos."
+   },
    "media": [
     {
      "file": "jump-rope/start.webp",
@@ -20250,6 +21358,17 @@
     "channel": "Asgardrope®",
     "lang": "es",
     "reviewed_on": "2026-11-05"
+   },
+   "clip": {
+    "file": "jump-rope/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20300,8 +21419,9 @@
    ],
    "description": "Abres y cierras piernas y brazos con saltos pequeños. Sirve para entrar en calor.",
    "technique": [
-    "De pie, con los pies juntos y los brazos abajo.",
+    "De pie, pies juntos y brazos abajo.",
     "Salta abriendo las piernas y subiendo los brazos.",
+    "Cae con las rodillas algo dobladas y en línea con los pies.",
     "Salta otra vez para volver."
    ],
    "tips": [
@@ -20312,6 +21432,25 @@
     "Elevar los talones y hacer media sentadilla sin dolor.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Las rodillas se meten hacia dentro al abrir.",
+      "fix": "Abre un poco menos y apunta con ellas a los dedos del pie."
+     },
+     {
+      "wrong": "Caes sobre los talones.",
+      "fix": "Cae con la parte delantera y deja bajar el talón."
+     },
+     {
+      "wrong": "Arqueas la espalda al subir los brazos.",
+      "fix": "Costillas abajo; sube los brazos solo hasta donde llegues cómodo."
+     }
+    ],
+    "check": "Mantienes el ritmo y puedes hablar mientras lo haces.",
+    "advance": "Cuando te sepa a poco, pasa a la comba o a rodillas arriba.",
+    "on_court": "Un minuto suave para entrar en calor antes de la pista."
+   },
    "media": [
     {
      "file": "jumping-jack/start.webp",
@@ -20355,6 +21494,17 @@
     "channel": "Vitar Club",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "jumping-jack/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20401,8 +21551,9 @@
    "description": "Corres en el sitio subiendo las rodillas hasta la altura de la cadera.",
    "technique": [
     "Tronco alto y mirada al frente.",
-    "Sube una rodilla y el brazo contrario.",
-    "Cambia rápido, apoyando la parte delantera del pie."
+    "Sube una rodilla hasta la cadera, con la punta del pie hacia arriba.",
+    "Mueve a la vez el brazo contrario, con el codo doblado.",
+    "Cambia rápido, apoyando la parte delantera del pie bajo la cadera."
    ],
    "tips": [
     "No te eches hacia atrás para subir más la rodilla.",
@@ -20412,6 +21563,25 @@
     "Marchar en el sitio sin dolor de rodilla ni de tobillo.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Te echas hacia atrás.",
+      "fix": "Sube menos la rodilla y crece por la cabeza."
+     },
+     {
+      "wrong": "El pie cae por delante del cuerpo.",
+      "fix": "Písalo justo debajo de la cadera."
+     },
+     {
+      "wrong": "Los brazos van quietos.",
+      "fix": "Deja que los brazos marquen el ritmo."
+     }
+    ],
+    "check": "Los apoyos suenan ligeros y la cabeza casi no se mueve.",
+    "advance": "Sube el ritmo antes que el tiempo; después, avanza unos metros.",
+    "on_court": "Sube pulsaciones antes de jugar."
+   },
    "media": [
     {
      "file": "high-knees/start.webp",
@@ -20455,6 +21625,17 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "high-knees/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20508,8 +21689,9 @@
    ],
    "description": "Dos apoyos por hueco de la escalera, tan rápido como puedas sin perder la coordinación.",
    "technique": [
-    "Colócate al principio de la escalera, con el peso en la parte delantera del pie.",
-    "Pisa cada hueco con los dos pies.",
+    "Colócate al principio de la escalera, con las rodillas algo dobladas.",
+    "Pisa cada hueco con un pie y luego con el otro.",
+    "Usa la parte delantera del pie, con apoyos cortos.",
     "Mueve los brazos al ritmo de los pies."
    ],
    "tips": [
@@ -20520,6 +21702,25 @@
     "Correr suave sin dolor de rodilla ni de tobillo.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Miras los pies todo el rato.",
+      "fix": "Apréndete el patrón despacio y levanta la vista."
+     },
+     {
+      "wrong": "Pisas la escalera.",
+      "fix": "Baja la velocidad hasta no tocarla."
+     },
+     {
+      "wrong": "Vas muy erguido.",
+      "fix": "Baja un poco la cadera, como si esperaras un golpe."
+     }
+    ],
+    "check": "Terminas la escalera sin tocarla y mirando al frente.",
+    "advance": "Cambia de patrón: entrar y salir de lado, o a la orden de otra persona.",
+    "on_court": "Coordinación para los pasitos de ajuste; a cambiar de dirección se aprende con la bola."
+   },
    "media": [
     {
      "file": "fast-feet/start.webp",
@@ -20562,6 +21763,17 @@
     "channel": "Aora GO",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "fast-feet/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20612,9 +21824,11 @@
    ],
    "description": "Te mueves de lado en posición baja, sin cruzar los pies.",
    "technique": [
-    "Baja un poco la cadera, con el peso repartido.",
+    "Baja la cadera, con los pies algo más anchos que los hombros.",
     "Empuja con la pierna contraria a la dirección en la que vas.",
-    "Junta sin cruzar y cambia de sentido."
+    "Acerca los pies sin juntarlos del todo ni cruzarlos.",
+    "Para frenar, apoya ancho y baja la cadera.",
+    "Sal enseguida hacia el otro lado."
    ],
    "tips": [
     "Mantén la cabeza a la misma altura todo el rato.",
@@ -20625,6 +21839,25 @@
     "Espacio de tres a cinco metros a los lados.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Vas dando saltitos.",
+      "fix": "Mantén la cabeza a la misma altura: pies a ras de suelo."
+     },
+     {
+      "wrong": "Los pies se juntan del todo.",
+      "fix": "Deja siempre un palmo entre ellos."
+     },
+     {
+      "wrong": "Frenas con el tronco.",
+      "fix": "Pon el pie de fuera más lejos que la cadera."
+     }
+    ],
+    "check": "Puedes cambiar de sentido en cualquier momento sin perder el equilibrio.",
+    "advance": "Añade una señal: cambia de lado cuando otra persona lo diga.",
+    "on_court": "Es como te mueves en la red y al ajustar en el fondo; para bolas lejanas, gira y corre."
+   },
    "media": [
     {
      "file": "lateral-shuffle/start.webp",
@@ -20663,11 +21896,22 @@
    ],
    "source": null,
    "tutorial": {
-    "youtube_id": "mziPKITnPeQ",
-    "title": "How To Do a Lateral Shuffle",
-    "channel": "Get Healthy U - with Chris Freytag",
-    "lang": "en",
+    "youtube_id": "YDZvnhAKGrQ",
+    "title": "¿Te cuesta moverte en pádel? 4 desplazamientos básicos para mejorar tus pies",
+    "channel": "Rodri Ovide",
+    "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "lateral-shuffle/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20723,18 +21967,39 @@
    ],
    "description": "El saltito que se hace justo antes de que golpee el rival, para salir rápido hacia cualquier lado.",
    "technique": [
-    "En posición de espera, haz un salto muy pequeño.",
+    "Espera con las rodillas dobladas, el peso delante y la pala por delante del pecho.",
+    "Cuando el rival vaya a golpear, despega apenas unos centímetros.",
     "Cae con los pies más anchos que los hombros y las rodillas dobladas.",
-    "Sal hacia un lado en cuanto toques el suelo."
+    "Al caer, lee hacia dónde sale la bola.",
+    "Empuja con la pierna contraria y sal."
    ],
    "tips": [
-    "En la pista, cae cuando el rival golpea la bola.",
+    "Hazlo en cada golpe del rival, no solo en los difíciles.",
     "Pide a alguien que señale el lado y sal hacia ahí."
    ],
    "requirements": [
     "Dominar la bajada rápida.",
     "Una superficie firme que no resbale y calzado deportivo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Saltas tarde y la bola te pilla en el aire.",
+      "fix": "Fíjate en la pala del rival: despega cuando va hacia la bola."
+     },
+     {
+      "wrong": "Saltas alto.",
+      "fix": "Es un rebote pequeño: cuanto más alto, más tardas."
+     },
+     {
+      "wrong": "Caes con las piernas estiradas.",
+      "fix": "Cae ya doblado, listo para empujar."
+     }
+    ],
+    "check": "Al caer ya sabes hacia qué lado sales.",
+    "advance": "Hazlo con señales de otra persona, luego en cada bola de un peloteo.",
+    "on_court": "En cada golpe del rival, también en la red."
+   },
    "media": [
     {
      "file": "split-step/start.webp",
@@ -20778,6 +22043,17 @@
     "channel": "Mejora Tu Padel",
     "lang": "es",
     "reviewed_on": "2026-10-12"
+   },
+   "clip": {
+    "file": "split-step/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20823,9 +22099,11 @@
    ],
    "description": "Flexión en la que empujas tan fuerte que las manos se despegan del suelo.",
    "technique": [
-    "Baja en flexión con el cuerpo recto.",
+    "Empieza con las manos en un banco que no se mueva, con el cuerpo recto y el abdomen firme.",
+    "Baja controlado hasta cerca del apoyo.",
     "Empuja con todo hasta que las manos se despeguen.",
-    "Cae con los codos doblados para amortiguar."
+    "Cae con los codos algo doblados y frena bajando.",
+    "Recolócate antes de repetir."
    ],
    "tips": [
     "Empieza con las manos en un banco.",
@@ -20834,6 +22112,24 @@
    "requirements": [
     "Hacer 15 flexiones seguidas con buena técnica y muñecas sin dolor."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La cadera se hunde o se levanta.",
+      "fix": "Aprieta glúteos y abdomen antes de empujar."
+     },
+     {
+      "wrong": "Caes con los codos rectos.",
+      "fix": "Dóblalos antes de tocar el apoyo."
+     },
+     {
+      "wrong": "Buscas la palmada y pierdes la postura.",
+      "fix": "Olvida la palmada: basta con despegar las manos."
+     }
+    ],
+    "check": "El cuerpo sube y baja en bloque, como una tabla.",
+    "advance": "Baja la altura del apoyo poco a poco hasta hacerla en el suelo."
+   },
    "media": [
     {
      "file": "plyometric-push-up/start.webp",
@@ -20878,6 +22174,17 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "plyometric-push-up/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -20923,9 +22230,11 @@
    ],
    "description": "Lanzas el balón contra la pared desde el pecho, con toda la intención.",
    "technique": [
-    "A un par de metros de la pared, con un pie adelantado y el balón en el pecho.",
-    "Lanza con fuerza, estirando los brazos.",
-    "Recógelo tras el bote y vuelve a colocarte."
+    "A un par de metros de la pared, un pie adelantado y el balón en el pecho.",
+    "Carga un poco el peso en la pierna de atrás.",
+    "Empuja con las piernas y estira los brazos de golpe.",
+    "Suelta a la altura del pecho y deja que vuelva.",
+    "Recógelo con los codos blandos y recolócate."
    ],
    "tips": [
     "Elige un balón que puedas lanzar rápido: si sale lento, pesa demasiado.",
@@ -20935,6 +22244,24 @@
     "Empujar con los brazos sin dolor de hombro ni de muñeca.",
     "Un balón medicinal que rebote poco y una pared firme."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Lanzas solo con los brazos.",
+      "fix": "Empieza empujando el suelo con el pie de atrás."
+     },
+     {
+      "wrong": "Los codos se abren mucho.",
+      "fix": "Llévalos algo por debajo de las manos."
+     },
+     {
+      "wrong": "El balón cae antes de la pared.",
+      "fix": "Usa uno más ligero o acércate."
+     }
+    ],
+    "check": "El balón sale recto y golpea fuerte la pared.",
+    "advance": "Más velocidad antes que más peso; después, lanza con un paso."
+   },
    "media": [
     {
      "file": "medicine-ball-chest-pass/start.webp",
@@ -20978,6 +22305,17 @@
     "channel": "Asciende",
     "lang": "es",
     "reviewed_on": "2026-12-04"
+   },
+   "clip": {
+    "file": "medicine-ball-chest-pass/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -21029,9 +22367,11 @@
    ],
    "description": "De lado a la pared, lanzas el balón girando desde la cadera: el gesto de una derecha o un revés.",
    "technique": [
-    "Colócate de lado a la pared, con el balón junto a la cadera de atrás.",
-    "Gira primero la cadera, luego el tronco, y suelta el balón.",
-    "Recógelo y repite; después cambia de lado."
+    "De lado a la pared, pies anchos y balón junto a la cadera de atrás.",
+    "Carga el peso en la pierna de atrás, con las rodillas dobladas.",
+    "Gira primero la cadera: el talón de atrás se levanta.",
+    "Deja que sigan el tronco y, al final, los brazos.",
+    "Suelta delante del cuerpo, recoge y recolócate."
    ],
    "tips": [
     "El pie de atrás gira y levanta el talón.",
@@ -21041,6 +22381,25 @@
     "Un balón medicinal ligero y una pared firme.",
     "No tener dolor de espalda al girar."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Giras solo con la espalda y los pies clavados.",
+      "fix": "Pivota sobre el pie de atrás hasta que el ombligo mire a la pared."
+     },
+     {
+      "wrong": "Los brazos van por delante de la cadera.",
+      "fix": "Mantén el balón atrás mientras empieza la cadera."
+     },
+     {
+      "wrong": "Te caes hacia la pared.",
+      "fix": "Frena con la pierna de delante, algo doblada."
+     }
+    ],
+    "check": "Notas el empujón en la pierna y el glúteo, no en los brazos ni en la espalda.",
+    "advance": "Más velocidad antes que más peso; después, añade un paso antes de lanzar.",
+    "on_court": "El orden de una derecha o un revés: piernas, cadera, tronco y pala."
+   },
    "media": [
     {
      "file": "medicine-ball-rotational-throw/start.webp",
@@ -21085,6 +22444,17 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-11-09"
+   },
+   "clip": {
+    "file": "medicine-ball-rotational-throw/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -21140,9 +22510,11 @@
    ],
    "description": "Subes el balón por encima de la cabeza y lo estrellas contra el suelo.",
    "technique": [
-    "Sube el balón por encima de la cabeza, estirándote.",
-    "Lánzalo al suelo con todo el cuerpo, delante de los pies.",
-    "Recógelo doblando las rodillas y repite."
+    "Pies a la anchura de los hombros y balón a la altura del pecho.",
+    "Súbelo por encima de la cabeza hasta ponerte de puntillas.",
+    "Lánzalo al suelo con el abdomen y los brazos, soltando el aire.",
+    "Dobla cadera y rodillas al acompañarlo.",
+    "Recógelo con las piernas, no con la espalda."
    ],
    "tips": [
     "Usa un balón que no bote o apártate del rebote.",
@@ -21152,6 +22524,24 @@
     "Un balón medicinal sin rebote.",
     "Subir los brazos por encima de la cabeza sin dolor."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Arqueas la zona lumbar arriba.",
+      "fix": "Costillas abajo y glúteos apretados al estirarte."
+     },
+     {
+      "wrong": "Lo lanzas pegado a los pies.",
+      "fix": "Apunta a un palmo por delante."
+     },
+     {
+      "wrong": "Lo recoges con las piernas rectas.",
+      "fix": "Agáchate como en una sentadilla en cada repetición."
+     }
+    ],
+    "check": "Suena igual de fuerte de la primera a la última.",
+    "advance": "Lánzalo más rápido antes que usar un balón más pesado."
+   },
    "media": [
     {
      "file": "medicine-ball-slam/start.webp",
@@ -21188,11 +22578,22 @@
    ],
    "source": null,
    "tutorial": {
-    "youtube_id": "EsAhU1jHpiQ",
-    "title": "Med Ball Slams (Exercise Library)",
-    "channel": "Horton Barbell",
-    "lang": "en",
-    "reviewed_on": "2026-10-06"
+    "youtube_id": "xIGcuKdvxLw",
+    "title": "BALL SLAM",
+    "channel": "Pablo Pizzurno",
+    "lang": "es",
+    "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "medicine-ball-slam/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -21248,8 +22649,10 @@
    ],
    "description": "Lanzas el balón desde detrás de la cabeza, como un saque de banda.",
    "technique": [
-    "Con un pie adelantado, lleva el balón por detrás de la cabeza.",
-    "Lánzalo hacia la pared pasando el peso adelante.",
+    "Un pie adelantado y el balón por detrás de la cabeza, codos doblados.",
+    "Pasa el peso de la pierna de atrás a la de delante.",
+    "Deja que sigan el tronco y los brazos.",
+    "Suelta por delante de la cabeza, con los brazos altos.",
     "Recógelo y vuelve a colocarte."
    ],
    "tips": [
@@ -21260,6 +22663,25 @@
     "Un balón medicinal ligero y una pared firme.",
     "Hombros sin dolor por encima de la cabeza."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Arqueas mucho la espalda al llevarlo atrás.",
+      "fix": "Lleva atrás el balón, no las costillas."
+     },
+     {
+      "wrong": "Los codos se abren hacia los lados.",
+      "fix": "Mantenlos apuntando hacia delante."
+     },
+     {
+      "wrong": "Lanzas con los pies quietos.",
+      "fix": "Empieza empujando con la pierna de atrás."
+     }
+    ],
+    "check": "El balón va recto a la pared y el hombro no se queja.",
+    "advance": "Más velocidad con el mismo balón; no hace falta pasar de 3 kilos.",
+    "on_court": "La cadena del remate y la bandeja, sin pala."
+   },
    "media": [
     {
      "file": "medicine-ball-overhead-throw/start.webp",
@@ -21303,6 +22725,17 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "clip": {
+    "file": "medicine-ball-overhead-throw/clip.mp4",
+    "credit": {
+     "creator": "Body OS",
+     "source_name": "Body OS",
+     "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/motions.py",
+     "license": "CC BY-SA 4.0",
+     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+     "changes": "Ninguno: animación original del proyecto."
+    }
    }
   },
   {
@@ -21355,6 +22788,25 @@
    "requirements": [
     "Una banda ligera sujeta a la altura del codo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "El codo se separa del cuerpo.",
+      "fix": "Aprieta la toalla: si se cae, baja la tensión."
+     },
+     {
+      "wrong": "Giras el tronco para llegar más lejos.",
+      "fix": "Ombligo al frente y recorrido más corto."
+     },
+     {
+      "wrong": "Doblas la muñeca hacia atrás.",
+      "fix": "Mano y antebrazo se mueven en bloque."
+     }
+    ],
+    "check": "Notas el trabajo detrás del hombro, no en el cuello.",
+    "advance": "Cuando la última salga igual de lenta que la primera, usa una banda algo más dura.",
+    "on_court": "Hombro fuerte para bandejas, víboras y remates."
+   },
    "media": [
     {
      "file": "band-external-rotation/start.webp",
@@ -21456,6 +22908,25 @@
    "requirements": [
     "Un banco o el suelo."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Encoges los hombros hacia las orejas.",
+      "fix": "Baja los omóplatos hacia los bolsillos antes de subir."
+     },
+     {
+      "wrong": "Arqueas la espalda para subir más.",
+      "fix": "Aprieta los glúteos y sube solo los brazos."
+     },
+     {
+      "wrong": "Subes con impulso.",
+      "fix": "Para un segundo arriba."
+     }
+    ],
+    "check": "Notas la parte media de la espalda, no el cuello.",
+    "advance": "Cuando pares arriba en todas, añade un kilo por mano, no más.",
+    "on_court": "Omóplatos que acompañan al hombro en las bolas altas."
+   },
    "media": [
     {
      "file": "prone-y-raise/single.webp",
@@ -21617,9 +23088,10 @@
    ],
    "description": "Puente de glúteo con todo el peso en una pierna.",
    "technique": [
-    "Boca arriba, con un pie apoyado y la otra pierna estirada.",
+    "Boca arriba, un pie apoyado cerca de la cadera y la otra pierna estirada.",
+    "Mete un poco la pelvis para no arquear la espalda.",
     "Empuja con el talón hasta alinear rodilla, cadera y hombro.",
-    "Baja despacio sin que caiga la cadera de un lado."
+    "Aguanta un segundo arriba y baja despacio."
    ],
    "tips": [
     "Si se te sube el isquio, acerca más el pie a la cadera."
@@ -21627,6 +23099,24 @@
    "requirements": [
     "Hacer el puente a dos piernas con control."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "La cadera cae hacia un lado.",
+      "fix": "Sube menos, con los dos lados de la pelvis a la par."
+     },
+     {
+      "wrong": "Subes arqueando la espalda.",
+      "fix": "Costillas abajo: el movimiento sale del glúteo."
+     },
+     {
+      "wrong": "Se te sube el isquio.",
+      "fix": "Acerca el pie a la cadera y empuja con el talón."
+     }
+    ],
+    "check": "Notas el glúteo del lado apoyado, no la zona lumbar.",
+    "advance": "Cuando las dos piernas te cuesten lo mismo, aguanta más arriba. Después, prueba el hip thrust, primero a dos piernas."
+   },
    "media": [
     {
      "file": "single-leg-glute-bridge/start.webp",
@@ -21839,9 +23329,10 @@
    ],
    "description": "Zancada sin mover los pies: subes y bajas en el sitio.",
    "technique": [
-    "Da un paso largo y quédate ahí, con el talón de atrás levantado.",
+    "Da un paso largo y quédate ahí, con los pies en dos raíles y el talón de atrás levantado.",
     "Baja recto hasta casi tocar el suelo con la rodilla de atrás.",
-    "Empuja con el pie de delante para subir."
+    "Mantén el pie de delante entero en el suelo.",
+    "Empuja con ese pie para subir."
    ],
    "tips": [
     "Pies en dos raíles, no en una cuerda: más anchos, más equilibrio."
@@ -21849,6 +23340,25 @@
    "requirements": [
     "Hacer una sentadilla sin dolor de rodilla."
    ],
+   "coaching": {
+    "mistakes": [
+     {
+      "wrong": "Los pies quedan en línea y te tambaleas.",
+      "fix": "Sepáralos a la anchura de la cadera."
+     },
+     {
+      "wrong": "Te vas hacia delante en vez de bajar.",
+      "fix": "Piensa en un ascensor: arriba y abajo."
+     },
+     {
+      "wrong": "La rodilla se mete hacia dentro.",
+      "fix": "Guíala hacia el segundo dedo del pie."
+     }
+    ],
+    "check": "Bajas y subes por la misma línea, sin mover los pies.",
+    "advance": "Añade mancuernas o pasa a la sentadilla búlgara.",
+    "on_court": "La base de la zancada para las bolas bajas."
+   },
    "media": [
     {
      "file": "split-squat/start.webp",
