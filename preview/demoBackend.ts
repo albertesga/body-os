@@ -9,6 +9,7 @@ import type { ReportMeta } from "../src/ipc/bindings/ReportMeta";
 import { dashboard, musclePerformance } from "../src/test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../src/test/fixtures";
 import { mockFoodState, NEEDS_SETUP } from "../src/test/foodFixtures";
+import { LEARN_NEEDS_SETUP, mockLearnState } from "../src/test/learnFixtures";
 import { completedSummary, GOAL_CATALOG, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../src/test/goalsFixtures";
 import { mockPlanState } from "../src/test/planFixtures";
 import { ALL_RECS, SETTINGS, view } from "../src/test/recommendations";
@@ -63,7 +64,7 @@ const DEMO_MARKS = [
   byHand(3, "front-plank", "2026-12-02", null, null, 90),
 ];
 
-export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; food?: "off" | "adopt" };
+export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt" };
 
 export function installDemoBackend(opts: DemoOptions = {}) {
   const plan = mockPlanState({ withPlan: !opts.empty, today: "2026-12-10" });
@@ -78,6 +79,21 @@ export function installDemoBackend(opts: DemoOptions = {}) {
   );
   if (!opts.empty)
     plan.handlers.add_calendar_entry!({ entry: { date: day(5), kind: "sport", routine_id: null, title: "Pádel", planned_duration_s: 5400, note: null } });
+  const learn = mockLearnState(
+    opts.learn || opts.empty
+      ? { state: { ...LEARN_NEEDS_SETUP, adoptable: opts.learn === "adopt" } }
+      : {
+          pending: ["en-15-food", "en-16-home-routine", "hi-02-05"],
+          blocks: [
+            { date: day(0), domain_id: "english", start_min: 1155, status: "done" },
+            { date: day(1), domain_id: "rhetoric", start_min: 1110, status: "done" },
+            { date: day(2), domain_id: "history", start_min: 1200, status: "skipped" },
+            { date: day(3), domain_id: "english", start_min: 1200 },
+            { date: day(4), domain_id: "history", start_min: 1050, duration_min: 20 },
+            { date: day(5), domain_id: null, title: "Vídeo de Roma", duration_min: 45 },
+          ],
+        },
+  );
   const firstSession = plan.state.entries[0]?.id ?? null;
   const week = mockWeekState(
     plan,
@@ -85,14 +101,12 @@ export function installDemoBackend(opts: DemoOptions = {}) {
       ? []
       : [
           { date: day(0), start_min: 1080, duration_min: 60, theme_id: 1, title: null, calendar_entry_id: firstSession },
-          { date: day(1), start_min: 1110, duration_min: 30, title: "Inglés" },
-          { date: day(2), start_min: 1200, duration_min: 15, title: "Repasar tarjetas" },
           { date: day(4), start_min: 1110, duration_min: 90, theme_id: 4, title: "Tarde de juegos" },
-          { date: day(4), start_min: 1170, duration_min: 60, title: "Historia con vídeo" },
           { date: day(6), start_min: 660, duration_min: 75, theme_id: 2, title: "Cocinar para tres días" },
           { date: day(3), start_min: 1110, duration_min: 60, theme_id: 1, title: null, calendar_entry_id: plan.state.entries.find((e) => e.date === day(3))?.id ?? null },
         ],
     food,
+    learn,
   );
   week.state.themes[2]!.weekly_goal_min = 180;
   const workout = mockWorkoutState();
@@ -116,6 +130,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     ...plan.handlers,
     ...week.handlers,
     ...food.handlers,
+    ...learn.handlers,
     ...h,
     ...mockMarks(opts.empty ? {} : { workouts: DEMO_WORKOUTS, marks: DEMO_MARKS }).handlers,
     get_dashboard: () => {
