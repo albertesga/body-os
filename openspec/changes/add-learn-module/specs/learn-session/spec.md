@@ -21,7 +21,8 @@ nuevas que permitan los límites diarios.
 ### Requirement: Cuatro pasos
 La sesión SHALL recorrer Conoce, Reconoce, Recuerda y Usa, omitiendo los que no tengan material. La respuesta MUST
 estar oculta hasta que el usuario lo intente o diga que no lo sabe. Una tarjeta SHALL preguntarse como máximo dos
-veces puntuadas y lo fallado SHALL volver una vez al final como práctica.
+veces puntuadas y lo fallado SHALL volver una vez al final como práctica;
+en Emparejar, la pareja fallada se reintenta en el momento.
 
 #### Scenario: Solo repasos
 - **WHEN** no quedan tarjetas nuevas

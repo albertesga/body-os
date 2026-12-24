@@ -40,8 +40,8 @@ historial del usuario; que la segunda parte llegue sin rehacer nada.
     traen las escenas ilustradas de Learn OS.
 11. **Documentales.** YouTube no se reproduce dentro de `tauri://localhost` (error 153), así que se usa la página
     local de los tutoriales (`tutorials.rs`), que solo conoce identificadores de vídeos incluidos en la app. La
-    pantalla manda la clave del documental, nunca una dirección. Sin «Vídeos de internet», se ve la lista y no se
-    conecta a nada.
+    pantalla manda la clave del documental, nunca una dirección. Sin «Vídeos de internet», se ve la lista y
+    ningún vídeo se carga ni se abre. La ficha de FilmAffinity es un enlace que abre el navegador solo al pulsarlo.
 12. **Voz.** `speechSynthesis` con voces inglesas instaladas (`localService`); sin ellas, los formatos de audio se
     ocultan y se explica cómo añadirlas. No sale texto del equipo.
 13. **Copiar los datos de Learn OS** con las mismas defensas que Comida: solo lectura, `VACUUM INTO` a un temporal,
