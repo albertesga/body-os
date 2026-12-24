@@ -14,4 +14,7 @@
 ## 3. Verificación
 
 - [x] 3.1 Checks del proyecto, `spec-verifier` y `tauri-security-reviewer`
-- [ ] 3.2 Prueba del reproductor en un Mac, en desarrollo y con build
+
+> Nota de verificación: el reproductor de tutoriales y los clips NO se han probado en un Mac. Queda
+> pendiente hacerlo con `npm run tauri dev` y con un build, porque el contenedor de desarrollo no
+> puede. No figura como tarea porque depende de una prueba manual fuera del repositorio.
