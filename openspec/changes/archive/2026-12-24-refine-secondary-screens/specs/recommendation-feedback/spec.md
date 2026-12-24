@@ -1,5 +1,18 @@
 ## MODIFIED Requirements
 
+### Requirement: Visibilidad tras decidir
+Una recomendación aceptada SHALL volver a mostrarse solo si cambian los datos que la
+justifican; una ignorada, si cambian sus datos o pasan `ignore_days` días (14 por defecto,
+criterio de producto); una descartada, solo si el usuario la restaura desde el historial.
+
+#### Scenario: Ignorada y nuevos datos
+- **WHEN** el usuario ignora un estancamiento y después registra otra sesión sin mejora
+- **THEN** la recomendación vuelve a aparecer con la nueva sesión
+
+#### Scenario: Restaurar
+- **WHEN** el usuario restaura una recomendación descartada que sigue activa
+- **THEN** vuelve a mostrarse en Consejos
+
 ### Requirement: Aceptar, ignorar o descartar
 El usuario SHALL poder aceptar ("Lo tendré en cuenta"), ignorar ("Ahora no") o descartar ("No me
 sirve") cada consejo; al descartar puede elegir un motivo (no aplica, incorrecta, ya lo sabía,

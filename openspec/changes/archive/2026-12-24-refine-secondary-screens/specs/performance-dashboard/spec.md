@@ -21,7 +21,7 @@ registros guardados; sin datos, cada sección MUST decirlo o no mostrarse, sin v
 
 #### Scenario: Primer consejo
 - **WHEN** hay consejos activos
-- **THEN** Progreso muestra la frase del primero con su ilustración y abre Consejos al pulsarlo; sin consejos, no ocupa espacio
+- **THEN** Progreso muestra la frase del primero con su ilustración, sus advertencias y "No es un diagnóstico médico", y abre Consejos al pulsarlo; sin consejos, no ocupa espacio
 
 ### Requirement: Claridad con muchas métricas
 Cada panel SHALL mostrar primero las métricas con datos como tarjetas compactas con mini

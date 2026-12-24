@@ -44,7 +44,8 @@ Ninguna.
 - `exercise-library`: "En tu plan" al principio de la galería.
 
 ## Impact
-Solo frontend (`src/`). Sin cambios de base de datos, comandos, permisos, CSP ni dependencias. Los
+Frontend (`src/`) y un clip ya incluido (`conventional-deadlift`), regenerado con el color de su zona
+desde la misma fuente. Sin cambios de base de datos, comandos, permisos, CSP ni dependencias. Los
 datos guardados y los cálculos en Rust no cambian.
 
 ## Fuera de alcance

@@ -17,6 +17,7 @@ import { zoneOf } from "../../shared/zones";
 import { ExerciseLayer } from "../exercises/ExerciseLayer";
 import { remainingText } from "../goals/labels";
 import { goalVisual, mainGoal } from "../goals/visual";
+import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { detectedText } from "../recommendations/labels";
 import { doseText, routineZone, todayState, weekSessions, whenText } from "./session";
 
@@ -293,6 +294,7 @@ export function TodayScreen(props: {
           <section aria-label="Consejo">
             <h2>Un consejo</h2>
             <p>{detectedText(first, active?.unit ?? "kg")}</p>
+            <AdviceWarning rule={first.rule.id} />
             <button type="button" className="btn" onClick={props.onOpenAdvice}>
               {advice.data!.items.length > 1 ? `Ver los ${advice.data!.items.length} consejos` : "Ver qué puedes hacer"}
             </button>

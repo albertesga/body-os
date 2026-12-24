@@ -179,6 +179,14 @@ describe("DashboardScreen", () => {
     expect(legend).toHaveTextContent("no tamaño ni activación muscular");
   });
 
+  it("lists in plain sight only the states present in the map", async () => {
+    const view = dashboard();
+    const regions = view.regions.map((r, i) => ({ ...r, activity: i === 0 ? ("trained" as const) : ("unselected" as const), trend: null }));
+    await setup({ ...view, regions });
+    const legend = screen.getByRole("note", { name: "Leyenda de rendimiento" });
+    expect([...legend.querySelectorAll(":scope > .legend-item")].map((e) => e.textContent!.trim())).toEqual(["Sin seleccionar", "Entrenado"]);
+  });
+
   it("clicking a muscle shows its exercises, volume, history, assessment and targets", async () => {
     const { user, backend } = await setup();
     await user.click(within(map()).getByRole("checkbox", { name: /Pectoral mayor|Pectoral inferior|Pectoral medio/ }));

@@ -4,7 +4,7 @@ import { EXERCISES } from "../test/fixtures";
 import { artUrls, ExerciseArt } from "./ExerciseArt";
 import { BodyFigure } from "./BodyFigure";
 import { LoadedBar } from "./LoadedBar";
-import { CATEGORY_PICTURE, EQUIPMENT_PICTURE, GOAL_PICTURE, METRIC_PICTURE, pictureOf } from "./pictures";
+import { CATEGORY_PICTURE, EQUIPMENT_PICTURE, GOAL_PICTURE, METRIC_PICTURE, metricPicture, pictureOf } from "./pictures";
 
 const byId = (id: string) => EXERCISES.exercises.find((e) => e.id === id)!;
 
@@ -42,11 +42,17 @@ describe("LoadedBar", () => {
 describe("pictures", () => {
   it("only uses exercises that exist and have an illustration", () => {
     const map = new Map(EXERCISES.exercises.map((e) => [e.id, e]));
-    for (const id of [GOAL_PICTURE, EQUIPMENT_PICTURE, CATEGORY_PICTURE, METRIC_PICTURE].flatMap((m) => Object.values(m))) {
+    for (const id of [GOAL_PICTURE, EQUIPMENT_PICTURE, CATEGORY_PICTURE, METRIC_PICTURE].flatMap((m) => Object.values<string | null>(m)).filter((x) => x !== null)) {
       const { exercise } = pictureOf([id], map);
       expect(exercise?.id, id).toBe(id);
       expect(artUrls(exercise!), id).not.toHaveLength(0);
     }
+  });
+
+  it("draws no exercise for a test at rest or walking", () => {
+    const map = new Map(EXERCISES.exercises.map((e) => [e.id, e]));
+    for (const id of ["resting-heart-rate", "six-minute-walk"]) expect(metricPicture(id, "cardio", map).exercise, id).toBeUndefined();
+    expect(metricPicture("pull-up-max-reps", "strength-endurance", map).exercise?.id).toBe("pull-up");
   });
 
   it("falls back to no picture without a library", () => {

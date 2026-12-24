@@ -8,7 +8,12 @@ import { zoneOf } from "../../shared/zones";
 /** The summary names its exercises, so they are looked up by name. */
 export const byName = (exercises: Exercise[]): ReadonlyMap<string, Exercise> => new Map(exercises.map((e) => [e.name.es, e]));
 
-const day = (utc: string) => new Date(utc).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+/** The year only when it is not the current one. */
+function day(utc: string): string {
+  const d = new Date(utc);
+  const year = d.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year });
+}
 
 export function workoutFacts(w: Pick<WorkoutSummary, "completed_sets" | "duration_s">): string {
   const sets = `${w.completed_sets} ${w.completed_sets === 1 ? "serie" : "series"}`;
@@ -16,12 +21,12 @@ export function workoutFacts(w: Pick<WorkoutSummary, "completed_sets" | "duratio
   return min > 0 ? `${sets}, ${min} min` : sets;
 }
 
-export function WorkoutTile(props: { workout: WorkoutSummary; exercises: ReadonlyMap<string, Exercise>; label?: string; onOpen: () => void }) {
+export function WorkoutTile(props: { workout: WorkoutSummary; exercises: ReadonlyMap<string, Exercise>; onOpen: () => void }) {
   const { workout: w } = props;
   const first = w.exercises[0];
   const e = first === undefined ? undefined : props.exercises.get(first);
   return (
-    <button type="button" className="tile workout-tile" data-zone={e ? zoneOf(e) : undefined} aria-label={props.label} onClick={props.onOpen}>
+    <button type="button" className="tile workout-tile" data-zone={e ? zoneOf(e) : undefined} onClick={props.onOpen}>
       {first !== undefined && <ExerciseArt exercise={e ?? { name: { es: first, en: first } }} decorative />}
       <span className="tile-name">{sessionName(w.title)}</span>
       <span>{day(w.started_at)}</span>

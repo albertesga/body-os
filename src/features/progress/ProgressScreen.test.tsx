@@ -5,7 +5,7 @@ import type { DashboardView } from "../../ipc/bindings/DashboardView";
 import type { RuleRecommendation } from "../../ipc/bindings/RuleRecommendation";
 import { card, dashboard, regions } from "../../test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../../test/fixtures";
-import { STAGNATION, view } from "../../test/recommendations";
+import { SIDES, STAGNATION, view } from "../../test/recommendations";
 import { mockWorkoutState } from "../../test/workoutFixtures";
 import { lifts, ProgressScreen, trendSentence, type Lift } from "./ProgressScreen";
 
@@ -57,9 +57,9 @@ describe("ProgressScreen", () => {
       data: { ...dashboard(), regions: regions({ "pectoralis-major-clavicular": { activity: "trained" }, quadriceps: { activity: "selected-untrained" } }).map((r) => (["pectoralis-major-clavicular", "quadriceps"].includes(r.region_id) ? r : { ...r, activity: "unselected" as const })) },
     });
     const body = await screen.findByRole("region", { name: "Tu cuerpo" });
-    expect(within(body).getByRole("button", { name: "Abrir el mapa de mi cuerpo" })).toBeInTheDocument();
+    expect(within(body).getByRole("button", { name: /^Abrir el mapa de mi cuerpo\. En color: pectoral/ })).toBeInTheDocument();
     expect([...body.querySelectorAll("[data-zone]")].map((x) => x.getAttribute("data-zone"))).toEqual(["push"]);
-    expect(within(body).getByText("Elegidos y aún sin entrenar: cuádriceps.")).toBeInTheDocument();
+    expect(within(body).getByText("Elegidos, sin ejercicios que los trabajen como principales en estos 3 meses: cuádriceps.")).toBeInTheDocument();
     expect(body).not.toHaveTextContent(/%|\d+ de \d+/);
     await user.click(within(body).getByRole("button"));
     expect(on.onOpen).toHaveBeenLastCalledWith("body");
@@ -70,8 +70,14 @@ describe("ProgressScreen", () => {
     const advice = await screen.findByRole("region", { name: "Un consejo para ti" });
     expect(advice).toHaveTextContent("Press de banca con barra: 3 semanas sin mejorar tu marca");
     expect(advice.querySelector('[data-zone="push"] .art-frame')).toBeInTheDocument();
+    expect(advice).toHaveTextContent("No es un diagnóstico médico. No se ha cambiado nada de tu plan.");
     await user.click(within(advice).getByRole("button"));
     expect(on.onOpen).toHaveBeenLastCalledWith("recommendations");
+  });
+
+  it("keeps the referral of an advice about sides in plain sight", async () => {
+    setup({ advice: [SIDES] });
+    expect(await screen.findByRole("region", { name: "Un consejo para ti" })).toHaveTextContent(/si hay dolor o molestias, consulta a un profesional sanitario/);
   });
 
   it("without data draws no chart and says when it will appear", async () => {

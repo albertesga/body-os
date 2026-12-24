@@ -165,6 +165,23 @@ describe("ReportsScreen", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
+  it("still lets the user open, delete or generate another report when the last one cannot be read", async () => {
+    const { user } = setup(
+      {
+        get_report: (a) => {
+          if (a.reportId === 1) throw { kind: "unavailable", message: "No se ha podido leer el informe.", field: null };
+          return ANNUAL;
+        },
+      },
+      { 1: { ...MONTHLY, generated_at: "2026-12-01T08:00:00Z" }, 2: { ...ANNUAL, generated_at: "2026-11-01T08:00:00Z" } },
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido leer el informe.");
+    expect(screen.getByRole("button", { name: "Generar informe mensual" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Borrar informe mensual de noviembre de 2026" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Informe anual · 2026/ }));
+    expect(await screen.findByRole("heading", { level: 1, name: "2026" })).toBeInTheDocument();
+  });
+
   it("shows backend errors", async () => {
     const { user } = setup({
       generate_monthly_report: () => {

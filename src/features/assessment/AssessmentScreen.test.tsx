@@ -212,6 +212,7 @@ describe("AssessmentScreen", () => {
     const weight = within(own).getByRole("button", { name: /^Peso/ });
     expect(weight).toHaveTextContent(/kg/);
     expect(weight).toHaveTextContent(/2026/);
+    for (const m of within(own).getAllByRole("button")) expect(m).toHaveTextContent(/Validada|Estimación|Personal/);
     // Training estimates are not measures.
     expect(within(own).queryByRole("button", { name: /Press de banca con barra/ })).not.toBeInTheDocument();
     await user.click(weight);
@@ -227,6 +228,8 @@ describe("AssessmentScreen", () => {
     for (const name of ["Salto con contramovimiento (CMJ)", "Squat jump (SJ)", "Salto horizontal a pies juntos", "Salto unipodal a distancia", "Salto lateral unipodal", "Lanzamiento de balón medicinal"])
       expect(within(power).getByText(name)).toBeInTheDocument();
     expect(within(power).getByRole("button", { name: /^Squat jump/ })).toHaveTextContent("Validada");
+    expect(screen.getByText(/Los dibujos orientan, no muestran la prueba/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "‹ Todas las categorías" }));
     await user.click(screen.getByRole("button", { name: /^Equilibrio y coordinación/ }));
     expect(within(screen.getByRole("region", { name: "Equilibrio y coordinación" })).getByRole("button", { name: "Crear métrica propia" })).toBeInTheDocument();

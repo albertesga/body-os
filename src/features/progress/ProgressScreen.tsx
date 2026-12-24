@@ -24,6 +24,7 @@ import { muscleLabel } from "../exercises/labels";
 import { ProgressChart } from "../history/ProgressChart";
 import { HistoryScreen } from "../history/HistoryScreen";
 import { byName, WorkoutTile } from "../history/WorkoutTile";
+import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { adviceTitle, detectedText } from "../recommendations/labels";
 import type { Navigate } from "../recommendations/RecommendationCard";
 import { RecommendationsScreen } from "../recommendations/RecommendationsScreen";
@@ -104,14 +105,15 @@ function BodyPanel(props: { regions: RegionStatus[]; onOpen: () => void }) {
   const active = props.regions.filter((r) => r.activity === "trained" || r.activity === "assessed");
   const waiting = [...new Set(props.regions.filter((r) => r.activity === "selected-untrained").map((r) => muscleLabel(r.muscle_id).toLowerCase()))];
   const names = [...new Set(active.map((r) => muscleLabel(r.muscle_id).toLowerCase()))];
+  const figure = names.length > 0 ? `En color: ${listed(names)}` : "Ningún músculo en color todavía";
   return (
     <section className="body-panel" aria-labelledby="body-title">
       <h2 id="body-title">Tu cuerpo</h2>
-      <button type="button" className="body-button" aria-label="Abrir el mapa de mi cuerpo" onClick={props.onOpen}>
-        <BodyFigure painted={active} idle={props.regions} label={names.length > 0 ? `En color: ${listed(names)}` : "Ningún músculo en color todavía"} />
+      <button type="button" className="body-button" aria-label={`Abrir el mapa de mi cuerpo. ${figure}.`} onClick={props.onOpen}>
+        <BodyFigure painted={active} idle={props.regions} label={figure} />
       </button>
       <p>{active.length > 0 ? "En color, lo que has entrenado o medido en estos 3 meses." : "Se irá coloreando con lo que entrenes."}</p>
-      {waiting.length > 0 && <p>Elegidos y aún sin entrenar: {listed(waiting)}.</p>}
+      {waiting.length > 0 && <p>Elegidos, sin ejercicios que los trabajen como principales en estos 3 meses: {listed(waiting)}.</p>}
     </section>
   );
 }
@@ -208,6 +210,7 @@ function Summary(props: { today: string; onOpen: (v: ProgressView) => void; onOp
             <section aria-labelledby="advice-title">
               <h2 id="advice-title">Un consejo para ti</h2>
               <AdviceButton rec={first} look={lookOf(first)} text={detectedText(first, settings.data?.weight_unit ?? "kg")} onOpen={() => props.onOpen("recommendations")} />
+              <AdviceWarning rule={first.rule.id} />
             </section>
           )}
           {history.error && (

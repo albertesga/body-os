@@ -69,6 +69,8 @@ export function ReportsScreen(props: { today: string }) {
   const [year, setYear] = useState(() => Number(props.today.slice(0, 4)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  // The last report could not be opened by itself: the rest of the screen still works.
+  const [unreadable, setUnreadable] = useState(false);
   const [notice, setNotice] = useState<string>();
   const maxMonth = props.today.slice(0, 7);
   const maxYear = Number(props.today.slice(0, 4));
@@ -88,6 +90,7 @@ export function ReportsScreen(props: { today: string }) {
       const r = await api.getReport(id);
       setCurrent({ ...r, id });
     } catch (e) {
+      setUnreadable(true);
       setError(errorMessage(e));
     }
   }, []);
@@ -190,6 +193,17 @@ export function ReportsScreen(props: { today: string }) {
     </section>
   );
 
+  const saved = (
+    <section aria-label="Informes guardados">
+      <h3>Guardados</h3>
+      <ul className="report-list">
+        {list?.map((m) => (
+          <ReportRow key={m.id} m={m} open={current?.id === m.id} onOpen={() => void open(m.id)} onDelete={() => remove(m.id)} />
+        ))}
+      </ul>
+    </section>
+  );
+
   return (
     <main className="reports-main">
       {error && (
@@ -226,25 +240,28 @@ export function ReportsScreen(props: { today: string }) {
           </Fold>
           <Fold summary="Otros periodos">
             {generateForm}
-            <section aria-label="Informes guardados">
-              <h3>Guardados</h3>
-              <ul className="report-list">
-                {list?.map((m) => (
-                  <ReportRow key={m.id} m={m} open={current.id === m.id} onOpen={() => void open(m.id)} onDelete={() => remove(m.id)} />
-                ))}
-              </ul>
-            </section>
+            {saved}
           </Fold>
         </>
       ) : (
         <>
           <h1>Informes</h1>
           {!list ? (
-            !error && <p className="loading">Cargando…</p>
+            error ? (
+              generateForm
+            ) : (
+              <p className="loading">Cargando…</p>
+            )
           ) : list.length === 0 ? (
             <>
               <EmptyState title="Tu mes, en un vistazo">Aún no has generado ningún informe. Elige un periodo: verás qué has entrenado, qué ha cambiado y qué falta por medir.</EmptyState>
               {generateForm}
+            </>
+          ) : unreadable ? (
+            <>
+              <p>Abre otro informe guardado o genera uno nuevo.</p>
+              {generateForm}
+              {saved}
             </>
           ) : (
             <p className="loading">Abriendo el último informe…</p>

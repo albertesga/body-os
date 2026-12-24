@@ -1,5 +1,18 @@
 ## MODIFIED Requirements
 
+### Requirement: Mapa SVG interactivo con dos vistas
+El mapa ("Mi cuerpo", en Progreso) SHALL mostrar el cuerpo como SVG vectorial en el área central, con
+vista anterior y posterior conmutables y transición suave. Cada región MUST ser un
+elemento interactivo propio, no una imagen estática.
+
+#### Scenario: Cambio de vista
+- **WHEN** el usuario pulsa "Detrás"
+- **THEN** se muestra la vista posterior con sus regiones interactivas y la selección se mantiene
+
+#### Scenario: Región bilateral
+- **WHEN** el usuario selecciona el bíceps en el brazo izquierdo
+- **THEN** ambos bíceps aparecen seleccionados, porque la región es una sola
+
 ### Requirement: Capa de rendimiento
 El mapa SHALL ofrecer una capa de rendimiento, activa por defecto en Progreso, con el estado de
 actividad de cada región como relleno y la tendencia de fuerza como trama e icono. La leyenda

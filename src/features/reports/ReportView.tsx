@@ -234,15 +234,19 @@ function GoalItem(props: { g: GoalRow; wu: WeightUnit }) {
   );
 }
 
+/** Best marks no larger than the error of their test. */
+const withinError = (r: Report) => r.records.filter((x) => x.assessed.status === "possibly-not-significant").length;
+
 /** The report in one look: what was done and which muscles, from the same snapshot. */
 function Glance(props: { r: Report }) {
   const { summary, regions } = props.r;
+  const within = withinError(props.r);
   const active = regions.filter((x) => x.activity === "trained" || x.activity === "assessed");
   const facts: [number | string, string][] = [
     [summary.training.sessions, summary.training.sessions === 1 ? "entrenamiento" : "entrenamientos"],
     [durationText(summary.training.duration_s), "de tiempo registrado"],
     [summary.training.working_sets, summary.training.working_sets === 1 ? "serie de trabajo" : "series de trabajo"],
-    [summary.records, summary.records === 1 ? "marca personal" : "marcas personales"],
+    [summary.records, `${summary.records === 1 ? "marca personal" : "marcas personales"}${within > 0 ? ` (${within} dentro del error de medición)` : ""}`],
   ];
   return (
     <section className="report-glance" aria-label="Un vistazo">
@@ -271,7 +275,7 @@ export function ReportView(props: { report: Report }) {
   const wu = r.weight_unit;
   const sections: { id: string; title: string; body: ReactNode }[] = [];
   const t = r.summary.training;
-  const within = r.records.filter((x) => x.assessed.status === "possibly-not-significant").length;
+  const within = withinError(r);
   sections.push({
     id: "summary",
     title: annual ? "Resumen del año" : "Resumen del mes",

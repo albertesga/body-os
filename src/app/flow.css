@@ -451,3 +451,5 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
 /* --- Exercises of the plan first --- */
 .library-page .ex-group { margin: 0; font-size: 1.3rem; }
 .library-page .ex-group + .ex-list { margin-bottom: 32px; }
+.phase-support .btn-text { padding: 4px 0; text-align: left; }
+.measure .tile > .art-name + .tile-name { font-size: 1.2rem; }

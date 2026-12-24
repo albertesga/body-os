@@ -19,4 +19,4 @@
 
 ## 4. Verificación
 
-- [ ] 4.1 `validate --strict`, typecheck, lint, tests, capturas a 900 y 1440 px, y `spec-verifier`
+- [x] 4.1 `validate --strict`, typecheck, lint, tests, capturas a 900 y 1440 px, y `spec-verifier`

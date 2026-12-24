@@ -1,5 +1,18 @@
 ## MODIFIED Requirements
 
+### Requirement: Estados vacíos con siguiente paso
+Las pantallas sin datos (Informes sin informes guardados, Objetivos sin objetivos, Historial sin
+entrenamientos, Consejos sin consejos activos) SHALL explicar qué falta y,
+cuando exista, ofrecer una acción que solo navega o abre un formulario, sin crear datos.
+
+#### Scenario: Historial vacío
+- **WHEN** no hay entrenamientos registrados
+- **THEN** el historial dice que todavía no hay entrenamientos y ofrece ir a la sesión de hoy
+
+#### Scenario: Objetivos vacíos
+- **WHEN** no hay objetivos
+- **THEN** la pantalla dice que elija un reto, muestra el catálogo y ofrece crear uno a medida
+
 ### Requirement: Navegación principal de cinco destinos
 La app SHALL mostrar en una barra lateral cinco destinos (Hoy, Plan, Ejercicios, Objetivos y
 Progreso) y Ajustes al pie, con el destino actual marcado con `aria-current="page"` y todos

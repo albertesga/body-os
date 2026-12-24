@@ -63,7 +63,7 @@ export function SummaryPanel(props: { summary: Summary; cards: Cards; onOpen: (k
         <section className="summary-list" aria-label="Objetivos cerca">
           <h3>Qué objetivos están cerca</h3>
           {s.targets_near.length === 0 ? (
-            <p className="muted small">Ningún objetivo al 80 % o más del camino.</p>
+            <p className="muted small">Ningún objetivo al 80 % o más del camino (umbral de la app, sin referencia).</p>
           ) : (
             <ul>
               {s.targets_near.map((t) => (

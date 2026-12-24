@@ -22,3 +22,7 @@ recalculados.
 #### Scenario: Informe largo
 - **WHEN** se abre un informe mensual
 - **THEN** se ven el vistazo y los nombres de las secciones plegadas, y "Desplegar todo" las muestra completas
+
+#### Scenario: Último informe ilegible
+- **WHEN** el último informe guardado no se puede leer
+- **THEN** la pantalla muestra el error y permite abrir otro, borrarlo o generar uno nuevo

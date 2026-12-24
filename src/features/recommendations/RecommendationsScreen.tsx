@@ -5,6 +5,7 @@ import type { RuleRecommendation } from "../../ipc/bindings/RuleRecommendation";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import { Fold } from "../../shared/Fold";
 import type { ById } from "../../shared/pictures";
+import { useHeadingFocus } from "../../shared/useHeadingFocus";
 import { fmtDay } from "../dashboard/labels";
 import { FeedbackPanel } from "./FeedbackPanel";
 import { type Decide, type Navigate, OptionList, RecommendationCard } from "./RecommendationCard";
@@ -29,6 +30,7 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
   const [busy, setBusy] = useState(false);
   const [accepted, setAccepted] = useState<RuleRecommendation | null>(null);
   const [byId, setById] = useState<ById>(NO_EXERCISES);
+  const title = useHeadingFocus(tab);
   const lookOf = useAdviceLook(view?.items ?? NO_ITEMS, byId, props.today);
 
   const load = useCallback(() => {
@@ -67,7 +69,9 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
 
   return (
     <main className="recs">
-      <h1>Consejos</h1>
+      <h1 ref={title} tabIndex={-1}>
+        Consejos
+      </h1>
       <p className="muted">Salen de tus datos con reglas fijas, en este equipo y sin IA. Tú decides si cambias algo.</p>
       {error && (
         <p className="banner banner-error" role="alert">
@@ -105,7 +109,9 @@ export function RecommendationsScreen(props: { today: string; onNavigate: Naviga
             <EmptyState title={EMPTY_TEXT}>
               {view.coverage.some((c) => c.status === "missing-data")
                 ? "Faltan datos para comprobarlo todo: entrena y mídete, y aquí verás qué conviene revisar."
-                : "Hemos comprobado tus datos y no hay nada que revisar."}
+                : view.hidden > 0
+                  ? `No hay consejos nuevos. ${plural(view.hidden, "consejo queda oculto", "consejos quedan ocultos")} por tus decisiones.`
+                  : "Ninguna regla detecta nada con tus datos actuales. No es una valoración de tu salud."}
             </EmptyState>
           ) : (
             <div className="rec-list">

@@ -223,13 +223,13 @@ export function adviceTitle(r: RuleRecommendation): string {
     case "volume-deficit":
       return `${name}: menos series de las ${r.evidence.reference === "target" ? "que te propusiste" : "planificadas"}`;
     case "recovery-decline":
-      return "Varias medidas empeoran a la vez";
+      return "Varias medidas han empeorado en sus últimos registros";
     case "side-difference":
       return `${name}: diferencia entre lados`;
     case "goal-stalled":
       return `${name}: ${weeks("goal_stall_weeks")} sin avances`;
     case "power-decline":
-      return `${name}: medidas a la baja`;
+      return `${name}: medidas que empeoran`;
   }
 }
 

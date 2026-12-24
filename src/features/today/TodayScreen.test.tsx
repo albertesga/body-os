@@ -118,6 +118,7 @@ describe("TodayScreen", () => {
     const advice = await screen.findByRole("region", { name: "Consejo" });
     // The first one of the list, which Rust sorts by priority.
     expect(advice).toHaveTextContent(detectedText(ALL_RECS[0]!, "kg"));
+    expect(advice).toHaveTextContent("No es un diagnóstico médico.");
     await user.click(within(advice).getByRole("button", { name: `Ver los ${ALL_RECS.length} consejos` }));
     expect(on.onOpenAdvice).toHaveBeenCalled();
     await user.click(within(goal).getByRole("button", { name: "Ver el camino" }));

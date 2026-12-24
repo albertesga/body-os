@@ -57,8 +57,9 @@ export const CATEGORY_PICTURE: Record<MetricCategory, string> = {
   "skills-calisthenics": "l-sit-hold",
 };
 
-/** Tests that look like an exercise of the library; the rest use their category. */
-export const METRIC_PICTURE: Record<string, string> = {
+/** Tests that look like an exercise of the library, or need the same. The rest use the picture of their
+ * category, except those at rest or walking (null): any exercise would mislead. */
+export const METRIC_PICTURE: Record<string, string | null> = {
   "bench-press-e1rm": "barbell-bench-press",
   "leg-press-e1rm": "leg-press",
   "hip-thrust-e1rm": "barbell-hip-thrust",
@@ -69,11 +70,13 @@ export const METRIC_PICTURE: Record<string, string> = {
   "front-plank": "front-plank",
   "side-plank": "side-plank",
   "sorensen-hold": "back-extension",
-  "medicine-ball-throw": "russian-twist",
-  "single-leg-hop": "single-leg-squat",
-  "lateral-jump": "single-leg-squat",
+  "resting-heart-rate": null,
+  "heart-rate-recovery": null,
+  "six-minute-walk": null,
 };
 
 export function metricPicture(id: string, category: MetricCategory | undefined, byId: ById | undefined): Visual {
-  return pictureOf([METRIC_PICTURE[id], category && CATEGORY_PICTURE[category]].filter((x) => x !== undefined), byId);
+  const own = METRIC_PICTURE[id];
+  const look = pictureOf([own ?? undefined, category && CATEGORY_PICTURE[category]].filter((x) => x !== undefined), byId);
+  return own === null ? { zone: look.zone } : look;
 }

@@ -9,6 +9,7 @@ import type { PlanItemInput } from "../../ipc/bindings/PlanItemInput";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { zoneOf, type Zone } from "../../shared/zones";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { ExerciseLayer } from "../exercises/ExerciseLayer";
 import { PAIN_ADVICE } from "../workout/labels";
 import { ProgressBar } from "./GoalDetailView";
 import { doseText, phaseLeftText, phaseName } from "./labels";
@@ -277,6 +278,7 @@ function PhaseItem(props: {
   const hasPlan = view.practice !== null || view.support.length > 0;
   const [expanded, setExpanded] = useState(p.state === "current");
   const [editing, setEditing] = useState(false);
+  const [sheet, setSheet] = useState<string>();
   const [error, setError] = useState<string>();
   const name = phaseName(p, s);
   const stageId = p.key.type === "stage" ? p.key.stage_id : null;
@@ -303,7 +305,7 @@ function PhaseItem(props: {
         <span className="phase-name">
           Fase {p.position}: {name}
         </span>
-        {p.state !== "pending" && <span className="phase-state">{STATE_LABELS[p.state]}</span>}
+        <span className="phase-state">{STATE_LABELS[p.state]}</span>
         <span className="phase-left">{phaseLeftText(p, s)}</span>
       </button>
       {expanded && (
@@ -340,6 +342,11 @@ function PhaseItem(props: {
                             <strong>{e?.name.es ?? x.exercise_name}</strong>
                             {!x.available && <span className="tag">No disponible</span>}
                             <p>{doseText(x.item.dose, x.item.rir_target)}</p>
+                            {e && (
+                              <button type="button" className="btn-text" aria-label={`Ver la técnica de ${e.name.es} en su ficha`} onClick={() => setSheet(e.id)}>
+                                Ver la técnica en su ficha
+                              </button>
+                            )}
                             <details className="small">
                               <summary>Base de la pauta</summary>
                               <p>{x.basis_text}</p>
@@ -420,6 +427,7 @@ function PhaseItem(props: {
           )}
         </div>
       )}
+      {sheet && <ExerciseLayer exerciseId={sheet} onClose={() => setSheet(undefined)} />}
     </li>
   );
 }

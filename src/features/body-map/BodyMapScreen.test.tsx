@@ -103,8 +103,19 @@ describe("BodyMapScreen", () => {
     expect(within(map()).getByRole("checkbox", { name: /Romboides/ })).toHaveAttribute("aria-checked", "true");
   });
 
+  it("shows only the essential controls, with the rest one click away", async () => {
+    const { user } = await setup();
+    expect(screen.getByRole("radio", { name: "Delante" })).toBeVisible();
+    expect(screen.getByRole("radio", { name: "Detrás" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Músculos" })).toHaveAttribute("aria-expanded", "false");
+    for (const name of ["Acercar", "Limpiar"]) expect(screen.getByRole("button", { name }), name).not.toBeVisible();
+    await user.click(screen.getByText("Más opciones"));
+    for (const name of ["Acercar", "Limpiar"]) expect(screen.getByRole("button", { name }), name).toBeVisible();
+  });
+
   it("zooms in and out and regions still respond", async () => {
     const { user } = await setup();
+    await user.click(screen.getByText("Más opciones"));
     await user.click(screen.getByRole("button", { name: "Acercar" }));
     await user.click(screen.getByRole("button", { name: "Acercar" }));
     expect(screen.getByRole("button", { name: "Restablecer zoom" })).toHaveTextContent("150%");

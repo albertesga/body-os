@@ -112,6 +112,11 @@ describe("RecommendationsScreen", () => {
     expect(onNavigate).toHaveBeenCalledWith("plan", null);
   });
 
+  it("says that advice is hidden instead of claiming that there is nothing", async () => {
+    setup([], { get_recommendations: () => view([], { coverage: [], hidden: 1 }) });
+    expect(await screen.findByText(/No hay consejos nuevos\. 1 consejo queda oculto por tus decisiones\./)).toBeInTheDocument();
+  });
+
   it("dismisses with a reason", async () => {
     const { user, backend } = setup([SIDES]);
     const c = await card(/Diferencia entre lados/);

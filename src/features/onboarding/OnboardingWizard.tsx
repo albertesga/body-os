@@ -4,6 +4,7 @@ import type { UserProfile } from "../../ipc/bindings/UserProfile";
 import { ExerciseMotion } from "../../shared/ExerciseMotion";
 import { LoadedBar } from "../../shared/LoadedBar";
 import { pictureOf } from "../../shared/pictures";
+import { useHeadingFocus } from "../../shared/useHeadingFocus";
 import { useLoad } from "../../shared/useLoad";
 import type { Zone } from "../../shared/zones";
 import { emptyForm, STEPS, validateStep, type FieldErrors, type ProfileForm, type StepId } from "./form";
@@ -47,15 +48,10 @@ export function OnboardingWizard({ today, onComplete }: { today: string; onCompl
   const shown = pictureOf([stage.exercise], byId).exercise;
 
   // Each question starts at its title, for the keyboard and for screen readers.
-  const title = useRef<HTMLHeadingElement>(null);
+  const title = useHeadingFocus(step.id);
   const page = useRef<HTMLElement>(null);
-  const lastStep = useRef(step.id);
   useEffect(() => {
-    if (lastStep.current !== step.id) {
-      if (page.current) page.current.scrollTop = 0;
-      title.current?.focus({ preventScroll: true });
-    }
-    lastStep.current = step.id;
+    if (page.current) page.current.scrollTop = 0;
   }, [step.id]);
 
   async function next() {

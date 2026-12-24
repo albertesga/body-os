@@ -229,10 +229,13 @@ function DetailsForm(props: { detail: GoalDetail; today: string; run: Busy; onDo
   );
 }
 
-/** A form that opens far from the button that asked for it: brought into view. */
+/** A form that opens far from the button that asked for it: brought into view, with the focus. */
 function Reveal(props: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => ref.current?.scrollIntoView?.({ block: "nearest" }), []);
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: "nearest" });
+    ref.current?.querySelector<HTMLElement>("input, select, textarea, button")?.focus({ preventScroll: true });
+  }, []);
   return <div ref={ref}>{props.children}</div>;
 }
 
@@ -270,6 +273,8 @@ export function GoalDetailView(props: {
     }
   };
   const status = (st: GoalStatus) => run(() => api.setGoalStatus(g.id, st, today));
+  // One main action: training the current phase, when there is something to train.
+  const canTrain = open && detail.phases.some((v) => v.phase.state === "current" && v.can_train);
   const level = levelText(s);
   const next = nextText(s);
   const unit = s.display_unit;
@@ -295,7 +300,7 @@ export function GoalDetailView(props: {
           </p>
           <GoalPath s={s} />
           {next && open && <p>Lo siguiente: {next}</p>}
-          {detail.skill_def && props.visual?.exercise && props.visual.exercise.name.es !== detail.skill_def.name.es && <p className="small">En la imagen: {props.visual.exercise.name.es}.</p>}
+          {props.visual?.exercise && props.visual.exercise.name.es !== detail.skill_def?.name.es && props.visual.exercise.id !== g.target_ref?.ref_id && <p className="small">En la imagen: {props.visual.exercise.name.es}.</p>}
         </div>
         {props.visual?.exercise && <ExerciseArt exercise={props.visual.exercise} moving />}
       </header>
@@ -326,7 +331,7 @@ export function GoalDetailView(props: {
 
       <div className="row actions" role="toolbar" aria-label="Acciones del objetivo">
         {open && g.kind === "performance" && g.target_ref && props.onRecordResult && (
-          <button type="button" className="btn btn-primary btn-xl" onClick={() => props.onRecordResult!(g.target_ref!)}>
+          <button type="button" className={canTrain ? "btn" : "btn btn-primary btn-xl"} onClick={() => props.onRecordResult!(g.target_ref!)}>
             {detail.measurement ? "Apuntar medida" : "Registrar resultado"}
           </button>
         )}

@@ -25,8 +25,8 @@ function setup(o: Parameters<typeof mockWorkoutState>[0] & { prepare?: (w: Retur
 const done = () => screen.getByRole("button", { name: "Serie hecha" });
 const exercise = () => screen.getByRole("heading", { level: 1 });
 /** Completes sets and skips the rests until the review appears. */
-async function completeAll(user: ReturnType<typeof userEvent.setup>) {
-  for (let i = 0; i < 4; i++) {
+async function completeAll(user: ReturnType<typeof userEvent.setup>, sets = 4) {
+  for (let i = 0; i < sets; i++) {
     await user.click(await screen.findByRole("button", { name: "Serie hecha" }));
     const go = await screen.findByRole("button", { name: /Seguir ya|Guardar y terminar/ });
     if (go.textContent === "Seguir ya") await user.click(go);
@@ -257,6 +257,17 @@ describe("GuidedWorkout", () => {
     expect(await screen.findByRole("listitem", { name: "Dominada prona" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Volver a la sesión guiada" }));
     expect(await screen.findByRole("button", { name: "Serie hecha" })).toBeInTheDocument();
+  });
+
+  it("refers to a professional next to an exercise skipped because of pain", async () => {
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "Me duele" }));
+    await user.click(screen.getByRole("button", { name: "7" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Saltar este ejercicio" })).toBeEnabled());
+    await user.click(screen.getByRole("button", { name: "Saltar este ejercicio" }));
+    await waitFor(() => expect(exercise()).toHaveTextContent("Dominada prona"));
+    await completeAll(user, 2);
+    expect(screen.getByText(/^Saltados: Press de banca con barra \(dolor 7\/10\)/)).toHaveTextContent(/consulta a un profesional sanitario/);
   });
 
   it("ends with the summary and the progression decisions, and closes the session", async () => {

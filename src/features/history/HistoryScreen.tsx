@@ -6,6 +6,7 @@ import type { HistoryPage } from "../../ipc/bindings/HistoryPage";
 import type { PeriodComparison } from "../../ipc/bindings/PeriodComparison";
 import type { PeriodStats } from "../../ipc/bindings/PeriodStats";
 import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
+import type { WorkoutSession } from "../../ipc/bindings/WorkoutSession";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { addDays, todayIso } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
@@ -14,7 +15,7 @@ import { sessionName } from "../../shared/labels";
 import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared/units";
 import { zoneOf } from "../../shared/zones";
 import { ExerciseCard } from "../workout/ExerciseCard";
-import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, SAME_EXERCISE_NOTE, setsText, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
+import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, PAIN_ADVICE, SAME_EXERCISE_NOTE, setsText, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
 import { ProgressChart } from "./ProgressChart";
 import { RecordEditor } from "./RecordEditor";
 import { byName, WorkoutTile } from "./WorkoutTile";
@@ -25,6 +26,9 @@ const PAGE = 20;
 function editedText(utc: string): string {
   return `Editado el ${new Date(utc).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" })}`;
 }
+
+/** Pain logged in a set, or in the note: the one of an exercise without sets ends there (Rust). */
+const hasPain = (s: WorkoutSession) => /\bdolor \d/i.test(s.note ?? "") || s.exercises.some((e) => e.sets.some((x) => (x.values.pain ?? 0) > 0));
 
 function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exercise>; onBack: () => void; onChanged: (v: WorkoutView) => void; onDeleted: () => void }) {
   const { session: s, unit } = props.view;
@@ -101,6 +105,7 @@ function WorkoutDetail(props: { view: WorkoutView; exercises: Map<string, Exerci
       ) : (
         <>
           {s.note && <p>{s.note}</p>}
+          {hasPain(s) && <p role="note">{PAIN_ADVICE}</p>}
           <ul className="logged-list">
             {s.exercises.map((e) => {
               const exercise = props.exercises.get(e.exercise_id);
@@ -470,14 +475,14 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
           </Fold>
           {page && page.items.length === 0 && filtered && <p className="muted">Ningún entrenamiento coincide con estos filtros.</p>}
           {page && page.items.length === 0 && !filtered && (
-            <EmptyState title="Sin entrenamientos" exercise={byId.get("back-squat")} action={props.onStartTraining ? { label: "Ir a la sesión de hoy", onClick: props.onStartTraining } : undefined}>
+            <EmptyState title="Sin entrenamientos" exercise={byId.get("barbell-back-squat")} action={props.onStartTraining ? { label: "Ir a la sesión de hoy", onClick: props.onStartTraining } : undefined}>
               Todavía no hay entrenamientos registrados. El primero aparecerá aquí en cuanto lo termines.
             </EmptyState>
           )}
           <ul className="tile-grid" aria-label="Entrenamientos">
             {page?.items.map((w) => (
               <li key={w.id}>
-                <WorkoutTile workout={w} exercises={names} label={`Ver ${sessionName(w.title)} del ${localDateTime(w.started_at)}`} onOpen={() => void open(w.id)} />
+                <WorkoutTile workout={w} exercises={names} onOpen={() => void open(w.id)} />
               </li>
             ))}
           </ul>

@@ -8,6 +8,7 @@ import type { MetricCategory } from "../../ipc/bindings/MetricCategory";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { Fold } from "../../shared/Fold";
 import { type ById, CATEGORY_PICTURE, metricPicture, pictureOf, type Visual } from "../../shared/pictures";
+import { useHeadingFocus } from "../../shared/useHeadingFocus";
 import { fmt, fmtDay } from "../dashboard/labels";
 import { CustomMetricForm } from "./CustomMetricForm";
 import { CATEGORIES, EVIDENCE_LABELS, INTENSITY_LABELS, SIDE_LABELS } from "./labels";
@@ -17,7 +18,9 @@ import { allMetrics } from "./model";
 
 type Side = { kind: "metric"; id: string } | { kind: "new"; category: MetricCategory } | { kind: "edit"; metric: CustomMetric } | null;
 
-type Latest = { id: string; name: string; value: string; on: string };
+type Latest = { id: string; name: string; value: string; evidence: EvidenceClass; on: string };
+
+const PICTURE_NOTE = "Los dibujos orientan, no muestran la prueba. Cómo se hace está en la ficha de cada una.";
 
 /** Last stored value of each metric, newest first; both sides together. */
 function latestValues(cards: MetricCard[]): Latest[] {
@@ -30,6 +33,7 @@ function latestValues(cards: MetricCard[]): Latest[] {
     out.set(c.ref_id, {
       id: c.ref_id,
       name: c.name,
+      evidence: c.evidence_class,
       value: known ? `${known.value}, ${value.toLowerCase()}` : value,
       on: known && known.on > c.current.on ? known.on : c.current.on,
     });
@@ -50,6 +54,7 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
   const [cls, setCls] = useState<EvidenceClass | "all">("all");
   const [side, setSide] = useState<Side>(props.initialMetricId ? { kind: "metric", id: props.initialMetricId } : null);
   const [showRetired, setShowRetired] = useState(false);
+  const title = useHeadingFocus(months ? "months" : category);
   const load = () => api.getAssessmentLibrary().then(setLib, (e) => setError(errorMessage(e)));
   const loadLatest = useCallback(() => {
     api.getDashboard("all", false, today).then((d) => setLatest(latestValues(d.dimensions.flatMap((x) => x.subdimensions.flatMap((y) => y.cards)))), () => setLatest(undefined));
@@ -73,7 +78,8 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
     setSide(null);
     loadLatest();
   };
-  const art = (v: Visual) => v.exercise && <ExerciseArt exercise={v.exercise} decorative />;
+  /** Without a drawing that fits, the name takes its place. */
+  const art = (v: Visual, name: string) => byId && <ExerciseArt exercise={v.exercise ?? { name: { es: name, en: name } }} decorative />;
 
   const home = (
     <>
@@ -86,10 +92,12 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
               return (
                 <li key={m.id}>
                   <button type="button" className="tile" data-zone={look.zone} onClick={() => openMetric(m.id)}>
-                    {art(look)}
+                    {art(look, m.name)}
                     <span className="tile-name">{m.name}</span>
                     <span className="tile-value">{m.value}</span>
-                    <span className="tile-note">{fmtDay(m.on)}</span>
+                    <span className="tile-note">
+                      {EVIDENCE_LABELS[m.evidence]}, {fmtDay(m.on)}
+                    </span>
                   </button>
                 </li>
               );
@@ -99,7 +107,7 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
       )}
       {latest?.length === 0 && (
         <p className="start-here">
-          <strong>Empieza por lo más fácil: tu peso y tu cintura.</strong> Son dos minutos y no cansan.{" "}
+          <strong>Empieza por lo más fácil: tu peso y tu cintura.</strong> Son medidas sencillas y no fatigan.{" "}
           <button type="button" className="btn btn-primary" onClick={() => openMetric("body-mass")}>
             Apuntar el peso
           </button>{" "}
@@ -110,6 +118,7 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
       )}
       <section aria-labelledby="cats-title">
         <h2 id="cats-title">¿Qué quieres medir?</h2>
+        <p className="muted small">{PICTURE_NOTE}</p>
         <ul className="tile-grid">
           {CATEGORIES.map((c) => {
             const look = pictureOf([CATEGORY_PICTURE[c.id]], byId);
@@ -117,7 +126,7 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
             return (
               <li key={c.id}>
                 <button type="button" className="tile" data-zone={look.zone} onClick={() => setCategory(c.id)}>
-                  {art(look)}
+                  {art(look, c.label)}
                   <span className="tile-name">{c.label}</span>
                   <span className="tile-note">{n === 0 ? "Crea tu propia métrica" : `${n} ${n === 1 ? "prueba" : "pruebas"}`}</span>
                 </button>
@@ -147,7 +156,7 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
                   aria-pressed={side?.kind === "metric" && side.id === m.spec.id}
                   onClick={() => openMetric(m.spec.id)}
                 >
-                  {art(look)}
+                  {art(look, m.spec.name)}
                   <span className="tile-name">{m.spec.name}</span>
                   <span className="tile-note">
                     {EVIDENCE_LABELS[m.spec.evidence_class]}, {INTENSITY_LABELS[m.spec.intensity].toLowerCase()}
@@ -168,7 +177,9 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
   return (
     <div className="library measure" data-panel={side ? "" : undefined}>
       <div className="library-main">
-        <h1>Medirte</h1>
+        <h1 ref={title} tabIndex={-1}>
+          Medirte
+        </h1>
         {months ? (
           <>
             <button type="button" className="as-link" onClick={() => setMonths(false)}>
@@ -186,6 +197,7 @@ export function AssessmentScreen(props: { today: string; initialMetricId?: strin
                 ‹ Todas las categorías
               </button>
             )}
+            {(category !== "all" || filtering) && <p className="muted small">{PICTURE_NOTE}</p>}
             {category === "all" && !filtering ? home : lists}
             <Fold summary="Filtrar pruebas y comparar meses">
               <div className="filters">

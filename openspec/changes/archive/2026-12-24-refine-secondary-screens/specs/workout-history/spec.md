@@ -13,4 +13,14 @@ plegados.
 
 #### Scenario: Leer un entrenamiento
 - **WHEN** el usuario abre una sesión con press de banca a 60 kg de 8 y 7 repeticiones
-- **THEN** ve la ilustración, el nombre y "60 kg × 8, 60 kg × 7" en una línea, y el RIR de cada serie al desplegar "Todos los datos"
+- **THEN** ve la ilustración, el nombre y "60 kg × 8, 7" en una línea, y el RIR de cada serie al desplegar "Todos los datos"
+
+## ADDED Requirements
+
+### Requirement: Dolor registrado, a la vista
+Si un registro o su nota recogen dolor, su detalle MUST mostrar sin desplegar nada el consejo de
+parar si aparece al entrenar y de consultar a un profesional si persiste.
+
+#### Scenario: Entrenamiento con dolor
+- **WHEN** el usuario abre una sesión con una serie con dolor 4/10
+- **THEN** ve el consejo de parar y de consultar a un profesional si persiste, sin desplegar nada

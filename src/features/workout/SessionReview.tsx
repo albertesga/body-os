@@ -11,7 +11,7 @@ import { LoadedBar } from "../../shared/LoadedBar";
 import { toDisplay } from "../../shared/units";
 import { zoneOf } from "../../shared/zones";
 import { completedSets } from "./guided";
-import { deltaText, markText, OPTIONAL_PROGRESS, PAIN_ADVICE, recommendationReason, recommendationTarget, setsText } from "./labels";
+import { deltaText, markText, OPTIONAL_PROGRESS, PAIN_ADVICE, recommendationReason, recommendationTarget, setsText, WITHOUT_RIR_NOTE } from "./labels";
 
 type ById = ReadonlyMap<string, Exercise>;
 type Decide = (workoutExerciseId: number, decision: DecisionKind, load: number | null, reps: number[]) => Promise<boolean>;
@@ -24,9 +24,10 @@ const minutes = (s: number) => {
 const LEFT_OPEN_S = 6 * 3600;
 const setsAndTime = (sets: number, s: number | null) => `${setsCount(sets)}${s !== null && s > 0 && s <= LEFT_OPEN_S ? ` en ${minutes(s)}` : ""}`;
 const setsCount = (n: number) => `${n} ${n === 1 ? "serie" : "series"}`;
+const painOf = (e: WorkoutExercise) => Math.max(0, ...e.sets.map((x) => x.values.pain ?? 0));
 /** The pain of an exercise without sets goes to the note when the session closes (Rust). */
 const skippedText = (e: WorkoutExercise) => {
-  const pain = Math.max(0, ...e.sets.map((x) => x.values.pain ?? 0));
+  const pain = painOf(e);
   return pain > 0 ? `${e.exercise_name} (dolor ${pain}/10)` : e.exercise_name;
 };
 const doneExercises = (view: WorkoutView) => view.session.exercises.filter((e) => completedSets(e).length > 0);
@@ -65,7 +66,8 @@ function DoneItem(props: { item: WorkoutExercise; view: WorkoutView; byId: ById;
         {s?.current && (
           <p className="muted">
             {markText(s.current, view.unit)}
-            {best ? `. Tu mejor marca: ${delta} más que antes` : delta && s.delta !== 0 ? `. ${delta} respecto a tu mejor marca` : ""}
+            {s.current.kind === "e1rm" && s.current.without_rir && ` (${WITHOUT_RIR_NOTE})`}
+            {best ? `. Tu mejor marca: ${delta} respecto a la anterior` : delta && s.delta !== 0 ? `. ${delta} respecto a tu mejor marca` : ""}
           </p>
         )}
         {s?.pain_reported && <p className="muted">{PAIN_ADVICE}</p>}
@@ -133,7 +135,11 @@ export function SessionReview(props: { view: WorkoutView; byId: ById; elapsedS: 
         ))}
       </ul>
       {offers && <p className="muted small">{OPTIONAL_PROGRESS}</p>}
-      {skipped.length > 0 && <p className="muted">Saltados: {skipped.map(skippedText).join(", ")}.</p>}
+      {skipped.length > 0 && (
+        <p className="muted">
+          Saltados: {skipped.map(skippedText).join(", ")}.{skipped.some((e) => painOf(e) > 0) && ` ${PAIN_ADVICE}`}
+        </p>
+      )}
       <div className="row">
         <button type="button" className="btn btn-primary btn-xl" onClick={props.onFinish}>
           Guardar y terminar
