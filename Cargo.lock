@@ -236,6 +236,7 @@ dependencies = [
  "body-os-food",
  "body-os-import",
  "body-os-import-service",
+ "body-os-learn",
  "body-os-report-pdf",
  "body-os-storage",
  "getrandom 0.4.4",
@@ -252,6 +253,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "body-os-adopt"
+version = "0.1.0"
+dependencies = [
+ "rusqlite",
+ "tempfile",
+]
+
+[[package]]
 name = "body-os-domain"
 version = "0.1.0"
 dependencies = [
@@ -265,6 +274,7 @@ dependencies = [
 name = "body-os-food"
 version = "0.1.0"
 dependencies = [
+ "body-os-adopt",
  "csv",
  "good_lp",
  "quick-xml 0.42.0",
@@ -312,6 +322,7 @@ dependencies = [
 name = "body-os-learn"
 version = "0.1.0"
 dependencies = [
+ "body-os-adopt",
  "csv",
  "fsrs",
  "rusqlite",

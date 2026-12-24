@@ -80,7 +80,7 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ),
 ];
 
-pub fn schema_version() -> i64 {
+pub const fn schema_version() -> i64 {
     MIGRATIONS.len() as i64
 }
 

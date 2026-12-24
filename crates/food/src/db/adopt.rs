@@ -1,272 +1,55 @@
-//! Copia de los datos de Food OS. El original se abre en solo lectura y nunca se modifica: se copia
-//! a un fichero temporal, se comprueba, se migra y solo entonces ocupa el lugar de la base de aquí.
-use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+//! Copia de los datos de Food OS: lo que cambia de esta base respecto a la copia común de
+//! `body_os_adopt`, que abre el original en solo lectura y nunca lo modifica.
+use std::path::Path;
 
-use rusqlite::{Connection, OpenFlags};
+pub use body_os_adopt::{clean_staging, Staged};
+use body_os_adopt::{Error, Origin};
 
-use super::{configure, migrate, schema_version, user_version};
+use super::{configure, migrate, schema_version};
 use crate::error::{AppError, AppResult};
 
-const DAMAGED: &str = "Los datos de Food OS están dañados. No se ha copiado nada.";
-/// Tope de lo que se copia, diario incluido. Con todos sus alimentos importados, una base de Food OS
-/// no llega a 100 MB: esto solo frena un fichero que no es lo que dice ser.
-const MAX_SOURCE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
-/// Tiempo para saber si se ofrece la copia. Se pregunta al abrir pantallas: no puede hacer esperar.
-const OFFER_LIMIT: Duration = Duration::from_secs(1);
-/// Tiempo para copiar y comprobar.
-const COPY_LIMIT: Duration = Duration::from_secs(120);
+const FOOD_OS: Origin = Origin {
+    app: "Food OS",
+    module: "Comida",
+    supported: schema_version(),
+    finished: "SELECT completed_at IS NOT NULL FROM onboarding_state WHERE id = 1",
+    migrate: |c| {
+        configure(c)?;
+        Ok(migrate(c)?)
+    },
+    adapt: |c| Ok(crate::setup::close_intolerances(c)?),
+};
 
-/// Corta lo que `c` ejecute a partir de `limit`: el fichero viene de fuera y no es de fiar.
-fn stop_after(c: &mut Connection, limit: Duration) -> AppResult<()> {
-    let end = Instant::now() + limit;
-    c.progress_handler(10_000, Some(move || Instant::now() > end))?;
-    Ok(())
-}
-
-/// Un fichero normal. Un enlace no vale: su diario está junto al fichero real, no junto al enlace, y
-/// se copiaría la base sin los últimos cambios.
-fn is_plain_file(p: &Path) -> bool {
-    std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file())
-}
-
-fn size(p: &Path) -> u64 {
-    std::fs::symlink_metadata(p).map_or(0, |m| m.len())
-}
-
-fn open_source(source: &Path, limit: Duration) -> AppResult<Connection> {
-    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-    // Sin diario, Food OS está cerrado y el fichero está completo: abrirlo como inmutable evita que
-    // SQLite deje sus ficheros auxiliares en la carpeta de la otra app. Con diario hace falta el
-    // índice compartido (`-shm`) y SQLite puede crearlo; la base y el diario no cambian.
-    let mut c = if with_suffix(source, "-wal").exists() {
-        Connection::open_with_flags(source, flags)?
-    } else {
-        Connection::open_with_flags(immutable_uri(source)?, flags | OpenFlags::SQLITE_OPEN_URI)?
-    };
-    // Food OS puede estar abierto y escribiendo.
-    c.busy_timeout(limit.min(Duration::from_secs(5)))?;
-    c.pragma_update(None, "trusted_schema", false)?;
-    stop_after(&mut c, limit)?;
-    Ok(c)
-}
-
-/// Dirección `file:` de SQLite (https://www.sqlite.org/uri.html) de un fichero que no cambia.
-fn immutable_uri(path: &Path) -> AppResult<String> {
-    let path = path
-        .to_str()
-        .ok_or_else(|| AppError::State("ruta no válida".into()))?
-        .replace('%', "%25")
-        .replace('?', "%3f")
-        .replace('#', "%23");
-    let path = if cfg!(windows) {
-        format!("/{}", path.replace('\\', "/"))
-    } else {
-        path
-    };
-    Ok(format!("file://{path}?immutable=1"))
+impl From<Error> for AppError {
+    fn from(e: Error) -> Self {
+        match e {
+            Error::Refused(message) => Self::validation("source", message),
+            Error::Newer { found, supported } => Self::FutureSchema { found, supported },
+        }
+    }
 }
 
 /// `true` si `source` es una base de Food OS con el alta terminada. No falla: si no se puede leer
 /// se ofrece igual, y es la copia la que explica por qué no puede.
 pub fn is_offered(source: &Path) -> bool {
-    if !is_plain_file(source) {
-        return false;
-    }
-    let done = || -> AppResult<bool> {
-        Ok(open_source(source, OFFER_LIMIT)?.query_row(
-            "SELECT completed_at IS NOT NULL FROM onboarding_state WHERE id = 1",
-            [],
-            |r| r.get(0),
-        )?)
-    };
-    done().unwrap_or(true)
-}
-
-/// Fichero temporal de una copia hacia `dest`.
-fn staging(dest: &Path) -> PathBuf {
-    with_suffix(dest, "-adopting")
-}
-
-fn with_suffix(p: &Path, suffix: &str) -> PathBuf {
-    let mut s = p.as_os_str().to_owned();
-    s.push(suffix);
-    s.into()
-}
-
-/// Borra una base y sus ficheros auxiliares, si existen.
-fn remove_db(path: &Path) -> std::io::Result<()> {
-    for p in [
-        path.to_path_buf(),
-        with_suffix(path, "-wal"),
-        with_suffix(path, "-shm"),
-        with_suffix(path, "-journal"),
-    ] {
-        match std::fs::remove_file(&p) {
-            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e),
-            _ => {}
-        }
-    }
-    Ok(())
-}
-
-/// Quita lo que dejara una copia interrumpida. Se llama al abrir la app.
-pub fn clean_staging(dest: &Path) {
-    let _ = remove_db(&staging(dest));
-}
-
-/// Lo que hay en una base: las columnas de cada tabla y el texto de cada disparador y vista.
-/// Lo que crea SQLite por su cuenta no cuenta.
-struct Schema {
-    columns: BTreeSet<(String, String, String, bool, i64)>,
-    code: BTreeSet<(String, String, String)>,
-}
-
-fn schema(c: &Connection) -> AppResult<Schema> {
-    let columns = c
-        .prepare(
-            "SELECT m.name, x.name, upper(x.type), x.\"notnull\", x.pk
-             FROM sqlite_schema m JOIN pragma_table_info(m.name) x
-             WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite\\_%' ESCAPE '\\'",
-        )?
-        .query_map([], |r| {
-            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
-        })?
-        .collect::<Result<_, _>>()?;
-    let code = c
-        .prepare("SELECT type, name, sql FROM sqlite_schema WHERE type IN ('trigger', 'view')")?
-        // Compilada en Windows, la otra app pudo guardar los mismos textos con otro fin de línea.
-        .query_map([], |r| {
-            let sql: String = r.get(2)?;
-            Ok((r.get(0)?, r.get(1)?, sql.replace("\r\n", "\n")))
-        })?
-        .collect::<Result<_, _>>()?;
-    Ok(Schema { columns, code })
-}
-
-/// La de una base recién creada.
-fn own_schema() -> AppResult<Schema> {
-    let mut c = Connection::open_in_memory()?;
-    migrate(&mut c)?;
-    schema(&c)
+    FOOD_OS.is_offered(source)
 }
 
 /// Copia `source` junto a `dest`, la comprueba y la migra. `dest` no cambia hasta `install`.
 pub fn stage(source: &Path, dest: &Path) -> AppResult<Staged> {
-    let damaged = |_| AppError::validation("source", DAMAGED);
-    let io =
-        |_: std::io::Error| AppError::validation("source", "No se ha podido preparar la copia.");
-    if !is_plain_file(source) {
-        return Err(AppError::validation(
-            "source",
-            "No se han encontrado los datos de Food OS.",
-        ));
-    }
-    if size(source) + size(&with_suffix(source, "-wal")) > MAX_SOURCE_BYTES {
-        return Err(AppError::validation(
-            "source",
-            "Los datos de Food OS ocupan demasiado para copiarlos.",
-        ));
-    }
-    let tmp = staging(dest);
-    remove_db(&tmp).map_err(io)?;
-    let staged = Staged {
-        tmp: tmp.clone(),
-        dest: dest.to_path_buf(),
-    };
-    {
-        let src = open_source(source, COPY_LIMIT).map_err(damaged)?;
-        let found = user_version(&src).map_err(damaged)?;
-        if found > schema_version() {
-            return Err(AppError::FutureSchema {
-                found,
-                supported: schema_version(),
-            });
-        }
-        if found < 1 {
-            return Err(AppError::validation("source", DAMAGED));
-        }
-        let path = tmp
-            .to_str()
-            .ok_or_else(|| io(std::io::ErrorKind::InvalidInput.into()))?;
-        src.execute("VACUUM INTO ?1", [path])
-            .map_err(|e| damaged(e.into()))?;
-    }
-    let own = own_schema()?;
-    let done = || -> AppResult<bool> {
-        let bad = || AppError::validation("source", DAMAGED);
-        let mut c = Connection::open(&tmp)?;
-        c.pragma_update(None, "trusted_schema", false)?;
-        stop_after(&mut c, COPY_LIMIT)?;
-        let check: String = c.query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))?;
-        // Un disparador o una vista que no son de Food OS actuarían dentro de esta app.
-        if check != "ok" || !schema(&c)?.code.is_subset(&own.code) {
-            return Err(bad());
-        }
-        // Aplica las migraciones que falten y deja el fichero sin diario al cerrar.
-        configure(&c)?;
-        migrate(&mut c)?;
-        let found = schema(&c)?;
-        if found.code != own.code || !own.columns.is_subset(&found.columns) {
-            return Err(bad());
-        }
-        crate::setup::close_intolerances(&mut c)?;
-        Ok(c.query_row(
-            "SELECT completed_at IS NOT NULL FROM onboarding_state WHERE id = 1",
-            [],
-            |r| r.get(0),
-        )?)
-    }()
-    .map_err(|e| {
-        eprintln!("[food] copia de Food OS: {e}");
-        damaged(e)
-    })?;
-    if !done {
-        return Err(AppError::validation(
-            "source",
-            "En Food OS no terminaste la configuración inicial: no hay datos que traer.",
-        ));
-    }
-    Ok(staged)
-}
-
-/// Copia lista. Si se suelta sin instalar, desaparece.
-pub struct Staged {
-    tmp: PathBuf,
-    dest: PathBuf,
-}
-
-impl Staged {
-    /// Pone la copia en lugar de la base de aquí. Quien llama ha cerrado antes sus conexiones.
-    pub fn install(self) -> AppResult<()> {
-        let io = |_| {
-            AppError::validation(
-                "source",
-                "No se han podido guardar los datos copiados. Comida sigue como estaba.",
-            )
-        };
-        // Un diario de la base anterior no puede quedar junto a la nueva.
-        for suffix in ["-wal", "-shm", "-journal"] {
-            match std::fs::remove_file(with_suffix(&self.dest, suffix)) {
-                Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(io(e)),
-                _ => {}
-            }
-        }
-        std::fs::rename(&self.tmp, &self.dest).map_err(io)
-    }
-}
-
-impl Drop for Staged {
-    fn drop(&mut self) {
-        let _ = remove_db(&self.tmp);
-    }
+    Ok(FOOD_OS.stage(source, dest)?)
 }
 
 #[cfg(test)]
 mod tests {
+    use std::path::PathBuf;
+    use std::time::Instant;
+
+    use body_os_adopt::{staging, OFFER_LIMIT};
+    use rusqlite::Connection;
+
     use super::*;
-    use crate::db::{open, preferences_repo, repo};
+    use crate::db::{open, preferences_repo, repo, user_version};
     use crate::domain::foods::{Allergen, Intolerance, Severity};
 
     struct Setup {
@@ -315,7 +98,7 @@ mod tests {
     }
 
     fn message(e: AppResult<Staged>) -> String {
-        e.err().expect("debe fallar").to_string()
+        e.expect_err("debe fallar").to_string()
     }
 
     #[test]
@@ -426,11 +209,11 @@ mod tests {
         let from = bytes.len() / 3;
         bytes[from..].fill(0xAA);
         std::fs::write(s.source(), &bytes).unwrap();
-        assert_eq!(message(stage(&s.source(), &s.dest())), DAMAGED);
+        assert_eq!(message(stage(&s.source(), &s.dest())), FOOD_OS.damaged());
         // Ni siquiera es una base de datos.
         std::fs::write(s.source(), b"no es sqlite").unwrap();
         assert!(is_offered(&s.source()), "la copia explica el fallo");
-        assert_eq!(message(stage(&s.source(), &s.dest())), DAMAGED);
+        assert_eq!(message(stage(&s.source(), &s.dest())), FOOD_OS.damaged());
         assert_eq!(s.files(), ["food-os.sqlite3", "food.sqlite3"]);
         assert_eq!(loves(&s.dest()), 0, "la base de aquí sigue igual");
     }
@@ -461,7 +244,7 @@ mod tests {
                 .unwrap()
                 .execute_batch(sql)
                 .unwrap();
-            assert_eq!(message(stage(&s.source(), &s.dest())), DAMAGED, "{sql}");
+            assert_eq!(message(stage(&s.source(), &s.dest())), FOOD_OS.damaged(), "{sql}");
             assert_eq!(s.files(), ["food-os.sqlite3"]);
         }
     }
@@ -483,7 +266,7 @@ mod tests {
         let start = Instant::now();
         assert!(is_offered(&s.source()), "la copia explica el fallo");
         assert!(start.elapsed() < OFFER_LIMIT * 5);
-        assert_eq!(message(stage(&s.source(), &s.dest())), DAMAGED);
+        assert_eq!(message(stage(&s.source(), &s.dest())), FOOD_OS.damaged());
     }
 
     #[test]

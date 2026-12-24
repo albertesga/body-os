@@ -1,0 +1,369 @@
+//! Copy of the data of another app. The original is opened read-only and never changes: it is
+//! copied to a temporary file, checked, migrated, and only then takes the place of ours.
+//!
+//! The file comes from outside and is not trusted: its size and the time it can take are
+//! limited, and triggers or views that are not the ones of the known schema are refused.
+
+use std::collections::BTreeSet;
+use std::io::ErrorKind;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+use rusqlite::{Connection, OpenFlags};
+
+/// What is known about the app the data come from.
+pub struct Origin {
+    /// Its name, for the messages: "Food OS".
+    pub app: &'static str,
+    /// The module here that keeps the copy: "Comida".
+    pub module: &'static str,
+    /// Newest schema version that can be read.
+    pub supported: i64,
+    /// Query that returns whether the user finished its setup.
+    pub finished: &'static str,
+    /// Configures a connection and applies the missing migrations; all of them on a new one.
+    pub migrate: fn(&mut Connection) -> Result<(), Failure>,
+    /// Last changes to a copy with the current schema.
+    pub adapt: fn(&mut Connection) -> Result<(), Failure>,
+}
+
+pub type Failure = Box<dyn std::error::Error>;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Error {
+    /// The message says why, for the user.
+    Refused(String),
+    /// The data come from a newer version than the ones known here.
+    Newer { found: i64, supported: i64 },
+}
+
+/// Limit of what is copied, journal included. A database of these apps does not reach 100 MB:
+/// this only stops a file that is not what it says.
+const MAX_SOURCE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
+/// Time to know whether the copy is offered. It is asked when opening screens.
+pub const OFFER_LIMIT: Duration = Duration::from_secs(1);
+/// Time to copy and check.
+const COPY_LIMIT: Duration = Duration::from_secs(120);
+
+/// Cuts whatever `c` runs after `limit`.
+fn stop_after(c: &mut Connection, limit: Duration) -> rusqlite::Result<()> {
+    let end = Instant::now() + limit;
+    c.progress_handler(10_000, Some(move || Instant::now() > end))
+}
+
+/// A normal file. A link is not valid: its journal is next to the real file, not next to the
+/// link, and the copy would miss the last changes.
+fn is_plain_file(p: &Path) -> bool {
+    std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file())
+}
+
+fn size(p: &Path) -> u64 {
+    std::fs::symlink_metadata(p).map_or(0, |m| m.len())
+}
+
+fn open_source(source: &Path, limit: Duration) -> Result<Connection, Failure> {
+    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    // Without a journal the other app is closed and the file is complete: opening it as
+    // immutable keeps SQLite from leaving its auxiliary files in the folder of that app. With a
+    // journal the shared index (`-shm`) is needed and SQLite can create it; the database and the
+    // journal do not change.
+    let mut c = if with_suffix(source, "-wal").exists() {
+        Connection::open_with_flags(source, flags)?
+    } else {
+        Connection::open_with_flags(immutable_uri(source)?, flags | OpenFlags::SQLITE_OPEN_URI)?
+    };
+    // The other app can be open and writing.
+    c.busy_timeout(limit.min(Duration::from_secs(5)))?;
+    c.pragma_update(None, "trusted_schema", false)?;
+    stop_after(&mut c, limit)?;
+    Ok(c)
+}
+
+/// SQLite `file:` address (https://www.sqlite.org/uri.html) of a file that does not change.
+fn immutable_uri(path: &Path) -> Result<String, Failure> {
+    let path = path
+        .to_str()
+        .ok_or("path is not UTF-8")?
+        .replace('%', "%25")
+        .replace('?', "%3f")
+        .replace('#', "%23");
+    let path = if cfg!(windows) {
+        format!("/{}", path.replace('\\', "/"))
+    } else {
+        path
+    };
+    Ok(format!("file://{path}?immutable=1"))
+}
+
+/// Temporary file of a copy to `dest`.
+pub fn staging(dest: &Path) -> PathBuf {
+    with_suffix(dest, "-adopting")
+}
+
+fn with_suffix(p: &Path, suffix: &str) -> PathBuf {
+    let mut s = p.as_os_str().to_owned();
+    s.push(suffix);
+    s.into()
+}
+
+fn remove_if_any(p: &Path) -> std::io::Result<()> {
+    match std::fs::remove_file(p) {
+        Err(e) if e.kind() != ErrorKind::NotFound => Err(e),
+        _ => Ok(()),
+    }
+}
+
+/// Files SQLite keeps next to a database.
+const AUXILIARY: [&str; 3] = ["-wal", "-shm", "-journal"];
+
+fn remove_db(path: &Path) -> std::io::Result<()> {
+    remove_if_any(path)?;
+    AUXILIARY
+        .iter()
+        .try_for_each(|s| remove_if_any(&with_suffix(path, s)))
+}
+
+/// Removes what an interrupted copy may have left. Called when the app opens.
+pub fn clean_staging(dest: &Path) {
+    let _ = remove_db(&staging(dest));
+}
+
+/// What a database has: the columns of each table and the text of each trigger and view. What
+/// SQLite creates on its own does not count.
+struct Schema {
+    columns: BTreeSet<(String, String, String, bool, i64)>,
+    code: BTreeSet<(String, String, String)>,
+}
+
+fn schema(c: &Connection) -> rusqlite::Result<Schema> {
+    let columns = c
+        .prepare(
+            "SELECT m.name, x.name, upper(x.type), x.\"notnull\", x.pk
+             FROM sqlite_schema m JOIN pragma_table_info(m.name) x
+             WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite\\_%' ESCAPE '\\'",
+        )?
+        .query_map([], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+        })?
+        .collect::<Result<_, _>>()?;
+    let code = c
+        .prepare("SELECT type, name, sql FROM sqlite_schema WHERE type IN ('trigger', 'view')")?
+        // Built on Windows, the other app may have saved the same text with other line ends.
+        .query_map([], |r| {
+            let sql: String = r.get(2)?;
+            Ok((r.get(0)?, r.get(1)?, sql.replace("\r\n", "\n")))
+        })?
+        .collect::<Result<_, _>>()?;
+    Ok(Schema { columns, code })
+}
+
+impl Origin {
+    fn refused(&self, message: impl Into<String>) -> Error {
+        Error::Refused(message.into())
+    }
+
+    pub fn damaged(&self) -> String {
+        format!(
+            "Los datos de {} están dañados. No se ha copiado nada.",
+            self.app
+        )
+    }
+
+    fn explain(&self, e: impl std::fmt::Display) -> Error {
+        eprintln!("[plan-os] copy of {}: {e}", self.app);
+        self.refused(self.damaged())
+    }
+
+    /// `true` if `source` is a database of the app with its setup finished. It does not fail:
+    /// one that cannot be read is offered too, and the copy explains why it is not possible.
+    pub fn is_offered(&self, source: &Path) -> bool {
+        if !is_plain_file(source) {
+            return false;
+        }
+        let done = || -> Result<bool, Failure> {
+            Ok(open_source(source, OFFER_LIMIT)?.query_row(self.finished, [], |r| r.get(0))?)
+        };
+        done().unwrap_or(true)
+    }
+
+    /// Copies `source` next to `dest`, checks it and migrates it. `dest` does not change until
+    /// `install`.
+    pub fn stage(&self, source: &Path, dest: &Path) -> Result<Staged, Error> {
+        if !is_plain_file(source) {
+            return Err(self.refused(format!("No se han encontrado los datos de {}.", self.app)));
+        }
+        if size(source) + size(&with_suffix(source, "-wal")) > MAX_SOURCE_BYTES {
+            return Err(self.refused(format!(
+                "Los datos de {} ocupan demasiado para copiarlos.",
+                self.app
+            )));
+        }
+        let unprepared = || self.refused("No se ha podido preparar la copia.");
+        let tmp = staging(dest);
+        remove_db(&tmp).map_err(|_| unprepared())?;
+        let staged = Staged {
+            tmp: tmp.clone(),
+            dest: dest.to_path_buf(),
+            module: self.module,
+        };
+        {
+            let src = open_source(source, COPY_LIMIT).map_err(|e| self.explain(e))?;
+            let found: i64 = src
+                .query_row("PRAGMA user_version", [], |r| r.get(0))
+                .map_err(|e| self.explain(e))?;
+            if found > self.supported {
+                return Err(Error::Newer {
+                    found,
+                    supported: self.supported,
+                });
+            }
+            if found < 1 {
+                return Err(self.refused(self.damaged()));
+            }
+            let path = tmp.to_str().ok_or_else(unprepared)?;
+            src.execute("VACUUM INTO ?1", [path])
+                .map_err(|e| self.explain(e))?;
+        }
+        if self.check(&tmp).map_err(|e| self.explain(e))? {
+            Ok(staged)
+        } else {
+            Err(self.refused(format!(
+                "En {} no terminaste la configuración inicial: no hay datos que traer.",
+                self.app
+            )))
+        }
+    }
+
+    /// Checks and migrates a copy. Returns whether the setup was finished.
+    fn check(&self, tmp: &Path) -> Result<bool, Failure> {
+        let own = {
+            let mut c = Connection::open_in_memory()?;
+            (self.migrate)(&mut c)?;
+            schema(&c)?
+        };
+        let mut c = Connection::open(tmp)?;
+        c.pragma_update(None, "trusted_schema", false)?;
+        stop_after(&mut c, COPY_LIMIT)?;
+        let check: String = c.query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))?;
+        if check != "ok" {
+            return Err("integrity check failed".into());
+        }
+        // A trigger or a view of someone else would act inside this app.
+        if !schema(&c)?.code.is_subset(&own.code) {
+            return Err("unknown triggers or views".into());
+        }
+        // Closing the connection leaves the file without a journal.
+        (self.migrate)(&mut c)?;
+        let found = schema(&c)?;
+        if found.code != own.code || !own.columns.is_subset(&found.columns) {
+            return Err("the schema is not the expected one".into());
+        }
+        (self.adapt)(&mut c)?;
+        Ok(c.query_row(self.finished, [], |r| r.get(0))?)
+    }
+}
+
+/// A copy that is ready. Dropped without installing it, it disappears.
+#[derive(Debug)]
+pub struct Staged {
+    tmp: PathBuf,
+    dest: PathBuf,
+    module: &'static str,
+}
+
+impl Staged {
+    /// Puts the copy in the place of our database. The caller has closed its connections.
+    pub fn install(self) -> Result<(), Error> {
+        let replace = || -> std::io::Result<()> {
+            // The journal of the previous database cannot stay next to the new one.
+            for suffix in AUXILIARY {
+                remove_if_any(&with_suffix(&self.dest, suffix))?;
+            }
+            std::fs::rename(&self.tmp, &self.dest)
+        };
+        replace().map_err(|_| {
+            Error::Refused(format!(
+                "No se han podido guardar los datos copiados. {} sigue como estaba.",
+                self.module
+            ))
+        })
+    }
+}
+
+impl Drop for Staged {
+    fn drop(&mut self) {
+        let _ = remove_db(&self.tmp);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The smallest app: one table and its setup. Each module tests the copy with its own data.
+    const ORIGIN: Origin = Origin {
+        app: "Otra app",
+        module: "Módulo",
+        supported: 1,
+        finished: "SELECT done FROM setup",
+        migrate: |c| {
+            c.execute_batch(
+                "CREATE TABLE IF NOT EXISTS setup (done INTEGER NOT NULL); PRAGMA user_version = 1;",
+            )?;
+            Ok(())
+        },
+        adapt: |_| Ok(()),
+    };
+
+    fn source(dir: &Path, done: bool) -> PathBuf {
+        let path = dir.join("other.db");
+        let mut c = Connection::open(&path).unwrap();
+        (ORIGIN.migrate)(&mut c).unwrap();
+        c.execute("INSERT INTO setup VALUES (?1)", [done]).unwrap();
+        path
+    }
+
+    #[test]
+    fn a_copy_replaces_the_destination_only_when_installed() {
+        let dir = tempfile::tempdir().unwrap();
+        let (from, to) = (source(dir.path(), true), dir.path().join("own.db"));
+        std::fs::write(&to, "lo de antes").unwrap();
+        let staged = ORIGIN.stage(&from, &to).unwrap();
+        assert_eq!(std::fs::read(&to).unwrap(), "lo de antes".as_bytes());
+        staged.install().unwrap();
+        let done: bool = Connection::open(&to)
+            .unwrap()
+            .query_row(ORIGIN.finished, [], |r| r.get(0))
+            .unwrap();
+        assert!(done && !staging(&to).exists());
+    }
+
+    #[test]
+    fn what_cannot_be_copied_is_explained() {
+        let dir = tempfile::tempdir().unwrap();
+        let to = dir.path().join("own.db");
+        let missing = ORIGIN.stage(&dir.path().join("no.db"), &to).unwrap_err();
+        assert_eq!(
+            missing,
+            Error::Refused("No se han encontrado los datos de Otra app.".into())
+        );
+        let from = source(dir.path(), false);
+        assert!(!ORIGIN.is_offered(&from));
+        let Error::Refused(m) = ORIGIN.stage(&from, &to).unwrap_err() else {
+            panic!("refused");
+        };
+        assert!(m.contains("no terminaste la configuración"), "{m}");
+        Connection::open(&from)
+            .unwrap()
+            .pragma_update(None, "user_version", 2)
+            .unwrap();
+        assert_eq!(
+            ORIGIN.stage(&from, &to).unwrap_err(),
+            Error::Newer {
+                found: 2,
+                supported: 1
+            }
+        );
+        assert!(!to.exists() && !staging(&to).exists());
+    }
+}
