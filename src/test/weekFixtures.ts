@@ -59,7 +59,7 @@ export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: 
         .map((e) => ({ calendar_entry_id: e.id, date: e.date, kind: e.kind, title: e.title, duration_min: (e.planned_duration_s ?? 3600) / 60, movable: true })),
       minutes: [...minutes].map(([theme_id, m]) => ({ theme_id, minutes: m })),
       meals,
-      meals_status: food ? "ready" : "off",
+      meals_status: food?.state.food.status === "ready" ? "ready" : "off",
     };
   };
   const propose = (monday: string): WeekProposal => {

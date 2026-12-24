@@ -15,8 +15,6 @@ export type GridBlock = Block & {
   color?: ThemeColor;
   /** Already saved, a draft being edited or a suggestion waiting for an answer. */
   kind: "island" | "meal" | "draft" | "proposal";
-  /** Meals only: the photo of the dish. */
-  photo?: string | null;
   state?: "done" | "skipped";
   selected?: boolean;
   /** `false` for what is already done or recorded. */

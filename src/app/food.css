@@ -173,3 +173,5 @@
   .hero-food[data-photo] { grid-template-columns: minmax(0, 1fr); }
   .hero-food .hero-art { min-height: 260px; }
 }
+.credits h2 { margin-top: 36px; }
+.credits h2:first-child { margin-top: 0; }

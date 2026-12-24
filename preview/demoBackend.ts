@@ -77,7 +77,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
           { date: day(6), start_min: 660, duration_min: 75, theme_id: 2, title: "Cocinar para tres días" },
           { date: day(3), start_min: 1110, duration_min: 60, theme_id: 1, title: null, calendar_entry_id: plan.state.entries.find((e) => e.date === day(3))?.id ?? null },
         ],
-    food.state.food.status === "ready" ? food : undefined,
+    food,
   );
   week.state.themes[2]!.weekly_goal_min = 180;
   const workout = mockWorkoutState();
