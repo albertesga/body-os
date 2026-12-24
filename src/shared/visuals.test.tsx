@@ -24,7 +24,7 @@ describe("ExerciseArt", () => {
   });
 
   it("shows the name instead of a hole when there is no illustration", () => {
-    const { container } = render(<ExerciseArt exercise={byId("heel-walk")} moving />);
+    const { container } = render(<ExerciseArt exercise={{ ...byId("heel-walk"), media: [] }} moving />);
     expect(container.querySelector(".art-name")).toHaveTextContent(byId("heel-walk").name.es);
     expect(screen.queryByRole("img")).not.toBeInTheDocument();
   });

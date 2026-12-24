@@ -360,11 +360,15 @@ mod tests {
 
     #[test]
     fn a_challenge_needs_an_illustrated_exercise() {
-        // «heel-walk» exists but has no drawing.
+        let mut exercises = ExerciseCatalog::bundled().clone();
+        let plain = exercises.exercises.iter_mut().find(|e| e.id == "heel-walk");
+        plain.unwrap().media.clear();
         for art in ["no-such-exercise", "heel-walk"] {
             let mut v: serde_json::Value = serde_json::from_str(SKILLS_JSON).unwrap();
             v["skills"][0]["art"] = art.into();
-            assert!(reload(&v.to_string()).unwrap_err().contains(art));
+            let r =
+                GoalCatalog::from_json(&v.to_string(), AssessmentCatalog::bundled(), &exercises);
+            assert!(r.err().is_some_and(|e| e.contains(art)));
         }
     }
 

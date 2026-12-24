@@ -27,6 +27,25 @@ const item = (exercise_id: string, slot: RoutineItem["slot"], extra: Partial<Rou
   ...extra,
 });
 
+/** Default dose by kind, like `suggest_routine_items` in Rust. */
+export const suggested = (id: string): RoutineItem => {
+  const e = EXERCISES.exercises.find((x) => x.id === id);
+  if (e?.prescription_kind !== "mobility" && e?.prescription_kind !== "plyometric") {
+    const timed = e?.prescription_kind === "isometric";
+    return item(id, null, timed ? { reps: null, duration_s: { min: 20, max: 60 }, rir_target: null, rest_s: 60, load_intent: null } : {});
+  }
+  const timed = e.tracking.includes("duration_s");
+  const jump = e.prescription_kind === "plyometric";
+  return item(id, null, {
+    sets: jump ? 3 : 2,
+    reps: timed ? null : jump ? { min: 4, max: 8 } : { min: 6, max: 10 },
+    duration_s: timed ? (jump ? { min: 15, max: 30 } : { min: 30, max: 30 }) : null,
+    rir_target: null,
+    rest_s: jump ? 90 : 15,
+    load_intent: null,
+  });
+};
+
 export const PLAN_A: RoutineItem[] = [
   item("barbell-bench-press", "horizontal-push"),
   item("pull-up", "vertical-pull"),
@@ -168,7 +187,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
       const ind = Math.max(0, ...ms.map((m) => m.count.indirect));
       return { group_id: g.id, count: { direct: d, indirect: ind, weighted: d + state.factor * ind }, reference_sets: 10 };
     });
-    return { week_start: ws, basis: items.length ? "scheduled" : "template", indirect_factor: state.factor, metric_version: 1, muscles, groups };
+    return { week_start: ws, basis: items.length ? "scheduled" : "template", indirect_factor: state.factor, metric_version: 2, muscles, groups };
   };
 
   const preview = (): GeneratedPlan => ({
@@ -198,6 +217,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
       r.versions.push({ ...newVersion(r.id, input.name, input.items, input.note), target_duration_s: input.target_duration_s });
       return overview();
     },
+    suggest_routine_items: (a) => (a.exerciseIds as string[]).map(suggested),
     get_routine_versions: (a) => [...state.routines.find((r) => r.id === a.routineId)!.versions].reverse(),
     create_routine: (a) => {
       const input = a.input as { name: string; copy_of: number | null; as_variant: boolean; first_exercise_id: string | null };
@@ -206,7 +226,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
         addRoutine("extra", input.name, [...src.versions.at(-1)!.items], input.as_variant ? src.id : null);
       } else {
         if (!input.first_exercise_id) throw { kind: "validation", field: "first_exercise_id", message: "Elige un primer ejercicio." };
-        addRoutine("extra", input.name, [item(input.first_exercise_id, null)]);
+        addRoutine("extra", input.name, [suggested(input.first_exercise_id)]);
       }
       return overview();
     },

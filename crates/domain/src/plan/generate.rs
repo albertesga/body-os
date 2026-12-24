@@ -97,6 +97,7 @@ impl PlanContext<'_> {
             .all()
             .enumerate()
             .filter(|(_, e)| !e.is_hidden() && !e.is_only_on_request() && e.level <= max)
+            .filter(|(_, e)| e.is_strength())
             .filter(|(_, e)| available_with(e, self.equipment))
             .filter_map(|(i, e)| spec.fit(e).map(|rank| (rank, i, e)))
             .collect();
@@ -417,9 +418,15 @@ mod tests {
         ] {
             assert!(on_request.contains(&id), "{id}");
         }
+        // A jump or stretch of the user with a strength pattern is not proposed either.
+        let mut own = catalog.exercise("push-up").unwrap().clone();
+        own.id = "custom-jump".into();
+        own.origin = ExerciseOrigin::Custom;
+        own.prescription_kind = crate::exercise::PrescriptionKind::Plyometric;
+        let custom = [own];
         let library = Library {
             catalog,
-            custom: &[],
+            custom: &custom,
         };
         for equipment in [EquipmentId::FullGym, EquipmentId::Bodyweight] {
             let ctx = PlanContext {
@@ -433,7 +440,7 @@ mod tests {
             };
             for spec in crate::plan::slots::SLOTS {
                 for e in ctx.compatible(spec.id) {
-                    assert!(!e.is_only_on_request(), "{}", e.id);
+                    assert!(!e.is_only_on_request() && e.is_strength(), "{}", e.id);
                 }
             }
         }

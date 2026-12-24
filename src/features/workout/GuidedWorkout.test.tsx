@@ -251,6 +251,12 @@ describe("GuidedWorkout", () => {
     expect(ids.slice(first).every((id) => demanding.has(id))).toBe(true);
   });
 
+  it("never swaps strength for a jump or a stretch of the same pattern", () => {
+    const kinds = (id: string) => new Set(alternatives({ exercise_id: id } as WorkoutExercise, EXERCISES.exercises).map((e) => e.prescription_kind));
+    expect(kinds("barbell-bench-press")).not.toContain("plyometric");
+    expect([...kinds("wall-calf-stretch")]).toEqual(["mobility"]);
+  });
+
   it("opens the full list and comes back", async () => {
     const { user } = setup();
     await user.click(screen.getByRole("button", { name: "Ver lista" }));

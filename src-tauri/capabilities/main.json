@@ -27,6 +27,7 @@
     "allow-apply-training-plan",
     "allow-get-plan",
     "allow-save-routine-version",
+    "allow-suggest-routine-items",
     "allow-get-routine-versions",
     "allow-create-routine",
     "allow-set-routine-archived",

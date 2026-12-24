@@ -29,6 +29,8 @@
   --pull: #1456c8;
   --legs: #f7b500;
   --core: #0a8445;
+  --mobility: #6b3fb5;
+  --plyo: #ff7a1a;
   --z: var(--text);
   --on: #ffffff;
 
@@ -67,6 +69,8 @@
 [data-zone="pull"] { --z: var(--pull); --on: #ffffff; }
 [data-zone="legs"] { --z: var(--legs); --on: #111111; }
 [data-zone="core"] { --z: var(--core); --on: #ffffff; }
+[data-zone="mobility"] { --z: var(--mobility); --on: #ffffff; }
+[data-zone="plyo"] { --z: var(--plyo); --on: #111111; }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }

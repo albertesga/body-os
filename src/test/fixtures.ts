@@ -74,14 +74,14 @@ export function mockBackend(
     favorites: [...state.favorites],
     selection: [...state.exerciseSelection],
     coverage: coverage(),
-    prescriptions: (["compound-free", "compound", "isolation", "isometric"] as const).map((kind) => ({
+    prescriptions: (["compound-free", "compound", "isolation", "isometric", "mobility", "plyometric"] as const).map((kind) => ({
       kind,
       goal: "hypertrophy",
       sets: { min: 2, max: 4 },
       reps: kind === "isometric" ? null : { min: 6, max: 15 },
-      duration_s: kind === "isometric" ? { min: 20, max: 60 } : null,
-      rir: kind === "isometric" ? null : { min: 0, max: 3 },
-      notes: ["Valores orientativos: puedes ajustarlos a tu criterio.", "Llegar al fallo muscular es opcional."],
+      duration_s: ["isometric", "mobility", "plyometric"].includes(kind) ? { min: 20, max: 60 } : null,
+      rir: ["isometric", "mobility", "plyometric"].includes(kind) ? null : { min: 0, max: 3 },
+      notes: ["Valores orientativos: puedes ajustarlos a tu criterio.", ...(kind === "mobility" ? ["Busca tensión suave, nunca dolor."] : kind === "plyometric" ? ["Para la serie en cuanto saltes menos."] : ["Llegar al fallo muscular es opcional."])],
       bases: [
         { field: "sets", text: "ACSM 2026", verified: true },
         { field: "reps", text: "Heurística de práctica profesional", verified: false },

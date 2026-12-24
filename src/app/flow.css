@@ -224,7 +224,8 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .day-today { background: #ffffff; border: 2px solid var(--text); }
 
 /* Exercise gallery */
-.zone-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin-bottom: 18px; }
+.zone-tabs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; margin-bottom: 18px; }
+@media (max-width: 1099px) { .zone-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .zone-tabs button { min-height: 58px; border: 0; padding: 0 16px; background: var(--z); color: var(--on); text-align: left; font-size: 1.12rem; font-weight: 800; font-stretch: 112%; }
 .zone-tabs[data-on] button[aria-pressed="false"] { background: var(--bg-elev-2); color: var(--text); }
 .gallery { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; align-items: start; }

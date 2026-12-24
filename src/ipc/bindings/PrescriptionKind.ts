@@ -3,4 +3,4 @@
 /**
  * Exercise type used to pick an orientative prescription.
  */
-export type PrescriptionKind = "compound-free" | "compound" | "isolation" | "isometric";
+export type PrescriptionKind = "compound-free" | "compound" | "isolation" | "isometric" | "mobility" | "plyometric";

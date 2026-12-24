@@ -3,4 +3,4 @@
 /**
  * Movement pattern (closed vocabulary of the `exercise-library` skill).
  */
-export type MovementPattern = "squat" | "hinge" | "lunge" | "horizontal-push" | "vertical-push" | "horizontal-pull" | "vertical-pull" | "trunk-flexion" | "anti-lateral-flexion" | "carry" | "rotation" | "anti-rotation" | "anti-extension" | "isolation-upper" | "isolation-lower" | "locomotion" | "cardio-machine" | "mobility";
+export type MovementPattern = "squat" | "hinge" | "lunge" | "horizontal-push" | "vertical-push" | "horizontal-pull" | "vertical-pull" | "trunk-flexion" | "anti-lateral-flexion" | "carry" | "rotation" | "anti-rotation" | "anti-extension" | "isolation-upper" | "isolation-lower" | "locomotion" | "cardio-machine" | "mobility" | "jump";

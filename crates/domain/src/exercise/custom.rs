@@ -183,7 +183,10 @@ impl CustomExerciseRecord {
             LoadType::External
         };
         let tracking = match (i.prescription_kind, load_type) {
-            (PrescriptionKind::Isometric, _) => vec![TrackingField::DurationS],
+            (PrescriptionKind::Isometric | PrescriptionKind::Mobility, _) => {
+                vec![TrackingField::DurationS]
+            }
+            (PrescriptionKind::Plyometric, _) => vec![TrackingField::Reps],
             (_, LoadType::Bodyweight) => vec![TrackingField::Reps, TrackingField::Rir],
             _ => vec![
                 TrackingField::LoadKg,
@@ -216,6 +219,7 @@ impl CustomExerciseRecord {
                 .collect(),
             description: i.notes.clone().unwrap_or_default(),
             technique: vec![],
+            tips: vec![],
             requirements: vec![],
             media: vec![],
             clip: None,

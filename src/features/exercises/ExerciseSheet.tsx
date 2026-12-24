@@ -16,8 +16,10 @@ import {
   EQUIPMENT_KIND_LABELS,
   formatRange,
   HEALTH_NOTICE,
+  isTimed,
   KIND_LABELS,
   LEVEL_LABELS,
+  MOBILITY_HINTS,
   muscleLabel,
   PARTICIPATION_DISCLAIMER,
   PARTICIPATION_HINTS,
@@ -28,25 +30,29 @@ import {
 const ORDER: Participation[] = ["primary", "secondary", "stabilizer"];
 const GOAL_LABEL = { strength: "fuerza", hypertrophy: "hipertrofia", general: "salud general" } as const;
 
-function PrescriptionBlock({ p }: { p: Prescription }) {
+/** Shows the dose the way the exercise is recorded: by time or by repetitions. */
+function PrescriptionBlock({ p, timed }: { p: Prescription; timed: boolean }) {
+  const reps = timed && p.duration_s ? null : p.reps;
+  const duration = timed || !p.reps ? p.duration_s : null;
+  const unused = reps ? "duration_s" : "reps";
   return (
     <section aria-labelledby="sheet-rx">
-      <h3 id="sheet-rx">Series, repeticiones y RIR (orientativo · {GOAL_LABEL[p.goal]})</h3>
+      <h3 id="sheet-rx">{p.rir ? `Series, repeticiones y RIR (orientativo · ${GOAL_LABEL[p.goal]})` : "Cuánto hacer (orientativo)"}</h3>
       <dl className="rx">
         <div>
           <dt>Series</dt>
           <dd>{formatRange(p.sets)}</dd>
         </div>
-        {p.reps && (
+        {reps && (
           <div>
             <dt>Repeticiones</dt>
-            <dd>{formatRange(p.reps)}</dd>
+            <dd>{formatRange(reps)}</dd>
           </div>
         )}
-        {p.duration_s && (
+        {duration && (
           <div>
             <dt>Duración</dt>
-            <dd>{formatRange(p.duration_s, " s")}</dd>
+            <dd>{formatRange(duration, " s")}</dd>
           </div>
         )}
         {p.rir && (
@@ -64,7 +70,7 @@ function PrescriptionBlock({ p }: { p: Prescription }) {
       <details className="sources">
         <summary>Base de cada valor</summary>
         <ul>
-          {p.bases.map((b) => (
+          {p.bases.filter((b) => b.field !== unused).map((b) => (
             <li key={b.field}>
               {b.field === "sets" ? "Series" : b.field === "reps" ? "Repeticiones" : b.field === "rir" ? "RIR" : "Duración"}: {b.text}
               {!b.verified && " (sin referencia verificada)"}
@@ -200,7 +206,7 @@ export function ExerciseSheet(props: {
                 <div key={part} className="muscle-group" data-part={part}>
                   <p className="part-title">
                     <span className={`swatch swatch-${part}`} aria-hidden="true" /> {PARTICIPATION_LABELS[part]}{" "}
-                    <span className="muted">· {PARTICIPATION_HINTS[part]}</span>
+                    <span className="muted">· {(zone === "mobility" ? MOBILITY_HINTS : PARTICIPATION_HINTS)[part]}</span>
                   </p>
                   <ul>
                     {ms.map((m) => (
@@ -232,7 +238,7 @@ export function ExerciseSheet(props: {
             </div>
           </dl>
 
-          {rx && <PrescriptionBlock p={rx} />}
+          {rx && <PrescriptionBlock p={rx} timed={isTimed(e)} />}
           <p className="muted small" role="note">
             {HEALTH_NOTICE}
           </p>

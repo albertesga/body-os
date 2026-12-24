@@ -8,10 +8,10 @@ use body_os_domain::calendar::{propose_strength_days, EntryKind, EntryStatus, Pa
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::exercise::{ExerciseLookup, Library};
 use body_os_domain::plan::{
-    effective_goal, estimated_duration_s, generate_plan, item_prescription, slot_alternatives,
-    slot_spec, validate_name, validate_version, EmptySlot, GeneratedPlan, ItemPrescription,
-    PlanContext, RoutineItem, RoutineKind, RoutineSummary, RoutineVersion, RoutineVersionInput,
-    SlotRole,
+    effective_goal, estimated_duration_s, generate_plan, item_prescription, role_without_slot,
+    slot_alternatives, slot_spec, validate_name, validate_version, EmptySlot, GeneratedPlan,
+    ItemPrescription, PlanContext, RoutineItem, RoutineKind, RoutineSummary, RoutineVersion,
+    RoutineVersionInput, MAX_ITEMS,
 };
 use body_os_domain::profile::{GoalId, UserProfile};
 use body_os_domain::volume::{validate_factor, weekly_volume, VolumeBasis, WeeklyVolume};
@@ -174,7 +174,7 @@ impl AppState {
                         .iter()
                         .filter_map(|i| {
                             let e = ctx.library.exercise(&i.exercise_id)?;
-                            let role = i.slot.map_or(SlotRole::Accessory, |s| slot_spec(s).role);
+                            let role = i.slot.map_or(role_without_slot(e), |s| slot_spec(s).role);
                             Some(item_prescription(r.current.goal, e, role))
                         })
                         .collect::<Vec<_>>();
@@ -265,6 +265,39 @@ impl AppState {
         self.get_plan()
     }
 
+    /// Default dose of the exercises for a routine of the user, in the same order.
+    pub fn suggest_routine_items(
+        &self,
+        exercise_ids: Vec<String>,
+    ) -> Result<Vec<RoutineItem>, AppError> {
+        if exercise_ids.len() > MAX_ITEMS {
+            return Err(ValidationError::new(
+                "exercise_ids",
+                format!("Una rutina admite como máximo {MAX_ITEMS} ejercicios."),
+            )
+            .into());
+        }
+        self.with_ctx(|ctx, _| {
+            exercise_ids
+                .iter()
+                .map(|id| {
+                    let e = ctx
+                        .library
+                        .exercise(id)
+                        .filter(|e| !e.is_hidden())
+                        .ok_or_else(|| {
+                            ValidationError::new(
+                                "exercise_ids",
+                                "Ese ejercicio no existe en la biblioteca.",
+                            )
+                        })?;
+                    Ok(item_prescription(ctx.goal, e, role_without_slot(e))
+                        .into_item(id, None, false))
+                })
+                .collect()
+        })?
+    }
+
     pub fn get_routine_versions(&self, routine_id: u32) -> Result<Vec<RoutineVersion>, AppError> {
         self.routine_or_err(routine_id)?;
         Ok(self.db()?.routine_versions(routine_id)?)
@@ -306,8 +339,9 @@ impl AppState {
                             "Ese ejercicio no existe en la biblioteca.",
                         )
                     })?;
-                let item: RoutineItem = item_prescription(profile.primary_goal, e, SlotRole::Main)
-                    .into_item(&ex_id, None, false);
+                let item: RoutineItem =
+                    item_prescription(profile.primary_goal, e, role_without_slot(e))
+                        .into_item(&ex_id, None, false);
                 (
                     vec![item],
                     profile.preferred_session_duration_s.clamp(600, 10800),
@@ -449,6 +483,14 @@ pub fn save_routine_version(
     input: RoutineVersionInput,
 ) -> Result<PlanOverview, AppError> {
     state.save_routine_version(input, &now_utc())
+}
+
+#[tauri::command]
+pub fn suggest_routine_items(
+    state: State<'_, AppState>,
+    exercise_ids: Vec<String>,
+) -> Result<Vec<RoutineItem>, AppError> {
+    state.suggest_routine_items(exercise_ids)
 }
 
 #[tauri::command]
@@ -658,6 +700,24 @@ pub(crate) mod tests {
         bad.items[0].sets = 0;
         assert!(s.save_routine_version(bad, "t3").is_err());
         assert_eq!(s.get_routine_versions(a.id).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn suggested_items_take_the_dose_of_each_kind() {
+        let s = state_with_profile(GoalId::Strength, 5400);
+        let one = |id: &str| s.suggest_routine_items(vec![id.into()]);
+        let jump = one("box-jump").unwrap().remove(0);
+        assert!(jump.sets * jump.reps.unwrap().max <= 24);
+        assert_eq!((jump.rir_target, jump.load_intent), (None, None));
+        let stretch = one("standing-quadriceps-stretch").unwrap().remove(0);
+        assert!(stretch.sets * stretch.duration_s.unwrap().max <= 60);
+        assert_eq!(stretch.reps, None);
+        let lift = one("barbell-back-squat").unwrap().remove(0);
+        assert_eq!(lift.load_intent.as_deref(), Some("≥80 % 1RM"));
+        assert_eq!((lift.slot, lift.proposed), (None, false));
+        assert_eq!(one("x").unwrap_err().field.as_deref(), Some("exercise_ids"));
+        let many = vec!["box-jump".to_string(); MAX_ITEMS + 1];
+        assert!(s.suggest_routine_items(many).is_err());
     }
 
     #[test]

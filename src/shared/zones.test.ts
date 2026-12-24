@@ -37,6 +37,10 @@ describe("zones", () => {
     expect(zone("pull-up")).toBe("pull");
     expect(zone("front-plank")).toBe("core");
     expect(zone("dumbbell-lateral-raise")).toBe("push");
+    // Mobility and jumps are zones of their own, whatever they move.
+    expect(zone("wall-calf-stretch")).toBe("mobility");
+    expect(zone("box-jump")).toBe("plyo");
+    expect(zone("plyometric-push-up")).toBe("plyo");
   });
 
   it("knows the zone of every muscle of the anatomy catalog", () => {

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { errorMessage } from "../../ipc/api";
+import { api, errorMessage } from "../../ipc/api";
 import type { AppError } from "../../ipc/bindings/AppError";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { RoutineItem } from "../../ipc/bindings/RoutineItem";
@@ -43,31 +43,22 @@ export function RoutineEditor({ view, exercises, onSave, onCancel }: Props) {
       next[j] = a;
       return next;
     });
-  const replace = (i: number, id: string) => {
-    const e = byId.get(id);
-    const timed = e?.prescription_kind === "isometric";
-    setItems((xs) =>
-      xs.map((x, j) =>
-        j !== i
-          ? x
-          : {
-              ...x,
-              exercise_id: id,
-              proposed: false,
-              reps: timed ? null : (x.reps ?? { min: 8, max: 12 }),
-              duration_s: timed ? (x.duration_s ?? { min: 20, max: 60 }) : null,
-            },
-      ),
-    );
+  // The dose of a new exercise comes from Rust: each kind has its own.
+  const suggest = async (id: string) => {
+    try {
+      return (await api.suggestRoutineItems([id]))[0];
+    } catch (e) {
+      setError({ field: null, message: errorMessage(e) });
+    }
   };
-  const add = () => {
-    const e = byId.get(adding);
-    if (!e) return;
-    const timed = e.prescription_kind === "isometric";
-    setItems((xs) => [
-      ...xs,
-      { exercise_id: e.id, slot: null, proposed: false, sets: 3, reps: timed ? null : { min: 8, max: 12 }, duration_s: timed ? { min: 20, max: 60 } : null, rir_target: timed ? null : 2, rest_s: 90, load_intent: null },
-    ]);
+  const replace = async (i: number, id: string) => {
+    const s = await suggest(id);
+    if (s) setItems((xs) => xs.map((x, j) => (j === i ? { ...s, slot: x.slot } : x)));
+  };
+  const add = async () => {
+    const s = await suggest(adding);
+    if (!s) return;
+    setItems((xs) => [...xs, s]);
     setAdding("");
   };
 
@@ -112,7 +103,7 @@ export function RoutineEditor({ view, exercises, onSave, onCancel }: Props) {
           return (
             <li key={`${it.exercise_id}-${i}`} className="edit-item" aria-label={label}>
               <div className="edit-item-head">
-                <select aria-label={`Ejercicio ${i + 1}`} value={it.exercise_id} onChange={(ev) => replace(i, ev.target.value)}>
+                <select aria-label={`Ejercicio ${i + 1}`} value={it.exercise_id} onChange={(ev) => void replace(i, ev.target.value)}>
                   {!e && <option value={it.exercise_id}>{label}</option>}
                   {alts.length > 0 && (
                     <optgroup label="Alternativas compatibles">
@@ -199,7 +190,7 @@ export function RoutineEditor({ view, exercises, onSave, onCancel }: Props) {
             </option>
           ))}
         </select>
-        <button type="button" className="btn" disabled={!adding} onClick={add}>
+        <button type="button" className="btn" disabled={!adding} onClick={() => void add()}>
           Añadir
         </button>
       </div>

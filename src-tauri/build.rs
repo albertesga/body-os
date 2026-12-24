@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "apply_training_plan",
     "get_plan",
     "save_routine_version",
+    "suggest_routine_items",
     "get_routine_versions",
     "create_routine",
     "set_routine_archived",

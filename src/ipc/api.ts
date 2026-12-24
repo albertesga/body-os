@@ -21,6 +21,7 @@ import type { NewCalendarEntry } from "./bindings/NewCalendarEntry";
 import type { NewRoutineInput } from "./bindings/NewRoutineInput";
 import type { PatternSlot } from "./bindings/PatternSlot";
 import type { PlanOverview } from "./bindings/PlanOverview";
+import type { RoutineItem } from "./bindings/RoutineItem";
 import type { RoutineVersion } from "./bindings/RoutineVersion";
 import type { RoutineVersionInput } from "./bindings/RoutineVersionInput";
 import type { WeeklyVolume } from "./bindings/WeeklyVolume";
@@ -109,6 +110,7 @@ export const api = {
   applyTrainingPlan: (today: string) => invoke<PlanOverview>("apply_training_plan", { today }),
   getPlan: () => invoke<PlanOverview>("get_plan"),
   saveRoutineVersion: (input: RoutineVersionInput) => invoke<PlanOverview>("save_routine_version", { input }),
+  suggestRoutineItems: (exerciseIds: string[]) => invoke<RoutineItem[]>("suggest_routine_items", { exerciseIds }),
   getRoutineVersions: (routineId: number) => invoke<RoutineVersion[]>("get_routine_versions", { routineId }),
   createRoutine: (input: NewRoutineInput) => invoke<PlanOverview>("create_routine", { input }),
   setRoutineArchived: (routineId: number, archived: boolean, today: string) =>

@@ -251,11 +251,34 @@ describe("ExerciseLibraryScreen", () => {
     expect(names().some((n) => n.startsWith("Prensa de piernas"))).toBe(false);
   });
 
-  it("draws every exercise, or writes its name on the colour of its zone", async () => {
+  it("draws every exercise on the colour of its zone", async () => {
     await setup();
-    const noImage = [...items()].find((li) => li.textContent?.startsWith("Caminar de talones"))!;
-    expect(noImage.querySelector(".art-name")).toHaveTextContent("Caminar de talones");
-    expect(noImage).toHaveAttribute("data-zone", "legs");
-    expect([...items()].every((li) => li.querySelector(".art"))).toBe(true);
+    expect([...items()].every((li) => li.querySelector(".art") && !li.querySelector(".art-name"))).toBe(true);
+    const heel = [...items()].find((li) => li.textContent?.startsWith("Caminar de talones"))!;
+    expect(heel).toHaveAttribute("data-zone", "legs");
+  });
+
+  it("has a tab for mobility and another for plyometrics", async () => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name: "Movilidad" }));
+    expect(items().length).toBeGreaterThanOrEqual(36);
+    expect([...items()].every((li) => li.getAttribute("data-zone") === "mobility")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Pliometría" }));
+    expect(items().length).toBeGreaterThanOrEqual(29);
+    expect([...items()].every((li) => li.getAttribute("data-zone") === "plyo")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Pierna" }));
+    expect([...items()].some((li) => li.textContent?.startsWith("Salto al cajón"))).toBe(false);
+  });
+
+  it.each([
+    [/^Estiramiento de gemelo/, "Duración", /Repeticiones|RIR/],
+    [/^Salto al cajón ?Pliometría/, "Repeticiones", /Duración|RIR/],
+  ])("gives %s its dose in %s, without RIR", async (name, shown, hidden) => {
+    const { user } = await setup();
+    await user.click(screen.getByRole("button", { name }));
+    await user.click(screen.getByText(/^Más información/));
+    const dose = screen.getByRole("region", { name: "Cuánto hacer (orientativo)" });
+    expect(dose).toHaveTextContent(shown);
+    expect(dose).not.toHaveTextContent(hidden);
   });
 });

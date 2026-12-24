@@ -16,7 +16,9 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{RoutineItem, SlotId, SlotRole};
-use crate::exercise::{prescription, Exercise, PrescriptionBasis, PrescriptionKind, ValueRange};
+use crate::exercise::{
+    prescription, Exercise, LoadType, PrescriptionBasis, PrescriptionKind, ValueRange,
+};
 use crate::profile::GoalId;
 
 const ACSM: &str = "ACSM 2026 (Currier et al., Med Sci Sports Exerc 2026;58(4):851–872)";
@@ -25,6 +27,8 @@ const HEURISTIC: &str = "Heurística de práctica profesional, sin referencia ve
 pub const REST_MAIN_S: u32 = 150;
 pub const REST_ACCESSORY_S: u32 = 90;
 pub const REST_ISOMETRIC_S: u32 = 60;
+pub const REST_MOBILITY_S: u32 = 15;
+pub const REST_PLYOMETRIC_S: u32 = 90;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -79,8 +83,48 @@ fn rir_from(r: ValueRange) -> u32 {
     (r.min + r.max).div_ceil(2).max(1)
 }
 
+/// Mobility and plyometrics: same dose for every goal, no RIR and no load target.
+fn movement_prescription(goal: GoalId, exercise: &Exercise) -> ItemPrescription {
+    let kind = exercise.prescription_kind;
+    let base = prescription(Some(goal), kind);
+    let timed = exercise.is_timed();
+    let unused = if timed { "reps" } else { "duration_s" };
+    let mut bases: Vec<PrescriptionBasis> = base
+        .bases
+        .into_iter()
+        .filter(|b| b.field != unused)
+        .collect();
+    bases.push(basis("rest_s", HEURISTIC, false));
+    ItemPrescription {
+        sets: base.sets.max,
+        reps: base.reps.filter(|_| !timed),
+        duration_s: base.duration_s.filter(|_| timed),
+        rir_target: None,
+        rest_s: if kind == PrescriptionKind::Plyometric {
+            REST_PLYOMETRIC_S
+        } else {
+            REST_MOBILITY_S
+        },
+        load_intent: None,
+        bases,
+        notes: base.notes,
+    }
+}
+
+/// Role of an exercise that fills no slot of the plan: lifts that move several joints get the
+/// dose and rest of a main lift.
+pub fn role_without_slot(exercise: &Exercise) -> SlotRole {
+    match exercise.prescription_kind {
+        PrescriptionKind::CompoundFree | PrescriptionKind::Compound => SlotRole::Main,
+        _ => SlotRole::Accessory,
+    }
+}
+
 pub fn item_prescription(goal: GoalId, exercise: &Exercise, role: SlotRole) -> ItemPrescription {
     let kind = exercise.prescription_kind;
+    if !kind.is_strength() {
+        return movement_prescription(goal, exercise);
+    }
     let compound = matches!(
         kind,
         PrescriptionKind::CompoundFree | PrescriptionKind::Compound
@@ -204,7 +248,8 @@ pub fn item_prescription(goal: GoalId, exercise: &Exercise, role: SlotRole) -> I
             true,
         ));
         Some("30–70 % 1RM, máxima velocidad en la fase concéntrica".to_string())
-    } else if goal == GoalId::Strength && compound {
+    } else if goal == GoalId::Strength && compound && exercise.load_type != LoadType::Bodyweight {
+        // The 1RM of a body-weight exercise is not known: only the added load is recorded.
         bases.push(basis(
             "load_intent",
             format!("Cargas ≥80 % 1RM para fuerza máxima ({ACSM})"),
@@ -269,6 +314,15 @@ mod tests {
     }
 
     #[test]
+    fn added_load_is_not_prescribed_as_a_share_of_the_1rm() {
+        for id in ["weighted-pull-up", "weighted-dip", "push-up"] {
+            let p = item_prescription(GoalId::Strength, ex(id), SlotRole::Main);
+            assert!(!p.load_intent.unwrap().contains("1RM"), "{id}");
+        }
+        assert!(!crate::workout::is_external(Some(ex("weighted-dip"))));
+    }
+
+    #[test]
     fn power_main_lift() {
         let p = item_prescription(GoalId::Power, ex("barbell-back-squat"), SlotRole::Main);
         assert!(p.load_intent.unwrap().contains("30–70 % 1RM"));
@@ -276,6 +330,23 @@ mod tests {
         // Accessories under a power goal use the general table.
         let acc = item_prescription(GoalId::Power, ex("lying-leg-curl"), SlotRole::Accessory);
         assert!(!acc.load_intent.unwrap_or_default().contains("30–70"));
+    }
+
+    #[test]
+    fn mobility_and_plyometrics_have_no_effort_target() {
+        let stretch = item_prescription(
+            GoalId::Strength,
+            ex("wall-calf-stretch"),
+            SlotRole::Accessory,
+        );
+        assert_eq!((stretch.reps, stretch.rir_target), (None, None));
+        assert!(stretch.sets * stretch.duration_s.unwrap().max <= 60);
+        assert!(stretch.load_intent.is_none());
+        let jump = item_prescription(GoalId::Power, ex("box-jump"), SlotRole::Main);
+        assert_eq!(jump.duration_s, None);
+        assert_eq!(jump.rest_s, REST_PLYOMETRIC_S);
+        assert!(jump.sets * jump.reps.unwrap().max <= 24);
+        assert!(jump.bases.iter().all(|b| b.field != "duration_s"));
     }
 
     #[test]
@@ -292,7 +363,11 @@ mod tests {
     #[test]
     fn failure_is_never_the_default_and_heuristics_are_labelled() {
         for goal in GoalId::ALL {
-            for e in &ExerciseCatalog::bundled().exercises {
+            for e in ExerciseCatalog::bundled()
+                .exercises
+                .iter()
+                .filter(|e| e.is_strength())
+            {
                 for role in [SlotRole::Main, SlotRole::Accessory] {
                     let p = item_prescription(*goal, e, role);
                     assert_ne!(p.rir_target, Some(0));

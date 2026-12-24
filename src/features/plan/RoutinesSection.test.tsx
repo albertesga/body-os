@@ -1,3 +1,4 @@
+import type { RoutineItem } from "../../ipc/bindings/RoutineItem";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -110,6 +111,22 @@ describe("RoutinesSection", () => {
     await waitFor(() => expect(backend.callsTo("save_routine_version")).toHaveLength(1));
     const saved = backend.callsTo("save_routine_version")[0]!.args.input as { items: { exercise_id: string }[] };
     expect(saved.items[0]!.exercise_id).toBe("dumbbell-bench-press");
+  });
+
+  it("adds a jump and a stretch with the dose of their kind, not with that of a lift", async () => {
+    const { user, backend } = await setup({ withPlan: true });
+    await user.click(within(card("Sesión A")).getByRole("button", { name: "Editar" }));
+    const form = screen.getByRole("form", { name: "Editar Workout A" });
+    for (const [id, name] of [["box-jump", "Salto al cajón"], ["wall-calf-stretch", "Estiramiento de gemelo en la pared"]] as const) {
+      await user.selectOptions(within(form).getByLabelText("Añadir ejercicio"), id);
+      await user.click(within(form).getByRole("button", { name: "Añadir" }));
+      expect(await within(form).findByRole("listitem", { name })).toBeInTheDocument();
+    }
+    await user.click(within(form).getByRole("button", { name: "Guardar versión nueva" }));
+    await waitFor(() => expect(backend.callsTo("save_routine_version")).toHaveLength(1));
+    const { items } = backend.callsTo("save_routine_version")[0]!.args.input as { items: RoutineItem[] };
+    expect(items.at(-2)).toMatchObject({ exercise_id: "box-jump", sets: 3, reps: { min: 4, max: 8 }, rir_target: null, load_intent: null });
+    expect(items.at(-1)).toMatchObject({ exercise_id: "wall-calf-stretch", reps: null, duration_s: { min: 30, max: 30 }, rir_target: null });
   });
 
   it("warns when the session is longer than the profile maximum", async () => {

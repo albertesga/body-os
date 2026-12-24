@@ -118,6 +118,7 @@ pub fn run() {
             plan::apply_training_plan,
             plan::get_plan,
             plan::save_routine_version,
+            plan::suggest_routine_items,
             plan::get_routine_versions,
             plan::create_routine,
             plan::set_routine_archived,

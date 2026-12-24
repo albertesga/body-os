@@ -48,8 +48,9 @@ use crate::workout::WorkoutStatus;
 
 /// Version of the snapshot format (fields). Bump on any change of `Report`.
 pub const FORMAT_VERSION: u32 = 1;
-/// Version of the report rules (value of the month, states, trend minimum).
-pub const METRIC_VERSION: u32 = 1;
+/// Version of the report rules (value of the month, states, trend minimum, volume).
+/// 2: mobility and plyometrics no longer count as volume.
+pub const METRIC_VERSION: u32 = 2;
 /// Largest snapshot stored (bytes of JSON); product limit.
 pub const MAX_SNAPSHOT_BYTES: usize = 8 * 1024 * 1024;
 /// Saved reports at most (product limit: bounds the disk used; delete old ones).

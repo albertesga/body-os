@@ -33,7 +33,7 @@ const EMPTY: ExerciseFilters = {
   my_equipment_only: false,
 };
 
-const KIND_ORDER: Exercise["prescription_kind"][] = ["compound-free", "compound", "isolation", "isometric"];
+const KIND_ORDER: Exercise["prescription_kind"][] = ["compound-free", "compound", "isolation", "isometric", "plyometric", "mobility"];
 
 type Panel = { kind: "none" } | { kind: "sheet"; id: string } | { kind: "form"; base?: Exercise; editing: boolean };
 
@@ -90,7 +90,7 @@ export function ExerciseLibraryScreen(props: {
   if (lib.error) return <p className="banner banner-error" role="alert">{lib.error}</p>;
   if (!library) return <p className="loading">Cargando biblioteca…</p>;
 
-  // Basics first: free-weight compounds, other compounds, isolation and holds.
+  // Basics first: free-weight compounds, other compounds, isolation, holds, jumps and mobility.
   const ids = found
     ?.flatMap((id) => lib.byId.get(id) ?? [])
     .filter((e) => zone === undefined || zoneOf(e) === zone)
