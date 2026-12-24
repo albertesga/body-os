@@ -105,7 +105,7 @@ pub fn fit(items: &[ScoredItem]) -> RecipeFit {
     let firm_ok = blocks.is_empty();
     RecipeFit {
         suitable: firm_ok && needs_review.is_empty(),
-        affinity_pct: (firm_ok && den > 0.0).then(|| 100.0 * num / den),
+        affinity_pct: (firm_ok && den > 0.0).then_some(100.0 * num / den),
         blocks,
         needs_review,
         warnings,

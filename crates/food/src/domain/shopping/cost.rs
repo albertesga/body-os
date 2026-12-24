@@ -120,7 +120,7 @@ pub fn compare_metrics(
     let v = cost.value;
     let per = |d: Option<f64>, k: f64| d.filter(|d| *d > 0.0).map(|d| v / d * k);
     (
-        (servings > 0.0).then(|| v / servings),
+        (servings > 0.0).then_some(v / servings),
         per(kcal, 100.0),
         per(protein_g, 10.0),
     )

@@ -160,7 +160,7 @@ pub fn rank_substitutes(
 /// Gramos del sustituto que aportan la misma energía que el ingrediente original.
 pub fn equal_energy_amount(original_kcal: f64, candidate: &NutrientProfile) -> Option<f64> {
     (candidate.energy_kcal > 0.0 && original_kcal > 0.0)
-        .then(|| original_kcal / candidate.energy_kcal * 100.0)
+        .then_some(original_kcal / candidate.energy_kcal * 100.0)
 }
 
 #[cfg(test)]

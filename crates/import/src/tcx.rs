@@ -204,7 +204,7 @@ fn finish(a: Act, creator: Option<&str>, opts: &ReadOptions<'_>, at: u64) -> Ite
         duration_s: a.secs,
         distance_m: a.has_dist.then_some(a.dist),
         energy_kj: a.has_kcal.then_some(a.kcal * KJ_PER_KCAL),
-        avg_hr: (a.hr_secs > 0.0).then(|| a.hr_w / a.hr_secs),
+        avg_hr: (a.hr_secs > 0.0).then_some(a.hr_w / a.hr_secs),
         max_hr: (a.hr_max > 0.0).then_some(a.hr_max),
         ascent_m: None,
         source_name: source_of(creator, "TCX"),

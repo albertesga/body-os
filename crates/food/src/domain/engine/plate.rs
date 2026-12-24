@@ -72,7 +72,7 @@ pub fn plate_composition(ingredients: &[IngredientResult]) -> PlateComposition {
     }
     groups.sort_by_key(|g| g.role);
     let denominator: f64 = groups.iter().map(|g| g.grams).sum::<f64>() + unclassified_g;
-    let pct = |g: f64| (denominator > 0.0).then(|| g / denominator * 100.0);
+    let pct = |g: f64| (denominator > 0.0).then_some(g / denominator * 100.0);
     for g in &mut groups {
         g.pct = pct(g.grams);
     }
