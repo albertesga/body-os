@@ -8,3 +8,5 @@ pub mod error;
 pub mod first_run;
 pub mod handlers;
 pub mod import;
+pub mod setup;
+pub mod videos;

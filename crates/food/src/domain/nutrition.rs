@@ -203,7 +203,35 @@ pub fn propose_macros(
     } else {
         (0.83, "EFSA2012")
     };
-    let protein_g = g_per_kg * p.weight_kg;
+    Ok(split_energy(
+        energy_kcal,
+        g_per_kg * p.weight_kg,
+        g_per_kg,
+        src,
+    ))
+}
+
+/// Misma propuesta con la proteína que elige el usuario; los hidratos se quedan con el resto.
+/// Rango de entrada: *criterio de producto* (solo evita erratas), no es una recomendación.
+pub const PROTEIN_MIN_G: f64 = 10.0;
+pub const PROTEIN_MAX_G: f64 = 500.0;
+
+pub fn with_protein(p: &Profile, m: &MacroProposal, protein_g: f64) -> AppResult<MacroProposal> {
+    if !protein_g.is_finite() || !(PROTEIN_MIN_G..=PROTEIN_MAX_G).contains(&protein_g) {
+        return Err(AppError::validation(
+            "proteinG",
+            format!("La proteína debe estar entre {PROTEIN_MIN_G} y {PROTEIN_MAX_G} g."),
+        ));
+    }
+    Ok(split_energy(
+        m.energy_kcal,
+        protein_g,
+        protein_g / p.weight_kg,
+        &m.protein_source,
+    ))
+}
+
+fn split_energy(energy_kcal: f64, protein_g: f64, g_per_kg: f64, src: &str) -> MacroProposal {
     let fat_pct = 30.0;
     let fat_g = energy_kcal * fat_pct / 100.0 / KCAL_PER_G_FAT;
     let rest = energy_kcal - protein_g * KCAL_PER_G_PROTEIN - fat_g * KCAL_PER_G_FAT;
@@ -223,7 +251,7 @@ pub fn propose_macros(
             carbs_pct
         ));
     }
-    Ok(MacroProposal {
+    MacroProposal {
         energy_kcal,
         protein_g,
         protein_g_per_kg: g_per_kg,
@@ -240,7 +268,7 @@ pub fn propose_macros(
             "WHO2026".into(),
             "EU1169-XIV".into(),
         ],
-    })
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]

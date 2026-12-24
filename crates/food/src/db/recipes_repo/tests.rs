@@ -1,9 +1,8 @@
 use super::*;
+use crate::db::fixtures::{imported, imported_copy};
 use crate::db::open_in_memory;
-use crate::first_run::first_run_import;
 use crate::import::bundled;
 use std::io::Read;
-use std::sync::OnceLock;
 
 /// FDC IDs presentes en un ZIP USDA incluido (búsqueda de `"fdcId": N` sin parsear el JSON).
 fn fdc_ids(dataset: &str) -> HashSet<String> {
@@ -43,37 +42,6 @@ fn todos_los_fdc_id_existen_en_los_zip_incluidos() {
             d.fdc_id
         );
     }
-}
-
-/// BD con Foundation + SR Legacy importadas (las bases del primer arranque).
-fn imported() -> &'static std::sync::Mutex<Connection> {
-    static DB: OnceLock<std::sync::Mutex<Connection>> = OnceLock::new();
-    DB.get_or_init(|| {
-        let c = open_in_memory();
-        first_run_import(&c, &crate::first_run::FIRST_RUN).unwrap();
-        std::sync::Mutex::new(c)
-    })
-}
-
-/// Copia independiente de `imported()`, para pruebas que escriben.
-pub(crate) fn imported_copy() -> Connection {
-    static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
-    let n = N.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let path = std::env::temp_dir().join(format!("foodos-test-{}-{n}.db", std::process::id()));
-    let _ = std::fs::remove_file(&path);
-    imported()
-        .lock()
-        .unwrap()
-        .execute("VACUUM INTO ?1", [path.to_str().unwrap()])
-        .unwrap();
-    let c = Connection::open(&path).unwrap();
-    // Con el diario en memoria se puede borrar ya el fichero: vive hasta cerrar la conexión.
-    c.execute_batch(
-        "PRAGMA journal_mode = MEMORY; PRAGMA foreign_keys = ON; PRAGMA recursive_triggers = ON;",
-    )
-    .unwrap();
-    let _ = std::fs::remove_file(&path);
-    c
 }
 
 #[test]

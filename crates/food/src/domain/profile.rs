@@ -12,8 +12,9 @@ pub enum Sex {
 }
 
 /// Categorías de estilo de vida FAO/WHO/UNU [FAO2004].
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum ActivityLevel {
     SedentaryLight,
     ActiveModerate,
@@ -94,7 +95,7 @@ impl Profile {
         if self.age_years < 18 {
             return Err(AppError::validation(
                 "ageYears",
-                "FOOD OS está pensado para adultos. Si eres menor de edad, consulta a un profesional sanitario.",
+                "Comida está pensada para adultos. Si eres menor de edad, consulta a un profesional sanitario.",
             ));
         }
         in_range("ageYears", self.age_years as f64, 18.0, 100.0, "años")?;
@@ -120,8 +121,9 @@ impl Profile {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, rename = "FoodGoal")]
 pub enum Goal {
     FatLoss,
     WeightMaintenance,

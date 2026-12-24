@@ -16,4 +16,5 @@ pub mod profile;
 pub mod recipes;
 pub mod reports;
 pub mod shopping;
+pub mod starter;
 pub mod tracking;

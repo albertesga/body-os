@@ -600,6 +600,23 @@ pub struct RestrictionReview {
 }
 
 pub fn review_foods(conn: &mut Connection, r: RestrictionReview) -> AppResult<()> {
+    let tx = conn.transaction()?;
+    review_in(&tx, r)?;
+    tx.commit()?;
+    Ok(())
+}
+
+/// Varias revisiones a la vez: se guardan todas o ninguna.
+pub fn review_all(conn: &mut Connection, reviews: Vec<RestrictionReview>) -> AppResult<()> {
+    let tx = conn.transaction()?;
+    for r in reviews {
+        review_in(&tx, r)?;
+    }
+    tx.commit()?;
+    Ok(())
+}
+
+fn review_in(conn: &Connection, r: RestrictionReview) -> AppResult<()> {
     bulk_ids(&r.food_ids)?;
     require_foods(conn, &r.food_ids)?;
     let mut allergens: Vec<String> = r.allergens.iter().map(|a| a.as_str()).collect();
@@ -607,15 +624,13 @@ pub fn review_foods(conn: &mut Connection, r: RestrictionReview) -> AppResult<()
     allergens.dedup();
     let json = serde_json::to_string(&allergens).map_err(|e| AppError::State(e.to_string()))?;
     let at = now(conn)?;
-    let tx = conn.transaction()?;
     for id in &r.food_ids {
-        tx.execute(
+        conn.execute(
             "INSERT INTO food_restriction_review (food_id, origin, allergens_json, reviewed_at) VALUES (?1, ?2, ?3, ?4)
              ON CONFLICT (food_id) DO UPDATE SET origin = excluded.origin, allergens_json = excluded.allergens_json, reviewed_at = excluded.reviewed_at",
             params![id, enum_str(r.origin), json, at],
         )?;
     }
-    tx.commit()?;
     Ok(())
 }
 
@@ -1451,6 +1466,31 @@ mod tests {
             targets: vec![],
             margin_pct: 5.0,
         }
+    }
+
+    #[test]
+    fn varias_revisiones_se_guardan_todas_o_ninguna() {
+        let mut c = setup();
+        let review = |id: &str, allergens: Vec<Allergen>| RestrictionReview {
+            food_ids: vec![id.into()],
+            origin: Origin::Meat,
+            allergens,
+        };
+        let count = |c: &Connection| -> i64 {
+            c.query_row("SELECT count(*) FROM food_restriction_review", [], |r| {
+                r.get(0)
+            })
+            .unwrap()
+        };
+        let bad = vec![review(CHICKEN, vec![]), review("user:no-existe", vec![])];
+        assert!(review_all(&mut c, bad).is_err());
+        assert_eq!(count(&c), 0);
+        let good = vec![
+            review(CHICKEN, vec![]),
+            review(CHEDDAR, vec![Allergen::Milk]),
+        ];
+        review_all(&mut c, good).unwrap();
+        assert_eq!(count(&c), 2);
     }
 
     fn allergy(c: &mut Connection, a: Allergen) {

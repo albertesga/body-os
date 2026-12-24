@@ -19,7 +19,7 @@ use crate::domain::meals::MealType;
 use crate::domain::planner::recipe_week::{
     self, plan_week, servings_for, RecipeCandidate, WeekDay, WeekRules, WeekSlot,
 };
-use crate::domain::planner::{check_servings, dates, EntryOrigin};
+use crate::domain::planner::{check_servings, check_time, dates, EntryOrigin};
 use crate::domain::preferences::hints::review_hint;
 use crate::domain::preferences::{evaluate, needs_verified_data, DataStatus, FoodFacts};
 use crate::domain::recipes::{catalog, Catalog, RecipePreference};
@@ -61,6 +61,9 @@ pub struct PlanRecipeInput {
     /// Raciones; sin valor, las que encajan con la franja.
     #[serde(default)]
     pub servings: Option<f64>,
+    /// Hora; sin valor, la de la entrada que se sustituye o la de la franja.
+    #[serde(default)]
+    pub time_hhmm: Option<String>,
     /// Entrada (no registrada) que se sustituye.
     #[serde(default)]
     pub replace_entry_id: Option<i64>,
@@ -371,6 +374,10 @@ pub fn plan_recipe(conn: &mut Connection, input: PlanRecipeInput) -> AppResult<i
     dates::parse("date", &input.date)?;
     let defs = planner_repo::slots(conn)?;
     let slot = planner_repo::slot_def(&defs, input.slot_position)?.clone();
+    let mut time = input.time_hhmm;
+    if let Some(t) = &time {
+        check_time("timeHhmm", t)?;
+    }
     if let Some(id) = input.replace_entry_id {
         let e = planner_repo::entry_ref(conn, id)?;
         if e.date != input.date || e.slot_position != input.slot_position {
@@ -385,6 +392,7 @@ pub fn plan_recipe(conn: &mut Connection, input: PlanRecipeInput) -> AppResult<i
                 "Esa comida ya está registrada: deshaz el registro para cambiarla.",
             ));
         }
+        time.get_or_insert(e.time_hhmm);
     }
     let summary = recipes_repo::list(conn)?
         .into_iter()
@@ -415,7 +423,7 @@ pub fn plan_recipe(conn: &mut Connection, input: PlanRecipeInput) -> AppResult<i
         &tx,
         &input.date,
         &slot,
-        None,
+        time.as_deref(),
         meal_id,
         version_id,
         servings,

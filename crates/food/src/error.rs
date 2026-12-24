@@ -12,6 +12,11 @@ pub enum AppError {
     Json(#[from] serde_json::Error),
     #[error("{0}")]
     State(String),
+    /// La base la ha escrito una versión posterior de la app: no se abre ni se toca.
+    #[error(
+        "la base de datos usa el esquema {found} y esta versión solo conoce hasta el {supported}"
+    )]
+    FutureSchema { found: i64, supported: i64 },
 }
 
 impl AppError {

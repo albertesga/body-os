@@ -1,6 +1,6 @@
 use super::*;
+use crate::db::fixtures::imported_copy;
 use crate::db::preferences_repo::{review_foods, RestrictionReview};
-use crate::db::recipes_repo::tests::imported_copy;
 use crate::domain::engine::totals::find;
 use crate::domain::meals::{MealInput, NutrientValues};
 use crate::domain::nutrition::{DailyTargets, TargetMethod};
@@ -101,6 +101,7 @@ fn crea_la_semana_desde_hoy_y_la_rehace_sin_tocar_lo_del_usuario() {
             slot_position: 1,
             recipe_id: "lentil-stew".into(),
             servings: None,
+            time_hhmm: None,
             replace_entry_id: Some(lunch.id),
         },
     )
@@ -213,6 +214,7 @@ fn con_alergia_no_hay_semana_hasta_revisar_y_nada_prohibido_entra() {
             slot_position: 1,
             recipe_id: cheese.id.clone(),
             servings: None,
+            time_hhmm: None,
             replace_entry_id: None,
         },
     )
@@ -332,6 +334,7 @@ fn cambiar_exige_que_la_comida_este_en_esa_franja() {
             slot_position: 1,
             recipe_id: "lentil-stew".into(),
             servings: None,
+            time_hhmm: None,
             replace_entry_id: Some(before.last().unwrap().id),
         },
     )

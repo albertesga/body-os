@@ -686,6 +686,27 @@ pub fn move_entry(
     Ok(())
 }
 
+/// Cambia el día y la hora de una comida pendiente. Conserva franja, receta y raciones.
+pub fn reschedule_entry(conn: &mut Connection, id: i64, date: &str, time: &str) -> AppResult<()> {
+    dates::parse("date", date)?;
+    check_time("timeHhmm", time)?;
+    let r = entry_row(conn, id)?;
+    require_editable(&r)?;
+    let at = repo::now(conn)?;
+    let tx = conn.transaction()?;
+    let order = if r.date == date {
+        r.sort_order
+    } else {
+        next_order(&tx, date, r.slot_position as usize)?
+    };
+    tx.execute(
+        "UPDATE plan_entry SET date = ?2, sort_order = ?3, time_hhmm = ?4, updated_at = ?5 WHERE id = ?1",
+        params![id, date, order, time, at],
+    )?;
+    tx.commit()?;
+    Ok(())
+}
+
 /// Nuevo orden de las entradas de una franja (todas sus entradas, en el orden deseado).
 pub fn reorder_slot(
     conn: &mut Connection,
@@ -1733,6 +1754,25 @@ mod tests {
 
     fn kcal(v: &EntryValues) -> f64 {
         v.metrics[PlanMetric::EnergyKcal as usize].value.unwrap()
+    }
+
+    #[test]
+    fn reprogramar_conserva_la_franja_y_no_toca_lo_registrado() {
+        let mut c = setup();
+        let m = meal(&mut c, None, "Pollo", 200.0, false);
+        let (a, b) = (add(&mut c, MON, 1, m), add(&mut c, TUE, 1, m));
+        reschedule_entry(&mut c, a, TUE, "13:15").unwrap();
+        let r = entry_row(&c, a).unwrap();
+        assert_eq!(
+            (r.date.as_str(), r.slot_position, r.time_hhmm.as_str()),
+            (TUE, 1, "13:15")
+        );
+        assert!(r.sort_order > entry_row(&c, b).unwrap().sort_order);
+        assert!(reschedule_entry(&mut c, a, TUE, "25:00").is_err());
+        assert!(reschedule_entry(&mut c, a, "2026-02-30", "13:00").is_err());
+        complete_entry(&mut c, a).unwrap();
+        assert!(reschedule_entry(&mut c, a, MON, "14:00").is_err());
+        assert_eq!(entry_row(&c, a).unwrap().date, TUE);
     }
 
     #[test]

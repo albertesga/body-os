@@ -7,6 +7,7 @@
 pub mod advisor;
 pub mod affinity;
 pub mod similarity;
+pub mod steps;
 
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -54,8 +55,9 @@ pub struct RecipeIngredientDef {
     pub brand_dependent: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum RecipeKind {
     Bowl,
     Salad,
@@ -74,8 +76,9 @@ pub enum Difficulty {
 }
 
 /// Lo que el usuario ha decidido sobre una receta. Sin marca = ninguna de las dos.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export)]
 pub enum RecipePreference {
     Favorite,
     Dislike,

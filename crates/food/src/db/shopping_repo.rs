@@ -690,6 +690,34 @@ pub fn generate_list(conn: &mut Connection, input: GenerateInput) -> AppResult<i
     Ok(id)
 }
 
+/// Lista de la semana que empieza el lunes `monday`, al día con el plan: la crea si hay comidas
+/// pendientes y aún no existe, y si existe la actualiza conservando marcas, quitados y añadidos.
+/// `None` si no hay nada que comprar.
+pub fn week_list(conn: &mut Connection, monday: &str) -> AppResult<Option<i64>> {
+    let id: Option<i64> = conn
+        .query_row(
+            "SELECT id FROM shopping_list WHERE scope = 'week' AND archived = 0 AND date_from = ?1
+             ORDER BY id DESC LIMIT 1",
+            [monday],
+            |r| r.get(0),
+        )
+        .optional()?;
+    let scope = PlanScope::Week {
+        date: monday.into(),
+    };
+    let Some(id) = id else {
+        if select_entries(conn, &scope)?.is_empty() {
+            return Ok(None);
+        }
+        return generate_list(conn, GenerateInput { scope, name: None }).map(Some);
+    };
+    let p = refresh_preview(conn, id)?;
+    if !(p.added.is_empty() && p.changed.is_empty() && p.gone.is_empty()) {
+        apply_refresh(conn, id)?;
+    }
+    Ok(Some(id))
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ListSummary {
@@ -1798,6 +1826,29 @@ mod tests {
             "80 g / 80 %"
         );
         assert_eq!(b.group, ShoppingGroup::Vegetables, "grupo de la fuente");
+    }
+
+    #[test]
+    fn la_lista_de_la_semana_sigue_al_plan_y_conserva_lo_marcado() {
+        let mut c = setup();
+        assert_eq!(week_list(&mut c, MON).unwrap(), None);
+        assert!(list_lists(&c).unwrap().is_empty());
+        let m = meal(&mut c, "Pollo", 1.0, vec![ing(POLLO, 150.0, None)]);
+        let first = plan(&mut c, MON, 1, m, None);
+        let id = week_list(&mut c, MON).unwrap().unwrap();
+        let chicken = line(&get_list(&c, id).unwrap(), POLLO).id;
+        set_item_checked(&c, chicken, true).unwrap();
+        plan(&mut c, TUE, 1, m, None);
+        assert_eq!(week_list(&mut c, MON).unwrap(), Some(id), "la misma lista");
+        let v = get_list(&c, id).unwrap();
+        assert!((line(&v, POLLO).required_qty.unwrap() - 300.0).abs() < 1e-9);
+        assert!(line(&v, POLLO).checked);
+        // Otra semana tiene la suya.
+        assert_eq!(week_list(&mut c, "2026-12-21").unwrap(), None);
+        planner_repo::remove_entry(&c, first).unwrap();
+        week_list(&mut c, MON).unwrap();
+        let v = get_list(&c, id).unwrap();
+        assert!((line(&v, POLLO).required_qty.unwrap() - 150.0).abs() < 1e-9);
     }
 
     #[test]
