@@ -11,8 +11,12 @@ describe("useToday", () => {
     const live = renderHook(() => useToday());
     const fixed = renderHook(() => useToday("2026-12-10"));
     expect(live.result.current).toBe("2026-12-08");
-    act(() => void vi.advanceTimersByTime(30_000));
+    act(() => void vi.advanceTimersByTime(10_000));
     expect(live.result.current).toBe("2026-12-09");
     expect(fixed.result.current).toBe("2026-12-10");
+    // Woken up two days later.
+    vi.setSystemTime(new Date(2026, 11, 11, 9));
+    act(() => void vi.advanceTimersByTime(30_000));
+    expect(live.result.current).toBe("2026-12-11");
   });
 });

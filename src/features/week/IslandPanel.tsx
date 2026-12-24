@@ -6,6 +6,7 @@ import type { IslandInput } from "../../ipc/bindings/IslandInput";
 import type { IslandSession } from "../../ipc/bindings/IslandSession";
 import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
 import { hourText, parseHour } from "../../shared/dates";
+import { isFirstClick } from "../../shared/firstClick";
 import { Field, FieldError, invalidProps } from "./Field";
 import { MAX_DURATION, MIN_DURATION } from "./layout";
 import { colorVars } from "./palette";
@@ -174,7 +175,7 @@ export function IslandPanel(props: {
         )}
       </div>
       {session && props.onStatus && (
-        <button type="button" className="btn-text" onClick={() => props.onStatus?.(session.status === "pending" ? "complete" : "reopen")}>
+        <button type="button" className="btn-text" onClick={(e) => isFirstClick(e) && props.onStatus?.(session.status === "pending" ? "complete" : "reopen")}>
           {session.status === "pending" ? "Marcar como hecha" : "Volver a dejarla pendiente"}
         </button>
       )}

@@ -161,6 +161,31 @@ describe("WeekScreen", () => {
     await waitFor(() => expect(screen.getByLabelText("Empieza")).toHaveValue("20:15"));
   });
 
+  it("keeps the hour typed in the panel when another island moves, or when the drag is cancelled", async () => {
+    const { user, week } = await setup([english, { ...english, date: "2026-12-10", title: "Compra" }]);
+    measure();
+    await user.click(island(/Inglés/));
+    fireEvent.change(screen.getByLabelText("Empieza"), { target: { value: "20:00" } });
+    drag(island(/Compra/), at(3, 1120), at(4, 1120));
+    await waitFor(() => expect(week.state.islands[1]!.date).toBe("2026-12-11"));
+    expect(screen.getByLabelText("Empieza")).toHaveValue("20:00");
+    await user.click(island(/Inglés, martes 8, de 20:00/));
+    expect(island(/Inglés, martes 8, de 20:00/)).toBeInTheDocument();
+
+    fireEvent.pointerDown(island(/Inglés/), at(1, 1210));
+    fireEvent.pointerMove(window, at(3, 1210));
+    expect(island(/Inglés, jueves 10/)).toBeInTheDocument();
+    fireEvent.keyDown(island(/Inglés/), { key: "Escape" });
+    expect(island(/Inglés, martes 8, de 20:00/)).toBeInTheDocument();
+    expect(screen.getByLabelText("Empieza")).toHaveValue("20:00");
+
+    // Going to another island leaves what was typed.
+    island(/Compra/).focus();
+    await user.keyboard("{Enter}");
+    expect(island(/Inglés, martes 8, de 18:30/)).toBeInTheDocument();
+    expect(week.state.islands[0]!.start_min).toBe(1110);
+  });
+
   it("applies every step of fast key presses, even if a reading arrives late", async () => {
     const { user, week } = await setup([english]);
     const real = week.handlers.get_week!;
@@ -306,7 +331,7 @@ describe("WeekScreen", () => {
 
   it("copies its own islands to the next week once", async () => {
     const { user, week } = await setup([english]);
-    await user.click(screen.getByRole("button", { name: "Copiar a la próxima" }));
+    await user.dblClick(screen.getByRole("button", { name: "Copiar a la próxima" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Semana del 14 al 20 de diciembre" })).toBeInTheDocument();
     expect(await screen.findByRole("button", { name: /Inglés, martes 15/ })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Semana anterior" }));
