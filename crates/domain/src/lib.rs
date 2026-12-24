@@ -18,6 +18,7 @@ pub mod error;
 pub mod exercise;
 pub mod goals;
 pub mod plan;
+pub mod preferences;
 pub mod profile;
 pub mod recommend;
 pub mod report;

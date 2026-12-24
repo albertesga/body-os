@@ -7,10 +7,12 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{
-    is_kebab_case, Exercise, ExerciseLookup, ExerciseOrigin, MediaMatch, MediaRole, Participation,
-    PrescriptionKind, TrackingField, ALLOWED_MEDIA_LICENSES, CUSTOM_PREFIX,
+    is_kebab_case, is_youtube_id, Exercise, ExerciseLookup, ExerciseOrigin, MediaCredit,
+    MediaMatch, MediaRole, Participation, PrescriptionKind, TrackingField, ALLOWED_CLIP_LICENSES,
+    ALLOWED_MEDIA_LICENSES, CUSTOM_PREFIX,
 };
 use crate::anatomy::AnatomyCatalog;
+use crate::civil_date::CivilDate;
 
 const CATALOG_JSON: &str = include_str!("../../../../data/exercises/catalog.json");
 
@@ -76,6 +78,8 @@ impl ExerciseCatalog {
             }
             check_muscles(e, &muscles)?;
             check_media(e)?;
+            check_clip(e)?;
+            check_tutorial(e)?;
             if e.equipment.is_empty() || e.equipment.iter().any(|set| set.is_empty()) {
                 return Err(format!("{id}: equipamiento vacío"));
             }
@@ -131,28 +135,62 @@ pub(super) fn check_media(e: &Exercise) -> Result<(), String> {
         if m.file != expected {
             return Err(format!("{id}: archivo de imagen inesperado {}", m.file));
         }
-        let c = &m.credit;
-        if !ALLOWED_MEDIA_LICENSES.contains(&c.license.as_str()) {
-            return Err(format!(
-                "{id}: licencia de imagen no permitida {}",
-                c.license
-            ));
-        }
-        if !c.source_url.starts_with("https://") || !c.license_url.starts_with("https://") {
-            return Err(format!("{id}: enlaces de la imagen sin https"));
-        }
-        if [&c.creator, &c.source_name, &c.changes]
-            .iter()
-            .any(|t| t.trim().is_empty())
-        {
-            return Err(format!("{id}: atribución de imagen incompleta"));
-        }
+        check_credit(id, &m.credit, ALLOWED_MEDIA_LICENSES)?;
         let has_note = m.note_es.as_deref().is_some_and(|n| !n.trim().is_empty());
         if (m.match_kind == MediaMatch::Similar) != has_note {
             return Err(format!(
                 "{id}: la nota solo y siempre en imágenes de variante"
             ));
         }
+    }
+    Ok(())
+}
+
+/// Allowed licence, https links and who, where from and what was changed.
+fn check_credit(id: &str, c: &MediaCredit, licenses: &[&str]) -> Result<(), String> {
+    if !licenses.contains(&c.license.as_str()) {
+        return Err(format!("{id}: licencia no permitida {}", c.license));
+    }
+    if !c.source_url.starts_with("https://") || !c.license_url.starts_with("https://") {
+        return Err(format!("{id}: enlaces de la atribución sin https"));
+    }
+    if [&c.creator, &c.source_name, &c.changes]
+        .iter()
+        .any(|t| t.trim().is_empty())
+    {
+        return Err(format!("{id}: atribución incompleta"));
+    }
+    Ok(())
+}
+
+pub(super) fn check_clip(e: &Exercise) -> Result<(), String> {
+    let Some(clip) = &e.clip else { return Ok(()) };
+    if clip.file != format!("{}/clip.mp4", e.id) {
+        return Err(format!(
+            "{}: archivo de clip inesperado {}",
+            e.id, clip.file
+        ));
+    }
+    check_credit(&e.id, &clip.credit, ALLOWED_CLIP_LICENSES)
+}
+
+pub(super) fn check_tutorial(e: &Exercise) -> Result<(), String> {
+    let Some(t) = &e.tutorial else { return Ok(()) };
+    let id = &e.id;
+    if !is_youtube_id(&t.youtube_id) {
+        return Err(format!("{id}: id de YouTube mal formado {}", t.youtube_id));
+    }
+    if t.title.trim().is_empty() || t.channel.trim().is_empty() {
+        return Err(format!("{id}: tutorial sin título o canal"));
+    }
+    if !["es", "en"].contains(&t.lang.as_str()) {
+        return Err(format!("{id}: idioma de tutorial desconocido {}", t.lang));
+    }
+    if CivilDate::parse(&t.reviewed_on).is_none() {
+        return Err(format!(
+            "{id}: fecha de revisión no válida {}",
+            t.reviewed_on
+        ));
     }
     Ok(())
 }
@@ -216,7 +254,7 @@ mod tests {
 
     #[test]
     fn bundled_catalog_is_valid() {
-        assert!(catalog().exercises.len() >= 90);
+        assert!(catalog().exercises.len() >= 150);
     }
 
     #[test]
@@ -344,6 +382,10 @@ mod tests {
                 );
                 referenced.insert(m.file.clone());
             }
+            if let Some(c) = &e.clip {
+                assert!(media_dir().join(&c.file).is_file(), "falta {}", c.file);
+                referenced.insert(c.file.clone());
+            }
         }
         let mut on_disk = HashSet::new();
         for dir in std::fs::read_dir(media_dir()).unwrap() {
@@ -361,21 +403,60 @@ mod tests {
                 on_disk.insert(rel);
             }
         }
-        assert_eq!(on_disk, referenced, "imágenes sin referenciar o ausentes");
+        assert_eq!(on_disk, referenced, "medios sin referenciar o ausentes");
     }
 
     #[test]
     fn media_stays_small() {
-        let mut total = 0u64;
+        let mut images = 0;
         for dir in std::fs::read_dir(media_dir()).unwrap() {
             let dir = dir.unwrap().path();
-            if dir.is_dir() {
-                for f in std::fs::read_dir(&dir).unwrap() {
-                    total += f.unwrap().metadata().unwrap().len();
+            if !dir.is_dir() {
+                continue;
+            }
+            for f in std::fs::read_dir(&dir).unwrap() {
+                let f = f.unwrap();
+                let len = f.metadata().unwrap().len();
+                if f.path().extension().is_some_and(|x| x == "mp4") {
+                    assert!(len <= 300 * 1024, "{:?}: {len} bytes", f.path());
+                } else {
+                    images += len;
                 }
             }
         }
-        assert!(total <= 3 * 1024 * 1024, "imágenes: {total} bytes");
+        assert!(images <= 3 * 1024 * 1024, "{images} bytes");
+    }
+
+    /// Ids of the 116 exercises of the previous version: an id never disappears, because the
+    /// user's history points to it.
+    const PUBLISHED_IDS: &str = include_str!("published_ids.txt");
+
+    #[test]
+    fn published_ids_are_kept() {
+        let ids: Vec<&str> = PUBLISHED_IDS.lines().collect();
+        assert_eq!(ids.len(), 116);
+        for id in ids {
+            assert!(catalog().exercise(id).is_some(), "{id}");
+        }
+    }
+
+    #[test]
+    fn exercises_added_later_are_complete() {
+        let new: Vec<_> = catalog()
+            .exercises
+            .iter()
+            .filter(|e| !PUBLISHED_IDS.lines().any(|id| id == e.id))
+            .collect();
+        assert_eq!(new.len(), 40);
+        for e in new {
+            assert!(!e.media.is_empty(), "{}: sin imagen", e.id);
+            assert!(
+                !e.regressions.is_empty() || !e.variants.is_empty(),
+                "{}: sin alternativa",
+                e.id
+            );
+            assert!(e.technique.len() >= 3, "{}", e.id);
+        }
     }
 
     #[test]
@@ -385,7 +466,7 @@ mod tests {
             .iter()
             .filter(|e| !e.media.is_empty())
             .count();
-        assert!(with >= 95, "{with} fichas con imagen");
+        assert!(with >= 140, "{with} fichas con imagen");
         let bench = catalog().exercise("barbell-bench-press").unwrap();
         assert_eq!(bench.media.len(), 2);
         assert_eq!(bench.media[0].credit.license, "CC BY-SA 4.0");
@@ -428,5 +509,32 @@ mod tests {
         assert!(err.contains("https"), "{err}");
         let err = with_media(|e| e["media"][0]["match"] = "similar".into()).unwrap_err();
         assert!(err.contains("nota"), "{err}");
+    }
+
+    #[test]
+    fn main_lifts_have_a_clip_and_common_exercises_a_tutorial() {
+        let c = catalog();
+        for id in ["barbell-back-squat", "barbell-bench-press", "pull-up"] {
+            let clip = c.exercise(id).unwrap().clip.as_ref().unwrap();
+            assert_eq!(clip.credit.license, "CC BY 3.0");
+        }
+        let with = c.exercises.iter().filter(|e| e.tutorial.is_some()).count();
+        assert!(with >= 50, "{with} fichas con tutorial");
+    }
+
+    #[test]
+    fn rejects_malformed_tutorials_and_clips() {
+        for bad in ["corto", "con espacio", "<script>abc", "demasiadolargo"] {
+            let err = with_media(|e| e["tutorial"]["youtube_id"] = bad.into()).unwrap_err();
+            assert!(err.contains("YouTube"), "{err}");
+        }
+        let err = with_media(|e| e["tutorial"]["reviewed_on"] = "ayer".into()).unwrap_err();
+        assert!(err.contains("fecha"), "{err}");
+        let err = with_media(|e| e["tutorial"]["channel"] = " ".into()).unwrap_err();
+        assert!(err.contains("canal"), "{err}");
+        let err = with_media(|e| e["clip"]["file"] = "../clip.mp4".into()).unwrap_err();
+        assert!(err.contains("clip"), "{err}");
+        let err = with_media(|e| e["clip"]["credit"]["license"] = "Pexels".into()).unwrap_err();
+        assert!(err.contains("licencia"), "{err}");
     }
 }

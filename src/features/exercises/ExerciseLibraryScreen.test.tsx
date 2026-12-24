@@ -20,7 +20,7 @@ function Harness(props: { muscle?: string | null; onShowOnMap?: (id: string) => 
 
 async function setup(opts: { muscle?: string; init?: Parameters<typeof mockBackend>[0]; onShowOnMap?: (id: string) => void } = {}) {
   const user = userEvent.setup();
-  const backend = mockBackend({ profile: null, ...opts.init });
+  const backend = mockBackend({ profile: null, ...opts.init }, { get_app_preferences: () => ({ online_videos: true }) });
   render(<Harness muscle={opts.muscle} onShowOnMap={opts.onShowOnMap} />);
   await screen.findByRole("search", { name: "Filtros" });
   await waitFor(() => expect(screen.getByText(/\d+ ejercicios?$/)).toBeInTheDocument());
@@ -32,6 +32,22 @@ const items = () => document.querySelectorAll(".ex-list > li");
 const names = () => [...items()].map((li) => li.querySelector(".ex-name")?.textContent ?? "");
 
 describe("ExerciseLibraryScreen", () => {
+  it("starts with the exercises of the plan, without repeating them, and searches in a single list", async () => {
+    const user = userEvent.setup();
+    const routine = (archived: boolean, ids: string[]) => ({ routine: { archived, current: { items: ids.map((exercise_id) => ({ exercise_id })) } } });
+    mockBackend({ profile: null }, { get_plan: () => ({ routines: [routine(false, ["barbell-bench-press", "pull-up", "barbell-bench-press"]), routine(true, ["hammer-curl"])] }) });
+    render(<Harness />);
+    const own = await screen.findByRole("list", { name: "En tu plan" });
+    const ownNames = [...own.querySelectorAll(".ex-name")].map((x) => x.textContent);
+    expect(ownNames).toEqual(["Press de banca con barra", "Dominada prona"]);
+    expect(screen.getByRole("heading", { name: "Todos los demás" })).toBeInTheDocument();
+    for (const n of ownNames) expect(names().filter((x) => x === n)).toHaveLength(1);
+    expect(names()).toContain("Curl martillo");
+    await user.type(screen.getByLabelText("Buscar"), "sentadilla");
+    await waitFor(() => expect(screen.queryByRole("list", { name: "En tu plan" })).not.toBeInTheDocument());
+    expect(screen.queryByRole("heading", { name: "Todos los demás" })).not.toBeInTheDocument();
+  });
+
   it("searches by name without caring about accents or case", async () => {
     const { user } = await setup();
     await user.type(screen.getByLabelText("Buscar"), "BICEPS");
@@ -153,6 +169,8 @@ describe("ExerciseLibraryScreen", () => {
     expect(within(sheet).getByRole("figure", { name: /^Imagen de/ })).toBeInTheDocument();
     expect(within(sheet).getByRole("img", { name: /posición inicial/i })).toBeInTheDocument();
     expect(within(sheet).getAllByRole("img", { name: /Vista/ })).toHaveLength(2);
+    expect(within(sheet).getByLabelText("Vídeo: Press de banca con barra")).toBeInTheDocument();
+    expect(await within(sheet).findByRole("button", { name: "Ver tutorial" })).toBeInTheDocument();
     for (const h of ["Descripción", "Cómo se hace", "Músculos implicados", "Técnica", "Requisitos técnicos", "Historial de rendimiento", "Fuente"]) {
       expect(within(sheet).getByRole("heading", { name: h })).toBeInTheDocument();
     }
@@ -166,6 +184,16 @@ describe("ExerciseLibraryScreen", () => {
     // Variants navigate to the other sheet.
     await user.click(within(sheet).getAllByRole("button", { name: "Press de banca con mancuernas" })[0]!);
     expect(await screen.findByRole("article", { name: "Press de banca con mancuernas" })).toBeInTheDocument();
+  });
+
+  it("shows an exercise added later with its pictures, its tutorial and no invented source", async () => {
+    const { user } = await setup();
+    await user.type(screen.getByLabelText("Buscar"), "peso muerto sumo");
+    await user.click(await screen.findByRole("button", { name: /Peso muerto sumo/ }));
+    const sheet = await screen.findByRole("article", { name: /Peso muerto sumo/ });
+    expect(within(sheet).getByRole("img", { name: /posición inicial/i })).toBeInTheDocument();
+    expect(await within(sheet).findByRole("button", { name: "Ver tutorial" })).toBeInTheDocument();
+    expect(within(sheet).getByText(/Sin fuente verificada/)).toBeInTheDocument();
   });
 
   it("says when an exercise has no verified source and never shows activation percentages", async () => {
@@ -207,5 +235,27 @@ describe("ExerciseLibraryScreen", () => {
     expect(parts("primary")).toBeGreaterThan(0);
     expect(parts("secondary")).toBeGreaterThan(0);
     expect(within(fig).getByText("Principal", { exact: false })).toBeInTheDocument();
+  });
+
+  it("filters by zone and by touching a muscle on the body", async () => {
+    const { user } = await setup();
+    const total = items().length;
+    await user.click(screen.getByRole("button", { name: "Core" }));
+    await waitFor(() => expect(items().length).toBeLessThan(total));
+    expect([...items()].every((li) => li.getAttribute("data-zone") === "core")).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Core" }));
+    const muscle = screen.getByRole("button", { name: "Pectoral mayor, vista anterior" });
+    await user.click(muscle);
+    await waitFor(() => expect(names().some((n) => n.startsWith("Press de banca con barra"))).toBe(true));
+    expect(muscle).toHaveAttribute("aria-pressed", "true");
+    expect(names().some((n) => n.startsWith("Prensa de piernas"))).toBe(false);
+  });
+
+  it("draws every exercise, or writes its name on the colour of its zone", async () => {
+    await setup();
+    const noImage = [...items()].find((li) => li.textContent?.startsWith("Caminar de talones"))!;
+    expect(noImage.querySelector(".art-name")).toHaveTextContent("Caminar de talones");
+    expect(noImage).toHaveAttribute("data-zone", "legs");
+    expect([...items()].every((li) => li.querySelector(".art"))).toBe(true);
   });
 });

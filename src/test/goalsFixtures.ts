@@ -132,6 +132,9 @@ export function lsitSummary(reached = 3, overrides: Partial<GoalSummary> = {}): 
   };
 }
 
+/** As Rust sends it: the middle part changes in every run. */
+export const MEDIA_BASE = "bodyos-media://localhost/0123456789abcdef0123456789abcdef/";
+
 export function lsitDetail(reached = 3, overrides: Partial<GoalSummary> = {}): GoalDetail {
   return {
     summary: lsitSummary(reached, overrides),
@@ -163,6 +166,8 @@ export function lsitDetail(reached = 3, overrides: Partial<GoalSummary> = {}): G
     ],
     series: [],
     skill_def: lsit,
+    media_base: MEDIA_BASE,
+    measurement: false,
     stop_text: null,
     phases: lsitPhases(reached),
   };
@@ -226,6 +231,8 @@ export function sprintDetail(overrides: Partial<GoalSummary> = {}): GoalDetail {
       { on: "2026-12-01", at: "2026-12-01T10:00:00Z", value: 1.86, estimated: false },
     ],
     skill_def: null,
+    media_base: MEDIA_BASE,
+    measurement: false,
     stop_text: null,
     phases: [
       [{ type: "milestone", milestone_id: 1 }, 1.93, 1.9, "reached", "2026-11-15T10:00:00Z", 0, 100],

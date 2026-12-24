@@ -10,7 +10,7 @@ import { MusclePerformanceSection } from "./MusclePerformanceSection";
 import { SummaryPanel } from "./SummaryPanel";
 
 /**
- * Main screen: the body map with the performance layer, the descriptive summary and
+ * "Mi cuerpo" inside Progress: the body map with the performance layer, the descriptive summary and
  * the five dimensions. Everything comes from stored data through `get_dashboard`;
  * there is no global score anywhere.
  */
@@ -58,7 +58,7 @@ export function DashboardScreen(props: {
 
   return (
     <div className="dashboard">
-      <h1 className="sr-only">Inicio</h1>
+      <h1>Mi cuerpo</h1>
       <div className="dashboard-filters" role="toolbar" aria-label="Periodo">
         <div className="segmented" role="radiogroup" aria-label="Periodo">
           {PERIODS.map((p) => (
@@ -67,10 +67,6 @@ export function DashboardScreen(props: {
             </button>
           ))}
         </div>
-        <label className="check">
-          <input type="checkbox" checked={compare} disabled={period === "all"} onChange={(e) => setCompare(e.target.checked)} />
-          Comparar con el periodo anterior
-        </label>
         {data && (
           <span className="muted small" aria-live="polite">
             {periodText(data.period.from, data.period.to)}
@@ -108,6 +104,13 @@ export function DashboardScreen(props: {
       {data && (
         <>
           <SummaryPanel summary={data.summary} cards={cardsByKey} onOpen={openCard} />
+          <div className="page-head metrics-head">
+            <h2>Tus medidas</h2>
+            <label className="check">
+              <input type="checkbox" checked={compare} disabled={period === "all"} onChange={(e) => setCompare(e.target.checked)} />
+              Comparar con el periodo anterior
+            </label>
+          </div>
           <div className="dimensions">
             {data.dimensions.map((d) => (
               <DimensionPanel

@@ -20,3 +20,10 @@ Las imágenes adaptadas SHALL distribuirse bajo la misma licencia, indicado en
 #### Scenario: Enlace desde la ficha
 - **WHEN** el usuario pulsa "Créditos" junto a la atribución bajo una imagen
 - **THEN** se abre Ajustes → Créditos
+
+### Requirement: Créditos de vídeo
+Ajustes → Créditos SHALL listar los clips con autor, licencia, fuente y cambios hechos.
+
+#### Scenario: Ver créditos de clips
+- **WHEN** el usuario abre Créditos
+- **THEN** ve FitnessScape, CC BY 3.0 y los ejercicios que usan sus clips

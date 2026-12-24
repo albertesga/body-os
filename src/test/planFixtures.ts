@@ -47,7 +47,7 @@ export const PLAN_B: RoutineItem[] = [
 
 const estimate = (items: RoutineItem[]) => 300 + items.reduce((t, i) => t + i.sets * ((i.duration_s?.max ?? 40) + i.rest_s), 0);
 
-export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; today?: string; previewNotes?: string[] } = {}) {
+export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; today?: string; previewNotes?: string[]; notes?: string[]; unused?: string[] } = {}) {
   const today = opts.today ?? "2026-12-08";
   const state = {
     routines: [] as { id: number; kind: "a" | "b" | "extra"; variant_of: number | null; archived: boolean; versions: RoutineVersion[] }[],
@@ -130,8 +130,11 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
             notes: ["Llegar al fallo es opcional: entrenar al fallo no mejora de forma consistente fuerza, hipertrofia ni potencia (ACSM 2026; evidencia limitada para potencia)."],
           })),
           alternatives: current.items.map((i) => (i.exercise_id === "barbell-bench-press" ? ["dumbbell-bench-press", "machine-chest-press"] : [])),
+          empty_slots: r.kind === "a" ? [{ slot: "accessory", reason: "Opcional: añade un ejercicio de aislamiento si quieres." }] : [],
         };
       }),
+    unused_exercises: opts.unused ?? [],
+    notes: opts.notes ?? [],
   });
 
   const strengthInWeek = (date: string, exclude: number) => {

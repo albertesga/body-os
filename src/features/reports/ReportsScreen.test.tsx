@@ -52,18 +52,39 @@ function setup(extra: Record<string, (a: Record<string, unknown>) => unknown> = 
 
 const callsOf = (b: ReturnType<typeof setup>["backend"], cmd: string) => b.calls.filter((c) => c.cmd === cmd);
 
+const sectionNames = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent ?? "").filter((t) => /^\d+\. /.test(t));
+/** The last saved report opens by itself; its sections start folded. */
+const unfold = async (user: ReturnType<typeof setup>["user"]) => user.click(await screen.findByRole("button", { name: "Desplegar todo" }));
+
 describe("ReportsScreen", () => {
+  it("opens the last generated report by itself, without generating anything, and lets the user choose another", async () => {
+    const { user, backend } = setup({}, { 1: { ...MONTHLY, generated_at: "2026-12-01T08:00:00Z" }, 2: { ...ANNUAL, generated_at: "2026-11-01T08:00:00Z" } });
+    expect(await screen.findByRole("heading", { level: 1, name: "noviembre de 2026" })).toBeInTheDocument();
+    expect(callsOf(backend, "get_report").map((c) => c.args)).toEqual([{ reportId: 1 }]);
+    expect(backend.calls.some((c) => c.cmd.startsWith("generate_"))).toBe(false);
+    await user.click(screen.getByText("Otros periodos"));
+    await user.click(screen.getByRole("button", { name: /Informe anual · 2026/ }));
+    expect(await screen.findByRole("heading", { level: 1, name: "2026" })).toBeInTheDocument();
+  });
+
   it("generates the previous month's report and shows its 15 sections from the snapshot", async () => {
     const { user, backend } = setup({}, {});
-    expect(await screen.findByText("Aún no has generado ningún informe.")).toBeInTheDocument();
+    expect(await screen.findByText(/Aún no has generado ningún informe/)).toBeInTheDocument();
     expect(screen.getByLabelText("Mes")).toHaveValue("2026-11");
-    await user.click(screen.getByRole("button", { name: "Informe mensual" }));
+    await user.click(screen.getByRole("button", { name: "Generar informe mensual" }));
     expect(callsOf(backend, "generate_monthly_report")[0]?.args).toMatchObject({ month: "2026-11", today: TODAY });
     expect(await screen.findByRole("heading", { level: 1, name: "noviembre de 2026" })).toBeInTheDocument();
-    const toc = screen.getByRole("navigation", { name: "Secciones del informe" });
-    expect(within(toc).getAllByRole("listitem")).toHaveLength(15);
+    // First a glance; the fifteen sections are there, folded.
+    expect(screen.getByRole("region", { name: "Un vistazo" })).toHaveTextContent(/entrenamientos/);
+    expect(screen.getByRole("img", { name: "Músculos entrenados o medidos en el periodo" })).toBeInTheDocument();
+    expect(sectionNames()).toHaveLength(15);
     for (const t of ["Resumen del mes", "Adherencia semanal", "Evolución muscular", "Cardio y VO2max", "Métricas que faltan por medir", "Próximas prioridades"])
-      expect(within(toc).getByRole("link", { name: t })).toBeInTheDocument();
+      expect(sectionNames().some((n) => n.endsWith(t))).toBe(true);
+    expect(screen.queryByRole("article", { name: "Sprint 10 m" })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Desplegar todo" }));
+    expect(await screen.findByRole("article", { name: "Sprint 10 m" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Plegar todo" }));
+    await waitFor(() => expect(screen.queryByRole("article", { name: "Sprint 10 m" })).toBeNull());
     // Read only: nothing is recomputed after generation.
     expect(callsOf(backend, "get_report")).toHaveLength(1);
     expect(document.body.textContent).not.toMatch(/puntuaci|score|nota global de/i);
@@ -71,7 +92,7 @@ describe("ReportsScreen", () => {
 
   it("states every comparison in words, with the reliability tag and without verdicts on neutral metrics", async () => {
     const { user } = setup();
-    await user.click(await screen.findByRole("button", { name: /Informe mensual · noviembre de 2026/ }));
+    await unfold(user);
     const sprint = await screen.findByRole("article", { name: "Sprint 10 m" });
     const prev = within(sprint).getByRole("row", { name: /Mes anterior/ });
     expect(prev).toHaveTextContent("Deterioro observado · sin dato de fiabilidad");
@@ -94,7 +115,7 @@ describe("ReportsScreen", () => {
     bm.comparisons[0]!.assessed = { ...bm.comparisons[0]!.assessed, status: "improved", toward_target: true };
     r.summary.changes = [{ ...r.summary.changes[0]!, assessed: bm.comparisons[0]!.assessed }];
     const { user } = setup({}, { 1: r });
-    await user.click(await screen.findByRole("button", { name: /Informe mensual · noviembre/ }));
+    await unfold(user);
     const weight = await screen.findByRole("article", { name: "Peso corporal" });
     expect(within(weight).getByRole("row", { name: /Mes anterior/ })).toHaveTextContent("Hacia tu objetivo · sin dato de fiabilidad");
     expect(screen.getByRole("region", { name: "Cambios" })).toHaveTextContent("Hacia tu objetivo Peso corporal");
@@ -105,34 +126,35 @@ describe("ReportsScreen", () => {
     const { user, backend } = setup();
     await screen.findByRole("button", { name: /Informe mensual · noviembre/ });
     await user.selectOptions(screen.getByLabelText("Año"), "2026");
-    await user.click(screen.getByRole("button", { name: "Informe anual" }));
+    await user.click(screen.getByRole("button", { name: "Generar informe anual" }));
     expect(callsOf(backend, "generate_annual_report")[0]?.args).toMatchObject({ year: 2026, today: TODAY });
     expect(await screen.findByRole("heading", { level: 1, name: "2026" })).toBeInTheDocument();
     expect(screen.getByText(/\(periodo en curso\)/)).toBeInTheDocument();
+    await unfold(user);
     const acc = screen.getByRole("region", { name: "2. Entrenamiento acumulado" });
     expect(within(acc).getAllByRole("row")).toHaveLength(13);
     const cmj = screen.getByRole("article", { name: /Salto con contramovimiento/ });
     expect(cmj).toHaveTextContent(/Inicio → final del año \(4 medidas\)/);
-    expect(screen.queryByRole("link", { name: "Adherencia semanal" })).toBeNull();
+    expect(sectionNames().some((n) => n.endsWith("Adherencia semanal"))).toBe(false);
   });
 
   it("deletes a saved report only after confirmation", async () => {
     const { user, backend } = setup();
-    await user.click(await screen.findByRole("button", { name: /Informe mensual · noviembre/ }));
+    await unfold(user);
     await user.click(screen.getByRole("button", { name: "Borrar informe mensual de noviembre de 2026" }));
     expect(callsOf(backend, "delete_report")).toHaveLength(0);
     await user.click(screen.getByRole("button", { name: "No" }));
     await user.click(screen.getByRole("button", { name: "Borrar informe mensual de noviembre de 2026" }));
     await user.click(screen.getByRole("button", { name: "Sí, borrar" }));
     expect(callsOf(backend, "delete_report")[0]?.args).toMatchObject({ reportId: 1 });
-    expect(await screen.findByText("Aún no has generado ningún informe.")).toBeInTheDocument();
+    expect(await screen.findByText(/Aún no has generado ningún informe/)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { level: 1, name: /noviembre/i })).toBeNull();
   });
 
   it("exports through the Rust save dialog and only learns the file name", async () => {
     let saved: string | null = "body-os-informe-2026-11.pdf";
     const { user, backend } = setup({ export_report: () => ({ saved }) });
-    await user.click(await screen.findByRole("button", { name: /Informe mensual · noviembre/ }));
+    await unfold(user);
     await user.click(await screen.findByRole("button", { name: "Exportar PDF" }));
     expect(callsOf(backend, "export_report")[0]?.args).toEqual({ reportId: 1, format: "pdf" });
     expect(await screen.findByRole("status")).toHaveTextContent("Guardado como body-os-informe-2026-11.pdf.");
@@ -143,13 +165,30 @@ describe("ReportsScreen", () => {
     expect(screen.queryByRole("status")).toBeNull();
   });
 
+  it("still lets the user open, delete or generate another report when the last one cannot be read", async () => {
+    const { user } = setup(
+      {
+        get_report: (a) => {
+          if (a.reportId === 1) throw { kind: "unavailable", message: "No se ha podido leer el informe.", field: null };
+          return ANNUAL;
+        },
+      },
+      { 1: { ...MONTHLY, generated_at: "2026-12-01T08:00:00Z" }, 2: { ...ANNUAL, generated_at: "2026-11-01T08:00:00Z" } },
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido leer el informe.");
+    expect(screen.getByRole("button", { name: "Generar informe mensual" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Borrar informe mensual de noviembre de 2026" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Informe anual · 2026/ }));
+    expect(await screen.findByRole("heading", { level: 1, name: "2026" })).toBeInTheDocument();
+  });
+
   it("shows backend errors", async () => {
     const { user } = setup({
       generate_monthly_report: () => {
         throw { kind: "validation", message: "Elige un mes entre enero de 2000 y el mes actual.", field: "month" };
       },
     });
-    await user.click(await screen.findByRole("button", { name: "Informe mensual" }));
+    await user.click(await screen.findByRole("button", { name: "Generar informe mensual" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("Elige un mes entre enero de 2000 y el mes actual.");
   });
 });

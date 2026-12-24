@@ -79,15 +79,18 @@ function doneText(sets: SetValues[]): string {
   return w.map((s) => s.reps).join(", ");
 }
 
+const repsText = (n: number) => `${formatNumber(n)} ${n === 1 ? "repetición" : "repeticiones"}`;
+
 export function markText(m: Mark | null, unit: WeightUnit): string {
   if (!m) return "—";
   switch (m.kind) {
     case "e1rm":
       return `1RM estimado ≈ ${formatLoad(m.value, unit)}`;
     case "load":
-      return `${formatLoad(m.value, unit)} × ${m.reps ?? "—"}`;
+      // Bodyweight without extra load: the mark is the repetitions.
+      return m.value > 0 ? `${formatLoad(m.value, unit)} × ${m.reps ?? "—"}` : repsText(m.reps ?? 0);
     case "reps":
-      return `${formatNumber(m.value)} repeticiones`;
+      return repsText(m.value);
     case "duration":
       return `${formatNumber(m.value)} s`;
   }
@@ -110,7 +113,7 @@ export function deltaText(s: ExerciseSummary, unit: WeightUnit): string | null {
 
 export function recommendationTarget(r: Recommendation, unit: WeightUnit): string {
   const reps = r.reps_target.join(", ");
-  return r.load_kg !== null ? `${formatLoad(r.load_kg, unit)} × ${reps}` : `${reps} repeticiones`;
+  return r.load_kg !== null && r.load_kg > 0 ? `${formatLoad(r.load_kg, unit)} × ${reps}` : `${reps} repeticiones`;
 }
 
 export function recommendationReason(r: Recommendation, sets: SetValues[], planned: PlannedPrescription, unit: WeightUnit): string {
@@ -120,7 +123,7 @@ export function recommendationReason(r: Recommendation, sets: SetValues[], plann
     case "top-of-range-reached":
       return `Subimos ${inc} porque hiciste ${doneText(sets)}.`;
     case "below-top-of-range":
-      return `Mantenemos la carga y buscamos una repetición más en las series por debajo de ${top}.`;
+      return `${r.load_kg ? "Mantenemos la carga y buscamos" : "Buscamos"} una repetición más en las series por debajo de ${top}.`;
     case "harder-than-planned":
       return "Mantenemos la carga: alguna serie quedó 2 o más RIR por debajo del objetivo.";
     case "missing-rir":

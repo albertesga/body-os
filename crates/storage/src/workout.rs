@@ -7,7 +7,7 @@ use body_os_domain::exercise::ValueRange;
 use body_os_domain::units::WeightUnit;
 use body_os_domain::workout::progress::ExerciseSessionData;
 use body_os_domain::workout::{
-    DecisionKind, HistoryFilter, HistoryPage, PlannedPrescription, ProgressionDecision,
+    pain_note, DecisionKind, HistoryFilter, HistoryPage, PlannedPrescription, ProgressionDecision,
     ProgressionTarget, SetValues, ValidRecordEdit, WorkoutExercise, WorkoutItemOrigin,
     WorkoutItemStatus, WorkoutSession, WorkoutSet, WorkoutStatus, WorkoutSummary,
 };
@@ -592,13 +592,47 @@ impl Db {
         Ok(())
     }
 
-    /// Closes a session: draft sets are discarded, exercises without completed sets
-    /// become skipped, and the session turns into an immutable record. Completing
+    /// Closes a session: draft sets are discarded (their pain moves to the last
+    /// completed set of the exercise or, without any, to the note of the session, so it is
+    /// never lost), exercises without completed sets become skipped, and the session turns into an immutable record. Completing
     /// marks its calendar entry completed with the routine version used; cancelling
     /// leaves the entry pending.
     pub fn close_workout(&self, session_id: u32, how: CloseAs, now: &str) -> Result<()> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
+        // Same rule as `WorkoutExercise::completed_values`.
+        tx.execute(
+            "WITH undone AS (
+               SELECT d.workout_exercise_id AS ex, max(d.pain) AS pain,
+                 (SELECT c.id FROM workout_set c WHERE c.workout_exercise_id = d.workout_exercise_id
+                    AND c.completed_at IS NOT NULL ORDER BY c.set_index DESC LIMIT 1) AS last_id
+               FROM workout_set d JOIN workout_exercise e ON e.id = d.workout_exercise_id
+               WHERE e.session_id = ?1 AND d.completed_at IS NULL AND d.pain IS NOT NULL
+               GROUP BY d.workout_exercise_id)
+             UPDATE workout_set
+             SET pain = max(coalesce(pain, 0), (SELECT u.pain FROM undone u WHERE u.last_id = workout_set.id))
+             WHERE id IN (SELECT last_id FROM undone)",
+            [session_id],
+        )?;
+        let unfinished: Vec<(String, u8)> = tx
+            .prepare(
+                "SELECT e.exercise_name, max(d.pain)
+                 FROM workout_exercise e JOIN workout_set d ON d.workout_exercise_id = e.id
+                 WHERE e.session_id = ?1 AND d.pain > 0
+                   AND NOT EXISTS (SELECT 1 FROM workout_set c
+                     WHERE c.workout_exercise_id = e.id AND c.completed_at IS NOT NULL)
+                 GROUP BY e.id ORDER BY e.position",
+            )?
+            .query_map([session_id], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        if !unfinished.is_empty() {
+            tx.execute(
+                "UPDATE workout_session
+                 SET note = substr(CASE WHEN note IS NULL THEN ?2 ELSE note || ' ' || ?2 END, 1, 2000)
+                 WHERE id = ?1",
+                params![session_id, pain_note(&unfinished)],
+            )?;
+        }
         tx.execute(
             "DELETE FROM workout_set WHERE completed_at IS NULL
                AND workout_exercise_id IN (SELECT id FROM workout_exercise WHERE session_id = ?1)",
@@ -1792,6 +1826,37 @@ mod tests {
         assert!(!db.update_workout_record(open, &edit, "t").unwrap());
         assert!(!db.delete_workout_record(open, "t").unwrap());
         assert_eq!(db.workout(open).unwrap().unwrap().exercises.len(), 1);
+    }
+
+    #[test]
+    fn pain_without_completed_sets_goes_to_the_note() {
+        let (db, id, _, _) = setup();
+        let s = db.workout(id).unwrap().unwrap();
+        let hurts = |pain| SetValues {
+            pain: Some(pain),
+            ..values(60.0, 10)
+        };
+        db.set_workout_note(id, Some("Gimnasio nuevo.")).unwrap();
+        // First exercise: nothing completed. Second: one set done, pain in the next.
+        db.save_workout_set(s.exercises[0].sets[0].id, &hurts(4))
+            .unwrap();
+        db.save_workout_set(s.exercises[0].sets[1].id, &hurts(6))
+            .unwrap();
+        let second = &s.exercises[1].sets;
+        db.complete_workout_set(second[0].id, &values(40.0, 8), "2026-12-07T10:20:00Z")
+            .unwrap();
+        db.save_workout_set(second[1].id, &hurts(7)).unwrap();
+        db.close_workout(id, CloseAs::Completed, "2026-12-07T11:00:00Z")
+            .unwrap();
+        let after = db.workout(id).unwrap().unwrap();
+        assert_eq!(
+            after.note,
+            Some(format!(
+                "Gimnasio nuevo. Dolor 6/10 en {}.",
+                s.exercises[0].exercise_name
+            ))
+        );
+        assert_eq!(after.exercises[1].sets[0].values.pain, Some(7));
     }
 
     #[test]

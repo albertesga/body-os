@@ -130,7 +130,8 @@ pub fn evaluate(
 
 /// Up to 3 visible exercises with a primary muscle in the group that are not in the
 /// active plan and fit the user's equipment; the user's selected exercises and
-/// favourites first, then by Spanish name.
+/// favourites first, then by Spanish name. Very demanding exercises only appear when
+/// the user already chose them.
 pub fn pick_alternatives<'a>(
     group_id: &str,
     anatomy: &AnatomyCatalog,
@@ -148,6 +149,7 @@ pub fn pick_alternatives<'a>(
     let mut found: Vec<Alternative> = exercises
         .into_iter()
         .filter(|e| !e.is_hidden() && !in_plan.contains(&e.id))
+        .filter(|e| !e.is_only_on_request() || preferred.contains(&e.id))
         .filter(|e| {
             e.muscles.iter().any(|m| {
                 m.participation == Participation::Primary
@@ -290,5 +292,26 @@ mod tests {
         );
         assert_eq!(again[0].exercise_id, first);
         assert!(again[0].preferred);
+    }
+
+    #[test]
+    fn very_demanding_exercises_are_suggested_only_if_already_chosen() {
+        let suggest = |preferred: &BTreeSet<String>| {
+            pick_alternatives(
+                "glutes",
+                AnatomyCatalog::bundled(),
+                ExerciseCatalog::bundled()
+                    .exercises
+                    .iter()
+                    .filter(|e| ["burpee", "glute-bridge"].contains(&e.id.as_str())),
+                &BTreeSet::new(),
+                preferred,
+                &[EquipmentId::FullGym],
+            )
+        };
+        let ids = |v: Vec<Alternative>| v.into_iter().map(|a| a.exercise_id).collect::<Vec<_>>();
+        assert_eq!(ids(suggest(&BTreeSet::new())), ["glute-bridge"]);
+        let chosen = BTreeSet::from(["burpee".to_string()]);
+        assert_eq!(ids(suggest(&chosen)), ["burpee", "glute-bridge"]);
     }
 }

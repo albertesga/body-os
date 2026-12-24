@@ -10,8 +10,8 @@ import { fmt, fmtDay } from "./labels";
 // One metric per chart (performance-analytics): a single series, so no legend; the
 // title names it. Only stored points are drawn, joined in date order: no interpolated
 // or extrapolated values. Estimates are dashed. The target is a labeled reference line.
-// Color: the series teal already validated for the dark surface (ProgressChart).
-const COLOR = "#1fa98e";
+// Color: the same blue as the first series of ProgressChart.
+const COLOR = "#1456c8";
 const W = 640;
 const H = 200;
 const PAD = { l: 52, r: 76, t: 14, b: 28 };

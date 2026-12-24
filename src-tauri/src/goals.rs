@@ -12,7 +12,7 @@ use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use body_os_domain::assessment::{Direction, DisplayUnit, Range, Side};
+use body_os_domain::assessment::{Direction, DisplayUnit, MetricCategory, Range, Side};
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::dashboard::card::SeriesPoint;
 use body_os_domain::dashboard::{
@@ -23,8 +23,8 @@ use body_os_domain::goals::goal::{
     check_due_date, check_milestones, check_stages, check_title, free_unit_range,
 };
 use body_os_domain::goals::media::{
-    check_size, is_stored_name, parse_media_path, parse_range, sniff, stored_name, unsupported,
-    ByteRange, MediaType, DIALOG_EXTENSIONS, MAX_MEDIA_PER_ATTEMPT, SNIFF_BYTES,
+    check_size, is_stored_name, parse_media_path, sniff, stored_name, unsupported, MediaType,
+    DIALOG_EXTENSIONS, MAX_MEDIA_PER_ATTEMPT, SNIFF_BYTES,
 };
 use body_os_domain::goals::progress::{
     check_attempt_value, evaluate_attempt, milestone_statuses, numeric_progress, skill_progress,
@@ -46,9 +46,7 @@ use body_os_domain::goals::phases::{not_applicable, GoalRemaining};
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
 use crate::goal_plans::{phases_of, remaining_of, GoalPhaseView};
-
-/// Largest body of one partial (206) response; players ask for the rest.
-const MAX_CHUNK: u64 = 4 * 1024 * 1024;
+use crate::media::{ranged, serve_clip, MediaResponse, MEDIA_SCHEME};
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[ts(export)]
@@ -97,6 +95,11 @@ pub struct GoalDetail {
     pub stop_text: Option<String>,
     /// Phases in order with their plan and what is left.
     pub phases: Vec<GoalPhaseView>,
+    /// Address of the photos and videos of the attempts, without the id at the end.
+    pub media_base: String,
+    /// A body measurement (weight, waist…): it is measured, not practised, so there are no
+    /// attempts and no stop guideline.
+    pub measurement: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -105,24 +108,6 @@ pub struct AttemptResult {
     pub attempt_id: u32,
     pub outcome: AttemptOutcome,
     pub detail: GoalDetail,
-}
-
-/// Response of the media protocol, independent of the HTTP types for tests.
-#[derive(Debug, Clone, PartialEq)]
-pub struct MediaResponse {
-    pub status: u16,
-    pub headers: Vec<(&'static str, String)>,
-    pub body: Vec<u8>,
-}
-
-impl MediaResponse {
-    fn status(status: u16) -> Self {
-        Self {
-            status,
-            headers: vec![("Cache-Control", "no-store".into())],
-            body: vec![],
-        }
-    }
 }
 
 fn not_found() -> AppError {
@@ -163,7 +148,11 @@ impl Shared {
         self.cards.iter().find(|c| card_matches(c, t))
     }
 
+    /// Active target, with the starting value the dashboard works with.
     fn target(&self, t: &TargetRef) -> Option<&MetricTarget> {
+        if let Some(s) = self.card(t).and_then(|c| c.target.as_ref()) {
+            return Some(&s.target);
+        }
         self.active_targets
             .iter()
             .find(|m| m.kind == t.kind && m.ref_id == t.ref_id && m.side == t.side)
@@ -225,6 +214,16 @@ impl AppState {
                 body_os_domain::dashboard::targets::E1RM_TARGET_RANGE,
             )),
         }
+    }
+
+    /// Goal on a body measurement: it is measured, not practised.
+    pub(crate) fn is_measurement(&self, g: &GoalRecord) -> Result<bool, AppError> {
+        Ok(match &g.target_ref {
+            Some(t) if t.kind == TargetKind::Assessment => {
+                self.metric_spec(&t.ref_id, false)?.category == MetricCategory::BodyComposition
+            }
+            _ => false,
+        })
     }
 
     pub(crate) fn summarize(
@@ -449,9 +448,16 @@ impl AppState {
         let (summary, milestones, series) = self.summarize(g.clone(), shared)?;
         let phase_list = phases_of(&summary, &stages, &attempts, &milestones);
         let phases = self.phase_views(&g, &stages, phase_list)?;
+        let measurement = self.is_measurement(&g)?;
         Ok(GoalDetail {
             phases,
-            stop_text: (summary.demanding || summary.goal.kind == GoalKind::Performance)
+            measurement,
+            media_base: format!(
+                "{MEDIA_SCHEME}://localhost/{}/",
+                self.media_token.as_deref().unwrap_or("-")
+            ),
+            stop_text: (summary.demanding
+                || (summary.goal.kind == GoalKind::Performance && !measurement))
                 .then(|| STOP_TEXT.to_string()),
             summary,
             stages,
@@ -802,11 +808,9 @@ impl AppState {
             }
             GoalKind::Performance => {
                 let t = g.target_ref.clone().ok_or_else(AppError::internal)?;
-                let m = self
-                    .db()?
-                    .active_targets()?
-                    .into_iter()
-                    .find(|m| m.kind == t.kind && m.ref_id == t.ref_id && m.side == t.side)
+                let shared = self.shared(today, utc_offset_min, now)?;
+                let m = shared
+                    .target(&t)
                     .ok_or_else(|| ValidationError::new("milestones", "Sin target activo."))?;
                 let base = m.baseline_si.ok_or_else(|| {
                     ValidationError::new(
@@ -1123,13 +1127,22 @@ impl AppState {
         self.get_goal(f.goal_id, today, utc_offset_min, now)
     }
 
-    /// Handler of `bodyos-media://localhost/<id>`: only GET, only numeric ids of
-    /// registered files, only inside the media folder; 206 for byte ranges.
+    /// Handler of `bodyos-media://localhost/<token>/<id>` and `/clip/<exercise id>/clip.mp4`:
+    /// only GET, only embedded clips or numeric ids of registered files inside the media
+    /// folder, and those only with the token of this run; 206 for byte ranges.
     pub fn serve_media(&self, method: &str, path: &str, range: Option<&str>) -> MediaResponse {
         if method != "GET" {
             return MediaResponse::status(405);
         }
-        let (Some(id), Some(dir)) = (parse_media_path(path), self.media_dir.as_ref()) else {
+        if let Some(clip) = serve_clip(path, range) {
+            return clip;
+        }
+        let own = self
+            .media_token
+            .as_deref()
+            .and_then(|t| path.strip_prefix('/')?.strip_prefix(t))
+            .and_then(parse_media_path);
+        let (Some(id), Some(dir)) = (own, self.media_dir.as_ref()) else {
             return MediaResponse::status(404);
         };
         let Ok(Some(f)) = self.db().and_then(|db| Ok(db.media_file(id)?)) else {
@@ -1147,38 +1160,12 @@ impl AppState {
         let Ok(len) = file.metadata().map(|m| m.len()) else {
             return MediaResponse::status(404);
         };
-        let mut headers = vec![
-            ("Content-Type", t.mime().to_string()),
-            ("Accept-Ranges", "bytes".to_string()),
-            ("Cache-Control", "no-store".to_string()),
-            ("X-Content-Type-Options", "nosniff".to_string()),
-        ];
-        let (status, start, end) = match parse_range(range, len) {
-            // Never load more than one chunk: a large file without a usable range is
-            // answered with its first chunk as 206, so memory stays bounded.
-            ByteRange::Full if len > MAX_CHUNK => (206, 0, MAX_CHUNK - 1),
-            ByteRange::Full => (200, 0, len.saturating_sub(1)),
-            ByteRange::Partial { start, end } => (206, start, end.min(start + MAX_CHUNK - 1)),
-            ByteRange::Unsatisfiable => {
-                let mut r = MediaResponse::status(416);
-                r.headers.push(("Content-Range", format!("bytes */{len}")));
-                return r;
-            }
-        };
-        let count = if len == 0 { 0 } else { end - start + 1 };
-        let mut body = vec![0u8; count as usize];
-        if file.seek(SeekFrom::Start(start)).is_err() || file.read_exact(&mut body).is_err() {
-            return MediaResponse::status(404);
-        }
-        if status == 206 {
-            headers.push(("Content-Range", format!("bytes {start}-{end}/{len}")));
-        }
-        headers.push(("Content-Length", count.to_string()));
-        MediaResponse {
-            status,
-            headers,
-            body,
-        }
+        ranged(t.mime(), len, range, |start, count| {
+            let mut body = vec![0u8; count];
+            file.seek(SeekFrom::Start(start)).ok()?;
+            file.read_exact(&mut body).ok()?;
+            Some(body)
+        })
     }
 }
 
@@ -1383,11 +1370,14 @@ pub fn delete_goal_media(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::dashboard::tests::train;
+    use crate::media::MAX_CHUNK;
     use crate::plan::tests::state_with_profile;
     use body_os_domain::assessment::result::{
         AttemptInput as TestAttempt, Conditions, ResultInput, SideInput,
     };
     use body_os_domain::assessment::MeasurementSource;
+    use body_os_domain::goals::phases::PhaseState;
     use body_os_domain::goals::{Criterion, CriterionKind, FreeTarget, GoalPriority, MediaKind};
     use body_os_domain::profile::GoalId;
 
@@ -1442,13 +1432,16 @@ mod tests {
     }
 
     fn record(s: &AppState, metric: &str, v: f64) {
-        let on = "2026-12-01";
-        s.submit_readiness_check(on.into(), vec![], "2026-12-01T08:00:00Z")
+        record_on(s, metric, "2026-12-01", v);
+    }
+
+    fn record_on(s: &AppState, metric: &str, on: &str, v: f64) {
+        s.submit_readiness_check(on.into(), vec![], &format!("{on}T08:00:00Z"))
             .ok();
         s.record_assessment_result(
             ResultInput {
                 metric_id: metric.into(),
-                performed_at: "2026-12-01T09:00:00Z".into(),
+                performed_at: format!("{on}T09:00:00Z"),
                 performed_on: on.into(),
                 measurement_source: MeasurementSource::Field,
                 sides: vec![SideInput {
@@ -1467,7 +1460,7 @@ mod tests {
             },
             on.into(),
             None,
-            "2026-12-01T12:00:00Z",
+            &format!("{on}T12:00:00Z"),
         )
         .unwrap();
     }
@@ -1849,6 +1842,86 @@ mod tests {
     }
 
     #[test]
+    fn a_waist_goal_is_measured_not_practised_and_goes_down() {
+        let s = state();
+        record(&s, "waist-circumference", 90.0);
+        let mut i = base(GoalKind::Performance, "Cintura");
+        i.target_ref = Some(TargetRef {
+            kind: TargetKind::Assessment,
+            ref_id: "waist-circumference".into(),
+            side: Side::None,
+        });
+        // No value of the app: the user has to write one.
+        assert!(s.create_goal(i.clone(), TODAY, 60, NOW).is_err());
+        i.target_value_si = Some(0.86);
+        let d = s.create_goal(i, TODAY, 60, NOW).unwrap();
+        assert!(d.measurement);
+        assert_eq!(d.stop_text, None);
+        assert_eq!(
+            (d.summary.start_si, d.summary.target_si),
+            (Some(0.90), Some(0.86))
+        );
+        assert_eq!(d.summary.progress_pct, Some(0));
+    }
+
+    #[test]
+    fn a_waist_goal_without_measurements_starts_at_the_first_one() {
+        let s = state();
+        let mut i = base(GoalKind::Performance, "Cintura");
+        i.target_ref = Some(TargetRef {
+            kind: TargetKind::Assessment,
+            ref_id: "waist-circumference".into(),
+            side: Side::None,
+        });
+        i.target_value_si = Some(0.80);
+        let id = s
+            .create_goal(i, "2026-11-20", 60, "2026-11-20T10:00:00Z")
+            .unwrap()
+            .summary
+            .goal
+            .id;
+        record_on(&s, "waist-circumference", "2026-11-21", 90.0);
+        let d = s.get_goal(id, TODAY, 60, NOW).unwrap();
+        assert_eq!(d.summary.start_si, Some(0.90));
+        assert_eq!(d.summary.progress_pct, Some(0));
+        assert_eq!(d.phases[0].phase.state, PhaseState::Current);
+        assert!(!d.summary.suggest_complete);
+
+        record_on(&s, "waist-circumference", "2026-12-05", 85.0);
+        let d = s
+            .set_goal_milestones(id, vec![0.84], TODAY, 60, NOW)
+            .unwrap();
+        assert_eq!(d.summary.progress_pct, Some(50));
+
+        record_on(&s, "waist-circumference", "2026-12-08", 79.0);
+        let d = s.get_goal(id, TODAY, 60, NOW).unwrap();
+        assert!(d
+            .phases
+            .iter()
+            .all(|p| p.phase.state == PhaseState::Reached));
+        assert!(d.summary.suggest_complete);
+    }
+
+    #[test]
+    fn a_deadlift_goal_starts_at_the_current_estimated_max() {
+        let s = state();
+        train(&s, "2026-12-07", "conventional-deadlift", 100.0, 3);
+        let mut i = base(GoalKind::Performance, "Peso muerto");
+        i.target_ref = Some(TargetRef {
+            kind: TargetKind::ExerciseE1rm,
+            ref_id: "conventional-deadlift".into(),
+            side: Side::None,
+        });
+        i.target_value_si = Some(140.0);
+        let d = s.create_goal(i, TODAY, 60, NOW).unwrap();
+        let start = d.summary.start_si.unwrap();
+        assert!(start > 100.0 && start < 140.0, "{start}");
+        assert_eq!(d.summary.current_si, Some(start));
+        assert_eq!(d.summary.remaining.left_si, Some(140.0 - start));
+        assert!(!d.measurement);
+    }
+
+    #[test]
     fn performance_goal_creates_target_and_grip_needs_side() {
         let s = state();
         let mut i = base(GoalKind::Performance, "Prensión");
@@ -1877,6 +1950,11 @@ mod tests {
         assert_eq!(d.summary.goal.due_date, None);
         let t = &s.db().unwrap().active_targets().unwrap()[0];
         assert_eq!((t.ref_id.as_str(), t.value_si), ("sprint-10m", 1.80));
+    }
+
+    /// Path of a photo or video as the app asks for it.
+    fn own(s: &AppState, id: u32) -> String {
+        format!("/{}/{id}", s.media_token.as_deref().unwrap())
     }
 
     fn jpeg(dir: &Path, name: &str, size: usize) -> PathBuf {
@@ -1918,9 +1996,9 @@ mod tests {
             1
         );
 
-        let full = s.serve_media("GET", &format!("/{}", m.id), None);
+        let full = s.serve_media("GET", &own(&s, m.id), None);
         assert_eq!((full.status, full.body.len()), (200, 5000));
-        let part = s.serve_media("GET", &format!("/{}", m.id), Some("bytes=0-1023"));
+        let part = s.serve_media("GET", &own(&s, m.id), Some("bytes=0-1023"));
         assert_eq!((part.status, part.body.len()), (206, 1024));
         assert!(part
             .headers
@@ -1929,25 +2007,30 @@ mod tests {
             .headers
             .contains(&("Content-Type", "image/jpeg".into())));
         assert_eq!(
-            s.serve_media("GET", &format!("/{}", m.id), Some("bytes=9000-"))
+            s.serve_media("GET", &own(&s, m.id), Some("bytes=9000-"))
                 .status,
             416
         );
         assert_eq!(s.serve_media("GET", "/../../etc/passwd", None).status, 404);
-        assert_eq!(s.serve_media("GET", "/999", None).status, 404);
+        assert_eq!(s.serve_media("GET", &own(&s, 999), None).status, 404);
+        // Without the token of this run, as a script of the tutorial player would ask.
+        for guess in [
+            format!("/{}", m.id),
+            format!("/{}/{}", "0".repeat(32), m.id),
+        ] {
+            assert_eq!(s.serve_media("GET", &guess, None).status, 404, "{guess}");
+        }
         assert_eq!(
-            s.serve_media("POST", &format!("/{}", m.id), None).status,
-            405
+            format!("{}{}", d.media_base, m.id),
+            format!("bodyos-media://localhost{}", own(&s, m.id))
         );
+        assert_eq!(s.serve_media("POST", &own(&s, m.id), None).status, 405);
 
         // File removed outside the app: "Archivo no disponible", record removable.
         fs::remove_file(&stored).unwrap();
         let d = s.get_goal(d.summary.goal.id, TODAY, 60, NOW).unwrap();
         assert!(!d.attempts[0].media[0].available);
-        assert_eq!(
-            s.serve_media("GET", &format!("/{}", m.id), None).status,
-            404
-        );
+        assert_eq!(s.serve_media("GET", &own(&s, m.id), None).status, 404);
         let d = s.delete_goal_media(m.id, TODAY, 60, NOW).unwrap();
         assert!(d.attempts[0].media.is_empty());
     }
@@ -2004,7 +2087,7 @@ mod tests {
         let m = s.import_media(a, &src, [0x33; 16], NOW).unwrap();
         // Without a Range header a large file is never loaded whole.
         for range in [None, Some("bytes=0-1,5-9"), Some("items=0-1")] {
-            let r = s.serve_media("GET", &format!("/{}", m.id), range);
+            let r = s.serve_media("GET", &own(&s, m.id), range);
             assert_eq!((r.status, r.body.len() as u64), (206, MAX_CHUNK));
             assert!(r.headers.contains(&(
                 "Content-Range",

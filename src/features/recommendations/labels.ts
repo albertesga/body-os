@@ -50,7 +50,7 @@ export const RULE_HINTS: Record<RuleId, string> = {
 };
 
 export const COVERAGE_LABELS: Record<CoverageStatus, string> = {
-  triggered: "con recomendaciones",
+  triggered: "con consejos",
   "nothing-detected": "evaluada, nada detectado",
   "missing-data": "faltan datos para evaluarla",
 };
@@ -82,13 +82,19 @@ export const CONFIDENCE_NOTE =
 
 export const NOT_DIAGNOSIS = "No es un diagnóstico médico.";
 export const NOTHING_CHANGED = "No se ha cambiado nada de tu plan.";
-export const EMPTY_TEXT = "Sin recomendaciones con tus datos actuales.";
+export const EMPTY_TEXT = "Sin consejos con tus datos actuales";
 export const POWER_WARNING =
   "Puede deberse a fatiga o a cambios en las condiciones del test. No indica por sí solo falta de fuerza.";
 export const SIDES_WARNING =
   "No es un diagnóstico. Una diferencia entre lados no indica por sí sola un problema; si hay dolor o molestias, consulta a un profesional sanitario.";
 export const RECOVERY_NOTE =
   "Una tendencia no explica por sí sola la causa. Si hay dolor, mareo u otros síntomas, consulta a un profesional sanitario.";
+/** What the finding does not mean, always in plain sight on its card. */
+export const WARNINGS: Partial<Record<RuleId, string>> = {
+  "recovery-decline": RECOVERY_NOTE,
+  "side-difference": SIDES_WARNING,
+  "power-decline": POWER_WARNING,
+};
 export const FATIGUE_QUESTION = "¿Cómo de cansado te notas estos días? (opcional)";
 export const FATIGUE_LEVELS: Record<number, string> = { 1: "Muy poco", 2: "Poco", 3: "Normal", 4: "Bastante", 5: "Mucho" };
 
@@ -117,17 +123,17 @@ export const ACTION_LABELS: Record<ActionCode, string> = {
 
 export const DESTINATION_LABELS: Record<Destination, string> = {
   plan: "Abrir plan",
-  library: "Abrir biblioteca",
+  library: "Abrir ejercicios",
   goal: "Abrir objetivo",
-  assessment: "Abrir evaluación",
+  assessment: "Abrir medidas",
   history: "Abrir historial",
 };
 
 export const DECISION_LABELS: Record<Decision, string> = {
-  accepted: "Aceptada",
-  ignored: "Ignorada",
-  dismissed: "Descartada",
-  restored: "Restaurada",
+  accepted: "Lo tendré en cuenta",
+  ignored: "Ahora no",
+  dismissed: "No me sirve",
+  restored: "Recuperado",
 };
 
 export const DISMISS_LABELS: Record<DismissReason, string> = {
@@ -161,7 +167,7 @@ export const PARAM_LABELS: Record<string, string> = {
   goal_stall_weeks: "Semanas sin progreso del objetivo",
   power_declines: "Medidas seguidas que empeoran",
   power_window_days: "Días en que debe estar la última medida",
-  ignore_days: "Días que se oculta una recomendación ignorada",
+  ignore_days: "Días que se oculta un consejo al decir «Ahora no»",
 };
 
 const PARAM_UNITS: Record<ParamUnit, [string, string]> = {
@@ -205,6 +211,26 @@ export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 
 function sideName(name: string, side: RuleRecommendation["subject"]["side"]): string {
   const s = SIDE_LABELS[side];
   return s ? `${name} · ${s.toLowerCase()}` : name;
+}
+
+/** The same finding as a short title, without figures. */
+export function adviceTitle(r: RuleRecommendation): string {
+  const name = sideName(r.subject.name, r.subject.side);
+  const weeks = (id: string) => plural(r.rule.params.find((p) => p.id === id)?.value ?? 0, "semana", "semanas");
+  switch (r.evidence.rule) {
+    case "exercise-stagnation":
+      return `${name}: ${weeks("stagnation_weeks")} sin mejorar tu marca`;
+    case "volume-deficit":
+      return `${name}: menos series de las ${r.evidence.reference === "target" ? "que te propusiste" : "planificadas"}`;
+    case "recovery-decline":
+      return "Varias medidas han empeorado en sus últimos registros";
+    case "side-difference":
+      return `${name}: diferencia entre lados`;
+    case "goal-stalled":
+      return `${name}: ${weeks("goal_stall_weeks")} sin avances`;
+    case "power-decline":
+      return `${name}: medidas que empeoran`;
+  }
 }
 
 /** "Qué se ha detectado", one sentence per recommendation. */

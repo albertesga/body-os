@@ -7,10 +7,10 @@ Registrar en local, solo por inserción, si el usuario acepta, ignora o descarta
 ## Requirements
 
 ### Requirement: Aceptar, ignorar o descartar
-El usuario SHALL poder aceptar, ignorar o descartar cada recomendación; al descartar puede
-elegir un motivo (no aplica, incorrecta, ya lo sabía, otro). Rust MUST recalcular la
-recomendación al decidir y guardar esa instantánea con la regla, su versión, la confianza,
-la huella de datos y la fecha UTC; si la recomendación ya no existe o sus datos cambiaron,
+El usuario SHALL poder aceptar ("Lo tendré en cuenta"), ignorar ("Ahora no") o descartar ("No me
+sirve") cada consejo; al descartar puede elegir un motivo (no aplica, incorrecta, ya lo sabía,
+otro). Rust MUST recalcular la recomendación al decidir y guardar esa instantánea con la regla, su
+versión, la confianza, la huella de datos y la fecha UTC; si ya no existe o sus datos cambiaron,
 MUST devolver un error tipado y la UI recarga.
 
 #### Scenario: Descartar con motivo
@@ -32,7 +32,7 @@ criterio de producto); una descartada, solo si el usuario la restaura desde el h
 
 #### Scenario: Restaurar
 - **WHEN** el usuario restaura una recomendación descartada que sigue activa
-- **THEN** vuelve a mostrarse en Activas
+- **THEN** vuelve a mostrarse en Consejos
 
 ### Requirement: Registro inmutable de decisiones
 Las decisiones SHALL guardarse en un registro solo de inserción; la base MUST rechazar

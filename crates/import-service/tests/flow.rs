@@ -686,11 +686,21 @@ fn capability_and_csp_grant_no_files_network_or_dialogs() {
             assert!(!p.contains(bad), "{p}");
         }
     }
+    // No page of the internet can call a command, the tutorial player included.
+    assert!(v.get("remote").is_none());
     let conf: serde_json::Value = serde_json::from_str(&read("src-tauri/tauri.conf.json")).unwrap();
-    assert_eq!(
-        conf["app"]["security"]["csp"]["connect-src"],
-        "ipc: http://ipc.localhost"
-    );
+    let csp = &conf["app"]["security"]["csp"];
+    for (directive, value) in [
+        ("default-src", "'self'"),
+        ("script-src", "'self'"),
+        ("connect-src", "ipc: http://ipc.localhost"),
+        ("img-src", "'self' data: bodyos-media:"),
+        ("media-src", "bodyos-media:"),
+        // The local page with the tutorial player; its port changes in every run.
+        ("frame-src", "http://localhost:*"),
+    ] {
+        assert_eq!(csp[directive], value, "{directive}");
+    }
     let deps = read("crates/import-service/Cargo.toml") + &read("crates/import/Cargo.toml");
     for bad in ["reqwest", "ureq", "hyper", "tokio", "tauri"] {
         assert!(!deps.contains(bad), "{bad}");

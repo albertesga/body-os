@@ -375,6 +375,11 @@ impl AppState {
         let shared = self.shared(today, offset, now)?;
         let mut out = Vec::new();
         for g in goals {
+            // The rule asks for attempts and suggests a step in between: neither fits a
+            // body measurement.
+            if self.is_measurement(&g)? {
+                continue;
+            }
             let stages = db.goal_stages(g.id)?;
             let attempts = db.goal_attempts(g.id)?;
             let position: BTreeMap<u32, u32> = stages.iter().map(|s| (s.id, s.position)).collect();
@@ -696,7 +701,8 @@ mod tests {
     use crate::plan::tests::state_with_profile;
     use body_os_domain::assessment::result::{AttemptInput, ResultInput, SideInput};
     use body_os_domain::assessment::MeasurementSource;
-    use body_os_domain::goals::{GoalCategory, GoalInput, GoalPriority};
+    use body_os_domain::dashboard::TargetKind;
+    use body_os_domain::goals::{GoalCategory, GoalInput, GoalPriority, TargetRef};
     use body_os_domain::profile::GoalId;
     use body_os_domain::recommend::engine::CoverageStatus;
     use body_os_domain::recommend::feedback::DismissReason;
@@ -1022,6 +1028,41 @@ mod tests {
         };
         assert_eq!(e.entries_in_window, 0);
         assert!(e.next_step.is_some());
+    }
+
+    #[test]
+    fn a_waist_goal_is_never_asked_for_attempts() {
+        let s = state();
+        record(
+            &s,
+            "waist-circumference",
+            "2026-09-30",
+            &[(Side::None, 90.0)],
+        );
+        let input = GoalInput {
+            kind: GoalKind::Performance,
+            title: "Cintura".into(),
+            category: GoalCategory::Other,
+            priority: GoalPriority::Medium,
+            due_date: None,
+            skill_id: None,
+            stages: vec![],
+            initial_reached: 0,
+            target_ref: Some(TargetRef {
+                kind: TargetKind::Assessment,
+                ref_id: "waist-circumference".into(),
+                side: Side::None,
+            }),
+            target_value_si: Some(0.80),
+            free: None,
+            milestones: vec![],
+        };
+        s.create_goal(input, "2026-10-01", 60, "2026-10-01T10:00:00Z")
+            .unwrap();
+        assert!(view(&s)
+            .items
+            .iter()
+            .all(|r| r.rule.id != RuleId::GoalStalled));
     }
 
     #[test]

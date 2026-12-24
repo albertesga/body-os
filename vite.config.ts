@@ -13,6 +13,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     setupFiles: ["src/test/setup.ts"],
-    css: false,
+    // Only stylesheets imported as text (zones.test.ts checks its colours).
+    css: { include: [/\?raw$/] },
   },
 });

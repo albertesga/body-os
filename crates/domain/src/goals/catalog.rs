@@ -38,6 +38,9 @@ pub struct SkillDef {
     /// shown before recording an attempt.
     pub demanding: bool,
     pub description: String,
+    /// Exercise of the library whose illustration represents the challenge: the movement
+    /// itself when the library has it, otherwise the closest one (the UI names it).
+    pub art: String,
     /// Id of a verified source of the assessment catalog, or None (no verified source).
     pub source: Option<String>,
     pub stages: Vec<StageDef>,
@@ -142,6 +145,12 @@ impl GoalCatalog {
                 check_support_ids(&st.plan.support, exercises)
                     .map_err(|e| format!("{id} / {}: {e}", st.name.es))?;
             }
+            if exercises
+                .exercise(&s.art)
+                .is_none_or(|e| e.media.is_empty())
+            {
+                return Err(format!("{id}: sin ilustración ({})", s.art));
+            }
             if s.level == SkillLevel::Advanced && !s.demanding {
                 return Err(format!("{id}: una habilidad avanzada debe ser exigente"));
             }
@@ -196,9 +205,9 @@ mod tests {
     #[test]
     fn bundled_catalog_has_the_prompt_skills() {
         let count = |c| cat().skills.iter().filter(|s| s.category == c).count();
-        assert_eq!(count(SkillCategory::Calisthenics), 12);
-        assert_eq!(count(SkillCategory::Mobility), 7);
-        assert_eq!(count(SkillCategory::Movement), 7);
+        assert_eq!(count(SkillCategory::Calisthenics), 18);
+        assert_eq!(count(SkillCategory::Mobility), 8);
+        assert_eq!(count(SkillCategory::Movement), 8);
         for id in [
             "pull-up",
             "ten-pull-ups",
@@ -226,6 +235,14 @@ mod tests {
             "cossack-squat",
             "sit-through",
             "turkish-get-up",
+            "first-push-up",
+            "one-arm-push-up",
+            "planche",
+            "dragon-flag",
+            "hollow-hold-60",
+            "toe-touch",
+            "nordic-curl",
+            "fifty-burpees",
         ] {
             assert!(cat().skill(id).is_some(), "{id}");
         }
@@ -319,9 +336,36 @@ mod tests {
                 "sprint-10m",
                 "vertical-jump",
                 "vo2max",
-                "grip-strength"
+                "grip-strength",
+                "squat",
+                "deadlift",
+                "sumo-deadlift",
+                "overhead-press",
+                "hip-thrust",
+                "dips",
+                "front-plank",
+                "waist"
             ]
         );
+    }
+
+    #[test]
+    fn the_first_push_up_goes_from_the_wall_to_the_floor() {
+        let s = cat().skill("first-push-up").unwrap();
+        assert_eq!((s.level, s.demanding), (SkillLevel::Beginner, false));
+        assert_eq!(s.stages.first().unwrap().name.es, "Flexiones en la pared");
+        assert_eq!(s.stages.last().unwrap().name.es, "Primera flexión completa");
+        assert!(cat().skill("planche").unwrap().demanding);
+    }
+
+    #[test]
+    fn a_challenge_needs_an_illustrated_exercise() {
+        // «heel-walk» exists but has no drawing.
+        for art in ["no-such-exercise", "heel-walk"] {
+            let mut v: serde_json::Value = serde_json::from_str(SKILLS_JSON).unwrap();
+            v["skills"][0]["art"] = art.into();
+            assert!(reload(&v.to_string()).unwrap_err().contains(art));
+        }
     }
 
     fn reload(json: &str) -> Result<GoalCatalog, String> {
@@ -378,7 +422,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(stages, 138);
+        assert_eq!(stages, 184);
         // Unilateral stages say "por lado" and their dose is per side.
         let pistol = cat().skill("pistol-squat").unwrap();
         assert!(pistol.stages[..4]

@@ -7,11 +7,13 @@ import type { WeightUnit } from "../../ipc/bindings/WeightUnit";
 import type { WorkoutExercise } from "../../ipc/bindings/WorkoutExercise";
 import { formatNumber, toDisplay } from "../../shared/units";
 import { muscleLabel } from "../exercises/labels";
+import type { Autosave } from "./autosave";
 import { ExerciseSummaryPanel } from "./ExerciseSummaryPanel";
 import { ITEM_STATUS_LABELS, ORIGIN_LABELS, prescriptionText, restText, setsText } from "./labels";
 import { SetRow } from "./SetRow";
 
 export type CardActions = {
+  autosave: Autosave;
   saveSet: (setId: number, input: SetInput) => Promise<string | undefined>;
   completeSet: (setId: number, input: SetInput) => Promise<string | undefined>;
   deleteSet: (setId: number) => void;
@@ -147,6 +149,7 @@ export function ExerciseCard(props: {
                 external={detail?.external_load ?? true}
                 incrementKg={detail?.increment_kg ?? 2.5}
                 readOnly={props.readOnly}
+                autosave={a?.autosave}
                 onSave={(input) => a?.saveSet(s.id, input) ?? Promise.resolve(undefined)}
                 onComplete={(input) => a?.completeSet(s.id, input) ?? Promise.resolve(undefined)}
                 onDelete={() => a?.deleteSet(s.id)}

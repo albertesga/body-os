@@ -80,9 +80,9 @@ valores MUST presentarse como orientativos y no obligatorios.
 ### Requirement: Imagen demostrativa propia
 Cada ficha SHALL mostrar una imagen generada por la app: el cuerpo con los músculos
 principales y secundarios resaltados de forma distinguible y un pictograma del patrón de
-movimiento. La app MUST NOT incluir imágenes, vídeos ni animaciones de terceros sin licencia
-compatible, ni cargar contenido remoto. Se admiten ilustraciones de terceros solo con licencia
-CC0, CC BY 4.0 o CC BY-SA 4.0, empaquetadas con la app y con atribución por imagen.
+movimiento. Las imágenes y clips de terceros MUST ir empaquetados con la app, con atribución por
+archivo y licencia compatible: CC0, CC BY 4.0 o CC BY-SA 4.0 en imágenes, y además CC BY 3.0 en
+clips. La ficha MUST NOT cargar contenido remoto salvo el tutorial que pide el usuario.
 
 #### Scenario: Imagen del ejercicio
 - **WHEN** se muestra la ficha de la sentadilla goblet
@@ -174,5 +174,47 @@ MUST formar `single`, `start` o `start` + `end`. Las imágenes `similar` MUST ll
 - **THEN** el test del catálogo falla
 
 #### Scenario: Tamaño acotado
-- **WHEN** se suman los archivos de `data/exercises/media/`
+- **WHEN** se suman las imágenes de `data/exercises/media/`, sin los clips
 - **THEN** el total no supera 3 MB
+
+### Requirement: Catálogo ampliado
+El catálogo SHALL incluir al menos 150 ejercicios, conservar todos los ids publicados antes y
+tener en cada ejercicio nuevo ilustración con licencia, técnica, músculos y al menos una
+alternativa más fácil o equivalente.
+
+#### Scenario: Ids conservados
+- **WHEN** se compara con la lista de los 116 ids anteriores
+- **THEN** todos siguen presentes
+
+#### Scenario: Ejercicio nuevo completo
+- **WHEN** se valida un ejercicio añadido en esta versión
+- **THEN** tiene al menos una imagen y una variante o regresión existente
+
+### Requirement: Propuestas automáticas prudentes
+La app MUST NOT proponer por su cuenta, ni en el plan ni entre las alternativas para subir el
+volumen, los ejercicios nuevos de potencia o alta exigencia; el usuario puede elegirlos.
+
+#### Scenario: Plan de un principiante
+- **WHEN** un principiante sin selección genera su plan
+- **THEN** no aparece ningún ejercicio de nivel avanzado añadido en esta versión
+
+#### Scenario: Cambiar de ejercicio en la sesión
+- **WHEN** el usuario pide cambiar el press militar
+- **THEN** los ejercicios de alta exigencia salen al final de la lista
+
+#### Scenario: Alternativas de volumen
+- **WHEN** a un músculo le faltan series y el usuario no ha elegido burpees
+- **THEN** las alternativas sugeridas no incluyen burpees
+
+### Requirement: Ejercicios del plan primero
+Sin filtros activos, la galería SHALL empezar con los ejercicios de las rutinas activas del
+usuario, sin repetirlos, y seguir con el resto. Al filtrar o buscar SHALL mostrarse una sola lista.
+Si el plan no se puede leer o no tiene ejercicios, la galería MUST mostrarse sin esa sección.
+
+#### Scenario: Con plan
+- **WHEN** el usuario tiene una rutina con press de banca y dominada y abre Ejercicios
+- **THEN** "En tu plan" muestra esos dos primero y el resto aparece debajo sin repetirlos
+
+#### Scenario: Buscar
+- **WHEN** el usuario escribe "sentadilla"
+- **THEN** ve una sola lista con los resultados

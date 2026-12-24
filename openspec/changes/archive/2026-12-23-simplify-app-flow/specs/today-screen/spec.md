@@ -1,0 +1,47 @@
+## ADDED Requirements
+
+### Requirement: Hoy como pantalla de inicio
+Con el onboarding completado, la app SHALL abrir en Hoy, que muestra la sesión que toca con su
+número de ejercicios, su duración estimada, sus ejercicios ilustrados en orden y una única
+acción principal.
+
+#### Scenario: Hay sesión hoy
+- **WHEN** hoy hay una sesión de fuerza pendiente
+- **THEN** ve su nombre, sus ejercicios y "Empezar", que abre la sesión guiada con un clic
+
+#### Scenario: Día libre
+- **WHEN** hoy no hay sesión pendiente
+- **THEN** ve que hoy descansa, cuál es la próxima sesión y cuándo, y puede adelantarla
+
+#### Scenario: Entrenamiento abierto
+- **WHEN** hay un entrenamiento en curso
+- **THEN** la acción principal es "Continuar"
+
+#### Scenario: Sin plan
+- **WHEN** no hay rutinas
+- **THEN** la acción principal es "Crear mi plan"
+
+#### Scenario: Sesión hecha
+- **WHEN** la sesión de hoy está completada
+- **THEN** lo indica y muestra cuándo es la próxima
+
+### Requirement: Aviso de salud antes de empezar
+Los avisos de salud del plan (menores de edad, objetivos de fuerza o potencia) SHALL verse en Hoy
+hasta el primer entrenamiento registrado, y siempre en Plan.
+
+#### Scenario: Menor de edad
+- **WHEN** una persona de 16 años termina el onboarding
+- **THEN** Hoy muestra el aviso de consultar a un profesional antes de usar cargas altas
+
+### Requirement: Contexto mínimo en Hoy
+Bajo la sesión, Hoy SHALL mostrar las sesiones de la semana hechas y pendientes, el objetivo
+activo de mayor prioridad con lo que falta y, como máximo, una recomendación. Si un bloque no
+tiene datos MUST ofrecer el siguiente paso o no mostrarse, sin valores de ejemplo.
+
+#### Scenario: Una sola recomendación
+- **WHEN** hay cuatro recomendaciones activas
+- **THEN** Hoy muestra la de mayor prioridad y un enlace al resto
+
+#### Scenario: Falla un bloque
+- **WHEN** no se pueden leer los objetivos
+- **THEN** la sesión de hoy y "Empezar" siguen disponibles

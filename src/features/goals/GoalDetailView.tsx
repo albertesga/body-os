@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { GoalAttempt } from "../../ipc/bindings/GoalAttempt";
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
@@ -26,7 +26,6 @@ import {
   fromUnit,
   instantText,
   levelText,
-  mediaUrl,
   nextText,
   remainingText,
   sizeText,
@@ -35,7 +34,12 @@ import {
 } from "./labels";
 import { StageEditor, newKey, toStageInputs, type EditableStage } from "./StageEditor";
 import { PhaseList } from "./PhaseList";
+import type { Exercise } from "../../ipc/bindings/Exercise";
+import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { ExerciseArt } from "../../shared/ExerciseArt";
+import { Fold } from "../../shared/Fold";
+import type { Visual } from "./visual";
 
 type Busy = (f: () => Promise<GoalDetail | void>) => Promise<void>;
 
@@ -49,9 +53,23 @@ function ProgressBar(props: { pct: number | null; label: string }) {
   );
 }
 
+/** The way of a goal: one block per phase of a challenge, or the share of a numeric goal. */
+export function GoalPath(props: { s: GoalSummary }) {
+  const { s } = props;
+  if (!s.skill) return s.progress_pct === null ? null : <ProgressBar pct={s.progress_pct} label={`Progreso de ${s.goal.title}`} />;
+  const done = s.skill.reached;
+  return (
+    <span className="path" role="progressbar" aria-label={`Progreso de ${s.goal.title}`} aria-valuemin={0} aria-valuemax={s.skill.total} aria-valuenow={done} aria-valuetext={`${done} de ${s.skill.total} fases`}>
+      {Array.from({ length: s.skill.total }, (_, i) => (
+        <span key={i} data-done={i < done || undefined} />
+      ))}
+    </span>
+  );
+}
+
 export { ProgressBar };
 
-function MediaItem(props: { m: GoalMedia; open: boolean; run: Busy; today: string }) {
+function MediaItem(props: { m: GoalMedia; base: string; open: boolean; run: Busy; today: string }) {
   const { m } = props;
   const [confirm, setConfirm] = useState(false);
   return (
@@ -59,9 +77,9 @@ function MediaItem(props: { m: GoalMedia; open: boolean; run: Busy; today: strin
       {!m.available ? (
         <p className="muted small">Archivo no disponible</p>
       ) : m.kind === "photo" ? (
-        <img src={mediaUrl(m.id)} alt="Foto del intento" loading="lazy" />
+        <img src={`${props.base}${m.id}`} alt="Foto del intento" loading="lazy" />
       ) : (
-        <video src={mediaUrl(m.id)} controls preload="metadata" aria-label="Vídeo del intento" />
+        <video src={`${props.base}${m.id}`} controls preload="metadata" aria-label="Vídeo del intento" />
       )}
       <figcaption className="muted small">
         {m.kind === "photo" ? "Foto" : "Vídeo"} · {sizeText(m.size_bytes)}
@@ -115,7 +133,7 @@ function AttemptItem(props: { a: GoalAttempt; detail: GoalDetail; open: boolean;
       {a.media.length > 0 && (
         <div className="media-grid">
           {a.media.map((m) => (
-            <MediaItem key={m.id} m={m} open={props.open} run={props.run} today={props.today} />
+            <MediaItem key={m.id} m={m} base={detail.media_base} open={props.open} run={props.run} today={props.today} />
           ))}
         </div>
       )}
@@ -206,9 +224,19 @@ function DetailsForm(props: { detail: GoalDetail; today: string; run: Busy; onDo
           Cancelar
         </button>
       </div>
-      {s.goal.kind === "performance" && <p className="muted small">Es el mismo objetivo del Dashboard: el anterior queda en el historial.</p>}
+      {s.goal.kind === "performance" && <p className="muted small">Es el mismo objetivo de Mi cuerpo: el anterior queda en el historial.</p>}
     </form>
   );
+}
+
+/** A form that opens far from the button that asked for it: brought into view, with the focus. */
+function Reveal(props: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView?.({ block: "nearest" });
+    ref.current?.querySelector<HTMLElement>("input, select, textarea, button")?.focus({ preventScroll: true });
+  }, []);
+  return <div ref={ref}>{props.children}</div>;
 }
 
 /** One goal: level, next milestone, progression ladder, milestones, chart, attempts with
@@ -220,6 +248,9 @@ export function GoalDetailView(props: {
   onBack: () => void;
   onRecordResult?: (t: TargetRef) => void;
   onWorkoutStarted?: (w: WorkoutView) => void;
+  /** Library, to draw the goal and its exercises. */
+  byId?: ReadonlyMap<string, Exercise>;
+  visual?: Visual;
 }) {
   const { detail, today } = props;
   const s = detail.summary;
@@ -242,6 +273,8 @@ export function GoalDetailView(props: {
     }
   };
   const status = (st: GoalStatus) => run(() => api.setGoalStatus(g.id, st, today));
+  // One main action: training the current phase, when there is something to train.
+  const canTrain = open && detail.phases.some((v) => v.phase.state === "current" && v.can_train);
   const level = levelText(s);
   const next = nextText(s);
   const unit = s.display_unit;
@@ -253,24 +286,23 @@ export function GoalDetailView(props: {
 
   return (
     <article className="goal-detail" aria-label={g.title}>
-      <div className="panel-head">
-        <button type="button" className="btn btn-ghost" onClick={props.onBack}>
-          ← Objetivos
+      <p className="crumb">
+        <button type="button" className="btn-text" onClick={props.onBack}>
+          ‹ Objetivos
         </button>
-      </div>
-      <header className="goal-detail-head">
-        <h2>{g.title}</h2>
-        <div className="tags">
-          <span className="tag">{KIND_LABELS[g.kind]}</span>
-          <span className="tag">{CATEGORY_LABELS[g.category]}</span>
-          <span className="tag" data-status={g.status}>
-            {STATUS_LABELS[g.status]}
-            {g.completed_at ? ` · ${instantText(g.completed_at)}` : ""}
-          </span>
-          <span className="tag">Prioridad {PRIORITY_LABELS[g.priority].toLowerCase()}</span>
-          {s.due_date && <span className="tag">Fecha objetivo {formatDay(s.due_date)}</span>}
-          {s.target_name && <span className="tag">{s.target_name}</span>}
+      </p>
+      <header className="goal-hero" data-zone={props.visual?.zone ?? "core"}>
+        <div className="goal-hero-text">
+          <h1>{g.title}</h1>
+          <p>
+            {g.status === "active" ? "" : `${STATUS_LABELS[g.status]}${g.completed_at ? ` el ${instantText(g.completed_at)}` : ""}. `}
+            {open && s.remaining.total_phases > 0 ? remainingText(s.remaining) : ""}
+          </p>
+          <GoalPath s={s} />
+          {next && open && <p>Lo siguiente: {next}</p>}
+          {props.visual?.exercise && props.visual.exercise.name.es !== detail.skill_def?.name.es && props.visual.exercise.id !== g.target_ref?.ref_id && <p className="small">En la imagen: {props.visual.exercise.name.es}.</p>}
         </div>
+        {props.visual?.exercise && <ExerciseArt exercise={props.visual.exercise} moving />}
       </header>
 
       {s.suggest_complete && (
@@ -297,106 +329,10 @@ export function GoalDetailView(props: {
         </p>
       )}
 
-      <dl className="metric-facts goal-facts">
-        <div>
-          <dt>Valor inicial</dt>
-          <dd>{g.kind === "skill" ? `${s.start_si ?? 0} ${(s.start_si ?? 0) === 1 ? "etapa lograda" : "etapas logradas"}` : valueText(s, s.start_si)}</dd>
-        </div>
-        <div>
-          <dt>Resultado actual</dt>
-          <dd>{g.kind === "skill" ? (level ?? "—") : valueText(s, s.current_si)}</dd>
-        </div>
-        <div>
-          <dt>Target</dt>
-          <dd>{g.kind === "skill" ? (detail.stages.at(-1)?.name ?? "—") : valueText(s, s.target_si)}</dd>
-        </div>
-        <div>
-          <dt>Progreso</dt>
-          <dd>
-            <ProgressBar pct={s.progress_pct} label={`Progreso de ${g.title}`} />{" "}
-            <span className="muted small">
-              {TARGET_STATE_LABELS[s.state]}
-              {g.kind === "skill" ? " · etapas logradas sobre el total, no mide la dificultad" : ""}
-            </span>
-          </dd>
-        </div>
-        <div>
-          <dt>Próximo hito</dt>
-          <dd>{next ?? "—"}</dd>
-        </div>
-        {s.remaining.total_phases > 0 && (
-          <div>
-            <dt>Cuánto falta</dt>
-            <dd>
-              {remainingText(s.remaining)}
-              {s.remaining.left_si !== null && g.kind !== "skill" && (
-                <span className="small"> · {s.remaining.left_si === 0 ? "Target alcanzado" : `Faltan ${valueText(s, s.remaining.left_si)}`}</span>
-              )}
-            </dd>
-          </div>
-        )}
-        {estimateText(s.remaining) && (
-          <div>
-            <dt>Estimación</dt>
-            <dd>
-              {estimateText(s.remaining)}
-              {s.remaining.estimate.status === "estimated" && <span className="muted small"> · {ESTIMATE_NOTE}</span>}
-              {s.remaining.estimate.after_due && (
-                <span className="small" role="note">
-                  {" "}
-                  {AFTER_DUE_NOTE}
-                </span>
-              )}
-            </dd>
-          </div>
-        )}
-        <div>
-          <dt>Intentos</dt>
-          <dd>{s.attempts}</dd>
-        </div>
-      </dl>
-
       <div className="row actions" role="toolbar" aria-label="Acciones del objetivo">
-        {open && (
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              setAttemptStage(null);
-              setPanel(panel === "attempt" ? "none" : "attempt");
-            }}
-          >
-            Registrar intento
-          </button>
-        )}
         {open && g.kind === "performance" && g.target_ref && props.onRecordResult && (
-          <button type="button" className="btn" onClick={() => props.onRecordResult!(g.target_ref!)}>
-            Registrar resultado
-          </button>
-        )}
-        {open && (
-          <button type="button" className="btn btn-ghost" onClick={() => setPanel(panel === "edit" ? "none" : "edit")}>
-            Editar
-          </button>
-        )}
-        {g.status === "active" && (
-          <button type="button" className="btn btn-ghost" onClick={() => void status("paused")}>
-            Pausar
-          </button>
-        )}
-        {g.status === "paused" && (
-          <button type="button" className="btn btn-ghost" onClick={() => void status("active")}>
-            Reanudar
-          </button>
-        )}
-        {open && !s.suggest_complete && (
-          <button type="button" className="btn btn-ghost" onClick={() => void status("completed")}>
-            Marcar como completado
-          </button>
-        )}
-        {open && (
-          <button type="button" className="btn btn-ghost" onClick={() => void status("abandoned")}>
-            Abandonar
+          <button type="button" className={canTrain ? "btn" : "btn btn-primary btn-xl"} onClick={() => props.onRecordResult!(g.target_ref!)}>
+            {detail.measurement ? "Apuntar medida" : "Registrar resultado"}
           </button>
         )}
         {!open && (
@@ -404,48 +340,63 @@ export function GoalDetailView(props: {
             Reabrir
           </button>
         )}
+        {open && (
+          <details className="entry-more">
+            <summary>Editar o cerrar el objetivo</summary>
+            <div className="row">
+              <button type="button" className="btn btn-ghost" onClick={() => setPanel(panel === "edit" ? "none" : "edit")}>
+                Editar
+              </button>
+              {g.status === "active" && (
+                <button type="button" className="btn btn-ghost" onClick={() => void status("paused")}>
+                  Pausar
+                </button>
+              )}
+              {g.status === "paused" && (
+                <button type="button" className="btn btn-ghost" onClick={() => void status("active")}>
+                  Reanudar
+                </button>
+              )}
+              {!s.suggest_complete && (
+                <button type="button" className="btn btn-ghost" onClick={() => void status("completed")}>
+                  Marcar como completado
+                </button>
+              )}
+              <button type="button" className="btn btn-ghost" onClick={() => void status("abandoned")}>
+                Abandonar
+              </button>
+            </div>
+          </details>
+        )}
       </div>
 
       {panel === "attempt" && (
-        <AttemptForm
-          key={attemptStage ?? "any"}
-          detail={detail}
-          today={today}
-          initialStageId={attemptStage}
-          onCancel={() => setPanel("none")}
-          onRecordResult={g.target_ref && props.onRecordResult ? () => props.onRecordResult!(g.target_ref!) : undefined}
-          onSaved={(r) => {
-            props.onChange(r.detail);
-            setPanel("none");
-            setNotice(
-              r.outcome.unmet
-                ? `Intento guardado. La etapa sigue pendiente: ${unmetText(r.outcome.unmet)}.`
-                : r.outcome.reaches_stage
-                  ? "Intento guardado. Etapa lograda."
-                  : "Intento guardado.",
-            );
-          }}
-        />
+        <Reveal key={attemptStage ?? "any"}>
+          <AttemptForm
+            detail={detail}
+            today={today}
+            initialStageId={attemptStage}
+            onCancel={() => setPanel("none")}
+            onRecordResult={g.target_ref && props.onRecordResult ? () => props.onRecordResult!(g.target_ref!) : undefined}
+            onSaved={(r) => {
+              props.onChange(r.detail);
+              setPanel("none");
+              setNotice(
+                r.outcome.unmet
+                  ? `Intento guardado. La etapa sigue pendiente: ${unmetText(r.outcome.unmet)}.`
+                  : r.outcome.reaches_stage
+                    ? "Intento guardado. Etapa lograda."
+                    : "Intento guardado.",
+              );
+            }}
+          />
+        </Reveal>
       )}
       {panel === "edit" && <DetailsForm detail={detail} today={today} run={run} onDone={() => setPanel("none")} />}
 
       {g.kind === "skill" && (
         <section className="ladder-section" aria-label="Progresión">
-          <div className="panel-head">
-            <h3>Fases</h3>
-            {open && panel !== "stages" && (
-              <button
-                type="button"
-                className="btn btn-ghost small"
-                onClick={() => {
-                  setStages(detail.stages.map((st) => ({ id: st.id, name: st.name, criterion: st.criterion, reached: !!st.reached_at, key: newKey() })));
-                  setPanel("stages");
-                }}
-              >
-                Editar progresión
-              </button>
-            )}
-          </div>
+          <h2>Fases</h2>
           <p className="source-note small">{detail.skill_def?.source ? `Fuente: ${detail.skill_def.source}` : detail.skill_def ? NO_SOURCE : "Progresión propia"}</p>
           {panel === "stages" ? (
             <>
@@ -479,8 +430,22 @@ export function GoalDetailView(props: {
                 setAttemptStage(stageId);
                 setPanel("attempt");
               }}
+              byId={props.byId}
+              zone={props.visual?.zone}
               onWorkoutStarted={props.onWorkoutStarted}
             />
+          )}
+          {open && panel !== "stages" && (
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setStages(detail.stages.map((st) => ({ id: st.id, name: st.name, criterion: st.criterion, reached: !!st.reached_at, key: newKey() })));
+                setPanel("stages");
+              }}
+            >
+              Editar progresión
+            </button>
           )}
         </section>
       )}
@@ -488,7 +453,7 @@ export function GoalDetailView(props: {
       {g.kind !== "skill" && (
         <section aria-label="Hitos y evolución">
           <div className="panel-head">
-            <h3>Hitos</h3>
+            <h2>Hitos</h2>
             {open && panel !== "milestones" && (
               <button
                 type="button"
@@ -553,37 +518,125 @@ export function GoalDetailView(props: {
 
       {g.kind !== "skill" && (
         <section className="ladder-section" aria-label="Fases">
-          <h3>Fases</h3>
-          <PhaseList detail={detail} today={today} open={open} run={run} onWorkoutStarted={props.onWorkoutStarted} />
+          <h2>Fases</h2>
+          <PhaseList detail={detail} today={today} open={open} run={run} byId={props.byId} zone={props.visual?.zone} onWorkoutStarted={props.onWorkoutStarted} />
         </section>
       )}
 
-      <section aria-label="Intentos">
-        <h3>Intentos</h3>
-        {detail.attempts.length === 0 ? (
-          <p className="muted small">Todavía no hay intentos.</p>
-        ) : (
-          <ul className="attempt-list">
-            {detail.attempts.map((a) => (
-              <AttemptItem key={a.id} a={a} detail={detail} open={open} run={run} today={today} onMediaError={setError} />
-            ))}
-          </ul>
-        )}
-        {open && <p className="muted small">{METADATA_NOTE}</p>}
-      </section>
+      <details className="fold">
+        <summary>Datos del objetivo</summary>
+        <ul className="pills" aria-label="Ficha">
+          <li>{KIND_LABELS[g.kind]}</li>
+          <li>{CATEGORY_LABELS[g.category]}</li>
+          <li>Prioridad {PRIORITY_LABELS[g.priority].toLowerCase()}</li>
+          {s.due_date && <li>Fecha objetivo {formatDay(s.due_date)}</li>}
+          {s.target_name && <li>{s.target_name}</li>}
+        </ul>
+        <dl className="metric-facts goal-facts">
+          <div>
+            <dt>Valor inicial</dt>
+            <dd>{g.kind === "skill" ? `${s.start_si ?? 0} ${(s.start_si ?? 0) === 1 ? "etapa lograda" : "etapas logradas"}` : valueText(s, s.start_si)}</dd>
+          </div>
+          <div>
+            <dt>Resultado actual</dt>
+            <dd>{g.kind === "skill" ? (level ?? "—") : valueText(s, s.current_si)}</dd>
+          </div>
+          <div>
+            <dt>Target</dt>
+            <dd>{g.kind === "skill" ? (detail.stages.at(-1)?.name ?? "—") : valueText(s, s.target_si)}</dd>
+          </div>
+          <div>
+            <dt>Progreso</dt>
+            <dd>
+              <ProgressBar pct={s.progress_pct} label={`Progreso de ${g.title}`} />{" "}
+              <span className="muted small">
+                {TARGET_STATE_LABELS[s.state]}
+                {g.kind === "skill" ? " · etapas logradas sobre el total, no mide la dificultad" : ""}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Próximo hito</dt>
+            <dd>{next ?? "—"}</dd>
+          </div>
+          {s.remaining.total_phases > 0 && (
+            <div>
+              <dt>Cuánto falta</dt>
+              <dd>
+                {remainingText(s.remaining)}
+                {s.remaining.left_si !== null && g.kind !== "skill" && (
+                  <span className="small"> · {s.remaining.left_si === 0 ? "Target alcanzado" : `Faltan ${valueText(s, s.remaining.left_si)}`}</span>
+                )}
+              </dd>
+            </div>
+          )}
+          {estimateText(s.remaining) && (
+            <div>
+              <dt>Estimación</dt>
+              <dd>
+                {estimateText(s.remaining)}
+                {s.remaining.estimate.status === "estimated" && <span className="muted small"> · {ESTIMATE_NOTE}</span>}
+                {s.remaining.estimate.after_due && (
+                  <span className="small" role="note">
+                    {" "}
+                    {AFTER_DUE_NOTE}
+                  </span>
+                )}
+              </dd>
+            </div>
+          )}
+          {!detail.measurement && (
+            <div>
+              <dt>Intentos</dt>
+              <dd>{s.attempts}</dd>
+            </div>
+          )}
+        </dl>
+      </details>
+
+      {!detail.measurement && (
+        <section aria-label="Intentos">
+          <div className="panel-head">
+            <h2>Intentos</h2>
+            {open && (
+              <button
+                type="button"
+                className={g.kind === "free" ? "btn btn-primary" : "btn"}
+                onClick={() => {
+                  setAttemptStage(null);
+                  setPanel(panel === "attempt" ? "none" : "attempt");
+                }}
+              >
+                Registrar intento
+              </button>
+            )}
+          </div>
+          {detail.attempts.length === 0 ? (
+            <p className="muted small">Todavía no hay intentos.</p>
+          ) : (
+            <ul className="attempt-list">
+              {detail.attempts.map((a) => (
+                <AttemptItem key={a.id} a={a} detail={detail} open={open} run={run} today={today} onMediaError={setError} />
+              ))}
+            </ul>
+          )}
+          {open && <p className="muted small">{METADATA_NOTE}</p>}
+        </section>
+      )}
 
       <section aria-label="Historial">
-        <h3>Historial</h3>
-        <ol className="history-list">
-          {history.map((h) => (
-            <li key={h.key}>
-              <time dateTime={h.at} className="muted small">
-                {instantText(h.at)}
-              </time>{" "}
-              {h.text}
-            </li>
-          ))}
-        </ol>
+        <Fold summary="Historial">
+          <ol className="history-list">
+            {history.map((h) => (
+              <li key={h.key}>
+                <time dateTime={h.at} className="muted small">
+                  {instantText(h.at)}
+                </time>{" "}
+                {h.text}
+              </li>
+            ))}
+          </ol>
+        </Fold>
       </section>
     </article>
   );

@@ -60,9 +60,6 @@ export const FREE_UNITS: DisplayUnit[] = ["s", "reps", "kg", "cm", "m", "bpm", "
 /** Display value → SI (Rust validates the range again). */
 export const fromUnit = (v: number, unit: DisplayUnit) => (unit === "cm" ? v / 100 : v);
 
-/** Read-only media URL of the custom protocol (macOS form). */
-export const mediaUrl = (id: number) => `bodyos-media://localhost/${id}`;
-
 export function criterionText(c: Criterion | null): string {
   if (!c) return "";
   return c.kind === "seconds" ? `${formatNumber(c.value)} s` : `${formatNumber(c.value)} reps`;
@@ -156,6 +153,15 @@ const PERF_UNITS: Record<string, DisplayUnit> = {
   "vo2max-lab": "ml-kg-min",
   "vo2max-wearable": "ml-kg-min",
   "grip-strength": "kg",
+  "barbell-back-squat": "kg",
+  "conventional-deadlift": "kg",
+  "sumo-deadlift": "kg",
+  "barbell-overhead-press": "kg",
+  "hip-thrust-e1rm": "kg",
+  "barbell-hip-thrust": "kg",
+  "dip-max-reps": "reps",
+  "front-plank": "s",
+  "waist-circumference": "cm",
 };
 
 export const perfUnit = (refId: string): DisplayUnit | null => PERF_UNITS[refId] ?? null;

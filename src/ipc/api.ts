@@ -1,6 +1,7 @@
 // Typed wrappers around the Tauri commands. The WebView has no other way to reach data.
 import { invoke } from "@tauri-apps/api/core";
 import type { AnatomyCatalog } from "./bindings/AnatomyCatalog";
+import type { AppPreferences } from "./bindings/AppPreferences";
 import type { AssessmentLibrary } from "./bindings/AssessmentLibrary";
 import type { CustomMetric } from "./bindings/CustomMetric";
 import type { CustomMetricInput } from "./bindings/CustomMetricInput";
@@ -144,6 +145,10 @@ export const api = {
   getExerciseProgress: (exerciseId: string, period: Period | null) => invoke<ExerciseProgress>("get_exercise_progress", { exerciseId, period }),
   compareExercisePeriods: (exerciseId: string, first: Period, second: Period) =>
     invoke<PeriodComparison>("compare_exercise_periods", { exerciseId, first, second }),
+  getAppPreferences: () => invoke<AppPreferences>("get_app_preferences"),
+  saveAppPreferences: (input: AppPreferences) => invoke<AppPreferences>("save_app_preferences", { input }),
+  getTutorialUrl: (exerciseId: string) => invoke<string>("get_tutorial_url", { exerciseId }),
+  openTutorialInBrowser: (exerciseId: string) => invoke<void>("open_tutorial_in_browser", { exerciseId }),
   getTrainingSettings: () => invoke<TrainingSettings>("get_training_settings"),
   saveTrainingSettings: (settings: TrainingSettings) => invoke<TrainingSettings>("save_training_settings", { settings }),
   getAssessmentLibrary: () => invoke<AssessmentLibrary>("get_assessment_library"),

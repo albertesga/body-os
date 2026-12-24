@@ -2,10 +2,11 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { mockBackend } from "../../test/fixtures";
-import { GOAL_CATALOG, completedSummary, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../../test/goalsFixtures";
+import { GOAL_CATALOG, completedSummary, lsitDetail, lsitSummary, MEDIA_BASE, sprintDetail, sprintSummary } from "../../test/goalsFixtures";
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import type { TargetRef } from "../../ipc/bindings/TargetRef";
 import { GoalsScreen } from "./GoalsScreen";
+import { perfUnit } from "./labels";
 import { Stopwatch } from "./Stopwatch";
 
 const TODAY = "2026-12-10";
@@ -41,26 +42,108 @@ describe("GoalsScreen", () => {
     expect(backend.calls.find((c) => c.cmd === "get_goal")?.args).toMatchObject({ goalId: 3 });
   });
 
-  it("lists goals by category with level, next milestone, progress and completed challenges, without gamification", async () => {
+  it("puts the main goal first, then the others and the completed ones, without gamification", async () => {
     setup();
-    const cal = await screen.findByRole("region", { name: "Calistenia" });
-    const card = within(cal).getByRole("button", { name: "Abrir L-sit" });
-    expect(card).toHaveTextContent("Nivel: L-sit con una pierna (3/6)");
-    expect(card).toHaveTextContent("Próximo hito: L-sit completo");
-    expect(within(card).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "50");
-    const perf = screen.getByRole("region", { name: "Rendimiento" });
-    expect(within(perf).getByRole("button", { name: /Abrir 10 m/ })).toHaveTextContent("Próximo hito: 1,85 s");
+    const main = await screen.findByRole("button", { name: "Abrir L-sit" });
+    expect(main).toHaveTextContent("Fase 4 de 6");
+    expect(main).toHaveTextContent("Lo siguiente: L-sit completo");
+    expect(within(main).getByRole("progressbar")).toHaveAttribute("aria-valuetext", "3 de 6 fases");
+    const others = screen.getByRole("region", { name: "Otros objetivos" });
+    expect(within(others).getByRole("button", { name: /Abrir 10 m/ })).toHaveTextContent("Lo siguiente: 1,85 s");
+    expect(within(others).getByRole("button", { name: /Abrir 10 m/ })).toHaveTextContent(/54 %.*Fase 2 de 3.*Prioridad baja/);
     const done = screen.getByRole("region", { name: "Retos completados" });
     expect(within(done).getByRole("button", { name: /Pino/ })).toHaveTextContent(/Completado/);
-    // The intro says "Sin puntos ni rankings"; nothing else may award or rank.
-    expect(document.body.textContent?.replace("Sin puntos ni rankings", "")).not.toMatch(/\bpuntos\b|\branking|\bracha|\binsignia/i);
+    expect(document.body.textContent).not.toMatch(/\bpuntos\b|\branking|\bracha|\binsignia/i);
+  });
+
+  it("starts a challenge from its picture without filling anything in", async () => {
+    const { user, backend } = setup({ list_goals: () => [], create_goal: () => lsitDetail(0) });
+    const catalogue = await screen.findByRole("list", { name: "Retos disponibles" });
+    expect(within(catalogue).getAllByRole("button")).toHaveLength(GOAL_CATALOG.skills.length + GOAL_CATALOG.performance_templates.length);
+    await user.click(within(catalogue).getByRole("button", { name: "L-sit" }));
+    const layer = await screen.findByRole("dialog", { name: "Reto: L-sit" });
+    expect(within(layer).getAllByRole("listitem").filter((li) => li.querySelector(".mark"))).toHaveLength(6);
+    expect(within(layer).getByText("Progresión orientativa, sin fuente verificada")).toBeInTheDocument();
+    await user.click(within(layer).getByRole("button", { name: "Empezar este reto" }));
+    await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
+    expect(backend.callsTo("create_goal")[0]!.args.input).toMatchObject({ kind: "skill", skill_id: "l-sit", priority: "medium", due_date: null, stages: [], initial_reached: 0 });
+    expect(await screen.findByRole("article", { name: "L-sit" })).toBeInTheDocument();
+  });
+
+  it("shows the easiest challenges first, each with a picture that says what it is", async () => {
+    const { user } = setup({ list_goals: () => [] });
+    const catalogue = await screen.findByRole("list", { name: "Retos disponibles" });
+    const tiles = within(catalogue).getAllByRole("button");
+    const level = (t: HTMLElement) => ["Principiante", "Intermedio", "Avanzado"].findIndex((l) => t.textContent!.includes(l));
+    const levels = tiles.slice(0, GOAL_CATALOG.skills.length).map(level);
+    expect(levels).toEqual([...levels].sort());
+    await waitFor(() => expect(tiles.slice(0, GOAL_CATALOG.skills.length).every((t) => t.querySelector(".art-frame"))).toBe(true));
+
+    await user.click(within(catalogue).getByRole("button", { name: "Primera flexión" }));
+    const layer = await screen.findByRole("dialog", { name: "Reto: Primera flexión" });
+    expect(within(layer).getByText("En la imagen: Flexiones.")).toBeInTheDocument();
+    expect(within(layer).getByText("Flexiones en la pared")).toBeInTheDocument();
+    await user.click(within(layer).getByRole("button", { name: "Cerrar" }));
+    await user.click(within(catalogue).getByRole("button", { name: "Dragon flag" }));
+    expect(within(await screen.findByRole("dialog", { name: "Reto: Dragon flag" })).queryByText(/En la imagen/)).not.toBeInTheDocument();
+  });
+
+  it("says which exercise is in the picture of a challenge already started", async () => {
+    const lsit = lsitDetail(2);
+    const skill = GOAL_CATALOG.skills.find((s) => s.id === "front-lever")!;
+    const detail: GoalDetail = { ...lsit, skill_def: skill, summary: { ...lsit.summary, goal: { ...lsit.summary.goal, skill_id: skill.id, title: "Front lever" } } };
+    setup({ get_goal: () => detail }, undefined, 2);
+    const art = await screen.findByRole("article", { name: "Front lever" });
+    expect(await within(art).findByText("En la imagen: Dominada escapular.")).toBeInTheDocument();
+  });
+
+  it("knows the unit of every measurable goal", () => {
+    for (const t of GOAL_CATALOG.performance_templates) for (const o of t.options) expect(perfUnit(o.ref_id), o.ref_id).not.toBeNull();
+  });
+
+  it("measures the waist instead of asking for attempts", async () => {
+    const waist = sprintDetail();
+    const target: TargetRef = { kind: "assessment", ref_id: "waist-circumference", side: "none" };
+    const detail: GoalDetail = { ...waist, measurement: true, stop_text: null, summary: { ...waist.summary, goal: { ...waist.summary.goal, title: "Cintura", target_ref: target } } };
+    const onRecord = vi.fn();
+    const { user } = setup({ get_goal: () => detail }, onRecord, 2);
+    const art = await screen.findByRole("article", { name: "Cintura" });
+    expect(within(art).queryByText(/[Ii]ntento/)).not.toBeInTheDocument();
+    expect(within(art).queryByText(/Sin plan para esta fase/)).not.toBeInTheDocument();
+    expect(within(art).queryByRole("button", { name: "Editar plan" })).not.toBeInTheDocument();
+    await user.click(within(art).getByRole("button", { name: "Apuntar medida" }));
+    expect(onRecord).toHaveBeenCalledWith(target);
+  });
+
+  it("starts after the phases already mastered", async () => {
+    const { user, backend } = setup({ list_goals: () => [], create_goal: () => lsitDetail(2) });
+    await user.click(within(await screen.findByRole("list", { name: "Retos disponibles" })).getByRole("button", { name: "L-sit" }));
+    await user.click(screen.getAllByRole("button", { name: /^Ya domino/ })[1]!);
+    await user.click(screen.getByRole("button", { name: "Empezar este reto" }));
+    await waitFor(() => expect(backend.callsTo("create_goal")[0]?.args.input).toMatchObject({ initial_reached: 2 }));
+  });
+
+  it("opens the detail of a challenge that is already active instead of repeating it", async () => {
+    const { user, backend } = setup();
+    const tile = await screen.findByRole("button", { name: "L-sit, ya es tu objetivo" });
+    expect(tile).toHaveTextContent("En marcha");
+    await user.click(tile);
+    expect(await screen.findByRole("article", { name: "L-sit" })).toBeInTheDocument();
+    expect(backend.callsTo("create_goal")).toHaveLength(0);
+  });
+
+  it("filters the catalogue by type", async () => {
+    const { user } = setup();
+    await user.click(await screen.findByRole("radio", { name: "Movilidad" }));
+    const names = within(screen.getByRole("list", { name: "Retos disponibles" })).getAllByRole("button").length;
+    expect(names).toBe(GOAL_CATALOG.skills.filter((s) => s.category === "mobility").length);
   });
 
   it("creates a skill goal from the catalog with an edited progression and an unverified-source label", async () => {
     const { user, backend } = setup({ create_goal: () => lsitDetail(0) });
-    await user.click(await screen.findByRole("button", { name: "Nuevo objetivo" }));
+    await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
     const list = screen.getByRole("list", { name: "Habilidades de Calistenia" });
-    expect(within(list).getAllByRole("button")).toHaveLength(12);
+    expect(within(list).getAllByRole("button")).toHaveLength(GOAL_CATALOG.skills.filter((s) => s.category === "calisthenics").length);
     await user.click(within(list).getByRole("button", { name: /^L-sit/ }));
     expect(screen.getByText("Progresión orientativa, sin fuente verificada")).toBeInTheDocument();
     expect(screen.getByLabelText("Nombre de la etapa 5")).toHaveValue("L-sit de 10 segundos");
@@ -77,7 +160,7 @@ describe("GoalsScreen", () => {
 
   it("creates a free goal with numeric milestones in SI", async () => {
     const { user, backend } = setup({ create_goal: () => lsitDetail(0) });
-    await user.click(await screen.findByRole("button", { name: "Nuevo objetivo" }));
+    await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
     await user.click(screen.getByRole("radio", { name: "Libre" }));
     await user.type(screen.getByLabelText("Título"), "Salto de longitud");
     await user.selectOptions(screen.getByLabelText("Unidad"), "cm");
@@ -93,13 +176,13 @@ describe("GoalsScreen", () => {
 
   it("performance templates share the dashboard target and grip asks for the side", async () => {
     const { user, backend } = setup({ create_goal: () => sprintDetail() });
-    await user.click(await screen.findByRole("button", { name: "Nuevo objetivo" }));
+    await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
     await user.click(screen.getByRole("radio", { name: "Rendimiento" }));
-    expect(within(screen.getByRole("list", { name: "Plantillas de rendimiento" })).getAllByRole("button")).toHaveLength(7);
+    expect(within(screen.getByRole("list", { name: "Plantillas de rendimiento" })).getAllByRole("button")).toHaveLength(GOAL_CATALOG.performance_templates.length);
     await user.click(screen.getByRole("button", { name: "Objetivo de fuerza de prensión" }));
     await user.selectOptions(screen.getByLabelText("Lado"), "left");
     await user.type(screen.getByLabelText(/Valor objetivo/), "50");
-    expect(screen.getByText(/mismo objetivo que ves en el Dashboard/)).toBeInTheDocument();
+    expect(screen.getByText(/mismo objetivo que ves en Mi cuerpo/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
     await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
     expect(backend.callsTo("create_goal")[0]!.args.input).toMatchObject({
@@ -147,7 +230,7 @@ describe("GoalsScreen", () => {
     const { user, backend } = setup({ attach_goal_media: () => null, delete_goal_attempt: () => after });
     const art = await openLsit(user);
     const attempts = within(art).getByRole("region", { name: "Intentos" });
-    expect(within(attempts).getByLabelText("Vídeo del intento")).toHaveAttribute("src", "bodyos-media://localhost/31");
+    expect(within(attempts).getByLabelText("Vídeo del intento")).toHaveAttribute("src", `${MEDIA_BASE}31`);
     expect(within(attempts).getByText("Archivo no disponible")).toBeInTheDocument();
     expect(within(attempts).getByText("codos bloqueados")).toBeInTheDocument();
     expect(within(attempts).getByText(/puede contener metadatos como la ubicación/)).toBeInTheDocument();

@@ -29,14 +29,6 @@ export const ENTRY_KIND_LABELS: Record<EntryKind, string> = {
   rest: "Día libre",
 };
 
-export const ENTRY_KIND_ICONS: Record<EntryKind, string> = {
-  strength: "🏋",
-  sport: "🎾",
-  cardio: "🚴",
-  mobility: "🧘",
-  test: "📋",
-  rest: "☾",
-};
 
 export const STATUS_LABELS: Record<EntryStatus, string> = { pending: "Pendiente", completed: "Completada", skipped: "Omitida" };
 

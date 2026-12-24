@@ -1,13 +1,14 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { mockBackend } from "../../test/fixtures";
+import { EXERCISES, mockBackend } from "../../test/fixtures";
 import { GOAL_CATALOG, lsitDetail, lsitPhases, lsitSummary, sprintDetail, sprintSummary } from "../../test/goalsFixtures";
 import type { GoalDetail } from "../../ipc/bindings/GoalDetail";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { GoalsScreen } from "./GoalsScreen";
 
 const TODAY = "2026-12-10";
+const EMPTY_LIBRARY = { catalog_version: 1, sources: {}, exercises: [], favorites: [], selection: [], coverage: [], prescriptions: [], primary_goal: null };
 
 function setup(extra: Record<string, (a: Record<string, unknown>) => unknown> = {}, onWorkoutStarted?: (w: WorkoutView) => void) {
   const user = userEvent.setup();
@@ -17,11 +18,11 @@ function setup(extra: Record<string, (a: Record<string, unknown>) => unknown> = 
       get_goal_catalog: () => GOAL_CATALOG,
       list_goals: () => [lsitSummary(3), sprintSummary()],
       get_goal: (a) => (a.goalId === 2 ? sprintDetail() : lsitDetail(3)),
-      get_exercise_library: () => ({ catalog_version: 1, sources: {}, exercises: [], favorites: [], selection: [], coverage: [], prescriptions: [], primary_goal: null }),
+      get_exercise_library: () => EMPTY_LIBRARY,
       ...extra,
     },
   );
-  render(<GoalsScreen today={TODAY} onWorkoutStarted={onWorkoutStarted} />);
+  render(<GoalsScreen today={TODAY} onWorkoutStarted={onWorkoutStarted} onRecordResult={() => undefined} />);
   return { user, backend };
 }
 
@@ -125,12 +126,48 @@ describe("Goal phases", () => {
     expect(backend.callsTo("start_workout")[0]!.args).toMatchObject({ input: { type: "goal_phase", goal_id: 1, phase: { type: "stage", stage_id: 103 } }, today: TODAY });
   });
 
+  it("highlights training, leaves the attempt second and editing in 'Más opciones'", async () => {
+    const { user } = setup();
+    const art = await openLsit(user);
+    const current = phaseItems(art)[3]!;
+    expect(art.querySelectorAll(".btn-primary")).toHaveLength(1);
+    const train = within(current).getByRole("button", { name: "Entrenar esta fase" });
+    expect(train).toHaveClass("btn-primary");
+    expect(train.nextElementSibling).toBe(within(current).getByRole("button", { name: "Registrar intento de esta fase" }));
+    const edit = within(current).getByRole("button", { name: "Editar plan" });
+    expect(edit).not.toBeVisible();
+    await user.click(within(current).getByText("Más opciones"));
+    expect(edit).toBeVisible();
+    expect(phaseItems(art)[4]).toHaveTextContent("Pendiente");
+  });
+
+  it("highlights the result of a performance goal only when its phase has nothing to train", async () => {
+    const d = sprintDetail();
+    const { user } = setup({ get_goal: () => d });
+    await user.click(await screen.findByRole("button", { name: /Abrir 10 m/ }));
+    expect(await screen.findByRole("button", { name: "Registrar resultado" })).toHaveClass("btn-primary");
+    await user.click(screen.getByRole("button", { name: "‹ Objetivos" }));
+    d.phases[1]!.can_train = true;
+    await user.click(await screen.findByRole("button", { name: /Abrir 10 m/ }));
+    expect(await screen.findByRole("button", { name: "Entrenar esta fase" })).toHaveClass("btn-primary");
+    expect(screen.getByRole("button", { name: "Registrar resultado" })).not.toHaveClass("btn-primary");
+  });
+
+  it("opens the sheet of a support exercise to see its technique", async () => {
+    const { user } = setup({ get_exercise_library: () => ({ ...EMPTY_LIBRARY, sources: EXERCISES.sources, exercises: EXERCISES.exercises }) });
+    const art = await openLsit(user);
+    const support = within(phaseItems(art)[3]!).getByRole("region", { name: "Ejercicios de apoyo de la fase 4" });
+    await user.click((await within(support).findAllByRole("button", { name: /^Ver la técnica de .* en su ficha$/ }))[0]!);
+    expect(await screen.findByRole("dialog", { name: /^Ficha: / })).toBeInTheDocument();
+  });
+
   it("opens the attempt form on the phase's stage", async () => {
     const { user } = setup();
     const art = await openLsit(user);
     await user.click(within(phaseItems(art)[3]!).getByRole("button", { name: "Registrar intento de esta fase" }));
     const form = screen.getByRole("form", { name: "Registrar intento" });
     expect(within(form).getByLabelText("Etapa")).toHaveValue("103");
+    expect(form).toContainElement(document.activeElement as HTMLElement);
   });
 
   it("shows numeric goals as stretches between milestones with what is left", async () => {

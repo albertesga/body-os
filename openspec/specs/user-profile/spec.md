@@ -13,7 +13,7 @@ este orden: perfil personal, equipamiento, objetivos y disponibilidad.
 
 #### Scenario: Primer arranque
 - **WHEN** el usuario abre la app sin perfil guardado
-- **THEN** ve el primer paso del onboarding y no el mapa
+- **THEN** ve el primer paso del onboarding y no el resto de la app
 
 #### Scenario: Navegación entre pasos
 - **WHEN** el usuario vuelve a un paso anterior
@@ -21,7 +21,7 @@ este orden: perfil personal, equipamiento, objetivos y disponibilidad.
 
 #### Scenario: Perfil completo
 - **WHEN** el usuario abre la app con el onboarding completado
-- **THEN** ve directamente el mapa corporal
+- **THEN** ve directamente Hoy
 
 ### Requirement: Datos del perfil personal
 El paso de perfil SHALL pedir nombre (obligatorio), edad, sexo (opcional), altura, peso,
@@ -97,22 +97,22 @@ SHALL guardarse en una sola operación: o se guarda todo o nada.
 
 #### Scenario: Guardado correcto
 - **WHEN** el usuario completa el último paso
-- **THEN** todo queda guardado, se registra la fecha de finalización y se muestra el mapa
+- **THEN** todo queda guardado, se registra la fecha de finalización y se abre Hoy
 
 #### Scenario: Fallo al guardar
 - **WHEN** el guardado falla
 - **THEN** no queda ningún dato parcial y el usuario puede reintentar sin perder lo introducido
 
-### Requirement: Edición desde Settings
-Settings SHALL permitir editar cualquiera de los cuatro pasos con las mismas validaciones
+### Requirement: Edición desde Ajustes
+Ajustes SHALL permitir editar cualquiera de los cuatro pasos con las mismas validaciones
 que el onboarding, partiendo de los valores guardados.
 
 #### Scenario: Editar perfil
-- **WHEN** el usuario cambia su peso en Settings y guarda
+- **WHEN** el usuario cambia su peso en Ajustes y guarda
 - **THEN** el nuevo valor queda guardado, se conserva el resto y la fecha de finalización del onboarding no cambia
 
 #### Scenario: Cancelar edición
-- **WHEN** el usuario sale de Settings sin guardar
+- **WHEN** el usuario sale de Ajustes sin guardar
 - **THEN** los datos guardados no cambian
 
 ### Requirement: Persistencia del perfil
@@ -120,4 +120,44 @@ El perfil SHALL conservarse tras cerrar y reabrir la app.
 
 #### Scenario: Reapertura
 - **WHEN** el usuario completa el onboarding, cierra la app y la vuelve a abrir
-- **THEN** ve el mapa y Settings muestra los mismos valores guardados
+- **THEN** ve Hoy y Ajustes muestra los mismos valores guardados
+
+### Requirement: El onboarding termina con el plan listo
+Al guardar el perfil por primera vez, la app SHALL generar y aplicar el plan y repartir las
+sesiones en los días disponibles, y abrir Hoy. Si ya existen rutinas MUST NOT modificarlas. Si
+la generación falla, el perfil MUST quedar guardado.
+
+#### Scenario: Primer uso
+- **WHEN** el usuario termina el onboarding con lunes, miércoles y viernes disponibles
+- **THEN** ve Hoy con su primera sesión y el calendario con sesiones A y B alternas esos días
+
+#### Scenario: Falla la generación
+- **WHEN** el plan no se puede crear
+- **THEN** el perfil está guardado y Hoy ofrece "Crear mi plan"
+
+### Requirement: Alta ilustrada por preguntas
+Cada paso del onboarding SHALL ocupar toda la pantalla con una imagen o vídeo de la app, una
+pregunta como título, el progreso del asistente y sus opciones. Objetivos y material SHALL
+elegirse en tarjetas ilustradas. Los datos opcionales (cintura y sexo) y la duración máxima SHALL
+estar plegados, y un error en ellos MUST desplegarlos. Si la biblioteca no se puede leer, el
+onboarding MUST poder completarse sin imágenes.
+
+#### Scenario: Elegir objetivo con imagen
+- **WHEN** el usuario llega al paso de objetivos
+- **THEN** ve cada objetivo como una tarjeta con ilustración y nombre, y al pulsarla queda marcada
+
+#### Scenario: Error en un dato plegado
+- **WHEN** el usuario escribe 5 cm de cintura, pliega esos datos y pulsa "Siguiente"
+- **THEN** los datos opcionales se despliegan con el error junto al campo
+
+#### Scenario: Sin imágenes
+- **WHEN** la biblioteca de ejercicios no se puede leer
+- **THEN** el asistente muestra las opciones con su nombre y se puede terminar
+
+#### Scenario: Duración con un botón
+- **WHEN** el usuario elige 45 min
+- **THEN** la duración preferida queda en 45 minutos y la máxima conserva su valor
+
+#### Scenario: Duración mayor que la máxima
+- **WHEN** la máxima es 60 minutos y el usuario elige el botón de 75 min
+- **THEN** la máxima pasa a 75 minutos y el paso sigue siendo válido

@@ -1,5 +1,6 @@
-// Exercise library: search and filters, the user's selection per muscle, exercise
-// sheets and custom exercises. The user is never forced to use a given exercise.
+// Exercise gallery: pictures first, filtered by zone, by a tap on the body or by name.
+// The rest of filters, the user's selection per muscle and custom exercises are one step
+// away. The user is never forced to use a given exercise.
 import { useEffect, useMemo, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { AnatomyCatalog } from "../../ipc/bindings/AnatomyCatalog";
@@ -9,9 +10,13 @@ import type { ExerciseFilters } from "../../ipc/bindings/ExerciseFilters";
 import type { ExerciseLevel } from "../../ipc/bindings/ExerciseLevel";
 import type { MovementPattern } from "../../ipc/bindings/MovementPattern";
 import type { Participation } from "../../ipc/bindings/Participation";
+import { ExerciseArt } from "../../shared/ExerciseArt";
+import { Layer } from "../../shared/Layer";
+import { ZONES, ZONE_LABELS, zoneOf, zoneOfMuscle, type Zone } from "../../shared/zones";
 import { CustomExerciseForm } from "./CustomExerciseForm";
 import { ExerciseSheet } from "./ExerciseSheet";
-import { EQUIPMENT_KIND_LABELS, LEVEL_LABELS, MUSCLE_LABELS, PARTICIPATION_LABELS, PATTERN_LABELS, ROLE_LABELS } from "./labels";
+import { EQUIPMENT_KIND_LABELS, LEVEL_LABELS, muscleLabel, MUSCLE_LABELS, PARTICIPATION_LABELS, PATTERN_LABELS, ROLE_LABELS } from "./labels";
+import { MuscleFilterMap } from "./MuscleFilterMap";
 import { MuscleSelectionEditor } from "./MuscleSelectionEditor";
 import { addEntry, removeEntry } from "./selectionEdit";
 import type { ExerciseLibraryApi } from "./useExerciseLibrary";
@@ -28,6 +33,8 @@ const EMPTY: ExerciseFilters = {
   my_equipment_only: false,
 };
 
+const KIND_ORDER: Exercise["prescription_kind"][] = ["compound-free", "compound", "isolation", "isometric"];
+
 type Panel = { kind: "none" } | { kind: "sheet"; id: string } | { kind: "form"; base?: Exercise; editing: boolean };
 
 export function ExerciseLibraryScreen(props: {
@@ -39,11 +46,21 @@ export function ExerciseLibraryScreen(props: {
 }) {
   const { lib } = props;
   const [filters, setFilters] = useState<ExerciseFilters>({ ...EMPTY, muscle_id: props.initialMuscle ?? null });
-  const [ids, setIds] = useState<string[]>();
+  const [zone, setZone] = useState<Zone>();
+  const [found, setFound] = useState<string[]>();
   const [searchError, setSearchError] = useState<string>();
   const [panel, setPanel] = useState<Panel>({ kind: "none" });
   const [notice, setNotice] = useState<string>();
+  const [planIds, setPlanIds] = useState<string[]>([]);
   const library = lib.library;
+
+  useEffect(() => {
+    // Without a plan, or if it cannot be read, the gallery is a single list.
+    api.getPlan().then(
+      (p) => setPlanIds([...new Set(p.routines.filter((r) => !r.routine.archived).flatMap((r) => r.routine.current.items.map((i) => i.exercise_id)))]),
+      () => setPlanIds([]),
+    );
+  }, []);
 
   useEffect(() => {
     if (!library) return;
@@ -51,7 +68,7 @@ export function ExerciseLibraryScreen(props: {
     api.searchExercises(filters).then(
       (r) => {
         if (!alive) return;
-        setIds(r);
+        setFound(r);
         setSearchError(undefined);
       },
       (e) => alive && setSearchError(errorMessage(e)),
@@ -63,18 +80,61 @@ export function ExerciseLibraryScreen(props: {
   }, [filters, library]);
 
   const set = (patch: Partial<ExerciseFilters>) => setFilters((f) => ({ ...f, ...patch }));
-  const dirty = JSON.stringify(filters) !== JSON.stringify(EMPTY);
+  const dirty = zone !== undefined || JSON.stringify(filters) !== JSON.stringify(EMPTY);
+  const clear = () => {
+    setFilters(EMPTY);
+    setZone(undefined);
+  };
   const favorites = useMemo(() => new Set(library?.favorites ?? []), [library]);
 
   if (lib.error) return <p className="banner banner-error" role="alert">{lib.error}</p>;
   if (!library) return <p className="loading">Cargando biblioteca…</p>;
 
+  // Basics first: free-weight compounds, other compounds, isolation and holds.
+  const ids = found
+    ?.flatMap((id) => lib.byId.get(id) ?? [])
+    .filter((e) => zone === undefined || zoneOf(e) === zone)
+    .sort((a, b) => KIND_ORDER.indexOf(a.prescription_kind) - KIND_ORDER.indexOf(b.prescription_kind))
+    .map((e) => e.id);
+  const extra = [filters.participation, filters.pattern, filters.equipment, filters.level, filters.custom_only].filter(Boolean).length;
   const muscle = filters.muscle_id;
   const active = library.selection.filter((s) => s.muscle_id === muscle);
   const roleOf = (id: string) => active.find((s) => s.exercise_id === id)?.role;
   const coverage = library.coverage.find((c) => c.muscle_id === muscle)?.coverage ?? "none";
   const entries = active.map((s) => ({ exercise_id: s.exercise_id, role: s.role, alternative_for: s.alternative_for }));
   const open = panel.kind === "sheet" ? lib.byId.get(panel.id) : undefined;
+
+  // Without filters the user's own exercises come first; a search is a single list.
+  const inPlan = dirty ? [] : planIds.filter((id) => ids?.includes(id));
+
+  const tile = (id: string) => {
+    const e = lib.byId.get(id);
+    if (!e) return null;
+    const role = roleOf(id);
+    return (
+      <li key={id} data-zone={zoneOf(e)}>
+        <button type="button" className="tile ex-main" onClick={() => setPanel({ kind: "sheet", id })}>
+          <ExerciseArt exercise={e} decorative />
+          <span className="ex-name tile-name">
+            {e.name.es}
+            {e.origin === "custom" && <span className="tag">propio</span>}
+            {role && <span className="tag tag-role">{ROLE_LABELS[role]}</span>}
+          </span>
+          <span className="tile-note">{ZONE_LABELS[zoneOf(e)]}</span>
+          {favorites.has(id) && (
+            <span className="badge" aria-label="Favorito">
+              ★
+            </span>
+          )}
+        </button>
+        {muscle && (
+          <button type="button" className="btn tile-toggle" aria-pressed={!!role} aria-label={`${role ? "Quitar" : "Añadir"} ${e.name.es}`} onClick={() => void toggleSelected(id)}>
+            {role ? "Quitar" : "Añadir"}
+          </button>
+        )}
+      </li>
+    );
+  };
 
   async function toggleSelected(id: string) {
     if (!muscle) return;
@@ -83,166 +143,173 @@ export function ExerciseLibraryScreen(props: {
   }
 
   return (
-    <div className="library" data-panel={panel.kind !== "none" || undefined}>
-      <section className="library-main" aria-label="Biblioteca de ejercicios">
-        <header className="library-head">
-          <div>
-            <h1>Ejercicios</h1>
-            <p className="muted small">Elige los ejercicios que quieras para cada músculo. Ninguno es obligatorio.</p>
-          </div>
-          <button type="button" className="btn btn-primary" onClick={() => setPanel({ kind: "form", editing: false })}>
-            Crear ejercicio propio
-          </button>
-        </header>
-
-        <form className="filters" role="search" aria-label="Filtros" onSubmit={(e) => e.preventDefault()}>
-          <div className="field grow">
-            <label htmlFor="f-query">Buscar</label>
-            <input id="f-query" type="search" placeholder="Nombre en español o inglés" value={filters.query ?? ""} onChange={(e) => set({ query: e.target.value || null })} />
-          </div>
-          <div className="field">
-            <label htmlFor="f-muscle">Músculo</label>
-            <select id="f-muscle" value={filters.muscle_id ?? ""} onChange={(e) => set({ muscle_id: e.target.value || null })}>
-              <option value="">Todos</option>
-              {Object.entries(MUSCLE_LABELS).map(([id, l]) => (
-                <option key={id} value={id}>
-                  {l}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="f-part">Participación</label>
-            <select id="f-part" value={filters.participation ?? ""} onChange={(e) => set({ participation: (e.target.value || null) as Participation | null })}>
-              <option value="">Cualquiera</option>
-              {(Object.keys(PARTICIPATION_LABELS) as Participation[]).map((p) => (
-                <option key={p} value={p}>
-                  {PARTICIPATION_LABELS[p]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="f-pattern">Patrón</label>
-            <select id="f-pattern" value={filters.pattern ?? ""} onChange={(e) => set({ pattern: (e.target.value || null) as MovementPattern | null })}>
-              <option value="">Todos</option>
-              {(Object.keys(PATTERN_LABELS) as MovementPattern[]).map((p) => (
-                <option key={p} value={p}>
-                  {PATTERN_LABELS[p]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="f-equipment">Equipamiento</label>
-            <select id="f-equipment" value={filters.equipment ?? ""} onChange={(e) => set({ equipment: (e.target.value || null) as EquipmentKind | null })}>
-              <option value="">Todo</option>
-              {(Object.keys(EQUIPMENT_KIND_LABELS) as EquipmentKind[]).map((k) => (
-                <option key={k} value={k}>
-                  {EQUIPMENT_KIND_LABELS[k]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="f-level">Dificultad</label>
-            <select id="f-level" value={filters.level ?? ""} onChange={(e) => set({ level: (e.target.value || null) as ExerciseLevel | null })}>
-              <option value="">Todas</option>
-              {(Object.keys(LEVEL_LABELS) as ExerciseLevel[]).map((l) => (
-                <option key={l} value={l}>
-                  {LEVEL_LABELS[l]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="filter-checks">
-            <label className="check">
-              <input type="checkbox" checked={filters.favorites_only} onChange={(e) => set({ favorites_only: e.target.checked })} /> Favoritos
+    <main className="page page-pad library-page" aria-label="Biblioteca de ejercicios">
+      <form role="search" aria-label="Filtros" onSubmit={(e) => e.preventDefault()}>
+        <header className="page-head">
+          <h1>Ejercicios</h1>
+          <div className="search-field">
+            <label htmlFor="f-query" className="sr-only">
+              Buscar
             </label>
+            <input id="f-query" type="search" placeholder="Buscar un ejercicio" value={filters.query ?? ""} onChange={(e) => set({ query: e.target.value || null })} />
+          </div>
+        </header>
+        <div className="zone-tabs" role="group" aria-label="Zona" data-on={zone !== undefined || undefined}>
+          {ZONES.map((z) => (
+            <button key={z} type="button" data-zone={z} aria-pressed={zone === z} onClick={() => setZone(zone === z ? undefined : z)}>
+              {ZONE_LABELS[z]}
+            </button>
+          ))}
+        </div>
+        <div className="filter-checks">
+          <label className="check">
+            <input type="checkbox" checked={filters.my_equipment_only} onChange={(e) => set({ my_equipment_only: e.target.checked })} /> Solo con mi material
+          </label>
+          <label className="check">
+            <input type="checkbox" checked={filters.favorites_only} onChange={(e) => set({ favorites_only: e.target.checked })} /> Favoritos
+          </label>
+          {dirty && (
+            <button type="button" className="btn-text" onClick={clear}>
+              Quitar filtros
+            </button>
+          )}
+        </div>
+        <details className="fold">
+          <summary>Más filtros{extra > 0 ? ` (${extra})` : ""}</summary>
+          <div className="filters">
+            <div className="field">
+              <label htmlFor="f-muscle">Músculo</label>
+              <select id="f-muscle" value={filters.muscle_id ?? ""} onChange={(e) => set({ muscle_id: e.target.value || null })}>
+                <option value="">Todos</option>
+                {Object.entries(MUSCLE_LABELS).map(([id, l]) => (
+                  <option key={id} value={id}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="f-part">Participación</label>
+              <select id="f-part" value={filters.participation ?? ""} onChange={(e) => set({ participation: (e.target.value || null) as Participation | null })}>
+                <option value="">Cualquiera</option>
+                {(Object.keys(PARTICIPATION_LABELS) as Participation[]).map((p) => (
+                  <option key={p} value={p}>
+                    {PARTICIPATION_LABELS[p]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="f-pattern">Patrón</label>
+              <select id="f-pattern" value={filters.pattern ?? ""} onChange={(e) => set({ pattern: (e.target.value || null) as MovementPattern | null })}>
+                <option value="">Todos</option>
+                {(Object.keys(PATTERN_LABELS) as MovementPattern[]).map((p) => (
+                  <option key={p} value={p}>
+                    {PATTERN_LABELS[p]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="f-equipment">Equipamiento</label>
+              <select id="f-equipment" value={filters.equipment ?? ""} onChange={(e) => set({ equipment: (e.target.value || null) as EquipmentKind | null })}>
+                <option value="">Todo</option>
+                {(Object.keys(EQUIPMENT_KIND_LABELS) as EquipmentKind[]).map((k) => (
+                  <option key={k} value={k}>
+                    {EQUIPMENT_KIND_LABELS[k]}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="f-level">Dificultad</label>
+              <select id="f-level" value={filters.level ?? ""} onChange={(e) => set({ level: (e.target.value || null) as ExerciseLevel | null })}>
+                <option value="">Todas</option>
+                {(Object.keys(LEVEL_LABELS) as ExerciseLevel[]).map((l) => (
+                  <option key={l} value={l}>
+                    {LEVEL_LABELS[l]}
+                  </option>
+                ))}
+              </select>
+            </div>
             <label className="check">
               <input type="checkbox" checked={filters.custom_only} onChange={(e) => set({ custom_only: e.target.checked })} /> Propios
             </label>
-            <label className="check">
-              <input type="checkbox" checked={filters.my_equipment_only} onChange={(e) => set({ my_equipment_only: e.target.checked })} /> Solo mi equipamiento
-            </label>
-            <button type="button" className="btn btn-ghost" disabled={!dirty} onClick={() => setFilters(EMPTY)}>
-              Limpiar filtros
-            </button>
           </div>
-        </form>
+        </details>
+      </form>
 
-        {muscle && (
-          <MuscleSelectionEditor
-            muscleId={muscle}
-            active={library.selection}
-            byId={lib.byId}
-            coverage={coverage}
-            onChange={(next) => lib.setMuscleExercises(muscle, next)}
-            onOpen={(id) => setPanel({ kind: "sheet", id })}
-          />
-        )}
-        {notice && (
-          <p className="banner banner-error" role="alert">
-            {notice}
-          </p>
-        )}
-        {searchError && (
-          <p className="banner banner-error" role="alert">
-            {searchError}
-          </p>
-        )}
+      <div className="gallery">
+        <div className="gallery-map">
+          <MuscleFilterMap catalog={props.catalog} muscle={muscle} onPick={(m) => set({ muscle_id: m === muscle ? null : m })} />
+          <p className="muted small">{muscle ? `Solo ${muscleLabel(muscle).toLowerCase()}. Tócalo otra vez para quitarlo.` : "Toca un músculo para ver sus ejercicios."}</p>
+        </div>
+        <div>
+          {muscle && (
+            <details className="fold" data-zone={zoneOfMuscle(muscle)}>
+              <summary>
+                Los que he elegido para {muscleLabel(muscle).toLowerCase()} ({entries.length})
+              </summary>
+              <MuscleSelectionEditor
+                muscleId={muscle}
+                active={library.selection}
+                byId={lib.byId}
+                coverage={coverage}
+                onChange={(next) => lib.setMuscleExercises(muscle, next)}
+                onOpen={(id) => setPanel({ kind: "sheet", id })}
+              />
+            </details>
+          )}
+          {notice && (
+            <p className="banner banner-error" role="alert">
+              {notice}
+            </p>
+          )}
+          {searchError && (
+            <p className="banner banner-error" role="alert">
+              {searchError}
+            </p>
+          )}
 
-        <p className="muted small" aria-live="polite">
-          {ids ? `${ids.length} ${ids.length === 1 ? "ejercicio" : "ejercicios"}` : "Buscando…"}
-        </p>
-        {ids && ids.length === 0 ? (
-          <div className="empty" role="status">
-            <p>Ningún ejercicio cumple los filtros.</p>
-            <button type="button" className="btn" onClick={() => setFilters(EMPTY)}>
-              Limpiar filtros
-            </button>{" "}
-            <button type="button" className="btn" onClick={() => setPanel({ kind: "form", editing: false })}>
+          <p className="muted small" aria-live="polite">
+            {ids ? `${ids.length} ${ids.length === 1 ? "ejercicio" : "ejercicios"}` : "Buscando…"}
+          </p>
+          {ids && ids.length === 0 ? (
+            <div className="empty" role="status">
+              <p>Ningún ejercicio cumple los filtros.</p>
+              <button type="button" className="btn" onClick={clear}>
+                Limpiar filtros
+              </button>{" "}
+              <button type="button" className="btn" onClick={() => setPanel({ kind: "form", editing: false })}>
+                Crear ejercicio propio
+              </button>
+            </div>
+          ) : (
+            <>
+              {inPlan.length > 0 && (
+                <>
+                  <h2 className="ex-group">En tu plan</h2>
+                  <ul className="ex-list" aria-label="En tu plan">
+                    {inPlan.map(tile)}
+                  </ul>
+                  <h2 className="ex-group">Todos los demás</h2>
+                </>
+              )}
+              <ul className="ex-list">{(ids ?? []).filter((id) => !inPlan.includes(id)).map(tile)}</ul>
+            </>
+          )}
+          <p>
+            <button type="button" className="btn btn-ghost" onClick={() => setPanel({ kind: "form", editing: false })}>
               Crear ejercicio propio
             </button>
-          </div>
-        ) : (
-          <ul className="ex-list">
-            {(ids ?? []).map((id) => {
-              const e = lib.byId.get(id);
-              if (!e) return null;
-              const role = roleOf(id);
-              return (
-                <li key={id} data-open={panel.kind === "sheet" && panel.id === id ? "" : undefined}>
-                  <button type="button" className="ex-main" onClick={() => setPanel({ kind: "sheet", id })}>
-                    <span className="ex-name">
-                      {e.name.es}
-                      {e.origin === "custom" && <span className="tag">propio</span>}
-                      {favorites.has(id) && (
-                        <span className="tag tag-fav" aria-label="Favorito">
-                          ★
-                        </span>
-                      )}
-                      {role && <span className="tag tag-role">{ROLE_LABELS[role]}</span>}
-                    </span>
-                    <span className="muted small">
-                      {PATTERN_LABELS[e.pattern]} · {LEVEL_LABELS[e.level]} · {e.equipment.map((s) => s.map((k) => EQUIPMENT_KIND_LABELS[k]).join(" + ")).join(" / ")}
-                    </span>
-                  </button>
-                  {muscle && (
-                    <button type="button" className="btn" aria-pressed={!!role} aria-label={`${role ? "Quitar" : "Añadir"} ${e.name.es}`} onClick={() => void toggleSelected(id)}>
-                      {role ? "Quitar" : "Añadir"}
-                    </button>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+          </p>
+        </div>
+      </div>
 
       {panel.kind === "sheet" && open && (
-        <aside className="library-side" aria-label="Ficha del ejercicio">
+        <Layer label={`Ficha: ${open.name.es}`} closeLabel="Cerrar ficha" onClose={() => setPanel({ kind: "none" })}>
           <ExerciseSheet
+            key={open.id}
             exercise={open}
             library={library}
             catalog={props.catalog}
@@ -252,32 +319,29 @@ export function ExerciseLibraryScreen(props: {
             onOpen={(id) => setPanel({ kind: "sheet", id })}
             onShowOnMap={props.onShowOnMap}
             onEdit={open.origin === "custom" ? () => setPanel({ kind: "form", base: open, editing: true }) : undefined}
+            onCopy={open.origin === "custom" ? undefined : () => setPanel({ kind: "form", base: open, editing: false })}
             onArchive={open.origin === "custom" ? (a) => void lib.archiveCustom(open.id, a).then(setNotice) : undefined}
             onOpenCredits={props.onOpenCredits}
-            onClose={() => setPanel({ kind: "none" })}
           />
-          {open.origin === "catalog" && (
-            <button type="button" className="btn side-extra" onClick={() => setPanel({ kind: "form", base: open, editing: false })}>
-              Crear una copia propia
-            </button>
-          )}
-        </aside>
+        </Layer>
       )}
       {panel.kind === "form" && (
-        <aside className="library-side" aria-label="Ejercicio propio">
-          <CustomExerciseForm
-            key={panel.base?.id ?? "new"}
-            initial={panel.base}
-            editing={panel.editing}
-            onCancel={() => setPanel(panel.base ? { kind: "sheet", id: panel.base.id } : { kind: "none" })}
-            onSave={async (input) => {
-              const r = await lib.saveCustom(panel.editing ? (panel.base?.id ?? null) : null, input);
-              if (r.exercise) setPanel({ kind: "sheet", id: r.exercise.id });
-              return r;
-            }}
-          />
-        </aside>
+        <Layer label="Ejercicio propio" onClose={() => setPanel(panel.base ? { kind: "sheet", id: panel.base.id } : { kind: "none" })}>
+          <div className="layer-form">
+            <CustomExerciseForm
+              key={panel.base?.id ?? "new"}
+              initial={panel.base}
+              editing={panel.editing}
+              onCancel={() => setPanel(panel.base ? { kind: "sheet", id: panel.base.id } : { kind: "none" })}
+              onSave={async (input) => {
+                const r = await lib.saveCustom(panel.editing ? (panel.base?.id ?? null) : null, input);
+                if (r.exercise) setPanel({ kind: "sheet", id: r.exercise.id });
+                return r;
+              }}
+            />
+          </div>
+        </Layer>
       )}
-    </div>
+    </main>
   );
 }

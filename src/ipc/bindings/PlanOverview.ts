@@ -2,4 +2,12 @@
 import type { GoalId } from "./GoalId";
 import type { RoutineView } from "./RoutineView";
 
-export type PlanOverview = { goal: GoalId, max_session_duration_s: number, preferred_session_duration_s: number, routines: Array<RoutineView>, };
+export type PlanOverview = { goal: GoalId, max_session_duration_s: number, preferred_session_duration_s: number, routines: Array<RoutineView>, 
+/**
+ * Selected exercises that are in no routine.
+ */
+unused_exercises: Array<string>, 
+/**
+ * Health notes (referral, minors) to show before training.
+ */
+notes: Array<string>, };

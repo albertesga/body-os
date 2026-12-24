@@ -70,7 +70,8 @@ repetición, y el último resultado del ejercicio visible junto a la serie.
 
 ### Requirement: Temporizador de descanso
 Al completar una serie, la app SHALL iniciar un temporizador con el descanso planificado,
-visible en toda la pantalla, con ±15 s y saltar. Si el usuario no escribió el descanso, el
+visible en toda la pantalla, con ±15 s y saltar. En la sesión guiada, al terminar SHALL pasar
+sola a la serie siguiente. Si el usuario no escribió el descanso, el
 tiempo hasta completar la siguiente serie del ejercicio o saltar el temporizador SHALL
 guardarse en la serie anterior. El temporizador MUST calcularse desde la hora de completado,
 para seguir siendo correcto tras cerrar y reabrir la app.
@@ -115,7 +116,7 @@ ofrecer continuarla con todo lo registrado.
 
 #### Scenario: Cerrar y recuperar
 - **WHEN** el usuario completa 5 series, escribe 62,5 kg en la sexta sin completarla y cierra la app
-- **THEN** al reabrirla aparece "Tienes un entrenamiento en curso" y al continuar están las 5 series completadas y la sexta con 62,5 kg pendiente
+- **THEN** al reabrirla aparece "Tienes un entrenamiento a medias." y al continuar están las 5 series completadas y la sexta con 62,5 kg pendiente
 
 ### Requirement: Finalizar y cancelar
 El usuario SHALL poder finalizar la sesión (pide confirmación si quedan series sin
@@ -155,3 +156,11 @@ prescripción, y respetar la regla de una sola sesión en curso.
 #### Scenario: Fase sin apoyos
 - **WHEN** la fase no tiene ejercicios de apoyo de la biblioteca
 - **THEN** el botón no aparece y el comando, si se llama, devuelve un error de validación
+
+### Requirement: La serie hecha propone la siguiente
+Sin objetivo aceptado, al completar o corregir una serie de trabajo sus valores SHALL pasar a las
+series siguientes del ejercicio que el usuario no haya cambiado.
+
+#### Scenario: La serie hecha se propone en las siguientes
+- **WHEN** las tres series vienen con 60 kg, el usuario cambia la tercera a 50 kg y completa la primera con 62,5 kg
+- **THEN** la segunda pasa a 62,5 kg y la tercera sigue en 50 kg

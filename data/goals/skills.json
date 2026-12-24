@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "skills": [
     {
       "id": "pull-up",
@@ -11,6 +11,7 @@
       "level": "beginner",
       "demanding": false,
       "description": "Primera dominada estricta desde colgado completo hasta barbilla por encima de la barra.",
+      "art": "pull-up",
       "source": null,
       "stages": [
         {
@@ -337,6 +338,7 @@
       "level": "intermediate",
       "demanding": false,
       "description": "Diez dominadas estrictas seguidas, sin balanceo.",
+      "art": "neutral-grip-pull-up",
       "source": null,
       "stages": [
         {
@@ -611,6 +613,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Pasar de colgado a apoyo por encima de la barra en un solo movimiento.",
+      "art": "parallel-bar-dip",
       "source": null,
       "stages": [
         {
@@ -934,6 +937,7 @@
       "level": "intermediate",
       "demanding": false,
       "description": "Apoyo sobre manos con las piernas estiradas al frente, paralelas al suelo.",
+      "art": "l-sit-hold",
       "source": null,
       "stages": [
         {
@@ -1257,6 +1261,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Apoyo sobre manos con las piernas elevadas por encima de la horizontal.",
+      "art": "v-up",
       "source": null,
       "stages": [
         {
@@ -1577,6 +1582,7 @@
       "level": "intermediate",
       "demanding": true,
       "description": "Equilibrio invertido sobre las manos, primero con pared y después sin ella.",
+      "art": "wall-handstand-push-up",
       "source": null,
       "stages": [
         {
@@ -1900,6 +1906,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Pino sin pared mantenido de forma estable.",
+      "art": "wall-handstand-push-up",
       "source": null,
       "stages": [
         {
@@ -2220,6 +2227,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Flexión vertical en pino, con pared y recorrido completo.",
+      "art": "wall-handstand-push-up",
       "source": null,
       "stages": [
         {
@@ -2548,6 +2556,7 @@
       "level": "intermediate",
       "demanding": false,
       "description": "Sentadilla completa sobre una pierna con la otra estirada al frente.",
+      "art": "single-leg-squat",
       "source": null,
       "stages": [
         {
@@ -2822,6 +2831,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Cuerpo horizontal boca arriba colgado de la barra con los brazos estirados.",
+      "art": "scapular-pull-up",
       "source": null,
       "stages": [
         {
@@ -3148,6 +3158,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Cuerpo horizontal boca abajo colgado de la barra con los brazos por detrás.",
+      "art": "chin-up",
       "source": null,
       "stages": [
         {
@@ -3474,6 +3485,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Cuerpo horizontal de lado agarrado a una barra vertical.",
+      "art": "side-plank",
       "source": null,
       "stages": [
         {
@@ -3800,6 +3812,7 @@
       "level": "intermediate",
       "demanding": true,
       "description": "Arco sobre manos y pies con brazos y piernas estirados en lo posible.",
+      "art": "glute-bridge",
       "source": null,
       "stages": [
         {
@@ -4071,6 +4084,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Bajar a puente y volver a de pie caminando con las manos por una pared, y después sin ella.",
+      "art": "back-extension",
       "source": null,
       "stages": [
         {
@@ -4340,6 +4354,7 @@
       "level": "intermediate",
       "demanding": false,
       "description": "Piernas abiertas adelante y atrás con la cadera hacia el suelo. Cada lado es un objetivo distinto si quieres seguirlos por separado.",
+      "art": "reverse-lunge",
       "source": null,
       "stages": [
         {
@@ -4663,6 +4678,7 @@
       "level": "advanced",
       "demanding": true,
       "description": "Piernas abiertas a los lados con la cadera hacia el suelo.",
+      "art": "cossack-squat",
       "source": null,
       "stages": [
         {
@@ -4934,6 +4950,7 @@
       "level": "intermediate",
       "demanding": false,
       "description": "Sentado con piernas abiertas, inclinar el tronco hacia el suelo con la espalda larga.",
+      "art": "good-morning",
       "source": null,
       "stages": [
         {
@@ -5199,6 +5216,7 @@
       "level": "beginner",
       "demanding": false,
       "description": "Cuclillas con los talones en el suelo y la espalda cómoda.",
+      "art": "bodyweight-squat",
       "source": null,
       "stages": [
         {
@@ -5460,6 +5478,7 @@
       "level": "beginner",
       "demanding": false,
       "description": "Llevar los brazos por encima de la cabeza sin arquear la espalda.",
+      "art": "seated-dumbbell-shoulder-press",
       "source": null,
       "stages": [
         {
@@ -5734,6 +5753,7 @@
       "level": "beginner",
       "demanding": true,
       "description": "Giro lateral apoyando manos y pies en línea.",
+      "art": "wall-handstand-push-up",
       "source": null,
       "stages": [
         {
@@ -6000,6 +6020,7 @@
       "level": "beginner",
       "demanding": false,
       "description": "Desplazamiento a cuatro apoyos con las rodillas cerca del suelo.",
+      "art": "bear-crawl",
       "source": null,
       "stages": [
         {
@@ -6274,6 +6295,7 @@
       "level": "beginner",
       "demanding": false,
       "description": "Desplazamiento boca arriba sobre manos y pies con la cadera elevada.",
+      "art": "crab-walk",
       "source": null,
       "stages": [
         {
@@ -6548,6 +6570,7 @@
       "level": "beginner",
       "demanding": false,
       "description": "Desplazamiento lateral desde cuclillas pasando el peso a las manos.",
+      "art": "jump-squat",
       "source": null,
       "stages": [
         {
@@ -6767,6 +6790,7 @@
       "level": "beginner",
       "demanding": false,
       "description": "Sentadilla lateral profunda sobre una pierna con la otra estirada.",
+      "art": "cossack-squat",
       "source": null,
       "stages": [
         {
@@ -6989,6 +7013,7 @@
       "level": "beginner",
       "demanding": false,
       "description": "Desde cuadrupedia, pasar una pierna por debajo del cuerpo girando hacia el lado contrario.",
+      "art": "mountain-climber",
       "source": null,
       "stages": [
         {
@@ -7211,6 +7236,7 @@
       "level": "intermediate",
       "demanding": true,
       "description": "Pasar de tumbado a de pie y volver con un brazo estirado hacia el techo.",
+      "art": "reverse-lunge",
       "source": null,
       "stages": [
         {
@@ -7474,6 +7500,2525 @@
           }
         }
       ]
+    },
+    {
+      "id": "first-push-up",
+      "category": "calisthenics",
+      "name": {
+        "es": "Primera flexión",
+        "en": "First push-up"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "De la pared al suelo: una flexión completa con el cuerpo recto.",
+      "art": "push-up",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Flexiones en la pared",
+            "en": "Wall push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 15
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 8,
+                  "max": 15
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "A un paso largo de la pared",
+                "Cuerpo recto de cabeza a talones",
+                "Aleja los pies cuando te sobren repeticiones"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "wall-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Flexiones con manos en una mesa",
+            "en": "Table push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 12
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 6,
+                  "max": 12
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Mesa firme que no se mueva",
+                "Pecho hasta el borde",
+                "Codos a unos 45° del tronco"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "incline-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Flexiones con manos en un banco",
+            "en": "Bench push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 5,
+                  "max": 10
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Cuanto más bajo el apoyo, más cuesta",
+                "La cadera no se hunde",
+                "Baja en 2 s"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "incline-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Flexiones con rodillas apoyadas",
+            "en": "Knee push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 5,
+                  "max": 10
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Línea recta de cabeza a rodillas",
+                "Pecho cerca del suelo",
+                "Empuja hasta estirar los codos"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "knee-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Negativa de flexión de 5 s",
+            "en": "Push-up negative (5 s)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 2,
+                  "max": 4
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 120,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Empieza arriba, en plancha",
+                "Baja en 5 s hasta el suelo",
+                "Sube con las rodillas apoyadas"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "knee-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "dumbbell-bench-press",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Primera flexión completa",
+            "en": "First full push-up"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 5
+                },
+                "reps": {
+                  "min": 1,
+                  "max": 2
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 150,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Manos algo más abiertas que los hombros",
+                "Baja el pecho hasta casi tocar el suelo",
+                "Sube sin que la cadera se quede atrás"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "knee-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "dumbbell-bench-press",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "one-arm-push-up",
+      "category": "calisthenics",
+      "name": {
+        "es": "Flexión a una mano",
+        "en": "One-arm push-up"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Una flexión completa con una sola mano, sin girar el tronco.",
+      "art": "archer-push-up",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "20 flexiones seguidas",
+            "en": "20 push-ups in a row"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 20
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 8,
+                  "max": 20
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 120,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Mismo recorrido en todas",
+                "Para 1–2 repeticiones antes del fallo",
+                "Cuerpo recto"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "diamond-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Flexiones de arquero (por lado)",
+            "en": "Archer push-up (each side)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 3,
+                  "max": 6
+                },
+                "seconds": null,
+                "per_side": true,
+                "rest_s": 150,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Manos muy abiertas",
+                "El brazo que ayuda, estirado",
+                "Baja hacia la mano que trabaja"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "close-grip-bench-press",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "side-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "A una mano en una mesa (por lado)",
+            "en": "One-arm push-up on a table (each side)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 3,
+                  "max": 6
+                },
+                "seconds": null,
+                "per_side": true,
+                "rest_s": 150,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Mesa firme y pies muy abiertos",
+                "Mano bajo el esternón",
+                "Cadera y hombros mirando al suelo"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "archer-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "side-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "A una mano en un banco (por lado)",
+            "en": "One-arm push-up on a bench (each side)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 5
+                },
+                "reps": {
+                  "min": 2,
+                  "max": 4
+                },
+                "seconds": null,
+                "per_side": true,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Pies muy abiertos",
+                "El tronco no gira",
+                "Para si notas molestia en la muñeca o el hombro"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "archer-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "cable-pallof-press",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Negativa a una mano de 5 s (por lado)",
+            "en": "One-arm negative, 5 s (each side)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 5
+                },
+                "reps": {
+                  "min": 1,
+                  "max": 3
+                },
+                "seconds": null,
+                "per_side": true,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Baja en 5 s y sube con las dos manos",
+                "Codo cerca del tronco",
+                "Para si notas molestia en la muñeca o el hombro"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "archer-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "cable-pallof-press",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Flexión a una mano (cada lado)",
+            "en": "One-arm push-up (each side)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 5
+                },
+                "reps": {
+                  "min": 1,
+                  "max": 2
+                },
+                "seconds": null,
+                "per_side": true,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Pies abiertos y glúteos apretados",
+                "Codo cerca del tronco",
+                "Series cortas de calidad"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "archer-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "close-grip-bench-press",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "planche",
+      "category": "calisthenics",
+      "name": {
+        "es": "Planche",
+        "en": "Planche"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Cuerpo horizontal boca abajo, sostenido solo con las manos y los brazos estirados.",
+      "art": "push-up",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Rana (frog stand)",
+            "en": "Frog stand"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 15
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 4,
+                  "max": 6
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 8,
+                  "max": 15
+                },
+                "per_side": false,
+                "rest_s": 120,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Codos algo doblados y rodillas apoyadas en los brazos",
+                "Lleva el peso hacia los dedos",
+                "Un cojín delante por si caes"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "pike-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "wrist-curl",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Plancha inclinada hacia delante",
+            "en": "Planche lean"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 20
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 4,
+                  "max": 5
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 10,
+                  "max": 20
+                },
+                "per_side": false,
+                "rest_s": 120,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Brazos estirados y hombros por delante de las manos",
+                "Empuja el suelo: espalda alta redonda",
+                "Para si notas molestia en la muñeca o el hombro"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "pike-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "hollow-body-hold",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Tuck planche",
+            "en": "Tuck planche"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 4,
+                  "max": 6
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 4,
+                  "max": 10
+                },
+                "per_side": false,
+                "rest_s": 150,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Rodillas al pecho sin tocar los brazos",
+                "Brazos estirados",
+                "Cadera a la altura de los hombros"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "parallel-bar-dip",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "hollow-body-hold",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Tuck planche avanzada",
+            "en": "Advanced tuck planche"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 4,
+                  "max": 6
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 4,
+                  "max": 8
+                },
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Espalda plana y rodillas a 90°",
+                "Hombros por delante de las manos",
+                "Para si notas molestia en la muñeca o el hombro"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "parallel-bar-dip",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "hollow-body-hold",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Planche con piernas abiertas",
+            "en": "Straddle planche"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 5
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 4,
+                  "max": 6
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 2,
+                  "max": 5
+                },
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Piernas abiertas y estiradas",
+                "Aguantes cortos de calidad",
+                "Vuelve a la anterior si la cadera cae"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "parallel-bar-dip",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "back-extension",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Planche completa",
+            "en": "Full planche"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 3
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 4,
+                  "max": 6
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 1,
+                  "max": 3
+                },
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Piernas juntas, cuerpo como una tabla",
+                "Brazos estirados",
+                "Aguantes cortos de calidad"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "parallel-bar-dip",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "back-extension",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dragon-flag",
+      "category": "calisthenics",
+      "name": {
+        "es": "Dragon flag",
+        "en": "Dragon flag"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "Subir y bajar el cuerpo recto apoyado solo en la parte alta de la espalda.",
+      "art": "dragon-flag",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Hollow hold de 30 segundos",
+            "en": "30-second hollow hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 15,
+                  "max": 30
+                },
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Zona lumbar pegada al suelo",
+                "Sube las piernas si la espalda se arquea",
+                "Respira"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "dead-bug",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Elevación de piernas tumbado",
+            "en": "Lying leg raise"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 6,
+                  "max": 10
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Agárrate a algo firme por detrás de la cabeza",
+                "Zona lumbar pegada al suelo",
+                "Baja en 3 s"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "reverse-crunch",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "hollow-body-hold",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Dragon flag con rodillas al pecho",
+            "en": "Tuck dragon flag"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 3,
+                  "max": 6
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 120,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Apoyo en la parte alta de la espalda, no en el cuello",
+                "Rodillas recogidas todo el recorrido",
+                "Baja en bloque: el ángulo de la cadera no cambia"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "hollow-body-hold",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "hanging-knee-raise",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Dragon flag con una pierna (por lado)",
+            "en": "One-leg dragon flag (each side)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 2,
+                  "max": 4
+                },
+                "seconds": null,
+                "per_side": true,
+                "rest_s": 150,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Una pierna estirada y la otra recogida",
+                "Cadera extendida",
+                "Apoyo en la espalda, no en el cuello"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "hollow-body-hold",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "ab-wheel-rollout",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Negativa de dragon flag de 5 s",
+            "en": "Dragon flag negative (5 s)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 3
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 2,
+                  "max": 4
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 150,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Baja recto en 5 s",
+                "Sube con las rodillas dobladas",
+                "Para si la zona lumbar se arquea"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "hollow-body-hold",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "ab-wheel-rollout",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Dragon flag",
+            "en": "Dragon flag"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 5
+                },
+                "reps": {
+                  "min": 1,
+                  "max": 3
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Cuerpo recto de hombros a pies",
+                "Sube solo hasta donde lo controles",
+                "Apoyo en la espalda, no en el cuello"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "hollow-body-hold",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "ab-wheel-rollout",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hollow-hold-60",
+      "category": "calisthenics",
+      "name": {
+        "es": "Hollow hold de 60 segundos",
+        "en": "60-second hollow hold"
+      },
+      "level": "intermediate",
+      "demanding": false,
+      "description": "Un minuto con hombros y piernas despegados y la zona lumbar pegada al suelo.",
+      "art": "hollow-body-hold",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Dead bug (por lado)",
+            "en": "Dead bug (each side)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 3
+                },
+                "reps": {
+                  "min": 6,
+                  "max": 10
+                },
+                "seconds": null,
+                "per_side": true,
+                "rest_s": 60,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Zona lumbar pegada al suelo",
+                "Brazo y pierna contrarios",
+                "Despacio y respirando"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "dead-bug",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Hollow con rodillas al pecho",
+            "en": "Tuck hollow hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 15,
+                  "max": 30
+                },
+                "per_side": false,
+                "rest_s": 60,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Hombros despegados",
+                "Rodillas sobre la cadera",
+                "La zona lumbar no se separa del suelo"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "dead-bug",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Hollow con una pierna (por lado)",
+            "en": "One-leg hollow hold (each side)"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 20
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 10,
+                  "max": 20
+                },
+                "per_side": true,
+                "rest_s": 60,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Una pierna estirada y la otra recogida",
+                "Brazos junto al cuerpo",
+                "Baja la pierna solo hasta donde lo controles"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "reverse-crunch",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Hollow de 20 segundos",
+            "en": "20-second hollow hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 20
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 10,
+                  "max": 20
+                },
+                "per_side": false,
+                "rest_s": 60,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Piernas estiradas y juntas",
+                "Brazos estirados por encima de la cabeza",
+                "Sube las piernas si la espalda se arquea"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "reverse-crunch",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Hollow de 40 segundos",
+            "en": "40-second hollow hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 40
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 20,
+                  "max": 40
+                },
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Reparte el tiempo en varias series",
+                "Respira corto y seguido",
+                "Para cuando se separe la zona lumbar"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "v-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Hollow de 60 segundos",
+            "en": "60-second hollow hold"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 30,
+                  "max": 60
+                },
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "La misma postura del primer al último segundo",
+                "Prueba el máximo cada 2–3 semanas",
+                "Respira"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "v-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "front-plank",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "toe-touch",
+      "category": "mobility",
+      "name": {
+        "es": "Tocar el suelo con las manos",
+        "en": "Toe touch"
+      },
+      "level": "beginner",
+      "demanding": false,
+      "description": "De pie, doblarse desde la cadera hasta apoyar las manos en el suelo con las piernas estiradas.",
+      "art": "inchworm",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Manos en una silla",
+            "en": "Hands on a chair"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 30,
+                  "max": 60
+                },
+                "per_side": false,
+                "rest_s": 30,
+                "days_per_week": {
+                  "min": 3,
+                  "max": 5
+                }
+              },
+              "cues": [
+                "Cadera atrás y espalda larga",
+                "Rodillas algo dobladas si tira mucho",
+                "Respira y relaja",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "dumbbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "glute-bridge",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Manos en las espinillas",
+            "en": "Hands on the shins"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 30,
+                  "max": 60
+                },
+                "per_side": false,
+                "rest_s": 30,
+                "days_per_week": {
+                  "min": 3,
+                  "max": 5
+                }
+              },
+              "cues": [
+                "Dóblate desde la cadera",
+                "Nota la tensión detrás del muslo, no en la espalda",
+                "Sin rebotes",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "dumbbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "glute-bridge",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Dedos al suelo con rodillas dobladas",
+            "en": "Fingers to the floor, knees bent"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 60
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 30,
+                  "max": 60
+                },
+                "per_side": false,
+                "rest_s": 30,
+                "days_per_week": {
+                  "min": 3,
+                  "max": 5
+                }
+              },
+              "cues": [
+                "Dobla las rodillas lo que haga falta",
+                "Intenta estirarlas poco a poco",
+                "Suelta el cuello",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "dumbbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "inchworm",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Dedos al suelo con piernas estiradas",
+            "en": "Fingers to the floor, legs straight"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 30
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 20,
+                  "max": 45
+                },
+                "per_side": false,
+                "rest_s": 30,
+                "days_per_week": {
+                  "min": 3,
+                  "max": 5
+                }
+              },
+              "cues": [
+                "Baja solo hasta una tensión tolerable",
+                "Respira y relaja",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "dumbbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "inchworm",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Palmas al suelo",
+            "en": "Palms to the floor"
+          },
+          "criterion": {
+            "kind": "seconds",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": null,
+                "seconds": {
+                  "min": 10,
+                  "max": 30
+                },
+                "per_side": false,
+                "rest_s": 30,
+                "days_per_week": {
+                  "min": 3,
+                  "max": 5
+                }
+              },
+              "cues": [
+                "Calienta antes con los pasos anteriores",
+                "Palmas al suelo sin forzar",
+                "Sin rebotes ni dolor",
+                "Para si notas dolor de espalda, hormigueo en la pierna o mareo; sube despacio doblando las rodillas"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "dumbbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "inchworm",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "nordic-curl",
+      "category": "calisthenics",
+      "name": {
+        "es": "Curl nórdico completo",
+        "en": "Full Nordic curl"
+      },
+      "level": "advanced",
+      "demanding": true,
+      "description": "De rodillas y con los tobillos sujetos, bajar y volver a subir solo con la parte de atrás del muslo.",
+      "art": "nordic-hamstring-curl",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "Curl femoral con fitball",
+            "en": "Stability-ball leg curl"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 12
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 3
+                },
+                "reps": {
+                  "min": 8,
+                  "max": 12
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Cadera arriba todo el recorrido",
+                "Acerca los talones despacio",
+                "Baja en 3 s"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "glute-bridge",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "lying-leg-curl",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Negativa hasta la mitad",
+            "en": "Half-range negative"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": {
+                  "min": 3,
+                  "max": 5
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 150,
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              "cues": [
+                "Tobillos bien sujetos y rodillas en blando",
+                "Cuerpo recto de rodillas a hombros",
+                "Baja solo hasta donde lo controles",
+                "Para ante un tirón detrás del muslo o dolor de rodilla"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "lying-leg-curl",
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              {
+                "exercise_id": "dumbbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Negativa completa de 5 s",
+            "en": "Full negative (5 s)"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": {
+                  "min": 3,
+                  "max": 5
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              "cues": [
+                "Baja en 5 s",
+                "Amortigua con las manos",
+                "Pocas repeticiones: puede dejar agujetas",
+                "Para ante un tirón detrás del muslo o dolor de rodilla"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "lying-leg-curl",
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              {
+                "exercise_id": "dumbbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Nórdico con banda",
+            "en": "Band-assisted Nordic curl"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 5
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 3,
+                  "max": 5
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              "cues": [
+                "La banda te sujeta por el pecho",
+                "La cadera no se dobla",
+                "Usa una banda más fina cuando te sobren repeticiones",
+                "Para ante un tirón detrás del muslo o dolor de rodilla"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "glute-ham-raise",
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              {
+                "exercise_id": "barbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "Curl nórdico completo",
+            "en": "Full Nordic curl"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 1
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 1,
+                  "max": 3
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              "cues": [
+                "Baja y sube con el cuerpo recto",
+                "Manos listas para amortiguar",
+                "Para ante un tirón detrás del muslo o dolor de rodilla"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "lying-leg-curl",
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              },
+              {
+                "exercise_id": "barbell-romanian-deadlift",
+                "days_per_week": {
+                  "min": 1,
+                  "max": 2
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fifty-burpees",
+      "category": "movement",
+      "name": {
+        "es": "50 burpees seguidos",
+        "en": "50 burpees in a row"
+      },
+      "level": "intermediate",
+      "demanding": true,
+      "description": "Cincuenta burpees sin flexión de brazos: plancha, cuclillas y salto. Valen pausas de unos segundos de pie, con la misma técnica del primero al último.",
+      "art": "burpee",
+      "source": null,
+      "stages": [
+        {
+          "name": {
+            "es": "10 burpees por pasos, sin salto",
+            "en": "10 step-back burpees, no jump"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": {
+                  "min": 5,
+                  "max": 10
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Un pie atrás y luego el otro",
+                "Espalda firme en la plancha",
+                "A un ritmo que te deje hablar"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "bodyweight-squat",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "incline-push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "10 burpees",
+            "en": "10 burpees"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 10
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 5,
+                  "max": 10
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 90,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Aterriza suave",
+                "La cadera no se hunde en la plancha",
+                "Ritmo constante, no a tope"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "bodyweight-squat",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "20 burpees",
+            "en": "20 burpees"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 20
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 3,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 8,
+                  "max": 15
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 120,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Respira en cada repetición",
+                "Empieza más lento de lo que crees",
+                "Para si pierdes la técnica"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "walking-lunge",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "30 burpees",
+            "en": "30 burpees"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 30
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 4
+                },
+                "reps": {
+                  "min": 10,
+                  "max": 20
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 150,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              "cues": [
+                "Divide el total en bloques de 5 o 10",
+                "Mismo ritmo en todos los bloques",
+                "Bebe y descansa entre series"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "walking-lunge",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "40 burpees",
+            "en": "40 burpees"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 40
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 2,
+                  "max": 3
+                },
+                "reps": {
+                  "min": 15,
+                  "max": 25
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 2
+                }
+              },
+              "cues": [
+                "Pausas cortas de pie, no en el suelo",
+                "Aterriza suave hasta el final",
+                "Para si pierdes la técnica"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "walking-lunge",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": {
+            "es": "50 burpees",
+            "en": "50 burpees"
+          },
+          "criterion": {
+            "kind": "reps",
+            "value": 50
+          },
+          "plan": {
+            "practice": {
+              "dose": {
+                "sets": {
+                  "min": 1,
+                  "max": 2
+                },
+                "reps": {
+                  "min": 20,
+                  "max": 35
+                },
+                "seconds": null,
+                "per_side": false,
+                "rest_s": 180,
+                "days_per_week": {
+                  "min": 2,
+                  "max": 2
+                }
+              },
+              "cues": [
+                "Calienta 5–10 minutos antes",
+                "Sigue tu ritmo, no el de otro",
+                "Prueba los 50 cada 2–3 semanas, no a diario"
+              ]
+            },
+            "support": [
+              {
+                "exercise_id": "walking-lunge",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              },
+              {
+                "exercise_id": "push-up",
+                "days_per_week": {
+                  "min": 2,
+                  "max": 3
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "performance_templates": [
@@ -7672,6 +10217,285 @@
           }
         }
       ]
+    },
+    {
+      "id": "squat",
+      "name": {
+        "es": "Objetivo de sentadilla",
+        "en": "Squat target"
+      },
+      "options": [
+        {
+          "target_kind": "exercise-e1rm",
+          "ref_id": "barbell-back-squat",
+          "label": "e1RM de entrenamiento"
+        }
+      ],
+      "support": [
+        {
+          "exercise_id": "barbell-back-squat",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "barbell-front-squat",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "bulgarian-split-squat",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "deadlift",
+      "name": {
+        "es": "Objetivo de peso muerto",
+        "en": "Deadlift target"
+      },
+      "options": [
+        {
+          "target_kind": "exercise-e1rm",
+          "ref_id": "conventional-deadlift",
+          "label": "e1RM de entrenamiento"
+        }
+      ],
+      "support": [
+        {
+          "exercise_id": "conventional-deadlift",
+          "days_per_week": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "exercise_id": "barbell-romanian-deadlift",
+          "days_per_week": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "exercise_id": "chest-supported-row",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "sumo-deadlift",
+      "name": {
+        "es": "Objetivo de peso muerto sumo",
+        "en": "Sumo deadlift target"
+      },
+      "options": [
+        {
+          "target_kind": "exercise-e1rm",
+          "ref_id": "sumo-deadlift",
+          "label": "e1RM de entrenamiento"
+        }
+      ],
+      "support": [
+        {
+          "exercise_id": "sumo-deadlift",
+          "days_per_week": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "exercise_id": "barbell-romanian-deadlift",
+          "days_per_week": {
+            "min": 1,
+            "max": 2
+          }
+        },
+        {
+          "exercise_id": "chest-supported-row",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "overhead-press",
+      "name": {
+        "es": "Objetivo de press militar",
+        "en": "Overhead press target"
+      },
+      "options": [
+        {
+          "target_kind": "exercise-e1rm",
+          "ref_id": "barbell-overhead-press",
+          "label": "e1RM de entrenamiento"
+        }
+      ],
+      "support": [
+        {
+          "exercise_id": "barbell-overhead-press",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "seated-dumbbell-shoulder-press",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "dumbbell-lateral-raise",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "hip-thrust",
+      "name": {
+        "es": "Objetivo de hip thrust",
+        "en": "Hip thrust target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "hip-thrust-e1rm",
+          "label": "Test de evaluación (e1RM)"
+        },
+        {
+          "target_kind": "exercise-e1rm",
+          "ref_id": "barbell-hip-thrust",
+          "label": "e1RM de entrenamiento"
+        }
+      ],
+      "support": [
+        {
+          "exercise_id": "barbell-hip-thrust",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "barbell-romanian-deadlift",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "cable-kickback",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "dips",
+      "name": {
+        "es": "Objetivo de fondos",
+        "en": "Dips target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "dip-max-reps",
+          "label": "Máximo de repeticiones"
+        }
+      ],
+      "support": [
+        {
+          "exercise_id": "parallel-bar-dip",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "bench-dip",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "close-grip-bench-press",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "front-plank",
+      "name": {
+        "es": "Objetivo de plancha frontal",
+        "en": "Front plank target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "front-plank",
+          "label": "Tiempo en plancha"
+        }
+      ],
+      "support": [
+        {
+          "exercise_id": "front-plank",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "dead-bug",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        },
+        {
+          "exercise_id": "hollow-body-hold",
+          "days_per_week": {
+            "min": 2,
+            "max": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "waist",
+      "name": {
+        "es": "Objetivo de perímetro de cintura",
+        "en": "Waist circumference target"
+      },
+      "options": [
+        {
+          "target_kind": "assessment",
+          "ref_id": "waist-circumference",
+          "label": "Medida de cintura"
+        }
+      ],
+      "support": []
     }
   ]
 }

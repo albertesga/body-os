@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import { sessionName } from "../../shared/labels";
 import { formatDuration } from "../../shared/units";
+import { Autosave } from "./autosave";
 import { ExerciseCard, type CardActions } from "./ExerciseCard";
 import { RestTimerBar } from "./RestTimerBar";
-import { AUTOSAVE_MS } from "./SetRow";
 
 type Confirm = { kind: "finish"; pending: number } | { kind: "cancel" };
 
@@ -18,8 +19,15 @@ function useNow(now: () => number) {
   return t;
 }
 
-export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number; onClosed: (sessionId: number) => void }) {
+export function WorkoutScreen(props: {
+  initial: WorkoutView;
+  now?: () => number;
+  autosave?: Autosave;
+  onClosed: (sessionId: number) => void;
+  onGuided?: () => void;
+}) {
   const now = props.now ?? Date.now;
+  const [autosave] = useState(() => props.autosave ?? new Autosave());
   const [view, setView] = useState(props.initial);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [error, setError] = useState<string>();
@@ -27,7 +35,6 @@ export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number;
   const [adding, setAdding] = useState(false);
   const [query, setQuery] = useState("");
   const [note, setNote] = useState(props.initial.session.note ?? "");
-  const noteTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const dragged = useRef<number | null>(null);
   const t = useNow(now);
   const s = view.session;
@@ -37,8 +44,8 @@ export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number;
       (lib) => setExercises(lib.exercises),
       () => setExercises([]),
     );
-    return () => clearTimeout(noteTimer.current);
-  }, []);
+    return () => void autosave.flush();
+  }, [autosave]);
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const visible = useMemo(
@@ -72,9 +79,13 @@ export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number;
   };
 
   const actionsFor = (index: number, id: number): CardActions => ({
+    autosave,
     saveSet: (setId, input) => run(() => api.saveWorkoutSet(setId, input)),
     completeSet: (setId, input) => run(() => api.completeWorkoutSet(setId, input)),
-    deleteSet: (setId) => runShown(() => api.deleteWorkoutSet(setId)),
+    deleteSet: (setId) => {
+      autosave.cancel(`set-${setId}`);
+      runShown(() => api.deleteWorkoutSet(setId));
+    },
     addSet: () => runShown(() => api.addWorkoutSet(id)),
     skip: (skipped) => runShown(() => api.skipWorkoutExercise(id, skipped)),
     substitute: (exerciseId) => runShown(() => api.substituteWorkoutExercise(id, exerciseId)),
@@ -84,6 +95,7 @@ export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number;
 
   const finish = async (confirmed: boolean) => {
     try {
+      await autosave.flush();
       const r = await api.finishWorkout(confirmed);
       if (r.needs_confirmation) setConfirm({ kind: "finish", pending: r.pending_sets });
       else props.onClosed(r.session_id);
@@ -94,6 +106,7 @@ export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number;
 
   const cancel = async () => {
     try {
+      await autosave.flush();
       props.onClosed(await api.cancelWorkout());
     } catch (e) {
       setError(errorMessage(e));
@@ -122,13 +135,18 @@ export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number;
       <header className="plan-head">
         <div>
           <p className="eyebrow">Entrenamiento en curso{s.routine_version !== null ? ` · versión ${s.routine_version}` : ""}</p>
-          <h1>{s.title}</h1>
+          <h1>{sessionName(s.title)}</h1>
           <p className="muted">
             {s.planned_duration_s ? `Duración prevista: ${Math.round(s.planned_duration_s / 60)} min · ` : ""}
             Tiempo: {formatDuration(elapsed)}
           </p>
         </div>
         <div className="calendar-toolbar">
+          {props.onGuided && s.exercises.length > 0 && (
+            <button type="button" className="btn btn-primary" onClick={props.onGuided}>
+              Volver a la sesión guiada
+            </button>
+          )}
           <div className="segmented" role="group" aria-label="Unidad de peso">
             <button type="button" aria-pressed={view.unit === "kg"} onClick={() => view.unit !== "kg" && void switchUnit()}>
               kg
@@ -242,8 +260,10 @@ export function WorkoutScreen(props: { initial: WorkoutView; now?: () => number;
             onChange={(e) => {
               const v = e.target.value;
               setNote(v);
-              clearTimeout(noteTimer.current);
-              noteTimer.current = setTimeout(() => runShown(() => api.setWorkoutNote(v.trim() ? v : null)), AUTOSAVE_MS);
+              autosave.schedule("note", async () => {
+                const failed = await run(() => api.setWorkoutNote(v.trim() ? v : null));
+                if (failed) setError(failed);
+              });
             }}
           />
         </label>

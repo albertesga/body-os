@@ -101,6 +101,10 @@ const COMMANDS: &[&str] = &[
     "list_imported_sleep",
     "get_imported_comparison",
     "list_integrations",
+    "get_app_preferences",
+    "save_app_preferences",
+    "get_tutorial_url",
+    "open_tutorial_in_browser",
 ];
 
 fn main() {

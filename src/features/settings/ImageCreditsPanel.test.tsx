@@ -23,13 +23,23 @@ describe("ImageCreditsPanel", () => {
     expect(screen.getByRole("heading", { name: "Workout Guide" })).toBeInTheDocument();
     expect(screen.getAllByText(/CC BY-SA 4\.0/).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText("Bryl Lim")).toBeInTheDocument();
-    expect(screen.getAllByText(/^\d+ ejercicios$/)).toHaveLength(2);
+    expect(screen.getAllByText(/^\d+ ejercicios$/)).toHaveLength(3);
+  });
+
+  it("credits the clips with their author, licence, changes and exercises", async () => {
+    mockBackend({ profile: PROFILE });
+    render(<ImageCreditsPanel />);
+    expect(await screen.findByRole("heading", { name: "Vídeos de los ejercicios" })).toBeInTheDocument();
+    expect(screen.getByText("FitnessScape")).toBeInTheDocument();
+    expect(screen.getByText(/CC BY 3\.0/)).toBeInTheDocument();
+    expect(screen.getByText(/rótulo original sustituido/)).toBeInTheDocument();
+    expect(screen.getByText(/^Dominada.*Sentadilla trasera con barra$/)).toBeInTheDocument();
   });
 
   it("opens on the credits tab when asked", async () => {
     mockBackend({ profile: PROFILE });
     render(<SettingsScreen profile={PROFILE} initialSection="credits" onSaved={() => {}} onClose={() => {}} />);
-    expect(screen.getByRole("heading", { level: 1, name: "Créditos" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Ajustes" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Workout Guide" })).toBeInTheDocument();
   });
 });

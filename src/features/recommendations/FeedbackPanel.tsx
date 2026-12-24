@@ -26,12 +26,12 @@ export function FeedbackPanel(props: { today: string; onRestored: () => void }) 
         { key: d.key, evidence_key: d.snapshot.evidence_key, decision: "restored", reason: null, fatigue: null },
         props.today,
       );
-      setNotice("Restaurada: volverá a mostrarse en Activas mientras siga detectándose.");
+      setNotice("Recuperado: volverá a salir en Consejos mientras siga detectándose.");
       props.onRestored();
       load();
     } catch (e) {
       if (isAppError(e) && e.kind === "stale") {
-        setNotice("No se ha podido restaurar con estos datos; vuelve a intentarlo.");
+        setNotice("No se ha podido recuperar con estos datos; vuelve a intentarlo.");
         load();
       } else setError(errorMessage(e));
     }
@@ -68,10 +68,10 @@ export function FeedbackPanel(props: { today: string; onRestored: () => void }) 
           <thead>
             <tr>
               <th scope="col">Regla</th>
-              <th scope="col">Aceptadas</th>
-              <th scope="col">Ignoradas</th>
-              <th scope="col">Descartadas</th>
-              <th scope="col">Motivos de descarte</th>
+              <th scope="col">Lo tendré en cuenta</th>
+              <th scope="col">Ahora no</th>
+              <th scope="col">No me sirve</th>
+              <th scope="col">Motivos</th>
               <th scope="col">Tasa de aceptación</th>
             </tr>
           </thead>
@@ -97,7 +97,7 @@ export function FeedbackPanel(props: { today: string; onRestored: () => void }) 
       <section aria-label="Historial de decisiones">
         <h2 className="recs-sub">Historial de decisiones</h2>
         {data.decisions.length === 0 ? (
-          <p className="report-empty">Aún no has decidido sobre ninguna recomendación.</p>
+          <p className="report-empty">Aún no has decidido sobre ningún consejo.</p>
         ) : (
           <table className="report-table">
             <thead>
@@ -127,7 +127,7 @@ export function FeedbackPanel(props: { today: string; onRestored: () => void }) 
                   <td>
                     {latest.has(d.id) && data.restorable.includes(d.key) && (
                       <button type="button" className="btn btn-ghost small" onClick={() => void restore(d)}>
-                        Restaurar
+                        Recuperar
                       </button>
                     )}
                   </td>

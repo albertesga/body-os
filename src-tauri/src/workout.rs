@@ -12,7 +12,7 @@ use body_os_domain::units::{to_kg, WeightUnit};
 use body_os_domain::workout::progress::{compare_periods, exercise_progress};
 use body_os_domain::workout::progression::{summarize, ExerciseSummary};
 use body_os_domain::workout::{
-    check_deletable, check_exercise_capacity, check_set_capacity, check_substitutable,
+    carry_over, check_deletable, check_exercise_capacity, check_set_capacity, check_substitutable,
     effective_increment, ensure_open, is_external, prefill, validate_increment, validate_note,
     validate_order, validate_record_edit, DecisionKind, HistoryFilter, HistoryPage,
     PlannedPrescription, ProgressionTarget, SetInput, SetValues, WorkoutExercise,
@@ -43,7 +43,7 @@ type Increments = (Vec<(EquipmentKind, f64)>, Vec<(String, f64)>);
 pub enum StartWorkout {
     /// A pending strength session of the calendar.
     CalendarEntry { entry_id: u32 },
-    /// A routine now: a strength entry is added for today.
+    /// A routine now: takes today's pending session of that routine, or adds one.
     Routine { routine_id: u32 },
     /// No routine; exercises are added on the go.
     Free,
@@ -281,12 +281,7 @@ impl AppState {
         // Only sessions that started before this one count as "previous".
         let previous = db.exercise_sessions(&e.exercise_id, None, Some(&session.started_at))?;
         let last = previous.last();
-        let today: Vec<SetValues> = e
-            .sets
-            .iter()
-            .filter(|s| s.is_completed())
-            .map(|s| s.values.clone())
-            .collect();
+        let today = e.completed_values();
         let summary = (!today.is_empty()).then(|| {
             let prev: Vec<Vec<SetValues>> = previous.iter().map(|d| d.sets.clone()).collect();
             summarize(
@@ -310,6 +305,28 @@ impl AppState {
             target: db.exercise_target(&e.exercise_id)?,
             summary,
         })
+    }
+
+    /// Drafts that take the values of a set just written. None when the exercise has an
+    /// accepted target, which already says what each set should be.
+    fn proposals_after(
+        &self,
+        s: &WorkoutSession,
+        set_id: u32,
+        values: &SetValues,
+    ) -> Result<Vec<(u32, SetValues)>, AppError> {
+        let Some(e) = s
+            .exercises
+            .iter()
+            .find(|e| e.sets.iter().any(|x| x.id == set_id))
+        else {
+            return Ok(Vec::new());
+        };
+        if self.db()?.exercise_target(&e.exercise_id)?.is_some() {
+            return Ok(Vec::new());
+        }
+        let proposed = self.prefilled(&e.exercise_id, &e.planned)?;
+        Ok(carry_over(e, set_id, values, &proposed))
     }
 
     fn open_session(&self) -> Result<WorkoutSession, AppError> {
@@ -438,15 +455,26 @@ impl AppState {
                 if r.archived {
                     return Err(invalid("routine_id", "La rutina está archivada."));
                 }
-                Some(db.insert_calendar_entry(
-                    today,
-                    EntryKind::Strength,
-                    Some(r.id),
-                    &r.current.name,
-                    Some(r.current.target_duration_s),
-                    None,
-                    now,
-                )?)
+                let planned = db
+                    .calendar_entries(today, today.add_days(1))?
+                    .into_iter()
+                    .find(|e| {
+                        e.kind == EntryKind::Strength
+                            && e.status == EntryStatus::Pending
+                            && e.routine_id == Some(r.id)
+                    });
+                Some(match planned {
+                    Some(e) => e.id,
+                    None => db.insert_calendar_entry(
+                        today,
+                        EntryKind::Strength,
+                        Some(r.id),
+                        &r.current.name,
+                        Some(r.current.target_duration_s),
+                        None,
+                        now,
+                    )?,
+                })
             }
             (e, _) => e,
         };
@@ -469,7 +497,21 @@ impl AppState {
         let values = input.validate()?;
         let s = self.session_of_set(set_id)?;
         ensure_open(&s)?;
-        self.db()?.save_workout_set(set_id, &values)?;
+        let corrects = s
+            .exercises
+            .iter()
+            .flat_map(|e| &e.sets)
+            .any(|x| x.id == set_id && x.is_completed());
+        let next = if corrects {
+            self.proposals_after(&s, set_id, &values)?
+        } else {
+            Vec::new()
+        };
+        let db = self.db()?;
+        db.save_workout_set(set_id, &values)?;
+        for (id, v) in next {
+            db.save_workout_set(id, &v)?;
+        }
         self.active_view()
     }
 
@@ -486,8 +528,13 @@ impl AppState {
                 "Indica las repeticiones o la duración antes de completar la serie.",
             ));
         }
-        self.session_of_set(set_id)?;
-        self.db()?.complete_workout_set(set_id, &values, now)?;
+        let s = self.session_of_set(set_id)?;
+        let next = self.proposals_after(&s, set_id, &values)?;
+        let db = self.db()?;
+        db.complete_workout_set(set_id, &values, now)?;
+        for (id, v) in next {
+            db.save_workout_set(id, &v)?;
+        }
         self.active_view()
     }
 
@@ -1109,6 +1156,95 @@ mod tests {
     fn start(s: &AppState, entry: u32, now: &str) -> WorkoutView {
         s.start_workout(StartWorkout::CalendarEntry { entry_id: entry }, TODAY, now)
             .unwrap()
+    }
+
+    fn sets_of(v: &WorkoutView, ex: usize) -> Vec<(Option<f64>, Option<u32>)> {
+        let sets = &v.session.exercises[ex].sets;
+        sets.iter()
+            .map(|x| (x.values.load_kg, x.values.reps))
+            .collect()
+    }
+
+    #[test]
+    fn completed_set_becomes_the_proposal_for_the_untouched_ones() {
+        let (s, entry) = setup();
+        let v = start(&s, entry, "2026-12-07T10:00:00Z");
+        let ids: Vec<u32> = v.session.exercises[0].sets.iter().map(|x| x.id).collect();
+        assert!(ids.len() >= 3);
+        // The third set was changed by hand before the first one was done.
+        s.save_workout_set(ids[2], set(50.0, 12, 2)).unwrap();
+        s.save_workout_set(ids[0], set(62.5, 8, 2)).unwrap();
+        let v = s
+            .complete_workout_set(ids[0], set(62.5, 8, 2), "2026-12-07T10:05:00Z")
+            .unwrap();
+        assert_eq!(sets_of(&v, 0)[1], (Some(62.5), Some(8)));
+        assert_eq!(sets_of(&v, 0)[2], (Some(50.0), Some(12)));
+        // Effort is of each set: it is not carried.
+        assert_eq!(v.session.exercises[0].sets[1].values.rir, None);
+        // Correcting the completed set moves the proposal with it.
+        let v = s.save_workout_set(ids[0], set(65.0, 7, 2)).unwrap();
+        assert_eq!(sets_of(&v, 0)[1], (Some(65.0), Some(7)));
+        // A draft typed on the next set stays as typed.
+        let v = s.save_workout_set(ids[1], set(67.5, 6, 2)).unwrap();
+        assert_eq!(sets_of(&v, 0)[1], (Some(67.5), Some(6)));
+        let v = s.save_workout_set(ids[0], set(60.0, 9, 2)).unwrap();
+        assert_eq!(sets_of(&v, 0)[1], (Some(67.5), Some(6)));
+    }
+
+    #[test]
+    fn pain_on_an_undone_set_stops_progression_and_survives_the_close() {
+        let (s, entry) = setup();
+        let v = start(&s, entry, "2026-12-07T10:00:00Z");
+        let ex = v.session.exercises[0].clone();
+        s.complete_workout_set(ex.sets[0].id, set(60.0, 12, 2), "2026-12-07T10:05:00Z")
+            .unwrap();
+        let hurts = SetInput {
+            pain: Some(7),
+            ..set(60.0, 12, 2)
+        };
+        s.save_workout_set(ex.sets[1].id, hurts).unwrap();
+        let v = s.skip_workout_exercise(ex.id, true).unwrap();
+        let summary = v.details[0].summary.as_ref().unwrap();
+        assert!(summary.pain_reported);
+        assert!(summary
+            .recommendation
+            .as_ref()
+            .is_none_or(|r| r.action != RecommendationAction::Increase));
+        let id = s
+            .finish_workout(true, "2026-12-07T10:30:00Z")
+            .unwrap()
+            .session_id;
+        let closed = s.get_workout(id).unwrap();
+        assert_eq!(closed.session.exercises[0].sets.len(), 1);
+        assert_eq!(closed.session.exercises[0].sets[0].values.pain, Some(7));
+        assert!(closed.details[0].summary.as_ref().unwrap().pain_reported);
+    }
+
+    #[test]
+    fn starting_a_routine_takes_the_session_planned_for_today() {
+        let (s, entry) = setup();
+        let routine_id = s.get_plan().unwrap().routines[0].routine.id;
+        let planned = |s: &AppState| {
+            let day = CivilDate::parse(TODAY).unwrap();
+            let all = s
+                .db()
+                .unwrap()
+                .calendar_entries(day, day.add_days(1))
+                .unwrap();
+            all.into_iter()
+                .filter(|e| e.routine_id == Some(routine_id))
+                .count()
+        };
+        let before = planned(&s);
+        let v = s
+            .start_workout(
+                StartWorkout::Routine { routine_id },
+                TODAY,
+                "2026-12-07T10:00:00Z",
+            )
+            .unwrap();
+        assert_eq!(planned(&s), before);
+        assert!(v.session.calendar_entry_id.is_some_and(|id| id <= entry));
     }
 
     fn complete_all(s: &AppState, ex: usize, load: f64, reps: u32, rir: u32, minute: u32) {

@@ -86,7 +86,7 @@ export function RulesPanel(props: { view: RecommendationsView; onSaved: () => vo
           {[...RULE_ORDER, null].map((rule) => (
             <fieldset key={rule ?? "decisions"} className="rec-rule">
               <legend>{rule ? RULE_LABELS[rule] : "Decisiones"}</legend>
-              <p className="muted small">{rule ? RULE_HINTS[rule] : "Cuánto tiempo se oculta una recomendación ignorada si sus datos no cambian."}</p>
+              <p className="muted small">{rule ? RULE_HINTS[rule] : "Cuánto tiempo se oculta un consejo al decir «Ahora no», si sus datos no cambian."}</p>
               {specsOf(rule).map((s) => (
                 <div key={s.id} className="field small">
                   <label htmlFor={`rec-param-${s.id}`}>{PARAM_LABELS[s.id] ?? s.id}</label>

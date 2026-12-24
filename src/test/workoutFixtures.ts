@@ -70,7 +70,7 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
       sets: Array.from({ length: planned.sets }, (_, i) => ({
         id: state.nextId++,
         set_index: i,
-        values: { ...emptyValues(), load_kg: prefill?.load_kg ?? null, reps: prefill?.reps ?? null, rir: planned.rir_target },
+        values: { ...emptyValues(), load_kg: prefill?.load_kg ?? null, reps: prefill?.reps ?? null },
         rest_manual: false,
         completed_at: null,
       })),
@@ -106,7 +106,8 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
     const prev = (state.last[e.exercise_id] ?? [])[0];
     const max = e.planned.reps?.max ?? 0;
     const top = done.length >= e.planned.sets && done.every((s) => (s.reps ?? 0) >= max);
-    const pain = done.some((s) => (s.pain ?? 0) > 0);
+    // Like Rust: the pain noted on a set left undone counts too.
+    const pain = e.sets.some((s) => (s.values.pain ?? 0) > 0);
     const load = best.load_kg ?? 0;
     return {
       exercise_id: e.exercise_id,
@@ -207,6 +208,12 @@ export function mockWorkoutState(opts: { active?: boolean; last?: Record<string,
       const { e, x } = findSet(a.setId as number);
       const values = toValues(a.input as SetInput);
       if (values.reps === null && values.duration_s === null) throw { kind: "validation", field: "reps", message: "Indica las repeticiones o la duración." };
+      // Like Rust's carry_over: the drafts nobody touched take these values.
+      const same = (a: SetValues, b: SetValues | undefined) => !!b && a.load_kg === b.load_kg && a.reps === b.reps && a.duration_s === b.duration_s;
+      const known = [emptyValues(), ...(state.last[e.exercise_id] ?? []), ...e.sets.filter((y) => y.completed_at !== null).map((y) => y.values)];
+      if (!state.targets[e.exercise_id] && !values.is_warmup)
+        for (const y of e.sets.slice(e.sets.indexOf(x) + 1))
+          if (y.completed_at === null && known.some((k) => same(y.values, k))) y.values = { ...y.values, load_kg: values.load_kg, reps: values.reps, duration_s: values.duration_s };
       x.values = values;
       x.completed_at = iso();
       const s = open();

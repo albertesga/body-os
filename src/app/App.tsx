@@ -1,72 +1,55 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "../ipc/api";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
+import type { WorkoutView } from "../ipc/bindings/WorkoutView";
 import { ExerciseLibraryScreen } from "../features/exercises/ExerciseLibraryScreen";
 import { useExerciseLibrary } from "../features/exercises/useExerciseLibrary";
-import type { AnatomyCatalog } from "../ipc/bindings/AnatomyCatalog";
-import { DashboardScreen } from "../features/dashboard/DashboardScreen";
-import { OnboardingWizard } from "../features/onboarding/OnboardingWizard";
-import { SettingsScreen } from "../features/settings/SettingsScreen";
-import { CalendarScreen } from "../features/calendar/CalendarScreen";
-import { PlanScreen } from "../features/plan/PlanScreen";
-import { HistoryScreen } from "../features/history/HistoryScreen";
-import { AssessmentScreen } from "../features/assessment/AssessmentScreen";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
-import { ReportsScreen } from "../features/reports/ReportsScreen";
 import { ImportsScreen } from "../features/imports/ImportsScreen";
-import { RecommendationsScreen } from "../features/recommendations/RecommendationsScreen";
-import type { Destination } from "../ipc/bindings/Destination";
-import { StartWorkoutPanel } from "../features/workout/StartWorkoutPanel";
-import { WorkoutScreen } from "../features/workout/WorkoutScreen";
-import type { WorkoutView } from "../ipc/bindings/WorkoutView";
+import { OnboardingWizard } from "../features/onboarding/OnboardingWizard";
+import { PlanScreen } from "../features/plan/PlanScreen";
+import { ProgressScreen } from "../features/progress/ProgressScreen";
+import { SettingsScreen } from "../features/settings/SettingsScreen";
+import { TodayScreen } from "../features/today/TodayScreen";
+import { GuidedWorkout } from "../features/workout/GuidedWorkout";
 import { todayIso } from "../shared/dates";
-import { Sidebar, type Screen } from "./Sidebar";
+import { useLoad } from "../shared/useLoad";
+import { Crumb } from "./Crumb";
+import { routeForDestination, routeOf, type Route, type Screen } from "./routes";
+import { Sidebar } from "./Sidebar";
 
-type State =
-  | { kind: "loading" }
-  | { kind: "error"; message: string }
-  | { kind: "onboarding" }
-  | { kind: "ready"; profile: UserProfile; screen: Screen; libraryMuscle?: string | null; highlightId?: string | null; workoutId?: number | null; metricId?: string | null; goalId?: number | null; historyTab?: "records" | "progress"; settingsSection?: "credits" };
+type State = { kind: "loading" } | { kind: "error"; message: string } | { kind: "onboarding" } | { kind: "ready"; profile: UserProfile };
 
-/** Loads the anatomy catalog (for the exercise figures) and the library on mount. */
+/** Loads the anatomy catalog (for the muscle map and figures) and the library on mount. */
 function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string) => void; onOpenCredits: () => void }) {
   const lib = useExerciseLibrary();
-  const [catalog, setCatalog] = useState<AnatomyCatalog>();
-  const [error, setError] = useState<string>();
-  useEffect(() => {
-    api.listMuscleRegions().then(setCatalog, (e) => setError(errorMessage(e)));
-  }, []);
-  if (error) return <p className="banner banner-error" role="alert">{error}</p>;
-  if (!catalog) return <p className="loading">Cargando…</p>;
-  return <ExerciseLibraryScreen lib={lib} catalog={catalog} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap} onOpenCredits={props.onOpenCredits} />;
-}
-
-/** Loads the anatomy catalog (mini maps of the volume panel) and the plan screen. */
-function PlanRoute() {
-  const [catalog, setCatalog] = useState<AnatomyCatalog>();
-  const [error, setError] = useState<string>();
-  useEffect(() => {
-    api.listMuscleRegions().then(setCatalog, (e) => setError(errorMessage(e)));
-  }, []);
-  if (error) return <p className="banner banner-error" role="alert">{error}</p>;
-  if (!catalog) return <p className="loading">Cargando…</p>;
-  return <PlanScreen catalog={catalog} />;
+  const catalog = useLoad(api.listMuscleRegions);
+  if (catalog.error)
+    return (
+      <p className="banner banner-error" role="alert">
+        {catalog.error}
+      </p>
+    );
+  if (!catalog.data) return <p className="loading">Cargando…</p>;
+  return <ExerciseLibraryScreen lib={lib} catalog={catalog.data} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap} onOpenCredits={props.onOpenCredits} />;
 }
 
 export function App(props: { today?: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [route, setRoute] = useState<Route>({ screen: "today" });
   const [active, setActive] = useState<WorkoutView | null>(null);
-  const [startError, setStartError] = useState<string>();
+  const [training, setTraining] = useState(false);
   const today = props.today ?? todayIso();
 
   useEffect(() => {
     api.getUserProfile().then(
-      (profile) => setState(profile ? { kind: "ready", profile, screen: "map" } : { kind: "onboarding" }),
+      (profile) => setState(profile ? { kind: "ready", profile } : { kind: "onboarding" }),
       (e) => setState({ kind: "error", message: errorMessage(e) }),
     );
     // A session left open (app closed mid-workout) is offered back.
     api.getActiveWorkout().then(setActive, () => setActive(null));
   }, []);
+  const navigate = useCallback((screen: Screen) => setRoute(routeOf(screen)), []);
 
   if (state.kind === "loading") return <p className="loading">Cargando…</p>;
   if (state.kind === "error")
@@ -76,130 +59,110 @@ export function App(props: { today?: string }) {
         <p>{state.message}</p>
       </main>
     );
-  if (state.kind === "onboarding")
-    return <OnboardingWizard onComplete={(profile) => setState({ kind: "ready", profile, screen: "map" })} />;
+  if (state.kind === "onboarding") return <OnboardingWizard today={today} onComplete={(profile) => setState({ kind: "ready", profile })} />;
 
-  const go = (screen: Screen) => setState({ ...state, screen, libraryMuscle: null, highlightId: null, workoutId: null, metricId: null, goalId: null, historyTab: undefined, settingsSection: undefined });
-  // The workout screen keeps its own copy while open: reload it on every visit.
-  const goWorkout = async () => {
+  const train = (w: WorkoutView) => {
+    setActive(w);
+    setTraining(true);
+  };
+  /** The guided workout keeps its own copy while open: read it again when it is needed. */
+  const resume = async () => {
     try {
-      setActive(await api.getActiveWorkout());
+      const w = await api.getActiveWorkout();
+      setActive(w);
+      if (w) setTraining(true);
     } catch {
       setActive(null);
     }
-    go("workout");
   };
-  const startFromCalendar = async (entryId: number) => {
-    try {
-      setActive(await api.startWorkout({ type: "calendar_entry", entry_id: entryId }, today));
-      setStartError(undefined);
-      go("workout");
-    } catch (e) {
-      setStartError(errorMessage(e));
-    }
-  };
-  // A recommendation only opens the screen where the user can act by hand.
-  const openFromRecommendation = (to: Destination, targetId: string | null) => {
-    if (to === "goal") setState({ ...state, screen: "goals", goalId: targetId === null ? null : Number(targetId) });
-    else if (to === "assessment") setState({ ...state, screen: "assessment", metricId: targetId });
-    else if (to === "history") setState({ ...state, screen: "history", workoutId: null, historyTab: targetId ? "progress" : "records" });
-    else go(to);
-  };
+  if (training && active)
+    return (
+      <GuidedWorkout
+        initial={active}
+        onExit={() => {
+          setTraining(false);
+          setRoute({ screen: "today" });
+          api.getActiveWorkout().then(setActive, () => setActive(null));
+        }}
+        onOpenCredits={() => {
+          setTraining(false);
+          setRoute({ screen: "settings", section: "credits" });
+        }}
+      />
+    );
+
+  const openCredits = () => setRoute({ screen: "settings", section: "credits" });
   return (
     <div className="shell">
-      <Sidebar
-        current={state.screen}
-        name={state.profile.display_name}
-        onNavigate={(screen) => (screen === "workout" ? void goWorkout() : go(screen))}
-      />
+      <Sidebar current={route.screen} onNavigate={navigate} />
       <div className="shell-main">
-      {active && state.screen !== "workout" && (
-        <div className="banner banner-warn resume" role="status">
-          Tienes un entrenamiento en curso: {active.session.title}.{" "}
-          <button type="button" className="btn btn-primary small" onClick={() => void goWorkout()}>
-            Continuar
-          </button>
-        </div>
-      )}
-      {startError && (
-        <p className="banner banner-error" role="alert">
-          {startError}
-        </p>
-      )}
-      {state.screen === "map" ? (
-        <DashboardScreen
-          key={state.highlightId ?? "map"}
-          today={today}
-          initialHighlightId={state.highlightId}
-          onOpenLibrary={(muscle) => setState({ ...state, screen: "library", libraryMuscle: muscle, highlightId: null })}
-          onCreateMetric={() => go("assessment")}
-        />
-      ) : state.screen === "library" ? (
-        <LibraryRoute
-          key={state.libraryMuscle ?? "all"}
-          muscle={state.libraryMuscle}
-          onShowOnMap={(id) => setState({ ...state, screen: "map", highlightId: id })}
-          onOpenCredits={() => setState({ ...state, screen: "settings", settingsSection: "credits" })}
-        />
-      ) : state.screen === "plan" ? (
-        <PlanRoute />
-      ) : state.screen === "calendar" ? (
-        <CalendarScreen
-          today={today}
-          onStartWorkout={(id) => void startFromCalendar(id)}
-          onOpenWorkout={(id) => setState({ ...state, screen: "history", workoutId: id })}
-        />
-      ) : state.screen === "workout" ? (
-        active ? (
-          <WorkoutScreen
-            key={active.session.id}
-            initial={active}
-            onClosed={(id) => {
-              setActive(null);
-              setState({ ...state, screen: "history", workoutId: id });
-            }}
+        {active && route.screen !== "today" && (
+          <div className="banner banner-warn resume" role="status">
+            Tienes un entrenamiento a medias.
+            <button type="button" className="btn btn-primary" onClick={() => void resume()}>
+              Continuar
+            </button>
+          </div>
+        )}
+        {route.screen === "today" ? (
+          <TodayScreen
+            key={active ? `active-${active.session.id}` : "idle"}
+            today={today}
+            active={active}
+            onStarted={train}
+            onContinue={() => void resume()}
+            onOpenPlan={() => setRoute({ screen: "plan" })}
+            onOpenGoals={(goalId) => setRoute({ screen: "goals", goalId })}
+            onOpenProgress={() => setRoute({ screen: "progress", view: "summary" })}
+            onOpenAdvice={() => setRoute({ screen: "progress", view: "recommendations" })}
+            onOpenCredits={openCredits}
           />
+        ) : route.screen === "plan" ? (
+          <PlanScreen
+            today={today}
+            onStarted={train}
+            onOpenWorkout={(workoutId) => setRoute({ screen: "progress", view: "history", workoutId })}
+            onOpenCredits={openCredits}
+          />
+        ) : route.screen === "exercises" ? (
+          <LibraryRoute
+            key={route.muscle ?? "all"}
+            muscle={route.muscle}
+            onShowOnMap={(highlightId) => setRoute({ screen: "progress", view: "body", highlightId })}
+            onOpenCredits={openCredits}
+          />
+        ) : route.screen === "goals" ? (
+          <GoalsScreen
+            key={route.goalId ?? "goals"}
+            today={today}
+            initialGoalId={route.goalId}
+            onWorkoutStarted={train}
+            onRecordResult={(t) => setRoute(t.kind === "assessment" ? { screen: "progress", view: "assessment", metricId: t.ref_id } : { screen: "today" })}
+          />
+        ) : route.screen === "progress" ? (
+          <ProgressScreen
+            today={today}
+            route={route}
+            onOpen={(view, workoutId) => setRoute({ screen: "progress", view, workoutId })}
+            onOpenLibrary={(muscle) => setRoute({ screen: "exercises", muscle })}
+            onNavigate={(to, id) => setRoute(routeForDestination(to, id))}
+            onStartTraining={() => setRoute({ screen: "today" })}
+          />
+        ) : route.section === "imports" ? (
+          <>
+            <Crumb to="Ajustes" onBack={() => setRoute({ screen: "settings" })} />
+            <ImportsScreen />
+          </>
         ) : (
-          <StartWorkoutPanel today={today} onStarted={setActive} />
-        )
-      ) : state.screen === "history" ? (
-        <HistoryScreen
-          key={`${state.workoutId ?? "history"}-${state.historyTab ?? ""}`}
-          today={today}
-          initialWorkoutId={state.workoutId}
-          initialTab={state.historyTab}
-          onStartTraining={() => void goWorkout()}
-        />
-      ) : state.screen === "assessment" ? (
-        <AssessmentScreen key={state.metricId ?? "assessment"} today={today} initialMetricId={state.metricId} />
-      ) : state.screen === "goals" ? (
-        <GoalsScreen
-          key={state.goalId ?? "goals"}
-          today={today}
-          initialGoalId={state.goalId}
-          onWorkoutStarted={(w) => {
-            setActive(w);
-            setState({ ...state, screen: "workout" });
-          }}
-          onRecordResult={(t) =>
-            t.kind === "assessment" ? setState({ ...state, screen: "assessment", metricId: t.ref_id }) : void goWorkout()
-          }
-        />
-      ) : state.screen === "reports" ? (
-        <ReportsScreen today={today} />
-      ) : state.screen === "recommendations" ? (
-        <RecommendationsScreen today={today} onNavigate={openFromRecommendation} />
-      ) : state.screen === "imports" ? (
-        <ImportsScreen />
-      ) : (
-        <SettingsScreen
-          key={state.settingsSection ?? "profile"}
-          initialSection={state.settingsSection}
-          profile={state.profile}
-          onSaved={(profile) => setState({ ...state, profile, screen: "settings" })}
-          onClose={() => go("map")}
-        />
-      )}
+          <SettingsScreen
+            key={route.section ?? "profile"}
+            initialSection={route.section}
+            profile={state.profile}
+            onSaved={(profile) => setState({ ...state, profile })}
+            onOpenImports={() => setRoute({ screen: "settings", section: "imports" })}
+            onClose={() => setRoute({ screen: "today" })}
+          />
+        )}
       </div>
     </div>
   );

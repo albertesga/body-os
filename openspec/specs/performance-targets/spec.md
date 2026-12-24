@@ -58,19 +58,19 @@ sin decimales y limitarse a 0–100 %.
 ### Requirement: Objetivo por métrica compartido con Objetivos
 Un objetivo de rendimiento SHALL apuntar a un destino de `performance-targets` (métrica y
 lado, o e1RM de un ejercicio) y usar su objetivo activo como única fuente del target, punto
-de partida y fecha. Cambiarlo desde Objetivos MUST ser la misma operación que desde el
-Dashboard. Sin objetivo activo, muestra "Sin target activo" y permite fijar uno.
+de partida y fecha. Cambiarlo desde Objetivos MUST ser la misma operación que desde
+Progreso. Sin objetivo activo, muestra "Sin target activo" y permite fijar uno.
 
 #### Scenario: Mismo target en dos pantallas
-- **WHEN** el usuario crea en Objetivos "10 m en 1,80 s" y abre el Dashboard
+- **WHEN** el usuario crea en Objetivos "10 m en 1,80 s" y abre Progreso
 - **THEN** la tarjeta del 10 m muestra "Objetivo 1,80 s" y es el mismo registro
 
-#### Scenario: Cambiar el target desde el Dashboard
-- **WHEN** el usuario cambia en el Dashboard el objetivo del 10 m a 1,75 s
+#### Scenario: Cambiar el target desde Progreso
+- **WHEN** el usuario cambia en Progreso el objetivo del 10 m a 1,75 s
 - **THEN** el objetivo de rendimiento muestra 1,75 s y su historial anota el cambio desde 1,80 s
 
 #### Scenario: Ya existe objetivo por métrica
-- **WHEN** el usuario crea un objetivo de rendimiento de dead hang y ya había un objetivo activo de 60 s en el Dashboard
+- **WHEN** el usuario crea un objetivo de rendimiento de dead hang y ya había un objetivo activo de 60 s en Progreso
 - **THEN** el objetivo de rendimiento usa ese target de 60 s sin crear otro
 
 ### Requirement: Plantillas de rendimiento
@@ -81,3 +81,28 @@ reloj, sin mezclar) y prensión, que MUST pedir el lado.
 #### Scenario: Prensión con lado
 - **WHEN** el usuario elige la plantilla de prensión
 - **THEN** la app pide izquierda o derecha antes de fijar el target
+
+### Requirement: Más objetivos medibles
+La app SHALL ofrecer plantillas para sentadilla, peso muerto (convencional y sumo), press militar, hip thrust, fondos,
+plancha frontal y perímetro de cintura, enlazadas a métricas o ejercicios existentes. MUST NOT
+sugerir valores ideales de peso o cintura.
+
+#### Scenario: Objetivo de peso muerto
+- **WHEN** el usuario elige peso muerto y escribe 140 kg
+- **THEN** el objetivo parte de su máximo estimado actual y muestra cuánto falta
+
+#### Scenario: Cintura sin juicio
+- **WHEN** el usuario elige perímetro de cintura
+- **THEN** escribe su propio valor y la app no propone ninguno
+
+#### Scenario: La cintura se mide
+- **WHEN** el usuario abre su objetivo de cintura
+- **THEN** la acción principal es "Apuntar medida" y no se le pide registrar intentos ni entrenar
+
+#### Scenario: Cintura sin medida previa
+- **WHEN** crea el objetivo de 80 cm sin medidas y después apunta 90 cm
+- **THEN** el punto de partida es 90 cm y el objetivo no aparece como logrado
+
+#### Scenario: Cintura en las recomendaciones
+- **WHEN** pasan semanas sin medir la cintura
+- **THEN** ninguna recomendación pide intentos ni propone un valor intermedio

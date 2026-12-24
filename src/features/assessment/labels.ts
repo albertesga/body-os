@@ -18,21 +18,18 @@ import type { TimingMethod } from "../../ipc/bindings/TimingMethod";
 import type { ValueKind } from "../../ipc/bindings/ValueKind";
 import { formatNumber } from "../../shared/units";
 
-export const CATEGORIES: { id: MetricCategory; letter: string; label: string }[] = [
-  { id: "strength-endurance", letter: "A", label: "Fuerza y resistencia muscular" },
-  { id: "power-jumps", letter: "B", label: "Potencia y saltos" },
-  { id: "speed-agility", letter: "C", label: "Velocidad y agilidad" },
-  { id: "cardio", letter: "D", label: "Capacidad cardiovascular" },
-  { id: "mobility", letter: "E", label: "Movilidad" },
-  { id: "balance-coordination", letter: "F", label: "Equilibrio y coordinación" },
-  { id: "body-composition", letter: "G", label: "Composición corporal" },
-  { id: "skills-calisthenics", letter: "H", label: "Habilidades y calistenia" },
+export const CATEGORIES: { id: MetricCategory; label: string }[] = [
+  { id: "strength-endurance", label: "Fuerza y resistencia muscular" },
+  { id: "power-jumps", label: "Potencia y saltos" },
+  { id: "speed-agility", label: "Velocidad y agilidad" },
+  { id: "cardio", label: "Capacidad cardiovascular" },
+  { id: "mobility", label: "Movilidad" },
+  { id: "balance-coordination", label: "Equilibrio y coordinación" },
+  { id: "body-composition", label: "Composición corporal" },
+  { id: "skills-calisthenics", label: "Habilidades y calistenia" },
 ];
 
-export const categoryLabel = (c: MetricCategory) => {
-  const x = CATEGORIES.find((k) => k.id === c);
-  return x ? `${x.letter}. ${x.label}` : c;
-};
+export const categoryLabel = (c: MetricCategory) => CATEGORIES.find((k) => k.id === c)?.label ?? c;
 
 export const EVIDENCE_LABELS: Record<EvidenceClass, string> = {
   validated: "Validada",

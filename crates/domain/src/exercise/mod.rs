@@ -160,7 +160,11 @@ vocabulary!(
 /// Licences accepted for third-party illustrations (redistributable, with attribution).
 pub const ALLOWED_MEDIA_LICENSES: &[&str] = &["CC0 1.0", "CC BY 4.0", "CC BY-SA 4.0"];
 
-/// Attribution of one bundled illustration.
+/// Licences accepted for bundled clips. YouTube's "Creative Commons" option was CC BY 3.0
+/// until August 2025.
+pub const ALLOWED_CLIP_LICENSES: &[&str] = &["CC0 1.0", "CC BY 3.0", "CC BY 4.0"];
+
+/// Attribution of one bundled illustration or clip.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct MediaCredit {
@@ -194,6 +198,36 @@ pub struct ExerciseMedia {
     pub credit: MediaCredit,
 }
 
+/// Short silent loop of the whole movement, bundled with the app.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ExerciseClip {
+    /// Path relative to `data/exercises/media/`.
+    pub file: String,
+    pub credit: MediaCredit,
+}
+
+/// YouTube tutorial played on demand. Chosen by title, channel and permission to embed.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct Tutorial {
+    pub youtube_id: String,
+    pub title: String,
+    pub channel: String,
+    /// `es` or `en`.
+    pub lang: String,
+    /// Civil date when it was last checked.
+    pub reviewed_on: String,
+}
+
+/// Shape of a YouTube video id: 11 characters of `A-Z a-z 0-9 - _`.
+pub fn is_youtube_id(id: &str) -> bool {
+    id.len() == 11
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
 /// One exercise, from the catalog or created by the user.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[ts(export)]
@@ -219,6 +253,16 @@ pub struct Exercise {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ExerciseMedia>>", optional)]
     pub media: Vec<ExerciseMedia>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub clip: Option<ExerciseClip>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub tutorial: Option<Tutorial>,
+    /// Power or very demanding exercise: the user can choose it, the app never proposes it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub only_on_request: Option<bool>,
     pub progressions: Vec<String>,
     pub regressions: Vec<String>,
     pub variants: Vec<String>,
@@ -247,6 +291,10 @@ fn default_origin() -> ExerciseOrigin {
 impl Exercise {
     pub fn is_deprecated(&self) -> bool {
         self.deprecated.unwrap_or(false)
+    }
+
+    pub fn is_only_on_request(&self) -> bool {
+        self.only_on_request.unwrap_or(false)
     }
 
     pub fn is_archived(&self) -> bool {

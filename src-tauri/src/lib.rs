@@ -7,21 +7,24 @@ mod exercises;
 mod goal_plans;
 mod goals;
 mod imports;
+mod media;
 mod plan;
 mod recommend;
 mod report;
+mod tutorials;
 mod workout;
 
 use body_os_storage::Db;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use tauri::webview::PermissionResponse;
 use tauri::Manager;
 
 use commands::AppState;
+use media::MEDIA_SCHEME;
 
 const DB_FILE: &str = "body-os.sqlite3";
 const MEDIA_DIR: &str = "goal-media";
-const MEDIA_SCHEME: &str = "bodyos-media";
 const MAX_MEDIA_REQUESTS: usize = 8;
 static MEDIA_REQUESTS: AtomicUsize = AtomicUsize::new(0);
 
@@ -38,7 +41,12 @@ pub fn run() {
         // Dialog plugin used only from Rust (attach_goal_media); the capability grants
         // the WebView no `dialog:*` permission.
         .plugin(tauri_plugin_dialog::init())
-        // Read-only goal media by numeric id: bodyos-media://localhost/<id>.
+        // Nothing in the app uses the camera, the microphone or the location, and WebKit would
+        // otherwise grant them to a frame: the tutorial player shares this WebView.
+        .on_permission_request(|_, _| PermissionResponse::Deny)
+        // Read-only media: goal photos and videos (bodyos-media://localhost/<token>/<id>) and
+        // the exercise clips embedded in the binary (/clip/<exercise id>/clip.mp4). The label
+        // does not tell the app from a frame inside it: that is what the token is for.
         .register_asynchronous_uri_scheme_protocol(MEDIA_SCHEME, |ctx, request, responder| {
             // Only the main window may read media (defense in depth).
             if ctx.webview_label() != "main" {
@@ -194,6 +202,10 @@ pub fn run() {
             imports::list_imported_sleep,
             imports::get_imported_comparison,
             imports::list_integrations,
+            tutorials::get_app_preferences,
+            tutorials::save_app_preferences,
+            tutorials::get_tutorial_url,
+            tutorials::open_tutorial_in_browser,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");
