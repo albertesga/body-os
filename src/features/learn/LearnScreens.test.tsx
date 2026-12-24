@@ -40,7 +40,7 @@ describe("Setup", () => {
     await user.click(button("Viernes"));
     await user.click(button("Empezar"));
     expect(await screen.findByRole("heading", { name: "Empieza con Inglés" })).toBeInTheDocument();
-    expect(backend.callsTo("learn_complete_setup")[0]!.args.input).toEqual({ domains: ["history", "english"], englishLevel: "B1", dailyMinutes: 20, studyDays: [0, 1, 2, 3] });
+    expect(backend.callsTo("learn_complete_setup")[0]!.args.input).toEqual({ domains: ["history", "english"], englishLevel: "B1", dailyMinutes: 20, studyDays: [0, 1, 2, 3], sessionMax: 45, timeSlot: null });
     await user.click(button("5 min"));
     await user.click(button("Empezar sesión"));
     expect(onStudy).toHaveBeenCalledWith({ kind: "session", domainId: "english", minutes: 5 });
@@ -101,6 +101,9 @@ describe("Path", () => {
     expect(next).toHaveTextContent("Sigue por aquí, nivel A1");
     await user.click(within(next).getByRole("button", { name: "Estudiar" }));
     expect(onStudy).toHaveBeenCalledWith({ kind: "session", domainId: "english", moduleKey: "en-01-survival", minutes: 12 });
+    await user.click(within(next).getByRole("button", { name: "20 min" }));
+    await user.click(within(next).getByRole("button", { name: "Estudiar" }));
+    expect(onStudy).toHaveBeenLastCalledWith(expect.objectContaining({ minutes: 20 }));
     expect(screen.getByRole("heading", { level: 2, name: /Primeros pasos/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Supervivencia.*/ })).toHaveAttribute("aria-current", "step");
     await user.click(button(/^Hacer preguntas/));
@@ -139,8 +142,9 @@ describe("Path", () => {
     expect(on.onOpenCard).toHaveBeenCalledWith(t.cards[0]!.itemId);
     await user.click(within(dialog).getByRole("button", { name: /Los neandertales/ }));
     expect(on.onOpenFilm).toHaveBeenCalledWith("neandertales-dw");
+    await user.click(within(dialog).getByRole("button", { name: "5 min" }));
     await user.click(within(dialog).getByRole("button", { name: "Estudiar este tema" }));
-    expect(on.onStudy).toHaveBeenCalledWith({ kind: "session", domainId: "history", moduleKey: "hi-01-01", minutes: 12 });
+    expect(on.onStudy).toHaveBeenCalledWith({ kind: "session", domainId: "history", moduleKey: "hi-01-01", minutes: 5 });
   });
 });
 

@@ -24,7 +24,7 @@ function Sheets(props: { layer: Exclude<LearnLayer, { kind: "study" }>; onOpen: 
 function Sheet({ layer: l, state, onOpen, onClose }: { layer: Exclude<LearnLayer, { kind: "study" }>; state: LearnState; onOpen: (l: LearnLayer) => void; onClose: () => void }) {
   const study = (target: StudyTarget) => onOpen({ kind: "study", target });
   if (l.kind === "card") return <CardLayer key={l.id} id={l.id} state={state} onClose={onClose} />;
-  if (l.kind === "film") return <FilmLayer key={l.key} filmKey={l.key} minutes={state.session_minutes} onStudy={study} onClose={onClose} />;
+  if (l.kind === "film") return <FilmLayer key={l.key} filmKey={l.key} state={state} onStudy={study} onClose={onClose} />;
   return (
     <TopicLayer
       key={l.moduleKey}

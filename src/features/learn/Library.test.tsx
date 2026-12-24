@@ -35,9 +35,25 @@ describe("Library", () => {
     await user.clear(screen.getByRole("searchbox"));
     await user.click(button("Retórica"));
     await user.selectOptions(screen.getByRole("combobox", { name: "Qué sabes de ellas" }), "Las recuerdas");
-    await user.click(screen.getByRole("checkbox", { name: "Creadas por ti" }));
+    await user.selectOptions(screen.getByRole("combobox", { name: "De dónde vienen" }), "Creadas por ti");
     expect(await screen.findByText("Ninguna tarjeta con esa búsqueda.")).toBeInTheDocument();
     expect(backend.callsTo("learn_search_cards").at(-1)!.args.query).toMatchObject({ domainIds: ["rhetoric"], own: true, text: null, statuses: ["retrieved", "applied", "consolidating", "consolidated"] });
+  });
+
+  it("tells the archived ones apart, also when all of them are", async () => {
+    const { user, learn, backend } = await open();
+    const [first, ...rest] = learn.state.hits;
+    first!.archivedAt = "2026-12-01T10:00:00Z";
+    await user.click(screen.getByRole("checkbox", { name: "Archivadas" }));
+    expect(await screen.findByText("1 tarjeta")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: new RegExp(`^${first!.title}.*Archivada`) })).toBeInTheDocument();
+    for (const h of rest) h.archivedAt = "2026-12-01T10:00:00Z";
+    await user.click(screen.getByRole("checkbox", { name: "Archivadas" }));
+    expect(await screen.findByText("Todas tus tarjetas están archivadas")).toBeInTheDocument();
+    await user.click(button("Ver las archivadas"));
+    expect(await screen.findByText(`${rest.length + 1} tarjetas`)).toBeInTheDocument();
+    await user.selectOptions(screen.getByRole("combobox", { name: "De dónde vienen" }), "De la app");
+    await waitFor(() => expect(backend.callsTo("learn_search_cards").at(-1)!.args.query).toMatchObject({ own: false, onlyArchived: true }));
   });
 
   it("reads more cards page by page", async () => {
@@ -117,7 +133,17 @@ describe("Card", () => {
     expect(within(known).getByText("Recordarla sin mirar").closest("li")).toHaveTextContent("✓ Sí");
     expect(within(known).getByText("Usarla").closest("li")).toHaveTextContent("Todavía no");
     await user.click(within(known).getByText(/^Se basa en/));
-    expect(within(known).getAllByText(/^Recordada, (acierto|a medias), /).length).toBeGreaterThan(0);
+    expect(within(known).getAllByText(/^Preguntada, (acierto|a medias), /).length).toBeGreaterThan(0);
+  });
+
+  it("recognising it is not remembering it", async () => {
+    const detail = structuredClone(SAMPLE.cards.find((c) => c.card.content.title === "Código de Hammurabi")!);
+    detail.milestones.find((m) => m.key === "recalled")!.reached = false;
+    await open("Código de Hammurabi", { learn_get_card: () => detail });
+    const known = await screen.findByRole("region", { name: "Qué sabes de ella" });
+    expect(within(known).getByRole("status")).toHaveTextContent(/^La reconoces\. Te falta recordarla sin mirar\./);
+    expect(within(known).getByText("Reconocerla").closest("li")).toHaveTextContent("✓ Sí");
+    expect(within(known).getByText("Recordarla sin mirar").closest("li")).toHaveTextContent("Todavía no");
   });
 
   it("one never studied says so", async () => {
@@ -191,7 +217,7 @@ describe("Documentaries", () => {
   const openFilm = async (key: string, handlers?: Parameters<typeof mockBackend>[1]) => {
     const b = backendOf(handlers);
     const onStudy = vi.fn();
-    render(<FilmLayer filmKey={key} minutes={12} onStudy={onStudy} onClose={vi.fn()} />);
+    render(<FilmLayer filmKey={key} state={LEARN_READY} onStudy={onStudy} onClose={vi.fn()} />);
     await screen.findByRole("dialog", { name: FILMS.find((f) => f.key === key)!.title });
     return { ...b, onStudy };
   };
@@ -206,6 +232,8 @@ describe("Documentaries", () => {
     await user.type(screen.getByRole("searchbox", { name: "Buscar un documental" }), "neandertales");
     await user.selectOptions(screen.getByRole("combobox", { name: "Duración" }), "De 30 a 60 min");
     await user.click(button(/^Los neandertales.*42 min, documental/));
+    await user.click(button("Todo"));
+    expect(button(/^Los neandertales.*Historia, 42 min, documental/)).toBeInTheDocument();
     expect(onOpenFilm).toHaveBeenCalledWith("neandertales-dw");
     expect(document.querySelector("iframe, img, video")).toBeNull();
     expect(backend.callsTo("learn_get_documentary_player")).toHaveLength(0);
@@ -218,6 +246,8 @@ describe("Documentaries", () => {
     await user.click(button(/^Ver «Los neandertales/));
     expect(await screen.findByTitle(/Los neandertales/)).toHaveAttribute("src", "http://127.0.0.1:4000/v/abc");
     expect(backend.callsTo("learn_get_documentary_player")[0]!.args).toEqual({ key: "neandertales-dw" });
+    // What it is about, before it is seen.
+    expect(screen.getByRole("dialog")).toHaveTextContent(/Historia.*Va con el tema «.*Prehistoria/);
     await user.click(button("Abrir en el navegador"));
     expect(backend.callsTo("learn_open_documentary_page")[0]!.args).toEqual({ key: "neandertales-dw", page: "watch" });
     await user.click(button("Ya lo he visto"));
@@ -234,6 +264,25 @@ describe("Documentaries", () => {
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent("Parece que no hay conexión a internet.");
     expect(within(alert).getByRole("button", { name: "Abrir en el navegador" })).toBeInTheDocument();
+  });
+
+  it("says that the player failed and offers the browser", async () => {
+    const { user } = await openFilm("neandertales-dw", {
+      learn_get_documentary_player: () => {
+        throw { kind: "storage", field: null, message: "No se ha podido preparar el vídeo." };
+      },
+    });
+    await user.click(await screen.findByRole("button", { name: /^Ver «Los neandertales/ }));
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("No se ha podido preparar el vídeo.");
+    expect(within(alert).getByRole("button", { name: "Abrir en el navegador" })).toBeInTheDocument();
+  });
+
+  it("of a domain that is not studied, says where it is added", async () => {
+    const { user } = await openFilm("neandertales-dw", { learn_get_path: () => ({ ...SAMPLE.path, domains: SAMPLE.path.domains.filter((d) => d.domainId !== "history") }) });
+    expect(await screen.findByText("Es de Historia, que ahora no estudias. Se añade en Ajustes, Aprender.")).toBeInTheDocument();
+    await user.click(button("Ya lo he visto"));
+    expect(screen.queryByRole("button", { name: /^Estudiar «/ })).not.toBeInTheDocument();
   });
 
   it("with the videos of the internet off it does not offer to watch it", async () => {

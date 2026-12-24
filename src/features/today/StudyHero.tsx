@@ -9,7 +9,7 @@ import { hourText } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
 import { domainLook, sizeText, topicWord } from "../learn/labels";
 import type { StudyTarget } from "../learn/session/SessionLayer";
-import { Sizes } from "../learn/Sizes";
+import { LONGEST, Sizes } from "../learn/Sizes";
 
 /** Domain of a block, or the one Aprender proposes. */
 export const studyDomain = (plan: Today, block?: StudyBlock) =>
@@ -26,8 +26,11 @@ export function StudyHero(props: {
   onChanged: () => void;
 }) {
   const { plan, block } = props;
-  const d = studyDomain(plan, block);
-  const [minutes, setMinutes] = useState(block?.duration_min ?? plan.defaultMinutes);
+  /** The user may prefer another domain to the proposed one. */
+  const [other, setOther] = useState<string>();
+  const d = plan.domains.find((x) => !block && x.domainId === other) ?? studyDomain(plan, block);
+  // A longer block is studied in several sessions.
+  const [minutes, setMinutes] = useState(Math.min(LONGEST, block?.duration_min ?? plan.defaultMinutes));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const pending = !block || block.status === "pending";
@@ -56,6 +59,15 @@ export function StudyHero(props: {
           {pending && <p className="lead">{[d?.moduleTitle, brings || `${minutes} minutos`].filter(Boolean).join(", ")}</p>}
         </div>
         <div className="stack">
+          {!block && plan.domains.length > 1 && (
+            <div className="sizes" role="group" aria-label="Qué estudiar">
+              {plan.domains.map((x) => (
+                <button key={x.domainId} type="button" aria-pressed={x === d} onClick={() => setOther(x.domainId)}>
+                  {x.name}
+                </button>
+              ))}
+            </div>
+          )}
           {pending && domainId && <Sizes value={minutes} onChange={setMinutes} />}
           <div className="row">
             {pending && domainId && (

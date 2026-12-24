@@ -9,6 +9,7 @@ import { formatNumber } from "../../shared/units";
 import { useLoad } from "../../shared/useLoad";
 import { countOf, domainLook } from "./labels";
 import { Seg } from "./Seg";
+import { Sizes } from "./Sizes";
 import type { StudyTarget } from "./session/SessionLayer";
 import { useRefresh } from "./useRefresh";
 
@@ -88,6 +89,7 @@ export function PathScreen(props: Props) {
 
 function Topics({ domain: d, ...props }: Props & { domain: DomainPath }) {
   const next = d.modules.find((m) => m.key === d.next?.key);
+  const [minutes, setMinutes] = useState(props.state.session_minutes);
   if (d.modules.length === 0)
     return (
       <EmptyState title={`${d.name} es tuyo`} action={{ label: "Ir a la Biblioteca", onClick: props.onOpenLibrary }}>
@@ -106,13 +108,16 @@ function Topics({ domain: d, ...props }: Props & { domain: DomainPath }) {
             </p>
             <h2 className="big">{next.title}</h2>
           </div>
-          <div className="row">
-            <button type="button" className="btn btn-on btn-xl" onClick={() => props.onStudy({ kind: "session", domainId: d.domainId, moduleKey: next.key, minutes: props.state.session_minutes })}>
-              Estudiar
-            </button>
-            <button type="button" className="btn btn-outline" onClick={() => props.onOpenTopic(d.domainId, next.key)}>
-              Ver el tema
-            </button>
+          <div className="stack">
+            <Sizes value={minutes} onChange={setMinutes} />
+            <div className="row">
+              <button type="button" className="btn btn-on btn-xl" onClick={() => props.onStudy({ kind: "session", domainId: d.domainId, moduleKey: next.key, minutes })}>
+                Estudiar
+              </button>
+              <button type="button" className="btn btn-outline" onClick={() => props.onOpenTopic(d.domainId, next.key)}>
+                Ver el tema
+              </button>
+            </div>
           </div>
         </section>
       ) : (
@@ -121,9 +126,14 @@ function Topics({ domain: d, ...props }: Props & { domain: DomainPath }) {
             <p>Has empezado todos los temas</p>
             <h2 className="big">Ahora toca que no se olviden</h2>
           </div>
-          <button type="button" className="btn btn-on btn-xl" onClick={() => props.onStudy({ kind: "session", domainId: d.domainId, minutes: props.state.session_minutes })}>
-            Repasar
-          </button>
+          <div className="stack">
+            <Sizes value={minutes} onChange={setMinutes} />
+            <div className="row">
+              <button type="button" className="btn btn-on btn-xl" onClick={() => props.onStudy({ kind: "session", domainId: d.domainId, minutes })}>
+                Repasar
+              </button>
+            </div>
+          </div>
         </section>
       )}
       {blocks(d.modules).map((b) => (

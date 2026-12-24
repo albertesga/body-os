@@ -14,8 +14,6 @@ export interface Answer {
   missed?: number[];
   /** What a practice attempt saves besides the outcome. */
   attempt?: Partial<AttemptAnswer>;
-  /** Accepted by the check as a slight typo: the user can say that it was not that. */
-  typo?: boolean;
   /** Verdict line, when it is not the usual one. */
   headline?: string;
 }

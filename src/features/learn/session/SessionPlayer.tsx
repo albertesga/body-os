@@ -17,6 +17,8 @@ import { useRecorder, type Answer } from "./useRecorder";
 
 /** The user already compared with the answer: no verdict afterwards. */
 const SELF_JUDGED: Step["format"][] = ["recall", "say", "speak", "minute", "punchlines", "sentence"];
+/** Reviews answered without seeing the answer: choosing it or ordering facts is not recalling. */
+const RECALLED: Step["format"][] = ["recall", "gap"];
 
 const VIEWS: Partial<Record<Step["format"], ComponentType<StepProps>>> = {
   before: BeforeStep,
@@ -78,24 +80,30 @@ export function SessionPlayer(props: { run: Run; againBusy: boolean; againError?
       setEndError(errorMessage(e));
     }
   };
-  const go = (next: number) => {
+  const go = (next: number, list = steps) => {
     stopSpeaking();
     setVerdict(undefined);
     shownAt.current = new Date();
     setAt(next);
-    if (next >= steps.length) void close(true);
+    if (next >= list.length) void close(true);
+  };
+  /** Whether the first answer to a step says something at the end. */
+  const counts = (s: Step) => !repeated && s.phase !== "use" && (run.kind !== "review" || RECALLED.includes(s.format));
+  const missedAgain = (s: Step) => {
+    const list = withRepeat(steps, at);
+    // On a board the missed pair is tried again right there, and a round of timelines can be
+    // repeated whole.
+    const again = !repeated && s.phase !== "use" && (s.format === "timeline" ? run.kind !== "round" : s.format !== "match");
+    if (again) setSteps(list);
+    return again ? list : steps;
   };
   const answer = (a: Answer) => {
     if (!step || verdict) return;
     recorder.save(step, a, shownAt.current);
-    if (!repeated && step.phase !== "use") {
-      setScore((s) => ({ right: s.right + (a.ok ? 1 : 0), total: s.total + 1 }));
-      // On a board the missed pair is tried again right there, and a round of timelines can be
-      // repeated whole.
-      const again = step.format === "timeline" ? run.kind !== "round" : step.format !== "match";
-      if (!a.ok && again) setSteps((s) => withRepeat(s, at));
-    }
-    if (SELF_JUDGED.includes(step.format)) go(at + 1);
+    // "A medias" does not come back, and it is not said to be recalled either.
+    if (counts(step)) setScore((s) => ({ right: s.right + (a.ok && a.rating === 3 ? 1 : 0), total: s.total + 1 }));
+    const list = a.ok ? steps : missedAgain(step);
+    if (SELF_JUDGED.includes(step.format)) go(at + 1, list);
     else setVerdict(a);
   };
   /** The answer was valid although the check did not recognise it. */
@@ -103,17 +111,15 @@ export function SessionPlayer(props: { run: Run; againBusy: boolean; againError?
     if (!step) return;
     recorder.correct(step.id, 3);
     setSteps((s) => s.filter((x) => x.id !== `${step.id}-again`));
-    if (!repeated) setScore((s) => ({ ...s, right: s.right + 1 }));
+    if (counts(step)) setScore((s) => ({ ...s, right: s.right + 1 }));
     setVerdict({ ok: true, rating: 3, headline: "Anotada como válida" });
   };
-  /** The check forgave a typo, but the user had written something else. */
+  /** The check took it for good, but the user had written or meant something else. */
   const reject = () => {
     if (!step) return;
     recorder.correct(step.id, 1);
-    if (!repeated) {
-      setSteps((s) => withRepeat(s, at));
-      setScore((s) => ({ ...s, right: s.right - 1 }));
-    }
+    missedAgain(step);
+    if (counts(step)) setScore((s) => ({ ...s, right: s.right - 1 }));
     setVerdict({ ok: false, rating: 1, headline: "Anotada como fallo" });
   };
   const leave = async () => {
@@ -173,7 +179,7 @@ export function SessionPlayer(props: { run: Run; againBusy: boolean; againError?
                 willRepeat={willRepeat}
                 onNext={() => go(at + 1)}
                 onAccept={!repeated && !verdict.ok && step.accepted.length > 0 && verdict.text ? accept : undefined}
-                onReject={verdict.typo ? reject : undefined}
+                onReject={!repeated && verdict.ok && View === WriteStep ? reject : undefined}
                 onHard={
                   verdict.ok && verdict.rating === 3 && step.phase === "recall" && step.record.kind === "review"
                     ? () => {

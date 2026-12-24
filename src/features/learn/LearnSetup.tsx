@@ -6,7 +6,7 @@ import type { LearnState } from "../../ipc/bindings/LearnState";
 import type { StudySettings } from "../../ipc/bindings/learn/StudySettings";
 import { ProfileFields, profileErrors } from "./ProfileFields";
 
-const NOTHING: StudySettings = { domains: [], englishLevel: null, dailyMinutes: 15, studyDays: [0, 1, 2, 3, 4] };
+const NOTHING: StudySettings = { domains: [], englishLevel: null, dailyMinutes: 15, studyDays: [0, 1, 2, 3, 4], sessionMax: 45, timeSlot: null };
 
 export function LearnSetup(props: { state: LearnState; onDone: (next: LearnState, adopted: boolean) => void }) {
   const { state } = props;

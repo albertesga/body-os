@@ -44,7 +44,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("Session", () => {
   it("goes from a new card to the summary, saving each answer as it is given", async () => {
     const translate = stepsOf("translate")[0]!;
-    const { user, backend, learn, onExit } = await setup([cardStep(), translate], { note: "Hoy sin tarjetas nuevas: primero, los repasos atrasados." });
+    const { user, backend, learn, onExit } = await setup([cardStep(), translate], { note: "Hoy sin tarjetas nuevas: con los repasos que tocan ya hay bastante." });
     expect(screen.getByRole("heading", { level: 1, name: "Tarjeta nueva" })).toHaveFocus();
     expect(screen.getByText(/Hoy sin tarjetas nuevas/)).toBeInTheDocument();
     expect(screen.getByText("1 de 2")).toBeInTheDocument();
@@ -92,6 +92,18 @@ describe("Session", () => {
     await waitFor(() => expect(backend.callsTo("learn_correct_review")[0]!.args).toEqual({ reviewId: 1, rating: 1 }));
     await next(user);
     expect(screen.getByText("2 de 2")).toBeInTheDocument();
+  });
+
+  it("lets the user reject an answer that the check took for good", async () => {
+    const { user, backend } = await setup([stepsOf("translate")[0]!]);
+    await user.type(screen.getByRole("textbox"), "Encantado de conocerte{Enter}");
+    await user.click(await screen.findByRole("button", { name: "No era eso" }));
+    await waitFor(() => expect(backend.callsTo("learn_correct_review")[0]!.args).toEqual({ reviewId: 1, rating: 1 }));
+    await next(user);
+    // The repeat is only practice: there is nothing to correct.
+    await user.type(screen.getByRole("textbox"), "Encantado de conocerte{Enter}");
+    await screen.findByText(/Correcto/);
+    expect(screen.queryByRole("button", { name: "No era eso" })).not.toBeInTheDocument();
   });
 
   it("takes as valid an answer that the card does not have", async () => {
@@ -258,6 +270,20 @@ describe("Open exercises", () => {
     expect(backend.callsTo("learn_record_review")[0]!.args.input).toMatchObject({ rating: 2 });
   });
 
+  it("recall: the last question also comes back before the end", async () => {
+    const s = SAMPLE.lessons.find((l) => l.domainId === "history")!.steps.find((x) => x.format === "recall")!;
+    const { user, backend } = await setup([s]);
+    await user.click(button("Ver la respuesta"));
+    await user.click(button("No me salió"));
+    expect(screen.getByText("2 de 2")).toBeInTheDocument();
+    expect(backend.callsTo("learn_finish_session")).toHaveLength(0);
+    await user.click(button("Ver la respuesta"));
+    await user.click(button("Me salió"));
+    await screen.findByRole("heading", { name: "Has recordado 0 de 1 sin mirar" });
+    expect(backend.callsTo("learn_finish_session")).toHaveLength(1);
+    expect(backend.callsTo("learn_record_review")).toHaveLength(1);
+  });
+
   it("say: is spoken from the translation, then compared", async () => {
     const s = stepsOf("say")[0]!;
     const { user } = await setup([s]);
@@ -357,6 +383,19 @@ describe("Reviews of the day", () => {
     expect(await screen.findByRole("heading", { name: `Has recordado ${n} de ${n} sin mirar` })).toBeInTheDocument();
     expect(backend.callsTo("learn_record_review")).toHaveLength(n);
     expect(backend.callsTo("learn_record_review")[0]!.args.input).toMatchObject({ origin: "review", focusSessionId: null });
+  });
+
+  it("only says recalled of what was answered without looking, and right", async () => {
+    const [a, b, c] = structuredClone(SAMPLE.queue.items);
+    Object.assign(a!.prompt, { questionType: "multiple_choice", options: [a!.prompt.answer, "Otra cosa"] });
+    const { user } = await setup([], { target: { kind: "review" }, handlers: { learn_get_review_queue: () => ({ ...SAMPLE.queue, items: [a, b, c] }) } });
+    await user.click(choose(a!.prompt.answer));
+    await next(user);
+    await user.click(button("Ver la respuesta"));
+    await user.click(button("A medias"));
+    await user.click(button("Ver la respuesta"));
+    await user.click(button("Me salió"));
+    expect(await screen.findByRole("heading", { name: "Has recordado 1 de 2 sin mirar" })).toBeInTheDocument();
   });
 
   it("keeps the kind of each question", () => {

@@ -17,6 +17,16 @@ export const cardLang = (domainId: string) => (domainId === "english" ? "en" : u
 
 export const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
 export const DAILY_MINUTES = [5, 10, 15, 20, 30];
+/** Longest study session of the week. */
+export const SESSION_MAX = [30, 45, 60, 90];
+/** Part of the day where the week looks first for room. */
+export const TIME_SLOTS = [
+  { id: null, label: "Me da igual" },
+  { id: "morning", label: "Por la mañana" },
+  { id: "midday", label: "A mediodía" },
+  { id: "afternoon", label: "Por la tarde" },
+  { id: "night", label: "Por la noche" },
+];
 export const WEEKDAYS = [
   { short: "lun", label: "Lunes" },
   { short: "mar", label: "Martes" },

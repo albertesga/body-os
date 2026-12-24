@@ -1,6 +1,8 @@
 import { useState } from "react";
 
 const SIZES = [5, 12, 20];
+/** Longest guided session, in minutes. */
+export const LONGEST = 60;
 
 /** How long the session lasts. One planned with another length keeps it as one more option. */
 export function Sizes(props: { value: number; onChange: (minutes: number) => void }) {

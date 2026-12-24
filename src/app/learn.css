@@ -178,8 +178,8 @@ textarea.ans { padding: 14px 18px; border-width: 2px; font-size: 1.15rem; line-h
 .sizes { display: flex; gap: 3px; }
 .sizes button { min-width: 74px; white-space: nowrap; min-height: 48px; border: 0; border-radius: 0; padding: 0 14px; background: var(--bg-elev-2); font-weight: 750; }
 .sizes button[aria-pressed="true"] { background: var(--text); color: #ffffff; }
-.hero .sizes button { background: color-mix(in srgb, var(--on) 18%, transparent); color: inherit; }
-.hero .sizes button[aria-pressed="true"] { background: var(--on); color: var(--z); }
+.hero .sizes button, .next .sizes button { background: color-mix(in srgb, var(--on) 18%, transparent); color: inherit; }
+.hero .sizes button[aria-pressed="true"], .next .sizes button[aria-pressed="true"] { background: var(--on); color: var(--z); }
 
 /* Practicar */
 .due { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 28px; margin-bottom: 40px; padding: 26px clamp(22px, 3vw, 40px); background: var(--text); color: #ffffff; }

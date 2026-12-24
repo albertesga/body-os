@@ -72,6 +72,6 @@ export function StudyEnd(props: Omit<EndProps, "againLabel"> & { summary?: Lesso
 /** End of a single exercise or of the reviews of the day. */
 export function RoundEnd(props: Omit<EndProps, "againLabel"> & { review: boolean; title: string; score: { right: number; total: number } }) {
   const { review, title, score, ...rest } = props;
-  if (review) return <End {...rest} title={`Has recordado ${score.right} de ${score.total} sin mirar`} lines={["Cada pregunta ya tiene su próxima fecha."]} againLabel="Ver si quedan más" />;
+  if (review) return <End {...rest} title={score.total === 0 ? "Repasos hechos" : `Has recordado ${score.right} de ${score.total} sin mirar`} lines={["Cada pregunta ya tiene su próxima fecha."]} againLabel="Ver si quedan más" />;
   return <End {...rest} title={score.total === 0 ? "Práctica guardada" : `${score.right} de ${score.total} a la primera`} lines={[title]} againLabel="Otra ronda" />;
 }

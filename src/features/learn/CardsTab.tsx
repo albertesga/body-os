@@ -11,11 +11,11 @@ import { cardLang, domainLook, STATUS, STATUS_FILTERS, whenLabel } from "./label
 const PAGE = 60;
 const ALL: SearchQuery = {
   text: null, domainIds: [], cardTypeIds: [], statuses: [], tags: [], topicId: null, collectionId: null, createdFrom: null, createdTo: null, sourceKinds: [],
-  reviewFrom: null, reviewTo: null, overdueBefore: null, favoritesOnly: false, own: null, includeArchived: false, sort: "title", limit: PAGE, offset: 0,
+  reviewFrom: null, reviewTo: null, overdueBefore: null, favoritesOnly: false, own: null, includeArchived: false, onlyArchived: false, sort: "title", limit: PAGE, offset: 0,
 };
 
-type Filters = { text: string; domain: string; status: string; favorites: boolean; own: boolean; archived: boolean };
-const NONE: Filters = { text: "", domain: "", status: "", favorites: false, own: false, archived: false };
+type Filters = { text: string; domain: string; status: string; favorites: boolean; origin: "" | "own" | "app"; archived: boolean };
+const NONE: Filters = { text: "", domain: "", status: "", favorites: false, origin: "", archived: false };
 
 function queryOf(f: Filters, offset: number): SearchQuery {
   const text = f.text.trim();
@@ -25,8 +25,8 @@ function queryOf(f: Filters, offset: number): SearchQuery {
     domainIds: f.domain ? [f.domain] : [],
     statuses: STATUS_FILTERS.find((s) => s.id === f.status)?.statuses ?? [],
     favoritesOnly: f.favorites,
-    own: f.own ? true : null,
-    includeArchived: f.archived,
+    own: f.origin ? f.origin === "own" : null,
+    onlyArchived: f.archived,
     sort: text ? "relevance" : "title",
     offset,
   };
@@ -73,8 +73,8 @@ export function CardsTab(props: { state: LearnState; refresh: number; onOpenCard
   const chosen = props.state.settings?.domains ?? [];
   const domains = props.state.domains.filter((d) => chosen.includes(d.id));
   const filtering = Object.values(f).some(Boolean);
-  if (found && found.total === 0 && !filtering) return <NoCards onOpenTopic={props.onOpenTopic} />;
-  const check = (key: "favorites" | "own" | "archived", label: string) => (
+  if (found && found.total === 0 && !filtering) return <NoCards onOpenTopic={props.onOpenTopic} onArchived={() => change({ archived: true })} />;
+  const check = (key: "favorites" | "archived", label: string) => (
     <label className="wk-check">
       <input type="checkbox" checked={f[key]} onChange={(e) => change({ [key]: e.target.checked })} />
       {label}
@@ -104,9 +104,13 @@ export function CardsTab(props: { state: LearnState; refresh: number; onOpenCard
             </option>
           ))}
         </select>
+        <select aria-label="De dónde vienen" value={f.origin} onChange={(e) => change({ origin: e.target.value as Filters["origin"] })}>
+          <option value="">Tuyas y de la app</option>
+          <option value="own">Creadas por ti</option>
+          <option value="app">De la app</option>
+        </select>
         {check("favorites", "Favoritas")}
-        {check("own", "Creadas por ti")}
-        {check("archived", "Ver también las archivadas")}
+        {check("archived", "Archivadas")}
       </div>
       {error && (
         <p className="banner banner-error" role="alert">
@@ -144,9 +148,18 @@ export function CardsTab(props: { state: LearnState; refresh: number; onOpenCard
   );
 }
 
-function NoCards(props: { onOpenTopic: (domainId: string, moduleKey: string) => void }) {
+const archived = () => api.searchCards({ ...ALL, onlyArchived: true, limit: 1 });
+
+function NoCards(props: { onOpenTopic: (domainId: string, moduleKey: string) => void; onArchived: () => void }) {
   const path = useLoad(api.getLearnPath);
+  const old = useLoad(archived);
   const d = path.data?.domains.find((x) => x.next);
+  if (old.data && old.data.total > 0)
+    return (
+      <EmptyState title="Todas tus tarjetas están archivadas" action={{ label: "Ver las archivadas", onClick: props.onArchived }}>
+        No salen en las sesiones ni en los repasos. Puedes recuperar las que quieras desde su ficha.
+      </EmptyState>
+    );
   return (
     <EmptyState title="Todavía no hay tarjetas" action={d?.next ? { label: `Empezar por «${d.next.title}»`, onClick: () => props.onOpenTopic(d.domainId, d.next!.key) } : undefined}>
       Una tarjeta es una idea para recordar: una expresión, un hecho o una técnica, con su explicación y un ejemplo. Llegan solas al estudiar un tema, y también puedes crear las tuyas.

@@ -60,7 +60,7 @@ export const LEARN_NEEDS_SETUP: LearnState = { status: "needs_setup", message: n
 export const LEARN_READY: LearnState = {
   ...LEARN_NEEDS_SETUP,
   status: "ready",
-  settings: { domains: DOMAINS.map((d) => d.id), englishLevel: "B1", dailyMinutes: 15, studyDays: [0, 1, 2, 3, 4] },
+  settings: { domains: DOMAINS.map((d) => d.id), englishLevel: "B1", dailyMinutes: 15, studyDays: [0, 1, 2, 3, 4], sessionMax: 45, timeSlot: null },
 };
 export const NO_STUDY: WeekStudy = { status: "off", blocks: [], session_max_min: 60 };
 
@@ -168,7 +168,17 @@ export function mockLearnState(o: LearnOptions = {}) {
       }
       return { created, linked: 0 };
     },
-    learn_get_today: () => ({ plan: { ...SAMPLE.today.plan, ...o.plan }, blocks: weekStudy(today).blocks.filter((b) => b.date === today) }),
+    learn_get_today: () => {
+      const plan = { ...SAMPLE.today.plan, ...o.plan };
+      const { blocks } = weekStudy(today);
+      const todays = blocks.filter((b) => b.date === today);
+      // A planned length says what it brings too; here, what the usual one brings.
+      const domains = plan.domains.map((d) => {
+        const planned = todays.filter((b) => b.domain_id === d.domainId && !d.sizes.some((s) => s.minutes === b.duration_min));
+        return { ...d, sizes: [...d.sizes, ...planned.map((b) => ({ ...d.sizes[1]!, minutes: Math.min(60, b.duration_min) }))] };
+      });
+      return { plan: { ...plan, domains }, blocks: todays };
+    },
     learn_start_session: (a) => {
       const input = a.input as { domainId: string; minutes: number };
       const run = SAMPLE.lessons.find((l) => l.domainId === input.domainId) ?? SAMPLE.lessons[0]!;
@@ -180,7 +190,7 @@ export function mockLearnState(o: LearnOptions = {}) {
       if (block && input.completed) block.status = "done";
       const rated = state.reviews.length;
       return {
-        minutes: 12, asked: rated, recalled: state.reviews.filter((r) => r.rating > 1).length, newAsked: 0, newRecalled: 0, newCards: ["Excuse me", "No worries"],
+        minutes: 12, asked: rated, recalled: state.reviews.filter((r) => r.rating === 3).length, newAsked: 0, newRecalled: 0, newCards: ["Excuse me", "No worries"],
         nextReview: { title: "Nice to meet you", dueAt: "2026-12-13T08:00:00Z" }, goal: null,
       };
     },
@@ -213,7 +223,7 @@ export function mockLearnState(o: LearnOptions = {}) {
       const text = q.text ? plain(q.text) : "";
       const found = state.hits.filter(
         (h) =>
-          (q.includeArchived || !h.archivedAt) &&
+          (q.onlyArchived ? !!h.archivedAt : q.includeArchived || !h.archivedAt) &&
           (!text || plain(`${h.title} ${h.shortDefinition}`).includes(text)) &&
           (q.domainIds.length === 0 || q.domainIds.includes(h.domainId)) &&
           (q.statuses.length === 0 || q.statuses.includes(h.status)) &&

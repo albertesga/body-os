@@ -2,7 +2,7 @@
 import { useId, type ReactNode } from "react";
 import type { LearnDomain } from "../../ipc/bindings/LearnDomain";
 import type { StudySettings } from "../../ipc/bindings/learn/StudySettings";
-import { DAILY_MINUTES, domainLook, LEVELS, WEEKDAYS } from "./labels";
+import { DAILY_MINUTES, domainLook, LEVELS, SESSION_MAX, TIME_SLOTS, WEEKDAYS } from "./labels";
 
 export type ProfileErrors = { domains?: string; level?: string; days?: string };
 
@@ -37,11 +37,13 @@ function Ask(props: { title: string; error?: string; hint?: string; children: Re
   );
 }
 
-export function ProfileFields(props: { domains: LearnDomain[]; value: StudySettings; errors?: ProfileErrors | null; onChange: (next: StudySettings) => void }) {
+const withOwn = (list: number[], own: number) => (list.includes(own) ? list : [...list, own].sort((a, b) => a - b));
+
+/** `more` adds what the setup leaves for Settings. */
+export function ProfileFields(props: { domains: LearnDomain[]; value: StudySettings; errors?: ProfileErrors | null; more?: boolean; onChange: (next: StudySettings) => void }) {
   const { value: v, errors, onChange } = props;
   const toggleDomain = (id: string) => onChange({ ...v, domains: v.domains.includes(id) ? v.domains.filter((d) => d !== id) : [...v.domains, id] });
   const toggleDay = (day: number) => onChange({ ...v, studyDays: v.studyDays.includes(day) ? v.studyDays.filter((d) => d !== day) : [...v.studyDays, day].sort((a, b) => a - b) });
-  const minutes = DAILY_MINUTES.includes(v.dailyMinutes) ? DAILY_MINUTES : [...DAILY_MINUTES, v.dailyMinutes].sort((a, b) => a - b);
   return (
     <>
       <Ask title="Elige en orden de preferencia" error={errors?.domains} hint={v.domains.length > 1 ? "Para cambiar el orden, quita uno y vuelve a elegirlo: pasa al final." : undefined}>
@@ -70,7 +72,7 @@ export function ProfileFields(props: { domains: LearnDomain[]; value: StudySetti
       )}
       <Ask title="¿Cuánto tiempo al día?">
         <div className="picks-row">
-          {minutes.map((m) => (
+          {withOwn(DAILY_MINUTES, v.dailyMinutes).map((m) => (
             <button key={m} type="button" aria-pressed={v.dailyMinutes === m} onClick={() => onChange({ ...v, dailyMinutes: m })}>
               {m} min
             </button>
@@ -86,6 +88,28 @@ export function ProfileFields(props: { domains: LearnDomain[]; value: StudySetti
           ))}
         </div>
       </Ask>
+      {props.more && (
+        <>
+          <Ask title="¿Cuándo prefieres estudiar?" hint="Al proponer la semana se busca hueco ahí primero.">
+            <div className="picks-row">
+              {TIME_SLOTS.map((t) => (
+                <button key={t.label} type="button" aria-pressed={v.timeSlot === t.id} onClick={() => onChange({ ...v, timeSlot: t.id })}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </Ask>
+          <Ask title="¿Cuánto puede durar una sesión, como mucho?">
+            <div className="picks-row">
+              {withOwn(SESSION_MAX, v.sessionMax).map((m) => (
+                <button key={m} type="button" aria-label={`${m} min como mucho`} aria-pressed={v.sessionMax === m} onClick={() => onChange({ ...v, sessionMax: m })}>
+                  {m} min
+                </button>
+              ))}
+            </div>
+          </Ask>
+        </>
+      )}
     </>
   );
 }

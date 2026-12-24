@@ -21,9 +21,11 @@ describe("Settings of Aprender", () => {
     expect(within(form).getByRole("button", { name: "Inglés, preferencia 1" })).toHaveAttribute("aria-pressed", "true");
     await user.click(within(form).getByRole("button", { name: "Inglés, preferencia 1" }));
     await user.click(within(form).getByRole("button", { name: "30 min" }));
+    await user.click(within(form).getByRole("button", { name: "Por la mañana" }));
+    await user.click(within(form).getByRole("button", { name: "60 min como mucho" }));
     await user.click(within(form).getByRole("button", { name: "Guardar cambios" }));
     expect(await within(form).findByRole("status")).toHaveTextContent("Cambios guardados.");
-    expect(learn.state.learn.settings).toEqual({ domains: ["history", "rhetoric", "humor"], englishLevel: "B1", dailyMinutes: 30, studyDays: [0, 1, 2, 3, 4] });
+    expect(learn.state.learn.settings).toEqual({ domains: ["history", "rhetoric", "humor"], englishLevel: "B1", dailyMinutes: 30, studyDays: [0, 1, 2, 3, 4], sessionMax: 60, timeSlot: "morning" });
   });
 
   it("does not save without a day", async () => {

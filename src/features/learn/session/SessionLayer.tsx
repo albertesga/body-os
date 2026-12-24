@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "../../../ipc/api";
 import { Layer } from "../../../shared/Layer";
 import { FORMATS } from "../formats";
+import { LONGEST } from "../Sizes";
 import { SessionPlayer, type Run } from "./SessionPlayer";
 import { useCanSpeak } from "./speech";
 import { reviewStep } from "./steps";
@@ -19,7 +20,7 @@ const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
 async function compose(t: StudyTarget, audio: boolean): Promise<Run> {
   if (t.kind === "session") {
-    const r = await api.startStudy({ domainId: t.domainId, moduleKey: t.moduleKey ?? null, minutes: t.minutes, seed: newSeed(), audio });
+    const r = await api.startStudy({ domainId: t.domainId, moduleKey: t.moduleKey ?? null, minutes: Math.min(LONGEST, t.minutes), seed: newSeed(), audio });
     return { kind: "session", title: r.title, domainId: r.domainId, steps: r.steps, sessionId: r.sessionId, blockId: t.blockId, note: r.note };
   }
   if (t.kind === "round") {

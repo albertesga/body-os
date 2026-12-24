@@ -1,6 +1,6 @@
 // Sheet of a topic: its cards, its films and one button to study it. Its cards join the
 // library when it is started.
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { api } from "../../ipc/api";
 import { Layer } from "../../shared/Layer";
 import { useLoad } from "../../shared/useLoad";
@@ -8,6 +8,7 @@ import { cardLang, domainLook, lengthText, DOCUMENTARY } from "./labels";
 import { Seg } from "./Seg";
 import { Big } from "./session/Frame";
 import type { StudyTarget } from "./session/SessionLayer";
+import { Sizes } from "./Sizes";
 
 export function TopicLayer(props: {
   domainId: string;
@@ -21,6 +22,7 @@ export function TopicLayer(props: {
   const { domainId, moduleKey } = props;
   const topic = useLoad(useCallback(() => api.getTopic(domainId, moduleKey), [domainId, moduleKey]));
   const t = topic.data;
+  const [minutes, setMinutes] = useState(props.minutes);
   const lang = cardLang(domainId);
   return (
     <Layer label={t?.title ?? "Tema"} onClose={props.onClose}>
@@ -37,7 +39,8 @@ export function TopicLayer(props: {
             </p>
             <Seg known={t.remembered} of={t.cardCount} />
             {t.description && <p>{t.description}</p>}
-            <button type="button" className="btn-go" onClick={() => props.onStudy({ kind: "session", domainId, moduleKey, minutes: props.minutes })}>
+            <Sizes value={minutes} onChange={setMinutes} />
+            <button type="button" className="btn-go" onClick={() => props.onStudy({ kind: "session", domainId, moduleKey, minutes })}>
               Estudiar este tema
             </button>
             <section>

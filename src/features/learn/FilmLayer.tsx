@@ -4,6 +4,7 @@ import { useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { Documentary } from "../../ipc/bindings/learn/Documentary";
 import type { DocumentaryPage } from "../../ipc/bindings/DocumentaryPage";
+import type { LearnState } from "../../ipc/bindings/LearnState";
 import { Layer } from "../../shared/Layer";
 import { formatNumber } from "../../shared/units";
 import { useLoad } from "../../shared/useLoad";
@@ -12,13 +13,13 @@ import { DOCUMENTARY, domainLook, LANGUAGES, lengthText, longDate } from "./labe
 import { Big } from "./session/Frame";
 import type { StudyTarget } from "./session/SessionLayer";
 
-export function FilmLayer(props: { filmKey: string; minutes: number; onStudy: (t: StudyTarget) => void; onClose: () => void }) {
+export function FilmLayer(props: { filmKey: string; state: LearnState; onStudy: (t: StudyTarget) => void; onClose: () => void }) {
   const catalog = useLoad(api.listDocumentaries);
   const film = catalog.data?.items.find((f) => f.key === props.filmKey);
   return (
     <Layer label={film?.title ?? "Documental"} onClose={props.onClose}>
       {film ? (
-        <Film film={film} checkedOn={catalog.data!.checkedOn} minutes={props.minutes} onStudy={props.onStudy} />
+        <Film film={film} checkedOn={catalog.data!.checkedOn} state={props.state} onStudy={props.onStudy} />
       ) : catalog.data || catalog.error ? (
         <div className="layer-form">
           <p className="banner banner-error" role="alert">
@@ -35,13 +36,14 @@ export function FilmLayer(props: { filmKey: string; minutes: number; onStudy: (t
 /** The local page plays YouTube videos; the rest are seen on their own site. */
 const playsHere = (f: Documentary) => f.watch?.url.startsWith("https://www.youtube.com/watch?v=") ?? false;
 
-function Film({ film: f, checkedOn, minutes, onStudy }: { film: Documentary; checkedOn: string; minutes: number; onStudy: (t: StudyTarget) => void }) {
+function Film({ film: f, checkedOn, state, onStudy }: { film: Documentary; checkedOn: string; state: LearnState; onStudy: (t: StudyTarget) => void }) {
   const online = useOnlineVideos();
   const [player, setPlayer] = useState<string>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [seen, setSeen] = useState(false);
-  const topic = useTopicTitle(f);
+  const topic = useTopicOf(f);
+  const domain = state.domains.find((d) => d.id === f.domainId)?.name ?? "";
 
   const play = async () => {
     if (navigator.onLine === false) return setError("Parece que no hay conexión a internet.");
@@ -97,7 +99,7 @@ function Film({ film: f, checkedOn, minutes, onStudy }: { film: Documentary; che
       <div className="split-info">
         <h1 className={player ? undefined : "sr-only"}>{f.title}</h1>
         <ul className="pills">
-          {[lengthText(f), DOCUMENTARY[f.kind], f.by, f.year, f.watch && LANGUAGES[f.watch.language]].filter(Boolean).map((p) => (
+          {[domain, lengthText(f), DOCUMENTARY[f.kind], f.by, f.year, f.watch && LANGUAGES[f.watch.language]].filter(Boolean).map((p) => (
             <li key={String(p)}>{p}</li>
           ))}
         </ul>
@@ -136,11 +138,13 @@ function Film({ film: f, checkedOn, minutes, onStudy }: { film: Documentary; che
             </ol>
           </section>
         )}
+        {topic.title && <p>Va con el tema «{topic.title}».</p>}
+        {topic.other && <p>Es de {domain}, que ahora no estudias. Se añade en Ajustes, Aprender.</p>}
         {seen ? (
           <>
             <p role="status">Verlo no cuenta como aprendido. Lo que se queda es lo que recuerdes al estudiar el tema.</p>
-            {topic && (
-              <button type="button" className="btn-go" onClick={() => onStudy({ kind: "session", domainId: f.domainId, moduleKey: topic.key, minutes })}>
+            {topic.key && (
+              <button type="button" className="btn-go" onClick={() => onStudy({ kind: "session", domainId: f.domainId, moduleKey: topic.key, minutes: state.session_minutes })}>
                 Estudiar «{topic.title}»
               </button>
             )}
@@ -156,8 +160,9 @@ function Film({ film: f, checkedOn, minutes, onStudy }: { film: Documentary; che
 }
 
 /** Topic of the path that goes with the film. The path only has the domains the user studies. */
-function useTopicTitle(f: Documentary) {
+function useTopicOf(f: Documentary): { key?: string; title?: string; other: boolean } {
   const path = useLoad(api.getLearnPath);
-  const key = f.modules[0];
-  return path.data?.domains.find((d) => d.domainId === f.domainId)?.modules.find((m) => m.key === key);
+  const domain = path.data?.domains.find((d) => d.domainId === f.domainId);
+  const topic = domain?.modules.find((m) => m.key === f.modules[0]);
+  return { key: topic?.key, title: topic?.title, other: !!path.data && !domain };
 }

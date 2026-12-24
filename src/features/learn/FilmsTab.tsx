@@ -80,7 +80,7 @@ export function FilmsTab(props: { state: LearnState; onOpenFilm: (key: string) =
               <span className="plate">
                 <span className="big">{f.title}</span>
               </span>
-              <small>{[lengthText(f), f.watch ? `${DOCUMENTARY[f.kind]} en ${f.watch.channel}` : DOCUMENTARY[f.kind], f.watch && f.watch.language !== "es" && LANGUAGES[f.watch.language]].filter(Boolean).join(", ")}</small>
+              <small>{[!domain && domains.find((d) => d.id === f.domainId)?.name, lengthText(f), f.watch ? `${DOCUMENTARY[f.kind]} en ${f.watch.channel}` : DOCUMENTARY[f.kind], f.watch && f.watch.language !== "es" && LANGUAGES[f.watch.language]].filter(Boolean).join(", ")}</small>
             </button>
           </li>
         ))}

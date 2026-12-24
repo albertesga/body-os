@@ -17,7 +17,7 @@ import { CHOICES, lines } from "./TypeField";
 /** What each milestone of the engine means for the user. Having it in the library is not one. */
 const KNOWN: Record<string, string> = {
   understood: "Explicarla con tus palabras",
-  practiced: "Reconocerla",
+  recognised: "Reconocerla",
   recalled: "Recordarla sin mirar",
   recalled_long: "Recordarla mucho después",
   applied: "Usarla",
@@ -66,7 +66,8 @@ export function CardLayer(props: { id: number; state: LearnState; onClose: () =>
 }
 
 function evidenceText(e: Evidence): string {
-  const what = e.kind === "retrieval" ? "Recordada" : "Practicada";
+  // The history does not say here whether it was recognised or recalled: the milestones do.
+  const what = e.kind === "retrieval" ? "Preguntada" : "Practicada";
   return [what, e.outcome && OUTCOME[e.outcome], longDate(e.occurredAt)].filter(Boolean).join(", ");
 }
 
@@ -78,8 +79,7 @@ function Card({ card, onChanged, onEdit }: { card: CardDetail; onChanged: (next:
   const [error, setError] = useState<string>();
   const meaning = lines(c.typeFields.spanish_meaning);
   const milestones = card.milestones.filter((m) => KNOWN[m.key]);
-  // Whoever remembers it without looking also recognises it.
-  const has = (key: string): boolean => milestones.some((m) => m.key === key && m.reached) || (key === "practiced" && has("recalled"));
+  const has = (key: string) => milestones.some((m) => m.key === key && m.reached);
   const evidence = k.evidence.filter((e) => !e.corrected);
   const older = card.versions.filter((v) => v.versionNo !== k.currentVersion);
   const details = k.cardType.fields
@@ -106,7 +106,17 @@ function Card({ card, onChanged, onEdit }: { card: CardDetail; onChanged: (next:
       const { isFavorite } = await api.setCardFavorite(k.id, !k.isFavorite);
       return { ...card, card: { ...k, isFavorite } };
     });
-  const knows = has("applied") ? "La recuerdas y la has usado." : has("recalled") ? "La recuerdas. Te falta usarla." : has("practiced") ? "La reconoces. Te falta recordarla sin mirar." : "Todavía no la has estudiado.";
+  const knows = has("recalled")
+    ? has("applied")
+      ? "La recuerdas y la has usado."
+      : "La recuerdas. Te falta usarla."
+    : has("applied")
+      ? "La has usado. Te falta recordarla sin mirar."
+      : has("recognised")
+        ? "La reconoces. Te falta recordarla sin mirar."
+        : evidence.length > 0
+          ? "La has empezado. Aún no te sale."
+          : "Todavía no la has estudiado.";
   return (
     <div className="split" data-domain={domainLook(c.domainId)}>
       <div className="stage word-stage">

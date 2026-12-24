@@ -66,6 +66,7 @@ function Profile(props: { state: LearnState; settings: StudySettings }) {
         }}
       >
         <ProfileFields
+          more
           domains={domains}
           value={form}
           errors={tried ? missing : null}

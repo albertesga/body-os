@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { Today } from "../../ipc/bindings/learn/Today";
 import { mockBackend, PROFILE } from "../../test/fixtures";
 import { mockFoodState, type FoodOptions } from "../../test/foodFixtures";
 import { GOAL_CATALOG } from "../../test/goalsFixtures";
@@ -58,6 +59,28 @@ describe("Today with study", () => {
     expect(await title()).toHaveTextContent(/^Te toca /);
     await user.click(screen.getByRole("button", { name: "Estudiar" }));
     expect(on.onStudy).toHaveBeenCalledWith(expect.objectContaining({ kind: "session", minutes: 12, blockId: undefined }));
+  });
+
+  it("lets the user prefer another domain and a shorter session", async () => {
+    const { user, on } = setup({ trained: true, meals: EATEN });
+    await title();
+    await user.click(within(screen.getByRole("group", { name: "Qué estudiar" })).getByRole("button", { name: "Humor" }));
+    expect(await title()).toHaveTextContent("Te toca Humor");
+    await user.click(screen.getByRole("button", { name: "5 min" }));
+    await user.click(screen.getByRole("button", { name: "Estudiar" }));
+    expect(on.onStudy).toHaveBeenCalledWith(expect.objectContaining({ domainId: "humor", minutes: 5 }));
+  });
+
+  it("a planned length is one more option, up to an hour", async () => {
+    const english = mockLearnState().handlers.learn_get_today!({}) as { plan: Today };
+    const domains = english.plan.domains.map((d) => (d.domainId === "english" ? { ...d, sizes: [...d.sizes, { ...d.sizes[0]!, minutes: 60, reviews: 9, newCards: 1 }] } : d));
+    const { user, on } = setup({ blocks: [{ ...ENGLISH![0]!, duration_min: 90 }], trained: true, plan: { domains } });
+    await title();
+    expect(screen.getByRole("button", { name: "60 min" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("region", { name: "Estudio de hoy" })).toHaveTextContent("9 repasos y 1 tarjeta nueva");
+    expect(screen.queryByRole("group", { name: "Qué estudiar" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Estudiar" }));
+    expect(on.onStudy).toHaveBeenCalledWith(expect.objectContaining({ domainId: "english", minutes: 60 }));
   });
 
   it("on a day without study it is one more option, not what comes next", async () => {

@@ -59,7 +59,7 @@ export function WriteStep({ step, domainId, answered, onAnswer }: StepProps) {
     setError(undefined);
     try {
       const v = await api.checkAnswer(step.itemIds[0] ?? 0, step.accepted, text);
-      onAnswer({ ok: v !== "wrong", rating: v === "wrong" ? 1 : 3, text, ...(v === "typo" ? { typo: true, headline: "Correcto, con una errata" } : {}) });
+      onAnswer({ ok: v !== "wrong", rating: v === "wrong" ? 1 : 3, text, ...(v === "typo" ? { headline: "Correcto, con una errata" } : {}) });
     } catch (e) {
       setError(errorMessage(e));
     }
