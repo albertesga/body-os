@@ -21,6 +21,9 @@ export const E1RM_EXCLUSION_LABELS: Record<E1rmExclusion, string> = {
   "not-external-load": "No aplica: sin carga externa",
   warmup: "Solo series de calentamiento",
 };
+/** Repetitions left, as buttons; the last one also covers any higher RIR. */
+export const EFFORT: [string, number][] = [["0", 0], ["1", 1], ["2", 2], ["3", 3], ["4 o más", 4]];
+
 export const WITHOUT_RIR_NOTE = "sin RIR: puede infraestimar";
 export const ESTIMATE_NOTE = "Estimación con la fórmula de Epley, no es un test de 1RM.";
 export const SAME_EXERCISE_NOTE = "Solo se compara con el mismo ejercicio.";

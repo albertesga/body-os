@@ -93,7 +93,7 @@ describe("DashboardScreen", () => {
   it("summary items explain themselves and open their card", async () => {
     const { user } = await setup();
     const improved = screen.getByRole("region", { name: "Qué ha mejorado" });
-    expect(within(improved).getByText(/mejor 1RM estimado de las 3 últimas sesiones 100 kg frente a 92,5 kg/)).toBeInTheDocument();
+    expect(within(improved).getByText(/mejor 1RM estimado de los 3 últimos registros 100 kg frente a 92,5 kg/)).toBeInTheDocument();
     const worsened = screen.getByRole("region", { name: "Qué ha empeorado" });
     expect(within(worsened).getByText(/1,9 s → 1,93 s/)).toBeInTheDocument();
     await user.click(within(worsened).getByRole("button", { name: "Sprint 10 m" }));

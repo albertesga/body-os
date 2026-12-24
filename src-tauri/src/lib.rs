@@ -6,7 +6,9 @@ mod error;
 mod exercises;
 mod goal_plans;
 mod goals;
+mod guides;
 mod imports;
+mod marks;
 mod media;
 mod plan;
 mod recommend;
@@ -119,6 +121,7 @@ pub fn run() {
             plan::apply_training_plan,
             plan::get_plan,
             plan::save_routine_version,
+            plan::suggest_routine_items,
             plan::get_routine_versions,
             plan::create_routine,
             plan::set_routine_archived,
@@ -129,6 +132,7 @@ pub fn run() {
             calendar::add_calendar_entry,
             calendar::update_calendar_entry,
             calendar::delete_calendar_entry,
+            calendar::save_entry_routine,
             week::get_week,
             week::save_island,
             week::delete_island,
@@ -158,6 +162,11 @@ pub fn run() {
             workout::delete_workout_record,
             workout::get_exercise_progress,
             workout::compare_exercise_periods,
+            guides::get_training_guides,
+            guides::add_guide_routine,
+            marks::list_exercise_marks,
+            marks::save_exercise_mark,
+            marks::delete_exercise_mark,
             workout::get_training_settings,
             workout::save_training_settings,
             assessment::commands::get_assessment_library,

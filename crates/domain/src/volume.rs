@@ -18,7 +18,8 @@ use crate::anatomy::AnatomyCatalog;
 use crate::exercise::{ExerciseLookup, Participation};
 use crate::ValidationError;
 
-pub const METRIC_VERSION: u32 = 1;
+/// 2 (2026-12-24): mobility and plyometric sets no longer count.
+pub const METRIC_VERSION: u32 = 2;
 pub const DEFAULT_INDIRECT_FACTOR: f64 = 0.5;
 /// Weekly sets per group shown as a dose-response reference for hypertrophy.
 pub const HYPERTROPHY_REFERENCE_SETS: u32 = 10;
@@ -88,8 +89,8 @@ fn weighted(direct: u32, indirect: u32, factor: f64) -> f64 {
     ((f64::from(direct) + factor * f64::from(indirect)) * 10.0).round() / 10.0
 }
 
-/// `sets`: (exercise id, sets) of every strength item of the week. Unknown
-/// exercises (retired from the catalog) are skipped.
+/// `sets`: (exercise id, sets) of every routine item of the week. Unknown exercises
+/// (retired from the catalog) are skipped, and so are mobility and plyometrics.
 pub fn weekly_volume(
     week_start: &str,
     basis: VolumeBasis,
@@ -112,7 +113,7 @@ pub fn weekly_volume(
         groups.insert(g.id.as_str(), (0, 0));
     }
     for (id, n) in sets {
-        let Some(e) = lookup.exercise(id) else {
+        let Some(e) = lookup.exercise(id).filter(|e| e.is_strength()) else {
             continue;
         };
         let mut group_level: BTreeMap<&str, Participation> = BTreeMap::new();
@@ -183,6 +184,26 @@ mod tests {
     use super::*;
     use crate::exercise::{ExerciseCatalog, Library};
 
+    #[test]
+    fn mobility_and_plyometrics_do_not_count() {
+        let v = run(
+            &[
+                ("barbell-back-squat", 3),
+                ("standing-quadriceps-stretch", 2),
+                ("box-jump", 3),
+            ],
+            0.5,
+            false,
+        );
+        let quads = v
+            .muscles
+            .iter()
+            .find(|m| m.muscle_id == "quadriceps")
+            .unwrap();
+        assert_eq!(quads.count.direct, 3);
+        assert_eq!(v.metric_version, 2);
+    }
+
     fn run(sets: &[(&str, u32)], factor: f64, hyp: bool) -> WeeklyVolume {
         let lib = Library {
             catalog: ExerciseCatalog::bundled(),
@@ -227,7 +248,7 @@ mod tests {
             (0, 0)
         );
         assert_eq!(m(&v, "tibialis-anterior").inclusion, Inclusion::NotIncluded);
-        assert_eq!(v.metric_version, 1);
+        assert_eq!(v.metric_version, METRIC_VERSION);
     }
 
     #[test]

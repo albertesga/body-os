@@ -1,222 +1,61 @@
-import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
+// The plan on the calendar: this week, the typical one that repeats, or the month.
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { CalendarEntry } from "../../ipc/bindings/CalendarEntry";
 import type { CalendarView } from "../../ipc/bindings/CalendarView";
 import type { EntryAction } from "../../ipc/bindings/EntryAction";
-import type { EntryKind } from "../../ipc/bindings/EntryKind";
-import type { EntryWorkout } from "../../ipc/bindings/EntryWorkout";
 import type { Exercise } from "../../ipc/bindings/Exercise";
-import type { RoutineSummary } from "../../ipc/bindings/RoutineSummary";
-import { addDays, addMonths, dayLabel, hourText, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
-import { ExerciseArt } from "../../shared/ExerciseArt";
+import type { RoutineItem } from "../../ipc/bindings/RoutineItem";
+import type { RoutineView } from "../../ipc/bindings/RoutineView";
+import { addDays, addMonths, dayLabel, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
 import { sessionInText, sessionName } from "../../shared/labels";
-import { zoneOf } from "../../shared/zones";
-import { ENTRY_KIND_LABELS, STATUS_LABELS } from "../plan/labels";
-import { PatternEditor } from "./PatternEditor";
+import { RoutineBuilder } from "../plan/RoutineBuilder";
+import { activityLook, routineLook, type Activity } from "./activities";
+import { AddActivity } from "./AddActivity";
+import { DRAG_TYPE } from "./board";
+import { EntryCard } from "./EntryCard";
+import { TypicalWeek } from "./TypicalWeek";
 
-type Mode = "week" | "month";
+export type Mode = "week" | "typical" | "month";
 type Pending = { kind: "update"; id: number; action: EntryAction } | { kind: "delete"; id: number };
 
-const DRAG_TYPE = "application/x-bodyos-entry";
+const MODES: { id: Mode; label: string }[] = [
+  { id: "week", label: "Semana a semana" },
+  { id: "typical", label: "Semana tipo" },
+  { id: "month", label: "Mes" },
+];
 
-function EntryCard(props: {
-  entry: CalendarEntry;
-  workout?: EntryWorkout;
-  /** Hour given in the week planner, in minutes from midnight. */
-  startMin?: number;
-  compact?: boolean;
-  isToday?: boolean;
-  /** Illustrated exercise that represents the session. */
-  lead?: Exercise;
-  onAction: (id: number, action: EntryAction) => void;
-  onDelete: (id: number) => void;
-  onStart?: (id: number) => void;
-  onOpenWorkout?: (workoutId: number) => void;
-}) {
-  const e = props.entry;
-  const [moving, setMoving] = useState(false);
-  const [date, setDate] = useState(e.date);
-  // A finished workout locks the entry; any record (also a cancelled one) keeps it.
-  const logged = props.workout?.workout_id != null;
-  const recorded = props.workout !== undefined;
-  const movable = e.status !== "completed" && !logged;
-  const name = sessionName(e.title);
-  const label = `${ENTRY_KIND_LABELS[e.kind]}: ${name}`;
-  const startButton = e.status === "pending" && e.kind === "strength" && props.onStart && (
-    <button type="button" className={`btn small${props.isToday ? " btn-on" : " btn-ghost"}`} onClick={() => props.onStart?.(e.id)} aria-label={`Empezar ${label}`}>
-      Empezar
-    </button>
-  );
-  return (
-    <li
-      className={`entry entry-${e.kind} entry-${e.status}`}
-      draggable={movable}
-      data-zone={props.lead && e.status !== "skipped" ? zoneOf(props.lead) : undefined}
-      aria-label={`${name}, ${STATUS_LABELS[e.status].toLowerCase()}`}
-      onDragStart={(ev) => {
-        ev.dataTransfer.setData(DRAG_TYPE, String(e.id));
-        ev.dataTransfer.setData("text/plain", String(e.id));
-        ev.dataTransfer.effectAllowed = "move";
-      }}
-    >
-      <div className="entry-head">
-        <span className="entry-title">{name}</span>
-        {props.compact && props.startMin !== undefined && <span className="small">{hourText(props.startMin)}</span>}
-        {!props.compact && (
-          <span className="small">
-            {[props.startMin !== undefined && hourText(props.startMin), e.kind !== "strength" && ENTRY_KIND_LABELS[e.kind], e.status !== "pending" ? STATUS_LABELS[e.status] : e.planned_duration_s && `${Math.round(e.planned_duration_s / 60)} min`].filter(Boolean).join(", ")}
-          </span>
-        )}
-        {props.workout?.partial && <span className="small">Registro parcial</span>}
-      </div>
-      {props.lead && !props.compact && <ExerciseArt exercise={props.lead} decorative />}
-      {props.isToday && !props.compact && startButton}
-      {!props.compact && (
-        <details className="entry-more">
-          <summary aria-label={`Opciones de ${label}`}>Opciones</summary>
-          <div className="entry-actions">
-            {!props.isToday && startButton}
-            {logged && props.onOpenWorkout && (
-              <button type="button" className="btn btn-ghost small" onClick={() => props.onOpenWorkout?.(props.workout?.workout_id ?? 0)} aria-label={`Ver registro de ${label}`}>
-                Ver registro
-              </button>
-            )}
-            {e.status === "pending" && e.kind !== "rest" && (
-              <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "complete" })} aria-label={`Completar ${label}`}>
-                Completar
-              </button>
-            )}
-            {e.status === "pending" && e.kind !== "rest" && (
-              <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "skip" })} aria-label={`Omitir ${label}`}>
-                Omitir
-              </button>
-            )}
-            {e.status !== "pending" && !logged && (
-              <button type="button" className="btn btn-ghost small" onClick={() => props.onAction(e.id, { type: "reopen" })} aria-label={`Reabrir ${label}`}>
-                Reabrir
-              </button>
-            )}
-            {movable && (
-              <button type="button" className="btn btn-ghost small" aria-expanded={moving} onClick={() => setMoving(!moving)} aria-label={`Mover ${label}`}>
-                Mover
-              </button>
-            )}
-            {movable && !recorded && (
-              <button type="button" className="btn btn-ghost small" onClick={() => props.onDelete(e.id)} aria-label={`Borrar ${label}`}>
-                Borrar
-              </button>
-            )}
-          </div>
-        </details>
-      )}
-      {moving && (
-        <form
-          className="move-form"
-          onSubmit={(ev) => {
-            ev.preventDefault();
-            setMoving(false);
-            props.onAction(e.id, { type: "move", date });
-          }}
-        >
-          <label>
-            Nueva fecha
-            <input type="date" value={date} onChange={(ev) => setDate(ev.target.value)} />
-          </label>
-          <button type="submit" className="btn small">
-            Mover aquí
-          </button>
-        </form>
-      )}
-    </li>
-  );
-}
+const NO_EXERCISES: ReadonlyMap<string, Exercise> = new Map();
 
-function AddEntryForm(props: { date: string; routines: RoutineSummary[]; onAdd: (e: Parameters<typeof api.addCalendarEntry>[0]) => Promise<void> }) {
-  const [date, setDate] = useState(props.date);
-  const [kind, setKind] = useState<EntryKind>("sport");
-  const [title, setTitle] = useState("Pádel");
-  const [routine, setRoutine] = useState<string>("");
-  const [minutes, setMinutes] = useState("90");
-  return (
-    <form
-      className="add-entry form-row"
-      aria-label="Añadir actividad"
-      onSubmit={(ev) => {
-        ev.preventDefault();
-        void props.onAdd({
-          date,
-          kind,
-          routine_id: kind === "strength" && routine ? Number(routine) : null,
-          title: kind === "strength" ? null : title,
-          planned_duration_s: minutes ? Math.round(Number(minutes) * 60) : null,
-          note: null,
-        });
-      }}
-    >
-      <label className="field">
-        <span>Fecha</span>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-      </label>
-      <label className="field">
-        <span>Tipo</span>
-        <select value={kind} onChange={(e) => setKind(e.target.value as EntryKind)}>
-          {(Object.keys(ENTRY_KIND_LABELS) as EntryKind[]).map((k) => (
-            <option key={k} value={k}>
-              {ENTRY_KIND_LABELS[k]}
-            </option>
-          ))}
-        </select>
-      </label>
-      {kind === "strength" ? (
-        <label className="field">
-          <span>Rutina</span>
-          <select value={routine} onChange={(e) => setRoutine(e.target.value)}>
-            <option value="">Elige…</option>
-            {props.routines.map((r) => (
-              <option key={r.id} value={r.id}>
-                {sessionName(r.current.name)}
-              </option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <label className="field">
-          <span>Título</span>
-          <input value={title} onChange={(e) => setTitle(e.target.value)} />
-        </label>
-      )}
-      <label className="field">
-        <span>Duración (min)</span>
-        <input type="number" min={1} max={600} value={minutes} onChange={(e) => setMinutes(e.target.value)} />
-      </label>
-      <button type="submit" className="btn">
-        Añadir
-      </button>
-    </form>
-  );
-}
-
-/** Week (or month) of the plan: what goes on each day, with every change one tap away. */
+/** What goes on each day, with every change one tap away. */
 export function CalendarScreen(props: {
   today?: string;
   /** Changes when the sessions change elsewhere in the screen. */
   refreshKey?: number;
-  leadOf?: (routineId: number | null) => Exercise | undefined;
+  /** Sent here from elsewhere in the screen: starts in this view with the focus on its title. */
+  openIn?: Mode;
+  /** The library, to draw each session and to change its exercises. */
+  byId?: ReadonlyMap<string, Exercise>;
+  /** Something on the calendar, or a routine from it, was changed. */
+  onChanged?: () => void;
   onStartWorkout?: (entryId: number) => void;
   onOpenWorkout?: (workoutId: number) => void;
 }) {
   const today = props.today ?? todayIso();
-  const [mode, setMode] = useState<Mode>("week");
+  const byId = props.byId ?? NO_EXERCISES;
+  const [mode, setMode] = useState<Mode>(props.openIn ?? "week");
   const [anchor, setAnchor] = useState(today);
   const [data, setData] = useState<CalendarView>();
-  const [routines, setRoutines] = useState<RoutineSummary[]>([]);
+  const [routines, setRoutines] = useState<RoutineView[]>([]);
   const [error, setError] = useState<string>();
   const [pending, setPending] = useState<{ op: Pending; message: string }>();
   const [altDate, setAltDate] = useState("");
+  const [adding, setAdding] = useState<string>();
+  const [changing, setChanging] = useState<CalendarEntry>();
   const [dropTarget, setDropTarget] = useState<string | null>(null);
 
   const days = useMemo(() => {
-    if (mode === "week") {
+    if (mode !== "month") {
       const ws = weekStart(anchor);
       return Array.from({ length: 7 }, (_, i) => addDays(ws, i));
     }
@@ -225,19 +64,27 @@ export function CalendarScreen(props: {
   const from = days[0] ?? anchor;
   const to = addDays(days[days.length - 1] ?? anchor, 1);
 
-  const load = useCallback(() => {
-    api.getCalendar(from, to, today).then(
-      (d) => {
-        setData(d);
-        setError(undefined);
-      },
-      (e) => setError(errorMessage(e)),
-    );
-  }, [from, to, today]);
+  const load = useCallback(
+    () =>
+      api.getCalendar(from, to, today).then(
+        (d) => {
+          setData(d);
+          setError(undefined);
+        },
+        (e) => setError(errorMessage(e)),
+      ),
+    [from, to, today],
+  );
+  const reload = async () => {
+    await load();
+    props.onChanged?.();
+  };
 
-  useEffect(load, [load, props.refreshKey]);
   useEffect(() => {
-    api.getPlan().then((p) => setRoutines(p.routines.map((r) => r.routine)), () => setRoutines([]));
+    void load();
+  }, [load, props.refreshKey]);
+  useEffect(() => {
+    api.getPlan().then((p) => setRoutines(p.routines), () => setRoutines([]));
   }, [props.refreshKey]);
 
   const apply = async (op: Pending, confirmed: boolean) => {
@@ -250,7 +97,7 @@ export function CalendarScreen(props: {
       }
       else {
         setPending(undefined);
-        load();
+        await reload();
       }
     } catch (e) {
       setError(errorMessage(e));
@@ -264,6 +111,25 @@ export function CalendarScreen(props: {
     const entry = data?.entries.find((e) => e.id === id);
     if (entry && entry.date !== date) void apply({ kind: "update", id, action: { type: "move", date } }, false);
   };
+
+  const title = useRef<HTMLHeadingElement>(null);
+  const [sent] = useState(props.openIn !== undefined);
+  useEffect(() => {
+    if (sent) title.current?.focus();
+  }, [sent]);
+
+  const question = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pending) return;
+    const before = document.activeElement as HTMLElement | null;
+    question.current?.focus();
+    return () => before?.focus();
+  }, [pending]);
+
+  const routineOf = (e: CalendarEntry) => routines.find((r) => r.routine.id === e.routine_id);
+  const ownItems = (e: CalendarEntry) => data?.changed.find((c) => c.entry_id === e.id)?.items;
+  const lookOf = (e: CalendarEntry) => (e.kind === "strength" ? routineLook(ownItems(e) ?? routineOf(e)?.routine.current.items ?? [], byId) : activityLook(e, byId));
+  const restore = (id: number) => void api.saveEntryRoutine(id, null).then(reload, (e: unknown) => setError(errorMessage(e)));
 
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarEntry[]>();
@@ -300,48 +166,65 @@ export function CalendarScreen(props: {
                 entry={e}
                 workout={data?.workouts?.find((w) => w.entry_id === e.id)}
                 startMin={data?.hours?.find((h) => h.entry_id === e.id)?.start_min}
-                onStart={props.onStartWorkout}
-                onOpenWorkout={props.onOpenWorkout}
+                look={lookOf(e)}
                 compact={compact}
                 isToday={d === today}
-                lead={e.kind === "strength" ? props.leadOf?.(e.routine_id) : undefined}
-                onAction={(id, action) => void apply({ kind: "update", id, action }, false)}
-                onDelete={(id) => void apply({ kind: "delete", id }, false)}
+                changed={ownItems(e) !== undefined}
+                onStart={props.onStartWorkout && (() => props.onStartWorkout?.(e.id))}
+                onChange={routineOf(e) && byId.size > 0 ? () => setChanging(e) : undefined}
+                onRestore={() => restore(e.id)}
+                onOpenWorkout={props.onOpenWorkout}
+                onAction={(action) => void apply({ kind: "update", id: e.id, action }, false)}
+                onDelete={() => void apply({ kind: "delete", id: e.id }, false)}
               />
             ))}
           </ul>
         )}
+        {!compact && (
+          <button type="button" className="day-add" aria-label={`Añadir al ${dayLabel(d)}`} onClick={() => setAdding(d)}>
+            +
+          </button>
+        )}
       </section>
     );
+  };
+
+  const add = async (date: string, a: Activity) => {
+    await api.addCalendarEntry({ date, kind: a.kind, routine_id: a.routine_id, title: a.title, planned_duration_s: a.duration_s, note: null });
+    setAdding(undefined);
+    await reload();
   };
 
   return (
     <section className="calendar" aria-label="Calendario">
       <header className="plan-head">
         <div>
-          <h1>{mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu semana" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
+          <h1 ref={title} tabIndex={-1}>{mode === "typical" ? "Tu semana tipo" : mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu semana" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
           <p className="lead next-session" aria-live="polite">
-            {next ? `La próxima es ${sessionInText(next.title)}, el ${weekdayName(next.date)} ${Number(next.date.slice(8))}.` : "Sin sesiones de fuerza pendientes."}
+            {mode === "typical" ? "Lo que se repite cada semana." : next ? `La próxima es ${sessionInText(next.title)}, el ${weekdayName(next.date)} ${Number(next.date.slice(8))}.` : "Aún no hay ninguna sesión puesta."}
           </p>
         </div>
         <div className="calendar-toolbar">
           <div className="segmented" role="group" aria-label="Vista">
-            <button type="button" aria-pressed={mode === "week"} onClick={() => setMode("week")}>
-              Semana
-            </button>
-            <button type="button" aria-pressed={mode === "month"} onClick={() => setMode("month")}>
-              Mes
-            </button>
+            {MODES.map((m) => (
+              <button key={m.id} type="button" aria-pressed={mode === m.id} onClick={() => setMode(m.id)}>
+                {m.label}
+              </button>
+            ))}
           </div>
-          <button type="button" className="icon-btn" aria-label="Anterior" onClick={() => setAnchor(mode === "week" ? addDays(anchor, -7) : addMonths(anchor, -1))}>
-            ‹
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={() => setAnchor(today)}>
-            Hoy
-          </button>
-          <button type="button" className="icon-btn" aria-label="Siguiente" onClick={() => setAnchor(mode === "week" ? addDays(anchor, 7) : addMonths(anchor, 1))}>
-            ›
-          </button>
+          {mode !== "typical" && (
+            <>
+              <button type="button" className="icon-btn" aria-label="Anterior" onClick={() => setAnchor(mode === "week" ? addDays(anchor, -7) : addMonths(anchor, -1))}>
+                ‹
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => setAnchor(today)}>
+                Hoy
+              </button>
+              <button type="button" className="icon-btn" aria-label="Siguiente" onClick={() => setAnchor(mode === "week" ? addDays(anchor, 7) : addMonths(anchor, 1))}>
+                ›
+              </button>
+            </>
+          )}
         </div>
       </header>
 
@@ -351,7 +234,7 @@ export function CalendarScreen(props: {
         </p>
       )}
       {pending && (
-        <div className="banner banner-warn confirm" role="alertdialog" aria-label="Confirmar cambio">
+        <div ref={question} className="banner banner-warn confirm" role="alertdialog" aria-label="Confirmar cambio" tabIndex={-1}>
           <p>{pending.message}</p>
           <div className="sheet-actions">
             <button type="button" className="btn btn-ghost" onClick={() => setPending(undefined)}>
@@ -390,7 +273,21 @@ export function CalendarScreen(props: {
         </p>
       )}
 
-      {mode === "week" ? (
+      {mode === "typical" ? (
+        data && (
+          <TypicalWeek
+            pattern={data.pattern}
+            strength={data.pattern_strength}
+            minimum={thisWeek?.minimum ?? 2}
+            routines={routines}
+            byId={byId}
+            onSave={async (slots) => {
+              await api.saveWeeklyPattern(slots, today);
+              await reload();
+            }}
+          />
+        )
+      ) : mode === "week" ? (
         <div className="week-grid">{days.map((d) => dayCell(d, false))}</div>
       ) : (
         <div className="month-grid">
@@ -410,29 +307,17 @@ export function CalendarScreen(props: {
         </div>
       )}
 
-      <details className="fold">
-        <summary>Añadir pádel, cardio u otra actividad</summary>
-        <AddEntryForm
-          date={today}
-          routines={routines}
-          onAdd={async (e) => {
-            try {
-              await api.addCalendarEntry(e);
-              load();
-            } catch (err) {
-              setError(errorMessage(err));
-            }
-          }}
-        />
-      </details>
-
-      {data && (
-        <PatternEditor
-          pattern={data.pattern}
-          routines={routines}
-          onSave={async (slots) => {
-            await api.saveWeeklyPattern(slots, today);
-            load();
+      {adding && <AddActivity title={`Añadir al ${dayLabel(adding)}`} routines={routines} byId={byId} onAdd={(a) => add(adding, a)} onClose={() => setAdding(undefined)} />}
+      {changing && (
+        <ChangeDay
+          entry={changing}
+          routine={routineOf(changing)}
+          items={ownItems(changing)}
+          exercises={[...byId.values()]}
+          onClose={() => setChanging(undefined)}
+          onSaved={() => {
+            setChanging(undefined);
+            void reload();
           }}
         />
       )}
@@ -441,3 +326,37 @@ export function CalendarScreen(props: {
 }
 
 const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** The exercises of one session: changed for its day only, or in the routine for good. */
+function ChangeDay(props: { entry: CalendarEntry; routine?: RoutineView; items?: RoutineItem[]; exercises: Exercise[]; onClose: () => void; onSaved: () => void }) {
+  const { entry, routine } = props;
+  const name = sessionName(entry.title);
+  const [draft] = useState({ name, items: props.items ?? routine?.routine.current.items ?? [], target_duration_s: null });
+  if (!routine) return null;
+  const current = routine.routine.current;
+  return (
+    <RoutineBuilder
+      title={`${name}, ${dayLabel(entry.date)}`}
+      lead="Toca un ejercicio para añadirlo o quitarlo. Al guardar eliges si es solo para este día."
+      named={false}
+      draft={draft}
+      alternatives={new Map(current.items.map((it, i) => [it.exercise_id, routine.alternatives[i] ?? []]))}
+      exercises={props.exercises}
+      saveLabel="Guardar solo este día"
+      onSave={async ({ items }) => {
+        await api.saveEntryRoutine(entry.id, items);
+        props.onSaved();
+      }}
+      otherSave={{
+        label: "Cambiar la rutina siempre",
+        onSave: async ({ items }) => {
+          // This day follows the routine again, which gets the change right after.
+          if (props.items) await api.saveEntryRoutine(entry.id, null);
+          await api.saveRoutineVersion({ routine_id: routine.routine.id, name: current.name, target_duration_s: current.target_duration_s, items, note: null });
+          props.onSaved();
+        },
+      }}
+      onClose={props.onClose}
+    />
+  );
+}

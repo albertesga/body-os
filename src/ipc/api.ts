@@ -4,6 +4,10 @@ import type { AnatomyCatalog } from "./bindings/AnatomyCatalog";
 import type { AppPreferences } from "./bindings/AppPreferences";
 import type { AssessmentLibrary } from "./bindings/AssessmentLibrary";
 import type { CustomMetric } from "./bindings/CustomMetric";
+import type { ExerciseMark } from "./bindings/ExerciseMark";
+import type { ExerciseMarks } from "./bindings/ExerciseMarks";
+import type { TrainingGuides } from "./bindings/TrainingGuides";
+import type { MarkInput } from "./bindings/MarkInput";
 import type { CustomMetricInput } from "./bindings/CustomMetricInput";
 import type { MetricHistory } from "./bindings/MetricHistory";
 import type { MonthComparison } from "./bindings/MonthComparison";
@@ -21,6 +25,7 @@ import type { NewCalendarEntry } from "./bindings/NewCalendarEntry";
 import type { NewRoutineInput } from "./bindings/NewRoutineInput";
 import type { PatternSlot } from "./bindings/PatternSlot";
 import type { PlanOverview } from "./bindings/PlanOverview";
+import type { RoutineItem } from "./bindings/RoutineItem";
 import type { RoutineVersion } from "./bindings/RoutineVersion";
 import type { RoutineVersionInput } from "./bindings/RoutineVersionInput";
 import type { WeeklyVolume } from "./bindings/WeeklyVolume";
@@ -116,8 +121,11 @@ export const api = {
   applyTrainingPlan: (today: string) => invoke<PlanOverview>("apply_training_plan", { today }),
   getPlan: () => invoke<PlanOverview>("get_plan"),
   saveRoutineVersion: (input: RoutineVersionInput) => invoke<PlanOverview>("save_routine_version", { input }),
+  suggestRoutineItems: (exerciseIds: string[]) => invoke<RoutineItem[]>("suggest_routine_items", { exerciseIds }),
   getRoutineVersions: (routineId: number) => invoke<RoutineVersion[]>("get_routine_versions", { routineId }),
   createRoutine: (input: NewRoutineInput) => invoke<PlanOverview>("create_routine", { input }),
+  getTrainingGuides: () => invoke<TrainingGuides>("get_training_guides"),
+  addGuideRoutine: (guideId: string, routineId: string) => invoke<PlanOverview>("add_guide_routine", { guideId, routineId }),
   setRoutineArchived: (routineId: number, archived: boolean, today: string) =>
     invoke<PlanOverview>("set_routine_archived", { routineId, archived, today }),
   getWeeklyVolume: (weekStart: string) => invoke<WeeklyVolume>("get_weekly_volume", { weekStart }),
@@ -127,6 +135,8 @@ export const api = {
   addCalendarEntry: (entry: NewCalendarEntry) => invoke<CalendarEntry>("add_calendar_entry", { entry }),
   updateCalendarEntry: (id: number, action: EntryAction, confirmed: boolean) =>
     invoke<EntryChangeResult>("update_calendar_entry", { id, action, confirmed }),
+  /** Exercises of one session for its day only; `null` goes back to its routine. */
+  saveEntryRoutine: (id: number, items: RoutineItem[] | null) => invoke<null>("save_entry_routine", { id, items }),
   deleteCalendarEntry: (id: number, confirmed: boolean) => invoke<EntryChangeResult>("delete_calendar_entry", { id, confirmed }),
   getWeek: (date: string, today: string) => invoke<WeekPlan>("get_week", { date, today }),
   saveIsland: (island: IslandInput, confirmed: boolean) => invoke<IslandChangeResult>("save_island", { island, confirmed }),
@@ -160,6 +170,9 @@ export const api = {
   getExerciseProgress: (exerciseId: string, period: Period | null) => invoke<ExerciseProgress>("get_exercise_progress", { exerciseId, period }),
   compareExercisePeriods: (exerciseId: string, first: Period, second: Period) =>
     invoke<PeriodComparison>("compare_exercise_periods", { exerciseId, first, second }),
+  listExerciseMarks: (exerciseId: string | null) => invoke<ExerciseMarks[]>("list_exercise_marks", { exerciseId }),
+  saveExerciseMark: (markId: number | null, input: MarkInput) => invoke<ExerciseMark>("save_exercise_mark", { markId, input }),
+  deleteExerciseMark: (markId: number) => invoke<null>("delete_exercise_mark", { markId }),
   getAppPreferences: () => invoke<AppPreferences>("get_app_preferences"),
   saveAppPreferences: (input: AppPreferences) => invoke<AppPreferences>("save_app_preferences", { input }),
   getTutorialUrl: (exerciseId: string) => invoke<string>("get_tutorial_url", { exerciseId }),

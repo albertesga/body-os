@@ -2,7 +2,7 @@
 
 - [x] 1.1 `crates/domain/src/week.rs`: isla, tema, paleta, validaciones y minutos por tema, con tests
 - [x] 1.2 Propuesta de semana determinista, con tests de huecos, pasado, día propio y sin sitio
-- [x] 1.3 Migración 0015 y repositorio `week.rs`, con tests de migración desde la 14, enlace único y borrado en cascada
+- [x] 1.3 Migración 0017 y repositorio `week.rs`, con tests de migración desde la 16, enlace único y borrado en cascada
 
 ## 2. Comandos
 

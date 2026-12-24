@@ -72,12 +72,12 @@ la altura disponible de la barra lateral ni ocultar contenido de la pantalla.
 - **THEN** ve el aviso con "Continuar" encima del contenido y puede desplazarse hasta el final de la pantalla
 
 ### Requirement: Color por zona del cuerpo
-La interfaz SHALL usar un color fijo por zona (empuje, tirón, pierna y core) en ejercicios,
-sesiones y mapa de filtro. Donde la zona sirva para elegir (galería, filtros y ficha) MUST estar
+La interfaz SHALL usar un color fijo por zona (empuje, tirón, pierna, core, movilidad y
+pliometría) en ejercicios, sesiones y mapa de filtro. Donde la zona sirva para elegir (galería, filtros y ficha) MUST estar
 también escrita; en el resto acompaña al nombre del ejercicio. Los textos sobre color MUST tener un contraste mínimo de 4,5:1.
 
 #### Scenario: Contraste
-- **WHEN** se comprueban los cuatro colores con su color de texto
+- **WHEN** se comprueban los seis colores con su color de texto
 - **THEN** todos superan 4,5:1
 
 ### Requirement: Ejercicios siempre ilustrados

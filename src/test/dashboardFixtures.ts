@@ -197,6 +197,7 @@ export const musclePerformance = (muscle: string): MusclePerformance => ({
       ? {
           exercise_id: "barbell-bench-press",
           external_load: true,
+          kind: "load",
           increment_kg: 2.5,
           enough_for_trend: false,
           metric_version: 1,
@@ -205,6 +206,7 @@ export const musclePerformance = (muscle: string): MusclePerformance => ({
             ["2026-11-30T10:00:00Z", 100],
           ].map(([at, v], i) => ({
             session_id: i + 1,
+            mark_id: null,
             started_at: at as string,
             e1rm_kg: v as number,
             e1rm_without_rir: false,

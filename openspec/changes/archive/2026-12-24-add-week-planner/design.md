@@ -49,7 +49,7 @@ Aprender y el calendario del Mac puedan conectarse después sin rehacerla.
 `get_calendar` devuelve además `hours`, la hora de cada entrada con isla, para enseñarla en Plan.
 **Capabilities:** esos ocho permisos en `main-window`. **CSP y permisos de plugins:** ninguno.
 
-**Migración 0015** (aditiva; se revierte borrando las dos tablas y volviendo a `user_version` 14):
+**Migración 0017** (aditiva; se revierte borrando las dos tablas y volviendo a `user_version` 16):
 
 ```sql
 CREATE TABLE plan_theme (

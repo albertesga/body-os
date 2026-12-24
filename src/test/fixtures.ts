@@ -12,6 +12,7 @@ import type { MuscleCoverage } from "../ipc/bindings/MuscleCoverage";
 import type { SelectionEntry } from "../ipc/bindings/SelectionEntry";
 import type { SelectionPeriod } from "../ipc/bindings/SelectionPeriod";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
+import { mockMarks } from "./marksFixtures";
 
 export const CATALOG = catalogJson as unknown as AnatomyCatalog;
 
@@ -74,14 +75,14 @@ export function mockBackend(
     favorites: [...state.favorites],
     selection: [...state.exerciseSelection],
     coverage: coverage(),
-    prescriptions: (["compound-free", "compound", "isolation", "isometric"] as const).map((kind) => ({
+    prescriptions: (["compound-free", "compound", "isolation", "isometric", "mobility", "plyometric"] as const).map((kind) => ({
       kind,
       goal: "hypertrophy",
       sets: { min: 2, max: 4 },
       reps: kind === "isometric" ? null : { min: 6, max: 15 },
-      duration_s: kind === "isometric" ? { min: 20, max: 60 } : null,
-      rir: kind === "isometric" ? null : { min: 0, max: 3 },
-      notes: ["Valores orientativos: puedes ajustarlos a tu criterio.", "Llegar al fallo muscular es opcional."],
+      duration_s: ["isometric", "mobility", "plyometric"].includes(kind) ? { min: 20, max: 60 } : null,
+      rir: ["isometric", "mobility", "plyometric"].includes(kind) ? null : { min: 0, max: 3 },
+      notes: ["Valores orientativos: puedes ajustarlos a tu criterio.", ...(kind === "mobility" ? ["Busca tensión suave, nunca dolor."] : kind === "plyometric" ? ["Para la serie en cuanto saltes menos."] : ["Llegar al fallo muscular es opcional."])],
       bases: [
         { field: "sets", text: "ACSM 2026", verified: true },
         { field: "reps", text: "Heurística de práctica profesional", verified: false },
@@ -91,11 +92,15 @@ export function mockBackend(
   });
   const norm = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
   const calls: Call[] = [];
+  const marks = mockMarks().handlers;
   mockIPC((cmd, args) => {
     const a = (args ?? {}) as Record<string, unknown>;
     calls.push({ cmd, args: a });
     if (overrides[cmd]) return overrides[cmd](a);
+    if (marks[cmd]) return marks[cmd](a);
     switch (cmd) {
+      case "get_training_settings":
+        return { weight_unit: "kg", equipment_increments: [], exercise_increments: [] };
       case "get_user_profile":
         return state.profile;
       case "save_user_profile":

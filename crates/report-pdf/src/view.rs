@@ -82,7 +82,7 @@ fn trend_text(t: Option<StrengthTrend>, reason: Option<TrendReason>) -> String {
         (Some(StrengthTrend::Stalled), _) => "Estancado (1RM estimado)".into(),
         (_, Some(TrendReason::NoReference)) => "Sin ejercicio de referencia".into(),
         (_, Some(TrendReason::NotExternalLoad)) => "Referencia sin carga externa".into(),
-        (_, Some(TrendReason::FewSessions)) => "Sin datos suficientes (< 4 sesiones)".into(),
+        (_, Some(TrendReason::FewSessions)) => "Sin datos suficientes (< 4 registros)".into(),
         _ => "—".into(),
     }
 }
