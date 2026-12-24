@@ -292,6 +292,8 @@ pub struct IngredientReview {
     pub name: String,
     pub origin: Option<Origin>,
     pub allergens: Vec<Allergen>,
+    /// What it is usually made of has these ones: what to look for in the label.
+    pub may_contain: Vec<Allergen>,
     /// The proposal is about this very ingredient, not about its family: the user only has to
     /// check it. Otherwise it depends on the brand.
     pub known: bool,
@@ -314,6 +316,7 @@ fn reviews(conn: &Connection) -> EngineResult<Vec<IngredientReview>> {
             name: r.name,
             origin: r.origin,
             allergens: r.allergens,
+            may_contain: r.may_contain,
             known: r.from_catalog,
             recipe_count: r.recipe_count as u32,
         })
@@ -352,6 +355,7 @@ impl AppState {
         recipe_id: &str,
         preference: Option<RecipePreference>,
     ) -> Result<(), AppError> {
+        self.require_food()?;
         self.food(|c| recipes_repo::set_preference(c, recipe_id, preference))
     }
 
@@ -365,6 +369,7 @@ impl AppState {
         &self,
         confirmed: Vec<IngredientReviewInput>,
     ) -> Result<Vec<IngredientReview>, AppError> {
+        self.require_food()?;
         self.food(|c| {
             if confirmed.is_empty() || confirmed.len() > MAX_REVIEWS {
                 return Err(EngineError::validation(

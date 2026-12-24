@@ -79,6 +79,8 @@ pub struct RecipeReviewItem {
     pub emoji: Option<String>,
     pub origin: Option<Origin>,
     pub allergens: Vec<Allergen>,
+    /// Alérgenos de sus componentes habituales: solo una pista de qué buscar en la etiqueta.
+    pub may_contain: Vec<Allergen>,
     /// `true` si el origen y los alérgenos son los del propio ingrediente en la app. `false`: solo
     /// hay indicios del grupo (o nada) y el usuario debe rellenarlo.
     pub from_catalog: bool,
@@ -435,6 +437,22 @@ pub fn plan_recipe(conn: &mut Connection, input: PlanRecipeInput) -> AppResult<i
     Ok(id)
 }
 
+/// Alérgenos de lo que suele llevar por dentro un preparado (un caldo, un curry) y que él no declara.
+fn may_contain(
+    conn: &Connection,
+    related: &[String],
+    declared: &[Allergen],
+) -> AppResult<Vec<Allergen>> {
+    let mut out = Vec::new();
+    for id in related {
+        out.extend(food_facts(conn, id)?.allergens);
+    }
+    out.retain(|a| !declared.contains(a));
+    out.sort_by_key(|a| a.as_str());
+    out.dedup();
+    Ok(out)
+}
+
 /// Ingredientes del recetario sin origen y alérgenos confirmados, cuando las restricciones los
 /// exigen. Vacío si no hace falta revisar nada.
 pub fn list_recipe_reviews(conn: &Connection) -> AppResult<Vec<RecipeReviewItem>> {
@@ -500,6 +518,7 @@ pub fn list_recipe_reviews(conn: &Connection) -> AppResult<Vec<RecipeReviewItem>
                 name: d.name_es.clone(),
                 emoji,
                 origin: hint.origin,
+                may_contain: may_contain(conn, &facts.related, &hint.allergens)?,
                 allergens: hint.allergens,
                 from_catalog: known.is_some() && !d.brand_dependent,
                 recipe_count: count,

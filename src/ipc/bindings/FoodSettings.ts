@@ -9,4 +9,8 @@ import type { MealTime } from "./MealTime";
 /**
  * What the user answered, to show it again and change it.
  */
-export type FoodSettings = { goal: FoodGoal, activity_level: ActivityLevel, pattern: DietaryPattern, allergens: Array<Allergen>, meals: Array<MealTime>, cooking_time: CookingTime, repeat_meals: boolean, };
+export type FoodSettings = { goal: FoodGoal, activity_level: ActivityLevel, pattern: DietaryPattern, allergens: Array<Allergen>, 
+/**
+ * What else is never proposed and came with the data of Food OS, in words.
+ */
+also_excluded: Array<string>, meals: Array<MealTime>, cooking_time: CookingTime, repeat_meals: boolean, };

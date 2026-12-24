@@ -1,5 +1,5 @@
 //! Perfil personal y objetivos. Rangos de validación: *criterio FOOD OS*
-//! (fitness-science/references/formulas.md → "Rangos de validez").
+//! (.claude/skills/fitness-science/references.md → «Nutrición»).
 use serde::{Deserialize, Serialize};
 
 use crate::error::{AppError, AppResult};

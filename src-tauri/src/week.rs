@@ -829,6 +829,13 @@ mod tests {
         assert_ne!(around.start_min, free.start_min);
         let err = s.apply_week_proposal(vec![free.clone()], "t").unwrap_err();
         assert_eq!(err.kind, AppErrorKind::Stale);
+        // An island of the same theme adds up: 75 min cooking and two meals.
+        let mut cooking = own("2026-12-20", 660, "Cocinar");
+        (cooking.theme_id, cooking.duration_min) = (food.id, 75);
+        let cooking = s.save_island(cooking, false, "t").unwrap().island.unwrap();
+        let minutes = |s: &AppState| s.get_week(MONDAY, MONDAY, "t").unwrap().minutes[0].minutes;
+        assert_eq!(minutes(&s), 135);
+        s.delete_island(cooking.id).unwrap();
         // Skipped, it takes no time.
         s.update_meal(lunch.id, None, Some(true)).unwrap();
         assert_eq!(

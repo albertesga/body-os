@@ -49,8 +49,8 @@ pub struct ShoppingItem {
 pub struct ShoppingWeek {
     /// Monday, `YYYY-MM-DD`.
     pub week_start: String,
-    /// `false` when no pending meal needs anything and there is no list.
-    pub has_list: bool,
+    /// `false` when the week has no pending meals: what is left are the things the user added.
+    pub has_meals: bool,
     /// By section of the shop.
     pub items: Vec<ShoppingItem>,
 }
@@ -142,13 +142,16 @@ impl AppState {
     pub fn get_shopping_list(&self, date: &str) -> Result<ShoppingWeek, AppError> {
         self.require_food()?;
         let week_start = week_of(date)?;
-        let list = self.food(|c| match shopping_repo::week_list(c, &week_start)? {
-            Some(id) => shopping_repo::get_list(c, id).map(Some),
-            None => Ok(None),
+        let (list, has_meals) = self.food(|c| {
+            let list = match shopping_repo::week_list(c, &week_start)? {
+                Some(id) => Some(shopping_repo::get_list(c, id)?),
+                None => None,
+            };
+            Ok((list, shopping_repo::has_pending_meals(c, &week_start)?))
         })?;
         Ok(ShoppingWeek {
             week_start,
-            has_list: list.is_some(),
+            has_meals,
             items: list
                 .map_or_else(Vec::new, |l| l.items)
                 .into_iter()
@@ -164,6 +167,7 @@ impl AppState {
         checked: Option<bool>,
         removed: Option<bool>,
     ) -> Result<(), AppError> {
+        self.require_food()?;
         let id = i64::from(id);
         self.food(|c| {
             if !own_line(c, id)? {
@@ -260,7 +264,7 @@ mod tests {
         let s = ready();
         let empty = s.get_shopping_list(TUESDAY).unwrap();
         assert_eq!(empty.week_start, MONDAY);
-        assert!(!empty.has_list && empty.items.is_empty());
+        assert!(!empty.has_meals && empty.items.is_empty());
         assert!(s.add_shopping_item(MONDAY, "Café".into()).is_err());
 
         plan(&s, MONDAY, 1, "lentil-stew", 1.0);
@@ -302,6 +306,24 @@ mod tests {
         s.remove_meal(salmon.id).unwrap();
         let w = s.get_shopping_list(MONDAY).unwrap();
         assert!(w.items.iter().all(|i| i.id != id));
+    }
+
+    /// The list was already open when the last pending meal stopped being one.
+    #[test]
+    fn a_week_without_pending_meals_says_so_and_keeps_what_the_user_added() {
+        let s = ready();
+        let m = plan(&s, MONDAY, 1, "lentil-stew", 1.0);
+        assert!(s.get_shopping_list(MONDAY).unwrap().has_meals);
+        s.log_meal(m.id).unwrap();
+        let w = s.get_shopping_list(MONDAY).unwrap();
+        assert!(!w.has_meals && w.items.is_empty(), "{:?}", w.items);
+        s.undo_meal_log(m.id).unwrap();
+        s.add_shopping_item(MONDAY, "Café".into()).unwrap();
+        s.update_meal(m.id, None, Some(true)).unwrap();
+        let w = s.get_shopping_list(MONDAY).unwrap();
+        assert!(!w.has_meals);
+        assert_eq!(w.items.len(), 1);
+        assert!(line(&w, "café").own);
     }
 
     #[test]

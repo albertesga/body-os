@@ -24,6 +24,10 @@ photo: string | null, kind: RecipeKind | null, servings: number, energy_kcal: nu
  */
 generated: boolean, 
 /**
- * Foods of the meal that the user no longer eats.
+ * Foods of the meal that the user does not eat: an allergy, their way of eating or an exclusion.
  */
-blocked_foods: Array<string>, };
+blocked_foods: Array<string>, 
+/**
+ * Foods whose allergens the user has not confirmed yet.
+ */
+unconfirmed_foods: Array<string>, };

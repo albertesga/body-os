@@ -71,6 +71,8 @@ pub struct FoodSettings {
     pub activity_level: ActivityLevel,
     pub pattern: DietaryPattern,
     pub allergens: Vec<Allergen>,
+    /// What else is never proposed and came with the data of Food OS, in words.
+    pub also_excluded: Vec<String>,
     pub meals: Vec<MealTime>,
     pub cooking_time: PrepTime,
     pub repeat_meals: bool,
@@ -93,32 +95,27 @@ pub struct FoodState {
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[ts(export)]
 pub struct FoodTargetPreview {
-    /// Daily energy the estimate gives, from lowest to highest.
-    pub estimate_low_kcal: f64,
-    pub estimate_high_kcal: f64,
     pub suggested_kcal: f64,
     pub suggested_protein_g: f64,
     pub energy_kcal: f64,
     pub protein_g: f64,
     pub carbs_g: f64,
     pub fat_g: f64,
-    /// How it was estimated, in words.
-    pub method: String,
+    /// How the suggestion was calculated, one sentence for each step.
+    pub how: Vec<String>,
     pub warnings: Vec<String>,
 }
 
 impl From<rules::TargetPreview> for FoodTargetPreview {
     fn from(p: rules::TargetPreview) -> Self {
         Self {
-            estimate_low_kcal: p.estimate.energy_kcal.low,
-            estimate_high_kcal: p.estimate.energy_kcal.high,
             suggested_kcal: p.suggested_kcal,
             suggested_protein_g: p.suggested_protein_g,
             energy_kcal: p.macros.energy_kcal,
             protein_g: p.macros.protein_g,
             carbs_g: p.macros.carbs_g,
             fat_g: p.macros.fat_g,
-            method: p.estimate.method,
+            how: p.how,
             warnings: p.warnings,
         }
     }
@@ -202,6 +199,7 @@ fn settings(conn: &Connection) -> EngineResult<Option<FoodSettings>> {
         activity_level: profile.activity_level,
         pattern: restrictions.pattern.pattern,
         allergens: restrictions.allergies.allergens,
+        also_excluded: rules::other_restrictions(conn)?,
         meals: times(&repo::get_meal_inputs(conn)?),
         cooking_time: cooking.max_prep_time,
         repeat_meals: cooking.repeat_meals_ok,
@@ -452,6 +450,8 @@ mod tests {
     use super::*;
     use body_os_domain::profile::{GoalId, UserProfileInput};
     use body_os_food::db::open;
+    use body_os_food::domain::planner::EntryStatus;
+    use body_os_food::domain::recipes::RecipePreference;
 
     fn edit_profile(s: &AppState, f: impl FnOnce(&mut UserProfileInput)) {
         let p = s.get_user_profile().unwrap().unwrap();
@@ -491,10 +491,7 @@ mod tests {
                 None,
             )
             .unwrap();
-        assert!(
-            p.estimate_low_kcal < p.estimate_high_kcal,
-            "sin sexo, un rango"
-        );
+        assert!(p.how[0].starts_with("Gastas entre"), "sin sexo, un rango");
         assert_eq!(p.energy_kcal, p.suggested_kcal);
         assert_eq!(p.protein_g, 119.0, "1,6 g/kg × 74,5 kg");
         assert_eq!(s.get_food_state().unwrap(), st);
@@ -646,6 +643,32 @@ mod tests {
         assert!(s.get_calendar(MONDAY, "2026-12-21", MONDAY, "t").is_ok());
     }
 
+    /// The age is corrected after setting Comida up: nothing else is saved.
+    #[test]
+    fn a_minor_changes_nothing() {
+        let s = ready();
+        let m = super::super::testing::plan(&s, MONDAY, 1, "lentil-stew", 1.0);
+        let item = s.get_shopping_list(MONDAY).unwrap().items[0].id;
+        edit_profile(&s, |p| p.age_years = 17);
+        assert_eq!(s.get_food_state().unwrap().status, FoodStatus::AdultsOnly);
+        assert!(s.move_meal(m.id, MONDAY, 900).is_err());
+        assert!(s.update_meal(m.id, Some(2.0), None).is_err());
+        assert!(s.log_meal(m.id).is_err());
+        assert!(s.undo_meal_log(m.id).is_err());
+        assert!(s.remove_meal(m.id).is_err());
+        assert!(s.set_shopping_item(item, Some(true), None).is_err());
+        assert!(s
+            .set_recipe_preference("lentil-stew", Some(RecipePreference::Favorite))
+            .is_err());
+        assert!(s.confirm_ingredient_reviews(vec![]).is_err());
+        assert!(s.complete_food_setup(answers()).is_err());
+        assert!(s.save_food_target(2000.0, 100.0).is_err());
+        edit_profile(&s, |p| p.age_years = 30);
+        let w = s.get_week(MONDAY, MONDAY, "t").unwrap();
+        assert_eq!(w.meals.len(), 1);
+        assert_eq!((w.meals[0].start_min, w.meals[0].servings), (840, 1.0));
+    }
+
     /// Food OS with one planned meal, one eaten and one preference.
     #[test]
     fn the_data_of_food_os_arrive_and_the_original_does_not_change() {
@@ -653,6 +676,12 @@ mod tests {
         let source = dir.path().join("food-os.sqlite3");
         {
             let other = ready();
+            // In Food OS the user weighed something else.
+            edit_profile(&other, |p| p.body_mass_kg = 80.0);
+            other.save_food_target(2222.0, 111.0).unwrap();
+            other
+                .set_recipe_preference("lentil-stew", Some(RecipePreference::Favorite))
+                .unwrap();
             super::super::testing::plan(&other, MONDAY, 1, "lentil-stew", 1.5);
             let eaten =
                 super::super::testing::plan(&other, MONDAY, 2, "salmon-teriyaki-plate", 1.0);
@@ -677,6 +706,23 @@ mod tests {
         let meals = s.get_week(MONDAY, MONDAY, "t").unwrap().meals;
         assert_eq!(meals.len(), 2);
         assert_eq!((meals[0].servings, meals[0].start_min), (1.5, 840));
+        assert_eq!(meals[0].status, EntryStatus::Planned);
+        assert_eq!(meals[1].status, EntryStatus::Completed);
+        let target = st.target.unwrap();
+        assert_eq!(
+            (target.energy_kcal, target.protein_g),
+            (Some(2222.0), Some(111.0))
+        );
+        assert_eq!(
+            s.get_recipe(Some("lentil-stew".into()), None, None)
+                .unwrap()
+                .preference,
+            Some(RecipePreference::Favorite)
+        );
+        // The profile is the one of this app, here and in Comida.
+        assert_eq!(s.get_user_profile().unwrap().unwrap().body_mass_kg, 74.5);
+        let own = s.food(|c| repo::get_profile(c)).unwrap().unwrap();
+        assert_eq!(own.weight_kg, 74.5);
         assert_eq!(std::fs::read(&source).unwrap(), before);
         // Only once.
         let e = s.adopt_food_data().unwrap_err();

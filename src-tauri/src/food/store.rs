@@ -37,6 +37,7 @@ pub(crate) struct FoodStore {
     db: Mutex<Result<Connection, AppError>>,
     data: Arc<AtomicU8>,
     worker: Mutex<Option<JoinHandle<()>>>,
+    adopting: Mutex<()>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -45,15 +46,13 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 fn open(path: &Path) -> Result<Connection, AppError> {
-    db::open(path)
-        .and_then(|c| foods_repo::fail_stale_jobs(&c).map(|()| c))
-        .map_err(|e| match e {
-            EngineError::FutureSchema { .. } => e.into(),
-            other => {
-                eprintln!("[plan-os] cannot open the food database: {other}");
-                AppError::unavailable(CANNOT_OPEN)
-            }
-        })
+    db::open(path).map_err(|e| match e {
+        EngineError::FutureSchema { .. } => e.into(),
+        other => {
+            eprintln!("[plan-os] cannot open the food database: {other}");
+            AppError::unavailable(CANNOT_OPEN)
+        }
+    })
 }
 
 impl FoodStore {
@@ -67,6 +66,7 @@ impl FoodStore {
             source,
             data: Arc::new(AtomicU8::new(FoodDataStatus::Failed as u8)),
             worker: Mutex::new(None),
+            adopting: Mutex::new(()),
         };
         s.prepare();
         s
@@ -82,6 +82,8 @@ impl FoodStore {
         let (path, data) = (self.path.clone(), self.data.clone());
         let run = std::thread::spawn(move || {
             let done = db::open(&path).and_then(|c| {
+                // Here and not when opening: it writes, and can wait for another window.
+                foods_repo::fail_stale_jobs(&c)?;
                 retry_failed(&c, &FIRST_RUN)?;
                 first_run_import(&c, &FIRST_RUN)?;
                 is_complete(&c, &FIRST_RUN)
@@ -132,17 +134,25 @@ impl FoodStore {
     /// `ready` says whether the current one can be replaced. Whatever fails, it stays as it was.
     pub(crate) fn adopt(
         &self,
-        ready: impl FnOnce(&Connection) -> Result<(), AppError>,
+        ready: impl Fn(&Connection) -> Result<(), AppError>,
     ) -> Result<(), AppError> {
         let source = self
             .source
             .as_deref()
             .filter(|s| s.is_file())
             .ok_or_else(|| AppError::stale("No hay datos de Food OS en este equipo."))?;
+        // Only one copy at a time, and the screens keep reading while it is prepared.
+        let _one = self
+            .adopting
+            .try_lock()
+            .map_err(|_| AppError::stale(REPLACING))?;
+        let check = |db: &Result<Connection, AppError>| ready(db.as_ref().map_err(Clone::clone)?);
+        check(&lock(&self.db))?;
+        let staged = adopt::stage(source, &self.path)?;
         self.wait();
         let mut db = lock(&self.db);
-        ready(db.as_ref().map_err(Clone::clone)?)?;
-        let staged = adopt::stage(source, &self.path)?;
+        // Something may have been saved here in the meantime.
+        check(&db)?;
         // Two connections to a file that is being replaced would write in the old one.
         *db = Err(AppError::unavailable(REPLACING));
         let installed = staged.install();
@@ -163,6 +173,7 @@ impl FoodStore {
             source: Some(source),
             data: Arc::new(AtomicU8::new(FoodDataStatus::Ready as u8)),
             worker: Mutex::new(None),
+            adopting: Mutex::new(()),
         }
     }
 
@@ -175,6 +186,7 @@ impl FoodStore {
             db: Mutex::new(Ok(c)),
             data: Arc::new(AtomicU8::new(FoodDataStatus::Ready as u8)),
             worker: Mutex::new(None),
+            adopting: Mutex::new(()),
         }
     }
 }

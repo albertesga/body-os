@@ -33,6 +33,16 @@ pub fn now(conn: &Connection) -> AppResult<String> {
     )
 }
 
+/// Último instante del día local `date`, en UTC y con el formato de `now`: las fechas del plan y de los
+/// registros son locales y los `created_at`, UTC.
+pub fn day_end(conn: &Connection, date: &str) -> AppResult<String> {
+    Ok(conn
+        .prepare_cached("SELECT strftime('%Y-%m-%dT%H:%M:%fZ', ?1 || ' 23:59:59.999', 'utc')")?
+        .query_row([date], |r| r.get::<_, Option<String>>(0))?
+        // Una fecha que no existe no llega aquí; si llegara, vale el criterio sin zona.
+        .unwrap_or_else(|| format!("{date}T23:59:59.999Z")))
+}
+
 // ── Perfil ──────────────────────────────────────────────────────────────────
 
 pub fn get_profile(conn: &Connection) -> AppResult<Option<Profile>> {

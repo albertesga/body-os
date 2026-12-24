@@ -718,6 +718,15 @@ pub fn week_list(conn: &mut Connection, monday: &str) -> AppResult<Option<i64>> 
     Ok(Some(id))
 }
 
+/// `true` si queda alguna comida pendiente en la semana que empieza el lunes `monday`. La lista puede
+/// existir sin ninguna: se comieron, se saltaron o se quitaron después de crearla.
+pub fn has_pending_meals(conn: &Connection, monday: &str) -> AppResult<bool> {
+    let scope = PlanScope::Week {
+        date: monday.into(),
+    };
+    Ok(!select_entries(conn, &scope)?.is_empty())
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ListSummary {

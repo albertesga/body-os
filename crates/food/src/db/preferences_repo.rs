@@ -634,6 +634,52 @@ fn review_in(conn: &Connection, r: RestrictionReview) -> AppResult<()> {
     Ok(())
 }
 
+/// Al cambiar las alergias de `before` a `after`, borra las revisiones que ya no bastan: quien confirmó
+/// un caldo sin tener alergia al apio no miró si lo llevaba. Se conservan las de ingredientes con
+/// datos propios, que se siguen aplicando, y las que ya bloquean el alimento.
+pub fn reopen_reviews(
+    conn: &Connection,
+    before: &[Allergen],
+    after: &[Allergen],
+) -> AppResult<usize> {
+    let added = after.iter().any(|a| !before.contains(a));
+    let rows: Vec<(String, String)> = conn
+        .prepare("SELECT food_id, allergens_json FROM food_restriction_review")?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    let mut n = 0;
+    for (id, json) in rows {
+        let names: Vec<String> = serde_json::from_str(&json).unwrap_or_default();
+        let own: Vec<Allergen> = names.iter().filter_map(|a| Allergen::parse(a)).collect();
+        let hits = |set: &[Allergen]| own.iter().any(|a| set.contains(a));
+        // Una que bloqueaba y deja de hacerlo pudo saltarse un cambio anterior: también se repasa.
+        if hits(after) || !(added || hits(before)) || has_own_data(conn, &id)? {
+            continue;
+        }
+        clear_review(conn, &id)?;
+        n += 1;
+    }
+    Ok(n)
+}
+
+/// La app sabe el origen y los alérgenos de este mismo ingrediente, sea cual sea la marca.
+fn has_own_data(conn: &Connection, id: &str) -> AppResult<bool> {
+    let (concept, source, fdc): (Option<String>, String, Option<String>) = conn.query_row(
+        "SELECT concept_id, source_id, source_food_id FROM food WHERE id = ?1",
+        [id],
+        |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+    )?;
+    let defs = match &fdc {
+        Some(fdc) => defs_for_source(&source, fdc)?,
+        None => &[],
+    };
+    Ok(!defs.iter().any(|d| d.brand_dependent)
+        && (concept.is_some()
+            || defs
+                .iter()
+                .any(|d| d.concept_id.is_some() || d.origin.is_some())))
+}
+
 pub fn clear_review(conn: &Connection, id: &str) -> AppResult<()> {
     conn.execute(
         "DELETE FROM food_restriction_review WHERE food_id = ?1",

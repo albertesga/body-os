@@ -1,25 +1,54 @@
 //! Copia de los datos de Food OS. El original se abre en solo lectura y nunca se modifica: se copia
 //! a un fichero temporal, se comprueba, se migra y solo entonces ocupa el lugar de la base de aquí.
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 use rusqlite::{Connection, OpenFlags};
 
-use super::{open, schema_version, user_version};
+use super::{configure, migrate, schema_version, user_version};
 use crate::error::{AppError, AppResult};
 
 const DAMAGED: &str = "Los datos de Food OS están dañados. No se ha copiado nada.";
+/// Tope de lo que se copia, diario incluido. Con todos sus alimentos importados, una base de Food OS
+/// no llega a 100 MB: esto solo frena un fichero que no es lo que dice ser.
+const MAX_SOURCE_BYTES: u64 = 2 * 1024 * 1024 * 1024;
+/// Tiempo para saber si se ofrece la copia. Se pregunta al abrir pantallas: no puede hacer esperar.
+const OFFER_LIMIT: Duration = Duration::from_secs(1);
+/// Tiempo para copiar y comprobar.
+const COPY_LIMIT: Duration = Duration::from_secs(120);
 
-fn open_source(source: &Path) -> AppResult<Connection> {
+/// Corta lo que `c` ejecute a partir de `limit`: el fichero viene de fuera y no es de fiar.
+fn stop_after(c: &mut Connection, limit: Duration) -> AppResult<()> {
+    let end = Instant::now() + limit;
+    c.progress_handler(10_000, Some(move || Instant::now() > end))?;
+    Ok(())
+}
+
+/// Un fichero normal. Un enlace no vale: su diario está junto al fichero real, no junto al enlace, y
+/// se copiaría la base sin los últimos cambios.
+fn is_plain_file(p: &Path) -> bool {
+    std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_file())
+}
+
+fn size(p: &Path) -> u64 {
+    std::fs::symlink_metadata(p).map_or(0, |m| m.len())
+}
+
+fn open_source(source: &Path, limit: Duration) -> AppResult<Connection> {
     let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
     // Sin diario, Food OS está cerrado y el fichero está completo: abrirlo como inmutable evita que
-    // SQLite deje sus ficheros auxiliares en la carpeta de la otra app.
-    let c = if with_suffix(source, "-wal").exists() {
+    // SQLite deje sus ficheros auxiliares en la carpeta de la otra app. Con diario hace falta el
+    // índice compartido (`-shm`) y SQLite puede crearlo; la base y el diario no cambian.
+    let mut c = if with_suffix(source, "-wal").exists() {
         Connection::open_with_flags(source, flags)?
     } else {
         Connection::open_with_flags(immutable_uri(source)?, flags | OpenFlags::SQLITE_OPEN_URI)?
     };
     // Food OS puede estar abierto y escribiendo.
-    c.busy_timeout(std::time::Duration::from_secs(5))?;
+    c.busy_timeout(limit.min(Duration::from_secs(5)))?;
+    c.pragma_update(None, "trusted_schema", false)?;
+    stop_after(&mut c, limit)?;
     Ok(c)
 }
 
@@ -42,11 +71,11 @@ fn immutable_uri(path: &Path) -> AppResult<String> {
 /// `true` si `source` es una base de Food OS con el alta terminada. No falla: si no se puede leer
 /// se ofrece igual, y es la copia la que explica por qué no puede.
 pub fn is_offered(source: &Path) -> bool {
-    if !source.is_file() {
+    if !is_plain_file(source) {
         return false;
     }
     let done = || -> AppResult<bool> {
-        Ok(open_source(source)?.query_row(
+        Ok(open_source(source, OFFER_LIMIT)?.query_row(
             "SELECT completed_at IS NOT NULL FROM onboarding_state WHERE id = 1",
             [],
             |r| r.get(0),
@@ -87,11 +116,55 @@ pub fn clean_staging(dest: &Path) {
     let _ = remove_db(&staging(dest));
 }
 
+/// Lo que hay en una base: las columnas de cada tabla y el texto de cada disparador y vista.
+/// Lo que crea SQLite por su cuenta no cuenta.
+struct Schema {
+    columns: BTreeSet<(String, String, String, bool, i64)>,
+    code: BTreeSet<(String, String, String)>,
+}
+
+fn schema(c: &Connection) -> AppResult<Schema> {
+    let columns = c
+        .prepare(
+            "SELECT m.name, x.name, upper(x.type), x.\"notnull\", x.pk
+             FROM sqlite_schema m JOIN pragma_table_info(m.name) x
+             WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite\\_%' ESCAPE '\\'",
+        )?
+        .query_map([], |r| {
+            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+        })?
+        .collect::<Result<_, _>>()?;
+    let code = c
+        .prepare("SELECT type, name, sql FROM sqlite_schema WHERE type IN ('trigger', 'view')")?
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+        .collect::<Result<_, _>>()?;
+    Ok(Schema { columns, code })
+}
+
+/// La de una base recién creada.
+fn own_schema() -> AppResult<Schema> {
+    let mut c = Connection::open_in_memory()?;
+    migrate(&mut c)?;
+    schema(&c)
+}
+
 /// Copia `source` junto a `dest`, la comprueba y la migra. `dest` no cambia hasta `install`.
 pub fn stage(source: &Path, dest: &Path) -> AppResult<Staged> {
     let damaged = |_| AppError::validation("source", DAMAGED);
     let io =
         |_: std::io::Error| AppError::validation("source", "No se ha podido preparar la copia.");
+    if !is_plain_file(source) {
+        return Err(AppError::validation(
+            "source",
+            "No se han encontrado los datos de Food OS.",
+        ));
+    }
+    if size(source) + size(&with_suffix(source, "-wal")) > MAX_SOURCE_BYTES {
+        return Err(AppError::validation(
+            "source",
+            "Los datos de Food OS ocupan demasiado para copiarlos.",
+        ));
+    }
     let tmp = staging(dest);
     remove_db(&tmp).map_err(io)?;
     let staged = Staged {
@@ -99,7 +172,7 @@ pub fn stage(source: &Path, dest: &Path) -> AppResult<Staged> {
         dest: dest.to_path_buf(),
     };
     {
-        let src = open_source(source).map_err(damaged)?;
+        let src = open_source(source, COPY_LIMIT).map_err(damaged)?;
         let found = user_version(&src).map_err(damaged)?;
         if found > schema_version() {
             return Err(AppError::FutureSchema {
@@ -116,23 +189,35 @@ pub fn stage(source: &Path, dest: &Path) -> AppResult<Staged> {
         src.execute("VACUUM INTO ?1", [path])
             .map_err(|e| damaged(e.into()))?;
     }
-    let done: bool = {
-        let c = Connection::open(&tmp).map_err(|e| damaged(e.into()))?;
-        let check: String = c
-            .query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))
-            .map_err(|e| damaged(e.into()))?;
-        if check != "ok" {
-            return Err(AppError::validation("source", DAMAGED));
+    let own = own_schema()?;
+    let done = || -> AppResult<bool> {
+        let bad = || AppError::validation("source", DAMAGED);
+        let mut c = Connection::open(&tmp)?;
+        c.pragma_update(None, "trusted_schema", false)?;
+        stop_after(&mut c, COPY_LIMIT)?;
+        let check: String = c.query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))?;
+        // Un disparador o una vista que no son de Food OS actuarían dentro de esta app.
+        if check != "ok" || !schema(&c)?.code.is_subset(&own.code) {
+            return Err(bad());
         }
-        drop(c);
         // Aplica las migraciones que falten y deja el fichero sin diario al cerrar.
-        let c = open(&tmp)?;
-        c.query_row(
+        configure(&c)?;
+        migrate(&mut c)?;
+        let found = schema(&c)?;
+        if found.code != own.code || !own.columns.is_subset(&found.columns) {
+            return Err(bad());
+        }
+        crate::setup::close_intolerances(&mut c)?;
+        Ok(c.query_row(
             "SELECT completed_at IS NOT NULL FROM onboarding_state WHERE id = 1",
             [],
             |r| r.get(0),
-        )?
-    };
+        )?)
+    }()
+    .map_err(|e| {
+        eprintln!("[food] copia de Food OS: {e}");
+        damaged(e)
+    })?;
     if !done {
         return Err(AppError::validation(
             "source",
@@ -177,6 +262,8 @@ impl Drop for Staged {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::db::{open, preferences_repo, repo};
+    use crate::domain::foods::{Allergen, Intolerance, Severity};
 
     struct Setup {
         dir: tempfile::TempDir,
@@ -239,6 +326,53 @@ mod tests {
         assert!(!s.files().iter().any(|f| f.contains("adopting")));
     }
 
+    /// En Food OS solo avisaban; aquí no se proponen.
+    #[test]
+    fn las_intolerancias_que_solo_avisaban_se_cierran() {
+        let s = Setup::new();
+        {
+            let mut c = open(&s.source()).unwrap();
+            let soft = |allergen, food_id: Option<&str>, label: Option<&str>| Intolerance {
+                allergen,
+                food_id: food_id.map(Into::into),
+                label: label.map(Into::into),
+                severity: Severity::Mild,
+                strict: false,
+            };
+            let mut r = repo::get_restrictions(&c).unwrap();
+            r.allergies.allergens = vec![Allergen::Fish];
+            r.intolerances = vec![
+                soft(Some(Allergen::Milk), None, None),
+                soft(None, Some("onion"), None),
+                soft(None, None, Some("fructosa")),
+            ];
+            let tx = c.transaction().unwrap();
+            repo::save_restrictions(&tx, &r).unwrap();
+            // Confirmado sin alergia a la leche: hay que volver a mirarlo.
+            tx.execute_batch(
+                "INSERT INTO food_restriction_review VALUES ('onion', 'plant', '[]', '2026-12-10T00:00:00Z');",
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        stage(&s.source(), &s.dest()).unwrap().install().unwrap();
+        let c = open(&s.dest()).unwrap();
+        let r = repo::get_restrictions(&c).unwrap();
+        assert_eq!(r.allergies.allergens, [Allergen::Fish, Allergen::Milk]);
+        assert_eq!(r.intolerances.len(), 2);
+        let ctx = preferences_repo::load_context(&c).unwrap();
+        assert!(
+            !preferences_repo::verdict(&c, &ctx, "onion")
+                .unwrap()
+                .allowed,
+            "la intolerancia a un alimento bloquea"
+        );
+        // Lo que las preguntas del alta no enseñan se dice con palabras.
+        let other = crate::setup::other_restrictions(&c).unwrap();
+        assert_eq!(other[0], "Intolerancia a cebolla");
+        assert!(other[1].contains("fructosa") && other[1].contains("no se puede comprobar"));
+    }
+
     #[test]
     fn datos_con_food_os_abierto() {
         // Con otra conexión abierta, lo último está solo en el diario (-wal).
@@ -295,6 +429,57 @@ mod tests {
         assert_eq!(message(stage(&s.source(), &s.dest())), DAMAGED);
         assert_eq!(s.files(), ["food-os.sqlite3", "food.sqlite3"]);
         assert_eq!(loves(&s.dest()), 0, "la base de aquí sigue igual");
+    }
+
+    /// Food OS cerró mal y dejó su diario; la base se alcanza por un enlace.
+    #[cfg(unix)]
+    #[test]
+    fn un_enlace_no_se_copia() {
+        let s = Setup::new();
+        let link = s.dir.path().join("enlace.sqlite3");
+        std::os::unix::fs::symlink(s.source(), &link).unwrap();
+        assert!(!is_offered(&link));
+        assert!(message(stage(&link, &s.dest())).contains("No se han encontrado"));
+    }
+
+    #[test]
+    fn una_base_con_otras_tablas_o_con_codigo_ajeno_se_rechaza() {
+        for sql in [
+            // Tiene la versión y el alta, pero no lo demás.
+            "DROP TABLE recipe_preference",
+            "ALTER TABLE food_preference RENAME COLUMN level TO nivel",
+            "CREATE TRIGGER x AFTER INSERT ON recipe_preference BEGIN DELETE FROM food_preference; END",
+            "CREATE VIEW x AS SELECT 1",
+            "DROP TRIGGER daily_nutrition_target_no_delete",
+        ] {
+            let s = Setup::new();
+            Connection::open(s.source())
+                .unwrap()
+                .execute_batch(sql)
+                .unwrap();
+            assert_eq!(message(stage(&s.source(), &s.dest())), DAMAGED, "{sql}");
+            assert_eq!(s.files(), ["food-os.sqlite3"]);
+        }
+    }
+
+    /// `onboarding_state` es una vista que no termina nunca.
+    #[test]
+    fn una_consulta_sin_fin_se_corta() {
+        let s = Setup::new();
+        std::fs::remove_file(s.source()).unwrap();
+        Connection::open(s.source())
+            .unwrap()
+            .execute_batch(
+                "CREATE VIEW onboarding_state AS
+                   WITH RECURSIVE n(id) AS (SELECT 2 UNION ALL SELECT id + 1 FROM n)
+                   SELECT id, 'x' AS completed_at FROM n;
+                 PRAGMA user_version = 12;",
+            )
+            .unwrap();
+        let start = Instant::now();
+        assert!(is_offered(&s.source()), "la copia explica el fallo");
+        assert!(start.elapsed() < OFFER_LIMIT * 5);
+        assert_eq!(message(stage(&s.source(), &s.dest())), DAMAGED);
     }
 
     #[test]

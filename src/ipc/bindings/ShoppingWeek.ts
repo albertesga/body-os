@@ -7,9 +7,9 @@ export type ShoppingWeek = {
  */
 week_start: string, 
 /**
- * `false` when no pending meal needs anything and there is no list.
+ * `false` when the week has no pending meals: what is left are the things the user added.
  */
-has_list: boolean, 
+has_meals: boolean, 
 /**
  * By section of the shop.
  */

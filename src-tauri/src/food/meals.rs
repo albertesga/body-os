@@ -49,8 +49,10 @@ pub struct PlannedMeal {
     pub status: EntryStatus,
     /// Proposed by the app: "Otra propuesta" can change it.
     pub generated: bool,
-    /// Foods of the meal that the user no longer eats.
+    /// Foods of the meal that the user does not eat: an allergy, their way of eating or an exclusion.
     pub blocked_foods: Vec<String>,
+    /// Foods whose allergens the user has not confirmed yet.
+    pub unconfirmed_foods: Vec<String>,
 }
 
 impl PlannedMeal {
@@ -87,7 +89,8 @@ fn planned(e: planner_repo::EntryView) -> Result<PlannedMeal, AppError> {
         servings: e.servings,
         status: e.status,
         generated: e.origin == EntryOrigin::Generated,
-        blocked_foods: e.blocked_foods,
+        blocked_foods: e.foods.blocked,
+        unconfirmed_foods: e.foods.unconfirmed,
     })
 }
 
@@ -247,6 +250,7 @@ impl AppState {
     }
 
     pub fn remove_meal(&self, id: u32) -> Result<(), AppError> {
+        self.require_food()?;
         self.food(|c| planner_repo::remove_entry(c, i64::from(id)))
     }
 
@@ -265,12 +269,13 @@ impl AppState {
         id: u32,
         f: impl FnOnce(&mut Connection, i64) -> EngineResult<()>,
     ) -> Result<PlannedMeal, AppError> {
+        self.require_food()?;
         let id = i64::from(id);
         self.food(|c| f(c, id))?;
         self.meal(id)
     }
 
-    /// The use cases that choose recipes need the target and the preferences.
+    /// Everything that chooses or saves food needs Comida set up by an adult.
     pub(super) fn require_food(&self) -> Result<(), AppError> {
         if self.food_ready()? {
             Ok(())
@@ -423,6 +428,24 @@ mod tests {
         assert!(s.update_meal(m.id, Some(0.0), None).is_err());
         s.remove_meal(m.id).unwrap();
         assert!(week(&s).is_empty());
+    }
+
+    /// What the user does not eat is told apart from what is only waiting to be confirmed.
+    #[test]
+    fn a_planned_meal_says_what_is_wrong_with_it() {
+        use super::super::testing::allergic_to;
+        use body_os_food::domain::foods::Allergen;
+        let s = ready();
+        plan(&s, MONDAY, 2, "salmon-teriyaki-plate", 1.0);
+        let m = &week(&s)[0];
+        assert!(m.blocked_foods.is_empty() && m.unconfirmed_foods.is_empty());
+        s.complete_food_setup(allergic_to(vec![Allergen::Fish]))
+            .unwrap();
+        let m = &week(&s)[0];
+        assert_eq!(m.blocked_foods.len(), 1, "{:?}", m.blocked_foods);
+        assert!(m.blocked_foods[0].to_lowercase().contains("salmón"));
+        assert!(!m.unconfirmed_foods.is_empty());
+        assert!(!m.unconfirmed_foods.contains(&m.blocked_foods[0]));
     }
 
     #[test]

@@ -1089,15 +1089,16 @@ pub(crate) fn target_versions(conn: &Connection) -> AppResult<Vec<(i64, String, 
 
 /// Versión vigente al terminar `date` (mismo criterio que el planificador); si no hay, la primera.
 fn version_for<'a>(
+    conn: &Connection,
     versions: &'a [(i64, String, NutrientValues)],
     date: &str,
-) -> Option<&'a (i64, String, NutrientValues)> {
-    let end = format!("{date}T23:59:59.999Z");
-    versions
+) -> AppResult<Option<&'a (i64, String, NutrientValues)>> {
+    let end = repo::day_end(conn, date)?;
+    Ok(versions
         .iter()
         .rev()
         .find(|v| v.1.as_str() <= end.as_str())
-        .or(versions.first())
+        .or(versions.first()))
 }
 
 fn norm(s: &str) -> String {
@@ -1204,7 +1205,7 @@ pub fn get_day(conn: &Connection, date: &str, now_hhmm: Option<String>) -> AppRe
         .remove(date)
         .unwrap_or_default();
     let versions = target_versions(conn)?;
-    let v = version_for(&versions, date);
+    let v = version_for(conn, &versions, date)?;
     let targets = v.map(|v| v.2.clone()).unwrap_or_default();
     let micro = micro_targets(conn, v.map(|v| v.0))?;
     let report = day_report(DayInput {
@@ -1282,7 +1283,7 @@ pub fn range_data(conn: &Connection, from: &str, to: &str) -> AppResult<RangeDat
     let mut logs: Vec<LogPoint> = Vec::new();
     let days: Vec<DayPoint> = all
         .iter()
-        .map(|date| {
+        .map(|date| -> AppResult<DayPoint> {
             let facts = by_day.get(date).map(Vec::as_slice).unwrap_or(&[]);
             let sk = skipped.get(date).map(Vec::as_slice).unwrap_or(&[]);
             let complete = (0..n_slots)
@@ -1311,10 +1312,10 @@ pub fn range_data(conn: &Connection, from: &str, to: &str) -> AppResult<RangeDat
                 now_hhmm: None,
             })
             .rows;
-            let targets = version_for(&versions, date)
+            let targets = version_for(conn, &versions, date)?
                 .map(|v| v.2.clone())
                 .unwrap_or_default();
-            DayPoint {
+            Ok(DayPoint {
                 date: date.clone(),
                 has_log: !facts.is_empty(),
                 complete,
@@ -1330,9 +1331,9 @@ pub fn range_data(conn: &Connection, from: &str, to: &str) -> AppResult<RangeDat
                     })
                     .collect(),
                 targets: PlanMetric::ALL.iter().map(|m| m.of(&targets)).collect(),
-            }
+            })
         })
-        .collect();
+        .collect::<AppResult<_>>()?;
     let mut skipped_list: Vec<(String, usize)> = skipped
         .into_iter()
         .flat_map(|(d, v)| v.into_iter().map(move |s| (d.clone(), s)))

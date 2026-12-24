@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use super::{meals_repo, preferences_repo, repo};
 use crate::domain::engine::meal::MealResult;
+use crate::domain::foods::BlockKind;
 use crate::domain::meals::{allocate, NutrientValues};
 use crate::domain::planner::dates;
 use crate::domain::planner::generate::{
@@ -88,11 +89,12 @@ pub fn slots(conn: &Connection) -> AppResult<Vec<SlotDef>> {
         .collect())
 }
 
-/// Objetivo diario vigente al terminar `date` (UTC aproximado); si no hay anterior, el primero.
+/// Objetivo diario vigente al terminar el día local `date`; si no hay anterior, el primero.
 pub fn daily_target_for(conn: &Connection, date: &str) -> AppResult<NutrientValues> {
+    let end = repo::day_end(conn, date)?;
     let q = |sql: &str| -> AppResult<Option<NutrientValues>> {
         Ok(conn
-            .query_row(sql, [date], |r| {
+            .query_row(sql, [&end], |r| {
                 Ok(NutrientValues {
                     energy_kcal: r.get(0)?,
                     protein_g: r.get(1)?,
@@ -107,7 +109,7 @@ pub fn daily_target_for(conn: &Connection, date: &str) -> AppResult<NutrientValu
     };
     let cols = "SELECT energy_kcal, protein_g, carbs_g, fat_g, fiber_g, vegetables_g, fruit_g FROM daily_nutrition_target";
     let row = match q(&format!(
-        "{cols} WHERE created_at <= ?1 || 'T23:59:59.999Z' ORDER BY id DESC LIMIT 1"
+        "{cols} WHERE created_at <= ?1 ORDER BY id DESC LIMIT 1"
     ))? {
         Some(v) => Some(v),
         None => q(&format!("{cols} WHERE ?1 IS NOT NULL ORDER BY id LIMIT 1"))?,
@@ -149,10 +151,26 @@ pub(crate) fn latest_version(conn: &Connection, meal_id: i64) -> AppResult<(i64,
     .ok_or_else(|| AppError::validation("mealId", "Comida no encontrada."))
 }
 
+/// Lo que impide planificar una comida, por nombre de alimento.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct BlockedFoods {
+    /// Por alergia, forma de comer o exclusión.
+    pub blocked: Vec<String>,
+    /// Solo falta que el usuario confirme sus alérgenos.
+    pub unconfirmed: Vec<String>,
+}
+
 /// Permisos de alimentos (Fase 5) con caché.
 pub struct Allowance {
     ctx: PreferenceContext,
-    cache: HashMap<String, Option<String>>,
+    cache: HashMap<String, Permit>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Permit {
+    Allowed,
+    Blocked,
+    Unconfirmed,
 }
 
 impl Allowance {
@@ -162,31 +180,40 @@ impl Allowance {
             cache: HashMap::new(),
         })
     }
-    /// `Some(nombre)` si el alimento está bloqueado.
-    fn blocked(
-        &mut self,
-        conn: &Connection,
-        food_id: &str,
-        name: &str,
-    ) -> AppResult<Option<String>> {
+    fn permit(&mut self, conn: &Connection, food_id: &str) -> AppResult<Permit> {
         if let Some(v) = self.cache.get(food_id) {
-            return Ok(v.clone());
+            return Ok(*v);
         }
         let v = preferences_repo::verdict(conn, &self.ctx, food_id)?;
-        let out = (!v.allowed).then(|| name.to_string());
-        self.cache.insert(food_id.to_string(), out.clone());
+        let out = if v.allowed {
+            Permit::Allowed
+        } else if v.blocks.iter().all(|b| b.kind == BlockKind::UnverifiedData) {
+            Permit::Unconfirmed
+        } else {
+            Permit::Blocked
+        };
+        self.cache.insert(food_id.to_string(), out);
         Ok(out)
     }
-    pub fn blocked_foods(&mut self, conn: &Connection, f: &VersionFacts) -> AppResult<Vec<String>> {
-        let mut out = Vec::new();
+    pub fn review(&mut self, conn: &Connection, f: &VersionFacts) -> AppResult<BlockedFoods> {
+        let mut out = BlockedFoods::default();
         for i in &f.ingredients {
-            if let Some(n) = self.blocked(conn, &i.food_id, &i.name)? {
-                if !out.contains(&n) {
-                    out.push(n);
-                }
+            let list = match self.permit(conn, &i.food_id)? {
+                Permit::Allowed => continue,
+                Permit::Blocked => &mut out.blocked,
+                Permit::Unconfirmed => &mut out.unconfirmed,
+            };
+            if !list.contains(&i.name) {
+                list.push(i.name.clone());
             }
         }
         Ok(out)
+    }
+    /// Todos los que impiden usarla, por el motivo que sea.
+    pub fn blocked_foods(&mut self, conn: &Connection, f: &VersionFacts) -> AppResult<Vec<String>> {
+        let mut r = self.review(conn, f)?;
+        r.blocked.append(&mut r.unconfirmed);
+        Ok(r.blocked)
     }
 }
 
@@ -228,7 +255,7 @@ pub struct EntryView {
     pub log_id: Option<i64>,
     pub values: EntryValues,
     /// Alimentos de la comida que ahora están bloqueados (Fase 5). Se avisa; no se quita en silencio.
-    pub blocked_foods: Vec<String>,
+    pub foods: BlockedFoods,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -494,7 +521,7 @@ pub fn get_plan(conn: &Connection, from: &str, to: &str) -> AppResult<PlanView> 
                 origin: origin_of(&r.origin),
                 log_id: r.log_id,
                 values: entry_values(&f, r.servings),
-                blocked_foods: allow.blocked_foods(conn, &f)?,
+                foods: allow.review(conn, &f)?,
             });
         }
         days.push(DayView {

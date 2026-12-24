@@ -28,7 +28,8 @@ use media::MEDIA_SCHEME;
 
 const DB_FILE: &str = "body-os.sqlite3";
 const FOOD_DB_FILE: &str = "food.sqlite3";
-/// Folder (next to ours) and file of the Food OS app. Read once, only if the user asks.
+/// Folder (next to ours) and file of the Food OS app. Only read: until Comida is set up, to know
+/// whether there is something to bring, and once more if the user asks for the copy.
 const FOOD_OS_DIR: &str = "app.foodos.desktop";
 const FOOD_OS_DB_FILE: &str = "food-os.sqlite3";
 const MEDIA_DIR: &str = "goal-media";

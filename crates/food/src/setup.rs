@@ -2,16 +2,28 @@
 //! o nada. El perfil llega de fuera (la app tiene uno solo para todos sus módulos).
 use rusqlite::Connection;
 
-use crate::db::repo;
+use crate::db::{preferences_repo, repo};
 use crate::domain::cooking::{BatchCooking, Budget, CookingPreferences, PrepTime, Temperature};
-use crate::domain::foods::{Allergen, DietaryPattern, PatternChoice};
+use crate::domain::foods::{Allergen, DietaryPattern, Intolerance, PatternChoice};
 use crate::domain::meals::{allocate, MealInput, NutrientValues};
 use crate::domain::nutrition::{
     estimate_energy, propose_macros, with_protein, DailyTargets, EnergyEstimate, MacroProposal,
     TargetMethod,
 };
+use crate::domain::nutrition::{AdjustmentKind, Range};
+use crate::domain::preferences::{ExclusionScope, PreferenceContext};
 use crate::domain::profile::{Goal, Goals, Profile, WeightGoal};
-use crate::error::AppResult;
+use crate::error::{AppError, AppResult};
+
+/// Objetivo mínimo que se puede guardar. Por debajo son dietas de muy baja energía, solo para
+/// servicios especializados: NICE NG246, recomendación 1.16.9
+/// (https://www.nice.org.uk/guidance/NG246/chapter/physical-activity-and-diet).
+pub const MIN_TARGET_KCAL: f64 = 800.0;
+/// De 800 a 1.200 kcal al día también piden seguimiento profesional: NICE NG246, 1.16.8.
+const LOW_TARGET_KCAL: f64 = 1200.0;
+/// Bajo peso en adultos: IMC menor de 18,5 kg/m² (OMS,
+/// https://apps.who.int/nutrition/landscape/help.aspx?helpid=392). Solo adultos.
+const UNDERWEIGHT_BMI: f64 = 18.5;
 
 /// Qué hace el objetivo con el peso.
 pub fn weight_goal(goal: Goal) -> WeightGoal {
@@ -31,6 +43,66 @@ pub struct TargetPreview {
     pub suggested_protein_g: f64,
     pub macros: MacroProposal,
     pub warnings: Vec<String>,
+    /// De dónde salen las cifras propuestas, una frase por paso.
+    pub how: Vec<String>,
+}
+
+fn bmi(p: &Profile) -> f64 {
+    let m = p.height_cm / 100.0;
+    p.weight_kg / (m * m)
+}
+
+/// Miles con punto, como los escribe la app: «2.480».
+fn kcal(v: f64) -> String {
+    let n = v.round() as i64;
+    if n >= 1000 {
+        format!("{}.{:03}", n / 1000, n % 1000)
+    } else {
+        n.to_string()
+    }
+}
+
+/// Redondeo de las cifras estimadas: el método no da para más.
+fn tens(v: f64) -> f64 {
+    (v / 10.0).round() * 10.0
+}
+
+fn explain(e: &EnergyEstimate, m: &MacroProposal) -> Vec<String> {
+    let Range { low, high } = e.tdee_kcal;
+    let spent = if e.sex_known {
+        format!("Gastas unas {} kcal al día", kcal(tens(low)))
+    } else {
+        format!(
+            "Gastas entre {} y {} kcal al día (sin tu sexo en el perfil no se puede afinar más)",
+            kcal(tens(low)),
+            kcal(tens(high))
+        )
+    };
+    let mut out = vec![format!(
+        "{spent}, según la ecuación de Mifflin-St Jeor y lo que te mueves. Se hizo con personas sanas de 19 a 78 años."
+    )];
+    match e.adjustment.kind {
+        AdjustmentKind::Deficit => out.push(format!(
+            "A eso le quitamos un {:.0} % para perder grasa poco a poco.",
+            e.adjustment.pct
+        )),
+        AdjustmentKind::Surplus => out.push(format!(
+            "A eso le sumamos un {:.0} % para ganar músculo.",
+            e.adjustment.pct
+        )),
+        AdjustmentKind::None => {}
+    }
+    let per_kg = format!("{:.2}", m.protein_g_per_kg)
+        .trim_end_matches('0')
+        .replace('.', ",");
+    out.push(match m.protein_source.as_str() {
+        "MOR2018" => format!(
+            "Proteína: {per_kg} g por kilo de peso, porque entrenas dos días o más a la semana."
+        ),
+        "JAG2017" => format!("Proteína: {per_kg} g por kilo de peso, por tu objetivo."),
+        _ => format!("Proteína: {per_kg} g por kilo de peso, la referencia para adultos."),
+    });
+    out
 }
 
 /// Objetivo propuesto o, con `energy_kcal` y `protein_g`, el que elige el usuario con sus avisos.
@@ -40,20 +112,49 @@ pub fn preview_target(
     energy_kcal: Option<f64>,
     protein_g: Option<f64>,
 ) -> AppResult<TargetPreview> {
-    let estimate = estimate_energy(profile, None)?;
+    // Con bajo peso no se propone comer menos de lo que se gasta, diga lo que diga el objetivo.
+    let underweight = bmi(profile) < UNDERWEIGHT_BMI && profile.weight_goal == WeightGoal::Lose;
+    let estimate = estimate_energy(
+        &Profile {
+            weight_goal: if underweight {
+                WeightGoal::Maintain
+            } else {
+                profile.weight_goal
+            },
+            ..profile.clone()
+        },
+        None,
+    )?;
     let suggested_kcal =
-        ((estimate.energy_kcal.low + estimate.energy_kcal.high) / 20.0).round() * 10.0;
+        tens((estimate.energy_kcal.low + estimate.energy_kcal.high) / 2.0).max(MIN_TARGET_KCAL);
     let energy = energy_kcal.unwrap_or(suggested_kcal);
+    if energy < MIN_TARGET_KCAL {
+        return Err(AppError::validation(
+            "energyKcal",
+            format!("Comer menos de {MIN_TARGET_KCAL} kcal al día solo se hace con seguimiento sanitario. Elige {MIN_TARGET_KCAL} o más."),
+        ));
+    }
     let proposal = propose_macros(profile, Some(goals), energy)?;
     let suggested_protein_g = proposal.protein_g.round();
     let macros = with_protein(profile, &proposal, protein_g.unwrap_or(suggested_protein_g))?;
+    let how = explain(&estimate, &proposal);
     let mut warnings = Vec::new();
+    if underweight {
+        warnings.push(
+            "Con tu peso y tu altura no proponemos comer menos de lo que gastas. Consulta a un profesional sanitario antes de intentar perder peso."
+                .into(),
+        );
+    }
     // Regla del motor: el déficit nunca se propone por debajo del metabolismo basal estimado.
     if energy < estimate.bmr_kcal.low {
         warnings.push(format!(
             "Es menos que tu metabolismo basal estimado, unas {:.0} kcal al día. Consulta a un profesional sanitario antes de comer por debajo de eso.",
             estimate.bmr_kcal.low
         ));
+    } else if energy < LOW_TARGET_KCAL {
+        warnings.push(
+            "Comer menos de 1.200 kcal al día pide seguimiento de un profesional sanitario.".into(),
+        );
     } else if energy_kcal.is_none() && estimate.limited_to_bmr {
         warnings.push(
             "La propuesta se ha limitado a tu metabolismo basal estimado: no proponemos comer menos que eso."
@@ -67,6 +168,7 @@ pub fn preview_target(
         suggested_protein_g,
         macros,
         warnings,
+        how,
     })
 }
 
@@ -91,7 +193,8 @@ pub fn complete_setup(conn: &mut Connection, input: SetupInput) -> AppResult<()>
     let plan = allocate(input.meals, Some(&target.values))?;
 
     let mut restrictions = repo::get_restrictions(conn)?;
-    restrictions.allergies.allergens = input.allergens;
+    let allergens_before =
+        std::mem::replace(&mut restrictions.allergies.allergens, input.allergens);
     if restrictions.pattern.pattern != input.pattern {
         restrictions.pattern = PatternChoice {
             pattern: input.pattern,
@@ -119,6 +222,7 @@ pub fn complete_setup(conn: &mut Connection, input: SetupInput) -> AppResult<()>
     let changed = sync_profile(&tx, profile)?;
     repo::save_goals(&tx, &goals)?;
     repo::save_restrictions(&tx, &restrictions)?;
+    preferences_repo::reopen_reviews(&tx, &allergens_before, &restrictions.allergies.allergens)?;
     repo::save_cooking(&tx, &cooking)?;
     // Repetir el alta con el mismo objetivo y el mismo perfil no crea otra versión.
     let current = repo::current_targets(&tx)?;
@@ -130,6 +234,70 @@ pub fn complete_setup(conn: &mut Connection, input: SetupInput) -> AppResult<()>
     repo::complete(&tx)?;
     tx.commit()?;
     Ok(())
+}
+
+/// Food OS distinguía las intolerancias que solo avisan de las estrictas. Aquí hay una sola pregunta,
+/// «alergias e intolerancias», y lo que se marca no se propone: las que traen los datos se cierran.
+pub fn close_intolerances(conn: &mut Connection) -> AppResult<()> {
+    let mut r = repo::get_restrictions(conn)?;
+    let before = r.allergies.allergens.clone();
+    let (known, rest): (Vec<_>, Vec<_>) = std::mem::take(&mut r.intolerances)
+        .into_iter()
+        .partition(|i| i.allergen.is_some());
+    r.allergies
+        .allergens
+        .extend(known.into_iter().filter_map(|i| i.allergen));
+    r.intolerances = rest
+        .into_iter()
+        .map(|i| Intolerance {
+            strict: i.food_id.is_some(),
+            ..i
+        })
+        .collect();
+    let r = r.validated()?;
+    let tx = conn.transaction()?;
+    repo::save_restrictions(&tx, &r)?;
+    preferences_repo::reopen_reviews(&tx, &before, &r.allergies.allergens)?;
+    tx.commit()?;
+    Ok(())
+}
+
+/// Lo que el usuario tampoco come y estas preguntas no enseñan, porque viene de Food OS. Se aplica
+/// igual: tiene que poder verlo.
+pub fn other_restrictions(conn: &Connection) -> AppResult<Vec<String>> {
+    let PreferenceContext {
+        restrictions,
+        exclusions,
+        today,
+        ..
+    } = preferences_repo::load_context(conn)?;
+    let name = |id: &str| -> AppResult<String> {
+        Ok(preferences_repo::food_facts(conn, id)?.name.to_lowercase())
+    };
+    let mut out = Vec::new();
+    for id in &restrictions.allergies.food_ids {
+        out.push(format!("Alergia a {}", name(id)?));
+    }
+    for i in &restrictions.intolerances {
+        if let Some(id) = &i.food_id {
+            out.push(format!("Intolerancia a {}", name(id)?));
+        } else if let Some(label) = &i.label {
+            out.push(format!(
+                "Intolerancia a «{label}»: es una nota y no se puede comprobar en las recetas"
+            ));
+        }
+    }
+    for e in exclusions.iter().filter(|e| e.active_on(&today)) {
+        out.push(match e.scope {
+            ExclusionScope::Food => format!("Excluido: {}", name(&e.value)?),
+            ExclusionScope::Allergen => format!(
+                "Excluido: {}",
+                Allergen::parse(&e.value).map_or(e.value.as_str(), |a| a.label_es())
+            ),
+            _ => format!("Regla de Food OS: {}", e.value),
+        });
+    }
+    Ok(out)
 }
 
 /// Cambia el objetivo diario: una versión nueva, sin tocar los días anteriores, y el reparto entre
@@ -300,6 +468,170 @@ mod tests {
         assert!(v.warnings.iter().any(|w| w.contains("superan")));
         for (e, pr) in [(100.0, 100.0), (2000.0, 5.0), (2000.0, f64::NAN)] {
             assert!(preview_target(&p, &g, Some(e), Some(pr)).is_err());
+        }
+    }
+
+    #[test]
+    fn menos_de_800_no_se_guarda_y_hasta_1200_avisa() {
+        // Alguien menudo, con un basal por debajo de 1.200: 10 × 45 + 6,25 × 150 − 5 × 70 − 161 = 876,5.
+        let p = Profile {
+            sex: Some(crate::domain::profile::Sex::Female),
+            age_years: 70,
+            height_cm: 150.0,
+            weight_kg: 45.0,
+            ..sample_profile()
+        };
+        let g = goals(Goal::WeightMaintenance);
+        let e = preview_target(&p, &g, Some(799.0), None).unwrap_err();
+        assert!(e.to_string().contains("seguimiento sanitario"), "{e}");
+        let v = preview_target(&p, &g, Some(1100.0), None).unwrap();
+        assert!(v.warnings[0].contains("1.200"), "{:?}", v.warnings);
+        assert!(
+            preview_target(&p, &g, Some(850.0), None).unwrap().warnings[0]
+                .contains("metabolismo basal")
+        );
+        let v = preview_target(&p, &g, Some(1300.0), None).unwrap();
+        assert!(v.warnings.iter().all(|w| !w.contains("1.200")));
+    }
+
+    #[test]
+    fn con_bajo_peso_no_propone_comer_menos() {
+        // IMC 17,4: 55 kg y 178 cm.
+        let thin = Profile {
+            weight_kg: 55.0,
+            weight_goal: WeightGoal::Lose,
+            ..sample_profile()
+        };
+        let v = preview_target(&thin, &goals(Goal::FatLoss), None, None).unwrap();
+        assert_eq!(v.estimate.energy_kcal, v.estimate.tdee_kcal, "sin déficit");
+        assert!(v.warnings[0].contains("profesional sanitario"));
+        assert!(!v.how.iter().any(|h| h.contains("quitamos")));
+        // Con 59 kg el IMC es 18,6 y el objetivo se aplica.
+        let ok = Profile {
+            weight_kg: 59.0,
+            ..thin
+        };
+        let v = preview_target(&ok, &goals(Goal::FatLoss), None, None).unwrap();
+        assert!(v.estimate.energy_kcal.high < v.estimate.tdee_kcal.high);
+        assert!(v.warnings.is_empty(), "{:?}", v.warnings);
+    }
+
+    #[test]
+    fn explica_de_donde_sale_la_propuesta() {
+        // Hombre de 35 años, 178 cm y 82 kg: 1.762,5 × 1,85 = 3.260,6 kcal; con −10 %, 2.934,6.
+        let p = Profile {
+            sex: Some(crate::domain::profile::Sex::Male),
+            weight_goal: WeightGoal::Lose,
+            ..sample_profile()
+        };
+        let v = preview_target(&p, &goals(Goal::FatLoss), None, None).unwrap();
+        assert_eq!(v.suggested_kcal, 2930.0);
+        assert!(
+            v.how[0].starts_with("Gastas unas 3.260 kcal al día"),
+            "{:?}",
+            v.how
+        );
+        assert!(v.how[1].contains("quitamos un 10 %"));
+        assert!(
+            v.how[2].starts_with("Proteína: 1,6 g por kilo"),
+            "{:?}",
+            v.how
+        );
+        let still = Profile {
+            training_days_per_week: 0,
+            ..p
+        };
+        let v = preview_target(&still, &goals(Goal::GeneralHealth), None, None).unwrap();
+        assert!(v.how.last().unwrap().starts_with("Proteína: 0,83 g"));
+    }
+
+    /// Un caldo confirmado sin tener alergia al apio no vale cuando se añade esa alergia.
+    #[test]
+    fn otra_alergia_reabre_lo_que_depende_de_la_marca() {
+        use crate::db::recipe_week_repo::list_recipe_reviews;
+        let mut c = crate::db::fixtures::imported_copy();
+        let with = |allergens: Vec<Allergen>| SetupInput {
+            allergens,
+            ..input()
+        };
+        complete_setup(&mut c, with(vec![])).unwrap();
+        let asked = list_recipe_reviews(&c).unwrap();
+        let broth = asked
+            .iter()
+            .find(|r| r.name == "Caldo de verduras")
+            .unwrap()
+            .clone();
+        assert!(!broth.from_catalog && broth.allergens.is_empty());
+        assert_eq!(broth.may_contain, [Allergen::Celery]);
+        let own = asked.iter().filter(|r| r.from_catalog).count();
+        let confirm = |c: &mut Connection, allergens: Vec<Allergen>| {
+            let list = list_recipe_reviews(c)
+                .unwrap()
+                .into_iter()
+                .map(|r| preferences_repo::RestrictionReview {
+                    allergens: if r.food_id == broth.food_id {
+                        allergens.clone()
+                    } else {
+                        r.allergens
+                    },
+                    origin: r.origin.unwrap_or(crate::domain::foods::Origin::Plant),
+                    food_ids: vec![r.food_id],
+                })
+                .collect();
+            preferences_repo::review_all(c, list).unwrap();
+        };
+        let pending = |c: &Connection| {
+            let l = list_recipe_reviews(c).unwrap();
+            (
+                l.iter().any(|r| r.food_id == broth.food_id),
+                l.iter().filter(|r| r.from_catalog).count(),
+            )
+        };
+        confirm(&mut c, vec![]);
+        assert_eq!(pending(&c), (false, 0));
+        // Los ingredientes con datos propios no se vuelven a preguntar.
+        assert!(own > 50, "{own}");
+        complete_setup(&mut c, with(vec![Allergen::Celery])).unwrap();
+        assert_eq!(pending(&c), (true, 0));
+        // Repetir las mismas respuestas no reabre nada, y si lleva apio queda bloqueado.
+        confirm(&mut c, vec![Allergen::Celery]);
+        complete_setup(&mut c, with(vec![Allergen::Celery])).unwrap();
+        assert!(!pending(&c).0);
+        // Al quitar la alergia que lo bloqueaba hay que mirarlo con las que quedan.
+        complete_setup(&mut c, with(vec![Allergen::Milk, Allergen::Celery])).unwrap();
+        assert!(!pending(&c).0);
+        complete_setup(&mut c, with(vec![Allergen::Milk])).unwrap();
+        assert!(pending(&c).0);
+    }
+
+    /// El plan y los registros van por días locales; `created_at` es UTC. En una zona al este de
+    /// Greenwich, un cambio de madrugada tiene fecha UTC de la víspera.
+    #[test]
+    fn el_objetivo_nuevo_no_cambia_el_dia_anterior() {
+        let mut c = open_in_memory();
+        complete_setup(&mut c, input()).unwrap();
+        // El primero, de hace días; el segundo, guardado a las 00:30 y a las 23:30 locales.
+        for (hour, before, same) in [("00:30:00", 2400.0, 1900.0), ("23:30:00", 2400.0, 1900.0)] {
+            let c2 = &c;
+            c2.execute_batch("SAVEPOINT s;").unwrap();
+            let add = |at: &str, energy: f64| {
+                c2.execute(
+                    "INSERT INTO daily_nutrition_target (created_at, energy_kcal, method)
+                     VALUES (strftime('%Y-%m-%dT%H:%M:%fZ', ?1, 'utc'), ?2, 'manual')",
+                    rusqlite::params![at, energy],
+                )
+                .unwrap();
+            };
+            add("2020-03-01 12:00:00", 2400.0);
+            add(&format!("2020-03-10 {hour}"), 1900.0);
+            let on = |d: &str| {
+                crate::db::planner_repo::daily_target_for(c2, d)
+                    .unwrap()
+                    .energy_kcal
+            };
+            assert_eq!(on("2020-03-09"), Some(before), "{hour}");
+            assert_eq!(on("2020-03-10"), Some(same), "{hour}");
+            c2.execute_batch("ROLLBACK TO s; RELEASE s;").unwrap();
         }
     }
 

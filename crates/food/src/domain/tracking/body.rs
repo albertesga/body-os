@@ -46,7 +46,7 @@ impl MeasurementKind {
         }
     }
     /// Rango de validación de entrada (no clínico): descarta errores de tecleo.
-    /// Fuente: fitness-science/references/formulas.md, «Criterio FOOD OS» (peso 30–300 kg,
+    /// Fuente: fitness-science/references.md, «Criterio FOOD OS» (peso 30–300 kg,
     /// cintura 40–200 cm, los mismos que el perfil). El resto de perímetros no tienen rango en las
     /// referencias: 10–300 cm, criterio FOOD OS solo para descartar errores de unidad.
     pub fn range(self) -> (f64, f64) {

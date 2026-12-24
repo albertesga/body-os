@@ -1,5 +1,6 @@
 //! Estimaciones y cálculos nutricionales deterministas.
-//! Fórmulas y cifras: .claude/skills/fitness-science/references/formulas.md (IDs entre corchetes).
+//! Fórmulas y cifras (IDs entre corchetes): .claude/skills/fitness-science/references.md, apartado
+//! «Nutrición». Solo para personas adultas y sanas: el perfil exige 18 años o más.
 use serde::{Deserialize, Serialize};
 
 use super::profile::{ActivityLevel, Goal, Goals, Profile, Sex, WeightGoal};
@@ -10,7 +11,8 @@ pub const KCAL_PER_G_CARBS: f64 = 4.0;
 pub const KCAL_PER_G_PROTEIN: f64 = 4.0;
 pub const KCAL_PER_G_FAT: f64 = 9.0;
 
-/// Fuente: [MSJ1990]. Unidades: kg, cm, años → kcal/día.
+/// Fuente: [MSJ1990]. Unidades: kg, cm, años → kcal/día. Se derivó con 498 personas sanas de 19 a 78
+/// años: fuera de esas edades es una extrapolación.
 pub fn bmr_mifflin_st_jeor(sex: Sex, weight_kg: f64, height_cm: f64, age_years: f64) -> f64 {
     let base = 10.0 * weight_kg + 6.25 * height_cm - 5.0 * age_years;
     match sex {
@@ -64,7 +66,8 @@ pub struct Adjustment {
     pub max_pct: f64,
 }
 
-/// Rango aceptado de energía diaria (validación de entrada): *criterio FOOD OS*, ver formulas.md.
+/// Rango aceptado de energía diaria (validación de entrada): *criterio FOOD OS*. Los objetivos que se
+/// guardan en la app tienen un mínimo mayor: `setup::MIN_TARGET_KCAL`.
 pub const ENERGY_MIN_KCAL: f64 = 500.0;
 pub const ENERGY_MAX_KCAL: f64 = 10000.0;
 

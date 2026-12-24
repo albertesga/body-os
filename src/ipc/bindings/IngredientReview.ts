@@ -4,6 +4,10 @@ import type { FoodOrigin } from "./FoodOrigin";
 
 export type IngredientReview = { food_id: string, name: string, origin: FoodOrigin | null, allergens: Array<Allergen>, 
 /**
+ * What it is usually made of has these ones: what to look for in the label.
+ */
+may_contain: Array<Allergen>, 
+/**
  * The proposal is about this very ingredient, not about its family: the user only has to
  * check it. Otherwise it depends on the brand.
  */

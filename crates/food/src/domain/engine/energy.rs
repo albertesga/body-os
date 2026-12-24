@@ -1,5 +1,5 @@
 //! Distribución energética de los macronutrientes con convención declarada.
-//! Fuente de factores: [EU1169-XIV] (fitness-science/references/formulas.md).
+//! Fuente de factores: [EU1169-XIV] (fitness-science/references.md).
 use serde::{Deserialize, Serialize};
 
 use super::ingredient::IngredientResult;
