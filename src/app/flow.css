@@ -99,8 +99,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .shell-main .hero h1 { font-size: clamp(2.1rem, 3.9vw, 3.6rem); }
 .hero-art { display: grid; place-items: center; min-height: 320px; }
 .hero-art .art { width: min(78%, 440px); }
-.hero-art video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.hero-art .clip { height: 100%; }
+.hero-art video { width: 100%; display: block; }
 .hero-idle { --z: var(--bg-elev); --on: var(--text); }
 .hero-idle .btn-outline { border-color: var(--text); }
 .strip { list-style: none; margin: 3px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 3px; }
