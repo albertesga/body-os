@@ -1,9 +1,8 @@
 # Body OS
 
-App de escritorio de entrenamiento y condición física, local-first, construida con Tauri 2
-(Rust + TypeScript). Los datos de salud se quedan en tu equipo.
-
-> Estado: primer módulo (onboarding y mapa corporal) en desarrollo.
+App de escritorio para organizar la semana: entrenamiento, comidas y tu propio tiempo. Local-first,
+construida con Tauri 2 (Rust + TypeScript). Los datos de salud se quedan en tu equipo. En la interfaz
+se llama Plan OS.
 
 ## Puesta en marcha
 
@@ -28,8 +27,8 @@ npm install
 npm run tauri dev
 ```
 
-Los datos se guardan en una base SQLite en la carpeta de datos de la app del sistema
-(en macOS, `~/Library/Application Support/app.bodyos.desktop/`). Tests: `cargo test --all`
+Los datos se guardan en dos bases SQLite, una de entrenamiento y otra de comidas, en la carpeta de
+datos de la app del sistema (en macOS, `~/Library/Application Support/app.bodyos.desktop/`). Tests: `cargo test --all`
 y `npm test`.
 
 ## Cómo se trabaja
@@ -48,9 +47,9 @@ y `npm test`.
 openspec/       specs vivas (specs/) y cambios en curso (changes/)
 scripts/        setup.sh y check-env.mjs
 src-tauri/      binario Tauri: comandos, capabilities, configuración
-crates/         dominio (Rust puro) y almacenamiento SQLite
+crates/         dominio (Rust puro), almacenamiento SQLite y motor de comidas
 src/            interfaz React + TypeScript
-data/anatomy/   catálogo anatómico versionado
+data/           catálogos versionados (anatomía, ejercicios) y vídeos de recetas
 ```
 
 Este repositorio es público: no subas secretos, claves de firma ni datos personales.
