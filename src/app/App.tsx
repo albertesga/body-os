@@ -11,6 +11,13 @@ import { ExerciseLibraryScreen } from "../features/exercises/ExerciseLibraryScre
 import { useExerciseLibrary } from "../features/exercises/useExerciseLibrary";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
 import { ImportsScreen } from "../features/imports/ImportsScreen";
+import { LearnGate } from "../features/learn/LearnGate";
+import { LearnLayers, type LearnLayer } from "../features/learn/LearnLayers";
+import { LibraryScreen } from "../features/learn/LibraryScreen";
+import { PathScreen } from "../features/learn/PathScreen";
+import { PracticeScreen } from "../features/learn/PracticeScreen";
+import { LearnProgressScreen } from "../features/learn/ProgressScreen";
+import type { StudyTarget } from "../features/learn/session/SessionLayer";
 import { OnboardingWizard } from "../features/onboarding/OnboardingWizard";
 import { PlanScreen } from "../features/plan/PlanScreen";
 import { ProgressScreen } from "../features/progress/ProgressScreen";
@@ -46,8 +53,11 @@ export function App(props: { today?: string }) {
   const [active, setActive] = useState<WorkoutView | null>(null);
   const [training, setTraining] = useState(false);
   const [cooking, setCooking] = useState<CookTarget>();
-  /** Meals recorded from the kitchen: today reads its day again. */
-  const [eaten, setEaten] = useState(0);
+  /** What Aprender has open over the screen, the last one on top. */
+  const [learning, setLearning] = useState<LearnLayer[]>([]);
+  /** Meals recorded from the kitchen and what is done in a layer of Aprender: the screen below
+   * reads its data again. */
+  const [changes, setChanges] = useState(0);
   const today = useToday(props.today);
 
   useEffect(() => {
@@ -105,6 +115,14 @@ export function App(props: { today?: string }) {
     setRoute({ screen: "settings", section: "credits" });
   };
   const openWeek = () => setRoute({ screen: "week" });
+  const openLearn = (l: LearnLayer) => setLearning((all) => [...all, l]);
+  const study = (target: StudyTarget) => openLearn({ kind: "study", target });
+  const openTopic = (domainId: string, moduleKey: string) => openLearn({ kind: "topic", domainId, moduleKey });
+  const closeLearn = (all: boolean) => {
+    setLearning((l) => (all ? [] : l.slice(0, -1)));
+    setChanges((n) => n + 1);
+  };
+  const shown = learning.at(-1);
   return (
     <div className="shell">
       <Sidebar current={route.screen} onNavigate={navigate} />
@@ -118,10 +136,10 @@ export function App(props: { today?: string }) {
           </div>
         )}
         {route.screen === "week" ? (
-          <WeekScreen today={today} onStarted={train} onCook={setCooking} />
+          <WeekScreen today={today} refresh={changes} onStarted={train} onCook={setCooking} onStudy={study} />
         ) : route.screen === "today" ? (
           <TodayScreen
-            key={`${active ? `active-${active.session.id}` : "idle"}-${eaten}`}
+            key={`${active ? `active-${active.session.id}` : "idle"}-${changes}`}
             today={today}
             active={active}
             onStarted={train}
@@ -131,6 +149,7 @@ export function App(props: { today?: string }) {
             onOpenProgress={() => setRoute({ screen: "progress", view: "summary" })}
             onOpenAdvice={() => setRoute({ screen: "progress", view: "recommendations" })}
             onCook={setCooking}
+            onStudy={study}
             onOpenNutrition={() => setRoute({ screen: "nutrition" })}
             onOpenCredits={openCredits}
           />
@@ -177,6 +196,22 @@ export function App(props: { today?: string }) {
           <FoodGate key="nutrition" title="Nutrición" today={today} onOpenWeek={openWeek}>
             {(food) => <NutritionScreen state={food} today={today} />}
           </FoodGate>
+        ) : route.screen === "path" ? (
+          <LearnGate key="path" title="Camino" onStudy={study}>
+            {(learn) => <PathScreen state={learn} refresh={changes} onStudy={study} onOpenTopic={openTopic} onOpenLibrary={() => setRoute({ screen: "cards" })} />}
+          </LearnGate>
+        ) : route.screen === "practice" ? (
+          <LearnGate key="practice" title="Practicar" onStudy={study}>
+            {(learn) => <PracticeScreen state={learn} refresh={changes} onStudy={study} onOpenTopic={openTopic} />}
+          </LearnGate>
+        ) : route.screen === "cards" ? (
+          <LearnGate key="cards" title="Biblioteca" onStudy={study}>
+            {(learn) => <LibraryScreen state={learn} refresh={changes} onOpenCard={(id) => openLearn({ kind: "card", id })} onOpenFilm={(key) => openLearn({ kind: "film", key })} onOpenTopic={openTopic} />}
+          </LearnGate>
+        ) : route.screen === "learning" ? (
+          <LearnGate key="learning" title="Avance" onStudy={study}>
+            {() => <LearnProgressScreen />}
+          </LearnGate>
         ) : route.section === "imports" ? (
           <>
             <Crumb to="Ajustes" onBack={() => setRoute({ screen: "settings" })} />
@@ -200,12 +235,13 @@ export function App(props: { today?: string }) {
           onExit={() => setCooking(undefined)}
           onEaten={() => {
             setCooking(undefined);
-            setEaten((n) => n + 1);
+            setChanges((n) => n + 1);
             setRoute({ screen: "today" });
           }}
           onOpenCredits={openCredits}
         />
       )}
+      {shown && <LearnLayers key={learning.length} layer={shown} onOpen={openLearn} onClose={() => closeLearn(false)} onStudied={() => closeLearn(true)} />}
     </div>
   );
 }

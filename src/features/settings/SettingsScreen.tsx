@@ -7,14 +7,15 @@ import { useSaveProfile } from "../onboarding/useSaveProfile";
 import { useLoad } from "../../shared/useLoad";
 import { FoodSettingsPanel } from "./FoodSettingsPanel";
 import { ImageCreditsPanel } from "./ImageCreditsPanel";
+import { LearnSettingsPanel } from "./LearnSettingsPanel";
 import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
 import { VideoSettings } from "./VideoSettings";
 
-type Section = StepId | "training" | "food" | "credits";
+type Section = StepId | "training" | "food" | "learn" | "credits";
 
 export function SettingsScreen(props: {
   profile: UserProfile;
-  initialSection?: "credits" | "food";
+  initialSection?: "credits" | "food" | "learn";
   onSaved: (p: UserProfile) => void;
   onOpenImports?: () => void;
   onClose: () => void;
@@ -27,7 +28,7 @@ export function SettingsScreen(props: {
   const library = useLoad(api.getExerciseLibrary);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
   const step = STEPS.find((s) => s.id === section);
-  const Body = section === "training" || section === "food" || section === "credits" ? null : STEP_COMPONENTS[section];
+  const Body = section === "training" || section === "food" || section === "learn" || section === "credits" ? null : STEP_COMPONENTS[section];
 
   async function onSave() {
     setBanner(undefined);
@@ -73,6 +74,9 @@ export function SettingsScreen(props: {
           <button type="button" className="settings-tab" aria-current={section === "food" ? "page" : undefined} onClick={() => setSection("food")}>
             Comida
           </button>
+          <button type="button" className="settings-tab" aria-current={section === "learn" ? "page" : undefined} onClick={() => setSection("learn")}>
+            Aprender
+          </button>
           <button
             type="button"
             className="settings-tab"
@@ -91,6 +95,8 @@ export function SettingsScreen(props: {
           <ImageCreditsPanel />
         ) : section === "food" ? (
           <FoodSettingsPanel />
+        ) : section === "learn" ? (
+          <LearnSettingsPanel />
         ) : Body === null ? (
           <div>
             <TrainingSettingsPanel />

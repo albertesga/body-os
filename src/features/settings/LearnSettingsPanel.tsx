@@ -1,0 +1,195 @@
+// The answers of the setup of Aprender, to change them, the daily limits and the own domains.
+// Cards and history never change from here.
+import { useState } from "react";
+import { api, errorMessage } from "../../ipc/api";
+import type { LearnState } from "../../ipc/bindings/LearnState";
+import type { Settings } from "../../ipc/bindings/learn/Settings";
+import type { StudySettings } from "../../ipc/bindings/learn/StudySettings";
+import { useLoad } from "../../shared/useLoad";
+import { ProfileFields, profileErrors } from "../learn/ProfileFields";
+import { useLearnState } from "../learn/useLearnState";
+
+type Banner = { kind: "ok" | "error"; text: string };
+const Note = ({ banner }: { banner?: Banner }) =>
+  banner ? (
+    <p className={`banner banner-${banner.kind}`} role={banner.kind === "error" ? "alert" : "status"}>
+      {banner.text}
+    </p>
+  ) : null;
+
+export function LearnSettingsPanel() {
+  const { data, error } = useLearnState();
+  if (error)
+    return (
+      <p className="banner banner-error" role="alert">
+        {error}
+      </p>
+    );
+  if (!data) return <p className="loading">Cargando…</p>;
+  if (data.status !== "ready" || !data.settings) return <p className="settings-body">{data.message ?? "Aprender todavía no está configurado. Ábrelo desde Camino."}</p>;
+  return (
+    <div className="settings-body">
+      <h2>Aprender</h2>
+      <Profile state={data} settings={data.settings} />
+      <Limits />
+    </div>
+  );
+}
+
+function Profile(props: { state: LearnState; settings: StudySettings }) {
+  const [domains, setDomains] = useState(props.state.domains);
+  const [form, setForm] = useState(props.settings);
+  const [banner, setBanner] = useState<Banner>();
+  const [tried, setTried] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const missing = profileErrors(form);
+  const save = async () => {
+    setTried(true);
+    if (missing) return setBanner({ kind: "error", text: "Revisa lo marcado." });
+    setBusy(true);
+    try {
+      await api.saveLearnProfile(form);
+      setBanner({ kind: "ok", text: "Cambios guardados." });
+    } catch (e) {
+      setBanner({ kind: "error", text: errorMessage(e) });
+    }
+    setBusy(false);
+  };
+  return (
+    <>
+      <form
+        aria-label="Aprender"
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        <ProfileFields
+          domains={domains}
+          value={form}
+          errors={tried ? missing : null}
+          onChange={(next) => {
+            setForm(next);
+            setBanner(undefined);
+          }}
+        />
+        <Note banner={banner} />
+        <footer className="settings-actions">
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? "Guardando…" : "Guardar cambios"}
+          </button>
+        </footer>
+      </form>
+      <NewDomain
+        onCreated={(next) => {
+          // It joins the others at the end; it is studied once it is saved.
+          const fresh = next.domains.find((d) => !domains.some((x) => x.id === d.id));
+          setDomains(next.domains);
+          if (fresh) setForm((f) => ({ ...f, domains: [...f.domains, fresh.id] }));
+        }}
+      />
+    </>
+  );
+}
+
+function NewDomain(props: { onCreated: (next: LearnState) => void }) {
+  const [name, setName] = useState("");
+  const [banner, setBanner] = useState<Banner>();
+  const [busy, setBusy] = useState(false);
+  const create = async () => {
+    setBusy(true);
+    try {
+      props.onCreated(await api.createLearnDomain(name.trim()));
+      setBanner({ kind: "ok", text: `«${name.trim()}» ya está en la lista. Guarda los cambios para empezar a estudiarlo.` });
+      setName("");
+    } catch (e) {
+      setBanner({ kind: "error", text: errorMessage(e) });
+    }
+    setBusy(false);
+  };
+  return (
+    <form
+      aria-label="Tema propio"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        void create();
+      }}
+    >
+      <h3>Añade un tema tuyo</h3>
+      <p>Sin camino hecho: lo llenas con tus tarjetas.</p>
+      <div className="row">
+        <input className="text-input" aria-label="Nombre del tema" value={name} maxLength={60} placeholder="Filosofía" onChange={(e) => setName(e.target.value)} />
+        <button type="submit" className="btn" disabled={busy || !name.trim()}>
+          Añadir
+        </button>
+      </div>
+      <Note banner={banner} />
+    </form>
+  );
+}
+
+/** How much the reviews can ask for in a day. */
+function Limits() {
+  const load = useLoad(api.getReviewSettings);
+  if (load.error) return <Note banner={{ kind: "error", text: load.error }} />;
+  return load.data ? <LimitsForm stored={load.data} /> : null;
+}
+
+function LimitsForm({ stored }: { stored: Settings }) {
+  const [reviews, setReviews] = useState(String(stored.maxReviewsPerDay));
+  const [fresh, setFresh] = useState(String(stored.newPerDay));
+  const [banner, setBanner] = useState<Banner>();
+  const [busy, setBusy] = useState(false);
+  const whole = (text: string) => (/^\d+$/.test(text.trim()) ? Number(text) : null);
+  const save = async () => {
+    const [maxReviewsPerDay, newPerDay] = [whole(reviews), whole(fresh)];
+    if (maxReviewsPerDay === null || newPerDay === null) return setBanner({ kind: "error", text: "Escribe números enteros." });
+    setBusy(true);
+    try {
+      await api.saveReviewSettings({ ...stored, maxReviewsPerDay, newPerDay });
+      setBanner({ kind: "ok", text: "Límites guardados." });
+    } catch (e) {
+      setBanner({ kind: "error", text: errorMessage(e) });
+    }
+    setBusy(false);
+  };
+  const field = (label: string, value: string, set: (v: string) => void) => (
+    <label>
+      {label}
+      <input
+        className="text-input"
+        inputMode="numeric"
+        value={value}
+        onChange={(e) => {
+          set(e.target.value);
+          setBanner(undefined);
+        }}
+      />
+    </label>
+  );
+  return (
+    <form
+      aria-label="Límites diarios"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <h3>Límites diarios</h3>
+      <p>Lo que no cabe un día pasa a los siguientes, sin contar como retraso.</p>
+      <div className="learn-limits">
+        {field("Repasos al día, como mucho", reviews, setReviews)}
+        {field("Preguntas nuevas al día, como mucho", fresh, setFresh)}
+      </div>
+      <Note banner={banner} />
+      <footer className="settings-actions">
+        <button type="submit" className="btn" disabled={busy}>
+          Guardar límites
+        </button>
+      </footer>
+    </form>
+  );
+}

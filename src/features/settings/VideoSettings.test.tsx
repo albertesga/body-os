@@ -20,7 +20,7 @@ describe("VideoSettings", () => {
     const user = userEvent.setup();
     render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onClose={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Entrenamiento" }));
-    const box = await screen.findByRole("checkbox", { name: "Ofrecer tutoriales de YouTube" });
+    const box = await screen.findByRole("checkbox", { name: "Ofrecer tutoriales y documentales de YouTube" });
     expect(box).toBeChecked();
     await user.click(box);
     await waitFor(() => expect(box).not.toBeChecked());
