@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "tauri": "tauri",
-    "preview:demo": "VITE_CLIP_BASE=/data/exercises/media/ vite --port 5199 --strictPort --open /preview/index.html"
+    "preview:demo": "VITE_CLIP_BASE=/data/exercises/media/ VITE_RECIPE_VIDEO_BASE=/data/recipes/videos/ vite --port 5199 --strictPort --open /preview/index.html"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",

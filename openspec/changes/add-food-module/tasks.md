@@ -16,14 +16,14 @@
 
 ## 3. Interfaz
 
-- [ ] 3.1 Menú con Hoy y Semana comunes, grupos Cuerpo y Comida y atajos del 1 al 9, con tests
-- [ ] 3.2 Alta de Comida y copia de los datos de Food OS, con tests
-- [ ] 3.3 Recetas: galería, filtros, ficha, preferencias y revisión de ingredientes, con tests
-- [ ] 3.4 Cocinar paso a paso con temporizador y registro, con tests
-- [ ] 3.5 Comidas en Semana: ver, mover, cambiar, rellenar y deshacer, con tests
-- [ ] 3.6 Hoy común: lo siguiente y el día en orden, con tests
-- [ ] 3.7 Compra y Nutrición, con tests
-- [ ] 3.8 Créditos, datos de ejemplo en `preview/` y capturas a 900 y 1440 px
+- [x] 3.1 Menú con Hoy y Semana comunes, grupos Cuerpo y Comida y atajos del 1 al 9, con tests
+- [x] 3.2 Alta de Comida y copia de los datos de Food OS, con tests
+- [x] 3.3 Recetas: galería, filtros, ficha, preferencias y revisión de ingredientes, con tests
+- [x] 3.4 Cocinar paso a paso con temporizador y registro, con tests
+- [x] 3.5 Comidas en Semana: ver, mover, cambiar, rellenar y deshacer, con tests
+- [x] 3.6 Hoy común: lo siguiente y el día en orden, con tests
+- [x] 3.7 Compra y Nutrición, con tests
+- [x] 3.8 Créditos, datos de ejemplo en `preview/` y capturas a 900 y 1440 px
 
 ## 4. Verificación
 
