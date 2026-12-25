@@ -1,14 +1,14 @@
 ## 1. Núcleo
 
-- [ ] 1.1 `crates/storage`: instantánea, comprobación del esquema y reemplazo de la base, con tests de ida y vuelta, fichero ajeno, dañado y versión posterior
-- [ ] 1.2 Copia antes de migrar en las tres bases, con las 3 últimas, y tests de base anterior y de disco sin sitio
-- [ ] 1.3 `src-tauri`: fichero `.planosbackup` con todo, preparar y comprobar antes de cambiar nada, y volver atrás si falla, con tests de cada escenario
-- [ ] 1.4 Comandos (estado, guardar, elegir, abrir una de la app y restaurar), con palabra, permisos y tests
+- [x] 1.1 `crates/storage`: instantánea, comprobación del esquema y reemplazo de la base, con tests de ida y vuelta, fichero ajeno, dañado y versión posterior
+- [x] 1.2 Copia antes de migrar en las tres bases, con las 3 últimas, y tests de base anterior y de disco sin sitio
+- [x] 1.3 `src-tauri`: fichero `.planosbackup` con todo, preparar y comprobar antes de cambiar nada, y volver atrás si falla, con tests de cada escenario
+- [x] 1.4 Comandos (estado, guardar, elegir, abrir una de la app y restaurar), con palabra, permisos y tests
 
 ## 2. Interfaz
 
-- [ ] 2.1 Ajustes → Copias: guardar, restaurar y la lista de las que guarda la app, con tests
-- [ ] 2.2 Pantalla de error con «Restaurar una copia» y reinicio, con tests
+- [x] 2.1 Ajustes → Copias: guardar, restaurar y la lista de las que guarda la app, con tests
+- [x] 2.2 Pantalla de error con «Restaurar una copia» y reinicio, y lo mismo en el primer arranque, con tests
 
 ## 3. Cierre
 

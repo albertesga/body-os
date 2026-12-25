@@ -45,17 +45,21 @@ SHALL guardar una copia de lo que había. MUST NOT cambiar nada si alguna parte 
 - **WHEN** no escribe la palabra pedida
 - **THEN** no se restaura, aunque se llame al comando directamente
 
+#### Scenario: Ordenador nuevo
+- **WHEN** abre la app sin configurar y dice que tiene una copia
+- **THEN** la restaura sin pasar por la configuración inicial y la app abre con sus datos
+
 #### Scenario: Entrenamiento a medias
 - **WHEN** hay un entrenamiento abierto
 - **THEN** la app pide terminarlo o descartarlo antes de restaurar
 
 ### Requirement: Copia antes de actualizar los datos
-Cuando una versión nueva necesita cambiar una base, la app SHALL guardar antes una copia de ella en su carpeta de datos y
+Cuando una versión nueva necesita cambiar una base, la app SHALL guardar antes una copia de las tres en su carpeta de datos y
 conservar las 3 últimas. Si no puede guardarla MUST NOT cambiar la base, y lo SHALL explicar.
 
 #### Scenario: Actualización
 - **WHEN** abre la app con una base de una versión anterior
-- **THEN** hay una copia de esa base tal como estaba y la app sigue con los datos de siempre
+- **THEN** hay una copia de las tres bases tal como estaban y la app sigue con los datos de siempre
 
 #### Scenario: Sin espacio
 - **WHEN** no se puede escribir la copia
@@ -63,7 +67,7 @@ conservar las 3 últimas. Si no puede guardarla MUST NOT cambiar la base, y lo S
 
 #### Scenario: Ver las copias
 - **WHEN** abre las copias en Ajustes
-- **THEN** ve las que ha guardado la app sola, con su fecha y el motivo, y puede volver a una de ellas
+- **THEN** ve las que ha guardado la app sola, con su fecha, el motivo y su tamaño, y puede volver a una de ellas
 
 ### Requirement: Recuperar cuando la app no abre
 Si la base de Cuerpo no se puede abrir, la pantalla de error SHALL ofrecer restaurar una copia. La base que no se abre se
