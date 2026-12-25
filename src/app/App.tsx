@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "../ipc/api";
+import type { PlanIsland } from "../ipc/bindings/PlanIsland";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
 import type { WorkoutView } from "../ipc/bindings/WorkoutView";
+import { noticeText } from "../features/calendar/labels";
+import { useCalendarSync } from "../features/calendar/useCalendarSync";
 import { CookLayer, type CookTarget } from "../features/food/CookLayer";
 import { FoodGate } from "../features/food/FoodGate";
 import { NutritionScreen } from "../features/food/NutritionScreen";
@@ -25,6 +28,7 @@ import { PlanScreen } from "../features/plan/PlanScreen";
 import { ProgressScreen } from "../features/progress/ProgressScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { TodayScreen } from "../features/today/TodayScreen";
+import { toInput } from "../features/week/input";
 import { WeekScreen } from "../features/week/WeekScreen";
 import { GuidedWorkout } from "../features/workout/GuidedWorkout";
 import { Toast } from "../shared/Toast";
@@ -78,6 +82,8 @@ export function App(props: { today?: string }) {
   const navigate = useCallback((screen: Screen) => setRoute(routeOf(screen)), []);
   const jot = useCallback(() => setJotting(true), []);
   const ready = state.kind === "ready";
+  const calendar = useCalendarSync(today, ready, () => setChanges((n) => n + 1));
+  const [undoError, setUndoError] = useState<string>();
   useEffect(() => {
     if (!ready) return;
     // Also while something is being written: what comes to mind does not wait.
@@ -157,6 +163,18 @@ export function App(props: { today?: string }) {
     setChanges((n) => n + 1);
   };
   const shown = learning.at(-1);
+  const { notice } = calendar;
+  /** An island deleted in the calendar, back in the week; the next sync publishes it again. */
+  const putBack = async (island: PlanIsland) => {
+    calendar.dismiss();
+    try {
+      const r = await api.saveIsland({ ...toInput(island), id: null }, false);
+      if (r.needs_confirmation) setUndoError(r.message ?? "No se ha podido deshacer.");
+      setChanges((n) => n + 1);
+    } catch (e) {
+      setUndoError(errorMessage(e));
+    }
+  };
   return (
     <JotContext value={jot}>
       <div className="shell">
@@ -167,6 +185,14 @@ export function App(props: { today?: string }) {
               Tienes un entrenamiento a medias.
               <button type="button" className="btn btn-primary" onClick={() => void resume()}>
                 Continuar
+              </button>
+            </div>
+          )}
+          {calendar.paused && !(route.screen === "settings" && route.section === "imports") && (
+            <div className="banner banner-warn resume" role="status">
+              La sincronización con tu calendario está en pausa.
+              <button type="button" className="btn" onClick={() => setRoute({ screen: "settings", section: "imports", tab: "sources" })}>
+                Ver
               </button>
             </div>
           )}
@@ -250,7 +276,7 @@ export function App(props: { today?: string }) {
           ) : route.section === "imports" ? (
             <>
               <Crumb to="Ajustes" onBack={() => setRoute({ screen: "settings" })} />
-              <ImportsScreen />
+              <ImportsScreen key={route.tab ?? "import"} today={today} initialTab={route.tab} onSync={calendar.take} />
             </>
           ) : (
             <SettingsScreen
@@ -295,6 +321,10 @@ export function App(props: { today?: string }) {
             }
             onEnd={() => setJotted(false)}
           />
+        )}
+        {!jotted && undoError && <Toast text={undoError} onEnd={() => setUndoError(undefined)} />}
+        {!jotted && !undoError && notice && (
+          <Toast key={calendar.shown} text={noticeText(notice)} action={notice.island ? { label: "Deshacer", onClick: () => void putBack(notice.island!) } : undefined} onEnd={calendar.dismiss} />
         )}
       </div>
     </JotContext>

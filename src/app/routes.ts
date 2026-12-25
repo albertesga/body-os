@@ -1,6 +1,7 @@
 // Where each part of the app lives: today and the week, common to every module, the screens of
 // Cuerpo, the ones of Comida, the ones of Aprender and Settings. Every link between screens goes through this module,
 // so nothing points to a screen that no longer exists.
+import type { ImportsTab } from "../features/imports/ImportsScreen";
 import type { LibraryTab } from "../features/learn/LibraryScreen";
 import type { Destination } from "../ipc/bindings/Destination";
 
@@ -29,7 +30,7 @@ export type Route =
   | { screen: "practice" }
   | { screen: "cards"; tab?: LibraryTab }
   | { screen: "learning" }
-  | { screen: "settings"; section?: SettingsSection };
+  | { screen: "settings"; section?: SettingsSection; tab?: ImportsTab };
 
 /** What a menu entry opens. */
 export function routeOf(screen: Screen): Route {

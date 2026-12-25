@@ -37,6 +37,10 @@ import type { ThemeInput } from "./bindings/ThemeInput";
 import type { WeekPlan } from "./bindings/WeekPlan";
 import type { WeekProposal } from "./bindings/WeekProposal";
 import type { AppError } from "./bindings/AppError";
+import type { CalendarSyncInput } from "./bindings/CalendarSyncInput";
+import type { CalendarSyncState } from "./bindings/CalendarSyncState";
+import type { PauseAnswer } from "./bindings/PauseAnswer";
+import type { SyncReport } from "./bindings/SyncReport";
 import type { ActivityView } from "./bindings/ActivityView";
 import type { SleepNightView } from "./bindings/SleepNightView";
 import type { BatchMeta } from "./bindings/BatchMeta";
@@ -338,6 +342,14 @@ export const api = {
   listImportedSleep: (limit?: number) => invoke<SleepNightView[]>("list_imported_sleep", { limit: limit ?? null }),
   getImportedComparison: (metric: ComparisonMetric) => invoke<ComparisonView>("get_imported_comparison", { metric }),
   listIntegrations: () => invoke<IntegrationInfo[]>("list_integrations"),
+  // Calendar of the Mac. Rust talks to it; no account nor network here.
+  getCalendarSync: () => invoke<CalendarSyncState>("get_calendar_sync"),
+  connectCalendar: () => invoke<CalendarSyncState>("connect_calendar"),
+  saveCalendarSync: (settings: CalendarSyncInput) => invoke<CalendarSyncState>("save_calendar_sync", { settings }),
+  /** Without `force` it does nothing when neither side has changed. */
+  syncCalendar: (today: string, force: boolean) => invoke<SyncReport>("sync_calendar", { today, force }),
+  resolveCalendarPause: (answer: PauseAnswer, today: string) => invoke<SyncReport>("resolve_calendar_pause", { answer, today }),
+  disconnectCalendar: (removeEvents: boolean) => invoke<CalendarSyncState>("disconnect_calendar", { removeEvents }),
   // Aprender: study path, sessions, practice, library and documentaries. Every answer is checked
   // and scheduled in Rust.
   getLearnState: () => invoke<LearnState>("learn_get_state"),

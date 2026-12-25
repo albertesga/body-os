@@ -1,6 +1,7 @@
 // In-memory fake of the week planner commands. It shares the calendar entries of
 // mockPlanState and mirrors the Rust rules the screen depends on.
 import type { EntryChangeResult } from "../ipc/bindings/EntryChangeResult";
+import type { ExternalEvent } from "../ipc/bindings/ExternalEvent";
 import type { IslandInput } from "../ipc/bindings/IslandInput";
 import type { PlanIsland } from "../ipc/bindings/PlanIsland";
 import type { PlanTheme } from "../ipc/bindings/PlanTheme";
@@ -24,6 +25,8 @@ export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: 
     themes: [theme(1, "body", "Cuerpo", "red"), theme(2, "food", "Comida", "green"), theme(3, "learn", "Aprender", "blue"), theme(4, "family", "Familia", "yellow")],
     islands: [] as IslandInput[],
     nextId: 1,
+    external: [] as ExternalEvent[],
+    externalStatus: "off" as WeekPlan["external_status"],
   };
   const add = (i: Partial<IslandInput> & { date: string; start_min: number }) => {
     const row: IslandInput = { duration_min: 60, theme_id: 3, title: "Inglés", note: null, done: false, calendar_entry_id: null, ...i, id: state.nextId++ };
@@ -64,6 +67,8 @@ export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: 
       meals,
       meals_status: food?.state.food.status === "ready" ? "ready" : "off",
       study,
+      external: state.external.filter((e) => inWeek(e.date)),
+      external_status: state.externalStatus,
     };
   };
   const propose = (monday: string): WeekProposal => {

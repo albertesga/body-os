@@ -1,0 +1,54 @@
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { SyncReport } from "../ipc/bindings/SyncReport";
+import { CALENDAR_SOURCE, CONNECTED, mockCalendarState, QUIET } from "../test/calendarFixtures";
+import { mockBackend, PROFILE } from "../test/fixtures";
+import { mockPlanState } from "../test/planFixtures";
+import { mockWeekState } from "../test/weekFixtures";
+import { App } from "./App";
+
+function setup(reports: SyncReport[], init: Parameters<typeof mockCalendarState>[0] = CONNECTED) {
+  const plan = mockPlanState({ today: "2026-12-10" });
+  const week = mockWeekState(plan);
+  const calendar = mockCalendarState(init);
+  calendar.state.reports = reports;
+  const backend = mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers, ...calendar.handlers, list_integrations: () => [CALENDAR_SOURCE] });
+  render(<App today="2026-12-10" />);
+  return { user: userEvent.setup(), backend, week, calendar };
+}
+const island = { id: 7, date: "2026-12-08", start_min: 600, duration_min: 60, theme_id: 3, title: "Inglés", note: "Con Ana", done: false, session: null };
+const removed: SyncReport = { ...QUIET, changed: true, notices: [{ kind: "removed", title: "Inglés", reason: null, island }] };
+const visible = (v: string) => vi.spyOn(document, "visibilityState", "get").mockReturnValue(v as DocumentVisibilityState);
+afterEach(() => vi.restoreAllMocks());
+
+describe("Sync with the calendar", () => {
+  it("syncs when it opens and when it comes back into sight, never while hidden", async () => {
+    const { backend } = setup([]);
+    await waitFor(() => expect(backend.callsTo("sync_calendar")).toHaveLength(1));
+    expect(backend.callsTo("sync_calendar")[0]!.args).toEqual({ today: "2026-12-10", force: false });
+    visible("hidden");
+    act(() => void window.dispatchEvent(new Event("focus")));
+    expect(backend.callsTo("sync_calendar")).toHaveLength(1);
+    visible("visible");
+    act(() => void window.dispatchEvent(new Event("focus")));
+    await waitFor(() => expect(backend.callsTo("sync_calendar")).toHaveLength(2));
+  });
+
+  it("tells what was deleted in the calendar and puts it back", async () => {
+    const { user, week } = setup([removed]);
+    expect(await screen.findByText(/«Inglés» quitada: la borraste del calendario/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Deshacer" }));
+    await waitFor(() => expect(week.state.islands).toHaveLength(1));
+    expect(week.state.islands[0]).toMatchObject({ title: "Inglés", note: "Con Ana", start_min: 600 });
+    expect(screen.queryByText(/la borraste del calendario/)).not.toBeInTheDocument();
+  });
+
+  it("says on any screen that it is paused and leads to the answer", async () => {
+    const { user } = setup([], { ...CONNECTED, target_id: "own", paused: "events_missing" });
+    expect(await screen.findByText(/está en pausa/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ver" }));
+    await user.click(await screen.findByRole("button", { name: "Quitarlos de la semana" }));
+    await waitFor(() => expect(screen.getByText("Conectado")).toBeInTheDocument());
+  });
+});
