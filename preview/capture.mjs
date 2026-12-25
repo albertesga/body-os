@@ -115,6 +115,10 @@ const SHOTS = [
   ["recommendations", "", [nav("Progreso"), click("Consejos")]],
   ["settings", "", [nav("Ajustes")]],
   ["settings-training", "", [nav("Ajustes"), click("Entrenamiento")]],
+  ["settings-copies", "", [nav("Ajustes"), click("Copias")]],
+  ["settings-restore", "", [nav("Ajustes"), click("Copias"), click("Elegir una copia")]],
+  ["broken", "?broken", []],
+  ["onboarding-copy", "?onboarding", [click("Tengo una copia de Plan OS")]],
   ["imports", "", [nav("Ajustes"), click("Importar datos")]],
 ];
 mkdirSync(out, { recursive: true });

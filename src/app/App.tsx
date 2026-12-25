@@ -32,6 +32,7 @@ import { useToday } from "../shared/useToday";
 import { useLoad } from "../shared/useLoad";
 import { Crumb } from "./Crumb";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { Fatal } from "./Fatal";
 import { routeForDestination, routeOf, type Route, type Screen } from "./routes";
 import { Sidebar } from "./Sidebar";
 
@@ -51,7 +52,26 @@ function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string)
   return <ExerciseLibraryScreen lib={lib} catalog={catalog.data} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap} onOpenCredits={props.onOpenCredits} />;
 }
 
+/** Going back to a copy changes everything at once: the app starts again with it. */
 export function App(props: { today?: string }) {
+  const [restored, setRestored] = useState(0);
+  const [told, setTold] = useState(true);
+  return (
+    <>
+      <PlanOs
+        key={restored}
+        today={props.today}
+        onRestored={() => {
+          setRestored((n) => n + 1);
+          setTold(false);
+        }}
+      />
+      {!told && <Toast text="Copia restaurada. Lo que tenías antes está en Ajustes, Copias." onEnd={() => setTold(true)} />}
+    </>
+  );
+}
+
+function PlanOs(props: { today?: string; onRestored: () => void }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [route, setRoute] = useState<Route>({ screen: "today" });
   const [active, setActive] = useState<WorkoutView | null>(null);
@@ -92,14 +112,8 @@ export function App(props: { today?: string }) {
   }, [ready, jot]);
 
   if (state.kind === "loading") return <p className="loading">Cargando…</p>;
-  if (state.kind === "error")
-    return (
-      <main className="fatal" role="alert">
-        <h1>No se puede abrir Plan OS</h1>
-        <p>{state.message}</p>
-      </main>
-    );
-  if (state.kind === "onboarding") return <OnboardingWizard today={today} onComplete={(profile) => setState({ kind: "ready", profile })} />;
+  if (state.kind === "error") return <Fatal message={state.message} onRestored={props.onRestored} />;
+  if (state.kind === "onboarding") return <OnboardingWizard today={today} onComplete={(profile) => setState({ kind: "ready", profile })} onRestored={props.onRestored} />;
 
   const train = (w: WorkoutView) => {
     setActive(w);
@@ -267,6 +281,7 @@ export function App(props: { today?: string }) {
                 initialSection={route.section}
                 profile={state.profile}
                 onSaved={(profile) => setState({ ...state, profile })}
+                onRestored={props.onRestored}
                 onOpenImports={() => setRoute({ screen: "settings", section: "imports" })}
                 onClose={() => setRoute({ screen: "today" })}
               />

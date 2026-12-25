@@ -3,8 +3,8 @@
 import { describe, expect, it } from "vitest";
 
 const SHEETS = import.meta.glob<string>("./*.css", { query: "?raw", import: "default", eager: true });
-/** The screens of Cuerpo; the week, today and settings mix the modules. */
-const SCREENS = import.meta.glob<string>(["./*.tsx", "../features/**/*.tsx", "!**/*.test.tsx", "!../features/{food,learn,week,today,settings}/**"], {
+/** The screens of Cuerpo; the week, today, the settings and the copies mix the modules. */
+const SCREENS = import.meta.glob<string>(["./*.tsx", "../features/**/*.tsx", "!**/*.test.tsx", "!../features/{food,learn,week,today,settings,copies}/**"], {
   query: "?raw",
   import: "default",
   eager: true,

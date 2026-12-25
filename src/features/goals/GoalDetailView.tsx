@@ -6,7 +6,7 @@ import type { GoalMedia } from "../../ipc/bindings/GoalMedia";
 import type { GoalPriority } from "../../ipc/bindings/GoalPriority";
 import type { GoalStatus } from "../../ipc/bindings/GoalStatus";
 import type { TargetRef } from "../../ipc/bindings/TargetRef";
-import { formatNumber, parseNumber } from "../../shared/units";
+import { formatBytes, formatNumber, parseNumber } from "../../shared/units";
 import { formatDay, toUnit } from "../assessment/labels";
 import { HistoryChart } from "../dashboard/HistoryChart";
 import { TARGET_STATE_LABELS } from "../dashboard/labels";
@@ -28,7 +28,6 @@ import {
   levelText,
   nextText,
   remainingText,
-  sizeText,
   unmetText,
   valueText,
 } from "./labels";
@@ -82,7 +81,7 @@ function MediaItem(props: { m: GoalMedia; base: string; open: boolean; run: Busy
         <video src={`${props.base}${m.id}`} controls preload="metadata" aria-label="Vídeo del intento" />
       )}
       <figcaption className="muted small">
-        {m.kind === "photo" ? "Foto" : "Vídeo"} · {sizeText(m.size_bytes)}
+        {m.kind === "photo" ? "Foto" : "Vídeo"} · {formatBytes(m.size_bytes)}
         {(props.open || !m.available) &&
           (confirm ? (
             <>

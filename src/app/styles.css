@@ -148,6 +148,9 @@ button:disabled { cursor: default; opacity: 0.4; }
 .nav-btn[aria-current="page"] svg { color: var(--accent); }
 .sidebar-foot { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--line); padding-top: var(--space-3); }
 .fatal { padding: 48px; max-width: 620px; }
+.fatal h2 { margin-top: 32px; }
+.app-copies { margin-top: 28px; }
+.save-copy .wk-check { margin-bottom: 14px; }
 @media (max-width: 1099px) {
   .shell { grid-template-columns: 64px minmax(0, 1fr); }
   .sidebar { padding: var(--space-4) var(--space-2); align-items: center; }
