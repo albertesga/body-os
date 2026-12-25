@@ -18,4 +18,16 @@ at_home: boolean,
 /**
  * Added by the user.
  */
-own: boolean, };
+own: boolean, 
+/**
+ * What has been taken off for being at home, in g or ml.
+ */
+home_amount: number | null, 
+/**
+ * It is at home without saying how much, or it cannot be compared: nothing is taken off.
+ */
+home_unknown: boolean, 
+/**
+ * The user fixed the amount: it is bought as written, whatever there is at home.
+ */
+fixed: boolean, };

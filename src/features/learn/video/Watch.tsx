@@ -12,7 +12,7 @@ import type { VideoSession } from "../../../ipc/bindings/learn/VideoSession";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { useLoad } from "../../../shared/useLoad";
-import { Picks, Problem, useAct } from "../bits";
+import { Picks, Problem, useAct } from "../../../shared/bits";
 import { clock, NOTE, optionsOf } from "../toolLabels";
 import { PauseActivity } from "./PauseActivity";
 import { usePlayback } from "./usePlayback";

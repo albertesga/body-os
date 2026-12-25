@@ -23,6 +23,7 @@ export function WeekSummary(props: {
   canFill: boolean;
   onFillMeals: () => void;
   onOtherMeals: () => void;
+  onTemplates: () => void;
   onShareStudy: () => void;
 }) {
   const { themes, unplaced, minutes, study } = props.plan;
@@ -69,7 +70,7 @@ export function WeekSummary(props: {
           <p className="muted">Pulsa un hueco de la semana para añadir una isla.</p>
         )}
       </section>
-      <Meals plan={props.plan} canFill={props.canFill} onFill={props.onFillMeals} onOther={props.onOtherMeals} />
+      <Meals plan={props.plan} canFill={props.canFill} onFill={props.onFillMeals} onOther={props.onOtherMeals} onTemplates={props.onTemplates} />
       <StudySummary study={study} canShare={props.canFill} onShare={props.onShareStudy} />
       <section aria-labelledby="wk-time">
         <h2 id="wk-time">Tiempo de la semana</h2>
@@ -117,7 +118,7 @@ export function WeekSummary(props: {
 }
 
 /** Nothing while the food module is not set up. */
-function Meals(props: { plan: WeekPlan; canFill: boolean; onFill: () => void; onOther: () => void }) {
+function Meals(props: { plan: WeekPlan; canFill: boolean; onFill: () => void; onOther: () => void; onTemplates: () => void }) {
   const { meals, meals_status } = props.plan;
   if (meals_status === "off") return null;
   const eaten = meals.filter((m) => m.status === "completed").length;
@@ -153,6 +154,9 @@ function Meals(props: { plan: WeekPlan; canFill: boolean; onFill: () => void; on
               )}
             </div>
           )}
+          <button type="button" className="btn-text" onClick={props.onTemplates}>
+            Plantillas
+          </button>
         </>
       )}
     </section>

@@ -23,8 +23,9 @@ use crate::domain::planner::totals::{
 use crate::domain::planner::variety::FactsById;
 use crate::domain::planner::{
     adjusted_targets, applicable_rule, check_servings, check_slot, check_time, clean_activities,
-    clean_template_name, DayActivity, DayCategory, EntryOrigin, EntryStatus, PlannerSettings,
-    SlotDef, TemplateKind, MAX_ENTRIES_PER_SLOT, MAX_TEMPLATE_ENTRIES, MAX_WEEKS,
+    clean_template_name, Activity, DayActivity, DayCategory, EntryOrigin, EntryStatus,
+    PlannerSettings, SlotDef, TargetAdjustment, TemplateKind, MAX_ENTRIES_PER_SLOT,
+    MAX_TEMPLATE_ENTRIES, MAX_WEEKS,
 };
 use crate::domain::preferences::model::PreferenceContext;
 use crate::domain::recipes::affinity::FitIssue;
@@ -32,6 +33,8 @@ use crate::error::{AppError, AppResult};
 
 /// Mes con semanas completas: hasta 6 semanas por consulta.
 pub const MAX_RANGE_DAYS: i64 = 42;
+/// Días a los que se copia una comida de una vez.
+pub const MAX_REPEATS: usize = 31;
 
 // ── Ajustes ─────────────────────────────────────────────────────────────────
 
@@ -218,6 +221,26 @@ impl Allowance {
             }
         }
         Ok(out)
+    }
+    /// En una frase, por qué no se puede planificar.
+    fn why_not(&mut self, conn: &Connection, f: &VersionFacts) -> AppResult<Option<String>> {
+        let mut blocked = Vec::new();
+        let mut unconfirmed = false;
+        for i in &f.ingredients {
+            match self.permit(conn, &i.food_id)? {
+                Permit::Allowed => {}
+                Permit::Unconfirmed => unconfirmed = true,
+                Permit::Blocked => {
+                    let name = short_name(conn, &i.food_id)?.0;
+                    blocked.push(name.unwrap_or_else(|| i.name.clone()));
+                }
+            }
+        }
+        Ok(if !blocked.is_empty() {
+            Some(format!("lleva {}, que no comes.", blocked.join(", ")))
+        } else {
+            unconfirmed.then(|| "tiene alimentos por confirmar en Ajustes.".into())
+        })
     }
     /// Todos los que impiden usarla, por el motivo que sea.
     pub fn blocked_foods(&mut self, conn: &Connection, f: &VersionFacts) -> AppResult<Vec<String>> {
@@ -449,16 +472,77 @@ pub fn activities(
     })?;
     for row in rows {
         let (date, a, label) = row?;
-        if let Some(activity) = crate::domain::planner::Activity::parse(&a) {
+        if let Some(activity) = Activity::parse(&a) {
             out.entry(date)
                 .or_default()
                 .push(DayActivity { activity, label });
+        }
+    }
+    for date in training_days(conn, from, to)? {
+        let day = out.entry(date).or_default();
+        if !day.iter().any(|a| a.activity == Activity::Strength) {
+            day.push(DayActivity {
+                activity: Activity::Strength,
+                label: None,
+            });
         }
     }
     for v in out.values_mut() {
         v.sort_by_key(|a| a.activity);
     }
     Ok(out)
+}
+
+const TRAINING_TABLE: &str = "training_day";
+
+/// Días con sesión en el módulo de entreno. Van en una tabla temporal de esta conexión: sirven para
+/// la consulta que sigue y no se guardan en el fichero.
+pub fn set_training_days(conn: &Connection, days: &[String]) -> AppResult<()> {
+    conn.execute_batch(&format!(
+        "CREATE TEMP TABLE IF NOT EXISTS {TRAINING_TABLE} (date TEXT PRIMARY KEY);
+         DELETE FROM temp.{TRAINING_TABLE};"
+    ))?;
+    let mut st = conn.prepare_cached(&format!(
+        "INSERT OR IGNORE INTO temp.{TRAINING_TABLE} (date) VALUES (?1)"
+    ))?;
+    for d in days {
+        dates::parse("date", d)?;
+        st.execute([d])?;
+    }
+    Ok(())
+}
+
+fn training_days(conn: &Connection, from: &str, to: &str) -> AppResult<Vec<String>> {
+    let known: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM sqlite_temp_master WHERE name = ?1)",
+        [TRAINING_TABLE],
+        |r| r.get(0),
+    )?;
+    if !known {
+        return Ok(vec![]);
+    }
+    Ok(conn
+        .prepare(&format!(
+            "SELECT date FROM temp.{TRAINING_TABLE} WHERE date BETWEEN ?1 AND ?2 ORDER BY date"
+        ))?
+        .query_map([from, to], |r| r.get(0))?
+        .collect::<Result<_, _>>()?)
+}
+
+/// Lo que suman los días del rango que cumplen una regla de entreno.
+pub fn adjustments(
+    conn: &Connection,
+    from: &str,
+    to: &str,
+) -> AppResult<BTreeMap<String, TargetAdjustment>> {
+    let rules = get_settings(conn)?.training_rules;
+    if rules.is_empty() {
+        return Ok(BTreeMap::new());
+    }
+    Ok(activities(conn, from, to)?
+        .into_iter()
+        .filter_map(|(d, acts)| Some((d, applicable_rule(&rules, &acts)?)))
+        .collect())
 }
 
 fn day_targets(
@@ -860,6 +944,79 @@ pub fn copy_entry(
 }
 
 /// Duplica en la misma franja.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RepeatResult {
+    pub created: u32,
+    pub replaced: u32,
+    /// Días que ya tenían algo en esa franja y se quedan como estaban.
+    pub kept: Vec<String>,
+}
+
+/// Copia una comida a otros días, en su franja y con las mismas raciones. Con `replace` cambia lo
+/// que esté pendiente allí; lo comido y lo saltado se queda siempre.
+pub fn repeat_entry(
+    conn: &mut Connection,
+    id: i64,
+    days: &[String],
+    replace: bool,
+) -> AppResult<RepeatResult> {
+    if days.is_empty() || days.len() > MAX_REPEATS {
+        return Err(AppError::validation(
+            "dates",
+            format!("Elige entre 1 y {MAX_REPEATS} días."),
+        ));
+    }
+    let r = entry_row(conn, id)?;
+    let slots = slots(conn)?;
+    let slot = slot_def(&slots, r.slot_position as usize)?.clone();
+    let facts = FactsCache::default().get(conn, r.version_id)?.clone();
+    ensure_version_allowed(conn, &facts)?;
+    let mut targets = days
+        .iter()
+        .map(|d| dates::parse("dates", d).map(dates::format))
+        .collect::<AppResult<Vec<_>>>()?;
+    targets.sort_unstable();
+    targets.dedup();
+    targets.retain(|d| *d != r.date);
+    let at = repo::now(conn)?;
+    let tx = conn.transaction()?;
+    let mut out = RepeatResult {
+        created: 0,
+        replaced: 0,
+        kept: vec![],
+    };
+    for date in targets {
+        let there: Vec<EntryRow> = entry_rows(&tx, &date, &date)?
+            .into_iter()
+            .filter(|e| e.slot_position == r.slot_position)
+            .collect();
+        let settled = |e: &EntryRow| e.log_id.is_some() || status_of(e) == EntryStatus::Skipped;
+        if !there.is_empty() && (!replace || there.iter().any(settled)) {
+            out.kept.push(date);
+            continue;
+        }
+        for e in there {
+            tx.execute("DELETE FROM plan_entry WHERE id = ?1", [e.id])?;
+            out.replaced += 1;
+        }
+        insert_entry(
+            &tx,
+            &date,
+            &slot,
+            Some(&r.time_hhmm),
+            r.meal_id,
+            r.version_id,
+            r.servings,
+            EntryOrigin::Copy,
+            None,
+            &at,
+        )?;
+        out.created += 1;
+    }
+    tx.commit()?;
+    Ok(out)
+}
+
 pub fn duplicate_entry(conn: &mut Connection, id: i64) -> AppResult<i64> {
     let r = entry_row(conn, id)?;
     copy_entry(conn, id, &r.date.clone(), Some(r.slot_position as usize))
@@ -1384,9 +1541,12 @@ pub struct ApplyTemplateInput {
     /// Solo plantillas de día: días de la semana (0 = lunes) para el «día recurrente».
     #[serde(default)]
     pub weekdays: Option<Vec<u8>>,
-    /// Reemplazar entradas planificadas u omitidas de las franjas afectadas (nunca completadas).
+    /// Reemplazar las comidas pendientes de las franjas afectadas (nunca las comidas ni las omitidas).
     #[serde(default)]
     pub replace: bool,
+    /// Los días anteriores a este no se tocan.
+    #[serde(default)]
+    pub not_before: Option<String>,
 }
 
 fn one() -> u32 {
@@ -1398,6 +1558,8 @@ fn one() -> u32 {
 pub struct ApplyResult {
     pub created: u32,
     pub replaced: u32,
+    /// Franjas que ya tenían algo y se quedan como estaban.
+    pub kept: u32,
     pub warnings: Vec<String>,
 }
 
@@ -1454,6 +1616,10 @@ pub fn apply_template(conn: &mut Connection, a: ApplyTemplateInput) -> AppResult
             }
         },
     }
+    if let Some(d) = &a.not_before {
+        let first = dates::parse("notBefore", d)?;
+        targets.retain(|(day, _)| *day >= first);
+    }
     let slots = slots(conn)?;
     let mut allow = Allowance::load(conn)?;
     let mut cache = FactsCache::default();
@@ -1463,13 +1629,8 @@ pub fn apply_template(conn: &mut Connection, a: ApplyTemplateInput) -> AppResult
         if let std::collections::hash_map::Entry::Vacant(v) = latest.entry(e.meal_id) {
             let (vid, _) = latest_version(conn, e.meal_id)?;
             let f = cache.get(conn, vid)?.clone();
-            let blocked = allow.blocked_foods(conn, &f)?;
-            if !blocked.is_empty() {
-                warnings.push(format!(
-                    "«{}» no se aplica: contiene {} (excluido o alergia).",
-                    f.meal_name,
-                    blocked.join(", ")
-                ));
+            if let Some(why) = allow.why_not(conn, &f)? {
+                warnings.push(format!("«{}» no se ha puesto: {why}", f.meal_name));
                 v.insert(-1);
             } else {
                 v.insert(vid);
@@ -1485,7 +1646,7 @@ pub fn apply_template(conn: &mut Connection, a: ApplyTemplateInput) -> AppResult
     warnings.dedup();
     let at = repo::now(conn)?;
     let tx = conn.transaction()?;
-    let (mut created, mut replaced) = (0u32, 0u32);
+    let (mut created, mut replaced, mut kept) = (0u32, 0u32, 0u32);
     for (day, off) in targets {
         let date = dates::format(day);
         let day_entries: Vec<&TemplateEntryInput> =
@@ -1505,10 +1666,13 @@ pub fn apply_template(conn: &mut Connection, a: ApplyTemplateInput) -> AppResult
             if existing.is_empty() {
                 continue;
             }
-            if !a.replace || existing.iter().any(|r| r.log_id.is_some()) {
+            // Lo comido y lo saltado ya lo ha decidido el usuario: se queda.
+            let settled = |r: &EntryRow| r.log_id.is_some() || status_of(r) == EntryStatus::Skipped;
+            if !a.replace || existing.iter().any(settled) {
+                kept += 1;
                 if a.replace {
                     warnings.push(format!(
-                        "{date}: «{}» tiene una comida completada; no se reemplaza.",
+                        "{date}: «{}» tiene una comida ya registrada; no se reemplaza.",
                         slots[pos].name
                     ));
                 }
@@ -1544,6 +1708,7 @@ pub fn apply_template(conn: &mut Connection, a: ApplyTemplateInput) -> AppResult
     Ok(ApplyResult {
         created,
         replaced,
+        kept,
         warnings,
     })
 }
@@ -2030,6 +2195,7 @@ mod tests {
                 weeks: 2,
                 weekdays: Some(vec![0, 1, 2, 3, 4]),
                 replace: false,
+                not_before: None,
             },
         )
         .unwrap();
@@ -2050,10 +2216,11 @@ mod tests {
                 weeks: 1,
                 weekdays: None,
                 replace: true,
+                not_before: None,
             },
         )
         .unwrap();
-        assert!(r.warnings.iter().any(|w| w.contains("completada")));
+        assert!(r.warnings.iter().any(|w| w.contains("ya registrada")));
         let p = get_plan(&c, next_mon, next_mon).unwrap();
         assert!(p.days[0]
             .entries

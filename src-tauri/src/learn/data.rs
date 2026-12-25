@@ -12,14 +12,14 @@ use body_os_learn::db::{export, schema_version};
 use body_os_learn::domain::backup::{Manifest, EXTENSION};
 use body_os_learn::domain::knowledge_import::{ImportFormat, MAX_IMPORT_BYTES};
 use body_os_learn::error::{AppError as EngineError, AppResult as EngineResult};
-use body_os_learn::rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
 
 use super::files::{ask_open, ask_save, chosen, invalid, name_of, read_text, save};
 use super::sources::off_main;
-use crate::commands::AppState;
+use crate::commands::{now_utc, AppState};
+use crate::copies::{self, Reason, SafetyCopy};
 use crate::error::AppError;
 use body_os_domain::ValidationError;
 
@@ -95,58 +95,29 @@ fn wrong_word(field: &'static str, word: &str) -> AppError {
     ValidationError::new(field, format!("Escribe {word} para confirmarlo.")).into()
 }
 
-/// `before-restore-20261224T115255Z.learnosbackup`. Any other file of the folder is not a copy
-/// of the app, whoever put it there.
-fn parse_copy(name: &str) -> Option<AutomaticCopy> {
-    let rest = name.strip_suffix(&format!(".{EXTENSION}"))?;
-    let (reason, stamp) = match rest.strip_prefix("before-restore-") {
-        Some(s) => (CopyReason::Restore, s),
-        None => (CopyReason::Delete, rest.strip_prefix("before-delete-")?),
-    };
-    let b = stamp.as_bytes();
-    let shape = b.len() == 16
-        && b.iter().enumerate().all(|(i, x)| match i {
-            8 => *x == b'T',
-            15 => *x == b'Z',
-            _ => x.is_ascii_digit(),
-        });
-    shape.then(|| AutomaticCopy {
-        name: name.into(),
-        reason,
-        created_at: format!(
-            "{}-{}-{}T{}:{}:{}Z",
-            &stamp[..4],
-            &stamp[4..6],
-            &stamp[6..8],
-            &stamp[9..11],
-            &stamp[11..13],
-            &stamp[13..15]
-        ),
-    })
+impl From<SafetyCopy> for AutomaticCopy {
+    fn from(c: SafetyCopy) -> Self {
+        Self {
+            name: c.name,
+            reason: match c.reason {
+                Reason::Restore => CopyReason::Restore,
+                Reason::Delete => CopyReason::Delete,
+            },
+            created_at: c.created_at,
+        }
+    }
 }
 
 fn copies_in(dir: &Path) -> Vec<AutomaticCopy> {
-    let mut all: Vec<AutomaticCopy> = std::fs::read_dir(dir)
+    copies::list(dir, EXTENSION)
         .into_iter()
-        .flatten()
-        .flatten()
-        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
-        .filter_map(|e| parse_copy(e.file_name().to_str()?))
-        .collect();
-    all.sort_by(|a, b| b.created_at.cmp(&a.created_at));
-    all
+        .map(AutomaticCopy::from)
+        .collect()
 }
 
-fn copy_path(c: &Connection, dir: &Path, reason: CopyReason) -> EngineResult<PathBuf> {
-    let stamp: String =
-        c.query_row("SELECT strftime('%Y%m%dT%H%M%SZ', 'now')", [], |r| r.get(0))?;
-    std::fs::create_dir_all(dir)
-        .map_err(|e| EngineError::Internal(format!("cannot create the folder of copies: {e}")))?;
-    let why = match reason {
-        CopyReason::Restore => "restore",
-        CopyReason::Delete => "delete",
-    };
-    Ok(dir.join(format!("before-{why}-{stamp}.{EXTENSION}")))
+fn copy_path(dir: &Path, reason: Reason) -> EngineResult<PathBuf> {
+    copies::next(dir, reason, &now_utc(), EXTENSION)
+        .map_err(|e| EngineError::Internal(format!("cannot create the folder of copies: {e}")))
 }
 
 fn format_of(path: &Path) -> Result<ImportFormat, AppError> {
@@ -376,7 +347,7 @@ impl AppState {
         let (path, source) = chosen(&store.choices().backup, choice)?.clone();
         let dir = store.copies_dir();
         self.learn(|c| {
-            let before = copy_path(c, &dir, CopyReason::Restore)?;
+            let before = copy_path(&dir, Reason::Restore)?;
             // Checks it whole again: the file may have changed since it was chosen.
             backup::restore_backup(c, &path, source, None, &before)
         })?;
@@ -391,7 +362,7 @@ impl AppState {
         let dir = self.learn_store()?.copies_dir();
         self.learn(|c| {
             let before = keep_copy
-                .then(|| copy_path(c, &dir, CopyReason::Delete))
+                .then(|| copy_path(&dir, Reason::Delete))
                 .transpose()?;
             backup::reset_all(c, None, before.as_deref())
         })?;

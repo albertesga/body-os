@@ -9,8 +9,11 @@ use crate::domain::engine::ingredient::IngredientResult;
 use crate::domain::engine::quantity::{is_cooked, Conversion};
 use crate::domain::shopping::{FoodInfo, UseOrigin};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, ts_rs::TS,
+)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum PrepMethod {
     Boiled,
     Roasted,
@@ -78,6 +81,20 @@ pub struct BatchUse {
     pub raw_g: Option<f64>,
 }
 
+/// Categoría según el grupo de la fuente, para los registros sin categoría propia (los de USDA).
+/// Lácteos y huevos comparten grupo, así que ahí no se sabe cuál es.
+fn source_category(food: &FoodInfo) -> Option<&'static str> {
+    use crate::domain::shopping::groups::{from_source_group, ShoppingGroup as G};
+    match from_source_group(food.source_group.as_deref()?)? {
+        G::MeatPoultry => Some("meat_poultry"),
+        G::FishSeafood => Some("fish_seafood"),
+        G::Grains => Some("cereals_grains"),
+        G::Legumes => Some("legumes"),
+        G::Vegetables => Some("vegetables"),
+        _ => None,
+    }
+}
+
 /// Si el ingrediente se cocina, su método y cantidades (con el factor de raciones aplicado).
 pub fn batch_use(
     food: &FoodInfo,
@@ -90,7 +107,9 @@ pub fn batch_use(
         .weighed_state
         .filter(|s| *s != PreparationState::Unspecified)
         .unwrap_or(food.preparation_state);
-    let cat = food.effective_category();
+    let cat = food
+        .effective_category()
+        .or_else(|| source_category(food).filter(|c| ["meat_poultry", "fish_seafood"].contains(c)));
     let (method, cooked, raw) = match &ing.conversion {
         Conversion::RawRecordWeighedCooked { cooked_state, .. } => (
             PrepMethod::from_state(*cooked_state)?,
@@ -189,7 +208,10 @@ pub fn plan_batches(items: Vec<(&FoodInfo, PrepMethod, BatchUse)>) -> Vec<Method
                     .concept_name
                     .clone()
                     .unwrap_or_else(|| food.name.clone()),
-                category: food.effective_category().map(Into::into),
+                category: food
+                    .effective_category()
+                    .or_else(|| source_category(food))
+                    .map(Into::into),
                 method,
                 cooked_g: None,
                 raw_g: None,
@@ -289,6 +311,23 @@ mod tests {
         let (m, u) = batch_use(&pollo, &ing_raw("pollo", 150.0), origin(1, 2.0)).unwrap();
         assert_eq!(m, PrepMethod::Unspecified);
         assert_eq!((u.cooked_g, u.raw_g), (None, Some(300.0)));
+    }
+
+    #[test]
+    fn el_grupo_de_la_fuente_basta_para_la_ficha_pero_la_harina_no_se_cocina_sola() {
+        let mut f = info("arroz", "Arroz cocido");
+        f.source_group = Some("Cereal Grains and Pasta".into());
+        assert!(batch_use(&f, &ing_raw("arroz", 60.0), origin(1, 1.0)).is_none());
+        f.preparation_state = PreparationState::Boiled;
+        let (m, u) = batch_use(&f, &ing_in_record_state(&f, 150.0), origin(1, 1.0)).unwrap();
+        let g = plan_batches(vec![(&f, m, u)]);
+        assert_eq!(
+            g[0].tasks[0].guidance_id.as_deref(),
+            Some("cooked-rice-starch")
+        );
+        let mut p = info("pollo", "Pollo");
+        p.source_group = Some("Poultry Products".into());
+        assert!(batch_use(&p, &ing_raw("pollo", 150.0), origin(1, 1.0)).is_some());
     }
 
     #[test]

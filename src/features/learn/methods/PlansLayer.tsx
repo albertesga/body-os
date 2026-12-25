@@ -10,7 +10,7 @@ import type { SkillPlanInput } from "../../../ipc/bindings/learn/SkillPlanInput"
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Picks, Problem, useAct } from "../bits";
+import { Picks, Problem, useAct } from "../../../shared/bits";
 import { chosenDomains } from "../DomainTabs";
 import { countOf, domainLook, whenLabel } from "../labels";
 import { DueSkills } from "./DueSkills";

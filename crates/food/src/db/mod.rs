@@ -1,8 +1,10 @@
 //! Persistencia SQLite con rusqlite. Migraciones versionadas con `PRAGMA user_version`.
 pub mod adopt;
+pub mod backup;
 pub mod calc_repo;
 pub mod catalog_links;
 pub mod data_import_repo;
+pub mod dishes_repo;
 pub mod export_repo;
 #[cfg(any(test, feature = "test-util"))]
 pub mod fixtures;

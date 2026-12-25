@@ -6,7 +6,7 @@ import { tools } from "../../../ipc/learnTools";
 import { todayIso } from "../../../shared/dates";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { chosenDomains } from "../DomainTabs";
 import { domainLook, longDate } from "../labels";
 

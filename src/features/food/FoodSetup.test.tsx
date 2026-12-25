@@ -180,14 +180,6 @@ describe("Food settings", () => {
     expect(await screen.findByText("Cambios guardados.")).toBeInTheDocument();
   });
 
-  it("shows what else came from Food OS and is never proposed", async () => {
-    const food = mockFoodState();
-    food.state.food.settings!.also_excluded = ["Alergia a gambas"];
-    mockBackend({ profile: PROFILE }, food.handlers);
-    render(<FoodSettingsPanel />);
-    expect(within(await screen.findByRole("region", { name: "También de Food OS" })).getByRole("listitem")).toHaveTextContent("Alergia a gambas");
-  });
-
   it("sends to Recetas while it is not set up", async () => {
     mockBackend({ profile: PROFILE });
     render(<FoodSettingsPanel />);

@@ -8,7 +8,7 @@ import type { GraphNode } from "../../../ipc/bindings/learn/GraphNode";
 import type { TreeNode } from "../../../ipc/bindings/learn/TreeNode";
 import { tools } from "../../../ipc/learnTools";
 import { useLoad } from "../../../shared/useLoad";
-import { Picks, Problem } from "../bits";
+import { Picks, Problem } from "../../../shared/bits";
 import { RELATION } from "../card/labels";
 import { chosenDomains } from "../DomainTabs";
 import { lowerFirst } from "../labels";

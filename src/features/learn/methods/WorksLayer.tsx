@@ -5,7 +5,7 @@ import type { PortfolioEntry } from "../../../ipc/bindings/learn/PortfolioEntry"
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import { chosenDomains, DomainTabs } from "../DomainTabs";
 import { domainLook, longDate } from "../labels";
 

@@ -157,6 +157,21 @@ fn registros_csv_exportado_y_plantilla() {
 }
 
 #[test]
+fn registros_csv_con_punto_y_coma_y_con_limite() {
+    let c = setup();
+    let read = |csv: &str| parse_text(&c, DataKind::Intake, csv, true);
+    let p = read(
+        "date;time;slot;food;amount;unit;state\n\
+         2026-12-16;08:30;Desayuno;ARROZ CRUDO;60;g;raw\n",
+    )
+    .unwrap();
+    assert_eq!((p.records_read, p.errors.len()), (1, 0), "{:?}", p.errors);
+    let mut long = String::from("date,time,food,amount\n");
+    long.push_str(&"2026-12-16,08:30,Nada,60\n".repeat(MAX_ROWS + 1));
+    assert!(read(&long).is_err());
+}
+
+#[test]
 fn comidas_json_con_nombre_unico() {
     let mut a = setup();
     meal(

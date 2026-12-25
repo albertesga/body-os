@@ -34,6 +34,8 @@ import { detectedText } from "../recommendations/labels";
 import { dayItems, nextUp } from "./day";
 import { DayLine } from "./DayLine";
 import { MealHero } from "./MealHero";
+import { LogLayer } from "../food/log/LogLayer";
+import { loggedText } from "../food/log/MealLogLayer";
 import { doseText, itemsZone, sessionItems, todayState, weekSessions, whenText } from "./session";
 import { StudyHero, studyDomain } from "./StudyHero";
 import { useFoodDay } from "./useFoodDay";
@@ -70,6 +72,9 @@ export function TodayScreen(props: {
   const learning = useStudyDay();
   /** Item of the day brought to the top by hand. */
   const [picked, setPicked] = useState<string>();
+  const [logging, setLogging] = useState(false);
+  /** What was said about the last thing logged. */
+  const [logged, setLogged] = useState<string>();
   const main = useRef<HTMLElement>(null);
   const acted = useRef(false);
   const from = weekStart(today);
@@ -288,7 +293,14 @@ export function TodayScreen(props: {
           meal={mealOnTop}
           day={capitalize(dayLabel(today))}
           onCook={props.onCook}
+          today={today}
           onChanged={mealChanged}
+          onLogged={(l) => {
+            acted.current = true;
+            setPicked(undefined);
+            setLogged(loggedText(l));
+            food.reload();
+          }}
         />
       ) : h ? (
         <section className={`hero${quiet ? " hero-idle" : ""}`} data-zone={quiet ? undefined : (activity?.zone ?? zone ?? "push")} aria-label="Sesión de hoy">
@@ -391,16 +403,21 @@ export function TodayScreen(props: {
         {food.kind === "ready" && (
           <section aria-label="Lo que has comido">
             <h2>Lo que has comido</h2>
-            {meals.length > 0 ? (
-              <>
-                <DayBars energy={food.day.energy_kcal} protein={food.day.protein_g} />
-                <button type="button" className="btn" onClick={props.onOpenNutrition}>
-                  Ver nutrición
-                </button>
-              </>
-            ) : (
-              <NoMeals today={today} onCreated={food.reload} />
+            {(meals.length > 0 || (food.day.energy_kcal.eaten ?? 0) > 0) && <DayBars energy={food.day.energy_kcal} protein={food.day.protein_g} />}
+            {meals.length === 0 && <NoMeals today={today} onCreated={food.reload} />}
+            {logged && (
+              <p className="banner banner-ok" role="status">
+                {logged}
+              </p>
             )}
+            <div className="row">
+              <button type="button" className="btn" onClick={() => setLogging(true)}>
+                Apuntar algo
+              </button>
+              <button type="button" className="btn-text" onClick={props.onOpenNutrition}>
+                Ver nutrición
+              </button>
+            </div>
           </section>
         )}
         {elsewhere && state?.kind === "no-plan" && (
@@ -450,6 +467,18 @@ export function TodayScreen(props: {
           </section>
         )}
       </div>
+      {logging && (
+        <LogLayer
+          start={{ kind: "pick" }}
+          today={today}
+          onClose={() => setLogging(false)}
+          onLogged={(l) => {
+            setLogging(false);
+            setLogged(l.date === today ? loggedText(l) : `${loggedText(l)} Es del ${dayLabel(l.date)}.`);
+            food.reload();
+          }}
+        />
+      )}
       {sheet && <ExerciseLayer exerciseId={sheet} onClose={() => setSheet(undefined)} onOpenCredits={props.onOpenCredits} />}
     </main>
   );

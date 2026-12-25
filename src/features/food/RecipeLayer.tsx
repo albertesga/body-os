@@ -3,16 +3,15 @@
 import { useCallback, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { MealTime } from "../../ipc/bindings/MealTime";
-import type { PlannedMeal } from "../../ipc/bindings/PlannedMeal";
 import type { RecipePreference } from "../../ipc/bindings/RecipePreference";
 import type { RecipeView } from "../../ipc/bindings/RecipeView";
-import { addDays, dayLabel } from "../../shared/dates";
 import { Layer } from "../../shared/Layer";
 import { useLoad } from "../../shared/useLoad";
 import type { CookTarget } from "./CookLayer";
 import { DishStage } from "./DishStage";
 import { Ingredients } from "./Ingredients";
 import { kcalText, proteinText, roundText, servingsText } from "./labels";
+import { PlanForm } from "./PlanForm";
 
 export function RecipeLayer(props: {
   recipeId: string;
@@ -24,6 +23,8 @@ export function RecipeLayer(props: {
   onChanged: () => void;
   onCook: (t: CookTarget) => void;
   onReview: () => void;
+  /** Opens a copy as a dish of the user. */
+  onAdapt: (recipeId: string) => void;
   onOpenWeek: () => void;
   onOpenCredits: () => void;
 }) {
@@ -83,13 +84,23 @@ export function RecipeLayer(props: {
               )}
             </div>
           )}
-          {planning && <PlanForm recipeId={recipeId} today={props.today} meals={props.meals} onOpenWeek={props.onOpenWeek} />}
+          {planning && (
+            <PlanForm
+              today={props.today}
+              meals={props.meals}
+              onPlan={(date, slot) => api.planRecipe({ date, slot, recipe_id: recipeId, servings: null, start_min: null, replace_id: null })}
+              onOpenWeek={props.onOpenWeek}
+            />
+          )}
           <div className="row" role="group" aria-label="Tu opinión">
             <button type="button" className="btn btn-toggle" aria-pressed={r.preference === "favorite"} onClick={() => void mark("favorite")}>
               Preferida
             </button>
             <button type="button" className="btn btn-toggle" aria-pressed={r.preference === "dislike"} onClick={() => void mark("dislike")}>
               No me gusta
+            </button>
+            <button type="button" className="btn" onClick={() => props.onAdapt(recipeId)}>
+              Hacer mi versión
             </button>
             {r.preference && <span className="muted">{r.preference === "favorite" ? "Saldrá más en tus propuestas." : "No te la volveremos a proponer."}</span>}
           </div>
@@ -135,69 +146,5 @@ function WhyNot(props: { recipe: RecipeView; onReview: () => void }) {
         </button>
       )}
     </div>
-  );
-}
-
-/** Day and meal for a recipe. The servings are the closest to the target of that meal. */
-function PlanForm(props: { recipeId: string; today: string; meals: MealTime[]; onOpenWeek: () => void }) {
-  const { today, meals } = props;
-  const [date, setDate] = useState(today);
-  const [slot, setSlot] = useState(0);
-  const [done, setDone] = useState<PlannedMeal>();
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
-  const dayName = (d: string, i: number) => (i === 0 ? "Hoy" : i === 1 ? "Mañana" : dayLabel(d));
-  if (done)
-    return (
-      <p className="banner banner-ok" role="status">
-        Puesta el {dayLabel(done.date)}, {done.slot_name.toLowerCase()}, {servingsText(done.servings)}.{" "}
-        <button type="button" className="link-text" onClick={props.onOpenWeek}>
-          Ver la semana
-        </button>
-      </p>
-    );
-  return (
-    <form
-      className="dish-form"
-      aria-label="Ponerla en la semana"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setBusy(true);
-        setError(undefined);
-        api.planRecipe({ date, slot, recipe_id: props.recipeId, servings: null, start_min: null, replace_id: null }).then(setDone, (err) => {
-          setError(errorMessage(err));
-          setBusy(false);
-        });
-      }}
-    >
-      <label>
-        Día
-        <select value={date} onChange={(e) => setDate(e.target.value)}>
-          {Array.from({ length: 7 }, (_, i) => addDays(today, i)).map((d, i) => (
-            <option key={d} value={d}>
-              {dayName(d, i)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Comida
-        <select value={slot} onChange={(e) => setSlot(Number(e.target.value))}>
-          {meals.map((m, i) => (
-            <option key={`${i}-${m.name}`} value={i}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button type="submit" className="btn btn-primary" disabled={busy || meals.length === 0}>
-        Ponerla
-      </button>
-      {error && (
-        <p className="banner banner-error" role="alert">
-          {error}
-        </p>
-      )}
-    </form>
   );
 }

@@ -210,8 +210,15 @@ describe("WeekScreen", () => {
     await setup([{ date: "2026-12-08", start_min: 315 }]);
     expect(document.querySelector(".wk-scroll")!.scrollTop).toBeLessThan(5);
     cleanup();
+    // Read as soon as it is on the page, as the first frame would show it.
+    let first: number | undefined;
+    const seen = new MutationObserver(() => {
+      if (first === undefined && screen.queryByRole("heading", { name: "Tiempo de la semana" })) first = document.querySelector(".wk-scroll")!.scrollTop;
+    });
+    seen.observe(document.body, { childList: true, subtree: true });
     await setup([english]);
-    expect(document.querySelector(".wk-scroll")!.scrollTop).toBeGreaterThan(0);
+    seen.disconnect();
+    expect(first).toBeGreaterThan(0);
   });
 
   it("marks islands that share a moment with words, not only colour", async () => {

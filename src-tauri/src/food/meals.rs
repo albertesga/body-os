@@ -126,7 +126,7 @@ pub struct PlanMealInput {
 }
 
 /// Hour of a meal that ends before midnight.
-fn check_start(start_min: u32) -> Result<String, AppError> {
+pub(super) fn check_start(start_min: u32) -> Result<String, AppError> {
     if start_min > DAY_MIN - MEAL_MIN {
         return Err(ValidationError::new("start_min", "La hora no es válida.").into());
     }
@@ -158,7 +158,7 @@ impl AppState {
         Ok(meals)
     }
 
-    fn meal(&self, id: i64) -> Result<PlannedMeal, AppError> {
+    pub(super) fn meal(&self, id: i64) -> Result<PlannedMeal, AppError> {
         let entry = self.food(|c| planner_repo::entry_ref(c, id))?;
         let day = CivilDate::parse_field(&entry.date, "date")?;
         let id = id32(id)?;

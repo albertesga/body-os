@@ -4,7 +4,7 @@ import type { FocusSessionSummary } from "../../../ipc/bindings/learn/FocusSessi
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import { countOf, domainLook, longDate } from "../labels";
 import { FocusSummary, shownText } from "./FocusSummary";
 import { minutesOf } from "./parts";

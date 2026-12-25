@@ -247,6 +247,20 @@ fn free_id(conn: &Connection, base: &str) -> AppResult<String> {
     unreachable!()
 }
 
+/// El registro que se usa hoy en lugar de `id`: la última corrección, o él mismo.
+pub fn current(conn: &Connection, id: &str) -> AppResult<String> {
+    let mut st = conn.prepare_cached("SELECT superseded_by_food_id FROM food WHERE id = ?1")?;
+    let mut now = id.to_string();
+    while let Some(next) = st
+        .query_row([&now], |r| r.get::<_, Option<String>>(0))
+        .optional()?
+        .flatten()
+    {
+        now = next;
+    }
+    Ok(now)
+}
+
 fn mark_superseded(conn: &Connection, old: &str, new: &str) -> AppResult<()> {
     conn.execute(
         "UPDATE food SET superseded_by_food_id = ?1 WHERE id = ?2",

@@ -5,7 +5,7 @@ import type { ImportSummary } from "../../../ipc/bindings/learn/ImportSummary";
 import type { PreviewCard } from "../../../ipc/bindings/learn/PreviewCard";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { cardsText, countOf } from "../labels";
 
 const MARKDOWN = `# Break the ice

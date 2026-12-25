@@ -116,12 +116,15 @@ pub fn scope_range(conn: &Connection, s: &PlanScope) -> AppResult<Option<(String
     })
 }
 
+/// Sin las registradas: lo que queda por comprar y cocinar.
+const PENDING: &str = "
+       AND NOT EXISTS (SELECT 1 FROM meal_log l WHERE l.plan_entry_id = e.id
+                       AND l.id NOT IN (SELECT log_id FROM meal_log_void))";
+
 const ENTRY_COLS: &str = "SELECT e.id, e.date, e.slot_name, e.meal_id, m.name, e.meal_version_id,
         e.servings, v.engine_result_json
      FROM plan_entry e JOIN meal m ON m.id = e.meal_id JOIN meal_version v ON v.id = e.meal_version_id
-     WHERE e.status = 'planned'
-       AND NOT EXISTS (SELECT 1 FROM meal_log l WHERE l.plan_entry_id = e.id
-                       AND l.id NOT IN (SELECT log_id FROM meal_log_void))";
+     WHERE e.status = 'planned'";
 
 type EntryRow = (i64, String, String, i64, String, i64, f64, String);
 
@@ -140,6 +143,15 @@ fn map_entry(r: &rusqlite::Row) -> rusqlite::Result<EntryRow> {
 
 /// Entradas planificadas (no omitidas ni completadas) del alcance, en orden de fecha y franja.
 pub fn select_entries(conn: &Connection, s: &PlanScope) -> AppResult<Vec<PlannedEntry>> {
+    entries_of(conn, s, PENDING)
+}
+
+/// Las mismas y también las ya registradas: lo que cuesta la semana entera.
+pub fn select_all_entries(conn: &Connection, s: &PlanScope) -> AppResult<Vec<PlannedEntry>> {
+    entries_of(conn, s, "")
+}
+
+fn entries_of(conn: &Connection, s: &PlanScope, filter: &str) -> AppResult<Vec<PlannedEntry>> {
     let rows: Vec<EntryRow> = match (s, scope_range(conn, s)?) {
         (PlanScope::Entries { ids }, _) => {
             if ids.is_empty() || ids.len() > MAX_ENTRY_IDS {
@@ -148,7 +160,7 @@ pub fn select_entries(conn: &Connection, s: &PlanScope) -> AppResult<Vec<Planned
                     format!("Elige entre 1 y {MAX_ENTRY_IDS} comidas del plan."),
                 ));
             }
-            let mut st = conn.prepare_cached(&format!("{ENTRY_COLS} AND e.id = ?1"))?;
+            let mut st = conn.prepare_cached(&format!("{ENTRY_COLS}{filter} AND e.id = ?1"))?;
             let mut out = Vec::new();
             for id in ids {
                 if let Some(r) = st.query_row([id], map_entry).optional()? {
@@ -162,7 +174,7 @@ pub fn select_entries(conn: &Connection, s: &PlanScope) -> AppResult<Vec<Planned
         }
         (_, Some((from, to))) => conn
             .prepare(&format!(
-                "{ENTRY_COLS} AND e.date BETWEEN ?1 AND ?2 ORDER BY e.date, e.slot_position, e.sort_order, e.id"
+                "{ENTRY_COLS}{filter} AND e.date BETWEEN ?1 AND ?2 ORDER BY e.date, e.slot_position, e.sort_order, e.id"
             ))?
             .query_map(params![from, to], map_entry)?
             .collect::<Result<_, _>>()?,
@@ -525,6 +537,7 @@ pub fn pantry_stock(conn: &Connection, food_id: &str) -> AppResult<(PantryStock,
 }
 
 /// Cambia el stock en `delta_g` y lo anota en el historial. Nunca baja de 0; sin fila, crea una.
+/// Lo que se acaba deja de estar en casa: sin cantidad significaría que lo tiene.
 pub fn move_pantry(
     conn: &Connection,
     food_id: &str,
@@ -532,15 +545,27 @@ pub fn move_pantry(
     kind: &str,
     list_item_id: Option<i64>,
 ) -> AppResult<()> {
+    move_pantry_at(conn, food_id, delta_g, kind, list_item_id, &now(conn)?)
+}
+
+fn move_pantry_at(
+    conn: &Connection,
+    food_id: &str,
+    delta_g: f64,
+    kind: &str,
+    list_item_id: Option<i64>,
+    at: &str,
+) -> AppResult<()> {
     if delta_g == 0.0 || !delta_g.is_finite() {
         return Ok(());
     }
-    let at = now(conn)?;
     let (stock, row_id) = pantry_stock(conn, food_id)?;
     let target = row_id.unwrap_or_else(|| food_id.to_string());
     let (old, new) = match stock {
         PantryStock::Quantity(q) => (q, (q + delta_g).max(0.0)),
-        _ => (0.0, delta_g.max(0.0)),
+        // De lo que tiene sin cantidad no se sabe cuánto queda.
+        _ if delta_g < 0.0 => return Ok(()),
+        _ => (0.0, delta_g),
     };
     let applied = new - old;
     if new > 0.0 {
@@ -550,10 +575,7 @@ pub fn move_pantry(
             params![target, new, at],
         )?;
     } else {
-        conn.execute(
-            "UPDATE pantry_item SET quantity_g = NULL WHERE food_id = ?1",
-            [&target],
-        )?;
+        conn.execute("DELETE FROM pantry_item WHERE food_id = ?1", [&target])?;
     }
     if applied != 0.0 {
         conn.execute(
@@ -561,6 +583,43 @@ pub fn move_pantry(
              VALUES (?1, ?2, ?3, ?4, ?5)",
             params![target, applied, kind, list_item_id, at],
         )?;
+    }
+    Ok(())
+}
+
+/// Resta de casa lo que lleva una comida que se acaba de registrar: solo lo que tiene cantidad y se
+/// puede comparar con ella. `at` es la hora del registro y sirve para devolverlo si se anula.
+pub fn spend(conn: &Connection, eaten: &MealResult, at: &str) -> AppResult<()> {
+    for ing in &eaten.ingredients {
+        let info = load_food_info(conn, &ing.food.id)?;
+        let origin = UseOrigin {
+            entry_id: 0,
+            date: String::new(),
+            slot_name: String::new(),
+            meal_name: String::new(),
+            factor: 1.0,
+        };
+        let used = purchase_use(&info, ing, origin);
+        if used.measure.pantry_comparable()
+            && matches!(pantry_stock(conn, &info.id)?.0, PantryStock::Quantity(_))
+        {
+            move_pantry_at(conn, &info.id, -used.qty, "use", None, at)?;
+        }
+    }
+    Ok(())
+}
+
+/// Devuelve a casa lo que restó el registro hecho en `at`.
+pub fn give_back(conn: &Connection, at: &str) -> AppResult<()> {
+    let spent: Vec<(String, f64)> = conn
+        .prepare(
+            "SELECT food_id, SUM(delta_g) FROM pantry_movement
+             WHERE kind = 'use' AND list_item_id IS NULL AND created_at = ?1 GROUP BY food_id",
+        )?
+        .query_map([at], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    for (id, delta) in spent {
+        move_pantry(conn, &id, -delta, "adjust", None)?;
     }
     Ok(())
 }
@@ -992,7 +1051,13 @@ pub fn get_list(conn: &Connection, id: i64) -> AppResult<ListView> {
                 pantry_not_applied: false,
             }
         } else {
-            remaining(needed, measure, pantry, purchased)
+            // La cantidad que pone el usuario es la que quiere comprar: no se le resta lo de casa.
+            let home = if row.9.is_some() {
+                PantryStock::None
+            } else {
+                pantry
+            };
+            remaining(needed, measure, home, purchased)
         };
         let (display_qty, display_unit) = match (rem.to_buy, measure) {
             (_, Measure::Free) => (rem.to_buy, row.10.clone().unwrap_or_default()),
@@ -1043,8 +1108,11 @@ pub fn get_list(conn: &Connection, id: i64) -> AppResult<ListView> {
             cost,
         };
         if !item.removed && item.remaining.to_buy.is_some_and(|q| q > 0.0) {
-            v.cost
-                .add(item.cost, item.price.as_ref().map(|p| p.currency.as_str()));
+            v.cost.add(
+                item.food_id.as_deref().unwrap_or(&item.label),
+                item.cost,
+                item.price.as_ref().map(|p| p.currency.as_str()),
+            );
         }
         v.items.push(item);
     }
@@ -1111,7 +1179,7 @@ fn touch(conn: &Connection, list_id: i64) -> AppResult<()> {
     Ok(())
 }
 
-fn item_list(conn: &Connection, item_id: i64) -> AppResult<i64> {
+pub fn item_list(conn: &Connection, item_id: i64) -> AppResult<i64> {
     conn.query_row(
         "SELECT list_id FROM shopping_list_item WHERE id = ?1",
         [item_id],
@@ -1226,6 +1294,79 @@ pub fn set_item_checked(conn: &Connection, item_id: i64, checked: bool) -> AppRe
         "UPDATE shopping_list_item SET checked = ?2, updated_at = ?3 WHERE id = ?1",
         params![item_id, checked, now(conn)?],
     )?;
+    touch(conn, list)
+}
+
+/// Lo que se ha pasado de la lista a casa.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Stored {
+    pub stored: usize,
+    /// Marcado que no se puede sumar: va pesado ya cocinado o no tiene cantidad.
+    pub skipped: Vec<String>,
+}
+
+/// Pasa a casa lo marcado y lo desmarca: desde entonces lo cubre lo que hay en casa, también si las
+/// comidas cambian. Todo o nada, y repetirlo no suma nada.
+pub fn store_checked(conn: &mut Connection, list_id: i64) -> AppResult<Stored> {
+    let view = get_list(conn, list_id)?;
+    let mut out = Stored::default();
+    let tx = conn.transaction()?;
+    let open = |i: &&ItemView| i.checked && !i.removed && i.status == ItemStatus::Need;
+    for i in view.items.iter().filter(open) {
+        let bought = i.remaining.to_buy.filter(|q| *q > 0.0);
+        match (&i.food_id, bought) {
+            (Some(food), Some(q)) if i.measure.pantry_comparable() => {
+                move_pantry(&tx, food, q, "purchase", Some(i.id))?;
+                tx.execute(
+                    "UPDATE shopping_list_item SET checked = 0, updated_at = ?2 WHERE id = ?1",
+                    params![i.id, now(&tx)?],
+                )?;
+                out.stored += 1;
+            }
+            _ => out
+                .skipped
+                .push(i.short_name.clone().unwrap_or_else(|| i.label.clone())),
+        }
+    }
+    touch(&tx, list_id)?;
+    tx.commit()?;
+    Ok(out)
+}
+
+/// Sección de la tienda de una línea: la de un alimento vale para todas las listas.
+pub fn set_item_group(conn: &Connection, item_id: i64, group: ShoppingGroup) -> AppResult<()> {
+    let list = item_list(conn, item_id)?;
+    let food: Option<String> = conn.query_row(
+        "SELECT food_id FROM shopping_list_item WHERE id = ?1",
+        [item_id],
+        |r| r.get(0),
+    )?;
+    match food {
+        Some(food_id) => {
+            let unit: Option<String> = conn
+                .query_row(
+                    "SELECT preferred_unit FROM shopping_food_pref WHERE food_id = ?1",
+                    [&food_id],
+                    |r| r.get(0),
+                )
+                .optional()?
+                .flatten();
+            set_food_pref(
+                conn,
+                FoodShoppingPref {
+                    food_id,
+                    group: Some(group),
+                    preferred_unit: unit.as_deref().and_then(DisplayUnit::parse),
+                },
+            )?;
+        }
+        None => {
+            conn.execute(
+                "UPDATE shopping_list_item SET group_code = ?2 WHERE id = ?1",
+                params![item_id, group.code()],
+            )?;
+        }
+    }
     touch(conn, list)
 }
 
@@ -1634,8 +1775,22 @@ pub struct PlanCost {
 }
 
 pub fn plan_cost(conn: &Connection, scope: PlanScope) -> AppResult<PlanCost> {
-    let range = scope_range(conn, &scope)?;
     let entries = select_entries(conn, &scope)?;
+    cost_of_entries(conn, scope, entries)
+}
+
+/// Como `plan_cost`, con las comidas que ya se han comido.
+pub fn plan_cost_all(conn: &Connection, scope: PlanScope) -> AppResult<PlanCost> {
+    let entries = select_all_entries(conn, &scope)?;
+    cost_of_entries(conn, scope, entries)
+}
+
+fn cost_of_entries(
+    conn: &Connection,
+    scope: PlanScope,
+    entries: Vec<PlannedEntry>,
+) -> AppResult<PlanCost> {
+    let range = scope_range(conn, &scope)?;
     let mut cache = InfoCache::default();
     let mut prices = PriceCache::default();
     let mut days: BTreeMap<String, DayCost> = BTreeMap::new();
@@ -1645,7 +1800,8 @@ pub fn plan_cost(conn: &Connection, scope: PlanScope) -> AppResult<PlanCost> {
         let mut c = CostSum::default();
         for (fid, u) in &uses {
             let p = prices.get(conn, fid)?;
-            c.add(cost_of(u.measure, u.qty, p), p.map(|p| p.currency.as_str()));
+            let cost = cost_of(u.measure, u.qty, p);
+            c.add(fid, cost, p.map(|p| p.currency.as_str()));
         }
         total.merge(&c);
         let d = days.entry(e.date.clone()).or_insert_with(|| DayCost {
@@ -1713,7 +1869,8 @@ pub fn compare_meals(conn: &Connection, meal_ids: &[i64]) -> AppResult<Vec<MealC
                 },
             );
             let p = prices.get(conn, &info.id)?;
-            cost.add(cost_of(u.measure, u.qty, p), p.map(|p| p.currency.as_str()));
+            let c = cost_of(u.measure, u.qty, p);
+            cost.add(&info.id, c, p.map(|p| p.currency.as_str()));
         }
         let known = |code: &str| {
             result

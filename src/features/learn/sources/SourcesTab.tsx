@@ -6,7 +6,7 @@ import type { SourceScope } from "../../../ipc/bindings/learn/SourceScope";
 import type { SourceSummary } from "../../../ipc/bindings/learn/SourceSummary";
 import { tools } from "../../../ipc/learnTools";
 import { useLoad } from "../../../shared/useLoad";
-import { Picks, Problem } from "../bits";
+import { Picks, Problem } from "../../../shared/bits";
 import { cardsText, countOf } from "../labels";
 import { optionsOf, SOURCE } from "../toolLabels";
 import { useRefresh } from "../useRefresh";

@@ -154,10 +154,6 @@ mod tests {
                 .allowed,
             "la intolerancia a un alimento bloquea"
         );
-        // Lo que las preguntas del alta no enseñan se dice con palabras.
-        let other = crate::setup::other_restrictions(&c).unwrap();
-        assert_eq!(other[0], "Intolerancia a cebolla");
-        assert!(other[1].contains("fructosa") && other[1].contains("no se puede comprobar"));
     }
 
     #[test]

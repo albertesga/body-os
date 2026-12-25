@@ -21,6 +21,9 @@ import { sessionName } from "../../shared/labels";
 import type { CookTarget } from "../food/CookLayer";
 import { dishInText, filledText } from "../food/labels";
 import { MealOptionsLayer } from "../food/MealOptionsLayer";
+import { loggedText, MealLogLayer } from "../food/log/MealLogLayer";
+import { RepeatLayer } from "../food/week/RepeatLayer";
+import { TemplatesLayer } from "../food/week/TemplatesLayer";
 import type { StudyTarget } from "../learn/session/SessionLayer";
 import { useRefresh } from "../learn/useRefresh";
 import { ExternalPanel } from "./ExternalPanel";
@@ -87,6 +90,10 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const [lastTheme, setLastTheme] = useState<number>();
   /** Meal whose recipe is being changed. */
   const [changing, setChanging] = useState<PlannedMeal>();
+  /** Meal being logged in another way, or corrected. */
+  const [adjusting, setAdjusting] = useState<PlannedMeal>();
+  const [repeating, setRepeating] = useState<PlannedMeal>();
+  const [templates, setTemplates] = useState(false);
   /** Last failure of a button of the meal panel. */
   const [mealError, setMealError] = useState<string>();
   const [mealBusy, setMealBusy] = useState(false);
@@ -893,6 +900,8 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               onServings={(servings) => void onMeal(() => api.updateMeal(openedMeal.id, { servings }))}
               onCook={() => props.onCook({ kind: "meal", id: openedMeal.id, name: openedMeal.name, eaten: openedMeal.status === "completed" })}
               onChange={() => setChanging(openedMeal)}
+              onAdjust={() => setAdjusting(openedMeal)}
+              onRepeat={() => setRepeating(openedMeal)}
               onEat={(eaten) => void onMeal(() => (eaten ? api.logMeal(openedMeal.id) : api.undoMealLog(openedMeal.id)))}
               onSkip={(skipped) => void onMeal(() => api.updateMeal(openedMeal.id, { skipped }))}
               onRemove={() => removeMeal(openedMeal)}
@@ -954,6 +963,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               onRestoreTheme={(t) => void archive(t, false)}
               canFill={addDays(monday, 6) >= today}
               onFillMeals={() => void fillMeals(false)}
+              onTemplates={() => setTemplates(true)}
               onOtherMeals={() =>
                 setQuestion({ message: "Cambiaré las comidas pendientes que propuso la app. Las que elegiste tú y las ya comidas se quedan.", confirm: () => void fillMeals(true) })
               }
@@ -973,6 +983,20 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           }}
         />
       )}
+      {adjusting && (
+        <MealLogLayer
+          meal={adjusting}
+          today={today}
+          onClose={() => setAdjusting(undefined)}
+          onLogged={(l) => {
+            setAdjusting(undefined);
+            setToast({ text: loggedText(l) });
+            void load();
+          }}
+        />
+      )}
+      {repeating && <RepeatLayer meal={repeating} today={today} onClose={() => setRepeating(undefined)} onChanged={() => void load()} />}
+      {templates && <TemplatesLayer monday={monday} today={today} onClose={() => setTemplates(false)} onChanged={() => void load()} />}
       <div className="wk-toast" role="status">
         {toast && (
           <p>
