@@ -112,8 +112,9 @@ impl EntryOrigin {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum TemplateKind {
     Day,
     Week,
@@ -367,7 +368,8 @@ pub fn adjusted_targets(base: &NutrientValues, adj: Option<&TargetAdjustment>) -
     let mut t = base.clone();
     if let Some(a) = adj {
         if let (Some(v), Some(d)) = (t.energy_kcal, a.energy_delta_kcal) {
-            t.energy_kcal = Some((v + d).max(0.0));
+            // Una resta nunca lleva el día por debajo del mínimo; un objetivo ya menor no cambia.
+            t.energy_kcal = Some((v + d).max(v.min(crate::setup::MIN_TARGET_KCAL)));
         }
         if let (Some(v), Some(d)) = (t.carbs_g, a.carbs_delta_g) {
             t.carbs_g = Some((v + d).max(0.0));

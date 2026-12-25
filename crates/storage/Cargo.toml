@@ -8,7 +8,8 @@ publish.workspace = true
 
 [dependencies]
 body-os-domain.workspace = true
-rusqlite.workspace = true
+body-os-adopt.workspace = true
+rusqlite = { workspace = true, features = ["backup"] }
 serde_json.workspace = true
 thiserror.workspace = true
 

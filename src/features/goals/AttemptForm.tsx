@@ -136,12 +136,12 @@ export function AttemptForm(props: {
         Notas
         <textarea value={notes} maxLength={2000} rows={2} onChange={(e) => setNotes(e.target.value)} />
       </label>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
       <div className="form-actions">
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="button" className="btn btn-ghost" onClick={props.onCancel}>
           Cancelar
         </button>

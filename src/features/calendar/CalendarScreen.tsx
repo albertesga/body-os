@@ -10,6 +10,7 @@ import type { RoutineView } from "../../ipc/bindings/RoutineView";
 import { capitalize } from "../../shared/capitalize";
 import { addDays, addMonths, dayLabel, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
 import { sessionInText, sessionName } from "../../shared/labels";
+import { useLatest } from "../../shared/useLatest";
 import { RoutineBuilder } from "../plan/RoutineBuilder";
 import { activityLook, routineLook, type Activity } from "./activities";
 import { AddActivity } from "./AddActivity";
@@ -65,17 +66,20 @@ export function CalendarScreen(props: {
   const from = days[0] ?? anchor;
   const to = addDays(days[days.length - 1] ?? anchor, 1);
 
-  const load = useCallback(
-    () =>
-      api.getCalendar(from, to, today).then(
-        (d) => {
-          setData(d);
-          setError(undefined);
-        },
-        (e) => setError(errorMessage(e)),
-      ),
-    [from, to, today],
-  );
+  const ask = useLatest();
+  const load = useCallback(() => {
+    const wanted = ask();
+    return api.getCalendar(from, to, today).then(
+      (d) => {
+        if (!wanted()) return;
+        setData(d);
+        setError(undefined);
+      },
+      (e) => {
+        if (wanted()) setError(errorMessage(e));
+      },
+    );
+  }, [ask, from, to, today]);
   const reload = async () => {
     await load();
     props.onChanged?.();
@@ -200,7 +204,7 @@ export function CalendarScreen(props: {
     <section className="calendar" aria-label="Calendario">
       <header className="plan-head">
         <div>
-          <h1 ref={title} tabIndex={-1}>{mode === "typical" ? "Tu semana tipo" : mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu semana" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
+          <h1 ref={title} tabIndex={-1}>{mode === "typical" ? "Tu semana tipo" : mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu plan" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
           <p className="lead next-session" aria-live="polite">
             {mode === "typical" ? "Lo que se repite cada semana." : next ? `La próxima es ${sessionInText(next.title)}, el ${weekdayName(next.date)} ${Number(next.date.slice(8))}.` : "Aún no hay ninguna sesión puesta."}
           </p>

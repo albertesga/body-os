@@ -6,6 +6,7 @@ import sourcesJson from "../data/assessments/sources.json";
 import type { AssessmentLibrary } from "../src/ipc/bindings/AssessmentLibrary";
 import type { Report } from "../src/ipc/bindings/Report";
 import type { ReportMeta } from "../src/ipc/bindings/ReportMeta";
+import { COPIES, copiesHandlers } from "../src/test/copiesFixtures";
 import { dashboard, musclePerformance } from "../src/test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../src/test/fixtures";
 import { mockFoodState, NEEDS_SETUP } from "../src/test/foodFixtures";
@@ -65,7 +66,7 @@ const DEMO_MARKS = [
   byHand(3, "front-plank", "2026-12-02", null, null, 90),
 ];
 
-export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt" };
+export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; broken?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt" };
 
 export function installDemoBackend(opts: DemoOptions = {}) {
   const plan = mockPlanState({ withPlan: !opts.empty, today: "2026-12-10" });
@@ -148,6 +149,14 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     get_goal_catalog: () => GOAL_CATALOG,
     get_app_preferences: () => ({ online_videos: true }),
     save_app_preferences: (a) => a.input,
+    ...copiesHandlers(opts.onboarding ? { ...COPIES, copies: [], media: { files: 0, bytes: 0 } } : opts.broken ? { ...COPIES, closed: ["body"] } : COPIES),
+    // Long enough to see that nothing else can be used meanwhile.
+    restore_full_copy: () => new Promise((done) => setTimeout(() => done({ restarting: Boolean(opts.broken) }), 4000)),
+    ...(opts.broken && {
+      get_user_profile: () => {
+        throw { kind: "unavailable", field: null, message: "No se ha podido abrir la base de datos local." };
+      },
+    }),
     // The player page only exists in the app.
     get_tutorial_url: () => "about:blank",
     open_tutorial_in_browser: () => null,
@@ -177,7 +186,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
       adapter_id: "apple_health_export",
       adapter_label: "Apple Health (exportación)",
       file_name: "export.zip",
-      notices: ["37 registros son de tipos que Body OS no importa y se han omitido."],
+      notices: ["37 registros son de tipos que Plan OS no importa y se han omitido."],
       kinds: [...ANALYSIS.kinds, { kind: "sleep", rows: 30n, records: 30n, daily: false }],
     }),
     check_import_duplicates: () => DUPS_CLEAN,

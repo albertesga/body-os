@@ -16,12 +16,17 @@ Informes sin informe abierto) y usar los mismos márgenes y escala tipográfica.
 - **THEN** la pantalla tiene exactamente un encabezado de nivel 1 con su nombre
 
 ### Requirement: Ajustes en una sola pantalla
-La pantalla de Ajustes SHALL incluir la configuración de entrenamiento (unidad de peso e
-incrementos) como una sección de su menú, dentro del mismo contenedor desplazable.
+La pantalla de Ajustes SHALL reunir sus secciones en un menú agrupado: tu perfil, Cuerpo, Comida y estudio, y la app. SHALL
+incluir la configuración de entrenamiento (unidad de peso e incrementos) como una sección de su menú, dentro del
+mismo contenedor desplazable.
 
 #### Scenario: Abrir ajustes de entrenamiento
 - **WHEN** el usuario elige "Entrenamiento" en el menú de Ajustes
 - **THEN** ve la unidad de peso y los incrementos dentro de la pantalla de Ajustes, con el mismo margen que el perfil
+
+#### Scenario: Encontrar una sección
+- **WHEN** abre Ajustes
+- **THEN** Equipamiento, Objetivos, Disponibilidad y Entrenamiento están bajo Cuerpo, y Comida y Aprender en su grupo
 
 ### Requirement: Estados vacíos con siguiente paso
 Las pantallas sin datos (Informes sin informes guardados, Objetivos sin objetivos, Historial sin
@@ -106,3 +111,84 @@ nombre visible entre 900 y 1440 px. Calendario MUST estar en Plan e Importar en 
 #### Scenario: Atajo de teclado
 - **WHEN** el usuario pulsa ⌘ (o Ctrl) con un número del 1 al 9 fuera de un campo de texto
 - **THEN** la app abre el destino de esa posición del menú, con Hoy en el 1 y Semana en el 2
+
+### Requirement: Un fallo no deja la app en blanco
+Si una pantalla falla al mostrarse, la app SHALL decirlo en su sitio, sin detalles internos, y ofrecer volver a intentarlo e ir
+a Hoy. El menú MUST seguir funcionando.
+
+#### Scenario: Pantalla que falla
+- **WHEN** Progreso falla al mostrarse
+- **THEN** el menú sigue ahí, se lee qué ha pasado y se puede reintentar o ir a otra pantalla
+
+### Requirement: Solo cuenta la última petición
+Cuando el usuario cambia de semana, filtro o ejercicio antes de que llegue la respuesta anterior, la pantalla MUST mostrar la
+de lo último que pidió.
+
+#### Scenario: Pasar semanas deprisa
+- **WHEN** pulsa dos veces la semana siguiente y la primera respuesta llega la última
+- **THEN** ve la segunda semana
+
+#### Scenario: Doble clic en cargar más
+- **WHEN** pulsa dos veces seguidas "Cargar más" en el historial
+- **THEN** ningún entrenamiento sale repetido
+
+### Requirement: Los estilos de un módulo no cambian otro
+Una clase con estilo propio en Comida o Aprender MUST NOT coincidir con otra de Cuerpo, salvo las compartidas a propósito.
+
+#### Scenario: Detalle de un objetivo
+- **WHEN** abre un objetivo o crea uno a su medida
+- **THEN** la pantalla usa todo su ancho y sus botones no llevan el borde de las metas de Aprender
+
+#### Scenario: Clase repetida
+- **WHEN** una hoja de Aprender define una clase que ya usa Cuerpo
+- **THEN** un test falla y dice cuál
+
+### Requirement: La ventana cabe en la pantalla
+Al abrirse, la ventana MUST NOT ser mayor que la zona libre de la pantalla, descontando la barra de menús, el Dock o la barra de tareas y su
+propia barra de título. Si la pantalla es más grande, SHALL abrirse a 1440 × 900.
+
+#### Scenario: Pantalla de portátil
+- **WHEN** la app se abre en una pantalla donde no caben 900 px de alto
+- **THEN** la ventana se abre más baja y el pie de cualquier pantalla queda a la vista
+
+### Requirement: Terminar sin buscar el botón
+En un formulario más alto que la ventana, el botón que lo guarda SHALL quedarse a la vista mientras se rellena, sin tener que bajar hasta el final.
+
+#### Scenario: Apuntar una comida en una ventana baja
+- **WHEN** abre «Apuntar algo», elige una receta y la ventana mide 612 px de alto
+- **THEN** ve «Apuntarlo» sin desplazarse
+
+#### Scenario: Nueva isla
+- **WHEN** crea una isla en la Semana en un portátil
+- **THEN** ve «Guardar» en el panel sin desplazarlo
+
+### Requirement: Informes con sus acciones arriba
+En un informe de Comida o de Cuerpo, guardarlo en un fichero y elegir otro periodo SHALL ir antes del contenido del informe.
+
+#### Scenario: Guardar el informe de la semana
+- **WHEN** abre Nutrición, Informes, en un portátil
+- **THEN** ve «Guardar en PDF» sin bajar hasta el final del informe
+
+### Requirement: Saber qué ha pasado al guardar
+Lo que salió mal, o que ya está guardado, SHALL decirse junto al botón que guarda, en la parte que siempre está a la vista. Si el problema es de un
+campo, la app SHALL llevar la vista hasta él. Un campo con el foco MUST NOT quedar tapado por el pie.
+
+#### Scenario: Guardar los ajustes desde arriba
+- **WHEN** cambia una respuesta de los ajustes de Comida y pulsa «Guardar cambios» sin bajar
+- **THEN** ve «Cambios guardados.» junto al botón
+
+#### Scenario: Falta un campo que no se ve
+- **WHEN** guarda un ejercicio propio sin nombre desde el final del formulario
+- **THEN** la vista y el foco van al nombre, con lo que falta escrito debajo
+
+### Requirement: Ajustes de un módulo por apartados
+Los ajustes de Comida y de Aprender SHALL repartirse en apartados con nombre, uno a la vista cada vez. Cambiar de apartado MUST NOT perder lo que se
+estaba escribiendo en otro.
+
+#### Scenario: Llegar a los datos
+- **WHEN** abre Ajustes, Comida y elige «Datos»
+- **THEN** ve importar, exportar y las copias sin pasar por los gustos ni por el reparto
+
+#### Scenario: Volver a lo que escribía
+- **WHEN** cambia su energía diaria sin guardar, mira «Gustos» y vuelve
+- **THEN** la cantidad que escribió sigue ahí

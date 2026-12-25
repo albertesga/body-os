@@ -157,6 +157,19 @@ pub struct UseOrigin {
     pub factor: f64,
 }
 
+impl UseOrigin {
+    /// Para calcular una cantidad que no sale de ninguna entrada del plan.
+    pub fn none() -> Self {
+        UseOrigin {
+            entry_id: 0,
+            date: String::new(),
+            slot_name: String::new(),
+            meal_name: String::new(),
+            factor: 1.0,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PurchaseUse {

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { SearchHit } from "../../ipc/bindings/learn/SearchHit";
-import { Problem } from "./bits";
+import { Problem } from "../../shared/bits";
 import { cardLang } from "./labels";
 import { searchOf } from "./search";
 

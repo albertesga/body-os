@@ -64,6 +64,19 @@ describe("Library", () => {
     expect(screen.queryByRole("button", { name: "Ver más" })).not.toBeInTheDocument();
   });
 
+  it("brings the next page once, however many times it is asked for", async () => {
+    const many = Array.from({ length: 70 }, (_, i) => ({ ...SAMPLE.hits[0]!, id: i + 1, title: `Tarjeta ${i + 1}` }));
+    const page = (a: Record<string, unknown>) => {
+      const from = (a.query as { offset: number }).offset;
+      return new Promise((done) => setTimeout(() => done({ total: 70, items: many.slice(from, from + 60) }), 20));
+    };
+    const { user } = await open({ learn_search_cards: page });
+    await user.dblClick(await screen.findByRole("button", { name: "Ver más" }));
+    await screen.findByText("Tarjeta 70");
+    await new Promise((r) => setTimeout(r, 40));
+    expect(screen.getAllByText("Tarjeta 65")).toHaveLength(1);
+  });
+
   it("empty, it explains what a card is and offers the first topic", async () => {
     const { user, onOpen } = await open({ learn_search_cards: () => ({ total: 0, items: [] }) });
     await user.click(await screen.findByRole("button", { name: /^Empezar por «Supervivencia/ }));

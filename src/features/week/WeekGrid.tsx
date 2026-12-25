@@ -1,5 +1,5 @@
 // The seven columns by hour. Islands are drawn over them; dragging is wired by the screen.
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
 import type { ThemeColor } from "../../ipc/bindings/ThemeColor";
 import { addDays, dayLabel, durationText, hourText, weekdayName } from "../../shared/dates";
 import { DAY_END, layOut, slotAt, type Block, type Placed } from "./layout";
@@ -56,10 +56,11 @@ export function WeekGrid(props: {
   const placed = layOut(props.blocks, weekStart);
 
   // Early mornings are usually empty: start at 07:00, unless an island comes before. Another
-  // week keeps the hour on screen unless it would hide its first island.
+  // week keeps the hour on screen unless it would hide its first island. It is set before
+  // painting, so the grid never jumps.
   const top = Math.max(0, px(Math.min(7 * 60, ...props.blocks.map((b) => b.start_min)) - from) - 12);
   const scrolled = useRef<string>(undefined);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ready || !scroll.current || scrolled.current === weekStart) return;
     scroll.current.scrollTop = scrolled.current === undefined ? top : Math.min(scroll.current.scrollTop, top);
     scrolled.current = weekStart;

@@ -81,7 +81,7 @@ MUST dejar de ser lo principal, sin darse por hechos ni por saltados.
 
 #### Scenario: Comida sin configurar
 - **WHEN** el usuario no ha configurado Comida
-- **THEN** Hoy muestra lo mismo que antes de existir Comida
+- **THEN** lo principal de Hoy es lo mismo que antes de existir Comida
 
 #### Scenario: Hora de estudiar
 - **WHEN** son las 18:50, hay Inglés a las 19:00 y cena a las 21:00
@@ -127,3 +127,51 @@ duración estimada. Con rutinas creadas, un día sin sesión pero con otra activ
 #### Scenario: Día de pádel
 - **WHEN** hoy hay pádel y ninguna sesión
 - **THEN** Hoy se titula "Hoy, Pádel", con su dibujo, y dice cuál es la próxima sesión
+
+### Requirement: Empezar con los otros módulos
+Hasta el primer entrenamiento registrado, Hoy SHALL ofrecer poner en marcha Comida y Aprender si no lo están, después de lo
+principal. MUST NOT ofrecer un módulo que ya se usa ni insistir después.
+
+#### Scenario: Recién instalada
+- **WHEN** termina el primer arranque y abre Hoy
+- **THEN** además del plan puede empezar con Comida o con Aprender
+
+#### Scenario: Solo quiere entrenar
+- **WHEN** ya ha registrado un entrenamiento y no usa Comida ni Aprender
+- **THEN** Hoy no los menciona
+
+### Requirement: El estudio es el del día
+Con la app abierta al pasar la medianoche, Hoy SHALL mostrar el estudio del día nuevo.
+
+#### Scenario: Pasa la medianoche
+- **WHEN** son las 00:00 y Hoy sigue abierto
+- **THEN** muestra el estudio del día nuevo sin tener que volver a entrar
+
+### Requirement: Traer los datos de las otras apps desde Hoy
+Si se pueden traer los datos de Food OS, de Learn OS o de las dos, Hoy SHALL decirlo justo debajo de lo principal, se haya entrenado ya o no, y
+traerlos con un solo botón. Si una de las dos copias falla, la otra SHALL hacerse igualmente y la app MUST decir cuál no ha podido
+ser y por qué. Cuando ya no quede nada que traer, el aviso MUST desaparecer.
+
+#### Scenario: Las dos a la vez
+- **WHEN** hay datos de Food OS y de Learn OS y pulsa «Traer mis datos»
+- **THEN** Comida y Aprender quedan con sus datos, Hoy lo confirma y el aviso desaparece
+
+#### Scenario: Una falla
+- **WHEN** los datos de Learn OS están dañados y los de Food OS no
+- **THEN** los de Food OS quedan en Plan OS y Hoy dice por qué no se han podido traer los de Learn OS
+
+#### Scenario: Nada que traer
+- **WHEN** no hay datos de otras apps o esos módulos ya están configurados
+- **THEN** Hoy no lo menciona
+
+### Requirement: El día a la vista en un portátil
+Con 1440 × 760 px de ventana, Hoy SHALL enseñar sin desplazarse lo que toca, su botón y la fila del día con sus horas. Mientras queden datos de otra
+app por traer, su aviso MAY ir antes y empujar la fila del día.
+
+#### Scenario: Toca una comida
+- **WHEN** lo siguiente es una comida con un nombre largo
+- **THEN** se ven «Cocinar» y las horas y nombres de lo demás del día
+
+#### Scenario: Un día con dos cosas
+- **WHEN** solo hay una sesión y un rato de estudio
+- **THEN** se ven las horas de los dos, sin que sus dibujos ocupen media pantalla

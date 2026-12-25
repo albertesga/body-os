@@ -3,16 +3,18 @@
 
 use body_os_domain::civil_date::CivilDate;
 use body_os_food::db::shopping_repo::{self, ItemStatus, ItemView, ManualItemInput};
-use body_os_food::domain::shopping::{Measure, ShoppingGroup};
+use body_os_food::domain::shopping::{export, Measure, ShoppingGroup};
 use body_os_food::error::{AppError as EngineError, AppResult as EngineResult};
 use body_os_food::rusqlite::Connection;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
 
+use super::costs::FoodPrice;
 use super::id32;
 use crate::commands::AppState;
 use crate::error::AppError;
+use crate::files;
 
 /// Why a quantity is not simply what to put in the basket.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
@@ -42,6 +44,19 @@ pub struct ShoppingItem {
     pub at_home: bool,
     /// Added by the user.
     pub own: bool,
+    /// What has been taken off for being at home, in g or ml.
+    pub home_amount: Option<f64>,
+    /// It is at home without saying how much, or it cannot be compared: nothing is taken off.
+    pub home_unknown: bool,
+    /// The user fixed the amount: it is bought as written, whatever there is at home.
+    pub fixed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export, export_to = "food/")]
+pub struct RemovedItem {
+    pub id: u32,
+    pub name: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -53,6 +68,56 @@ pub struct ShoppingWeek {
     pub has_meals: bool,
     /// By section of the shop.
     pub items: Vec<ShoppingItem>,
+    /// Taken off by the user, to bring them back.
+    pub removed: Vec<RemovedItem>,
+}
+
+/// A meal a line is for.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export, export_to = "food/")]
+pub struct ShoppingUse {
+    pub date: String,
+    pub slot_name: String,
+    pub meal_name: String,
+    /// In the unit of the line.
+    pub amount: f64,
+}
+
+/// A line opened. Amounts in g or ml, whatever the list shows.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export, export_to = "food/")]
+pub struct ShoppingDetail {
+    pub id: u32,
+    pub food_id: Option<String>,
+    pub name: String,
+    pub detail: Option<String>,
+    pub group: ShoppingGroup,
+    pub unit: String,
+    pub note: Option<ShoppingNote>,
+    pub own: bool,
+    /// What the meals ask for; `null` when they do not say.
+    pub planned: Option<f64>,
+    /// What the user fixed instead.
+    pub fixed: Option<f64>,
+    pub home_amount: Option<f64>,
+    /// It is at home but there is no way to know how much of the line it covers.
+    pub home_unknown: bool,
+    pub to_buy: Option<f64>,
+    pub uses: Vec<ShoppingUse>,
+    pub price: Option<FoodPrice>,
+    /// Of what is left to buy, with the price of the user.
+    pub cost: Option<f64>,
+    pub currency: String,
+}
+
+/// What has gone from the list to the pantry.
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export, export_to = "food/")]
+pub struct StoredShopping {
+    pub stored: u32,
+    /// Ticked and not added: weighed already cooked, or without an amount.
+    pub skipped: Vec<String>,
+    pub list: ShoppingWeek,
 }
 
 /// Lines worth showing: not removed, and still in some meal or added by the user.
@@ -66,9 +131,11 @@ fn at_home(i: &ItemView) -> bool {
 
 fn item(i: ItemView) -> Result<ShoppingItem, AppError> {
     let at_home = at_home(&i);
+    // Bought once and now more is needed: it is pending again.
+    let more = i.remaining.to_buy.is_some_and(|q| q > 0.0);
     Ok(ShoppingItem {
         id: id32(i.id)?,
-        done: i.checked || i.status != ItemStatus::Need || at_home,
+        done: i.checked || at_home || (i.status != ItemStatus::Need && !more),
         at_home,
         own: i.origin == "manual",
         detail: i.short_name.as_ref().map(|_| i.label.clone()),
@@ -76,11 +143,51 @@ fn item(i: ItemView) -> Result<ShoppingItem, AppError> {
         group: i.group,
         quantity: i.display_qty,
         unit: i.display_unit,
-        note: match i.measure {
-            Measure::CookedEdible => Some(ShoppingNote::Cooked),
-            Measure::RawEdible => Some(ShoppingNote::Edible),
-            _ => None,
-        },
+        note: note(i.measure),
+        home_amount: Some(i.remaining.from_pantry).filter(|q| *q > 0.0),
+        home_unknown: i.remaining.pantry_not_applied && !at_home,
+        fixed: i.manual_qty.is_some() && i.food_id.is_some(),
+    })
+}
+
+fn note(measure: Measure) -> Option<ShoppingNote> {
+    match measure {
+        Measure::CookedEdible => Some(ShoppingNote::Cooked),
+        Measure::RawEdible => Some(ShoppingNote::Edible),
+        _ => None,
+    }
+}
+
+fn opened(i: ItemView, currency: String) -> Result<ShoppingDetail, AppError> {
+    Ok(ShoppingDetail {
+        id: id32(i.id)?,
+        own: i.origin == "manual",
+        detail: i.short_name.as_ref().map(|_| i.label.clone()),
+        name: i.short_name.unwrap_or(i.label),
+        food_id: i.food_id,
+        group: i.group,
+        unit: i
+            .free_unit
+            .unwrap_or_else(|| i.measure.base_unit().to_string()),
+        note: note(i.measure),
+        planned: i.required_qty,
+        fixed: i.manual_qty,
+        home_amount: Some(i.remaining.from_pantry).filter(|q| *q > 0.0),
+        home_unknown: i.remaining.pantry_not_applied,
+        to_buy: i.remaining.to_buy,
+        uses: i
+            .use_details
+            .into_iter()
+            .map(|u| ShoppingUse {
+                date: u.origin.date,
+                slot_name: u.origin.slot_name,
+                meal_name: u.origin.meal_name,
+                amount: u.qty,
+            })
+            .collect(),
+        price: i.price.map(FoodPrice::from),
+        cost: i.cost,
+        currency,
     })
 }
 
@@ -124,6 +231,28 @@ fn text(week: &ShoppingWeek) -> String {
     out
 }
 
+fn csv(week: &ShoppingWeek) -> String {
+    let mut out = String::from("sección,producto,cantidad,unidad,marcado\r\n");
+    for g in ShoppingGroup::ALL {
+        for i in week.items.iter().filter(|i| i.group == g) {
+            // With a point, as the other files of the app.
+            let quantity = i.quantity.map_or_else(String::new, |q| {
+                format!("{q:.1}").trim_end_matches(".0").to_string()
+            });
+            let row = [
+                g.label_es().to_string(),
+                export::csv_text(&i.name),
+                quantity,
+                export::csv_text(&i.unit),
+                if i.done { "sí" } else { "no" }.to_string(),
+            ];
+            out.push_str(&row.map(|x| export::csv_field(&x)).join(","));
+            out.push_str("\r\n");
+        }
+    }
+    out
+}
+
 fn week_of(date: &str) -> Result<String, AppError> {
     Ok(CivilDate::parse_field(date, "date")?
         .week_start()
@@ -149,11 +278,21 @@ impl AppState {
             };
             Ok((list, shopping_repo::has_pending_meals(c, &week_start)?))
         })?;
+        let items = list.map_or_else(Vec::new, |l| l.items);
         Ok(ShoppingWeek {
             week_start,
             has_meals,
-            items: list
-                .map_or_else(Vec::new, |l| l.items)
+            removed: items
+                .iter()
+                .filter(|i| i.removed && (i.uses > 0 || i.origin == "manual"))
+                .map(|i| {
+                    Ok(RemovedItem {
+                        id: id32(i.id)?,
+                        name: i.short_name.clone().unwrap_or_else(|| i.label.clone()),
+                    })
+                })
+                .collect::<Result<_, AppError>>()?,
+            items: items
                 .into_iter()
                 .filter(visible)
                 .map(item)
@@ -209,6 +348,60 @@ impl AppState {
         self.get_shopping_list(date)
     }
 
+    fn shopping_detail(c: &Connection, id: i64) -> EngineResult<(ItemView, String)> {
+        let list = shopping_repo::get_list(c, shopping_repo::item_list(c, id)?)?;
+        let item = list.items.into_iter().find(|i| i.id == id);
+        item.map(|i| (i, list.currency))
+            .ok_or_else(|| EngineError::validation("id", "Eso ya no está en la lista."))
+    }
+
+    pub fn get_shopping_item(&self, id: u32) -> Result<ShoppingDetail, AppError> {
+        self.require_food()?;
+        let (item, currency) = self.food(|c| Self::shopping_detail(c, id.into()))?;
+        opened(item, currency)
+    }
+
+    /// Another amount, in the unit of the detail; `null` goes back to the one of the meals.
+    pub fn fix_shopping_item(
+        &self,
+        id: u32,
+        quantity: Option<f64>,
+    ) -> Result<ShoppingDetail, AppError> {
+        self.require_food()?;
+        self.food(|c| shopping_repo::set_item_qty(c, id.into(), quantity))?;
+        self.get_shopping_item(id)
+    }
+
+    pub fn set_shopping_section(
+        &self,
+        id: u32,
+        group: ShoppingGroup,
+    ) -> Result<ShoppingDetail, AppError> {
+        self.require_food()?;
+        self.food(|c| shopping_repo::set_item_group(c, id.into(), group))?;
+        self.get_shopping_item(id)
+    }
+
+    /// What is ticked goes to the pantry. Pressed twice, it is only added once.
+    pub fn store_shopping(&self, date: &str) -> Result<StoredShopping, AppError> {
+        self.require_food()?;
+        let week_start = week_of(date)?;
+        let r = self.food(|c| match shopping_repo::week_list(c, &week_start)? {
+            Some(id) => shopping_repo::store_checked(c, id),
+            None => Ok(Default::default()),
+        })?;
+        Ok(StoredShopping {
+            stored: r.stored as u32,
+            skipped: r.skipped,
+            list: self.get_shopping_list(date)?,
+        })
+    }
+
+    /// The whole list for a spreadsheet: section, product, amount and whether it is ticked.
+    pub fn get_shopping_csv(&self, date: &str) -> Result<String, AppError> {
+        Ok(csv(&self.get_shopping_list(date)?))
+    }
+
     /// What is left to buy, by section, to paste it anywhere.
     pub fn get_shopping_text(&self, date: &str) -> Result<String, AppError> {
         Ok(text(&self.get_shopping_list(date)?))
@@ -221,6 +414,66 @@ pub fn get_shopping_list(
     date: String,
 ) -> Result<ShoppingWeek, AppError> {
     state.get_shopping_list(&date)
+}
+
+#[tauri::command(async)]
+pub fn food_get_shopping_item(
+    state: State<'_, AppState>,
+    id: u32,
+) -> Result<ShoppingDetail, AppError> {
+    state.get_shopping_item(id)
+}
+
+#[tauri::command(async)]
+pub fn food_fix_shopping_item(
+    state: State<'_, AppState>,
+    id: u32,
+    quantity: Option<f64>,
+) -> Result<ShoppingDetail, AppError> {
+    state.fix_shopping_item(id, quantity)
+}
+
+#[tauri::command(async)]
+pub fn food_set_shopping_section(
+    state: State<'_, AppState>,
+    id: u32,
+    group: ShoppingGroup,
+) -> Result<ShoppingDetail, AppError> {
+    state.set_shopping_section(id, group)
+}
+
+#[tauri::command(async)]
+pub fn food_store_shopping(
+    state: State<'_, AppState>,
+    date: String,
+) -> Result<StoredShopping, AppError> {
+    state.store_shopping(&date)
+}
+
+/// Kinds of file the list is saved in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
+pub enum ShoppingFile {
+    Text,
+    Csv,
+}
+
+/// Name of the file, or `null` if the user closed the dialog.
+#[tauri::command(async)]
+pub fn food_save_shopping_list(
+    window: tauri::WebviewWindow,
+    state: State<'_, AppState>,
+    date: String,
+    format: ShoppingFile,
+) -> Result<Option<String>, AppError> {
+    let (text, kind, extension) = match format {
+        ShoppingFile::Text => (state.get_shopping_text(&date)?, "Texto", "txt"),
+        ShoppingFile::Csv => (state.get_shopping_csv(&date)?, "CSV", "csv"),
+    };
+    let name = format!("compra-{}.{extension}", week_of(&date)?);
+    let path = files::ask_save(&window, "Guardar la lista", kind, &name, extension)?;
+    path.map(|p| files::save(&p, text.as_bytes())).transpose()
 }
 
 #[tauri::command(async)]

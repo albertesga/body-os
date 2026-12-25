@@ -3,7 +3,7 @@ import type { DueFollowUp } from "../../../ipc/bindings/learn/DueFollowUp";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import { countOf } from "../labels";
 import { clock } from "../toolLabels";
 import { useRefresh } from "../useRefresh";

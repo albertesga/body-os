@@ -19,8 +19,11 @@ pub const MAX_NOTE_LEN: usize = 500;
 
 /// Estilos de preparación del prompt 5. Los que existen como `preparation_state` de un registro se
 /// aplican a ese registro; horneado, vapor, frío y templado no tienen dato en los registros.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, ts_rs::TS,
+)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum PrepStyle {
     Raw,
     Cooked,
@@ -59,8 +62,9 @@ impl PrepStyle {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum RuleScope {
     /// Alimento + estado de preparación (`qualifier`), p. ej. pollo + frito.
     FoodPreparation,
@@ -82,8 +86,9 @@ pub struct PreferenceRule {
     pub level: PreferenceLevel,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum ExclusionKind {
     Medical,
     ReligiousEthical,
@@ -91,8 +96,9 @@ pub enum ExclusionKind {
     Temporary,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum ExclusionScope {
     Food,
     Category,
@@ -210,6 +216,9 @@ pub struct FoodFacts {
     /// Otros conceptos que lleva o de los que procede (`recipes::RecipeIngredientDef`).
     #[serde(default)]
     pub related: Vec<String>,
+    /// Registros a los que corrige: lo que se dijo de ellos vale también para este.
+    #[serde(default)]
+    pub corrects: Vec<String>,
     pub category: Option<String>,
     pub food_group_id: Option<String>,
     pub brand: Option<String>,
@@ -223,7 +232,9 @@ pub struct FoodFacts {
 
 impl FoodFacts {
     fn is(&self, id: &str) -> bool {
-        self.id == id || self.concept_id.as_deref() == Some(id)
+        self.id == id
+            || self.concept_id.as_deref() == Some(id)
+            || self.corrects.iter().any(|c| c == id)
     }
 
     /// Es ese alimento, lo lleva o procede de él. Para restricciones de salud o religiosas.
@@ -551,6 +562,7 @@ pub(crate) mod tests {
             name: id.into(),
             concept_id: None,
             related: vec![],
+            corrects: vec![],
             category: None,
             food_group_id: None,
             brand: None,
@@ -722,6 +734,8 @@ pub(crate) mod tests {
         c.exclusions.push(rule);
         let f = facts("coffee", Some(Origin::Plant), &[]);
         assert!(!evaluate(&f, &c).allowed);
+        c.today = "2026-12-20".into();
+        assert!(!evaluate(&f, &c).allowed, "el último día cuenta");
         c.today = "2026-12-21".into();
         assert!(evaluate(&f, &c).allowed);
     }

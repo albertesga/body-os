@@ -1,9 +1,10 @@
 // Name, colour and weekly goal of a theme.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { AppError } from "../../ipc/bindings/AppError";
 import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
 import type { ThemeColor } from "../../ipc/bindings/ThemeColor";
 import type { ThemeInput } from "../../ipc/bindings/ThemeInput";
+import { useFirstError } from "../../shared/useFirstError";
 import { Field, invalidProps } from "./Field";
 import { COLOR_IDS, colorVars, THEME_COLORS } from "./palette";
 
@@ -20,8 +21,11 @@ export function ThemeForm(props: {
   const [color, setColor] = useState<ThemeColor>(t?.color ?? props.suggested);
   const [goal, setGoal] = useState(t?.weekly_goal_min ? String(t.weekly_goal_min) : "");
   const [error, setError] = useState<AppError>();
+  const panel = useRef<HTMLFormElement>(null);
+  useFirstError(panel, error);
   return (
     <form
+      ref={panel}
       className="wk-panel"
       aria-label={t ? `Tema ${t.name}` : "Nuevo tema"}
       noValidate
@@ -38,11 +42,6 @@ export function ThemeForm(props: {
           Cerrar
         </button>
       </header>
-      {error && !["name", "weekly_goal_min"].includes(error.field ?? "") && (
-        <p className="banner banner-error" role="alert">
-          {error.message}
-        </p>
-      )}
       <Field label="Nombre" field="name" error={error}>
         <input autoFocus value={name} maxLength={24} onChange={(e) => setName(e.target.value)} {...invalidProps(error, "name")} />
       </Field>
@@ -59,6 +58,11 @@ export function ThemeForm(props: {
         <input type="number" min={15} max={6000} step={15} value={goal} onChange={(e) => setGoal(e.target.value)} {...invalidProps(error, "weekly_goal_min")} />
       </Field>
       <div className="wk-actions">
+        {error && !["name", "weekly_goal_min"].includes(error.field ?? "") && (
+          <p className="banner banner-error" role="alert">
+            {error.message}
+          </p>
+        )}
         <button type="submit" className="btn btn-primary">
           Guardar
         </button>

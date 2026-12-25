@@ -20,7 +20,7 @@ use crate::domain::meals::MealType;
 use crate::domain::planner::recipe_week::{
     self, plan_week, servings_for, RecipeCandidate, WeekDay, WeekRules, WeekSlot,
 };
-use crate::domain::planner::{check_servings, check_time, dates, EntryOrigin};
+use crate::domain::planner::{check_servings, check_time, dates, EntryOrigin, SlotDef};
 use crate::domain::preferences::hints::review_hint;
 use crate::domain::preferences::{
     evaluate, needs_verified_data, DataStatus, FoodFacts, PreferenceContext,
@@ -121,6 +121,15 @@ fn week_slots(conn: &Connection) -> AppResult<Vec<WeekSlot>> {
             targets: s.targets,
         })
         .collect())
+}
+
+/// Tipo de comida de una franja (desayuno, comida, cena…).
+pub fn meal_type_of(conn: &Connection, slot_position: usize) -> AppResult<MealType> {
+    week_slots(conn)?
+        .iter()
+        .find(|s| s.position == slot_position)
+        .map(|s| s.meal_type)
+        .ok_or_else(|| AppError::validation("slotPosition", "Franja desconocida."))
 }
 
 fn main_protein(c: &Catalog, id: &str) -> AppResult<Option<String>> {
@@ -374,18 +383,31 @@ pub fn recipe_options(
     Ok(out.into_iter().map(|(_, o)| o).collect())
 }
 
-/// Pone una receta en una franja y, si se indica, quita la entrada que sustituye.
-pub fn plan_recipe(conn: &mut Connection, input: PlanRecipeInput) -> AppResult<i64> {
-    dates::parse("date", &input.date)?;
+/// Dónde va una comida: su franja, su hora y la entrada que sustituye.
+pub(super) struct Place {
+    date: String,
+    slot: SlotDef,
+    time: Option<String>,
+    replace: Option<i64>,
+}
+
+/// Comprueba el sitio antes de crear nada.
+pub(super) fn place(
+    conn: &Connection,
+    date: String,
+    slot_position: usize,
+    mut time: Option<String>,
+    replace: Option<i64>,
+) -> AppResult<Place> {
+    dates::parse("date", &date)?;
     let defs = planner_repo::slots(conn)?;
-    let slot = planner_repo::slot_def(&defs, input.slot_position)?.clone();
-    let mut time = input.time_hhmm;
+    let slot = planner_repo::slot_def(&defs, slot_position)?.clone();
     if let Some(t) = &time {
         check_time("timeHhmm", t)?;
     }
-    if let Some(id) = input.replace_entry_id {
+    if let Some(id) = replace {
         let e = planner_repo::entry_ref(conn, id)?;
-        if e.date != input.date || e.slot_position != input.slot_position {
+        if e.date != date || e.slot_position != slot_position {
             return Err(AppError::validation(
                 "replaceEntryId",
                 "La comida que quieres cambiar no está en ese día y esa franja.",
@@ -399,6 +421,62 @@ pub fn plan_recipe(conn: &mut Connection, input: PlanRecipeInput) -> AppResult<i
         }
         time.get_or_insert(e.time_hhmm);
     }
+    Ok(Place {
+        date,
+        slot,
+        time,
+        replace,
+    })
+}
+
+/// Pone la última versión de una comida en su sitio, con las raciones que mejor encajan si no se
+/// indican.
+pub(super) fn put(
+    conn: &mut Connection,
+    p: Place,
+    meal_id: i64,
+    servings: Option<f64>,
+    energy_kcal: Option<f64>,
+) -> AppResult<i64> {
+    let servings = match servings {
+        Some(s) => check_servings("servings", s)?,
+        None => servings_for(energy_kcal, p.slot.targets.energy_kcal),
+    };
+    let (version_id, _) = planner_repo::latest_version(conn, meal_id)?;
+    planner_repo::ensure_version_allowed_id(conn, version_id)?;
+    let at = repo::now(conn)?;
+    let tx = conn.transaction()?;
+    if let Some(id) = p.replace {
+        planner_repo::remove_entry(&tx, id)?;
+    }
+    let id = planner_repo::insert_entry(
+        &tx,
+        &p.date,
+        &p.slot,
+        p.time.as_deref(),
+        meal_id,
+        version_id,
+        servings,
+        EntryOrigin::Manual,
+        None,
+        &at,
+    )?;
+    tx.commit()?;
+    Ok(id)
+}
+
+/// Pone una receta en una franja y, si se indica, quita la entrada que sustituye.
+pub fn plan_recipe(conn: &mut Connection, input: PlanRecipeInput) -> AppResult<i64> {
+    let place = place(
+        conn,
+        input.date,
+        input.slot_position,
+        input.time_hhmm,
+        input.replace_entry_id,
+    )?;
+    if let Some(s) = input.servings {
+        check_servings("servings", s)?;
+    }
     let summary = recipes_repo::list(conn)?
         .into_iter()
         .find(|r| r.id == input.recipe_id)
@@ -409,35 +487,9 @@ pub fn plan_recipe(conn: &mut Connection, input: PlanRecipeInput) -> AppResult<i
             "Esta receta no se puede planificar con tus restricciones o le faltan datos.",
         ));
     }
-    let servings = match input.servings {
-        Some(s) => check_servings("servings", s)?,
-        None => servings_for(
-            summary.per_serving.as_ref().and_then(|n| n.energy_kcal),
-            slot.targets.energy_kcal,
-        ),
-    };
+    let energy = summary.per_serving.as_ref().and_then(|n| n.energy_kcal);
     let meal_id = ensure_meal(conn, &input.recipe_id)?;
-    let (version_id, _) = planner_repo::latest_version(conn, meal_id)?;
-    planner_repo::ensure_version_allowed_id(conn, version_id)?;
-    let at = repo::now(conn)?;
-    let tx = conn.transaction()?;
-    if let Some(id) = input.replace_entry_id {
-        planner_repo::remove_entry(&tx, id)?;
-    }
-    let id = planner_repo::insert_entry(
-        &tx,
-        &input.date,
-        &slot,
-        time.as_deref(),
-        meal_id,
-        version_id,
-        servings,
-        EntryOrigin::Manual,
-        None,
-        &at,
-    )?;
-    tx.commit()?;
-    Ok(id)
+    put(conn, place, meal_id, input.servings, energy)
 }
 
 /// Alérgenos de lo que suele llevar por dentro un preparado (un caldo, un curry) y que él no declara.

@@ -124,4 +124,4 @@ export function formatRange(r: { min: number; max: number }, unit = ""): string 
 }
 
 export const HEALTH_NOTICE =
-  "Si notas dolor o síntomas, detén el ejercicio y consulta a un profesional sanitario. Body OS no diagnostica ni sustituye a un profesional.";
+  "Si notas dolor o síntomas, detén el ejercicio y consulta a un profesional sanitario. Plan OS no diagnostica ni sustituye a un profesional.";

@@ -9,7 +9,7 @@ import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Picks, Problem, useAct } from "../bits";
+import { Picks, Problem, useAct } from "../../../shared/bits";
 import { Big } from "../session/Frame";
 import { clock } from "../toolLabels";
 import { VideoClose } from "./VideoClose";

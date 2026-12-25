@@ -2,10 +2,13 @@
 //! engine; a missing one is never a zero.
 
 use body_os_domain::civil_date::CivilDate;
-use body_os_food::db::{repo, tracking_repo};
+use body_os_food::db::{planner_repo, repo, tracking_repo};
 use body_os_food::domain::engine::totals::{Total, TotalStatus};
 use body_os_food::domain::planner::totals::PlanMetric;
+use body_os_food::domain::planner::variety::VarietyWarning;
 use body_os_food::domain::tracking::day::DayReport;
+use body_os_food::error::AppResult as EngineResult;
+use body_os_food::rusqlite::Connection;
 use body_os_food::setup as rules;
 use serde::Serialize;
 use tauri::State;
@@ -13,6 +16,7 @@ use ts_rs::TS;
 
 use super::meals::PlannedMeal;
 use super::setup::{FoodTarget, FoodTargetPreview};
+use super::targets::TrainingExtra;
 use crate::commands::AppState;
 use crate::error::AppError;
 
@@ -37,6 +41,8 @@ pub struct FoodDay {
     pub meals: Vec<PlannedMeal>,
     pub energy_kcal: DayAmount,
     pub protein_g: DayAmount,
+    /// Already in the target of the day, because of the training of that day.
+    pub training: Option<TrainingExtra>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -45,6 +51,8 @@ pub struct NutritionDay {
     pub date: String,
     pub energy_kcal: DayAmount,
     pub protein_g: DayAmount,
+    /// Already in the target of the day, because of the training of that day.
+    pub training: Option<TrainingExtra>,
 }
 
 /// The profile changed since the target was set: what it would be now.
@@ -62,10 +70,12 @@ pub struct NutritionWeek {
     pub week_start: String,
     pub days: Vec<NutritionDay>,
     pub target: Option<FoodTarget>,
+    /// What does not follow the variety the user asked for. Nothing changes because of it.
+    pub variety: Vec<String>,
     pub recalculation: Option<TargetRecalculation>,
 }
 
-fn part(t: &Total) -> (Option<f64>, bool) {
+pub(super) fn part(t: &Total) -> (Option<f64>, bool) {
     match t.status {
         // Nothing to add up: a real zero.
         TotalStatus::Empty => (Some(0.0), false),
@@ -74,7 +84,7 @@ fn part(t: &Total) -> (Option<f64>, bool) {
     }
 }
 
-fn amount(r: &DayReport, metric: PlanMetric) -> DayAmount {
+pub(super) fn day_amount(r: &DayReport, metric: PlanMetric) -> DayAmount {
     let Some(row) = r.rows.iter().find(|x| x.metric == metric) else {
         return DayAmount {
             target: None,
@@ -95,13 +105,55 @@ fn amount(r: &DayReport, metric: PlanMetric) -> DayAmount {
     }
 }
 
+fn variety_notes(c: &Connection, start: CivilDate) -> EngineResult<Vec<String>> {
+    let mut poor = Vec::new();
+    let mut out = Vec::new();
+    for w in planner_repo::get_week_summary(c, &start.to_string())?.variety {
+        match w {
+            VarietyWarning::Repeated {
+                meal_name,
+                count,
+                max,
+                ..
+            } => out.push(format!(
+                "{meal_name} está {count} veces esta semana y querías {max} como mucho."
+            )),
+            VarietyWarning::FewGroups { day, min, .. } => poor.push((day, min)),
+            // Only Food OS asked for these; here there is no way to turn them off.
+            VarietyWarning::Rotation { .. } => {}
+        }
+    }
+    if let Some((_, min)) = poor.first() {
+        const DAYS: [&str; 7] = [
+            "lunes",
+            "martes",
+            "miércoles",
+            "jueves",
+            "viernes",
+            "sábado",
+            "domingo",
+        ];
+        let days: Vec<&str> = poor
+            .iter()
+            .filter_map(|(d, _)| DAYS.get(*d).copied())
+            .collect();
+        out.push(format!(
+            "Con lo que hay puesto, no llega a {min} grupos de alimentos: {}.",
+            days.join(", ")
+        ));
+    }
+    Ok(out)
+}
+
 impl AppState {
     fn nutrition_day(&self, date: &str) -> Result<NutritionDay, AppError> {
-        let day = self.food(|c| tracking_repo::get_day(c, date, None))?;
+        let d = CivilDate::parse_field(date, "date")?;
+        let day = self.food_between(d, d, |c| tracking_repo::get_day(c, date, None))?;
         Ok(NutritionDay {
             date: date.to_string(),
-            energy_kcal: amount(&day.report, PlanMetric::EnergyKcal),
-            protein_g: amount(&day.report, PlanMetric::ProteinG),
+            energy_kcal: day_amount(&day.report, PlanMetric::EnergyKcal),
+            protein_g: day_amount(&day.report, PlanMetric::ProteinG),
+            training: day.adjustment.map(TrainingExtra::from),
         })
     }
 
@@ -114,6 +166,7 @@ impl AppState {
             date: n.date,
             energy_kcal: n.energy_kcal,
             protein_g: n.protein_g,
+            training: n.training,
         })
     }
 
@@ -124,13 +177,19 @@ impl AppState {
         let days = (0..7)
             .map(|d| self.nutrition_day(&start.add_days(d).to_string()))
             .collect::<Result<_, _>>()?;
-        let (target, after) =
-            self.food(|c| Ok((repo::current_targets(c)?, rules::recalculation(c)?)))?;
+        let (target, after, variety) = self.food(|c| {
+            Ok((
+                repo::current_targets(c)?,
+                rules::recalculation(c)?,
+                variety_notes(c, start)?,
+            ))
+        })?;
         let target = target.as_ref().map(FoodTarget::from);
         Ok(NutritionWeek {
             week_start: start.to_string(),
             days,
             target,
+            variety,
             recalculation: target
                 .zip(after)
                 .map(|(before, after)| TargetRecalculation {

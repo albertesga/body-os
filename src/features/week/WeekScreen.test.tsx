@@ -210,8 +210,15 @@ describe("WeekScreen", () => {
     await setup([{ date: "2026-12-08", start_min: 315 }]);
     expect(document.querySelector(".wk-scroll")!.scrollTop).toBeLessThan(5);
     cleanup();
+    // Read as soon as it is on the page, as the first frame would show it.
+    let first: number | undefined;
+    const seen = new MutationObserver(() => {
+      if (first === undefined && screen.queryByRole("heading", { name: "Tiempo de la semana" })) first = document.querySelector(".wk-scroll")!.scrollTop;
+    });
+    seen.observe(document.body, { childList: true, subtree: true });
     await setup([english]);
-    expect(document.querySelector(".wk-scroll")!.scrollTop).toBeGreaterThan(0);
+    seen.disconnect();
+    expect(first).toBeGreaterThan(0);
   });
 
   it("marks islands that share a moment with words, not only colour", async () => {
@@ -320,6 +327,20 @@ describe("WeekScreen", () => {
     await waitFor(() => expect(week.state.islands).toHaveLength(3));
     expect(calls.filter((c) => c === "apply_week_proposal")).toHaveLength(1);
     expect(await screen.findByRole("heading", { name: "Todo tiene hora" })).toBeInTheDocument();
+  });
+
+  it("says that nothing has an hour in an empty week, not that everything has it", async () => {
+    await setup([], { withPlan: false });
+    const summary = await screen.findByRole("region", { name: "Nada con hora todavía" });
+    expect(summary).toHaveTextContent("Pulsa un hueco para reservar tiempo");
+    expect(screen.queryByText("Todo tiene hora")).not.toBeInTheDocument();
+  });
+
+  it("claims nothing about the hours of what it could not read", async () => {
+    const empty = mockWeekState(mockPlanState({ withPlan: false, today: "2026-12-08" })).handlers.get_week!;
+    await setup([], { withPlan: false, overrides: { get_week: (a) => ({ ...(empty(a) as object), meals_status: "failed" }) } });
+    expect(await screen.findByRole("heading", { name: "Nada por colocar" })).toBeInTheDocument();
+    expect(screen.queryByText(/Tus sesiones, comidas y estudio aparecerán/)).not.toBeInTheDocument();
   });
 
   it("names the sessions that do not fit or change day", async () => {

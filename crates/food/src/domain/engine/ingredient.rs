@@ -9,8 +9,9 @@ use crate::domain::composition::ValueStatus;
 use crate::error::{AppError, AppResult};
 
 /// Reparto explícito de un ingrediente entre roles (composición del plato).
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "food/")]
 pub struct RoleShare {
     pub role: CulinaryRole,
     pub pct: f64,

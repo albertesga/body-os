@@ -12,6 +12,7 @@ use time::OffsetDateTime;
 
 use crate::error::AppError;
 use crate::food::FoodStore;
+use crate::full_copy::{Closed, FullCopy};
 use crate::learn::LearnStore;
 use crate::media::random_token;
 use crate::tutorials::Bridge;
@@ -19,7 +20,7 @@ use crate::tutorials::Bridge;
 /// Managed state. `db` is an error message when the database could not be opened,
 /// so the UI can explain it instead of the app crashing at startup.
 pub struct AppState {
-    db: Result<Db, String>,
+    pub(crate) db: Result<Db, String>,
     pub(crate) catalog: &'static AnatomyCatalog,
     /// Folder of goal photos and videos inside the app data folder. Never sent to the
     /// WebView.
@@ -34,7 +35,12 @@ pub struct AppState {
     pub(crate) food: Option<FoodStore>,
     /// The learn module, with its own database.
     pub(crate) learn: Option<LearnStore>,
+    /// The copies of everything.
+    pub(crate) full: Option<FullCopy>,
 }
+
+const CANNOT_OPEN: &str = "No se ha podido abrir la base de datos local.";
+const NOT_COPIED: &str = "Esta versión tiene que actualizar tus datos y no ha podido guardar antes una copia. Comprueba que hay sitio en el disco y vuelve a abrir Plan OS. No se ha cambiado nada.";
 
 pub(crate) fn now_utc() -> String {
     OffsetDateTime::now_utc()
@@ -46,15 +52,27 @@ pub(crate) fn now_utc() -> String {
 
 impl AppState {
     pub fn new(db: Result<Db, StorageError>) -> Self {
-        let db = db.map_err(|e| match e {
+        Self::with_db(db.map_err(|e| match e {
             StorageError::FutureSchema { .. } => {
-                format!("{e}. Actualiza Body OS para abrirla; no se ha modificado nada.")
+                format!("{e}. Actualiza Plan OS para abrirla; no se ha modificado nada.")
             }
             other => {
                 eprintln!("[body-os] cannot open database: {other}");
-                "No se ha podido abrir la base de datos local.".to_string()
+                CANNOT_OPEN.to_string()
             }
-        });
+        }))
+    }
+
+    /// Without opening the database of Cuerpo, which stays as it is.
+    pub(crate) fn closed_body(why: Closed) -> Self {
+        Self::with_db(Err(match why {
+            Closed::NotCopied => NOT_COPIED,
+            _ => CANNOT_OPEN,
+        }
+        .to_string()))
+    }
+
+    fn with_db(db: Result<Db, String>) -> Self {
         Self {
             db,
             catalog: AnatomyCatalog::bundled(),
@@ -64,6 +82,7 @@ impl AppState {
             tutorials: Bridge::default(),
             food: None,
             learn: None,
+            full: None,
         }
     }
 
@@ -236,7 +255,7 @@ mod tests {
         }));
         let err = s.get_user_profile().unwrap_err();
         assert_eq!(err.kind, AppErrorKind::Unavailable);
-        assert!(err.message.contains("Actualiza Body OS"));
+        assert!(err.message.contains("Actualiza Plan OS"));
         // The anatomy catalog does not need the database.
         assert_eq!(s.list_muscle_regions().regions.len(), 27);
     }

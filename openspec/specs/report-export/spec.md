@@ -16,12 +16,12 @@ generarse a partir de la instantánea guardada, no de datos recalculados.
 
 ### Requirement: Diálogo nativo desde Rust
 El comando de exportación SHALL abrir el diálogo nativo de guardar desde Rust con un nombre
-sugerido (`body-os-informe-AAAA-MM.pdf` o `body-os-informe-AAAA.pdf`) y escribir el archivo.
+sugerido (`plan-os-informe-AAAA-MM.pdf` o `plan-os-informe-AAAA.pdf`) y escribir el archivo.
 La WebView MUST NOT recibir ni enviar rutas ni tener permisos de diálogo o de archivos.
 
 #### Scenario: Exportar a PDF
 - **WHEN** el usuario pulsa "Exportar PDF" en el informe de 2026-11 y elige una carpeta
-- **THEN** se guarda `body-os-informe-2026-11.pdf` y la app confirma con el nombre del archivo, sin la ruta completa
+- **THEN** se guarda `plan-os-informe-2026-11.pdf` y la app confirma con el nombre del archivo, sin la ruta completa
 
 #### Scenario: Cancelar
 - **WHEN** el usuario cierra el diálogo sin guardar

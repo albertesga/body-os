@@ -465,11 +465,14 @@ pub(crate) fn load_draft(conn: &Connection, vid: i64) -> AppResult<(MealDraft, S
 }
 
 /// Receta de la biblioteca de la que procede una comida guardada. `None` también si esa receta se
-/// retiró del catálogo: la comida se muestra entonces con su propia copia, que no cambia.
+/// retiró del catálogo o si la comida es un plato adaptado a mano: se muestran entonces con su propia
+/// copia, no con la foto ni los pasos de la receta.
 pub fn recipe_id_of(conn: &Connection, meal_id: i64) -> AppResult<Option<String>> {
     let id: Option<String> = conn
-        .prepare_cached("SELECT recipe_id FROM meal_recipe_origin WHERE meal_id = ?1")?
-        .query_row([meal_id], |r| r.get(0))
+        .prepare_cached(
+            "SELECT recipe_id FROM meal_recipe_origin WHERE meal_id = ?1 AND adaptations_json <> ?2",
+        )?
+        .query_row(params![meal_id, super::dishes_repo::EDITED], |r| r.get(0))
         .optional()?;
     let catalog = crate::domain::recipes::catalog()?;
     Ok(id.filter(|id| catalog.recipe(id).is_ok()))

@@ -27,9 +27,10 @@ function setup(o: LearnOptions & { at?: [number, number]; meals?: FoodOptions["m
   const backend = mockBackend({ profile: PROFILE }, {
     ...mockWorkoutState({}).handlers, ...plan.handlers, ...week.handlers, ...food.handlers, ...learn.handlers, list_goals: () => [], get_goal_catalog: () => GOAL_CATALOG, get_recommendations: () => recs([]), ...o.handlers,
   });
-  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onOpenCredits: vi.fn() };
-  render(<TodayScreen today={TODAY} active={null} now={() => new Date(2026, 11, 10, ...(o.at ?? [18, 50]))} {...on} />);
-  return { user: userEvent.setup(), learn, plan, backend, on };
+  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onSetUpFood: vi.fn(), onSetUpLearn: vi.fn(), onOpenCredits: vi.fn() };
+  const screenOf = (today: string) => <TodayScreen today={today} active={null} now={() => new Date(2026, 11, 10, ...(o.at ?? [18, 50]))} {...on} />;
+  const { rerender } = render(screenOf(TODAY));
+  return { user: userEvent.setup(), learn, plan, backend, on, turnTo: (today: string) => rerender(screenOf(today)) };
 }
 const title = () => screen.findByRole("heading", { level: 1 });
 const line = async () => within(await screen.findByRole("list", { name: "Tu día" }));
@@ -107,6 +108,19 @@ describe("Today with study", () => {
     expect(await title()).toHaveTextContent("Hoy toca la sesión B");
     expect(screen.queryByRole("region", { name: "Estudio" })).not.toBeInTheDocument();
     expect(backend.callsTo("learn_get_today")).toHaveLength(0);
+  });
+
+  it("asks for the study of the new day after midnight", async () => {
+    let day = 10;
+    const learn = mockLearnState();
+    const today = learn.handlers.learn_get_today!({}) as { blocks: object[] };
+    const block = (title: string) => ({ ...mockLearnState({ blocks: ENGLISH }).state.blocks[0]!, title });
+    const { turnTo } = setup({ blocks: ENGLISH, handlers: { learn_get_today: () => ({ ...today, blocks: [block(day === 10 ? "Inglés" : "Lo del viernes")] }) } });
+    expect((await line()).getByText(/Inglés/)).toBeInTheDocument();
+    day = 11;
+    turnTo("2026-12-11");
+    await waitFor(async () => expect((await line()).getByText(/Lo del viernes/)).toBeInTheDocument());
+    expect((await line()).queryByText(/Inglés/)).not.toBeInTheDocument();
   });
 
   it("keeps the rest of the day when the study cannot be read", async () => {

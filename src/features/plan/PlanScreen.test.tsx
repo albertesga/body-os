@@ -17,7 +17,7 @@ function setup(withPlan = true, extra: { notes?: string[]; unused?: string[] } =
 describe("PlanScreen", () => {
   it("shows the week and the sessions with their exercises on one screen", async () => {
     setup();
-    expect(await screen.findByRole("heading", { level: 1, name: "Tu semana" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Tu plan" })).toBeInTheDocument();
     const a = await screen.findByRole("article", { name: "Sesión A" });
     const list = within(a).getByRole("list", { name: "Ejercicios de Sesión A" });
     expect(await within(list).findByRole("button", { name: /^Press de banca con barra/ })).toBeInTheDocument();

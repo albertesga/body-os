@@ -1,7 +1,8 @@
 // Setup of the learning module: one page with four questions, or the data of Learn OS when it
 // is on this computer. Nothing is saved until the end.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
+import { useFirstError } from "../../shared/useFirstError";
 import type { LearnState } from "../../ipc/bindings/LearnState";
 import type { StudySettings } from "../../ipc/bindings/learn/StudySettings";
 import { ProfileFields, profileErrors } from "./ProfileFields";
@@ -11,7 +12,10 @@ const NOTHING: StudySettings = { domains: [], englishLevel: null, dailyMinutes: 
 export function LearnSetup(props: { state: LearnState; onDone: (next: LearnState, adopted: boolean) => void }) {
   const { state } = props;
   const [form, setForm] = useState<StudySettings>(state.settings ?? NOTHING);
-  const [tried, setTried] = useState(false);
+  /** How many times it was sent with something missing. */
+  const [tries, setTries] = useState(0);
+  const page = useRef<HTMLElement>(null);
+  useFirstError(page, tries);
   const [busy, setBusy] = useState<"adopt" | "save">();
   const [error, setError] = useState<{ of: "adopt" | "save"; text: string }>();
   const missing = profileErrors(form);
@@ -27,8 +31,8 @@ export function LearnSetup(props: { state: LearnState; onDone: (next: LearnState
     }
   };
   const save = () => {
-    setTried(true);
-    if (!missing) void run("save", () => api.completeLearnSetup(form));
+    if (missing) setTries((n) => n + 1);
+    else void run("save", () => api.completeLearnSetup(form));
   };
   const problem = (of: "adopt" | "save") =>
     error?.of === of && (
@@ -37,7 +41,7 @@ export function LearnSetup(props: { state: LearnState; onDone: (next: LearnState
       </p>
     );
   return (
-    <main className="page page-pad">
+    <main ref={page} className="page page-pad">
       <header className="page-head">
         <h1>¿Qué quieres aprender?</h1>
       </header>
@@ -64,11 +68,13 @@ export function LearnSetup(props: { state: LearnState; onDone: (next: LearnState
         }}
       >
         {state.adoptable && <p className="lead">O empieza de cero:</p>}
-        <ProfileFields domains={state.domains} value={form} errors={tried ? missing : null} onChange={setForm} />
-        {problem("save")}
-        <button type="submit" className="btn btn-primary btn-xl" disabled={!!busy}>
-          {busy === "save" ? "Guardando…" : "Empezar"}
-        </button>
+        <ProfileFields domains={state.domains} value={form} errors={tries > 0 ? missing : null} onChange={setForm} />
+        <footer className="save-bar">
+          {problem("save")}
+          <button type="submit" className="btn btn-primary btn-xl" disabled={!!busy}>
+            {busy === "save" ? "Guardando…" : "Empezar"}
+          </button>
+        </footer>
       </form>
     </main>
   );
