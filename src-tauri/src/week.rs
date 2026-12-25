@@ -1,7 +1,8 @@
 //! Commands of the week planner: themes, time islands, the proposal for sessions without
 //! an hour and the copy to the next week. Rules live in `body_os_domain::week`; moving a
-//! linked island follows the calendar's own rules (`AppState::check_move`). Planned meals are
-//! read from the food module next to the islands; without them the week still works.
+//! linked island follows the calendar's own rules (`AppState::check_move`). Planned meals and
+//! study sessions are read from their modules next to the islands; without them the week still
+//! works.
 
 use body_os_domain::calendar::{EntryKind, EntryStatus};
 use body_os_domain::civil_date::CivilDate;
@@ -20,6 +21,7 @@ use crate::calendar::MAX_ENTRIES_PER_DAY;
 use crate::commands::{now_utc, AppState};
 use crate::error::AppError;
 use crate::food::PlannedMeal;
+use crate::learn::StudyBlock;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
@@ -30,6 +32,18 @@ pub enum MealsStatus {
     Ready,
     /// They could not be read: the week is shown without them, and says so.
     Failed,
+}
+
+/// Study of the week.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct WeekStudy {
+    /// Same meaning as for the meals, with Aprender.
+    pub status: MealsStatus,
+    /// By day and hour; the ones without an hour go last in their day.
+    pub blocks: Vec<StudyBlock>,
+    /// Longest session that can be planned, in minutes.
+    pub session_max_min: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -45,6 +59,7 @@ pub struct WeekPlan {
     /// Planned meals, by day and hour.
     pub meals: Vec<PlannedMeal>,
     pub meals_status: MealsStatus,
+    pub study: WeekStudy,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -146,41 +161,98 @@ impl AppState {
         }
     }
 
-    /// Time the meals of the week take, for what looks for a free slot.
-    fn meal_times(&self, start: CivilDate) -> Vec<BusyTime> {
-        self.week_meals(start)
-            .0
-            .iter()
-            .filter(|m| m.takes_time())
-            .map(|m| BusyTime {
-                date: m.date.clone(),
-                start_min: m.start_min,
-                end_min: m.end_min(),
+    /// Study of the week. As with the meals, a problem with its data never stops the week.
+    fn week_study(&self, start: CivilDate) -> WeekStudy {
+        let mut out = WeekStudy {
+            status: MealsStatus::Off,
+            blocks: vec![],
+            session_max_min: 0,
+        };
+        if self.learn.is_none() {
+            return out;
+        }
+        let read = self.learn_ready().and_then(|ready| {
+            if !ready {
+                return Ok(None);
+            }
+            Ok(Some((
+                self.study_blocks(start, start.add_days(6))?,
+                self.study_session_max()?,
+            )))
+        });
+        match read {
+            Ok(Some((blocks, max))) => {
+                out.status = MealsStatus::Ready;
+                out.blocks = blocks;
+                out.session_max_min = max;
+            }
+            Ok(None) => {}
+            Err(_) => out.status = MealsStatus::Failed,
+        }
+        out
+    }
+
+    /// Time the meals and the study of the week take, for what looks for a free slot.
+    fn module_times(&self, start: CivilDate) -> Vec<BusyTime> {
+        let meals = self.week_meals(start).0;
+        let meals = meals.iter().filter(|m| m.takes_time()).map(|m| BusyTime {
+            date: m.date.clone(),
+            start_min: m.start_min,
+            end_min: m.end_min(),
+        });
+        let study = self.week_study(start).blocks;
+        let study = study.iter().filter_map(|b| {
+            b.slot().map(|(start_min, end_min)| BusyTime {
+                date: b.date.clone(),
+                start_min,
+                end_min,
             })
-            .collect()
+        });
+        meals.chain(study).collect()
+    }
+
+    /// Everything that already has an hour that week.
+    pub(crate) fn busy_times(&self, start: CivilDate) -> Result<Vec<BusyTime>, AppError> {
+        let mut out = self.module_times(start);
+        out.extend(self.week_islands(start)?.iter().map(|i| BusyTime {
+            date: i.date.clone(),
+            start_min: i.start_min,
+            end_min: i.end_min(),
+        }));
+        Ok(out)
     }
 
     fn week_plan(&self, start: CivilDate) -> Result<WeekPlan, AppError> {
         let islands = self.week_islands(start)?;
         let themes = self.db()?.plan_themes()?;
         let (meals, meals_status) = self.week_meals(start);
+        let study = self.week_study(start);
         let mut minutes = minutes_by_theme(&islands);
         let eating: u32 = meals
             .iter()
             .filter(|m| m.takes_time())
             .map(|m| m.duration_min)
             .sum();
-        if let Some(food) = themes.iter().find(|t| t.key == Some(ThemeKey::Food)) {
-            match minutes.iter_mut().find(|m| m.theme_id == food.id) {
-                Some(m) => m.minutes += eating,
-                None if eating > 0 => minutes.push(ThemeMinutes {
-                    theme_id: food.id,
-                    minutes: eating,
+        let studying: u32 = study
+            .blocks
+            .iter()
+            .filter_map(StudyBlock::slot)
+            .map(|(from, to)| to - from)
+            .sum();
+        for (key, more) in [(ThemeKey::Food, eating), (ThemeKey::Learn, studying)] {
+            let Some(theme) = themes.iter().find(|t| t.key == Some(key)) else {
+                continue;
+            };
+            match minutes.iter_mut().find(|m| m.theme_id == theme.id) {
+                Some(m) => m.minutes += more,
+                None if more > 0 => minutes.push(ThemeMinutes {
+                    theme_id: theme.id,
+                    minutes: more,
                 }),
                 None => {}
             }
-            minutes.sort_by_key(|m| m.theme_id);
         }
+        minutes.sort_by_key(|m| m.theme_id);
         Ok(WeekPlan {
             week_start: start.to_string(),
             themes,
@@ -189,6 +261,7 @@ impl AppState {
             islands,
             meals,
             meals_status,
+            study,
         })
     }
 
@@ -327,7 +400,7 @@ impl AppState {
                 today,
                 now_min,
                 islands: &islands,
-                busy: &self.meal_times(start),
+                busy: &self.module_times(start),
                 entries: &entries,
                 max_entries_per_day: MAX_ENTRIES_PER_DAY,
             },
@@ -355,7 +428,7 @@ impl AppState {
             .ok_or_else(AppError::internal)?;
         let islands = self.week_islands(start)?;
         let unplaced = self.unplaced_sessions(start, &islands)?;
-        let meals = self.meal_times(start);
+        let busy = self.module_times(start);
         let mut valid: Vec<ValidIsland> = Vec::new();
         // Days that get a session from another one, to count them together.
         let mut arriving: Vec<CivilDate> = Vec::new();
@@ -371,7 +444,7 @@ impl AppState {
             let taken =
                 islands.iter().any(|i| {
                     i.date == p.date && overlaps(i.start_min, i.end_min(), p.start_min, end)
-                }) || meals.iter().any(|m| {
+                }) || busy.iter().any(|m| {
                     m.date == p.date && overlaps(m.start_min, m.end_min, p.start_min, end)
                 }) || valid.iter().any(|v| {
                     v.date == date
@@ -466,7 +539,8 @@ impl AppState {
     }
 }
 
-#[tauri::command]
+// Not in the main thread: it waits for Aprender while it is working.
+#[tauri::command(async)]
 pub fn get_week(
     state: State<'_, AppState>,
     date: String,
@@ -491,7 +565,8 @@ pub fn delete_island(state: State<'_, AppState>, id: u32) -> Result<(), AppError
     state.delete_island(id)
 }
 
-#[tauri::command]
+// Not in the main thread: it waits for Aprender while it is working.
+#[tauri::command(async)]
 pub fn propose_week(
     state: State<'_, AppState>,
     date: String,
@@ -502,7 +577,8 @@ pub fn propose_week(
     state.propose_week(&date, &today, now_min)
 }
 
-#[tauri::command]
+// Not in the main thread: it waits for Aprender while it is working.
+#[tauri::command(async)]
 pub fn apply_week_proposal(
     state: State<'_, AppState>,
     placed: Vec<ProposedSession>,

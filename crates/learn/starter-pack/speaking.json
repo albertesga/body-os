@@ -1,0 +1,1299 @@
+{
+ "format": "learn-os.speaking",
+ "version": 1,
+ "domainId": "english",
+ "tasks": [
+  {
+   "key": "en-47-s1",
+   "module": "en-47-buying-time",
+   "prompt": "Do you think people work too much nowadays?",
+   "situation": "Una compañera te hace esta pregunta en una cena, sin aviso. Contesta sin quedarte callado.",
+   "points": [
+    "Gana tiempo con una frase",
+    "Da tu opinión y una razón",
+    "Pon un ejemplo de alguien que conoces"
+   ],
+   "followUp": "And you? Do you work too much?",
+   "useful": [
+    "en-47-01",
+    "en-47-06",
+    "en-47-08"
+   ],
+   "model": "That's a tricky one. I've never really thought about it, but I suppose some people do, yes. My brother, for example, answers emails on Sundays, and nobody asks him to. He just can't stop. On the other hand, my neighbour works long hours because she needs the money, and that's completely different. So I think there are two problems: people who have to work too much, and people who choose to. What I'm trying to say is that hours aren't everything. If you like your job and you can rest, a long week is fine. If you can't switch off at home, even a short week is too much."
+  },
+  {
+   "key": "en-47-s2",
+   "module": "en-47-buying-time",
+   "prompt": "Which three objects would you save from your home in a fire?",
+   "situation": "Te lo preguntan en un juego entre amigos. No lo tienes preparado: piensa en voz alta.",
+   "points": [
+    "Piensa en voz alta antes de elegir",
+    "Explica por qué cada objeto",
+    "Rectifica al menos una vez"
+   ],
+   "followUp": "Which one would be the hardest to lose?",
+   "useful": [
+    "en-47-02",
+    "en-47-09",
+    "en-47-10"
+   ],
+   "model": "Off the top of my head, I'd say my laptop, my passport and a box of old photos. Actually, no, let me start again. My photos are all online, so I don't need the box. I'd take my grandfather's watch instead. It doesn't work any more, but he wore it every day and it still smells of his house. The laptop is a boring choice, I know, but my whole job is in there. And the passport is just practical, because getting a new one takes weeks. The hardest one to lose would be the watch, definitely. You can buy another laptop, but you can't buy that."
+  },
+  {
+   "key": "en-48-s1",
+   "module": "en-48-paraphrase",
+   "prompt": "Explain three things from your kitchen without saying their names.",
+   "situation": "Estás en una tienda en Dublín y no sabes cómo se llaman. Que te entiendan igual.",
+   "points": [
+    "Di a qué se parece cada cosa",
+    "Explica para qué sirve",
+    "Comprueba que te siguen"
+   ],
+   "followUp": "Which one is the most useful, and why?",
+   "useful": [
+    "en-48-01",
+    "en-48-02",
+    "en-48-09"
+   ],
+   "model": "OK, the first one is a kind of big spoon, but it's got holes in it. You use it to take pasta out of the water. The second one is a bit like a small knife, only it isn't for cutting. It's the thing you use to take the skin off potatoes. And the third one is more difficult. I can't think of the word, but it's round and flat, and you put it on the table so that a hot pan doesn't burn the wood, if that makes sense. The most useful one for me is the second, because I cook potatoes nearly every day. The other two could stay in the drawer."
+  },
+  {
+   "key": "en-48-s2",
+   "module": "en-48-paraphrase",
+   "prompt": "Explain a tradition from your country to someone who has never heard of it.",
+   "situation": "Una amiga irlandesa viene a tu casa y no entiende qué estáis celebrando.",
+   "points": [
+    "Di cuándo se hace y con quién",
+    "Explica una palabra que no exista en inglés",
+    "Compáralo con algo que ella conozca"
+   ],
+   "followUp": "Do young people still like it?",
+   "useful": [
+    "en-48-10",
+    "en-48-03",
+    "en-48-08"
+   ],
+   "model": "On the last night of the year, we eat twelve grapes, one for each time the clock strikes at midnight. It's a bit like a countdown, only you're trying not to choke. If you finish them all in time, you'll have a lucky year, or something along those lines. After that, there's a very late party. And the next day we have a long lunch and stay at the table for hours, just talking. We call it \"sobremesa\". There's no exact word for it in English, but it's the time after the meal when nobody wants to get up. Young people still love it, although they usually skip the lunch because they're asleep."
+  },
+  {
+   "key": "en-49-s1",
+   "module": "en-49-turn-taking",
+   "prompt": "You're in a lively discussion about where to go on holiday. Join in and get your idea across.",
+   "situation": "Cuatro amigos hablan a la vez. Interpreta solo tu parte, como si los demás estuvieran delante.",
+   "points": [
+    "Entra en la conversación",
+    "Recoge algo que haya dicho otra persona",
+    "Defiende tu idea y cede el turno"
+   ],
+   "followUp": "What if someone says it's too expensive?",
+   "useful": [
+    "en-49-01",
+    "en-49-02",
+    "en-49-08"
+   ],
+   "model": "Can I just say something here? I know everyone wants the beach, and I do too, but it's August. We'll spend half the week looking for a place to park. Going back to what you said about money, Ana, I think the mountains are cheaper, and we could all stay in one house. Hang on a second, let me finish. There's a lake, so you can still swim, and it isn't so hot at night. I'm not saying never the beach. We could go in September, when it's quiet. Marcos, you were about to say something. What do you make of the idea? Would you miss the sea too much?"
+  },
+  {
+   "key": "en-49-s2",
+   "module": "en-49-turn-taking",
+   "prompt": "You're on a call and someone keeps interrupting you. Explain your idea for a team dinner anyway.",
+   "situation": "Videollamada con compañeros de otros países. Defiende tu turno sin sonar brusco.",
+   "points": [
+    "Recupera la palabra dos veces",
+    "Explica plan, lugar y precio",
+    "Pide opinión a quien no ha hablado"
+   ],
+   "followUp": "How would you react if they ignored you?",
+   "useful": [
+    "en-49-05",
+    "en-49-03"
+   ],
+   "model": "So, my idea is quite simple. We book a table at that Indian place near the office, on the last Thursday of the month. Sorry, just let me finish, and then I'll answer that. It's about twenty-five euros each, and they have plenty of vegetarian dishes. Now, where was I? Yes, the date. Thursday works better than Friday because some people travel at the weekend. Before I forget, we need to know about allergies, so please send me a message today. That's the whole plan. Sofia, we haven't heard from you yet. Does that sound good, or would you change anything? We can still move the date."
+  },
+  {
+   "key": "en-50-s1",
+   "module": "en-50-reacting",
+   "prompt": "A friend tells you they've just quit their job without another one. React and keep the conversation going.",
+   "situation": "Habla como si tu amigo estuviera delante: reacciona, pregunta y anima.",
+   "points": [
+    "Reacciona con sorpresa y apoyo",
+    "Haz tres preguntas",
+    "Cuenta algo parecido que te pasó"
+   ],
+   "followUp": "What would you say if they regretted it a month later?",
+   "useful": [
+    "en-50-01",
+    "en-50-04",
+    "en-50-09"
+   ],
+   "model": "You must be joking! You actually did it? Wow, good for you! I know you've been unhappy there for months. How did your boss react? And then what happened? Did you just pick up your things and leave? That must have been a strange feeling. Honestly, with a manager like that, I'd have done the same, and probably much earlier. A few years ago I left a job with no plan at all. The first week was wonderful, the second one was terrifying, and in the third one I got a phone call. So don't panic. Have you got enough money for a couple of months? And what would you really like to do next?"
+  },
+  {
+   "key": "en-50-s2",
+   "module": "en-50-reacting",
+   "prompt": "Tell me about the last time someone gave you surprising news.",
+   "situation": "Cuéntalo a un amigo, incluyendo cómo reaccionaste tú y qué dijiste en ese momento.",
+   "points": [
+    "Quién te lo dijo y dónde",
+    "Qué contestaste exactamente",
+    "Qué pensaste después"
+   ],
+   "followUp": "Do you usually hide your reactions?",
+   "useful": [
+    "en-50-06",
+    "en-50-07",
+    "en-50-08"
+   ],
+   "model": "Last month my sister called me at eleven at night, and she never calls that late. She said, \"I'm moving to Norway.\" I just said, \"How come?\", because I couldn't think of anything better. Then she told me that she'd met someone there two years earlier. No wonder she'd been learning Norwegian! I'd thought it was only a hobby. My first reaction was, \"What a shame, I'll never see you,\" which wasn't very generous. The next day I called her back and said I was happy for her, and I really meant it. She laughed and told me that our mother's reaction had been much worse. I'm visiting her in the spring, and I've already bought a proper coat."
+  },
+  {
+   "key": "en-51-s1",
+   "module": "en-51-approximate",
+   "prompt": "Describe a normal weekend in your life, without giving exact details.",
+   "situation": "Charla relajada con un conocido. No hace falta precisión: hace falta que suene natural.",
+   "points": [
+    "Horas y cantidades aproximadas",
+    "Una lista que no completes",
+    "Algo que casi siempre haces"
+   ],
+   "followUp": "What would you change about it?",
+   "useful": [
+    "en-51-02",
+    "en-51-03",
+    "en-51-08"
+   ],
+   "model": "On Saturdays I get up at nineish, which is late for me, and I have a slow breakfast with the radio on. Then I do the boring things: shopping, washing and stuff like that. It takes me two hours or so. In the afternoon I usually meet a few friends. We sort of have a favourite bar, but it's always full, so we end up somewhere else. On Sundays I go for a walk by the river, about eight kilometres, give or take. After lunch I do absolutely nothing. I'd like to change one thing, though. I spend a good few hours looking at my phone, and I never remember what I've seen."
+  },
+  {
+   "key": "en-51-s2",
+   "module": "en-51-approximate",
+   "prompt": "How much does it cost to live in your city? Give a rough idea.",
+   "situation": "Alguien de fuera se plantea mudarse y te pide una idea general, no un informe.",
+   "points": [
+    "Alquiler, comida y transporte aproximados",
+    "Qué sale caro y qué barato",
+    "Un consejo"
+   ],
+   "followUp": "Is it getting better or worse?",
+   "useful": [
+    "en-51-04",
+    "en-51-07",
+    "en-51-06"
+   ],
+   "model": "Roughly speaking, half your salary goes on rent, so that's the first thing to think about. A small flat in the centre costs somewhere in the region of a thousand euros, and you won't find many. If you share, it's more like four hundred, give or take. Food is still quite cheap, especially at the market, and you can have a decent lunch for fourteen euros or so. Public transport is as good as free if you're under thirty. My advice is to look outside the centre. It's twenty minutes by train, the flats are bigger and it's much quieter. I'm afraid it's getting worse, because prices go up every year and salaries don't."
+  },
+  {
+   "key": "en-52-s1",
+   "module": "en-52-anecdotes",
+   "prompt": "Tell a story about a journey that went wrong.",
+   "situation": "Estás en una cena y alguien acaba de contar un viaje desastroso. Te toca a ti.",
+   "points": [
+    "Sitúa la escena",
+    "Dos problemas seguidos",
+    "Cómo acabó y qué piensas ahora"
+   ],
+   "followUp": "What would you do differently today?",
+   "useful": [
+    "en-52-03",
+    "en-52-07",
+    "en-52-09"
+   ],
+   "model": "Picture this: it's five in the morning, it's raining, and I'm standing outside a closed airport. I had read the time of my flight wrong. It wasn't at six in the morning, it was at six in the evening. I was about to call a taxi when I noticed that my wallet wasn't in my bag. I'd left it on the kitchen table. To make matters worse, my phone had no battery. Then, out of nowhere, a cleaner opened the door, let me in and lent me her charger. We had coffee and talked for an hour. Looking back, that conversation was the best part of the whole trip. And now I always check the time three times."
+  },
+  {
+   "key": "en-52-s2",
+   "module": "en-52-anecdotes",
+   "prompt": "Tell me about a moment when you laughed at the wrong time.",
+   "situation": "Anécdota corta para gente con la que ya tienes confianza.",
+   "points": [
+    "Dónde estabas y por qué era serio",
+    "Qué te hizo reír",
+    "Cómo reaccionaron los demás"
+   ],
+   "followUp": "Did you ever apologise?",
+   "useful": [
+    "en-52-08",
+    "en-52-04",
+    "en-52-01"
+   ],
+   "model": "It was my first week in a new job, and we were in a very serious meeting about money. The director was explaining that the company had lost an important client. Nobody was moving. Then his chair started going down, very slowly, while he was speaking. He didn't stop. He just got lower and lower, until I could only see his eyes. I tried to think about something sad, but I couldn't help laughing. The next thing I knew, everybody was looking at me. There was a horrible silence. And then he looked at the chair, looked at me, and started laughing too. I apologised later, of course. He told me it had been the only good moment of his week."
+  },
+  {
+   "key": "en-53-s1",
+   "module": "en-53-describing-people",
+   "prompt": "Describe someone who has had a big influence on you.",
+   "situation": "Te lo pregunta alguien que acabas de conocer y que muestra interés de verdad.",
+   "points": [
+    "Cómo es y qué impresión da al principio",
+    "Una costumbre que lo retrate",
+    "Qué has aprendido de esa persona"
+   ],
+   "followUp": "In what way are you similar?",
+   "useful": [
+    "en-53-07",
+    "en-53-08",
+    "en-53-10"
+   ],
+   "model": "I'd choose my old maths teacher, Carmen. She comes across as very strict, and on the first day everyone was afraid of her. But she's lovely once you get to know her. She's the kind of person who never forgets a name. I bumped into her in the street last year, after twenty years, and she asked me about my sister. In class, she never gave you the answer. She just waited, and that silence was terrible, but you always found it in the end. I learnt patience from her, or at least I try. We're similar in one way: we both talk to ourselves when we're thinking. My colleagues find it quite funny."
+  },
+  {
+   "key": "en-53-s2",
+   "module": "en-53-describing-people",
+   "prompt": "What makes someone a good friend? Describe one of yours as an example.",
+   "situation": "Conversación tranquila con una persona de otro país.",
+   "points": [
+    "Dos cualidades y por qué importan",
+    "Un ejemplo concreto de tu amigo",
+    "Un defecto contado con cariño"
+   ],
+   "followUp": "Is it harder to make friends as an adult?",
+   "useful": [
+    "en-53-01",
+    "en-53-03",
+    "en-53-04"
+   ],
+   "model": "For me, a good friend is someone who tells you the truth and still picks up the phone the next day. My friend Luis is like that. He's very down-to-earth. When I got a promotion, he said, \"Great, so now you can pay for dinner.\" He's also more considerate than he looks. He came to the hospital every evening when my father was ill, and he always brought food. He isn't perfect, of course. He gets short-tempered when he's driving, and you don't want to be in that car. I do think it's harder to make friends as an adult. We all have less time, and friendship needs a lot of hours doing nothing special."
+  },
+  {
+   "key": "en-54-s1",
+   "module": "en-54-places",
+   "prompt": "Recommend a place that most tourists never visit.",
+   "situation": "Un visitante solo tiene un día libre y no quiere ver lo de siempre.",
+   "points": [
+    "Dónde está y cómo se llega",
+    "Un detalle que lo haga especial",
+    "Para quién no es"
+   ],
+   "followUp": "What should they eat there?",
+   "useful": [
+    "en-54-02",
+    "en-54-01",
+    "en-54-08"
+   ],
+   "model": "If you've only got one day, forget the centre and take the train to the coast, but get off two stops early. There's a tiny village there, completely off the beaten track, with one bar, one church and about twenty boats. It's well worth a visit, especially in the morning, when the fishermen come back. What struck me most was the light. Everything looks like an old photograph. You can walk along the cliffs for an hour and not meet anybody. It isn't for everyone, though. If you like shopping or nightlife, you'll be bored by lunchtime. But if you want to get away from it all, it's perfect. And order the grilled sardines. Don't even look at the menu."
+  },
+  {
+   "key": "en-54-s2",
+   "module": "en-54-places",
+   "prompt": "Tell me about a place that disappointed you.",
+   "situation": "Alguien está a punto de reservar un viaje allí. Sé sincero sin arruinarle la ilusión.",
+   "points": [
+    "Qué esperabas",
+    "Qué encontraste",
+    "Qué le recomiendas hacer de todos modos"
+   ],
+   "followUp": "Would you give it a second chance?",
+   "useful": [
+    "en-54-03",
+    "en-54-05",
+    "en-54-04"
+   ],
+   "model": "Everybody had told me that this island was paradise, so maybe that was the problem. It didn't live up to expectations. We went in July and it was packed with people. You had to queue for the beach, for the bathroom, even for the sunset. The food was expensive and not very good. Some places are just overrated, and I think this is one of them. But I don't want to put you off. The north of the island was beautiful and much quieter, so stay there and rent a car. And go in May or October if you can. I'd give it a second chance, but only out of season and with much lower expectations."
+  },
+  {
+   "key": "en-55-s1",
+   "module": "en-55-regrets",
+   "prompt": "How are you different from the person you were ten years ago?",
+   "situation": "Conversación sincera con un viejo amigo que hace tiempo que no ves.",
+   "points": [
+    "Cómo eras y qué hacías",
+    "Qué cambió y por qué",
+    "Algo que echas de menos"
+   ],
+   "followUp": "Would your younger self like you?",
+   "useful": [
+    "en-55-07",
+    "en-55-08",
+    "en-55-09"
+   ],
+   "model": "Back then I was always in a hurry. I would work until late, sleep five hours and feel proud of it. I used to say yes to everything, because I was afraid of missing something. The turning point was my first child. Suddenly I had to choose, and it was much easier than I'd thought. I've come to realise that most urgent things aren't really urgent. I'm calmer now, and I think I listen better. What do I miss? The energy, and playing in a band with my friends on Thursday nights. We were terrible, but we had a great time. I think my younger self would find me a bit boring, but he'd be glad that I sleep."
+  },
+  {
+   "key": "en-55-s2",
+   "module": "en-55-regrets",
+   "prompt": "Is there a decision you would change if you could?",
+   "situation": "Te lo preguntan en una charla de confianza. Cuenta hasta donde quieras; puedes inventarlo.",
+   "points": [
+    "Qué decidiste y por qué",
+    "Qué tendrías que haber hecho",
+    "Qué aprendiste"
+   ],
+   "followUp": "What advice would you give to someone in the same situation?",
+   "useful": [
+    "en-55-04",
+    "en-55-02",
+    "en-55-05"
+   ],
+   "model": "When I was twenty-three, I got an offer to work in Edinburgh for a year, and I said no. I told everyone it was the money, but really I was scared. I thought my English wasn't good enough. With hindsight, that was exactly the reason to go. If I could go back, I'd accept that same afternoon. I should have asked more people for advice, because I only talked to my parents, and of course they wanted me to stay. It isn't a tragedy. I met my partner that year, so something good came out of it. But I learnt that being scared isn't always a sign that you should stop. Sometimes it means that something matters."
+  },
+  {
+   "key": "en-56-s1",
+   "module": "en-56-reviews",
+   "prompt": "Recommend a series or a film without giving away the ending.",
+   "situation": "Un compañero busca algo para el fin de semana y se fía de tu gusto.",
+   "points": [
+    "De qué va, en presente",
+    "Qué tiene de especial",
+    "A quién no le gustará"
+   ],
+   "followUp": "How does it compare with other things you've seen lately?",
+   "useful": [
+    "en-56-03",
+    "en-56-06",
+    "en-56-09"
+   ],
+   "model": "You should try a film I saw last week. It's set in a small town in the north, in winter, and it's about a woman who works alone in a petrol station at night. One night a man comes in, buys nothing and just sits down. That's how it starts, and I don't want to give too much away. It's absolutely gripping, although almost nothing happens in the first half hour. The two actors are brilliant, and there's hardly any music, so you hear every little noise. It's not everyone's cup of tea. If you need action, you'll fall asleep. But I've seen three big thrillers this month, and I can't remember any of them. This one stayed with me."
+  },
+  {
+   "key": "en-56-s2",
+   "module": "en-56-reviews",
+   "prompt": "Talk about a book, film or series that everyone loves but you don't.",
+   "situation": "Llevas la contraria con humor en un grupo de fans.",
+   "points": [
+    "Reconoce lo bueno",
+    "Di qué no te convence",
+    "Acepta que puede ser cosa tuya"
+   ],
+   "followUp": "What would make you change your mind?",
+   "useful": [
+    "en-56-05",
+    "en-56-07",
+    "en-56-10"
+   ],
+   "model": "I know I'm going to lose friends here, but I don't get that fantasy series everyone talks about. I can see that it's beautifully made, and some of the actors are excellent. But the plot is impossible to follow. There are forty characters and they all have a secret brother. By the third season it was so far-fetched that I started laughing during the sad scenes. If you're into dragons, you'll love it, I'm sure. I'm just not that person. Maybe it's my fault, because I watched it late at night and half asleep. My cousin says the books are much better, so perhaps I'll try the first one. But if there's another secret brother, I'm closing it."
+  },
+  {
+   "key": "en-57-s1",
+   "module": "en-57-opinions",
+   "prompt": "Should mobile phones be banned in schools?",
+   "situation": "Debate informal con padres y profesores. Defiende una postura con dos razones.",
+   "points": [
+    "Tu postura en una frase",
+    "Dos razones y un ejemplo",
+    "Reconoce la otra parte y respóndele"
+   ],
+   "followUp": "What about students who need a phone for safety?",
+   "useful": [
+    "en-57-01",
+    "en-57-07",
+    "en-57-05"
+   ],
+   "model": "The way I see it, phones should stay out of the classroom, but not out of the building. The main reason is that nobody can compete with a phone. Take my nephew, for example: he's a good student, but when it's on his desk he looks at it every two minutes. The second reason is the break. In his school they collect the phones in the morning, and now the kids actually talk and play football again. Some parents say that a total ban goes too far, because children need to learn how to use technology. I can see why people think that, but you can teach that in one good lesson a week. For safety, there's always a phone in the office."
+  },
+  {
+   "key": "en-57-s2",
+   "module": "en-57-opinions",
+   "prompt": "Is it better to live in a city or in the country?",
+   "situation": "Todos en la mesa opinan. Da tu punto de vista y no te quedes en «depende».",
+   "points": [
+    "Elige un lado",
+    "Cede en un punto",
+    "Cierra con una frase que resuma"
+   ],
+   "followUp": "Would you have said the same at twenty?",
+   "useful": [
+    "en-57-02",
+    "en-57-03",
+    "en-57-09"
+   ],
+   "model": "I'm all for fresh air, but I couldn't live in the country. I tried it for a year, so I'm not just guessing. The first months were lovely. Then winter came, and I had to drive forty minutes to see a film or a doctor. What bothers me is that people talk about the country as if it were a holiday. It's hard work, and everybody knows your business. Of course, the city has its problems too. It's noisy and expensive, and I'd love to see the stars. But I can walk to work, and there's always something to do. At the end of the day, I prefer noise to silence. At twenty I'd have said exactly the same, only louder."
+  },
+  {
+   "key": "en-58-s1",
+   "module": "en-58-comparing",
+   "prompt": "Compare working from home with working in an office. Which would you choose?",
+   "situation": "Una empresa te pregunta por tus preferencias y quiere oír motivos, no una lista.",
+   "points": [
+    "Una ventaja y un inconveniente de cada una",
+    "Compáralas entre sí",
+    "Quédate con una"
+   ],
+   "followUp": "What would the perfect week look like?",
+   "useful": [
+    "en-58-05",
+    "en-58-07",
+    "en-58-09"
+   ],
+   "model": "I've done both, and they're very different. At home I'm far more productive in the morning, because nobody stops at my desk to chat. The main drawback is that the day never really ends. My laptop is always there, looking at me. The office is noisier, but it's much easier to solve a problem face to face than by email. And I laugh more, which is important. If I had to choose only one, I'd rather go to the office every day than never see anyone. But it all comes down to balance. My perfect week would be three days in the office and two at home, with no meetings on the days at home. That's not as difficult as companies think."
+  },
+  {
+   "key": "en-58-s2",
+   "module": "en-58-comparing",
+   "prompt": "Compare two trips you've made: which one was better value?",
+   "situation": "Un amigo duda entre dos destinos parecidos a los tuyos.",
+   "points": [
+    "Precio, comida y ambiente",
+    "Usa al menos dos comparativos",
+    "Recomienda uno"
+   ],
+   "followUp": "Which one would you repeat first?",
+   "useful": [
+    "en-58-03",
+    "en-58-10",
+    "en-58-08"
+   ],
+   "model": "Two years ago we went to Paris for a long weekend, and last summer we spent a week in Porto. Paris was wonderful, but it was far more expensive. We paid twelve euros for two coffees, and I still think about it. Porto was cheap by comparison, and the food was just as good, maybe better. It isn't as impressive as Paris, of course. There's no Louvre. But people were friendlier and we didn't have to book everything three weeks before. The weather was slightly worse in Porto, which nobody expected. If you only have three days and it's your first time, go for Paris. For anything longer, Porto is much better value, and that's the one I'd repeat first."
+  },
+  {
+   "key": "en-59-s1",
+   "module": "en-59-speculating",
+   "prompt": "You arrive home and the front door is open. What might have happened?",
+   "situation": "Piensa en voz alta: descarta opciones y quédate con la más probable.",
+   "points": [
+    "Al menos tres hipótesis",
+    "Descarta una con motivos",
+    "Di qué harías primero"
+   ],
+   "followUp": "What would worry you most?",
+   "useful": [
+    "en-59-01",
+    "en-59-09",
+    "en-59-08"
+   ],
+   "model": "Right, the door is open and there's no light inside. I might have left it open myself this morning, because I was late, but I remember locking it. It can't have been my son, because he's at school until five. My neighbour has a key, so she might have come in to water the plants. That's the nicest explanation. For all I know, there's a burglar in my kitchen making a sandwich. But the lock isn't broken and I can't hear anything. So I'm guessing it was my neighbour. She must have forgotten to close it. Anyway, I wouldn't go in. I'd call her first from the street, and if she said no, I'd call the police."
+  },
+  {
+   "key": "en-59-s2",
+   "module": "en-59-speculating",
+   "prompt": "How will your job or your town change in the next ten years?",
+   "situation": "Pregunta de sobremesa. Haz previsiones con distinto grado de seguridad.",
+   "points": [
+    "Algo casi seguro",
+    "Algo probable",
+    "Algo que dudas mucho"
+   ],
+   "followUp": "Are you looking forward to it?",
+   "useful": [
+    "en-59-02",
+    "en-59-05",
+    "en-59-07"
+   ],
+   "model": "Some things are bound to happen. The population here is getting older, so we'll need more doctors and fewer schools. There's a good chance that the centre will close to cars, because they've already started with two streets, and people complained for a month and then loved it. As for my job, I wouldn't be surprised if half of the paperwork disappeared. That would be great news for me. What I don't believe is that everyone will move to the villages. People have been saying that for years, and I doubt it'll ever happen. Am I looking forward to it? In general, yes. The only thing that worries me is the price of housing. If that doesn't change, my children will have to live somewhere else."
+  },
+  {
+   "key": "en-60-s1",
+   "module": "en-60-cause-effect",
+   "prompt": "Why do so many people sleep badly?",
+   "situation": "Explícaselo a un amigo que duerme mal: causas, efectos y algo que se pueda probar.",
+   "points": [
+    "Dos causas distintas",
+    "Una consecuencia de cada una",
+    "Una propuesta concreta"
+   ],
+   "followUp": "What works for you?",
+   "useful": [
+    "en-60-01",
+    "en-60-06",
+    "en-60-08"
+   ],
+   "model": "I think there are several reasons, and they feed each other. The first one is stress. You go to bed with a list of problems in your head, and one worry leads to another. The second one is light. We look at screens until the last minute, and for many people that has an impact on how quickly they fall asleep. When you sleep badly, you drink more coffee the next day, and as a result you sleep even worse. That's partly why it's so hard to stop. What works for me is boring but simple. I leave my phone in the kitchen at ten, and I read a few pages of a really dull book. I've been on the same chapter since March."
+  },
+  {
+   "key": "en-60-s2",
+   "module": "en-60-cause-effect",
+   "prompt": "Describe a small event that changed your life.",
+   "situation": "Cuenta una cadena de hechos: qué pasó, qué provocó y dónde acabaste.",
+   "points": [
+    "El hecho inicial",
+    "La cadena de consecuencias",
+    "Cómo sería tu vida sin aquello"
+   ],
+   "followUp": "Do you believe in luck?",
+   "useful": [
+    "en-60-10",
+    "en-60-05",
+    "en-60-04"
+   ],
+   "model": "It started with a cancelled train. I was going to a wedding, and all the trains stopped due to a storm. I had to wait four hours in the station, so I sat down next to a woman who was reading a book in Italian. I asked her about it, one thing led to another, and she told me that she ran a small language school. I missed the wedding dinner, but I left with a phone number. As a result, I started Italian lessons, and two years later I was working in Milan. If that train had arrived on time, I'd probably still be in my old office. I don't really believe in luck, but I do talk to strangers in stations now."
+  },
+  {
+   "key": "en-61-s1",
+   "module": "en-61-hypothetical",
+   "prompt": "What would you do if you had a whole year off, with your salary paid?",
+   "situation": "Pregunta clásica de sobremesa. No te quedes en «viajar»: concreta.",
+   "points": [
+    "Los primeros tres meses",
+    "Algo que aprenderías",
+    "El riesgo de tener tanto tiempo"
+   ],
+   "followUp": "Would you go back to the same job afterwards?",
+   "useful": [
+    "en-61-01",
+    "en-61-02",
+    "en-61-07"
+   ],
+   "model": "Let's say it starts tomorrow. For the first month I'd do nothing at all. I'd sleep, cook and see the friends I never have time for. Then I'd go to Scotland for three months, rent a small place and speak English every day, because I'd love to feel at home in the language. After that, given the choice, I'd learn how to build furniture. I've wanted to make my own table for years. The danger is obvious, though. Without a plan, I'd probably end up watching series in my pyjamas until December. So I'd need some kind of routine. Would I go back to the same job? Yes, I think I would, but maybe four days a week. I can't imagine living without colleagues to complain with."
+  },
+  {
+   "key": "en-61-s2",
+   "module": "en-61-hypothetical",
+   "prompt": "If you were the mayor of your town, what would you change first?",
+   "situation": "Imagina que te entrevistan en la radio local. Convence con una propuesta realista.",
+   "points": [
+    "Un problema concreto",
+    "Tu propuesta y cuánto costaría",
+    "Qué dirían los que se oponen"
+   ],
+   "followUp": "What would you do if nobody liked it?",
+   "useful": [
+    "en-61-08",
+    "en-61-04",
+    "en-61-06"
+   ],
+   "model": "In an ideal world, I'd build a new hospital, but a mayor has to be realistic. So I'd start with something small: benches and trees. My town is full of older people who don't go out in summer because there's no shade and nowhere to sit. It would make more sense to spend money on that than on another car park. It wouldn't be expensive, and you'd see the results in a year or two. Some shop owners would complain about losing parking spaces, and I'd listen to them. But I'd do it even if it cost me some votes. People walk more when the street is pleasant, and people who walk also buy things. If nobody liked it, well, at least they could sit down and tell me."
+  },
+  {
+   "key": "en-62-s1",
+   "module": "en-62-b1-errors",
+   "prompt": "How long have you been learning English, and how has your English changed?",
+   "situation": "Primera clase con un profesor nuevo. Cuida los tiempos verbales y las preposiciones.",
+   "points": [
+    "Cuánto tiempo llevas",
+    "A qué estás acostumbrado y a qué no",
+    "Qué harías con más tiempo"
+   ],
+   "followUp": "What's the most difficult thing for you?",
+   "useful": [
+    "en-62-02",
+    "en-62-03",
+    "en-62-08"
+   ],
+   "model": "I've been learning English for more than fifteen years, but not all the time. I studied it at school, then I stopped, and I started again three years ago because of work. I'm used to reading emails and reports, so that part is easy. I'm not used to speaking on the phone, especially when there's noise. The most difficult thing depends on the person. With other Europeans I understand almost everything. With people from Glasgow, I just smile. My last teacher suggested that I record myself once a week. It was horrible at first, but it helped. If I had more time, I'd join a conversation group. For now, I talk to myself in the car, and nobody corrects me there."
+  },
+  {
+   "key": "en-62-s2",
+   "module": "en-62-b1-errors",
+   "prompt": "Tell me about the last party or dinner you organised.",
+   "situation": "Habla con naturalidad, pero vigila los errores típicos: party, for to, didn't.",
+   "points": [
+    "Para qué era",
+    "Qué hiciste para prepararlo",
+    "Algo que no salió como querías"
+   ],
+   "followUp": "Who would you invite if you did it again?",
+   "useful": [
+    "en-62-10",
+    "en-62-05",
+    "en-62-07"
+   ],
+   "model": "In June I had a party to celebrate my new flat. I invited fifteen people and twenty-six came, so some of them were friends of friends. I didn't know anybody in the building yet, so I put a note in the lift to warn the neighbours, and three of them came up too. I spent the whole morning cooking, and I went out twice to buy more ice. Everything went well until eleven, when the lights went off. Nobody knew where the switch was, not even me. We finished the evening with candles, and it was much nicer like that. Next time I'd invite the same people, but I'd ask each of them to bring a chair."
+  },
+  {
+   "key": "en-63-s1",
+   "module": "en-63-precise-words",
+   "prompt": "Describe the best and the worst meal you've ever had.",
+   "situation": "Prohibido usar «very». Busca la palabra exacta.",
+   "points": [
+    "Dónde y con quién",
+    "Cómo te sentiste, con un adjetivo fuerte",
+    "Por qué lo recuerdas"
+   ],
+   "followUp": "Is it the food or the company that matters?",
+   "useful": [
+    "en-63-01",
+    "en-63-05",
+    "en-63-04"
+   ],
+   "model": "The best one was also the simplest. We'd been walking in the mountains for nine hours, it was freezing, and we were exhausted. We found a tiny hut where an old man gave us lentil soup and bread. I've never eaten anything so delicious. The worst one was in an expensive restaurant, for my birthday. The waiter was furious with the kitchen, the fish was still frozen in the middle, and nobody at the table wanted to say anything. There was a long, awkward silence. Then my father asked, in a serious voice, if the fish was still swimming. It wasn't a great joke, but at that moment it was hilarious. So yes, it's the company that matters. But the soup helped."
+  },
+  {
+   "key": "en-63-s2",
+   "module": "en-63-precise-words",
+   "prompt": "Tell me about a project or hobby that was worth the effort.",
+   "situation": "Alguien duda si empezar algo parecido. Cuéntale la verdad, con matices.",
+   "points": [
+    "Qué era y por qué empezaste",
+    "La parte más dura",
+    "El resultado, sin «very good»"
+   ],
+   "followUp": "What would you say to someone who wants to give up?",
+   "useful": [
+    "en-63-10",
+    "en-63-06",
+    "en-63-08"
+   ],
+   "model": "Two years ago I decided to run a half marathon, and I hated running. The plan looked quite straightforward: three days a week, a bit more every month. The first weeks were awful. I was slow, I was tired, and children on bikes laughed at me. What was crucial for me was finding a partner. When it was raining, I didn't want to go, but I knew that Marta was waiting at the corner. We finished the race in two hours and twenty minutes, and I was thrilled. I know that isn't fast. But it was completely worthwhile, because I proved something to myself. If you want to give up, don't decide on a bad day. Wait for a good one, and then think about it."
+  },
+  {
+   "key": "en-64-s1",
+   "module": "en-64-conversation-phrasals",
+   "prompt": "Tell me about a friendship that ended or almost ended.",
+   "situation": "Charla con alguien de confianza. Usa verbos con partícula, no los latinos.",
+   "points": [
+    "Cómo os conocisteis",
+    "Qué pasó",
+    "Cómo está la cosa ahora"
+   ],
+   "followUp": "Should you always try to fix a friendship?",
+   "useful": [
+    "en-64-02",
+    "en-64-07",
+    "en-64-08"
+   ],
+   "model": "Javi and I met at university and shared a flat for three years. I put up with his music, and he put up with my cooking. Then we fell out over something stupid. He borrowed my car, had a small accident and didn't tell me. I found out from the police. We didn't speak for almost a year. In the end, he turned up at my door with a cake shaped like a car, to make up for it. I tried to stay angry, but it was impossible. We ended up talking until four in the morning. Now we live in different cities, but we catch up every month. I don't think you can always fix a friendship, but it's worth trying once."
+  },
+  {
+   "key": "en-64-s2",
+   "module": "en-64-conversation-phrasals",
+   "prompt": "Has anyone ever talked you into doing something you didn't want to do?",
+   "situation": "Anécdota breve y ligera, para una cena.",
+   "points": [
+    "Quién te convenció y cómo",
+    "Qué esperabas",
+    "Cómo resultó al final"
+   ],
+   "followUp": "Are you easy to persuade?",
+   "useful": [
+    "en-64-06",
+    "en-64-05",
+    "en-64-04"
+   ],
+   "model": "My sister talked me into joining a choir. I'd said for years that I wanted to sing, but I'd never got round to it, and she was tired of hearing it. So one Tuesday she drove me there and locked the car. I expected a room full of professional singers looking at me. It turned out to be twelve ordinary people and a box of biscuits. I was terrible, but so was the man next to me, and we became friends. We gave a small concert at Christmas, and my mother cried. I'm not sure if that was good or bad. I'm quite easy to persuade, I admit, but only by people who drive me there in their own car."
+  },
+  {
+   "key": "en-65-s1",
+   "module": "en-65-collocations-3",
+   "prompt": "How do you balance work, family and time for yourself?",
+   "situation": "Te lo preguntan en una entrevista para un pódcast.",
+   "points": [
+    "Qué das por sentado",
+    "Un truco que te funcione",
+    "Algo que aún no has resuelto"
+   ],
+   "followUp": "What would you tell your younger self?",
+   "useful": [
+    "en-65-09",
+    "en-65-01",
+    "en-65-07"
+   ],
+   "model": "I'm not sure that I do, but I try. It's hard to strike a balance when your office is in your pocket. For a long time I took my health for granted. I slept badly, I ate in front of the computer, and I thought that was normal. Now I have one rule: no phone at dinner. It sounds small, but it changed our evenings. I also keep two hours on Saturday for painting, and I completely lose track of time. What I haven't solved yet is my parents. I should visit them more, and I always have an excuse. I'd tell my younger self to make the most of free afternoons. Bear in mind that they disappear quite quickly."
+  },
+  {
+   "key": "en-65-s2",
+   "module": "en-65-collocations-3",
+   "prompt": "Tell me about a time you judged someone too quickly.",
+   "situation": "Una historia con lección, contada sin sermón.",
+   "points": [
+    "Tu primera impresión",
+    "Qué descubriste después",
+    "Qué haces ahora de otra manera"
+   ],
+   "followUp": "Has anyone judged you like that?",
+   "useful": [
+    "en-65-10",
+    "en-65-05",
+    "en-65-06"
+   ],
+   "model": "When I started my last job, there was a man in the team who never said good morning. He came in, put his headphones on and worked. I decided that he was rude, and I told other people so. A month later I made a big mistake in a report, and it came as a surprise when he stayed until nine to help me fix it. He told me that he was almost deaf in one ear, and he often didn't hear people. I felt awful. I took responsibility for what I'd said, and I apologised to him. He just laughed. Since then I've tried not to jump to conclusions. When somebody seems rude, I ask myself what I don't know."
+  },
+  {
+   "key": "en-66-s1",
+   "module": "en-66-longer-sentences",
+   "prompt": "Describe your favourite room, linking your ideas.",
+   "situation": "Evita las frases de cinco palabras: une cada idea con la siguiente.",
+   "points": [
+    "Usa «which» para comentar",
+    "Usa «despite» o «as well as»",
+    "Explica por qué te gusta"
+   ],
+   "followUp": "What would you change about it?",
+   "useful": [
+    "en-66-01",
+    "en-66-06",
+    "en-66-10"
+   ],
+   "model": "My favourite room is the kitchen, which is strange, because I'm not a great cook. What I like about it is the light. It has a big window that looks onto a garden, and in the morning the sun comes in while I'm making coffee. Despite its size, everyone ends up there at parties, standing around the table I bought from a neighbour whose son was moving abroad. As well as cooking there, I do most of my work at that table, listening to the radio. The reason why I love it so much is that it never feels empty. If I could change one thing, it would be the floor, which is freezing in winter."
+  },
+  {
+   "key": "en-66-s2",
+   "module": "en-66-longer-sentences",
+   "prompt": "Tell the story of how you got your current job or home.",
+   "situation": "Una sola historia, con frases que enlacen causa, tiempo y opinión.",
+   "points": [
+    "Cómo empezó todo",
+    "El momento decisivo",
+    "Una valoración final"
+   ],
+   "followUp": "What nearly stopped you?",
+   "useful": [
+    "en-66-09",
+    "en-66-07",
+    "en-66-03"
+   ],
+   "model": "Five years ago I was living in a flat with no heating, which was fine until December. A colleague I had lunch with every day told me about a house her aunt wanted to rent out. It was old and far from the centre, not to mention full of furniture that nobody wanted. But it had a garden, and I'd always wanted one, which is why I went to see it that same evening. The aunt was a woman of eighty who only asked me one question: did I like cats? I said yes, not knowing that there were four of them. The money nearly stopped me, but she lowered the price. It's the best house I've ever lived in, despite the cats."
+  },
+  {
+   "key": "en-67-s1",
+   "module": "en-67-meetings",
+   "prompt": "Your team wants to change a tool everyone uses. Give your view in the meeting.",
+   "situation": "Reunión en inglés, seis personas. Entra, aporta y pide un siguiente paso.",
+   "points": [
+    "Entra y apóyate en lo dicho",
+    "Una preocupación y una propuesta",
+    "Cierra con una acción"
+   ],
+   "followUp": "What if your manager disagrees?",
+   "useful": [
+    "en-67-01",
+    "en-67-02",
+    "en-67-07"
+   ],
+   "model": "Can I jump in here? I agree that the current tool is slow, and we all complain about it. Just to build on that, I think the real problem isn't the tool, it's that each team uses it in a different way. If we change it without agreeing on the basics, we'll have the same problem in six months, only more expensive. I'm not against the change. What I'd suggest is a small test: one team, four weeks, and then we compare. We're already a bit behind schedule on two projects, so I wouldn't start before March. The bottom line is that we need clear rules first. So, what's the next step? I'm happy to write a first draft and share it by Friday."
+  },
+  {
+   "key": "en-67-s2",
+   "module": "en-67-meetings",
+   "prompt": "Give a one-minute update on something you're working on.",
+   "situation": "Tu turno en la reunión semanal. Breve, claro y con un aviso de lo que falta.",
+   "points": [
+    "Qué está hecho",
+    "Qué va con retraso y por qué",
+    "Qué necesitas de los demás"
+   ],
+   "followUp": "Can we still make the original date?",
+   "useful": [
+    "en-67-09",
+    "en-67-08",
+    "en-67-10"
+   ],
+   "model": "OK, a quick update from me. The design is finished, and the client approved it on Monday, so that's good news. The part that's behind schedule is the translation. One of our translators has been ill, and we've lost about a week. I've found another person who can start tomorrow, so I think we can recover some of that time. Somebody asked me where we stand with the budget. We've spent roughly half of it, which is what we expected. There was also a question about the licences, and I don't have the answer yet, but I'll look into it today. What I need from you is one thing: please check your section by Thursday. If we all do that, we can still make the original date."
+  },
+  {
+   "key": "en-68-s1",
+   "module": "en-68-complaints",
+   "prompt": "Your hotel room is noisy and nothing like the photos. Talk to reception.",
+   "situation": "Son las once de la noche. Quieres otra habitación, no una pelea.",
+   "points": [
+    "Describe el problema con hechos",
+    "Di qué te prometieron",
+    "Pide una solución concreta"
+   ],
+   "followUp": "What would you say if the hotel were full?",
+   "useful": [
+    "en-68-01",
+    "en-68-03",
+    "en-68-04"
+   ],
+   "model": "Good evening. I'm in room 214, and I'm afraid there seems to be a problem with it. It's right above the bar, and the music is so loud that I can't hear the television. When I booked, I was told that it was a quiet room with a view of the garden. What I can see is a car park. I know it isn't your fault, and I appreciate your help, but I have to get up at six tomorrow. Is there anything you can do? I'd be happy with a smaller room if it's on a different floor. If the hotel is full, I'd like to move first thing tomorrow, and I think it would be fair not to pay the full price for tonight."
+  },
+  {
+   "key": "en-68-s2",
+   "module": "en-68-complaints",
+   "prompt": "You've received the wrong product twice. Call customer service.",
+   "situation": "Tercera llamada. Firme, educado y sin perder el hilo.",
+   "points": [
+    "Resume lo que ha pasado",
+    "Rechaza una solución que no te sirve",
+    "Consigue un compromiso con fecha"
+   ],
+   "followUp": "How would you end the call?",
+   "useful": [
+    "en-68-10",
+    "en-68-07",
+    "en-68-08"
+   ],
+   "model": "Hello, I'm calling about an order I made three weeks ago. I ordered a black desk lamp, and you sent me a white one. I returned it, and yesterday I got another white one. I've already called twice, and it keeps happening. I understand that mistakes happen, and you've been very polite, but a discount on my next order is not good enough. I don't want another order. I want this one. Could you please check that you have the black one in stock and sort this out today? If you don't have it, I'd rather get my money back. OK, so you'll send it tomorrow and I'll have it by Friday. Could you confirm that by email, please? And may I have your name? Thank you, that's very kind."
+  },
+  {
+   "key": "en-69-s1",
+   "module": "en-69-explaining-work",
+   "prompt": "Explain what you do for a living to someone from a completely different field.",
+   "situation": "Cena con desconocidos. Nada de siglas ni de jerga.",
+   "points": [
+    "Una frase que entienda cualquiera",
+    "Un ejemplo de esta semana",
+    "Lo mejor y lo peor"
+   ],
+   "followUp": "How did you learn to do it?",
+   "useful": [
+    "en-69-01",
+    "en-69-07",
+    "en-69-03"
+   ],
+   "model": "I work for a company that manages water. Basically, what we do is make sure that clean water gets to your kitchen and dirty water goes somewhere else. I'm in charge of a small team that looks for leaks. In plain English, we listen to pipes. This week, for example, we found a leak under a school, and it had been losing water for months. The best part of the job is that feeling, when you find something nobody could see. The worst part is the phone ringing at three in the morning. I learnt most of it from an older colleague, step by step, walking around the city with him. He could hear a problem before the machine did."
+  },
+  {
+   "key": "en-69-s2",
+   "module": "en-69-explaining-work",
+   "prompt": "Explain how something works, step by step.",
+   "situation": "Elige algo que domines: una receta, un deporte, un trámite, una máquina.",
+   "points": [
+    "La idea general primero",
+    "Tres pasos enlazados",
+    "El error que comete todo el mundo"
+   ],
+   "followUp": "What's the most common question people ask you?",
+   "useful": [
+    "en-69-04",
+    "en-69-06",
+    "en-69-05"
+   ],
+   "model": "I'll explain how to make bread, because everybody thinks it's difficult and it isn't. The idea behind it is simple: flour, water, salt and time. The way it works is that you do very little, and then you wait. First, you mix everything in a bowl with a tiny bit of yeast. Once that's done, you cover it and forget about it until the next day. In the morning, you fold it a few times, leave it for another hour and put it in a hot oven, inside a pot with a lid. The mistake everyone makes is cutting it too soon. You have to let it cool down, and the smell makes that really hard. People always ask me if they need a machine. You don't. You need patience."
+  },
+  {
+   "key": "en-70-s1",
+   "module": "en-70-networking",
+   "prompt": "Introduce yourself at an event and keep a conversation going with a stranger.",
+   "situation": "Pausa del café en un congreso. Interpreta tu parte y deja huecos para el otro.",
+   "points": [
+    "Rompe el hielo",
+    "Haz dos preguntas abiertas",
+    "Encuentra algo en común"
+   ],
+   "followUp": "What would you say if the other person only answered yes or no?",
+   "useful": [
+    "en-70-01",
+    "en-70-02",
+    "en-70-04"
+   ],
+   "model": "Hi, is this coffee any good, or should I be careful? I'm Alex, by the way. I work for a small publishing company in Valencia. So, what brings you here? Oh, really? You translate cookbooks? How did you get into that? I love that kind of story, because nobody plans it. I studied biology, and now I spend my days correcting commas. It sounds like we have a lot in common, then. What did you think of the first talk? I liked the beginning, but I got a bit lost with all the graphs. Are you staying for the round table this afternoon? A couple of us are going for lunch before that, just around the corner. Would you be up for joining us?"
+  },
+  {
+   "key": "en-70-s2",
+   "module": "en-70-networking",
+   "prompt": "End a conversation politely and leave the door open.",
+   "situation": "La charla ha ido bien, pero tienes que irte. Despídete sin que parezca una excusa.",
+   "points": [
+    "Señala que te vas con tacto",
+    "Recuerda algo de lo que habéis hablado",
+    "Propón algo concreto"
+   ],
+   "followUp": "What would you write in the message the next day?",
+   "useful": [
+    "en-70-08",
+    "en-70-09",
+    "en-70-10"
+   ],
+   "model": "Well, it's been really nice talking to you, but I should let you go, because I'm sure you want to see more people before lunch. I loved what you said about teaching adults. I'm going to steal that idea about using songs, if you don't mind. Listen, I'm in London again in March. Would you be up for a coffee then? I'd like to hear how the new course goes. Let me give you my card, or better, I'll send you a message right now, so you have my number. There you go. And I'll send you the name of that book as well, before I forget. Let's keep in touch. Enjoy the rest of the day, and good luck with your talk!"
+  },
+  {
+   "key": "en-71-s1",
+   "module": "en-71-favours",
+   "prompt": "Ask a neighbour to look after your flat while you are away.",
+   "situation": "Te vas diez días y solo conoces a esta vecina de saludarla en la escalera.",
+   "points": [
+    "Explica cuándo te vas y por qué",
+    "Pide dos cosas concretas",
+    "Ofrécele algo a cambio"
+   ],
+   "followUp": "What will you do if she says no?",
+   "useful": [
+    "en-71-02",
+    "en-71-03",
+    "en-71-09"
+   ],
+   "model": "Hi, Marta, have you got a minute? I'm going to Scotland on Friday for ten days, because my sister is getting married there. I was wondering if you could keep an eye on the flat, if it's not too much trouble. There are really only two things. The first is the plants: they need some water every three or four days. The second is the post, because my letterbox is tiny and it fills up quickly. I'll leave you a key and my phone number, of course. And if you ever need someone to feed your cat, just ask me. I'm at home most weekends. Thank you so much, really, I owe you one. I'll bring you something nice from Edinburgh."
+  },
+  {
+   "key": "en-71-s2",
+   "module": "en-71-favours",
+   "prompt": "A friend asks you to help them move house this weekend. Say no nicely.",
+   "situation": "Es un buen amigo, pero ya tienes planes y además te duele la espalda.",
+   "points": [
+    "Muestra que te gustaría ayudar",
+    "Da un motivo sin inventar una novela",
+    "Ofrece otra forma de ayudar"
+   ],
+   "followUp": "How do you feel when you say no to a friend?",
+   "useful": [
+    "en-71-05",
+    "en-71-08"
+   ],
+   "model": "Oh, this weekend? I'd love to, but I've promised my parents I'll visit them, and I haven't seen them for two months. To be honest, I also have a lot on at work right now, and my back isn't great, so I wouldn't be very useful with a sofa. But listen, I don't want to leave you alone with this. I can lend you my car on Saturday, because I'm taking the train. And I could come on Monday evening and help you unpack the kitchen. I'm actually good at that. Have you asked Dani? He's strong and he loves pizza, so it shouldn't be hard to convince him. Let me know about the car, OK?"
+  },
+  {
+   "key": "en-72-s1",
+   "module": "en-72-misunderstandings",
+   "prompt": "Your message sounded rude and your friend is upset. Sort it out.",
+   "situation": "Escribiste «do what you want» y tu amiga lo leyó como un enfado. La llamas.",
+   "points": [
+    "Explica qué querías decir",
+    "Discúlpate",
+    "Acuerda cómo evitarlo la próxima vez"
+   ],
+   "followUp": "Is it better to call or to write in these situations?",
+   "useful": [
+    "en-72-01",
+    "en-72-08",
+    "en-72-09"
+   ],
+   "model": "Hi, it's me. I'm calling because I think my message sounded terrible, and I want to clear it up before it gets worse. You asked me about the restaurant, and I wrote \"do what you want\". That's not what I meant, I promise. I meant that I like both places and you can choose. I was on the bus, writing with one hand, and I didn't read it again. When I saw your answer, I realised how cold it looked. I'm really sorry, I didn't mean to upset you. Next time, if it's something important, I'll just call you. And if one of my messages ever sounds strange, please ask me first. So, shall we go to the Italian one?"
+  },
+  {
+   "key": "en-72-s2",
+   "module": "en-72-misunderstandings",
+   "prompt": "Tell us about a funny or awkward misunderstanding you have had.",
+   "situation": "Estáis contando meteduras de pata en una comida. Te toca.",
+   "points": [
+    "Di dónde estabas y con quién",
+    "Explica qué entendió cada uno",
+    "Cuenta cómo se aclaró"
+   ],
+   "followUp": "Do you usually notice misunderstandings quickly?",
+   "useful": [
+    "en-72-07",
+    "en-72-05",
+    "en-72-06"
+   ],
+   "model": "A few years ago I was staying with a family in Bristol, and one evening the father asked me if I liked \"tea\". I said no, never, only coffee. He looked worried and asked if I was sure, because it was nearly ready. I said I was sure. So everybody sat down to eat, and there was no plate for me! For five minutes we were talking at cross purposes. In that house, \"tea\" was dinner, not the drink. At first I thought I must have misheard. Then the mother understood that I'd mixed up the two things and she started laughing. They gave me an enormous plate of pasta. Now I always say yes to tea, just in case."
+  },
+  {
+   "key": "en-73-s1",
+   "module": "en-73-short-replies",
+   "prompt": "A colleague makes small talk in the lift. Keep the conversation going.",
+   "situation": "Te habla del frío, del café y del fin de semana. Contesta corto, pero devuelve siempre algo.",
+   "points": [
+    "Muéstrate de acuerdo con algo",
+    "Contesta que no sin cortar la charla",
+    "Haz una pregunta de vuelta"
+   ],
+   "followUp": "What do you usually talk about with people you don't know well?",
+   "useful": [
+    "en-73-10",
+    "en-73-02",
+    "en-73-09"
+   ],
+   "model": "It's cold today? You can say that again! I came by bike this morning and I still can't feel my hands. Has the coffee machine been fixed? Not that I know of. I tried it at nine and it only gave me hot water. There's a nice little place across the street, though, and it's not expensive. My weekend? Quiet, but good. I went walking in the hills with my brother. We do it now and then, when we both have a free Sunday. We got lost, as usual, and ended up eating in a village I'd never heard of. How about you? Did you go to that concert in the end? I remember you were trying to get tickets."
+  },
+  {
+   "key": "en-73-s2",
+   "module": "en-73-short-replies",
+   "prompt": "Plan an evening out with a friend who can't decide anything.",
+   "situation": "Tu amigo contesta a todo «no sé». Dale opciones, cede en algo y cierra el plan.",
+   "points": [
+    "Ofrece dos opciones",
+    "Acepta una pega de tu amigo",
+    "Cierra hora y sitio"
+   ],
+   "followUp": "Are you good at making decisions?",
+   "useful": [
+    "en-73-05",
+    "en-73-07",
+    "en-73-08"
+   ],
+   "model": "OK, so what do you feel like doing tonight? We could see that new comedy or just go for dinner, it's up to you. You're too tired for a film? Fair enough, you've had a long week. Dinner, then. There's a Lebanese place near the market, and there's also the old pizzeria we used to go to. I'm easy, honestly, I like both. Still no idea? All right, I'll choose, or we'll be here until midnight. Let's go to the Lebanese place, because the pizzeria is always noisy on Fridays and I want to hear about your trip. I'll book a table for half past eight. If you change your mind before six, tell me. After six, it's too late!"
+  },
+  {
+   "key": "en-74-s1",
+   "module": "en-74-telling-news",
+   "prompt": "Tell a friend a surprising piece of news about someone you both know.",
+   "situation": "Os encontráis en la calle y acabas de enterarte. Cuéntalo con ganas, sin afirmar lo que no sabes.",
+   "points": [
+    "Crea expectación",
+    "Di cómo te has enterado",
+    "Separa lo seguro de lo que solo has oído"
+   ],
+   "followUp": "How would you react if the news was about you?",
+   "useful": [
+    "en-74-02",
+    "en-74-03",
+    "en-74-08"
+   ],
+   "model": "Guess what! Do you remember Pablo, from the football team? The one who worked in a bank? Well, he's left his job and he's moving to Norway. I heard it from a friend who still plays with him, so that part is definitely true. Apparently, he met someone there last summer, and she runs a small hotel by the sea. He's going to help her with it. Some people even say he sold his flat in a week, but I don't know if that's right. I can't imagine him in the snow, can you? He used to wear a scarf in September! I'm going to write to him tonight and ask him everything."
+  },
+  {
+   "key": "en-74-s2",
+   "module": "en-74-telling-news",
+   "prompt": "Tell the story of a conversation you remember well.",
+   "situation": "Alguien te dijo algo inesperado. Cuéntalo como si lo estuvieras viviendo.",
+   "points": [
+    "Di quién habló contigo y dónde",
+    "Reproduce dos o tres frases",
+    "Explica qué pensaste después"
+   ],
+   "followUp": "Would you answer in the same way today?",
+   "useful": [
+    "en-74-05",
+    "en-74-06"
+   ],
+   "model": "Last month I was sitting on a train, reading, and an old man sat down next to me. He looked at my book and he was like, \"Is it any good?\" I told him it was a bit slow. And he said, \"Then why are you still reading it?\" I didn't know what to say. I told him that I always finish my books. He laughed and said that he used to do the same, until he turned seventy. Then he told me a rule: read fifty pages, and if you don't care, close it. When he got off, I closed the book. I've left three books since then, and I read much more than before. I never asked his name."
+  },
+  {
+   "key": "en-75-s1",
+   "module": "en-75-wellbeing",
+   "prompt": "A close friend asks how you are really doing. Tell them.",
+   "situation": "Llevas unas semanas cargadas. Puedes contar algo real o inventarlo.",
+   "points": [
+    "Di qué te está costando",
+    "Cuenta qué te ayuda",
+    "Agradece que te pregunten"
+   ],
+   "followUp": "What do your friends do when they feel stressed?",
+   "useful": [
+    "en-75-06",
+    "en-75-05",
+    "en-75-02"
+   ],
+   "model": "Do you want the short answer or the real one? The real one is that I have a lot on my plate at the moment. We're two people short at work, and my mother has had an operation, so I drive to her house nearly every evening. She's fine, but I'm tired. Last Tuesday I felt completely overwhelmed and I couldn't even decide what to cook. I'm doing a few things about it, though. I've started swimming again, just twice a week, and it really helps me take my mind off things. And I've told my boss that I can't stay late this month. He was nice about it, actually. Thanks for asking properly. Most people just want to hear \"fine\"."
+  },
+  {
+   "key": "en-75-s2",
+   "module": "en-75-wellbeing",
+   "prompt": "What do you do to relax after a hard day?",
+   "situation": "Te lo preguntan en una charla sobre rutinas. Explica qué te funciona y qué no.",
+   "points": [
+    "Describe un día duro típico",
+    "Cuenta tu rutina paso a paso",
+    "Di algo que has probado y no funciona"
+   ],
+   "followUp": "Is it easy for you to switch your phone off?",
+   "useful": [
+    "en-75-04",
+    "en-75-09",
+    "en-75-01"
+   ],
+   "model": "A hard day for me is one with too many meetings. At the end of the month we're under a lot of pressure, because all the numbers have to be ready, and I come home with my head still full. When it's been one of those days, I don't talk much for the first half hour, and my family knows it. First I have a shower, then I cook something easy with some music on. Cooking is how I wind down, because you can't look at a screen with wet hands. After dinner I go for a short walk. What doesn't work for me is television. I sit there for two hours, and then I can't sleep. So I try to keep it for the weekend."
+  },
+  {
+   "key": "en-76-s1",
+   "module": "en-76-changing-plans",
+   "prompt": "Call a friend to cancel dinner tonight and suggest another day.",
+   "situation": "Quedan dos horas para la cena y no puedes ir. La mesa está reservada a tu nombre.",
+   "points": [
+    "Discúlpate y explica por qué",
+    "Resuelve lo de la reserva",
+    "Propón otro día y otra hora"
+   ],
+   "followUp": "How do you feel when people cancel at the last minute?",
+   "useful": [
+    "en-76-04",
+    "en-76-07",
+    "en-76-02"
+   ],
+   "model": "Hi, Laura, I'm really sorry to do this at such short notice, but I can't come tonight. Something's come up at work: a client has moved a presentation to tomorrow at nine, and nothing is ready. I'll be here until ten at least. I feel terrible, because I know you've been looking forward to it. I've already called the restaurant, and they can keep the table for you if you want to go with somebody else. If not, they'll cancel it without any problem. Can we try again next week? I'm free on Wednesday and Thursday. Does seven work for you, or is that too early? This time dinner is on me, and I'll switch my phone off. I promise."
+  },
+  {
+   "key": "en-76-s2",
+   "module": "en-76-changing-plans",
+   "prompt": "Organise a weekend away with a group of friends who are all busy.",
+   "situation": "Sois cinco y nadie contesta. Deja un mensaje de voz al grupo con un plan claro.",
+   "points": [
+    "Propón dos fechas",
+    "Reparte dos o tres tareas",
+    "Pon un límite para contestar"
+   ],
+   "followUp": "Who organises things in your group of friends?",
+   "useful": [
+    "en-76-09",
+    "en-76-10"
+   ],
+   "model": "Hi, everyone. We've been talking about this weekend away since January, so let's finally do it. I've found a house near the lake with five beds, and it's free on two weekends: the sixth and the twentieth of May. I prefer the twentieth, because the weather should be better, so let's pencil it in, and tell me if it's impossible for you. I need an answer from everybody by Sunday, because the owner won't wait any longer. Tom, could you check the trains? And Eva, you're the best at food, so can you make a list? I'm going to call the owner about the price, and I'll let you know by tonight. If you don't answer, you're sleeping on the sofa!"
+  },
+  {
+   "key": "en-77-s1",
+   "module": "en-77-advice",
+   "prompt": "A friend wants to leave a safe job to start a business. What would you tell them?",
+   "situation": "Te pide tu opinión sincera en un café. Aconseja sin decidir por él.",
+   "points": [
+    "Pregunta algo antes de aconsejar",
+    "Da dos consejos concretos",
+    "Advierte de un riesgo"
+   ],
+   "followUp": "Have you ever followed advice that was wrong for you?",
+   "useful": [
+    "en-77-01",
+    "en-77-03",
+    "en-77-05"
+   ],
+   "model": "First of all, I think it's a great idea, and I can see how excited you are. But let me ask you something: how many months could you live without a salary? If the answer is two, I'd wait. Have you thought about starting at weekends, while you still have your job? You could find your first three or four clients that way. If I were in your shoes, I'd also talk to someone who has done it before, not only to friends, because friends always say yes. And it wouldn't hurt to write down your costs, all of them, even the boring ones. The biggest risk, in my opinion, isn't losing money. It's working alone all day, because you love being with people. Think about that too."
+  },
+  {
+   "key": "en-77-s2",
+   "module": "en-77-advice",
+   "prompt": "Give advice to someone who has just moved to your town.",
+   "situation": "Un compañero nuevo acaba de llegar y no conoce a nadie.",
+   "points": [
+    "Recomienda dónde vivir o moverse",
+    "Di un error que debe evitar",
+    "Cuenta qué te ayudó a ti"
+   ],
+   "followUp": "What would you miss most if you moved to another city?",
+   "useful": [
+    "en-77-02",
+    "en-77-06",
+    "en-77-07"
+   ],
+   "model": "Welcome! You're going to like it here, but the first weeks can be confusing. For the flat, you might want to look on the east side of the river. It's a bit cheaper, and the tram gets you to the office in fifteen minutes. Whatever you do, don't bring your car into the centre. There's nowhere to park, and I got two tickets in my first week. The hardest thing is meeting people, because everybody seems to have their own group already. What worked for me was joining a running club. I'm a terrible runner, but after training we always went for a drink, and that's how I made my first friends. And if you need help with paperwork, just ask me."
+  },
+  {
+   "key": "en-78-s1",
+   "module": "en-78-society",
+   "prompt": "What is the biggest problem for young people in your country today?",
+   "situation": "Sale en una cena con gente de varios países. Explícalo a quien no vive allí.",
+   "points": [
+    "Elige un solo problema",
+    "Da un ejemplo de alguien concreto",
+    "Di qué se podría hacer"
+   ],
+   "followUp": "Is it the same in other countries, do you think?",
+   "useful": [
+    "en-78-03",
+    "en-78-09",
+    "en-78-01"
+   ],
+   "model": "For me, it's housing. It has been a growing concern for years, and now everybody talks about it. My niece is twenty-nine, she's a nurse with a permanent job, and she still shares a flat with three people. The cost of living has gone up, but her salary has hardly changed, so half of it goes on rent. Some people say that young people should just move to a village. It's not as simple as that, because the hospital is in the city and there's no train at six in the morning. I think we need more homes to rent at a normal price, and better transport, so that living further away is a real option. It won't be quick, but we have to start somewhere."
+  },
+  {
+   "key": "en-78-s2",
+   "module": "en-78-society",
+   "prompt": "Can one person really do anything about climate change?",
+   "situation": "Un amigo dice que reciclar no sirve de nada. Contesta con calma.",
+   "points": [
+    "Reconoce lo que tiene de cierto",
+    "Da tu opinión con un ejemplo",
+    "Termina con una pregunta para él"
+   ],
+   "followUp": "What would be the hardest habit for you to change?",
+   "useful": [
+    "en-78-08",
+    "en-78-06",
+    "en-78-04"
+   ],
+   "model": "I see your point. If I stop using plastic bags, the planet won't notice. Governments and big companies have to tackle the problem, and nobody else can do that part for them. But I don't think the answer is to do nothing. In my building, one woman asked for solar panels, and everybody laughed at her. Three years later we have them, and the building next door is putting them in too. So one person can make a difference, if other people see it. These days, more and more people go to work by bike in my town, and that started with a small group as well. I'm not perfect: I still love flying somewhere warm in winter. What about you? What would you be ready to change?"
+  },
+  {
+   "key": "en-79-s1",
+   "module": "en-79-phrasals-5",
+   "prompt": "Talk about a friendship that has changed over the years.",
+   "situation": "Os preguntan por un amigo de la infancia o de la universidad.",
+   "points": [
+    "Cuenta cómo os conocisteis",
+    "Explica qué cambió",
+    "Di cómo es ahora"
+   ],
+   "followUp": "Is it harder to make friends as an adult?",
+   "useful": [
+    "en-79-05",
+    "en-79-06",
+    "en-79-02"
+   ],
+   "model": "I met Clara on my first day at university. We were both lost, looking for the same classroom, and we hit it off immediately. For four years we did everything together: we studied, we travelled, we even worked in the same bar. Then she moved to Berlin, and I stayed here. Nothing bad happened, we just grew apart. We called each other every week, then every month, and then only on birthdays. Two years ago I was going through a difficult time after my father died, and she suddenly appeared at my door with a suitcase. She stayed for five days. We don't talk very often even now, but I know she's there. I think that's a different kind of friendship, not a worse one."
+  },
+  {
+   "key": "en-79-s2",
+   "module": "en-79-phrasals-5",
+   "prompt": "Describe a habit you have tried to change.",
+   "situation": "Una compañera quiere dejar de mirar tanto el móvil y te pregunta por tu experiencia.",
+   "points": [
+    "Di qué querías cambiar y por qué",
+    "Cuenta qué hiciste",
+    "Reconoce qué salió mal"
+   ],
+   "followUp": "What advice would you give to someone with the same habit?",
+   "useful": [
+    "en-79-03",
+    "en-79-10",
+    "en-79-01"
+   ],
+   "model": "Last year I decided to cut down on coffee. I was drinking six cups a day and sleeping really badly. My plan was simple: two cups, both before noon. For the first week I had a terrible headache and I wasn't very nice to my colleagues. The second week was easier. The hardest part was the afternoon, because everybody goes to the machine together, and I missed the conversation more than the coffee. So I started going with them and having tea. Did I stick to the plan? Mostly. At weekends I sometimes have a third cup and tell myself that I can get away with it. But I sleep much better now, and I've saved some money too. My advice is to change one thing at a time."
+  },
+  {
+   "key": "en-80-s1",
+   "module": "en-80-collocations-4",
+   "prompt": "Tell us about something that was difficult to learn.",
+   "situation": "Puede ser conducir, un deporte, un instrumento o un programa del trabajo.",
+   "points": [
+    "Di por qué querías aprenderlo",
+    "Explica qué era lo más difícil",
+    "Cuenta cuándo mejoraste"
+   ],
+   "followUp": "What would you like to learn next?",
+   "useful": [
+    "en-80-02",
+    "en-80-07",
+    "en-80-01"
+   ],
+   "model": "I learnt to drive when I was thirty-four, which is quite late. I'd never needed a car in the city, but then I got a job in a small town with no buses. I thought it would be easy, because everybody does it. It wasn't. The worst thing was parking on a hill. My first teacher lost patience with me every day, and that made me even more nervous. So I changed to another one, a very calm woman, and I made an effort to practise with my sister on Sundays. After about twenty lessons I finally got the hang of it. I failed the test once and passed the second time. I'm still not a great driver, but now I actually enjoy it, especially at night."
+  },
+  {
+   "key": "en-80-s2",
+   "module": "en-80-collocations-4",
+   "prompt": "Should children have a say in family decisions?",
+   "situation": "Lo habláis varios padres y tíos mientras los niños juegan.",
+   "points": [
+    "Di en qué decisiones sí y en cuáles no",
+    "Cuenta algo de tu familia",
+    "Responde a quien piensa lo contrario"
+   ],
+   "followUp": "Did your parents ask for your opinion when you were a child?",
+   "useful": [
+    "en-80-06",
+    "en-80-03",
+    "en-80-05"
+   ],
+   "model": "I think it depends on the decision. Children should have a say in things that change their daily life, like their room, their hobbies or what we do on holiday. When I was ten, my parents asked us where we wanted to go in summer. We chose a campsite, and it rained for a week, but nobody complained, because it was our idea! I wouldn't ask a child about money, though, or about changing jobs. That's too heavy for them. Some people say that children just need clear rules. Of course they do, but you can have rules and still keep an open mind. If we listen to them, we set an example, and maybe they'll listen to us when they're fifteen. Well, I can dream."
+  },
+  {
+   "key": "en-81-s1",
+   "module": "en-81-b1-errors-2",
+   "prompt": "Talk about your job or your studies and what you would change.",
+   "situation": "Te lo pregunta alguien que acabas de conocer. Cuida los errores de este tema.",
+   "points": [
+    "Di desde cuándo estás ahí",
+    "Explica qué te gusta",
+    "Di qué quieres que cambie"
+   ],
+   "followUp": "Would you recommend your job to a friend?",
+   "useful": [
+    "en-81-01",
+    "en-81-03",
+    "en-81-02"
+   ],
+   "model": "I work for a company that makes furniture, and I've been there since 2019. I look after the online shop, so I spend half of the day answering customers and the other half fixing the website. What I like most is the team. We're only eight people, and everybody helps when there's a problem. It's a small company, so you can see the result of your work very quickly. What would I change? The working hours. We start at eight, and I'm not a morning person at all. I also want my boss to give us one day a week at home, because I can do nearly everything from my computer. She doesn't agree with me yet, but she's thinking about it. I'm quite optimistic, actually."
+  },
+  {
+   "key": "en-81-s2",
+   "module": "en-81-b1-errors-2",
+   "prompt": "Describe the best holiday you have ever had.",
+   "situation": "Una amiga busca ideas para el verano. Cuida los errores de este tema.",
+   "points": [
+    "Di dónde fuiste y con quién",
+    "Cuenta un momento que recuerdes bien",
+    "Di si volverías"
+   ],
+   "followUp": "Do you prefer to plan everything or to improvise?",
+   "useful": [
+    "en-81-07",
+    "en-81-09",
+    "en-81-08"
+   ],
+   "model": "The best holiday I've ever had was a week in the Azores with my two cousins. We enjoyed the islands very much, but not for the usual reasons. There aren't many big beaches and it rains every day, just for ten minutes. We rented an old car and stopped wherever we wanted. One evening we found a tiny restaurant by the harbour. Although it was nearly closing time, the owner cooked fish for us and sat down at our table. He told us stories about whales until one in the morning. It wasn't the most expensive dinner of the trip, but it was the best one by far. Would I go back? Yes, tomorrow. I'd stay longer, though, because a week isn't enough for all the islands."
+  },
+  {
+   "key": "en-82-s1",
+   "module": "en-82-work-news",
+   "prompt": "Tell a client that their project will be two weeks late.",
+   "situation": "El cliente ya había avisado a su jefe de la fecha. Llámalo antes de que se entere por otro.",
+   "points": [
+    "Da la noticia al principio",
+    "Explica la causa sin buscar excusas",
+    "Ofrece una solución con fechas"
+   ],
+   "followUp": "What do you do if the client gets angry?",
+   "useful": [
+    "en-82-01",
+    "en-82-05",
+    "en-82-03"
+   ],
+   "model": "Good morning, Mr Harris. Thank you for taking my call. I'm afraid there's been a delay with your website, and I wanted to tell you myself. It won't be ready on the third; it'll be ready on the seventeenth. The reason is that the payment page took much longer than we'd planned. I should have checked that earlier, so that was my mistake. I know you've already given a date to your boss. What we can do is open the rest of the site on the third, so your customers can see the products and contact you. The payments would come two weeks later. I'll send you a short report every Friday, so you'll always know where we are. Would that work for you?"
+  },
+  {
+   "key": "en-82-s2",
+   "module": "en-82-work-news",
+   "prompt": "Give your team good news and thank them for their work.",
+   "situation": "Habéis cerrado el año mejor de lo esperado. Dilo en la reunión del lunes.",
+   "points": [
+    "Da la buena noticia con un dato",
+    "Agradece algo concreto a dos personas",
+    "Reconoce algo que salió mal"
+   ],
+   "followUp": "How does your company celebrate good results?",
+   "useful": [
+    "en-82-02",
+    "en-82-09",
+    "en-82-07"
+   ],
+   "model": "Good morning, everybody. I'll be quick, because there's cake. I'm pleased to say that we've finished the year with thirty new customers, and our target was twenty. That's your work, not mine. I'd like to thank two people in particular. Sonia, you answered every single complaint in less than a day, and the customers noticed. And Marc, you taught three new colleagues while doing your own job. It wasn't a perfect year. Losing the Dublin project in April was a setback, and we were all quite sad about it. But we learnt from it, and the next offer we wrote was much better. So, thank you, really. The office will be closed on Friday, and nobody has to use a day's holiday for it. Enjoy the long weekend. You deserve it."
+  }
+ ]
+}

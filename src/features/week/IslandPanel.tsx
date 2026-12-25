@@ -8,8 +8,9 @@ import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
 import { hourText, parseHour } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
 import { Field, FieldError, invalidProps } from "./Field";
-import { MAX_DURATION, MIN_DURATION } from "./layout";
+import { MAX_DURATION, MIN_DURATION, MIN_STUDY } from "./layout";
 import { colorVars } from "./palette";
+import { StudyChoice, studyLengthError } from "./StudyPanel";
 
 export type Slot = { date: string; start_min: number; duration_min: number };
 
@@ -26,6 +27,8 @@ export function IslandPanel(props: {
   onSlot: (s: Slot) => void;
   /** Resolves to the error to show, if any. */
   onSave: (i: IslandInput) => Promise<AppError | undefined>;
+  /** A new island of Aprender can be a study session: its longest length and how to save it. */
+  study?: { max: number; onSave: (domainId: string, s: Slot) => Promise<AppError | undefined> };
   onRemove?: () => void;
   onClose: () => void;
   onStart?: () => void;
@@ -39,6 +42,7 @@ export function IslandPanel(props: {
   const [hour, setHour] = useState(hourText(island.start_min));
   const [error, setError] = useState<AppError>();
   const [busy, setBusy] = useState(false);
+  const [subject, setSubject] = useState<{ id: string; name: string } | null>(null);
   const name = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
 
@@ -64,6 +68,9 @@ export function IslandPanel(props: {
   };
   const KNOWN = ["title", "theme_id", "date", "start_min", "duration_min", "note"];
   const fixed = session ? !session.movable : false;
+  const canStudy = isNew && !linked && props.study !== undefined && props.themes.find((t) => t.id === form.theme_id)?.key === "learn";
+  const studying = canStudy ? subject : null;
+  const [shortest, longest] = studying && props.study ? [MIN_STUDY, props.study.max] : [MIN_DURATION, MAX_DURATION];
   const options = props.themes.filter((t) => !t.archived || t.id === island.theme_id);
 
   return (
@@ -78,10 +85,13 @@ export function IslandPanel(props: {
         const fail = (field: string, message: string) => setError({ kind: "validation", field, message });
         if (start === null) return fail("start_min", "Escribe la hora de inicio.");
         if (!form.date) return fail("date", "Elige un día.");
-        if (!Number.isInteger(length) || length < MIN_DURATION || length > MAX_DURATION) return fail("duration_min", "La duración debe estar entre 15 minutos y 12 horas.");
+        if (!Number.isInteger(length) || length < shortest || length > longest)
+          return fail("duration_min", studying ? studyLengthError(longest) : "La duración debe estar entre 15 minutos y 12 horas.");
         setBusy(true);
         setError(undefined);
-        void props.onSave({ ...form, start_min: start, duration_min: length, note: form.note?.trim() || null }).then((err) => {
+        const slot = { date: form.date, start_min: start, duration_min: length };
+        const saved = studying && props.study ? props.study.onSave(studying.id, slot) : props.onSave({ ...form, ...slot, note: form.note?.trim() || null });
+        void saved.then((err) => {
           setBusy(false);
           setError(err);
         });
@@ -107,7 +117,7 @@ export function IslandPanel(props: {
       )}
       {!linked && (
         <Field label="Nombre" field="title" error={error}>
-          <input ref={name} value={form.title ?? ""} maxLength={80} onChange={(e) => patch({ title: e.target.value })} {...invalidProps(error, "title")} />
+          <input ref={name} value={studying?.name ?? form.title ?? ""} maxLength={80} disabled={studying !== null} onChange={(e) => patch({ title: e.target.value })} {...invalidProps(error, "title")} />
         </Field>
       )}
       <fieldset className="wk-themes">
@@ -120,6 +130,21 @@ export function IslandPanel(props: {
         ))}
         <FieldError field="theme_id" error={error} />
       </fieldset>
+      {canStudy && (
+        <StudyChoice
+          value={subject?.id ?? null}
+          onChange={(domain, sessionMinutes) => {
+            const length = domain ? Math.min(sessionMinutes, props.study?.max ?? sessionMinutes) : island.duration_min;
+            // Lengths differ a lot between an island and a session: the usual one of each.
+            if (!domain !== !subject) {
+              setMinutes(String(length));
+              patch({ duration_min: length });
+            }
+            setSubject(domain);
+            setError(undefined);
+          }}
+        />
+      )}
       {fixed && <p className="wk-hint">Esta sesión ya está hecha o tiene registro: se queda en su hora.</p>}
       <Field label="Día" field="date" error={error}>
         <input type="date" value={form.date} disabled={fixed} onChange={(e) => patch({ date: e.target.value })} {...invalidProps(error, "date")} />
@@ -141,23 +166,25 @@ export function IslandPanel(props: {
         <Field label="Minutos" field="duration_min" error={error}>
           <input
             type="number"
-            min={MIN_DURATION}
-            max={MAX_DURATION}
+            min={shortest}
+            max={longest}
             step={5}
             value={minutes}
             disabled={fixed}
             onChange={(e) => {
               setMinutes(e.target.value);
               const n = Number(e.target.value);
-              if (Number.isInteger(n) && n >= MIN_DURATION && n <= MAX_DURATION) patch({ duration_min: n });
+              if (Number.isInteger(n) && n >= shortest && n <= longest) patch({ duration_min: n });
             }}
             {...invalidProps(error, "duration_min")}
           />
         </Field>
       </div>
-      <Field label="Nota" field="note" error={error}>
-        <textarea rows={2} maxLength={500} value={form.note ?? ""} onChange={(e) => patch({ note: e.target.value })} {...invalidProps(error, "note")} />
-      </Field>
+      {!studying && (
+        <Field label="Nota" field="note" error={error}>
+          <textarea rows={2} maxLength={500} value={form.note ?? ""} onChange={(e) => patch({ note: e.target.value })} {...invalidProps(error, "note")} />
+        </Field>
+      )}
       {!linked && !isNew && (
         <label className="wk-check">
           <input type="checkbox" checked={form.done} onChange={(e) => patch({ done: e.target.checked })} />

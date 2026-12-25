@@ -5,6 +5,7 @@ import { dashboard } from "../test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../test/fixtures";
 import { mockFoodState } from "../test/foodFixtures";
 import { GOAL_CATALOG, lsitSummary } from "../test/goalsFixtures";
+import { mockLearnState } from "../test/learnFixtures";
 import { mockPlanState } from "../test/planFixtures";
 import { mockWeekState } from "../test/weekFixtures";
 import { view } from "../test/recommendations";
@@ -83,12 +84,16 @@ describe("App", () => {
   it("shows what is shared first, then each module, and Settings, and marks the current one", async () => {
     const { user } = setup();
     await today();
-    expect(within(nav()).getAllByRole("button").map((b) => b.textContent)).toEqual(["Hoy", "Semana", "Plan", "Ejercicios", "Objetivos", "Progreso", "Recetas", "Compra", "Nutrición"]);
+    expect(within(nav()).getAllByRole("button").map((b) => b.textContent)).toEqual(["Hoy", "Semana", "Plan", "Ejercicios", "Objetivos", "Progreso", "Recetas", "Compra", "Nutrición", "Camino", "Practicar", "Biblioteca", "Avance"]);
     const body = within(nav()).getByRole("group", { name: "Cuerpo" });
     expect(within(body).getAllByRole("button").map((b) => b.textContent)).toEqual(["Plan", "Ejercicios", "Objetivos", "Progreso"]);
     const food = within(nav()).getByRole("group", { name: "Comida" });
     expect(within(food).getAllByRole("button").map((b) => b.textContent)).toEqual(["Recetas", "Compra", "Nutrición"]);
-    expect(screen.queryByRole("button", { name: /Aprender/ })).not.toBeInTheDocument();
+    const learn = within(nav()).getByRole("group", { name: "Aprender" });
+    expect(within(learn).getAllByRole("button").map((b) => b.textContent)).toEqual(["Camino", "Practicar", "Biblioteca", "Avance"]);
+    // Shortcuts are for the first nine.
+    expect(within(nav()).getByRole("button", { name: "Nutrición" })).toHaveAttribute("title", "Nutrición (⌘9)");
+    expect(within(learn).getByRole("button", { name: "Camino" })).toHaveAttribute("title", "Camino");
     await user.click(screen.getByRole("button", { name: "Ajustes" }));
     expect(screen.getByRole("button", { name: "Ajustes" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByLabelText("Nombre")).toHaveValue("Alex");
@@ -239,5 +244,47 @@ describe("App", () => {
     await user.click(screen.getByRole("button", { name: "Ajustes" }));
     await user.click(await screen.findByRole("button", { name: "Comida" }));
     expect(await screen.findByRole("form", { name: "Comida" })).toBeInTheDocument();
+  });
+
+  it("studies full screen from the path and comes back to it with the topic read again", async () => {
+    const learn = mockLearnState();
+    const { user, backend } = setup({ handlers: learn.handlers });
+    await screen.findByRole("navigation", { name: "Principal" });
+    await user.click(within(nav()).getByRole("button", { name: "Camino" }));
+    await user.click(within(await screen.findByRole("region", { name: "Siguiente tema" })).getByRole("button", { name: "Estudiar" }));
+    const session = await screen.findByRole("dialog");
+    await waitFor(() => expect(backend.callsTo("learn_start_session")).toHaveLength(1));
+    const reads = backend.callsTo("learn_get_path").length;
+    await user.click(await within(session).findByRole("button", { name: "Salir de la sesión" }));
+    await user.click(await screen.findByRole("button", { name: "Salir" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("heading", { level: 1, name: "Camino" })).toBeInTheDocument();
+    await waitFor(() => expect(backend.callsTo("learn_get_path").length).toBeGreaterThan(reads));
+  });
+
+  it("goes from a topic to one of its cards and back", async () => {
+    const learn = mockLearnState();
+    const { user } = setup({ handlers: learn.handlers });
+    await screen.findByRole("navigation", { name: "Principal" });
+    await user.click(within(nav()).getByRole("button", { name: "Camino" }));
+    await user.click(await screen.findByRole("button", { name: /^Historia/ }));
+    const { title, cards } = learn.state.topics.find((t) => t.key === "hi-01-01")!;
+    await user.click(screen.getByRole("button", { name: (name) => name.includes(title.split(" · ").at(-1)!) }));
+    const topic = await screen.findByRole("dialog", { name: /Prehistoria/ });
+    const card = cards.find((c) => c.title === "Cueva de Altamira")!.title;
+    await user.click(within(topic).getByRole("button", { name: new RegExp(`^${card}`) }));
+    expect(await screen.findByRole("dialog", { name: card })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(await screen.findByRole("dialog", { name: /Prehistoria/ })).toBeInTheDocument();
+  });
+
+  it("opens the setup of Aprender the first time and nothing else changes if it is left", async () => {
+    const { user, backend } = setup();
+    await today();
+    await user.click(within(nav()).getByRole("button", { name: "Camino" }));
+    expect(await screen.findByRole("button", { name: "Inglés" })).toBeInTheDocument();
+    await user.click(within(nav()).getByRole("button", { name: "Hoy" }));
+    expect(await today()).toBeInTheDocument();
+    expect(backend.callsTo("learn_complete_setup")).toHaveLength(0);
   });
 });

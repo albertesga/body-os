@@ -6,6 +6,8 @@ export const STEP = 15;
 export const DAY_END = 24 * 60;
 export const MIN_DURATION = 15;
 export const MAX_DURATION = 12 * 60;
+/** Shortest study session, in minutes. */
+export const MIN_STUDY = 5;
 const DAY_START = 6 * 60;
 
 export type Block = { id: string; date: string; start_min: number; duration_min: number };

@@ -1,0 +1,13 @@
+[package]
+name = "body-os-adopt"
+description = "Safe one-time copy of another app's SQLite database (no Tauri, no network)"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rusqlite.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

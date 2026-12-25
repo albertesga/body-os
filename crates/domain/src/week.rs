@@ -29,7 +29,7 @@ pub const GOAL_MAX: u32 = 6000;
 
 /// Hours the proposal uses, and the one it stays closest to. Product defaults, not
 /// training advice: the user sees the proposal and can change every hour.
-const PROPOSE_FROM: u32 = 7 * 60;
+pub const PROPOSE_FROM: u32 = 7 * 60;
 const PROPOSE_TO: u32 = 22 * 60;
 const PROPOSE_NEAR: u32 = 18 * 60;
 
@@ -329,6 +329,15 @@ pub struct ProposalContext<'a> {
     pub max_entries_per_day: u32,
 }
 
+/// Free slot of `dur` minutes closest to `near`, from `from` on and before the end of the day.
+pub fn free_start(busy: &[(u32, u32)], from: u32, dur: u32, near: u32) -> Option<u32> {
+    let last = PROPOSE_TO.checked_sub(dur)?;
+    (from.div_ceil(STEP_MIN) * STEP_MIN..=last)
+        .step_by(STEP_MIN as usize)
+        .filter(|s| !busy.iter().any(|(a, b)| overlaps(*s, s + dur, *a, *b)))
+        .min_by_key(|s| (s.abs_diff(near), *s))
+}
+
 /// Finds an hour for each session without moving anything already placed. A session
 /// keeps its own day; only when it has no room there it goes to the nearest day of the
 /// same week (the later one on a tie) that is not a day off, has room in the calendar
@@ -370,14 +379,10 @@ pub fn propose_week(ctx: &ProposalContext<'_>, sessions: &[UnplacedSession]) -> 
         let date = ctx.week_start.add_days(day as i64);
         let from = match ctx.today.days_until(date) {
             d if d < 0 => return None,
-            0 => PROPOSE_FROM.max(ctx.now_min.div_ceil(STEP_MIN) * STEP_MIN),
+            0 => PROPOSE_FROM.max(ctx.now_min),
             _ => PROPOSE_FROM,
         };
-        let last = PROPOSE_TO.checked_sub(dur)?;
-        (from..=last)
-            .step_by(STEP_MIN as usize)
-            .filter(|s| !busy.iter().any(|(a, b)| overlaps(*s, s + dur, *a, *b)))
-            .min_by_key(|s| (s.abs_diff(PROPOSE_NEAR), *s))
+        free_start(busy, from, dur, PROPOSE_NEAR)
     };
 
     let mut order: Vec<&UnplacedSession> = sessions.iter().collect();

@@ -162,7 +162,7 @@ impl FoodStore {
         let opened = db.as_ref().map(|_| ()).map_err(Clone::clone);
         drop(db);
         self.prepare();
-        installed?;
+        installed.map_err(EngineError::from)?;
         opened
     }
 

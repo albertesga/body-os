@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { AppPreferences } from "../../ipc/bindings/AppPreferences";
 
-/** Switch for the only thing the app can load from the internet: the YouTube tutorials. */
+/** Switch for the only thing the app can load from the internet: the YouTube videos. */
 export function VideoSettings() {
   const [prefs, setPrefs] = useState<AppPreferences>();
   const [error, setError] = useState<string>();
@@ -23,11 +23,11 @@ export function VideoSettings() {
       {prefs && (
         <label className="check">
           <input type="checkbox" checked={prefs.online_videos} onChange={(e) => void save(e.target.checked)} />
-          <span>Ofrecer tutoriales de YouTube</span>
+          <span>Ofrecer tutoriales y documentales de YouTube</span>
         </label>
       )}
       <p className="muted small">
-        Solo se conecta cuando pulsas «Ver tutorial». Entonces YouTube recibe tu dirección IP y el vídeo que ves; tus datos de Body OS no salen de este equipo.
+        Solo se conecta cuando pulsas para ver uno. Entonces YouTube recibe tu dirección IP y el vídeo que ves; tus datos de Plan OS no salen de este equipo.
         Los clips cortos vienen con la app y funcionan sin conexión.
       </p>
       {error && (

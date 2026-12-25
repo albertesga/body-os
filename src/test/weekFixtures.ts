@@ -10,6 +10,7 @@ import type { WeekPlan } from "../ipc/bindings/WeekPlan";
 import type { WeekProposal } from "../ipc/bindings/WeekProposal";
 import { addDays, weekStart } from "../shared/dates";
 import type { FoodBackend } from "./foodFixtures";
+import { NO_STUDY, type LearnBackend } from "./learnFixtures";
 import type { mockPlanState } from "./planFixtures";
 
 type Plan = ReturnType<typeof mockPlanState>;
@@ -17,8 +18,8 @@ const invalid = (field: string, message: string) => ({ kind: "validation", field
 const theme = (id: number, key: PlanTheme["key"], name: string, color: PlanTheme["color"]): PlanTheme => ({ id, key, name, color, weekly_goal_min: null, archived: false });
 
 /** `seed`: islands already in the week. Their defaults are one hour of "Inglés". `food`: its
- * planned meals are in the week too. */
-export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: string; start_min: number })[] = [], food?: FoodBackend) {
+ * planned meals are in the week too, and so is the study of `learn`. */
+export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: string; start_min: number })[] = [], food?: FoodBackend, learn?: LearnBackend) {
   const state = {
     themes: [theme(1, "body", "Cuerpo", "red"), theme(2, "food", "Comida", "green"), theme(3, "learn", "Aprender", "blue"), theme(4, "family", "Familia", "yellow")],
     islands: [] as IslandInput[],
@@ -50,6 +51,8 @@ export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: 
     for (const i of islands) if (i.session?.status !== "skipped") minutes.set(i.theme_id, (minutes.get(i.theme_id) ?? 0) + i.duration_min);
     const meals = food?.state.meals.filter((m) => inWeek(m.date)).map((m) => ({ ...m })) ?? [];
     for (const m of meals) if (m.status !== "skipped") minutes.set(2, (minutes.get(2) ?? 0) + m.duration_min);
+    const study = learn?.weekStudy(monday) ?? NO_STUDY;
+    for (const b of study.blocks) if (b.start_min !== null && b.status !== "skipped") minutes.set(3, (minutes.get(3) ?? 0) + b.duration_min);
     return {
       week_start: monday,
       themes: state.themes.map((t) => ({ ...t })),
@@ -60,6 +63,7 @@ export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: 
       minutes: [...minutes].map(([theme_id, m]) => ({ theme_id, minutes: m })),
       meals,
       meals_status: food?.state.food.status === "ready" ? "ready" : "off",
+      study,
     };
   };
   const propose = (monday: string): WeekProposal => {

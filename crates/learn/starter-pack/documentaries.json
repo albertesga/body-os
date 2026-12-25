@@ -1,0 +1,5940 @@
+{
+  "format": "learn-os.documentaries",
+  "version": 1,
+  "checkedOn": "2026-12-24",
+  "items": [
+    {
+      "key": "neandertales-dw",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Los neandertales: ¿nuestros parientes más antiguos?",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=cKcwZWo1Sns",
+        "language": "es"
+      },
+      "about": "Qué dicen los nuevos métodos arqueológicos sobre los neandertales, que poblaban Eurasia mucho antes que el Homo sapiens.",
+      "questions": [
+        "¿Cómo vivían y qué sabían hacer?",
+        "¿Qué nos dice que no eran tan distintos de nosotros?",
+        "¿Qué explicaciones se dan a su desaparición?"
+      ],
+      "modules": [
+        "hi-01-01"
+      ]
+    },
+    {
+      "key": "cueva-suenos",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La cueva de los sueños olvidados",
+      "by": "Werner Herzog",
+      "year": 2010,
+      "minutes": 95,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film444830.html",
+        "rating": 7.2,
+        "votes": 3090
+      },
+      "about": "Herzog entra con su cámara en la cueva de Chauvet, en Francia, con cientos de animales pintados hace más de 30.000 años.",
+      "questions": [
+        "¿Qué animales aparecen y cómo sugieren movimiento?",
+        "¿Por qué se conservó tan bien la cueva?",
+        "¿Qué cree cada experto que buscaban quienes pintaron?"
+      ],
+      "modules": [
+        "hi-01-01"
+      ]
+    },
+    {
+      "key": "altamira",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Altamira, el origen del arte",
+      "by": "José Luis López-Linares",
+      "year": 2018,
+      "minutes": 76,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film549151.html",
+        "rating": 6.7,
+        "votes": 163
+      },
+      "about": "La historia del hallazgo de las pinturas de Altamira y un viaje por otras cuevas para entender a quienes las hicieron.",
+      "questions": [
+        "¿Quién las descubrió y por qué no le creyeron?",
+        "¿Qué convenció por fin a los expertos?",
+        "¿Cómo vivía la gente del Magdaleniense?"
+      ],
+      "modules": [
+        "hi-01-01"
+      ]
+    },
+    {
+      "key": "nit-dels-temps",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: La nit dels temps",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 16,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/la-nit-dels-temps/video/5727309/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: el dragón Dragui cuenta los primeros tiempos, del fuego al metal. La nota es la de toda la serie.",
+      "questions": [
+        "¿Qué cambió al dominar el fuego?",
+        "¿Qué ventaja dio el metal frente a la piedra?"
+      ],
+      "modules": [
+        "hi-01-01"
+      ]
+    },
+    {
+      "key": "jerico-babilonia",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "De Jericó a Babilonia",
+      "by": "Miquel Molist",
+      "minutes": 70,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=ezZkhqcognI",
+        "language": "es"
+      },
+      "about": "Cómo se pasó de los primeros poblados neolíticos, como Jericó, a las grandes ciudades de la Baja Mesopotamia.",
+      "questions": [
+        "¿Qué tiene un poblado neolítico y qué le falta para ser ciudad?",
+        "¿Qué papel tuvieron el templo y el palacio?",
+        "¿Por qué crecieron precisamente en Mesopotamia?"
+      ],
+      "modules": [
+        "hi-01-02"
+      ]
+    },
+    {
+      "key": "saqqara",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Los secretos de la tumba de Saqqara",
+      "by": "James Tovell",
+      "year": 2020,
+      "minutes": 113,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film126950.html",
+        "rating": 6.4,
+        "votes": 840
+      },
+      "about": "Un equipo egipcio excava en la necrópolis de Saqqara una tumba que llevaba miles de años cerrada.",
+      "questions": [
+        "¿A quién pertenecía la tumba y cómo lo saben?",
+        "¿Qué cuentan los objetos sobre la muerte en Egipto?",
+        "¿Cómo decide un arqueólogo dónde excavar?"
+      ],
+      "modules": [
+        "hi-01-03"
+      ]
+    },
+    {
+      "key": "hatshepsut",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Hatshepsut, mujer de Estado en 1492 a. C.",
+      "by": "José Manuel Galán",
+      "minutes": 73,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=2YwF_owJ9wM",
+        "language": "es"
+      },
+      "about": "Un egiptólogo del CSIC analiza la política de Hatshepsut, la mujer que gobernó Egipto como faraón.",
+      "questions": [
+        "¿Cómo justificó que una mujer fuera faraón?",
+        "¿Qué mandó construir y para qué servía?",
+        "¿Qué pasó después con su recuerdo?"
+      ],
+      "modules": [
+        "hi-01-03"
+      ]
+    },
+    {
+      "key": "gent-mar-enlla",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: Gent de mar enllà",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 15,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/gent-de-mar-enlla/video/5727308/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: la Empúries del siglo IV antes de Cristo, donde convivían griegos e indigetes. La nota es la de toda la serie.",
+      "questions": [
+        "¿Qué buscaban los griegos al otro lado del Mediterráneo?",
+        "¿Qué intercambiaban con los indigetes?"
+      ],
+      "modules": [
+        "hi-02-04"
+      ]
+    },
+    {
+      "key": "esparta-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Esparta, la otra Grecia: una ciudad como ninguna",
+      "minutes": 87,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=UCb_s3zBsao",
+        "language": "es"
+      },
+      "about": "Qué hay detrás de la imagen de Esparta: leyes fijas, dos reyes y una sociedad militarizada, con una realidad más compleja.",
+      "questions": [
+        "¿Cuánto poder tenían de verdad los dos reyes?",
+        "¿Quién trabajaba para que los espartanos fueran soldados?",
+        "¿Qué parte de la fama de Esparta es mito?"
+      ],
+      "modules": [
+        "hi-02-sparta"
+      ]
+    },
+    {
+      "key": "ultima-batalla-300",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La última batalla de los 300",
+      "by": "David Padrusch",
+      "year": 2007,
+      "minutes": 91,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film365507.html",
+        "rating": 6.5,
+        "votes": 475
+      },
+      "about": "La batalla de las Termópilas, en el 480 a. C.: siete mil griegos, con trescientos espartanos y su rey Leónidas, frente al ejército persa.",
+      "questions": [
+        "¿Por qué eligieron aquel paso?",
+        "¿Quiénes lucharon además de los 300?",
+        "¿Qué consiguió Grecia con aquella derrota?"
+      ],
+      "modules": [
+        "hi-02-sparta",
+        "hi-02-culture"
+      ]
+    },
+    {
+      "key": "atenas-pericles",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "La Atenas de Pericles",
+      "by": "Miguel Ángel Elvira",
+      "minutes": 65,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=5fpVKSFAjEo",
+        "language": "es"
+      },
+      "about": "De la batalla de Salamina al esplendor de Atenas en el siglo V antes de Cristo.",
+      "questions": [
+        "¿Qué cambió en Atenas tras vencer a los persas?",
+        "¿De dónde salió el dinero para la Acrópolis?",
+        "¿Qué papel tuvo Pericles?"
+      ],
+      "modules": [
+        "hi-02-05"
+      ]
+    },
+    {
+      "key": "mujeres-atenas",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Vida cotidiana en la antigua Grecia: las mujeres en Atenas",
+      "by": "Carmen Sánchez Fernández",
+      "minutes": 80,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=UOh8Y_mQbhw",
+        "language": "es"
+      },
+      "about": "Los tópicos sobre las mujeres griegas, revisados a partir de las imágenes de su arte.",
+      "questions": [
+        "¿Qué hacían las mujeres en esas imágenes?",
+        "¿En qué contradicen las imágenes a los textos?",
+        "¿Quién las pintaba y para quién?"
+      ],
+      "modules": [
+        "hi-02-culture",
+        "hi-02-05"
+      ]
+    },
+    {
+      "key": "siete-sabios",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Los siete sabios de Grecia",
+      "by": "Carlos García Gual",
+      "minutes": 51,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=_zZqwtEdgJk",
+        "language": "es"
+      },
+      "about": "Quiénes fueron los siete sabios, herederos de los poetas y precursores de los filósofos.",
+      "questions": [
+        "¿Qué hacía «sabio» a uno de ellos?",
+        "¿En qué se distinguen de los filósofos que vinieron después?",
+        "¿Qué consejo suyo te parece vigente?"
+      ],
+      "modules": [
+        "hi-02-thought"
+      ]
+    },
+    {
+      "key": "alejandro-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Alejandro Magno y sus conquistas",
+      "by": "Adolfo Domínguez Monedero",
+      "minutes": 79,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=TpXq8QAROmc",
+        "language": "es"
+      },
+      "about": "Vida y conquistas de Alejandro Magno (356-323 a. C.), discípulo de Aristóteles.",
+      "questions": [
+        "¿Qué heredó de su padre, Filipo?",
+        "¿Cómo gobernó pueblos tan distintos?",
+        "¿Qué pasó con su imperio al morir?"
+      ],
+      "modules": [
+        "hi-02-06"
+      ]
+    },
+    {
+      "key": "roma-auge-caida",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Roma: Auge y caída del imperio",
+      "by": "Rex Piano",
+      "year": 2008,
+      "minutes": 60,
+      "episodes": 13,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film874617.html",
+        "rating": 7.3,
+        "votes": 368
+      },
+      "about": "Las guerras de Roma, contadas a través de sus batallas y campañas, y cómo el desgaste contribuyó a su caída.",
+      "questions": [
+        "¿Contra quién lucha Roma en este capítulo y por qué?",
+        "¿Qué ventaja tenía su ejército?",
+        "¿Qué coste tuvo aquella guerra para Roma?"
+      ],
+      "modules": [
+        "hi-03-09",
+        "hi-03-08"
+      ]
+    },
+    {
+      "key": "que-acabo-roma",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "¿Qué acabó con el Imperio romano?",
+      "by": "Frédéric Wilner",
+      "year": 2022,
+      "minutes": 90,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film754444.html",
+        "rating": 6.5,
+        "votes": 32
+      },
+      "about": "Una explicación distinta de la caída de Roma: un enfriamiento del clima y tres epidemias sucesivas.",
+      "questions": [
+        "¿Qué pruebas hay del cambio de clima?",
+        "¿Qué efecto tuvieron las epidemias en el ejército y los impuestos?",
+        "¿Basta esto para explicar la caída?"
+      ],
+      "modules": [
+        "hi-03-09"
+      ]
+    },
+    {
+      "key": "cartago-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Hispania romana: Roma frente a Cartago",
+      "by": "Joaquín Ruiz de Arbulo",
+      "minutes": 76,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=yPA9aX6oqfI",
+        "language": "es"
+      },
+      "about": "La llegada de Roma a la península tras el ataque de Aníbal a Sagunto, en el 219 a. C.",
+      "questions": [
+        "¿Qué buscaban los cartagineses en Hispania?",
+        "¿Por qué Sagunto fue la chispa?",
+        "¿Qué hizo Roma para quedarse?"
+      ],
+      "modules": [
+        "hi-03-hispania",
+        "hi-03-07"
+      ]
+    },
+    {
+      "key": "fills-de-roma",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: Fills de Roma",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 16,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/fills-de-roma/video/5727289/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: la expansión de Roma y Tarraco convertida en capital. La nota es la de toda la serie.",
+      "questions": [
+        "¿Por qué fue importante Tarraco?",
+        "¿Qué dejaron los romanos que siga en pie?"
+      ],
+      "modules": [
+        "hi-03-hispania"
+      ]
+    },
+    {
+      "key": "entre-dos-focs",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: Entre dos focs",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 15,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/entre-dos-focs/video/5727293/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: la llegada de la moneda y las guerras púnicas. La nota es la de toda la serie.",
+      "questions": [
+        "¿Para qué sirve una moneda si ya existe el trueque?",
+        "¿Entre qué dos fuegos quedaron los pueblos íberos?"
+      ],
+      "modules": [
+        "hi-03-07"
+      ]
+    },
+    {
+      "key": "hispania-elites",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Hispania romana: las élites y el poder",
+      "by": "Francisco Pina Polo",
+      "minutes": 70,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=pe2pqdPEHGk",
+        "language": "es"
+      },
+      "about": "Cómo se integró Hispania en Roma, hasta la ciudadanía que los Flavios dieron a sus élites en el siglo I.",
+      "questions": [
+        "¿Qué ganaban las familias locales al hacerse romanas?",
+        "¿Qué exigía Roma a cambio?",
+        "¿Cómo llegó gente de Hispania a mandar en Roma?"
+      ],
+      "modules": [
+        "hi-03-hispania"
+      ]
+    },
+    {
+      "key": "beard-romanos",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Mary Beard: Cómo vivían los romanos",
+      "by": "Hugo MacGregor",
+      "year": 2012,
+      "episodes": 3,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film227391.html",
+        "rating": 7.1,
+        "votes": 219
+      },
+      "about": "La historiadora Mary Beard cuenta la vida corriente en Roma: mujeres, niños, comerciantes y esclavos.",
+      "questions": [
+        "¿De dónde venía la gente que vivía en Roma?",
+        "¿Cómo era vivir en un bloque de pisos romano?",
+        "¿Qué cuentan las tumbas de la gente corriente?"
+      ],
+      "modules": [
+        "hi-03-life"
+      ]
+    },
+    {
+      "key": "pompeya-ultimo-dia",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Pompeya: El último día",
+      "by": "Peter Nicholson",
+      "year": 2003,
+      "minutes": 110,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film468267.html",
+        "rating": 5.8,
+        "votes": 679
+      },
+      "about": "Recreación, con investigación científica, de las últimas horas de Pompeya en el año 79.",
+      "questions": [
+        "¿Qué señales dio el Vesubio antes?",
+        "¿Qué mató a los que se quedaron?",
+        "¿Qué sabemos por los restos y qué inventa la recreación?"
+      ],
+      "modules": [
+        "hi-03-pompeii",
+        "hi-03-life"
+      ]
+    },
+    {
+      "key": "seneca-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Estoicismo romano: Séneca",
+      "by": "Javier Gomá",
+      "minutes": 82,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=FEWaBe7LiiU",
+        "language": "es"
+      },
+      "about": "Vida y obra de Séneca, el filósofo estoico que vivió junto al poder de Roma.",
+      "questions": [
+        "¿Qué relación tuvo con el poder?",
+        "¿Qué enseña sobre el tiempo y la muerte?",
+        "¿Vivió como predicaba?"
+      ],
+      "modules": [
+        "hi-03-life",
+        "hi-03-hispania"
+      ]
+    },
+    {
+      "key": "suevos-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Los suevos: primer reino independiente posromano",
+      "by": "Pablo C. Díaz",
+      "minutes": 82,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=MSx-2qjw__A",
+        "language": "es"
+      },
+      "about": "El reino suevo de Gallaecia, nacido en el siglo V: el primero independiente tras Roma.",
+      "questions": [
+        "¿Cómo llegaron los suevos a Gallaecia?",
+        "¿Qué mantuvieron de Roma?",
+        "¿Quién acabó con su reino?"
+      ],
+      "modules": [
+        "hi-04-10",
+        "hi-04-visigoths"
+      ]
+    },
+    {
+      "key": "carlomagno-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Creadores de imperios: Carlomagno",
+      "by": "Amancio Isla Frez",
+      "minutes": 67,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=sr0wY-5s0x8",
+        "language": "es"
+      },
+      "about": "Quién fue Carlomagno (hacia 742-814) y cómo levantó un imperio en la Europa occidental.",
+      "questions": [
+        "¿Cómo gobernaba un territorio tan grande?",
+        "¿Qué significó ser coronado emperador?",
+        "¿Por qué no duró unido?"
+      ],
+      "modules": [
+        "hi-04-10"
+      ]
+    },
+    {
+      "key": "marca-hispanica",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: Marca Hispànica",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 15,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/marca-hispanica/video/5727285/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: la llegada de los francos de Carlomagno. La nota es la de toda la serie.",
+      "questions": [
+        "¿Para qué quería Carlomagno una frontera al sur de los Pirineos?",
+        "¿Quién gobernaba aquellas tierras?"
+      ],
+      "modules": [
+        "hi-04-10"
+      ]
+    },
+    {
+      "key": "justiniano-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Creadores de imperios: Justiniano el Grande",
+      "by": "Adolfo Domínguez Monedero",
+      "minutes": 87,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=GAU_TnF7BsA",
+        "language": "es"
+      },
+      "about": "La política imperial de Justiniano, el emperador de Bizancio que quiso recuperar el Imperio romano.",
+      "questions": [
+        "¿Qué territorios reconquistó y a qué precio?",
+        "¿Qué obras y leyes dejó?",
+        "¿Qué papel tuvo Teodora?"
+      ],
+      "modules": [
+        "hi-04-11"
+      ]
+    },
+    {
+      "key": "constantinopla-1453",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Batallas de la Edad Media: Constantinopla",
+      "by": "Fernando Quesada Sanz",
+      "minutes": 93,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=zr3HuwjOTAg",
+        "language": "es"
+      },
+      "about": "Las fases del asedio final de los otomanos a Constantinopla, en 1453.",
+      "questions": [
+        "¿Qué hacía casi inexpugnable a la ciudad?",
+        "¿Qué cambió la artillería?",
+        "¿Por qué apenas llegó ayuda?"
+      ],
+      "modules": [
+        "hi-04-11",
+        "hi-05-15"
+      ]
+    },
+    {
+      "key": "llaves-memoria",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Las llaves de la memoria",
+      "by": "Jesús Armesto",
+      "year": 2017,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film940171.html",
+        "rating": 7.4,
+        "votes": 138
+      },
+      "about": "Defiende una tesis muy discutida: que no hubo una conquista árabe en el 711. Compárala con las tarjetas del tema.",
+      "questions": [
+        "¿Qué versión de al-Ándalus propone?",
+        "¿Qué pruebas presenta y cuáles faltan?",
+        "¿Cómo explica la llegada del islam si no hubo conquista?"
+      ],
+      "modules": [
+        "hi-04-12",
+        "hi-04-visigoths"
+      ]
+    },
+    {
+      "key": "mezquita-cordoba",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "La mezquita de Córdoba, monumento universal",
+      "by": "Antonio Almagro",
+      "minutes": 69,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=PWNDzi_x_MU",
+        "language": "es"
+      },
+      "about": "Por qué la mezquita de Córdoba reúne los modelos del arte andalusí.",
+      "questions": [
+        "¿Cómo fue creciendo con cada ampliación?",
+        "¿Qué aprovecharon de edificios anteriores?",
+        "¿Qué copiaron de ella los edificios posteriores?"
+      ],
+      "modules": [
+        "hi-04-12"
+      ]
+    },
+    {
+      "key": "averroes-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Averroes, el filósofo andalusí",
+      "by": "Andrés Martínez Lorca",
+      "minutes": 57,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=Qi54mYQ288w",
+        "language": "es"
+      },
+      "about": "Las distintas facetas del pensamiento de Averroes, el sabio cordobés que comentó a Aristóteles.",
+      "questions": [
+        "¿Cómo une la razón y la religión?",
+        "¿Por qué acabó desterrado?",
+        "¿Cómo llegó a las universidades cristianas?"
+      ],
+      "modules": [
+        "hi-04-12",
+        "hi-04-visigoths"
+      ]
+    },
+    {
+      "key": "vikingos-mitos",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "El mundo vikingo: mitos y realidades",
+      "by": "Irene García Losquiño",
+      "minutes": 56,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=2Be-yjUjSPo",
+        "language": "es"
+      },
+      "about": "Qué hay de cierto en la imagen de los vikingos, según la arqueología y los textos.",
+      "questions": [
+        "¿Qué significaba «vikingo»?",
+        "¿Qué tópico queda desmontado y con qué prueba?",
+        "¿Qué hacían además de saquear?"
+      ],
+      "modules": [
+        "hi-04-vikings"
+      ]
+    },
+    {
+      "key": "vikingos-iberia",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Los vikingos en la península ibérica",
+      "by": "Irene García Losquiño",
+      "minutes": 70,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=u6WEmPrGHYI",
+        "language": "es"
+      },
+      "about": "El rastro de los vikingos en la península ibérica.",
+      "questions": [
+        "¿Adónde llegaron y cuándo?",
+        "¿Quién los frenó?",
+        "¿Qué huellas quedan hoy?"
+      ],
+      "modules": [
+        "hi-04-vikings"
+      ]
+    },
+    {
+      "key": "hattin-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Batallas de la Edad Media: Cuernos de Hattin",
+      "by": "Fernando Quesada Sanz",
+      "minutes": 92,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=RR5tproy1h4",
+        "language": "es"
+      },
+      "about": "Los estados latinos de Oriente, las órdenes militares y la batalla que ganó Saladino en 1187.",
+      "questions": [
+        "¿Qué error llevó al ejército cruzado a la derrota?",
+        "¿Qué hizo bien Saladino?",
+        "¿Qué consecuencia tuvo para Jerusalén?"
+      ],
+      "modules": [
+        "hi-05-13"
+      ]
+    },
+    {
+      "key": "cruzadas-doc",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Las cruzadas: La cruz y la media luna",
+      "by": "Stuart Elliott",
+      "year": 2005,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film164784.html",
+        "rating": 6.3,
+        "votes": 34
+      },
+      "about": "Las cruzadas contadas desde los dos bandos.",
+      "questions": [
+        "¿Qué movía a los cruzados además de la fe?",
+        "¿Cómo se vivieron desde el lado musulmán?",
+        "¿Qué cambió en Europa y en Oriente?"
+      ],
+      "modules": [
+        "hi-05-13"
+      ]
+    },
+    {
+      "key": "navas-tolosa",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Batallas de la Edad Media: Navas de Tolosa",
+      "by": "Francisco García Fitz",
+      "minutes": 73,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=DdL02og6jSY",
+        "language": "es"
+      },
+      "about": "El contexto, las tácticas y las claves de la batalla de las Navas de Tolosa (1212).",
+      "questions": [
+        "¿Quiénes formaban cada bando?",
+        "¿Qué decidió la batalla?",
+        "¿Fue tan definitiva como se dice?"
+      ],
+      "modules": [
+        "hi-05-14"
+      ]
+    },
+    {
+      "key": "jaume-memoria",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Jaume I, memòria d'un rei",
+      "minutes": 56,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/jaume-i-memoria-dun-rei/video/3082191/",
+        "language": "ca"
+      },
+      "about": "Un recorrido por la figura de Jaime I, conducido por Pasqual Maragall.",
+      "questions": [
+        "¿Cómo llegó al trono y en qué estado encontró su reino?",
+        "¿Qué conquistó?",
+        "¿Qué cuenta el propio rey de su vida?"
+      ],
+      "modules": [
+        "hi-05-14"
+      ]
+    },
+    {
+      "key": "regnes-de-la-mar",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: Els regnes de la mar",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 16,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/els-regnes-de-la-mar/video/5727311/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: la Corona de Aragón y su expansión por el Mediterráneo. La nota es la de toda la serie.",
+      "questions": [
+        "¿Qué islas y tierras formaban la Corona?",
+        "¿Qué buscaba en el mar?"
+      ],
+      "modules": [
+        "hi-05-14"
+      ]
+    },
+    {
+      "key": "isabel-castilla",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Isabel I: una mujer en el trono de Castilla",
+      "minutes": 62,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=69Kv2xiHOA4",
+        "language": "es"
+      },
+      "about": "Cómo llegó Isabel al trono gracias a su habilidad para negociar, incluido su matrimonio con Fernando de Aragón.",
+      "questions": [
+        "¿Quién más quería el trono y por qué?",
+        "¿Qué ganaba cada parte con la boda?",
+        "¿Qué decisión suya te parece más arriesgada?"
+      ],
+      "modules": [
+        "hi-05-14",
+        "hi-06-18"
+      ]
+    },
+    {
+      "key": "peste-ted",
+      "domainId": "history",
+      "kind": "lesson",
+      "title": "Pasado, presente y futuro de la peste bubónica",
+      "by": "Sharon N. DeWitte",
+      "minutes": 4,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=ySClB6-OH-Q",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre la peste, que según el vídeo mató a cerca de un quinto de la población mundial.",
+      "questions": [
+        "¿Cómo se contagiaba?",
+        "¿Qué cambió para quienes sobrevivieron?"
+      ],
+      "modules": [
+        "hi-05-15"
+      ]
+    },
+    {
+      "key": "maltempsada",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: Una llarga maltempsada",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 15,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/una-llarga-maltempsada/video/5727306/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: la crisis catalana de finales del siglo XV. La nota es la de toda la serie.",
+      "questions": [
+        "¿Qué desgracias se juntaron?",
+        "¿Quiénes se enfrentaron?"
+      ],
+      "modules": [
+        "hi-05-14"
+      ]
+    },
+    {
+      "key": "catedrales-romanico",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Competición de catedrales: el románico",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=BfZtJE-dgNk",
+        "language": "es"
+      },
+      "about": "Por qué los cristianos empezaron hace mil años a levantar catedrales cada vez más altas.",
+      "questions": [
+        "¿Fe, poder o las dos cosas?",
+        "¿Cómo aguanta el peso un muro románico?",
+        "¿Qué ciudades compitieron?"
+      ],
+      "modules": [
+        "hi-05-cathedrals",
+        "hi-05-cities"
+      ]
+    },
+    {
+      "key": "catedrales-gotico",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Competición de catedrales: el gótico",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=ShpvnhoMODM",
+        "language": "es"
+      },
+      "about": "De la cabecera de Saint-Denis, consagrada en 1144, a las catedrales de luz, vidrio y arcos ojivales.",
+      "questions": [
+        "¿Qué inventos permitieron abrir ventanas tan grandes?",
+        "¿Qué significaba la luz para ellos?",
+        "¿Qué pasó cuando subieron demasiado?"
+      ],
+      "modules": [
+        "hi-05-cathedrals",
+        "hi-05-cities"
+      ]
+    },
+    {
+      "key": "marco-polo",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Marco Polo: un viaje tan largo como el mundo",
+      "by": "Eduardo Martínez de Pisón",
+      "minutes": 69,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=R7CtgFNeoqg",
+        "language": "es"
+      },
+      "about": "Un geógrafo sigue los pasos de Marco Polo y su «Libro de las maravillas» (1298).",
+      "questions": [
+        "¿Por dónde pasó y cuánto tardó?",
+        "¿Qué hizo en la corte de Kublai Kan?",
+        "¿Qué partes del libro se ponen en duda?"
+      ],
+      "modules": [
+        "hi-05-mongols"
+      ]
+    },
+    {
+      "key": "mongoles-ted",
+      "domainId": "history",
+      "kind": "lesson",
+      "title": "The rise and fall of the Mongol Empire",
+      "by": "Anne F. Broadbridge",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=wUVvTqvjUaM",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés: cómo nació con Gengis Kan el que llegó a ser el mayor imperio terrestre continuo, y cómo se rompió.",
+      "questions": [
+        "¿Qué hizo distinto Gengis Kan al organizar su ejército?",
+        "¿Por qué se dividió el imperio?"
+      ],
+      "modules": [
+        "hi-05-mongols"
+      ]
+    },
+    {
+      "key": "renacimiento-1",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El Renacimiento: la época de Miguel Ángel y Leonardo da Vinci (1/2)",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=e_Snu0jwcNc",
+        "language": "es"
+      },
+      "about": "Cómo el Renacimiento cambió desde el siglo XIV la economía, la ciencia, la religión y la cultura.",
+      "questions": [
+        "¿Por qué empezó en las ciudades italianas?",
+        "¿Quién pagaba a los artistas y qué quería?",
+        "¿Qué idea nueva tenían del ser humano?"
+      ],
+      "modules": [
+        "hi-06-16"
+      ]
+    },
+    {
+      "key": "renacimiento-2",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El Renacimiento: la época de Miguel Ángel y Leonardo da Vinci (2/2)",
+      "minutes": 43,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=voaH_J9VB5k",
+        "language": "es"
+      },
+      "about": "Segunda parte: la nueva idea de ser humano que trajo el Renacimiento.",
+      "questions": [
+        "¿Qué inventos difundieron las ideas?",
+        "¿Qué relación hubo entre arte y poder?",
+        "¿Quién quedó fuera de aquel esplendor?"
+      ],
+      "modules": [
+        "hi-06-16"
+      ]
+    },
+    {
+      "key": "lutero-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Los primeros pasos de la Reforma de Lutero",
+      "by": "Manuel Fraijó",
+      "minutes": 75,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=GycZ-zSTgik",
+        "language": "es"
+      },
+      "about": "La figura de Martín Lutero y el comienzo de la Reforma, vistos desde hoy.",
+      "questions": [
+        "¿Contra qué protestaba Lutero?",
+        "¿Quería romper con Roma desde el principio?",
+        "¿Quién lo protegió y por qué?"
+      ],
+      "modules": [
+        "hi-06-17"
+      ]
+    },
+    {
+      "key": "vuelta-mundo",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Expediciones a las Indias: la primera vuelta al mundo",
+      "minutes": 70,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=qcMcr-S_Sps",
+        "language": "es"
+      },
+      "about": "La expedición de Magallanes y Elcano: buscaba las islas de las especias y acabó dando la vuelta al mundo.",
+      "questions": [
+        "¿Cuál era el objetivo real del viaje?",
+        "¿Qué dificultades casi lo hacen fracasar?",
+        "¿Cuántos volvieron y con qué?"
+      ],
+      "modules": [
+        "hi-06-18"
+      ]
+    },
+    {
+      "key": "espana-globalizacion",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "España, la primera globalización",
+      "by": "José Luis López-Linares",
+      "year": 2021,
+      "minutes": 110,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film556590.html",
+        "rating": 7.3,
+        "votes": 2067
+      },
+      "about": "Defiende una tesis: que la historia de España desde los Reyes Católicos se ha contado con propaganda en contra. Compárala con otras fuentes.",
+      "questions": [
+        "¿Qué tesis defiende y con qué pruebas?",
+        "¿Qué temas evita o trata deprisa?",
+        "¿Qué diría un historiador que no esté de acuerdo?"
+      ],
+      "modules": [
+        "hi-06-18",
+        "hi-06-conquest"
+      ]
+    },
+    {
+      "key": "un-nou-mon",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: Un nou món",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 16,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/un-nou-mon/video/5727292/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: la ruta de las especias y el viaje de Colón. La nota es la de toda la serie.",
+      "questions": [
+        "¿Qué buscaba Colón de verdad?",
+        "¿Por qué valían tanto las especias?"
+      ],
+      "modules": [
+        "hi-06-18"
+      ]
+    },
+    {
+      "key": "cortes-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "La verdadera historia de Hernán Cortés",
+      "by": "Carlos Martínez Shaw",
+      "minutes": 61,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=jyqJgoFXp7A",
+        "language": "es"
+      },
+      "about": "«El destructor de un mundo y el constructor de otro»: un historiador analiza al polémico conquistador.",
+      "questions": [
+        "¿Qué alianzas hicieron posible la conquista?",
+        "¿Por qué dice que destruyó y construyó?",
+        "¿Qué parte de su leyenda no se sostiene?"
+      ],
+      "modules": [
+        "hi-06-conquest"
+      ]
+    },
+    {
+      "key": "lepanto-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Batallas navales: Lepanto",
+      "by": "Manuel Rivero Rodríguez",
+      "minutes": 91,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=bdLA8MQIL30",
+        "language": "es"
+      },
+      "about": "La batalla del golfo de Lepanto, el 7 de octubre de 1571, y la victoria de la Liga Santa.",
+      "questions": [
+        "¿Quiénes formaban la Liga Santa?",
+        "¿Qué decidió el combate?",
+        "¿Cambió de verdad el equilibrio en el Mediterráneo?"
+      ],
+      "modules": [
+        "hi-06-ottomans"
+      ]
+    },
+    {
+      "key": "armada-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "La Gran Armada de 1588: desmontando mitos",
+      "by": "Magdalena de Pazzis Pi Corrales",
+      "minutes": 53,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=vswbY4P2dz0",
+        "language": "es"
+      },
+      "about": "Lo esencial para entender la expedición contra Inglaterra, más allá de la leyenda.",
+      "questions": [
+        "¿Cuál era el plan y dónde falló?",
+        "¿Qué culpa tuvo la tormenta?",
+        "¿De dónde sale el nombre de «Invencible»?"
+      ],
+      "modules": [
+        "hi-06-ottomans"
+      ]
+    },
+    {
+      "key": "imperi-austries",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: Cara i creu de l'imperi dels Àustries",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 16,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/cara-i-creu-de-limperi-dels-austries/video/5727312/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: el imperio de Felipe II, de América a Filipinas, y una Cataluña empobrecida. La nota es la de toda la serie.",
+      "questions": [
+        "¿Hasta dónde llegaba el imperio?",
+        "¿Quién pagaba tanta guerra?"
+      ],
+      "modules": [
+        "hi-06-ottomans"
+      ]
+    },
+    {
+      "key": "saavedra-fajardo",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Diego de Saavedra Fajardo: la monarquía española y Europa",
+      "minutes": 70,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=s9SM9hc2JrI",
+        "language": "es"
+      },
+      "about": "Un diplomático español observa la Europa de su tiempo, el siglo XVII.",
+      "questions": [
+        "¿Qué problemas veía en la monarquía española?",
+        "¿Cómo se negociaba en plena guerra?",
+        "¿Qué opinaba de los validos?"
+      ],
+      "modules": [
+        "hi-07-19"
+      ]
+    },
+    {
+      "key": "cosmos-sagan",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Cosmos",
+      "by": "Carl Sagan",
+      "year": 1980,
+      "minutes": 60,
+      "episodes": 13,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film601451.html",
+        "rating": 8.8,
+        "votes": 13829
+      },
+      "about": "La serie de Carl Sagan sobre el universo, el origen de la vida y la historia de cómo hemos llegado a entenderlos.",
+      "questions": [
+        "¿Qué descubrimiento cuenta este capítulo?",
+        "¿Cómo se supo, y quién se resistió a creerlo?",
+        "¿Qué pregunta queda abierta?"
+      ],
+      "modules": [
+        "hi-07-20"
+      ]
+    },
+    {
+      "key": "grand-tour",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "El Grand Tour: educación, entretenimiento e Ilustración",
+      "by": "Daniel Muñoz de Julián",
+      "minutes": 76,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=f69OQnhrd3w",
+        "language": "es"
+      },
+      "about": "El viaje por Europa con el que se educaban los jóvenes ilustrados.",
+      "questions": [
+        "¿Quién hacía el viaje y adónde?",
+        "¿Qué se suponía que aprendían?",
+        "¿Qué tenía de ilustrado y qué de fiesta?"
+      ],
+      "modules": [
+        "hi-07-21"
+      ]
+    },
+    {
+      "key": "lope-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Lope de Vega: de la vida a los versos, y viceversa",
+      "by": "Felipe B. Pedraza Jiménez",
+      "minutes": 44,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=SrxUqLycvSo",
+        "language": "es"
+      },
+      "about": "La vida y la obra de Lope, a quien Cervantes llamó «monstruo de naturaleza».",
+      "questions": [
+        "¿Qué cambió Lope en el teatro?",
+        "¿Cómo pasan sus amores a sus versos?",
+        "¿Por qué Cervantes lo llamó así?"
+      ],
+      "modules": [
+        "hi-07-golden"
+      ]
+    },
+    {
+      "key": "esclavitud-ted",
+      "domainId": "history",
+      "kind": "lesson",
+      "title": "The Atlantic slave trade: what too few textbooks told you",
+      "by": "Anthony Hazard",
+      "minutes": 6,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=3NXC4Q_4JVg",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre la trata atlántica y sus consecuencias.",
+      "questions": [
+        "¿Quién ganaba con la trata en cada orilla?",
+        "¿Qué efecto tuvo en África?"
+      ],
+      "modules": [
+        "hi-07-trade",
+        "hi-08-haiti"
+      ]
+    },
+    {
+      "key": "salvajes-peck",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Exterminad a todos los salvajes",
+      "by": "Raoul Peck",
+      "year": 2021,
+      "minutes": 58,
+      "episodes": 4,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film132769.html",
+        "rating": 6.8,
+        "votes": 273
+      },
+      "about": "El director haitiano Raoul Peck repasa la conquista del Nuevo Mundo y la violencia colonial en cuatro capítulos.",
+      "questions": [
+        "¿Qué une, según él, la conquista, la esclavitud y el genocidio?",
+        "¿Qué partes son archivo y cuáles ficción?",
+        "¿Qué historia no te habían contado así?"
+      ],
+      "modules": [
+        "hi-07-trade",
+        "hi-09-27"
+      ]
+    },
+    {
+      "key": "revolucion-americana-3cat",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Els herois oblidats de la Revolució Americana",
+      "minutes": 51,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/t1xc1-estats-units/video/6412514/",
+        "language": "ca",
+        "until": "2029-06-29"
+      },
+      "about": "El comienzo de la Revolución estadounidense y las historias de protagonistas anónimos que la hicieron posible.",
+      "questions": [
+        "¿Qué hizo estallar la rebelión?",
+        "¿A quién habían olvidado los libros?",
+        "¿Qué se jugaba cada uno?"
+      ],
+      "modules": [
+        "hi-08-22"
+      ]
+    },
+    {
+      "key": "espana-independencia-eeuu",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "España y la Guerra de la Independencia de Estados Unidos",
+      "by": "Gonzalo M. Quintero Saravia",
+      "minutes": 60,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=Bq7dH0T_GmY",
+        "language": "es"
+      },
+      "about": "El papel de España en la independencia de Estados Unidos.",
+      "questions": [
+        "¿Por qué ayudó España a unos rebeldes?",
+        "¿Dónde combatió?",
+        "¿Qué ganó y qué riesgo corría?"
+      ],
+      "modules": [
+        "hi-08-22"
+      ]
+    },
+    {
+      "key": "revolucion-francesa-doc",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La Revolución francesa",
+      "by": "Doug Shultz",
+      "year": 2005,
+      "minutes": 90,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film672807.html",
+        "rating": 6.7,
+        "votes": 108
+      },
+      "about": "De la toma de la Bastilla, en 1789, a una década de ideales, guerra y violencia.",
+      "questions": [
+        "¿Qué llevó a la gente a la calle?",
+        "¿Cómo se pasó de los derechos al Terror?",
+        "¿Qué quedó cuando terminó?"
+      ],
+      "modules": [
+        "hi-08-23"
+      ]
+    },
+    {
+      "key": "waterloo-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Batallas de Napoleón: Waterloo, el final de una era",
+      "by": "Fernando Quesada Sanz",
+      "minutes": 89,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=TFDgdfjFFzk",
+        "language": "es"
+      },
+      "about": "La derrota definitiva de Napoleón y cómo se convirtió en mito.",
+      "questions": [
+        "¿Qué necesitaba hacer Napoleón para ganar?",
+        "¿Qué papel tuvieron los prusianos?",
+        "¿Por qué se recuerda más que otras batallas?"
+      ],
+      "modules": [
+        "hi-08-23"
+      ]
+    },
+    {
+      "key": "santa-elena",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Rumbo a la mítica isla de Santa Elena",
+      "minutes": 26,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=S6PTU258pWQ",
+        "language": "es"
+      },
+      "about": "Viaje en el barco correo que tardaba cinco días en llegar a la isla del Atlántico donde murió Napoleón.",
+      "questions": [
+        "¿Por qué lo mandaron allí?",
+        "¿Cómo se vive en una isla que depende de un barco?"
+      ],
+      "modules": [
+        "hi-08-23"
+      ]
+    },
+    {
+      "key": "guerra-del-frances",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: La guerra del Francès",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 16,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/la-guerra-del-frances/video/5727344/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: de la Revolución francesa a la guerra contra Napoleón. La nota es la de toda la serie.",
+      "questions": [
+        "¿Cómo llegó la guerra desde Francia?",
+        "¿Quiénes lucharon además de los ejércitos?"
+      ],
+      "modules": [
+        "hi-08-24"
+      ]
+    },
+    {
+      "key": "exploracion-cientifica",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "La exploración científica de América",
+      "by": "Miguel Ángel Puig-Samper",
+      "minutes": 66,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=guqOx3hDCB0",
+        "language": "es"
+      },
+      "about": "Las expediciones de los naturalistas españoles en América y lo que aportaron a la ciencia.",
+      "questions": [
+        "¿Qué buscaban además de plantas?",
+        "¿Quién pagaba y para qué?",
+        "¿Qué fue de sus descubrimientos?"
+      ],
+      "modules": [
+        "hi-07-21"
+      ]
+    },
+    {
+      "key": "gigantes-industria",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Gigantes de la industria",
+      "by": "Patrick Reams",
+      "year": 2012,
+      "minutes": 60,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film937574.html",
+        "rating": 7.2,
+        "votes": 138
+      },
+      "about": "Rockefeller, Vanderbilt, Carnegie, Ford y Morgan: los negocios que levantaron la industria estadounidense.",
+      "questions": [
+        "¿Cómo eliminaba cada uno a sus rivales?",
+        "¿Quién pagó el precio de aquella riqueza?",
+        "¿Qué límites acabaron poniéndoles?"
+      ],
+      "modules": [
+        "hi-09-25",
+        "hi-09-usa"
+      ]
+    },
+    {
+      "key": "imperio-britanico",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "El Imperio británico",
+      "by": "Julio Crespo MacLennan",
+      "minutes": 60,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=2SEgrr0czPs",
+        "language": "es"
+      },
+      "about": "Cómo los habitantes de una isla pequeña crearon el imperio más grande de la historia.",
+      "questions": [
+        "¿Qué ventajas tenía Gran Bretaña?",
+        "¿Cómo gobernaba con tan poca gente?",
+        "¿Qué dejó, bueno y malo?"
+      ],
+      "modules": [
+        "hi-09-27"
+      ]
+    },
+    {
+      "key": "civil-war-burns",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "The Civil War",
+      "by": "Ken Burns",
+      "year": 1990,
+      "minutes": 75,
+      "episodes": 9,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film818312.html",
+        "rating": 7.9,
+        "votes": 96
+      },
+      "about": "La guerra de Secesión estadounidense, desde sus grandes batallas hasta la muerte de Lincoln.",
+      "questions": [
+        "¿Qué causa de la guerra pone en el centro?",
+        "¿Por qué murió más gente de enfermedad que en combate?",
+        "¿Qué fotografía o carta se te queda?"
+      ],
+      "modules": [
+        "hi-09-usa"
+      ]
+    },
+    {
+      "key": "espana-xix-xx",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "La España del XIX y XX: conceptos y personajes clave",
+      "by": "Juan Francisco Fuentes",
+      "minutes": 89,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=NopIk2OF_zo",
+        "language": "es"
+      },
+      "about": "Conversación sobre cómo nacieron y cambiaron palabras políticas como nación, liberalismo o feminismo.",
+      "questions": [
+        "¿Qué quería decir «liberal» al principio?",
+        "¿Cómo cambió la idea de nación?",
+        "¿Qué personaje te ha sorprendido?"
+      ],
+      "modules": [
+        "hi-09-spain"
+      ]
+    },
+    {
+      "key": "economia-espana",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Historia económica de España: los últimos dos siglos",
+      "by": "Leandro Prados de la Escosura",
+      "minutes": 76,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=i6F48GA7PS8",
+        "language": "es"
+      },
+      "about": "Dos siglos de economía española, del siglo XIX a hoy.",
+      "questions": [
+        "¿Cuándo creció de verdad España?",
+        "¿Qué la frenó antes?",
+        "¿Quién se benefició del crecimiento?"
+      ],
+      "modules": [
+        "hi-09-spain"
+      ]
+    },
+    {
+      "key": "avi-cuba",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El meu avi va anar a Cuba",
+      "minutes": 56,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/el-meu-avi-va-anar-a-cuba/video/6381331/",
+        "language": "ca",
+        "until": "2028-03-31"
+      },
+      "about": "Los catalanes que se quedaron en Cuba y el viaje de vuelta de sus descendientes.",
+      "questions": [
+        "¿Por qué se fueron?",
+        "¿Con qué se hicieron ricos algunos?",
+        "¿Qué buscan los que vuelven?"
+      ],
+      "modules": [
+        "hi-09-spain"
+      ]
+    },
+    {
+      "key": "renaixenca",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Història de Catalunya: La Renaixença",
+      "by": "Claudio Biern Boyd",
+      "year": 1988,
+      "minutes": 15,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/la-renaixenca/video/5727332/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film882025.html",
+        "rating": 5.6,
+        "votes": 174
+      },
+      "about": "Dibujos animados: la recuperación de los Juegos Florales y de la cultura catalana en el siglo XIX. La nota es la de toda la serie.",
+      "questions": [
+        "¿Qué se quería recuperar?",
+        "¿Quién lo impulsó?"
+      ],
+      "modules": [
+        "hi-09-spain",
+        "hi-09-26"
+      ]
+    },
+    {
+      "key": "arenal-pardo-bazan",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Concepción Arenal y Emilia Pardo Bazán, españolas eminentes",
+      "by": "Isabel Burdiel y Anna Caballé",
+      "minutes": 85,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=qQzkIaeULhQ",
+        "language": "es"
+      },
+      "about": "Las biógrafas de Emilia Pardo Bazán y Concepción Arenal hablan de dos mujeres que abrieron camino.",
+      "questions": [
+        "¿Qué puertas les cerraron por ser mujeres?",
+        "¿En qué se diferenciaban?",
+        "¿Qué defendía cada una sobre la educación?"
+      ],
+      "modules": [
+        "hi-10-women",
+        "hi-09-spain"
+      ]
+    },
+    {
+      "key": "apocalipsis-1gm",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Apocalipsis: La Primera Guerra Mundial",
+      "by": "Isabelle Clarke y Daniel Costelle",
+      "year": 2014,
+      "minutes": 59,
+      "episodes": 5,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film928338.html",
+        "rating": 8.4,
+        "votes": 4208
+      },
+      "about": "Más de 500 horas de archivo para ver la guerra desde las trincheras y desde la vida civil.",
+      "questions": [
+        "¿Cómo pasó un atentado a ser una guerra mundial?",
+        "¿Qué cambió en la vida de quienes no combatían?",
+        "¿Qué arma nueva te parece decisiva?"
+      ],
+      "modules": [
+        "hi-10-28"
+      ]
+    },
+    {
+      "key": "no-envejeceran",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Ellos no envejecerán",
+      "by": "Peter Jackson",
+      "year": 2018,
+      "minutes": 99,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film934501.html",
+        "rating": 7.5,
+        "votes": 1220
+      },
+      "about": "Imágenes originales restauradas y coloreadas, con las voces de los soldados británicos de la Primera Guerra Mundial.",
+      "questions": [
+        "¿Por qué se alistaron tantos y tan jóvenes?",
+        "¿Cómo era un día normal en la trinchera?",
+        "¿Cómo los recibieron al volver?"
+      ],
+      "modules": [
+        "hi-10-28"
+      ]
+    },
+    {
+      "key": "aurora-armenia",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "L'alba de l'Aurora",
+      "by": "Inna Sahakyan",
+      "year": 2022,
+      "minutes": 96,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/lalba-de-laurora/video/6335048/",
+        "language": "ca",
+        "until": "2027-11-29"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film615198.html",
+        "rating": 7.4,
+        "votes": 197
+      },
+      "about": "Una superviviente del genocidio armenio que se convirtió en estrella del cine mudo para contarlo. En España: «Aurora's Sunrise».",
+      "questions": [
+        "¿Qué le pasó a su familia?",
+        "¿Cómo la trató Hollywood?",
+        "¿Quién niega todavía que fuera un genocidio, y por qué?"
+      ],
+      "modules": [
+        "hi-10-28"
+      ]
+    },
+    {
+      "key": "revolucio-russa",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Revolució Russa: 100 anys després",
+      "year": 2017,
+      "minutes": 39,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/revolucio-russa-100-anys-despres/video/5695591/",
+        "language": "ca"
+      },
+      "about": "Reportaje de «30 minuts» sobre uno de los hechos que más marcaron el siglo XX, visto cien años después.",
+      "questions": [
+        "¿Qué quería la gente en 1917?",
+        "¿Por qué ganaron los bolcheviques?",
+        "¿Cómo se recuerda hoy en Rusia?"
+      ],
+      "modules": [
+        "hi-10-28",
+        "hi-10-29"
+      ]
+    },
+    {
+      "key": "rusia-soviets",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Cultura y poder en la Rusia de los soviets",
+      "by": "Ricardo Martín de la Guardia",
+      "minutes": 70,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=1pLSvebGdcQ",
+        "language": "es"
+      },
+      "about": "El contexto de Rusia desde comienzos del siglo XX y la relación entre la cultura y el poder soviético.",
+      "questions": [
+        "¿Para qué quería el Estado a los artistas?",
+        "¿Qué se podía hacer y qué no?",
+        "¿Cómo cambió con Stalin?"
+      ],
+      "modules": [
+        "hi-10-29"
+      ]
+    },
+    {
+      "key": "ejercito-blanco",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Entre el zar y Hitler: la historia olvidada del Ejército Blanco",
+      "minutes": 43,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=RQGFp87191g",
+        "language": "es"
+      },
+      "about": "La guerra civil rusa, entre el Ejército Rojo de Lenin y el Ejército Blanco, y sus huellas posteriores.",
+      "questions": [
+        "¿Quiénes eran los blancos y qué los unía?",
+        "¿Por qué perdieron?",
+        "¿Qué fue de ellos en el exilio?"
+      ],
+      "modules": [
+        "hi-10-29"
+      ]
+    },
+    {
+      "key": "gran-depresion",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "1929 (La gran depresión)",
+      "by": "William Karel",
+      "year": 2009,
+      "minutes": 104,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film499495.html",
+        "rating": 7.1,
+        "votes": 105
+      },
+      "about": "Causas y consecuencias de la Gran Depresión, desde el crac de 1929 hasta el ascenso de Hitler.",
+      "questions": [
+        "¿Qué provocó el hundimiento de la Bolsa?",
+        "¿Cómo llegó de Wall Street a la calle?",
+        "¿Qué tuvo que ver con lo que pasó en Alemania?"
+      ],
+      "modules": [
+        "hi-10-29"
+      ]
+    },
+    {
+      "key": "ascens-nazis",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "L'ascens dels nazis: Política",
+      "by": "Julian Jones",
+      "year": 2019,
+      "minutes": 52,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/t1xc1-politica/video/6414892/",
+        "language": "ca",
+        "until": "2027-03-30"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film325688.html",
+        "rating": 7.0,
+        "votes": 449
+      },
+      "about": "Primer capítulo: la alianza arriesgada que llevó a los nazis al centro del poder. La nota es la de la miniserie, «El ascenso de los nazis».",
+      "questions": [
+        "¿Quién creyó que podría controlar a Hitler?",
+        "¿Qué decisiones de otros políticos le abrieron el paso?",
+        "¿Qué papel tuvo la crisis económica?"
+      ],
+      "modules": [
+        "hi-10-29",
+        "hi-10-holocaust"
+      ]
+    },
+    {
+      "key": "ascens-nazis-2",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "L'ascens dels nazis: Els primers sis mesos al poder",
+      "by": "Julian Jones",
+      "year": 2019,
+      "minutes": 52,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/t1xc2-els-primers-sis-mesos-al-poder/video/6414894/",
+        "language": "ca",
+        "until": "2027-03-30"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film325688.html",
+        "rating": 7.0,
+        "votes": 449
+      },
+      "about": "Segundo capítulo: en 1933, Hitler empieza a desmontar la democracia alemana. La nota es la de la miniserie.",
+      "questions": [
+        "¿Qué hizo primero y con qué excusa?",
+        "¿Quién intentó oponerse?",
+        "¿Qué fue legal y qué no?"
+      ],
+      "modules": [
+        "hi-10-holocaust",
+        "hi-10-29"
+      ]
+    },
+    {
+      "key": "ascenso-hitler",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Apocalipsis: El ascenso de Hitler",
+      "by": "Isabelle Clarke y Daniel Costelle",
+      "year": 2011,
+      "minutes": 54,
+      "episodes": 2,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film186953.html",
+        "rating": 7.9,
+        "votes": 3944
+      },
+      "about": "Cómo un partido intolerante llegó al poder alrededor de un solo hombre, y qué papel tuvo la Gran Depresión.",
+      "questions": [
+        "¿Qué sabía hacer Hitler ante un público?",
+        "¿Quién lo ayudó desde fuera del partido?",
+        "¿Habría llegado sin la crisis?"
+      ],
+      "modules": [
+        "hi-10-29"
+      ]
+    },
+    {
+      "key": "sociedad-hitler",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La sociedad de Hitler: diarios de simpatizantes, rivales y víctimas (1/4)",
+      "minutes": 52,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=nB_il4H1boQ",
+        "language": "es"
+      },
+      "about": "La Alemania nazi a través de diarios de gente común: partidarios, adversarios y víctimas.",
+      "questions": [
+        "¿Qué ilusionaba a los partidarios?",
+        "¿Qué cuentan los diarios de los perseguidos?",
+        "¿Cuándo empezó a notarse el peligro?"
+      ],
+      "modules": [
+        "hi-10-29",
+        "hi-10-holocaust"
+      ]
+    },
+    {
+      "key": "apocalipsis-2gm",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Apocalipsis: La Segunda Guerra Mundial",
+      "by": "Isabelle Clarke y Daniel Costelle",
+      "year": 2009,
+      "minutes": 53,
+      "episodes": 6,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film221477.html",
+        "rating": 8.6,
+        "votes": 15111
+      },
+      "about": "La guerra entera con archivo coloreado y material inédito de corresponsales, soldados, civiles y resistentes.",
+      "questions": [
+        "¿Qué hecho cambia la guerra en este capítulo?",
+        "¿Cómo lo vive la población?",
+        "¿Qué aporta el color y qué riesgo tiene?"
+      ],
+      "modules": [
+        "hi-10-30"
+      ]
+    },
+    {
+      "key": "mundo-en-guerra",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El mundo en guerra",
+      "by": "Jeremy Isaacs",
+      "year": 1974,
+      "minutes": 52,
+      "episodes": 26,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film327799.html",
+        "rating": 8.4,
+        "votes": 5695
+      },
+      "about": "La serie clásica sobre la Segunda Guerra Mundial, con entrevistas a quienes tomaron parte, como Albert Speer o Karl Dönitz.",
+      "questions": [
+        "¿Quién habla y qué interés tiene en contarlo así?",
+        "¿Qué frente explica este capítulo?",
+        "¿Qué se decidió ahí?"
+      ],
+      "modules": [
+        "hi-10-30"
+      ]
+    },
+    {
+      "key": "garbo-3cat",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Garbo, l'espia que va enganyar Hitler",
+      "year": 1984,
+      "minutes": 53,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/17022010/video/6263002/",
+        "language": "ca"
+      },
+      "about": "Reportaje de 1984 sobre Joan Pujol, el agente doble barcelonés, con una entrevista a él mismo.",
+      "questions": [
+        "¿Cómo consiguió que lo ficharan los dos bandos?",
+        "¿Qué hizo creer sobre el desembarco de Normandía?",
+        "¿Por qué desapareció después?"
+      ],
+      "modules": [
+        "hi-10-30"
+      ]
+    },
+    {
+      "key": "garbo-roch",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Garbo, el espía (El hombre que salvó el mundo)",
+      "by": "Edmon Roch",
+      "year": 2009,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film280447.html",
+        "rating": 7.0,
+        "votes": 2066
+      },
+      "about": "La historia de Juan Pujol, «Garbo», el espía doble que engañó a los alemanes, en un documental para cine.",
+      "questions": [
+        "¿Cómo se inventa una red de espías?",
+        "¿Por qué le creyeron los alemanes?",
+        "¿Qué es documento y qué son escenas de otras películas?"
+      ],
+      "modules": [
+        "hi-10-30"
+      ]
+    },
+    {
+      "key": "la-nueve",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La Nueve, los olvidados de la victoria",
+      "by": "Alberto Marquardt",
+      "year": 2010,
+      "minutes": 53,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film308137.html",
+        "rating": 7.5,
+        "votes": 388
+      },
+      "about": "Los republicanos españoles de la división Leclerc que entraron en París en agosto de 1944.",
+      "questions": [
+        "¿Cómo acabaron en el ejército francés?",
+        "¿Qué esperaban que pasara después con España?",
+        "¿Por qué se olvidó su papel?"
+      ],
+      "modules": [
+        "hi-10-30",
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "maginot",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Els oblidats de la línia Maginot",
+      "minutes": 57,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/els-oblidats-de-la-linia-maginot/video/5553054/",
+        "language": "ca"
+      },
+      "about": "Los republicanos españoles que trabajaron para terminar la línea Maginot, las fortificaciones que defendían Francia de Alemania.",
+      "questions": [
+        "¿Cómo llegaron allí desde los campos de refugiados?",
+        "¿Qué fue de ellos cuando cayó Francia?"
+      ],
+      "modules": [
+        "hi-10-30",
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "okinawa",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El racó més espantós de l'infern: gravacions de la batalla d'Okinawa",
+      "minutes": 59,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/el-raco-mes-espantos-de-linfern-gravacions-de-la-batalla-dokinawa/video/6339393/",
+        "language": "ca",
+        "until": "2028-03-09"
+      },
+      "about": "La batalla de Okinawa a través del sonido que grabaron los propios soldados estadounidenses.",
+      "questions": [
+        "¿Qué se oye que una foto no cuenta?",
+        "¿Qué le pasó a la población civil?",
+        "¿Qué dicen las voces sobre el miedo y el cansancio?"
+      ],
+      "modules": [
+        "hi-10-30"
+      ]
+    },
+    {
+      "key": "manhattan-color",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El projecte Manhattan en color",
+      "minutes": 47,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/el-projecte-manhattan-en-color/video/6371021/",
+        "language": "ca",
+        "until": "2027-11-30"
+      },
+      "about": "El equipo de Oppenheimer y la bomba atómica, la creación que cambió la historia.",
+      "questions": [
+        "¿Por qué se empezó a fabricar?",
+        "¿Cómo guardaron el secreto tantas personas?",
+        "¿Qué dudas tenían los científicos?"
+      ],
+      "modules": [
+        "hi-10-atomic",
+        "hi-10-30"
+      ]
+    },
+    {
+      "key": "nen-nagasaki",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Buscant el nen de Nagasaki",
+      "minutes": 50,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/buscant-el-nen-de-nagasaki/video/6337345/",
+        "language": "ca",
+        "until": "2028-03-09"
+      },
+      "about": "La búsqueda del niño que aparece en una de las fotos más conocidas de la guerra nuclear.",
+      "questions": [
+        "¿Qué se ve en la foto y qué no se sabe?",
+        "¿Cómo investigan una sola imagen?",
+        "¿Qué les pasó a los niños huérfanos?"
+      ],
+      "modules": [
+        "hi-10-atomic"
+      ]
+    },
+    {
+      "key": "luz-blanca",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Luz blanca, lluvia negra",
+      "by": "Steven Okazaki",
+      "year": 2007,
+      "minutes": 86,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film278981.html",
+        "rating": 7.7,
+        "votes": 427
+      },
+      "about": "Los supervivientes de Hiroshima y Nagasaki cuentan lo que vivieron en 1945.",
+      "questions": [
+        "¿Qué vieron en el primer momento?",
+        "¿Qué les pasó a la salud y en la sociedad años después?",
+        "¿Qué dicen quienes participaron en el ataque?"
+      ],
+      "modules": [
+        "hi-10-atomic"
+      ]
+    },
+    {
+      "key": "islero",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Islero: la bomba atòmica «made in Spain»",
+      "minutes": 55,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/islero-la-bomba-atomica-made-in-spain/video/6120590/",
+        "language": "ca"
+      },
+      "about": "El proyecto secreto para fabricar bombas atómicas en España, con ayuda de la central de Vandellòs I.",
+      "questions": [
+        "¿Quién quería la bomba dentro del régimen y qué decidió Franco?",
+        "¿Qué relación tenía con una central eléctrica?",
+        "¿Por qué se abandonó?"
+      ],
+      "modules": [
+        "hi-10-atomic",
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "morir-en-madrid",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Morir en Madrid",
+      "by": "Frédéric Rossif",
+      "year": 1963,
+      "minutes": 85,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film139684.html",
+        "rating": 7.5,
+        "votes": 1315
+      },
+      "about": "La guerra civil española con imágenes de archivo: Lorca, Guernica, la defensa de Madrid y las Brigadas Internacionales.",
+      "questions": [
+        "¿Desde qué punto de vista está contada?",
+        "¿Quién ayudó a cada bando?",
+        "¿Qué imagen explica mejor la guerra?"
+      ],
+      "modules": [
+        "hi-10-civil-war"
+      ]
+    },
+    {
+      "key": "guerra-civil-granada",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La Guerra Civil Española",
+      "by": "David Hart y John Blake",
+      "year": 1983,
+      "minutes": 55,
+      "episodes": 6,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film853965.html",
+        "rating": 7.7,
+        "votes": 383
+      },
+      "about": "Serie británica con testimonios de los dos bandos: causas, desarrollo y consecuencias hasta 1975.",
+      "questions": [
+        "¿Qué causa pone en primer lugar?",
+        "¿En qué se contradicen los testigos?",
+        "¿Qué hicieron las demás potencias?"
+      ],
+      "modules": [
+        "hi-10-civil-war"
+      ]
+    },
+    {
+      "key": "vivir-la-utopia",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Vivir la utopía",
+      "by": "Juan A. Gamero",
+      "year": 1997,
+      "minutes": 94,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film480494.html",
+        "rating": 7.8,
+        "votes": 768
+      },
+      "about": "El anarquismo español y las transformaciones sociales en la zona republicana, contados por quienes las vivieron.",
+      "questions": [
+        "¿Qué cambiaron en fábricas y pueblos?",
+        "¿Funcionó? ¿Cómo lo saben?",
+        "¿Con quién chocaron en su propio bando?"
+      ],
+      "modules": [
+        "hi-10-civil-war"
+      ]
+    },
+    {
+      "key": "maleta-mexicana",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La maleta mexicana",
+      "by": "Trisha Ziff",
+      "year": 2011,
+      "minutes": 55,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/la-maleta-mexicana/video/4626575/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film638618.html",
+        "rating": 6.6,
+        "votes": 456
+      },
+      "about": "Los negativos perdidos de Robert Capa, Gerda Taro y David «Chim» Seymour sobre la guerra civil.",
+      "questions": [
+        "¿Cómo acabaron en México?",
+        "¿Qué cambia al ver los carretes enteros?",
+        "¿Quién fue Gerda Taro?"
+      ],
+      "modules": [
+        "hi-10-civil-war"
+      ]
+    },
+    {
+      "key": "anita-miliciana",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Anita. La miliciana tenia nom",
+      "year": 2024,
+      "minutes": 54,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/anita-la-miliciana-tenia-nom/video/6309095/",
+        "language": "ca"
+      },
+      "about": "Quién era la miliciana de una foto famosa que se convirtió en icono del anarquismo.",
+      "questions": [
+        "¿Cómo descubrieron su nombre?",
+        "¿Qué papel tuvieron las mujeres en el frente?",
+        "¿Qué pasó con ella después?"
+      ],
+      "modules": [
+        "hi-10-civil-war",
+        "hi-10-women"
+      ]
+    },
+    {
+      "key": "barcelona-39",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Barcelona, any 39: arriba Franco",
+      "minutes": 45,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/barcelona-any-39-arriba-franco/video/4874291/",
+        "language": "ca",
+        "until": "2035-10-14"
+      },
+      "about": "La entrada de las tropas de Franco en Barcelona y los cimientos de la dictadura.",
+      "questions": [
+        "¿Cómo recibió la ciudad a las tropas?",
+        "¿Qué se prohibió enseguida?",
+        "¿Quién se fue y quién se quedó?"
+      ],
+      "modules": [
+        "hi-10-civil-war",
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "trias-peitx",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Les llistes de Trias i Peitx. El Schindler català",
+      "minutes": 52,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/les-llistes-de-trias-i-peitx-el-schindler-catala/video/6127907/",
+        "language": "ca",
+        "until": "2031-05-08"
+      },
+      "about": "Josep Maria Trias i Peitx salvó a miles de personas en la guerra civil y en la Segunda Guerra Mundial.",
+      "questions": [
+        "¿A quién ayudó y cómo?",
+        "¿Qué riesgo corría?",
+        "¿Por qué apenas se le conoce?"
+      ],
+      "modules": [
+        "hi-10-civil-war"
+      ]
+    },
+    {
+      "key": "noche-niebla",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Noche y niebla",
+      "by": "Alain Resnais",
+      "year": 1956,
+      "minutes": 32,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film133039.html",
+        "rating": 8.2,
+        "votes": 6254
+      },
+      "about": "Resnais recorre Auschwitz vacío, en color, y lo mezcla con el archivo en blanco y negro. Imágenes muy duras.",
+      "questions": [
+        "¿Por qué alterna el color y el blanco y negro?",
+        "¿Quién acepta su responsabilidad?",
+        "¿Qué pregunta deja al final?"
+      ],
+      "modules": [
+        "hi-10-camps",
+        "hi-10-holocaust"
+      ]
+    },
+    {
+      "key": "shoah",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Shoah",
+      "by": "Claude Lanzmann",
+      "year": 1985,
+      "minutes": 566,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film601295.html",
+        "rating": 8.4,
+        "votes": 4338
+      },
+      "about": "Más de nueve horas de testimonios de víctimas, testigos y verdugos del Holocausto. Mejor por partes.",
+      "questions": [
+        "¿Qué recuerda cada persona con más detalle?",
+        "¿Cómo hablan los que miraban desde fuera?",
+        "¿Qué efecto tiene no usar imágenes de archivo?"
+      ],
+      "modules": [
+        "hi-10-camps",
+        "hi-10-holocaust"
+      ]
+    },
+    {
+      "key": "auschwitz-bbc",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Auschwitz: Los nazis y la solución final",
+      "by": "Laurence Rees",
+      "year": 2005,
+      "minutes": 50,
+      "episodes": 6,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film767382.html",
+        "rating": 7.8,
+        "votes": 1520
+      },
+      "about": "Serie de la BBC sobre cómo, por qué y quiénes, con archivo, entrevistas y reconstrucciones.",
+      "questions": [
+        "¿Cómo pasó Auschwitz de prisión a campo de exterminio?",
+        "¿Quién tomaba las decisiones?",
+        "¿Cómo se justifican los responsables?"
+      ],
+      "modules": [
+        "hi-10-camps",
+        "hi-10-holocaust"
+      ]
+    },
+    {
+      "key": "ravensbruck",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Ravensbrück, l'infern de les dones",
+      "minutes": 45,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/ravensbruck-linfern-de-les-dones/video/6321364/",
+        "language": "ca"
+      },
+      "about": "El gran campo de concentración para mujeres de la Alemania nazi, donde también hubo niños.",
+      "questions": [
+        "¿Quiénes eran las presas?",
+        "¿Cómo se ayudaban entre ellas?",
+        "¿Qué pasó con las que volvieron?"
+      ],
+      "modules": [
+        "hi-10-camps",
+        "hi-10-women"
+      ]
+    },
+    {
+      "key": "comboi-927",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El comboi dels 927",
+      "by": "Montse Armengou y Ricard Belis",
+      "year": 2004,
+      "minutes": 65,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/el-comboi-dels-927/video/6352748/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film200541.html",
+        "rating": 7.5,
+        "votes": 24
+      },
+      "about": "El tren que en 1940 llevó a 927 refugiados españoles, muchos catalanes, desde Francia hasta el campo de Mauthausen.",
+      "questions": [
+        "¿De dónde salió el tren y adónde iba?",
+        "¿Qué sabía el gobierno de Franco?",
+        "¿Qué pasó con las mujeres y los niños?"
+      ],
+      "modules": [
+        "hi-10-camps",
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "memories-gitanes",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Memòries gitanes. L'altre genocidi",
+      "minutes": 75,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/memories-gitanes-laltre-genocidi/video/6334422/",
+        "language": "ca",
+        "until": "2028-03-29"
+      },
+      "about": "De la exclusión a la persecución y el exterminio de los gitanos europeos en la Segunda Guerra Mundial.",
+      "questions": [
+        "¿Cómo empezó la persecución?",
+        "¿Por qué se tardó tanto en reconocerlo?",
+        "¿Qué recuerdan las familias?"
+      ],
+      "modules": [
+        "hi-10-camps"
+      ]
+    },
+    {
+      "key": "urraca",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Urraca, caçador de rojos",
+      "by": "Pedro de Echave y Felip Solé",
+      "year": 2022,
+      "minutes": 64,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/urraca-cacador-de-rojos/video/6185124/",
+        "language": "ca",
+        "until": "2027-11-01"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film598928.html",
+        "rating": 6.8,
+        "votes": 75
+      },
+      "about": "Pedro Urraca, el policía de Franco en París que intervino en la detención de Companys y persiguió a judíos que huían del nazismo.",
+      "questions": [
+        "¿Para quién trabajaba en Francia?",
+        "¿Cómo dieron con Companys?",
+        "¿Respondió alguna vez ante la justicia?"
+      ],
+      "modules": [
+        "hi-10-30",
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "sombra-trauma",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La sombra del trauma: la vida después de Auschwitz",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=IKG2yTJ76M8",
+        "language": "es"
+      },
+      "about": "Eva Umlauf, una de las supervivientes más jóvenes de Auschwitz, busca el pasado de su familia.",
+      "questions": [
+        "¿Cómo se investiga algo que no se recuerda?",
+        "¿Por qué calló su familia?",
+        "¿Cómo pasa el trauma a los hijos?"
+      ],
+      "modules": [
+        "hi-10-camps"
+      ]
+    },
+    {
+      "key": "juicio-nuremberg",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El juicio principal de Núremberg",
+      "minutes": 83,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=b5dGSkScIbQ",
+        "language": "es"
+      },
+      "about": "El juicio de 1945-1946 a los principales dirigentes nazis ante un tribunal militar internacional.",
+      "questions": [
+        "¿Qué delitos se juzgaron por primera vez?",
+        "¿Cómo se defendieron los acusados?",
+        "¿Por qué hubo quien lo llamó «justicia de los vencedores», y qué se responde?"
+      ],
+      "modules": [
+        "hi-10-camps",
+        "hi-10-holocaust"
+      ]
+    },
+    {
+      "key": "ferencz",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Los Juicios de Núremberg: la lucha de Benjamin Ferencz por la justicia",
+      "by": "Ullabritt Horn",
+      "year": 2015,
+      "minutes": 82,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=BUy91QEpWLo",
+        "language": "es"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film609201.html"
+      },
+      "about": "Benjamin Ferencz, fiscal en Núremberg, dedicó su vida a que los crímenes de guerra se juzgaran.",
+      "questions": [
+        "¿A quién acusó y con qué pruebas?",
+        "¿Qué consiguió después de Núremberg?",
+        "¿Qué idea defiende sobre la guerra?"
+      ],
+      "modules": [
+        "hi-10-camps",
+        "hi-10-holocaust"
+      ]
+    },
+    {
+      "key": "quaderns-nuremberg",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Els quaderns secrets de Nuremberg",
+      "by": "Jean-Charles Deniau y Stéphane Khémis",
+      "year": 2006,
+      "minutes": 59,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/els-quaderns-secrets-de-nuremberg/video/3878530/",
+        "language": "ca",
+        "until": "2027-10-31"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film652457.html"
+      },
+      "about": "El juicio de Núremberg a través de los diarios de Leon Goldensohn, el psiquiatra que habló con los acusados.",
+      "questions": [
+        "¿Cómo se veían a sí mismos los acusados?",
+        "¿Quién muestra arrepentimiento?",
+        "¿Qué puede contar un médico que no cuente un juez?"
+      ],
+      "modules": [
+        "hi-10-camps",
+        "hi-10-holocaust"
+      ]
+    },
+    {
+      "key": "stasi-muro",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La Stasi y el Muro de Berlín",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=quDMdyz1nZ0",
+        "language": "es"
+      },
+      "about": "Cómo la Stasi, creada en 1950, usó el Muro, levantado el 13 de agosto de 1961, para controlar a la población.",
+      "questions": [
+        "¿Por qué le vino bien el Muro a la Stasi?",
+        "¿Cómo vigilaban a la gente?",
+        "¿Cómo intentaban escapar?"
+      ],
+      "modules": [
+        "hi-11-berlin",
+        "hi-11-31"
+      ]
+    },
+    {
+      "key": "reliquias-rda",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Reliquias de la Guerra Fría: mundos secretos de la RDA",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=R_LHkh1r8CE",
+        "language": "es"
+      },
+      "about": "Expertos exploran los búnkeres escondidos en los bosques del este de Alemania.",
+      "questions": [
+        "¿Para qué se construyeron?",
+        "¿Qué guerra esperaban?"
+      ],
+      "modules": [
+        "hi-11-berlin"
+      ]
+    },
+    {
+      "key": "kohl-dresde",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El discurso de Helmut Kohl y la Reunificación alemana",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=wSNzyZG0sl0",
+        "language": "es"
+      },
+      "about": "La visita de Kohl a Dresde en 1989, seis semanas después de caer el Muro, y la señal que le dio la gente.",
+      "questions": [
+        "¿Qué podía salir mal en aquel discurso?",
+        "¿Qué le pedía la gente?",
+        "¿Quién temía la reunificación?"
+      ],
+      "modules": [
+        "hi-11-berlin",
+        "hi-11-33"
+      ]
+    },
+    {
+      "key": "rumores-guerra",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Rumores de guerra (The Fog of War)",
+      "by": "Errol Morris",
+      "year": 2003,
+      "minutes": 105,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film103954.html",
+        "rating": 7.4,
+        "votes": 1559
+      },
+      "about": "Robert McNamara, secretario de Defensa con Kennedy y Johnson, repasa Tokio, los misiles de Cuba y Vietnam.",
+      "questions": [
+        "¿Qué errores reconoce y cuáles esquiva?",
+        "¿Qué evitó la guerra en la crisis de los misiles?",
+        "¿Qué lección suya discutirías?"
+      ],
+      "modules": [
+        "hi-11-31"
+      ]
+    },
+    {
+      "key": "vietnam-burns",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La guerra de Vietnam",
+      "by": "Ken Burns y Lynn Novick",
+      "year": 2017,
+      "minutes": 100,
+      "episodes": 10,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film240310.html",
+        "rating": 8.2,
+        "votes": 1317
+      },
+      "about": "La guerra de Vietnam y la oposición creciente dentro de Estados Unidos, en diez capítulos.",
+      "questions": [
+        "¿Qué sabían los presidentes y qué contaban?",
+        "¿Cómo lo cuentan los vietnamitas?",
+        "¿Qué cambió la opinión pública?"
+      ],
+      "modules": [
+        "hi-11-31"
+      ]
+    },
+    {
+      "key": "act-of-killing",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "The Act of Killing",
+      "by": "Joshua Oppenheimer",
+      "year": 2012,
+      "minutes": 117,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film668038.html",
+        "rating": 7.8,
+        "votes": 8562
+      },
+      "about": "Dos verdugos de las matanzas de 1965 en Indonesia recrean sus crímenes como si fueran cine. Muy duro.",
+      "questions": [
+        "¿Por qué hablan sin miedo?",
+        "¿Qué cambia en ellos al actuar?",
+        "¿Quién los apoyó entonces?"
+      ],
+      "modules": [
+        "hi-11-31"
+      ]
+    },
+    {
+      "key": "gandhi-dw",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Mahatma Gandhi: morir por la paz",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=mVNsckqcKwg",
+        "language": "es"
+      },
+      "about": "La lucha de Gandhi por la paz y el nacionalismo hindú radical que acabó con su vida.",
+      "questions": [
+        "¿Quiénes lo mataron y por qué?",
+        "¿Qué defendía sobre hindúes y musulmanes?",
+        "¿Qué queda de sus ideas?"
+      ],
+      "modules": [
+        "hi-11-32",
+        "hi-11-rights"
+      ]
+    },
+    {
+      "key": "nehru-gandhi",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La dinastía Nehru-Gandhi: poder y legado (1/2)",
+      "minutes": 52,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=M8nAVMfDwFc",
+        "language": "es"
+      },
+      "about": "Cinco generaciones de una familia ligada a la independencia y al poder en la India.",
+      "questions": [
+        "¿Qué papel tuvo Nehru en la independencia?",
+        "¿Cómo se hereda el poder en una democracia?",
+        "¿Qué tragedias marcaron a la familia?"
+      ],
+      "modules": [
+        "hi-11-32"
+      ]
+    },
+    {
+      "key": "africa-franca",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Àfrica-França: secrets d'un divorci",
+      "minutes": 54,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/franca-africa-secrets-dun-divorci/video/6410561/",
+        "language": "ca",
+        "until": "2028-03-31"
+      },
+      "about": "La crisis entre Francia y sus antiguas colonias africanas, y las potencias que ocupan su lugar.",
+      "questions": [
+        "¿Qué lazos quedaron tras la independencia?",
+        "¿Por qué se rompen ahora?",
+        "¿Quién sale ganando?"
+      ],
+      "modules": [
+        "hi-11-32"
+      ]
+    },
+    {
+      "key": "golpe-lumumba",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Banda sonora para un golpe de estado",
+      "by": "Johan Grimonprez",
+      "year": 2024,
+      "minutes": 150,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film363899.html",
+        "rating": 7.7,
+        "votes": 843
+      },
+      "about": "El jazz y la descolonización se cruzan en la Guerra Fría, en torno a la caída y el asesinato de Patrice Lumumba.",
+      "questions": [
+        "¿Quién quería fuera a Lumumba y por qué?",
+        "¿Para qué se usó a los músicos de jazz?",
+        "¿Qué pasó en la ONU?"
+      ],
+      "modules": [
+        "hi-11-32",
+        "hi-11-rights"
+      ]
+    },
+    {
+      "key": "internats-por",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Els internats de la por",
+      "by": "Montse Armengou y Ricard Belis",
+      "year": 2015,
+      "minutes": 75,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/els-internats-de-la-por/video/5510334/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film452875.html",
+        "rating": 7.6,
+        "votes": 43
+      },
+      "about": "Los maltratos y abusos que sufrieron miles de niños en internados durante el franquismo.",
+      "questions": [
+        "¿Quién llevaba aquellos centros?",
+        "¿Por qué nadie los escuchó?",
+        "¿Qué piden hoy?"
+      ],
+      "modules": [
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "nens-perduts",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Els nens perduts del franquisme",
+      "by": "Montse Armengou y Ricard Belis",
+      "year": 2002,
+      "minutes": 95,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/els-nens-perduts-del-franquisme/video/6312205/",
+        "language": "ca"
+      },
+      "about": "Los hijos de presas republicanas que fueron separados de sus familias.",
+      "questions": [
+        "¿Cómo y con qué excusa se los quitaban?",
+        "¿Quién lo sabía?",
+        "¿Cómo se buscan ahora?"
+      ],
+      "modules": [
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "canco-censurada",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La cançó censurada",
+      "minutes": 57,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/la-canco-censurada/video/5578315/",
+        "language": "ca",
+        "until": "2035-11-18"
+      },
+      "about": "Entre 1962 y 1977 se censuraron más de 400 canciones en catalán: así trabajaba el régimen.",
+      "questions": [
+        "¿Qué se consideraba peligroso en una canción?",
+        "¿Cómo se burlaba la censura?"
+      ],
+      "modules": [
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "capitan-trueno",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Els assassins del Capitán Trueno",
+      "by": "Vicent Sanchis",
+      "year": 2025,
+      "minutes": 53,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/els-assassins-del-capitan-trueno/video/6381286/",
+        "language": "ca",
+        "until": "2035-11-18"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film489229.html"
+      },
+      "about": "Cómo controló la dictadura la prensa infantil y juvenil.",
+      "questions": [
+        "¿Qué molestaba a los censores en un tebeo?",
+        "¿Qué cambios obligaron a hacer?"
+      ],
+      "modules": [
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "franco-hollywood",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Franco i Hollywood",
+      "minutes": 54,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/franco-i-hollywood/video/6405766/",
+        "language": "ca",
+        "until": "2028-12-30"
+      },
+      "about": "Cómo usó Franco el cine estadounidense para mejorar la imagen de España y mover su economía.",
+      "questions": [
+        "¿Qué ganaban los estudios rodando en España?",
+        "¿Qué ganaba el régimen?"
+      ],
+      "modules": [
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "cine-paco",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El cine de Paco",
+      "minutes": 50,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/el-cine-de-paco/video/4113030/",
+        "language": "ca"
+      },
+      "about": "Las imágenes del NO-DO que se descartaron porque no dejaban bien al dictador.",
+      "questions": [
+        "¿Qué se cortaba y por qué?",
+        "¿Qué imagen de Franco se quería dar?"
+      ],
+      "modules": [
+        "hi-11-franco"
+      ]
+    },
+    {
+      "key": "puig-antich",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Puig Antich. El llibre vermell: L'emboscada",
+      "minutes": 50,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/lemboscada/video/6268685/",
+        "language": "ca"
+      },
+      "about": "Primer capítulo: qué pasó el 25 de septiembre de 1973, cuando detuvieron a Salvador Puig Antich y murió un policía.",
+      "questions": [
+        "¿Qué versión dio la policía?",
+        "¿Qué sigue sin estar claro de aquel tiroteo?"
+      ],
+      "modules": [
+        "hi-11-franco",
+        "hi-11-transition"
+      ]
+    },
+    {
+      "key": "silencio-otros",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El silencio de otros",
+      "by": "Almudena Carracedo y Robert Bahar",
+      "year": 2018,
+      "minutes": 95,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film815791.html",
+        "rating": 7.7,
+        "votes": 6836
+      },
+      "about": "Víctimas del franquismo buscan justicia en Argentina. Rodado durante seis años.",
+      "questions": [
+        "¿Por qué tuvieron que ir a Argentina?",
+        "¿Qué fue el «pacto del olvido»?",
+        "¿Qué consiguen antes de que acabe el documental?"
+      ],
+      "modules": [
+        "hi-11-franco",
+        "hi-11-transition"
+      ]
+    },
+    {
+      "key": "transicion-prego",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La transición",
+      "by": "Elías Andrés y Victoria Prego",
+      "year": 1993,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film508028.html",
+        "rating": 7.4,
+        "votes": 176
+      },
+      "about": "La serie de Televisión Española sobre el paso de la dictadura a la democracia.",
+      "questions": [
+        "¿Quiénes negociaron y qué cedió cada uno?",
+        "¿En qué momento pudo romperse todo?",
+        "¿Qué voces faltan?"
+      ],
+      "modules": [
+        "hi-11-transition",
+        "hi-11-33"
+      ]
+    },
+    {
+      "key": "transicion-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "La Transición española",
+      "by": "Ignacio Sánchez-Cuenca y Juan Antonio Ortega",
+      "minutes": 64,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=XnQrEJjNzuQ",
+        "language": "es"
+      },
+      "about": "Qué se pactó durante la Transición, cuáles son sus mitos y quiénes la protagonizaron.",
+      "questions": [
+        "¿Qué fue la «ruptura pactada»?",
+        "¿En qué no están de acuerdo los dos?",
+        "¿Qué mito desmontan?"
+      ],
+      "modules": [
+        "hi-11-transition",
+        "hi-11-33"
+      ]
+    },
+    {
+      "key": "23f-dins",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El 23-F, des de dins",
+      "by": "Joan Úbeda y Uri Garcia",
+      "year": 2001,
+      "minutes": 53,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/el-23-f-des-de-dins/video/6365707/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film410482.html",
+        "rating": 6.5,
+        "votes": 32
+      },
+      "about": "El intento de golpe de Estado de 1981 contado por quienes participaron.",
+      "questions": [
+        "¿Qué pensaban que iba a pasar?",
+        "¿Por qué fracasó?",
+        "¿Qué queda sin aclarar?"
+      ],
+      "modules": [
+        "hi-11-transition"
+      ]
+    },
+    {
+      "key": "banc-central",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Cop al Banc Central",
+      "by": "Neus Sala",
+      "year": 2010,
+      "minutes": 58,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/cop-al-banc-central/video/3097670/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film356580.html",
+        "rating": 6.3,
+        "votes": 115
+      },
+      "about": "Un atraco en el centro de Barcelona en 1981, con más de doscientos rehenes y muchas preguntas sin respuesta.",
+      "questions": [
+        "¿Qué pedían los atracadores?",
+        "¿Por qué se relacionó con el 23-F?"
+      ],
+      "modules": [
+        "hi-11-transition"
+      ]
+    },
+    {
+      "key": "papus",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El Papus, anatomia d'un atemptat",
+      "by": "David Fernández de Castro",
+      "year": 2010,
+      "minutes": 53,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/el-papus-anatomia-dun-atemptat/video/3469890/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film401824.html",
+        "rating": 6.3,
+        "votes": 38
+      },
+      "about": "La historia de una revista satírica en los convulsos primeros años de la Transición, hasta el atentado que sufrió.",
+      "questions": [
+        "¿De quién se reía El Papus?",
+        "¿A quién se atribuyó la bomba y en qué acabó la investigación?"
+      ],
+      "modules": [
+        "hi-11-transition"
+      ]
+    },
+    {
+      "key": "chernobyl-batalla",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El desastre de Chernobyl",
+      "by": "Thomas Johnson",
+      "year": 2006,
+      "minutes": 93,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film153663.html",
+        "rating": 7.5,
+        "votes": 809
+      },
+      "about": "Ocho meses y cientos de miles de personas para contener la radiación y levantar un sarcófago sobre el reactor.",
+      "questions": [
+        "¿Qué segunda explosión se temía, y qué pruebas da el documental?",
+        "¿Quiénes hicieron el trabajo y qué les dijeron?",
+        "¿Qué ocultaron las autoridades?"
+      ],
+      "modules": [
+        "hi-11-chernobyl"
+      ]
+    },
+    {
+      "key": "txernobil-memoria",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Txernòbil, la memòria contaminada",
+      "minutes": 12,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/txernobil-la-memoria-contaminada/video/6400559/",
+        "language": "ca"
+      },
+      "about": "Tres testigos hablan del peligro y del duelo cuarenta años después de la catástrofe.",
+      "questions": [
+        "¿Qué perdió cada uno?",
+        "¿Qué les dijeron en su momento?"
+      ],
+      "modules": [
+        "hi-11-chernobyl"
+      ]
+    },
+    {
+      "key": "txernobil-viatge",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Txernòbil, viatge al cor de la tragèdia",
+      "minutes": 14,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/txernobil-viatge-al-cor-de-la-tragedia/video/6096420/",
+        "language": "ca"
+      },
+      "about": "Un equipo de TV3 entra en la central, hasta la sala de control del reactor 4.",
+      "questions": [
+        "¿Qué queda dentro?",
+        "¿Quién trabaja allí todavía?"
+      ],
+      "modules": [
+        "hi-11-chernobyl"
+      ]
+    },
+    {
+      "key": "apolo-11",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Apolo 11",
+      "by": "Todd Douglas Miller",
+      "year": 2019,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film307800.html",
+        "rating": 7.4,
+        "votes": 2088
+      },
+      "about": "El primer viaje tripulado a la superficie de la Luna, contado con las imágenes de la época.",
+      "questions": [
+        "¿Qué momento fue el más peligroso?",
+        "¿Cuánta gente hizo falta en tierra?",
+        "¿Qué cuenta sin narrador?"
+      ],
+      "modules": [
+        "hi-11-space"
+      ]
+    },
+    {
+      "key": "apolo-13",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Apolo 13: Supervivencia",
+      "by": "Pete Middleton",
+      "year": 2024,
+      "minutes": 96,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film464882.html",
+        "rating": 6.6,
+        "votes": 319
+      },
+      "about": "En 1970, una explosión camino de la Luna puso en peligro a tres astronautas y a la NASA.",
+      "questions": [
+        "¿Qué falló?",
+        "¿Qué decisión los salvó?",
+        "¿Cómo lo vivieron las familias?"
+      ],
+      "modules": [
+        "hi-11-space"
+      ]
+    },
+    {
+      "key": "mlk-3cat",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Van fer història: Martin Luther King",
+      "minutes": 19,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/martin-luther-king/video/6230272/",
+        "language": "ca"
+      },
+      "about": "La historia del hombre que encabezó la lucha por la igualdad de derechos, en veinte minutos.",
+      "questions": [
+        "¿Qué métodos usó y por qué?",
+        "¿Qué consiguió antes de morir?"
+      ],
+      "modules": [
+        "hi-11-rights"
+      ]
+    },
+    {
+      "key": "no-soy-tu-negro",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "I Am Not Your Negro",
+      "by": "Raoul Peck",
+      "year": 2016,
+      "minutes": 93,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film842630.html",
+        "rating": 7.2,
+        "votes": 2308
+      },
+      "about": "El escritor James Baldwin cuenta la historia del movimiento afroamericano a partir de un libro que no terminó.",
+      "questions": [
+        "¿En qué se diferenciaban Malcolm X y Luther King?",
+        "¿Qué dice del cine y la publicidad?",
+        "¿Qué frase suya discutirías?"
+      ],
+      "modules": [
+        "hi-11-rights"
+      ]
+    },
+    {
+      "key": "enmienda-xiii",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Enmienda XIII",
+      "by": "Ava DuVernay",
+      "year": 2016,
+      "minutes": 100,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film836543.html",
+        "rating": 7.4,
+        "votes": 2244
+      },
+      "about": "Defiende que la abolición de la esclavitud dejó una puerta abierta para criminalizar a los afroamericanos, hasta las cárceles llenas de hoy.",
+      "questions": [
+        "¿Qué excepción tiene la enmienda XIII?",
+        "¿Quién gana con las cárceles?",
+        "¿Qué argumento te parece más débil?"
+      ],
+      "modules": [
+        "hi-11-rights",
+        "hi-09-usa"
+      ]
+    },
+    {
+      "key": "beautiful-angry",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "She's Beautiful When She's Angry",
+      "by": "Mary Dore",
+      "year": 2014,
+      "minutes": 92,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film909842.html",
+        "rating": 7.6,
+        "votes": 418
+      },
+      "about": "Las mujeres que fundaron el movimiento feminista estadounidense de los años sesenta.",
+      "questions": [
+        "¿Qué quiere decir «lo personal es político»?",
+        "¿Qué las dividió?",
+        "¿Qué consiguieron que hoy parece normal?"
+      ],
+      "modules": [
+        "hi-11-rights",
+        "hi-10-women"
+      ]
+    },
+    {
+      "key": "espiritu-45",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El espíritu del 45",
+      "by": "Ken Loach",
+      "year": 2013,
+      "minutes": 94,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film411023.html",
+        "rating": 7.0,
+        "votes": 1098
+      },
+      "about": "La Gran Bretaña de la posguerra y el Estado del bienestar, con la mirada militante de Ken Loach.",
+      "questions": [
+        "¿Qué se creó entre 1945 y 1951?",
+        "¿Por qué fue posible justo entonces?",
+        "¿Qué opinión falta en la película?"
+      ],
+      "modules": [
+        "hi-11-europe"
+      ]
+    },
+    {
+      "key": "otan-dw",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "OTAN: la mayor alianza militar del mundo",
+      "minutes": 89,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=ZMrM53rlqhw",
+        "language": "es"
+      },
+      "about": "La historia de la alianza desde 1949 y su mecanismo de defensa mutua.",
+      "questions": [
+        "¿Qué dice el artículo 5?",
+        "¿Para qué siguió existiendo tras la Guerra Fría?",
+        "¿Qué la divide hoy?"
+      ],
+      "modules": [
+        "hi-11-europe",
+        "hi-12-recent"
+      ]
+    },
+    {
+      "key": "salvador-allende",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Salvador Allende",
+      "by": "Patricio Guzmán",
+      "year": 2004,
+      "minutes": 100,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film313992.html",
+        "rating": 7.4,
+        "votes": 1276
+      },
+      "about": "La vida del presidente chileno, de su juventud en Valparaíso a su muerte el 11 de septiembre de 1973.",
+      "questions": [
+        "¿Qué quería cambiar y por qué camino?",
+        "¿Quién se le oponía, dentro y fuera?",
+        "¿Se nota la simpatía del director?"
+      ],
+      "modules": [
+        "hi-11-chile",
+        "hi-11-latam"
+      ]
+    },
+    {
+      "key": "batalla-chile-1",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La batalla de Chile (I): La insurrección de la burguesía",
+      "by": "Patricio Guzmán",
+      "year": 1975,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film362947.html",
+        "rating": 8.2,
+        "votes": 1794
+      },
+      "about": "Rodada en la calle mientras ocurría: el enfrentamiento político que llevó al golpe.",
+      "questions": [
+        "¿Qué quería cada lado?",
+        "¿Qué papel tuvieron las huelgas y las calles?"
+      ],
+      "modules": [
+        "hi-11-chile"
+      ]
+    },
+    {
+      "key": "batalla-chile-2",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La batalla de Chile (II): El golpe de estado",
+      "by": "Patricio Guzmán",
+      "year": 1976,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film924593.html",
+        "rating": 8.1,
+        "votes": 1447
+      },
+      "about": "Segunda parte: los últimos meses de Allende y el golpe de Estado.",
+      "questions": [
+        "¿Qué señales anunciaban el golpe?",
+        "¿Por qué no se evitó?"
+      ],
+      "modules": [
+        "hi-11-chile"
+      ]
+    },
+    {
+      "key": "chicago-boys",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Chicago Boys",
+      "by": "Carola Fuentes y Rafael Valdeavellano",
+      "year": 2015,
+      "minutes": 85,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film724614.html",
+        "rating": 6.9,
+        "votes": 267
+      },
+      "about": "Los economistas chilenos formados con Milton Friedman que cambiaron la economía del país bajo la dictadura.",
+      "questions": [
+        "¿Qué medidas tomaron?",
+        "¿Habrían podido hacerlo en democracia?",
+        "¿Qué responden sobre la represión?"
+      ],
+      "modules": [
+        "hi-11-chile"
+      ]
+    },
+    {
+      "key": "chile-dw",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Chile después de Pinochet: la larga búsqueda de las víctimas",
+      "minutes": 28,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=hB5fPA1iyOc",
+        "language": "es"
+      },
+      "about": "Un hijo busca a su padre desaparecido, y el rastro lleva a la secta Colonia Dignidad.",
+      "questions": [
+        "¿Qué era Colonia Dignidad?",
+        "¿Por qué cuesta tanto saber la verdad?"
+      ],
+      "modules": [
+        "hi-11-chile"
+      ]
+    },
+    {
+      "key": "vida-bosnia",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La vida cotidiana en la guerra de Bosnia: ¿qué ocurrió en Srebrenica?",
+      "minutes": 86,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=v-bHCPK-4R8",
+        "language": "es"
+      },
+      "about": "Un vecino grabó desde 1993 el día a día en Srebrenica, un enclave sitiado, hasta la matanza de julio de 1995.",
+      "questions": [
+        "¿Cómo se vivía dentro?",
+        "¿Qué esperaban de la ONU?",
+        "¿Qué valor tiene hoy esa cinta?"
+      ],
+      "modules": [
+        "hi-12-bosnia",
+        "hi-12-nineties"
+      ]
+    },
+    {
+      "key": "muerte-yugoslavia",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La muerte de Yugoslavia",
+      "by": "Angus Macqueen y Paul Mitchell",
+      "year": 1995,
+      "minutes": 50,
+      "episodes": 6,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film112086.html",
+        "rating": 8.0,
+        "votes": 740
+      },
+      "about": "El hundimiento de Yugoslavia contado por sus protagonistas, entre ellos Slobodan Milošević.",
+      "questions": [
+        "¿Qué decisiones llevaron a la guerra, según cada protagonista?",
+        "¿En qué se contradicen entre ellos?",
+        "¿Qué hizo Europa?"
+      ],
+      "modules": [
+        "hi-12-bosnia",
+        "hi-12-nineties"
+      ]
+    },
+    {
+      "key": "ruanda-dw",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Raíces coloniales del genocidio en Ruanda",
+      "minutes": 86,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=puuBi3eIIe0",
+        "language": "es"
+      },
+      "about": "El genocidio de 1994 y su origen en la época colonial, a través de un superviviente que perdió a sus padres.",
+      "questions": [
+        "¿Cómo dividieron los colonizadores a la población?",
+        "¿Quién pudo parar el genocidio?",
+        "¿Cómo se convive después?"
+      ],
+      "modules": [
+        "hi-12-nineties",
+        "hi-09-27"
+      ]
+    },
+    {
+      "key": "11s-dw",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "11-S, el día que cambió el mundo",
+      "minutes": 86,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=puBkeNb04Pk",
+        "language": "es"
+      },
+      "about": "El 11 de septiembre de 2001, desde el primer avión, a las 8:46 de la mañana.",
+      "questions": [
+        "¿Qué sabían los que tenían que decidir?",
+        "¿Qué falló ese día?",
+        "¿Qué cambió después?"
+      ],
+      "modules": [
+        "hi-12-global"
+      ]
+    },
+    {
+      "key": "102-minutos",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "102 minutos que cambiaron América",
+      "by": "Nicole Rittenmeyer y Seth Skundrick",
+      "year": 2008,
+      "minutes": 102,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film582893.html",
+        "rating": 7.1,
+        "votes": 670
+      },
+      "about": "Los atentados del 11-S montados solo con lo que grabaron vecinos de Nueva York.",
+      "questions": [
+        "¿Qué creían que estaba pasando al principio?",
+        "¿Qué cambia al no haber narrador?"
+      ],
+      "modules": [
+        "hi-12-global"
+      ]
+    },
+    {
+      "key": "inside-job",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Inside Job",
+      "by": "Charles Ferguson",
+      "year": 2010,
+      "minutes": 105,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film112844.html",
+        "rating": 7.6,
+        "votes": 19670
+      },
+      "about": "Cómo se llegó a la crisis financiera de 2008 y quién ganó con ella.",
+      "questions": [
+        "¿Qué vendían los bancos en realidad?",
+        "¿Quién debía vigilar y no lo hizo?",
+        "¿Qué castigo hubo?"
+      ],
+      "modules": [
+        "hi-12-global"
+      ]
+    },
+    {
+      "key": "crisis-asiatica",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "La primera crisis financiera moderna en el mundo globalizado",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=gYqEnFo8WJU",
+        "language": "es"
+      },
+      "about": "La crisis que estalló en Asia en 1997 y cómo se extendió en un mundo ya globalizado.",
+      "questions": [
+        "¿Dónde empezó y cómo se contagió?",
+        "¿Qué se aprendió y qué no?"
+      ],
+      "modules": [
+        "hi-12-global"
+      ]
+    },
+    {
+      "key": "citizenfour",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Citizenfour",
+      "by": "Laura Poitras",
+      "year": 2014,
+      "minutes": 114,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film740797.html",
+        "rating": 7.2,
+        "votes": 7039
+      },
+      "about": "La directora graba en Hong Kong a Edward Snowden mientras revela la vigilancia masiva de la NSA.",
+      "questions": [
+        "¿Qué reveló exactamente?",
+        "¿Por qué dio la cara?",
+        "¿Qué argumentos hay a favor y en contra de lo que hizo?"
+      ],
+      "modules": [
+        "hi-12-recent"
+      ]
+    },
+    {
+      "key": "mariupol",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "20 días en Mariúpol",
+      "by": "Mstyslav Chernov",
+      "year": 2023,
+      "minutes": 95,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film506443.html",
+        "rating": 7.6,
+        "votes": 2358
+      },
+      "about": "Un equipo de periodistas ucranianos, atrapado en la ciudad sitiada, sigue grabando. Imágenes muy duras.",
+      "questions": [
+        "¿Para qué sirvió grabar?",
+        "¿Cómo respondió la propaganda rusa?",
+        "¿Qué escena explica mejor el asedio?"
+      ],
+      "modules": [
+        "hi-12-recent"
+      ]
+    },
+    {
+      "key": "iran-guardians",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Guardians de la Revolució: els amos de l'Iran (part 1)",
+      "minutes": 50,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/lestat-dins-de-lestat/video/6397982/",
+        "language": "ca",
+        "until": "2028-03-21"
+      },
+      "about": "La caída del sha abre paso a un régimen islámico cada vez más autoritario, dominado por los Guardianes de la Revolución.",
+      "questions": [
+        "¿Por qué cayó el sha?",
+        "¿De dónde viene el poder de los Guardianes?"
+      ],
+      "modules": [
+        "hi-12-recent"
+      ]
+    },
+    {
+      "key": "terracota",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Misterios de los guerreros de terracota",
+      "by": "James Tovell",
+      "year": 2024,
+      "minutes": 77,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film718672.html",
+        "rating": 6.1,
+        "votes": 270
+      },
+      "about": "Unos ocho mil soldados de cerámica guardan la tumba del primer emperador chino: qué queda por descubrir.",
+      "questions": [
+        "¿Para qué los quería el emperador?",
+        "¿Cómo se hicieron tantos y distintos?",
+        "¿Por qué no se abre la tumba?"
+      ],
+      "modules": [
+        "hi-13-china"
+      ]
+    },
+    {
+      "key": "shaolin",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Shaolin, cuna del zen y del kung-fu",
+      "minutes": 64,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=6evx_ygNMSM",
+        "language": "es"
+      },
+      "about": "Los monjes guerreros de Shaolin, entre el budismo chan y el kung-fu.",
+      "questions": [
+        "¿Por qué luchaban unos monjes?",
+        "¿Qué parte es leyenda?"
+      ],
+      "modules": [
+        "hi-13-china"
+      ]
+    },
+    {
+      "key": "samurais-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Samuráis, mito y realidad",
+      "by": "Jonathan López-Vera",
+      "minutes": 68,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=tEippBNTomc",
+        "language": "es"
+      },
+      "about": "El mito de los samuráis frente a su realidad histórica.",
+      "questions": [
+        "¿A qué se dedicaban en tiempos de paz?",
+        "¿De cuándo es el código del bushido?",
+        "¿Quién creó el mito?"
+      ],
+      "modules": [
+        "hi-13-japan"
+      ]
+    },
+    {
+      "key": "tren-japon",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "En tren a través de la historia de Japón",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=Rn9XnuWcOz0",
+        "language": "es"
+      },
+      "about": "Viaje por Kyushu, la isla considerada una de las cunas de la civilización japonesa.",
+      "questions": [
+        "¿Por qué entraron por allí las influencias de fuera?",
+        "¿Qué lugar te cuenta más historia?"
+      ],
+      "modules": [
+        "hi-13-japan"
+      ]
+    },
+    {
+      "key": "arte-saqueado",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "El arte saqueado de África",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=WPNuTvlBXNg",
+        "language": "es"
+      },
+      "about": "Las obras saqueadas en la época colonial y el debate sobre qué hacer con ellas.",
+      "questions": [
+        "¿Cómo llegaron a los museos europeos?",
+        "¿Qué argumentos hay a favor y en contra de devolverlas?"
+      ],
+      "modules": [
+        "hi-13-africa",
+        "hi-09-27"
+      ]
+    },
+    {
+      "key": "mansa-musa",
+      "domainId": "history",
+      "kind": "lesson",
+      "title": "Mansa Musa, one of the wealthiest people who ever lived",
+      "by": "Jessica Smith",
+      "minutes": 4,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=O3YJMaL55TM",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre el rey del Imperio de Malí en el siglo XIV.",
+      "questions": [
+        "¿De dónde venía su riqueza?",
+        "¿Qué pasó en su viaje a La Meca?"
+      ],
+      "modules": [
+        "hi-13-africa"
+      ]
+    },
+    {
+      "key": "gran-zimbabue",
+      "domainId": "history",
+      "kind": "lesson",
+      "title": "Who built Great Zimbabwe? And why?",
+      "by": "Breeanna Elliott",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=quzjmZ-7s6w",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre las ruinas de Gran Zimbabue y quiénes las levantaron.",
+      "questions": [
+        "¿Por qué negaron los europeos que fueran africanas?",
+        "¿De qué vivía la ciudad?"
+      ],
+      "modules": [
+        "hi-13-africa"
+      ]
+    },
+    {
+      "key": "india-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "India: una tradición milenaria",
+      "by": "Òscar Pujol",
+      "minutes": 93,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=AarTQjlrz_Q",
+        "language": "es"
+      },
+      "about": "Un especialista en sánscrito explica el sistema de castas y cómo funciona hoy.",
+      "questions": [
+        "¿De dónde vienen las castas?",
+        "¿Qué dice la ley y qué pasa en la calle?"
+      ],
+      "modules": [
+        "hi-13-india"
+      ]
+    },
+    {
+      "key": "numeros-dw",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Del 0 al 9: el misterioso origen de nuestros números",
+      "minutes": 52,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=OyDMSzrUfRU",
+        "language": "es"
+      },
+      "about": "Por qué llamamos «arábigos» a unos números inventados en la India y cómo conquistaron el mundo.",
+      "questions": [
+        "¿Por qué fue tan importante el cero?",
+        "¿Quién los trajo a Europa y quién se resistió?"
+      ],
+      "modules": [
+        "hi-13-india",
+        "hi-04-12"
+      ]
+    },
+    {
+      "key": "machu-picchu",
+      "domainId": "history",
+      "kind": "documentary",
+      "title": "Machu Picchu: los secretos de los arquitectos incas",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=b3A4RiRqvYk",
+        "language": "es"
+      },
+      "about": "La ciudad inca de Perú, deshabitada desde hace siglos y todavía en pie.",
+      "questions": [
+        "¿Cómo resuelven el agua y la pendiente?",
+        "¿Para qué servía la ciudad?",
+        "¿Por qué se abandonó?"
+      ],
+      "modules": [
+        "hi-13-incas",
+        "hi-13-america"
+      ]
+    },
+    {
+      "key": "mayas-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Mayas: el esplendor de una civilización",
+      "minutes": 58,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=nrX4WLsdPUc",
+        "language": "es"
+      },
+      "about": "Las ciudades mayas, con sus palacios, tumbas y esculturas.",
+      "questions": [
+        "¿Quién mandaba en cada ciudad?",
+        "¿Qué cuentan sus inscripciones?"
+      ],
+      "modules": [
+        "hi-13-america"
+      ]
+    },
+    {
+      "key": "mexicas-march",
+      "domainId": "history",
+      "kind": "lecture",
+      "title": "Mexicas: el esplendor de un imperio",
+      "minutes": 68,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=kP0A5qi7Vv0",
+        "language": "es"
+      },
+      "about": "Cómo los mexicas pasaron en poco tiempo a tener un gran imperio.",
+      "questions": [
+        "¿Cómo levantaron una ciudad sobre un lago?",
+        "¿Cómo controlaban a los pueblos vecinos?"
+      ],
+      "modules": [
+        "hi-13-america",
+        "hi-06-conquest"
+      ]
+    },
+    {
+      "key": "banana-ted",
+      "domainId": "humor",
+      "kind": "lesson",
+      "title": "What's the definition of comedy? Banana.",
+      "by": "Addison Anderson",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=s7ilIYMqjJA",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés: por qué cuesta tanto definir qué nos hace reír.",
+      "questions": [
+        "¿Qué definición te convence más?",
+        "¿Por qué se escapa siempre algún ejemplo?"
+      ],
+      "modules": [
+        "hu-01-anatomy"
+      ]
+    },
+    {
+      "key": "aristocrats",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "The Aristocrats",
+      "by": "Paul Provenza",
+      "year": 2005,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film680234.html",
+        "rating": 6.1,
+        "votes": 236
+      },
+      "about": "Decenas de cómicos cuentan el mismo chiste, cada uno a su manera. Muy grosero a propósito.",
+      "questions": [
+        "¿Qué parte del chiste es fija y cuál se inventa cada uno?",
+        "¿Qué versión funciona mejor y por qué?",
+        "¿Dónde está para ti el límite?"
+      ],
+      "modules": [
+        "hu-02-structures",
+        "hu-07-judgement"
+      ]
+    },
+    {
+      "key": "escribir-comedia-ted",
+      "domainId": "humor",
+      "kind": "lesson",
+      "title": "How to write comedy",
+      "by": "Jodie Houlston-Lau",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=K6r2ikSjnUo",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, con recursos para escribir comedia.",
+      "questions": [
+        "¿Qué recurso puedes usar hoy mismo?",
+        "¿Qué hace el contraste en un personaje cómico?"
+      ],
+      "modules": [
+        "hu-03-devices",
+        "hu-04-observational"
+      ]
+    },
+    {
+      "key": "escritura-graciosa-ted",
+      "domainId": "humor",
+      "kind": "lesson",
+      "title": "How to make your writing funnier",
+      "by": "Cheri Steinkellner",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=zNTxSBgDNp4",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, para que lo que escribes tenga más gracia.",
+      "questions": [
+        "¿Qué preguntas propone hacerse?",
+        "¿Dónde se pone la palabra que hace reír?"
+      ],
+      "modules": [
+        "hu-03-devices",
+        "hu-12-monologue"
+      ]
+    },
+    {
+      "key": "monty-python",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Monty Python: Almost the Truth",
+      "by": "Bill Jones, Alan G. Parker y Ben Timlett",
+      "year": 2009,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film849420.html",
+        "rating": 7.5,
+        "votes": 675
+      },
+      "about": "La historia de los Monty Python, contada por ellos mismos y por quienes aprendieron de ellos.",
+      "questions": [
+        "¿Qué reglas del humor de su época rompieron?",
+        "¿Cómo escribían entre seis?",
+        "¿Por qué sus finales no parecen finales?"
+      ],
+      "modules": [
+        "hu-09-absurd",
+        "hu-20-masters"
+      ]
+    },
+    {
+      "key": "jueves-3cat",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "El Jueves: 46 anys tocant els nassos",
+      "by": "Jordi Sanromà y Jordi Homs",
+      "year": 2023,
+      "minutes": 62,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/el-jueves-46-anys-tocant-els-nassos/video/6229133/",
+        "language": "ca"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film157828.html"
+      },
+      "about": "La sátira de El Jueves, la revista de humor gráfico que sale desde 1977.",
+      "questions": [
+        "¿De quién se reían en cada época?",
+        "¿Qué portada les trajo más problemas?",
+        "¿Qué diferencia hay entre sátira e insulto?"
+      ],
+      "modules": [
+        "hu-10-satire",
+        "hu-07-judgement"
+      ]
+    },
+    {
+      "key": "trinca-comics",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Còmics: La Trinca",
+      "minutes": 65,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/la-trinca/video/5534831/",
+        "language": "ca"
+      },
+      "about": "El trío musical catalán que hizo de la guasa su único objetivo.",
+      "questions": [
+        "¿De qué se reían y con qué música?",
+        "¿Qué canción aguanta mejor el paso del tiempo?"
+      ],
+      "modules": [
+        "hu-10-satire",
+        "hu-20-masters"
+      ]
+    },
+    {
+      "key": "torna-trinca",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Torna La Trinca",
+      "year": 2022,
+      "minutes": 62,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/torna-la-trinca/video/6160298/",
+        "language": "ca",
+        "until": "2032-05-23"
+      },
+      "about": "La historia del trío de Canet y por qué sus canciones siguen vigentes.",
+      "questions": [
+        "¿Qué tema suyo se podría cantar hoy igual?",
+        "¿Cómo esquivaban lo que no se podía decir?"
+      ],
+      "modules": [
+        "hu-10-satire"
+      ]
+    },
+    {
+      "key": "carlin",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "El sueño americano de George Carlin",
+      "by": "Judd Apatow y Michael Bonfiglio",
+      "year": 2022,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film423631.html",
+        "rating": 7.3,
+        "votes": 168
+      },
+      "about": "Vida y cambios de estilo de George Carlin, uno de los grandes monologuistas estadounidenses.",
+      "questions": [
+        "¿Cómo cambió su humor con los años?",
+        "¿Cómo pasa de una queja a una idea?",
+        "¿Qué riesgos corrió?"
+      ],
+      "modules": [
+        "hu-10-satire",
+        "hu-12-monologue"
+      ]
+    },
+    {
+      "key": "comedian-seinfeld",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Comedian",
+      "by": "Christian Charles",
+      "year": 2002,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film853435.html",
+        "rating": 6.6,
+        "votes": 340
+      },
+      "about": "Jerry Seinfeld vuelve a los clubes pequeños para montar un monólogo desde cero.",
+      "questions": [
+        "¿Cuánto tarda en tener diez minutos buenos?",
+        "¿Qué hace cuando un chiste no funciona?",
+        "¿Qué lo sigue poniendo nervioso?"
+      ],
+      "modules": [
+        "hu-12-monologue",
+        "hu-16-recover"
+      ]
+    },
+    {
+      "key": "rubianes",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Còmics: Rubianes",
+      "minutes": 70,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/rubianes/video/5529619/",
+        "language": "ca"
+      },
+      "about": "Pepe Rubianes, un cómico conocido por su humor ácido e irónico sobre el escenario.",
+      "questions": [
+        "¿Cómo convierte una anécdota en un número?",
+        "¿Qué hace con el cuerpo y la voz?"
+      ],
+      "modules": [
+        "hu-12-monologue",
+        "hu-13-comic-stories"
+      ]
+    },
+    {
+      "key": "capri",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Còmics: Capri",
+      "minutes": 72,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/capri/video/5535717/",
+        "language": "ca"
+      },
+      "about": "Los mejores momentos de Joan Capri, maestro catalán del monólogo.",
+      "questions": [
+        "¿De qué defectos cotidianos se ríe?",
+        "¿Qué hace con las pausas?"
+      ],
+      "modules": [
+        "hu-12-monologue",
+        "hu-20-masters"
+      ]
+    },
+    {
+      "key": "eugenio-comics",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Còmics: Eugenio",
+      "minutes": 73,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/eugenio/video/5522905/",
+        "language": "ca"
+      },
+      "about": "Los mejores chistes de Eugenio y anécdotas poco conocidas, con su hijo.",
+      "questions": [
+        "¿Qué hace justo antes del remate?",
+        "¿Por qué funciona que él no se ría?"
+      ],
+      "modules": [
+        "hu-05-timing"
+      ]
+    },
+    {
+      "key": "eugenio-film",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Eugenio",
+      "by": "Xavier Baig y Jordi Rovira",
+      "year": 2018,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film802114.html",
+        "rating": 6.6,
+        "votes": 2465
+      },
+      "about": "La vida de Eugenio, el cómico serio de negro, contada por quienes lo conocieron.",
+      "questions": [
+        "¿Cómo nació el personaje?",
+        "¿Qué distancia había entre él y la persona?",
+        "¿Qué le costó la fama?"
+      ],
+      "modules": [
+        "hu-05-timing",
+        "hu-20-masters"
+      ]
+    },
+    {
+      "key": "recordant-eugeni",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Recordant Eugeni",
+      "minutes": 30,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/recordant-eugeni/video/6424738/",
+        "language": "ca"
+      },
+      "about": "Un repaso breve a Eugenio, que fue a contracorriente y sigue siendo un referente.",
+      "questions": [
+        "¿Qué lo hacía distinto de los demás cómicos?",
+        "¿Qué detalle de su estilo puedes copiar?"
+      ],
+      "modules": [
+        "hu-05-timing"
+      ]
+    },
+    {
+      "key": "robin-williams",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "En la mente de Robin Williams",
+      "by": "Marina Zenovich",
+      "year": 2018,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film381788.html",
+        "rating": 6.8,
+        "votes": 1163
+      },
+      "about": "La vida y la improvisación de Robin Williams, con material de sus actuaciones.",
+      "questions": [
+        "¿De dónde saca las ideas cuando improvisa?",
+        "¿Cuándo escucha y cuándo arrolla?",
+        "¿Qué había detrás de tanta energía?"
+      ],
+      "modules": [
+        "hu-06-improv"
+      ]
+    },
+    {
+      "key": "jim-andy",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Jim y Andy",
+      "by": "Chris Smith",
+      "year": 2017,
+      "minutes": 94,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film681789.html",
+        "rating": 7.4,
+        "votes": 5278
+      },
+      "about": "Jim Carrey se metió en la piel de Andy Kaufman durante cuatro meses y no salió ni entre tomas.",
+      "questions": [
+        "¿Dónde acaba el actor y empieza el personaje?",
+        "¿Quién sufre las consecuencias en el rodaje?",
+        "¿Era necesario?"
+      ],
+      "modules": [
+        "hu-11-characters"
+      ]
+    },
+    {
+      "key": "sarda",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Còmics: Rosa Maria Sardà",
+      "minutes": 63,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/rosa-maria-sarda/video/5530668/",
+        "language": "ca"
+      },
+      "about": "Retrato de la actriz cómica, ganadora de dos premios Goya y un Gaudí de honor.",
+      "questions": [
+        "¿Cómo construye un personaje con muy poco?",
+        "¿Cómo pasa del humor al drama?"
+      ],
+      "modules": [
+        "hu-11-characters"
+      ]
+    },
+    {
+      "key": "tricicle",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Còmics: Tricicle",
+      "minutes": 67,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/tricicle/video/5524884/",
+        "language": "ca"
+      },
+      "about": "Cómo se pueden decir tantas cosas sin pronunciar una palabra.",
+      "questions": [
+        "¿Cómo se entiende la situación sin texto?",
+        "¿Qué repiten y qué cambian en cada vuelta?"
+      ],
+      "modules": [
+        "hu-18-physical"
+      ]
+    },
+    {
+      "key": "gran-buster",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "El gran Buster",
+      "by": "Peter Bogdanovich",
+      "year": 2018,
+      "minutes": 102,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film802561.html",
+        "rating": 7.0,
+        "votes": 932
+      },
+      "about": "Vida y películas de Buster Keaton, con imágenes restauradas y entrevistas.",
+      "questions": [
+        "¿Por qué no sonreía nunca?",
+        "¿Cómo prepara una caída para que haga gracia?",
+        "¿Qué perdió al firmar con un gran estudio?"
+      ],
+      "modules": [
+        "hu-21-silent",
+        "hu-18-physical"
+      ]
+    },
+    {
+      "key": "keaton-gag",
+      "domainId": "humor",
+      "kind": "lesson",
+      "title": "Buster Keaton: The Art of the Gag",
+      "by": "Taylor Ramos y Tony Zhou",
+      "minutes": 9,
+      "watch": {
+        "channel": "Every Frame a Painting",
+        "url": "https://www.youtube.com/watch?v=UWEjxkkB8Xs",
+        "language": "en"
+      },
+      "about": "Videoensayo en inglés: cómo construía Keaton un gag, casi cien años antes que los cineastas de hoy.",
+      "questions": [
+        "¿Dónde coloca la cámara y por qué?",
+        "¿Qué reglas tenía el mundo de sus películas?"
+      ],
+      "modules": [
+        "hu-21-silent",
+        "hu-18-physical"
+      ]
+    },
+    {
+      "key": "chaplin-desconocido",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Chaplin desconocido",
+      "by": "Kevin Brownlow y David Gill",
+      "year": 1983,
+      "minutes": 52,
+      "episodes": 3,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film859032.html",
+        "rating": 7.7,
+        "votes": 142
+      },
+      "about": "Cómo trabajaba Chaplin, a partir de tomas descartadas que nunca se habían visto.",
+      "questions": [
+        "¿Cuántas veces repite una escena y qué cambia?",
+        "¿Cómo encuentra el gag mientras rueda?"
+      ],
+      "modules": [
+        "hu-21-silent",
+        "hu-20-masters"
+      ]
+    },
+    {
+      "key": "jackie-chan",
+      "domainId": "humor",
+      "kind": "lesson",
+      "title": "Jackie Chan: How to Do Action Comedy",
+      "by": "Taylor Ramos y Tony Zhou",
+      "minutes": 9,
+      "watch": {
+        "channel": "Every Frame a Painting",
+        "url": "https://www.youtube.com/watch?v=Z1PCtIaM_GQ",
+        "language": "en"
+      },
+      "about": "Videoensayo en inglés: cómo mezcla Jackie Chan la acción y la comedia.",
+      "questions": [
+        "¿Por qué empieza siempre en desventaja?",
+        "¿Qué hace el dolor en la escena?"
+      ],
+      "modules": [
+        "hu-18-physical"
+      ]
+    },
+    {
+      "key": "edgar-wright",
+      "domainId": "humor",
+      "kind": "lesson",
+      "title": "Edgar Wright: How to Do Visual Comedy",
+      "by": "Taylor Ramos y Tony Zhou",
+      "minutes": 8,
+      "watch": {
+        "channel": "Every Frame a Painting",
+        "url": "https://www.youtube.com/watch?v=3FOzD4Sfgag",
+        "language": "en"
+      },
+      "about": "Videoensayo en inglés: el humor que sale del encuadre, el montaje y el sonido.",
+      "questions": [
+        "¿Qué chiste desaparecería si solo leyeras el guion?",
+        "¿Qué recurso se podría usar en un vídeo del móvil?"
+      ],
+      "modules": [
+        "hu-18-physical"
+      ]
+    },
+    {
+      "key": "santpere",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Còmics: Mary Santpere",
+      "minutes": 69,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/mary-santpere/video/5537112/",
+        "language": "ca"
+      },
+      "about": "La humorista catalana que llegó a ser la reina del Paral·lel.",
+      "questions": [
+        "¿Cómo usaba su físico para hacer reír?",
+        "¿Qué abrió a las cómicas que vinieron después?"
+      ],
+      "modules": [
+        "hu-20-masters",
+        "hu-18-physical"
+      ]
+    },
+    {
+      "key": "gila",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Còmics: Gila",
+      "minutes": 67,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/gila/video/5539101/",
+        "language": "ca"
+      },
+      "about": "El maestro que, con un teléfono en el escenario, se reía de la guerra.",
+      "questions": [
+        "¿Qué le permite hacer el teléfono?",
+        "¿Por qué hace gracia hablar de la guerra así?"
+      ],
+      "modules": [
+        "hu-20-masters",
+        "hu-09-absurd"
+      ]
+    },
+    {
+      "key": "dying-laughing",
+      "domainId": "humor",
+      "kind": "documentary",
+      "title": "Dying Laughing",
+      "by": "Lloyd Stanton y Paul Toogood",
+      "year": 2016,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film601628.html"
+      },
+      "about": "Cómicos como Chris Rock o Jerry Seinfeld hablan del oficio y de las noches en que nadie se ríe.",
+      "questions": [
+        "¿Qué hacen cuando el público no se ríe?",
+        "¿Por qué siguen?"
+      ],
+      "modules": [
+        "hu-16-recover"
+      ]
+    },
+    {
+      "key": "humor-lideres",
+      "domainId": "humor",
+      "kind": "talk",
+      "title": "Why great leaders take humor seriously",
+      "by": "Jennifer Aaker y Naomi Bagdonas",
+      "minutes": 9,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=uJKDipbCzdc",
+        "language": "en"
+      },
+      "about": "Charla en inglés: qué dice la investigación sobre usar el humor en el trabajo.",
+      "questions": [
+        "¿Qué gana un equipo que se ríe?",
+        "¿Cómo se empieza sin ser «el gracioso»?"
+      ],
+      "modules": [
+        "hu-15-work"
+      ]
+    },
+    {
+      "key": "por-que-reimos",
+      "domainId": "humor",
+      "kind": "talk",
+      "title": "Why we laugh",
+      "by": "Sophie Scott",
+      "minutes": 17,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=UxLRv0FEndM",
+        "language": "en"
+      },
+      "about": "Charla en inglés de una neurocientífica: por qué la risa depende más de la compañía que de los chistes.",
+      "questions": [
+        "¿Qué diferencia hay entre la risa involuntaria y la social?",
+        "¿Para qué sirve la risa entre personas?"
+      ],
+      "modules": [
+        "hu-19-why-we-laugh"
+      ]
+    },
+    {
+      "key": "ciencia-risa",
+      "domainId": "humor",
+      "kind": "lesson",
+      "title": "The science of laughter",
+      "by": "Sasha Winkler",
+      "minutes": 6,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=Xu-QfE_1ksk",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre por qué nos reímos y cómo evolucionó la risa.",
+      "questions": [
+        "¿Qué otros animales hacen algo parecido?",
+        "¿Qué cuenta una risa sobre dos personas?"
+      ],
+      "modules": [
+        "hu-19-why-we-laugh"
+      ]
+    },
+    {
+      "key": "retorica-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "How to use rhetoric to get what you want",
+      "by": "Camille A. Langston",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=3klMM9BkW5o",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés: las bases de la retórica de Aristóteles en menos de cinco minutos.",
+      "questions": [
+        "¿Qué tres tipos de discurso distingue?",
+        "¿Qué ejemplo tuyo pondrías de ethos, logos y pathos?"
+      ],
+      "modules": [
+        "rh-01-foundations"
+      ]
+    },
+    {
+      "key": "aristoteles-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "What Aristotle and Joshua Bell can teach us about persuasion",
+      "by": "Conor Neill",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=O2dEuMFR8kw",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés: por qué uno de los mejores violinistas del mundo pasó desapercibido en el metro.",
+      "questions": [
+        "¿Qué le faltaba para convencer en el metro?",
+        "¿Cuál de los tres recursos es tu punto débil?"
+      ],
+      "modules": [
+        "rh-01-foundations"
+      ]
+    },
+    {
+      "key": "ciceron-march",
+      "domainId": "rhetoric",
+      "kind": "lecture",
+      "title": "La palabra en la Antigüedad: Cicerón y la persuasión",
+      "by": "Francisco Pina Polo",
+      "minutes": 94,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=Mf0ilqmuzWg",
+        "language": "es"
+      },
+      "about": "Cicerón, el gran orador romano, y lo que escribió sobre cómo convencer.",
+      "questions": [
+        "¿Qué debía saber hacer un orador?",
+        "¿Cómo preparaba un discurso?",
+        "¿Qué usaba para mover las emociones?"
+      ],
+      "modules": [
+        "rh-24-ancient",
+        "rh-01-foundations"
+      ]
+    },
+    {
+      "key": "pericles-march",
+      "domainId": "rhetoric",
+      "kind": "lecture",
+      "title": "La palabra en la Antigüedad: el discurso fúnebre de Pericles",
+      "minutes": 83,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=uyQD5D_6SLM",
+        "language": "es"
+      },
+      "about": "El homenaje a los primeros atenienses caídos en la guerra del Peloponeso.",
+      "questions": [
+        "¿A quién habla en realidad: a los muertos o a los vivos?",
+        "¿Cómo convierte un funeral en un elogio de la ciudad?",
+        "¿Qué deja fuera?"
+      ],
+      "modules": [
+        "rh-24-ancient",
+        "rh-22-speeches"
+      ]
+    },
+    {
+      "key": "marco-antonio-march",
+      "domainId": "rhetoric",
+      "kind": "lecture",
+      "title": "La palabra en la Antigüedad: Marco Antonio y el funeral de Julio César",
+      "minutes": 91,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=JKXPQaxp-yc",
+        "language": "es"
+      },
+      "about": "Los dos discursos de Marco Antonio tras el asesinato de César, uno ante el Senado y otro en su funeral.",
+      "questions": [
+        "¿Qué cambia de un discurso a otro?",
+        "¿Qué objetos usó y con qué efecto?",
+        "¿Qué consiguió?"
+      ],
+      "modules": [
+        "rh-24-ancient",
+        "rh-22-speeches"
+      ]
+    },
+    {
+      "key": "seneca-oratoria",
+      "domainId": "rhetoric",
+      "kind": "lecture",
+      "title": "La palabra en la Antigüedad: Séneca o el fracaso de la oratoria",
+      "minutes": 90,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=cZ-jZ5JUWsc",
+        "language": "es"
+      },
+      "about": "Séneca fue maestro de oratoria de Nerón para formar a un gobernante justo. No salió bien.",
+      "questions": [
+        "¿Qué intentaba enseñarle?",
+        "¿Qué puede la palabra frente al poder y qué no?"
+      ],
+      "modules": [
+        "rh-24-ancient"
+      ]
+    },
+    {
+      "key": "ciceron-politica",
+      "domainId": "rhetoric",
+      "kind": "lecture",
+      "title": "Cicerón: el filósofo que amaba la política",
+      "by": "Francisco Pina Polo",
+      "minutes": 64,
+      "watch": {
+        "channel": "Fundación Juan March",
+        "url": "https://www.youtube.com/watch?v=20PljvKP7Qc",
+        "language": "es"
+      },
+      "about": "La vida política de Cicerón, con la voz del actor José María Pou.",
+      "questions": [
+        "¿Cómo llegó tan arriba sin familia ilustre?",
+        "¿Qué le costó hablar claro?"
+      ],
+      "modules": [
+        "rh-24-ancient"
+      ]
+    },
+    {
+      "key": "presentar-ted",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "TED's secret to great public speaking",
+      "by": "Chris Anderson",
+      "minutes": 8,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=-FOCpMAww28",
+        "language": "en"
+      },
+      "about": "Charla en inglés del responsable de TED: qué tienen en común las mejores charlas.",
+      "questions": [
+        "¿Cuál es el ingrediente común?",
+        "¿Cuál es la única idea de tu próxima presentación?"
+      ],
+      "modules": [
+        "rh-02-structure",
+        "rh-16-slides"
+      ]
+    },
+    {
+      "key": "voz-treasure",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "How to speak so that people want to listen",
+      "by": "Julian Treasure",
+      "minutes": 10,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=eIho2S0ZahI",
+        "language": "en"
+      },
+      "about": "Charla en inglés de un experto en sonido: hábitos que alejan a quien escucha y herramientas de la voz.",
+      "questions": [
+        "¿Cuál de esos hábitos tienes tú?",
+        "¿Qué herramienta de la voz vas a probar?"
+      ],
+      "modules": [
+        "rh-15-voice-stage"
+      ]
+    },
+    {
+      "key": "conversar-headlee",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "10 ways to have a better conversation",
+      "by": "Celeste Headlee",
+      "minutes": 12,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=R1vskiVDwl4",
+        "language": "en"
+      },
+      "about": "Charla en inglés de una periodista de radio: diez reglas para conversar mejor.",
+      "questions": [
+        "¿Qué regla te cuesta más?",
+        "¿Qué hace para escuchar de verdad?"
+      ],
+      "modules": [
+        "rh-18-listening"
+      ]
+    },
+    {
+      "key": "duhigg-preguntas",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "The science behind dramatically better conversations",
+      "by": "Charles Duhigg",
+      "minutes": 12,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=K_RSZC0s8a4",
+        "language": "en"
+      },
+      "about": "Charla en inglés: conectar con alguien depende de hacer la pregunta adecuada.",
+      "questions": [
+        "¿Qué es una pregunta profunda?",
+        "¿Cómo se nota qué tipo de conversación quiere el otro?"
+      ],
+      "modules": [
+        "rh-19-questions",
+        "rh-18-listening"
+      ]
+    },
+    {
+      "key": "seis-persuadir",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "6 ways to be more persuasive",
+      "minutes": 6,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=G3hXvByzLHs",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, de la serie «Public Speaking 101»: seis estrategias para que se entienda y acepte tu postura.",
+      "questions": [
+        "¿Cuál usas ya sin pensar?",
+        "¿Cuál podría volverse contra ti?"
+      ],
+      "modules": [
+        "rh-03-arguing",
+        "rh-07-applied"
+      ]
+    },
+    {
+      "key": "falsa-causa-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "Can you outsmart the fallacy that fooled a generation of doctors?",
+      "by": "Elizabeth Cox",
+      "minutes": 6,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=8HLtFv_KqoE",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre la falacia de la falsa causa.",
+      "questions": [
+        "¿Qué confundieron aquellos médicos?",
+        "¿Cómo se comprueba si una cosa causa otra?"
+      ],
+      "modules": [
+        "rh-04-fallacies"
+      ]
+    },
+    {
+      "key": "pendiente-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "Can you outsmart the slippery slope fallacy?",
+      "by": "Elizabeth Cox",
+      "minutes": 8,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=Qt4f7QrfRRc",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre la pendiente resbaladiza, con el ejemplo de Vietnam en 1954.",
+      "questions": [
+        "¿Qué pasos se daban por seguros?",
+        "¿Cuándo es razonable temer una cadena de consecuencias?"
+      ],
+      "modules": [
+        "rh-04-fallacies"
+      ]
+    },
+    {
+      "key": "termino-medio-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "Can you outsmart the fallacy that divided a nation?",
+      "by": "Elizabeth Cox",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=lmf6bWl-Hco",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés: por qué la verdad no siempre está en el punto medio.",
+      "questions": [
+        "¿Qué se intentó pactar en 1819 y por qué era un error?",
+        "¿Cuándo sí conviene ceder a medias?"
+      ],
+      "modules": [
+        "rh-09-fallacies-2"
+      ]
+    },
+    {
+      "key": "mercaderes-duda",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "Merchants of Doubt",
+      "by": "Robert Kenner",
+      "year": 2014,
+      "minutes": 96,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film127220.html",
+        "rating": 6.6,
+        "votes": 185
+      },
+      "about": "Expertos pagados que se presentan como científicos para sembrar dudas sobre tóxicos, fármacos o el clima.",
+      "questions": [
+        "¿Qué tácticas se repiten en todos los casos?",
+        "¿Por qué les basta con la duda?",
+        "¿Cómo comprobarías quién paga a un experto?"
+      ],
+      "modules": [
+        "rh-09-fallacies-2",
+        "rh-10-data-traps"
+      ]
+    },
+    {
+      "key": "manipulats",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "Manipulats",
+      "year": 2020,
+      "minutes": 78,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/manipulats/video/6061031/",
+        "language": "ca"
+      },
+      "about": "Cómo manipulan el poder político y el económico a través de los medios y las redes.",
+      "questions": [
+        "¿Qué técnicas de manipulación aparecen?",
+        "¿Cuál has visto esta semana?",
+        "¿Cómo te defiendes de ella?"
+      ],
+      "modules": [
+        "rh-09-fallacies-2",
+        "rh-20-influence"
+      ]
+    },
+    {
+      "key": "estadistica-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "How statistics can be misleading",
+      "by": "Mark Liddell",
+      "minutes": 4,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=sxYrzzy3cq8",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre la paradoja de Simpson.",
+      "questions": [
+        "¿Cómo puede ganar un hospital en todo y perder en el total?",
+        "¿Qué dato hay que pedir siempre?"
+      ],
+      "modules": [
+        "rh-10-data-traps"
+      ]
+    },
+    {
+      "key": "grafico-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "How to spot a misleading graph",
+      "by": "Lea Gaslowitz",
+      "minutes": 4,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=E91bGT9BjYk",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre gráficos que engañan.",
+      "questions": [
+        "¿Qué truco hace crecer una diferencia pequeña?",
+        "¿Qué miras primero en un gráfico?"
+      ],
+      "modules": [
+        "rh-10-data-traps",
+        "rh-16-slides"
+      ]
+    },
+    {
+      "key": "tierra-plana",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "La Tierra es plana",
+      "by": "Daniel J. Clark",
+      "year": 2018,
+      "minutes": 96,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film227277.html",
+        "rating": 5.4,
+        "votes": 1691
+      },
+      "about": "Retrato de quienes creen que la Tierra es plana, incluso cuando sus propios experimentos los desmienten.",
+      "questions": [
+        "¿Qué hacen cuando la prueba sale mal?",
+        "¿Qué les da el grupo además de una teoría?",
+        "¿Cómo hablarías con ellos?"
+      ],
+      "modules": [
+        "rh-11-biases"
+      ]
+    },
+    {
+      "key": "irracional-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "The psychology behind irrational decisions",
+      "by": "Sara Garofalo",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=V2EMuoM5IX4",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés, sobre por qué decidimos de forma poco racional.",
+      "questions": [
+        "¿Por qué pesa más perder que ganar?",
+        "¿En qué decisión tuya has visto uno de estos atajos?"
+      ],
+      "modules": [
+        "rh-11-biases"
+      ]
+    },
+    {
+      "key": "metafora-ted",
+      "domainId": "rhetoric",
+      "kind": "lesson",
+      "title": "The art of the metaphor",
+      "by": "Jane Hirshfield",
+      "minutes": 6,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=A0edKgL9EgM",
+        "language": "en"
+      },
+      "about": "Lección animada, en inglés: cómo ayudan las metáforas a entender el mundo.",
+      "questions": [
+        "¿Qué hace que una metáfora sea buena?",
+        "¿Qué metáfora usarías para tu trabajo?"
+      ],
+      "modules": [
+        "rh-06-figures"
+      ]
+    },
+    {
+      "key": "stanton-ted",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "The clues to a great story",
+      "by": "Andrew Stanton",
+      "minutes": 19,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=KxDwieKpawg",
+        "language": "en"
+      },
+      "about": "Charla en inglés del guionista de «Toy Story» y director de «WALL-E»: lo que sabe sobre contar historias. Tiene lenguaje explícito.",
+      "questions": [
+        "¿Qué promesa hace una buena historia al empezar?",
+        "¿Por qué hay que dejar que el público trabaje?"
+      ],
+      "modules": [
+        "rh-14-storytelling"
+      ]
+    },
+    {
+      "key": "historia-unica",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "The danger of a single story",
+      "by": "Chimamanda Ngozi Adichie",
+      "minutes": 19,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=D9Ihs241zeg",
+        "language": "en"
+      },
+      "about": "Charla en inglés de la novelista nigeriana sobre lo que pasa cuando solo oímos una historia de alguien.",
+      "questions": [
+        "¿Qué anécdota sostiene cada idea?",
+        "¿De quién conoces tú una sola historia?"
+      ],
+      "modules": [
+        "rh-14-storytelling"
+      ]
+    },
+    {
+      "key": "sugar-man",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "Searching for Sugar Man",
+      "by": "Malik Bendjelloul",
+      "year": 2012,
+      "minutes": 86,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film625347.html",
+        "rating": 8.0,
+        "votes": 29287
+      },
+      "about": "La búsqueda de Rodríguez, un músico olvidado en su país y famosísimo en Sudáfrica sin saberlo.",
+      "questions": [
+        "¿Qué información se guarda el director y hasta cuándo?",
+        "¿Dónde cambia la historia?",
+        "¿Qué te hace seguir mirando?"
+      ],
+      "modules": [
+        "rh-14-storytelling"
+      ]
+    },
+    {
+      "key": "verdad-incomoda",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "Una verdad incómoda",
+      "by": "Davis Guggenheim",
+      "year": 2006,
+      "minutes": 97,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film771735.html",
+        "rating": 6.8,
+        "votes": 30907
+      },
+      "about": "Una conferencia con diapositivas de Al Gore sobre el clima, convertida en película.",
+      "questions": [
+        "¿Qué gráfico recuerdas y por qué?",
+        "¿Cuándo pasa de los datos a lo personal?",
+        "¿Qué dato comprobarías hoy?"
+      ],
+      "modules": [
+        "rh-16-slides"
+      ]
+    },
+    {
+      "key": "rosling",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "The best stats you've ever seen",
+      "by": "Hans Rosling",
+      "minutes": 21,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=hVimVzgtD6w",
+        "language": "en"
+      },
+      "about": "Charla en inglés: datos contados con la emoción de un comentarista deportivo.",
+      "questions": [
+        "¿Qué mito desmonta?",
+        "¿Qué hace para que un gráfico se entienda al momento?"
+      ],
+      "modules": [
+        "rh-16-slides",
+        "rh-10-data-traps"
+      ]
+    },
+    {
+      "key": "mccandless",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "The beauty of data visualization",
+      "by": "David McCandless",
+      "minutes": 21,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=pLqjQ55tz-U",
+        "language": "en"
+      },
+      "about": "Charla en inglés: cómo convertir datos complejos en diagramas claros.",
+      "questions": [
+        "¿Qué se ve en el dibujo que no se veía en la tabla?",
+        "¿Qué cambia al comparar en vez de sumar?"
+      ],
+      "modules": [
+        "rh-16-slides"
+      ]
+    },
+    {
+      "key": "propaganda-siglo-yo",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "El siglo del yo",
+      "by": "Adam Curtis",
+      "year": 2002,
+      "minutes": 60,
+      "episodes": 4,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film291594.html",
+        "rating": 8.1,
+        "votes": 1135
+      },
+      "about": "Serie de la BBC que defiende que las ideas de Freud y la propaganda moldearon el consumo y la política.",
+      "questions": [
+        "¿Quién fue Edward Bernays y qué vendía de verdad?",
+        "¿Qué técnica sigues viendo en la publicidad?",
+        "¿Qué afirmación necesitaría más pruebas?"
+      ],
+      "modules": [
+        "rh-20-influence",
+        "rh-07-applied"
+      ]
+    },
+    {
+      "key": "gran-hackeo",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "El gran hackeo",
+      "by": "Karim Amer y Jehane Noujaim",
+      "year": 2019,
+      "minutes": 135,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film717693.html",
+        "rating": 6.2,
+        "votes": 1853
+      },
+      "about": "El caso de Cambridge Analytica y Facebook: los datos personales como arma de persuasión.",
+      "questions": [
+        "¿Qué sabían de cada votante?",
+        "¿Está demostrado que cambiara el resultado?",
+        "¿Qué harías con tus datos?"
+      ],
+      "modules": [
+        "rh-20-influence"
+      ]
+    },
+    {
+      "key": "xarxa-ultra",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "La xarxa ultra",
+      "by": "Raúl Cuevas",
+      "year": 2024,
+      "minutes": 63,
+      "watch": {
+        "channel": "3Cat",
+        "url": "https://www.3cat.cat/3cat/la-xarxa-ultra/video/6266854/",
+        "language": "ca",
+        "until": "2034-02-19"
+      },
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film977386.html"
+      },
+      "about": "La estrategia digital de la ultraderecha para captar a jóvenes.",
+      "questions": [
+        "¿Qué hace atractivo el mensaje?",
+        "¿Qué recursos retóricos reconoces?",
+        "¿Qué afirmación de esos mensajes comprobarías, y cómo?"
+      ],
+      "modules": [
+        "rh-20-influence"
+      ]
+    },
+    {
+      "key": "ury-ted",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "The walk from \"no\" to \"yes\"",
+      "by": "William Ury",
+      "minutes": 19,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=Hc6yi_FtoNo",
+        "language": "en"
+      },
+      "about": "Charla en inglés del coautor de «Getting to Yes»: cómo llegar a acuerdos en situaciones muy difíciles.",
+      "questions": [
+        "¿Qué es el «tercer lado»?",
+        "¿Qué hace la historia de los camellos?"
+      ],
+      "modules": [
+        "rh-17-negotiation"
+      ]
+    },
+    {
+      "key": "carter-negociar",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "How to ask for more, and get it",
+      "by": "Alex Carter",
+      "minutes": 13,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=bB33OBc-U6A",
+        "language": "en"
+      },
+      "about": "Charla en inglés de una formadora de negociación de la ONU: buscar aliados en vez de rivales.",
+      "questions": [
+        "¿Qué preguntas hace antes de pedir?",
+        "¿Qué vas a pedir tú y a quién?"
+      ],
+      "modules": [
+        "rh-17-negotiation"
+      ]
+    },
+    {
+      "key": "dhar-debate",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "How to disagree productively and find common ground",
+      "by": "Julia Dhar",
+      "minutes": 15,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=phgjouv0BUA",
+        "language": "en"
+      },
+      "about": "Charla en inglés de una campeona mundial de debate: tres técnicas para discrepar sin romper.",
+      "questions": [
+        "¿Cómo se encuentra el terreno común?",
+        "¿Por qué separa las ideas de las personas?"
+      ],
+      "modules": [
+        "rh-08-debate",
+        "rh-23-debate-topics"
+      ]
+    },
+    {
+      "key": "enemigos-intimos",
+      "domainId": "rhetoric",
+      "kind": "documentary",
+      "title": "Enemigos íntimos",
+      "by": "Robert Gordon y Morgan Neville",
+      "year": 2015,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film856547.html",
+        "rating": 7.0,
+        "votes": 516
+      },
+      "about": "Los debates televisados entre William Buckley y Gore Vidal en 1968, que según el documental cambiaron la tertulia política.",
+      "questions": [
+        "¿Quién argumenta y quién solo hiere?",
+        "¿En qué momento pierde uno el control?",
+        "¿Qué queda de aquello en la televisión de hoy?"
+      ],
+      "modules": [
+        "rh-08-debate"
+      ]
+    },
+    {
+      "key": "parker-historias",
+      "domainId": "rhetoric",
+      "kind": "talk",
+      "title": "The art of persuasive storytelling",
+      "by": "Kelly D. Parker",
+      "minutes": 12,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=Oo2upU6ny-I",
+        "language": "en"
+      },
+      "about": "Charla en inglés: cómo una historia hace más memorable cualquier propuesta.",
+      "questions": [
+        "¿Qué estructura propone?",
+        "¿Qué historia corta contarías para defender tu última idea?"
+      ],
+      "modules": [
+        "rh-07-applied",
+        "rh-14-storytelling"
+      ]
+    },
+    {
+      "key": "ingles-origen-ted",
+      "domainId": "english",
+      "kind": "lesson",
+      "title": "Where did English come from?",
+      "by": "Claire Bowern",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=YEaSxhcns7Y",
+        "language": "en"
+      },
+      "about": "Lección animada: el parentesco del inglés con otras lenguas y cómo se rastrea.",
+      "questions": [
+        "¿Qué pueblos trajeron el inglés a Gran Bretaña?",
+        "¿Qué palabras delatan el parentesco con otras lenguas?"
+      ],
+      "modules": [
+        "en-46-history"
+      ]
+    },
+    {
+      "key": "ingles-confuso-ted",
+      "domainId": "english",
+      "kind": "lesson",
+      "title": "Why is English so confusing?",
+      "by": "Arika Okrent",
+      "minutes": 6,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=XFhY4Vy3IHc",
+        "language": "en"
+      },
+      "about": "Lección animada: por qué la ortografía del inglés es tan irregular.",
+      "questions": [
+        "¿Qué cambió en la pronunciación y no en la escritura?",
+        "¿Qué tres palabras se leen distinto de como esperabas?"
+      ],
+      "modules": [
+        "en-46-history",
+        "en-08-pronunciation"
+      ]
+    },
+    {
+      "key": "palabras-nuevas-ted",
+      "domainId": "english",
+      "kind": "lesson",
+      "title": "Where do new words come from?",
+      "by": "Marcel Danesi",
+      "minutes": 6,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=Ytr28t5VzAs",
+        "language": "en"
+      },
+      "about": "Lección animada: de dónde salen las palabras que entran cada año en el inglés.",
+      "questions": [
+        "¿Qué maneras hay de crear una palabra?",
+        "¿Qué palabra nueva has usado tú esta semana?"
+      ],
+      "modules": [
+        "en-46-history",
+        "en-35-tech-media"
+      ]
+    },
+    {
+      "key": "spellbound",
+      "domainId": "english",
+      "kind": "documentary",
+      "title": "Spellbound (Al pie de la letra)",
+      "by": "Jeffrey Blitz",
+      "year": 2002,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film436726.html",
+        "rating": 7.0,
+        "votes": 732
+      },
+      "about": "Ocho niños compiten en el gran concurso de deletreo de Estados Unidos. Mejor en inglés con subtítulos.",
+      "questions": [
+        "¿Por qué cuesta tanto en inglés saber cómo se escribe una palabra al oírla?",
+        "¿Qué truco usan para adivinar cómo se escribe?",
+        "¿Qué palabras has aprendido?"
+      ],
+      "modules": [
+        "en-08-pronunciation",
+        "en-46-history"
+      ]
+    },
+    {
+      "key": "gramatica-ted",
+      "domainId": "english",
+      "kind": "lesson",
+      "title": "Does grammar matter?",
+      "by": "Andreea S. Calude",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=Wn_eBrIDUuc",
+        "language": "en"
+      },
+      "about": "Lección animada: reglas que mandan y reglas que describen cómo habla la gente.",
+      "questions": [
+        "¿Qué diferencia hay entre las dos formas de ver la gramática?",
+        "¿Qué regla te corrigen a menudo?"
+      ],
+      "modules": [
+        "en-28-mistakes-2"
+      ]
+    },
+    {
+      "key": "they-ted",
+      "domainId": "english",
+      "kind": "lesson",
+      "title": "Why do we use \"they\" as a singular pronoun?",
+      "by": "Arika Okrent",
+      "minutes": 6,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=65I_1sgTMLE",
+        "language": "en"
+      },
+      "about": "Lección animada: tres reglas discutidas del inglés y de dónde vienen.",
+      "questions": [
+        "¿Desde cuándo se usa «they» en singular?",
+        "¿Qué regla puedes saltarte y cuál no?"
+      ],
+      "modules": [
+        "en-28-mistakes-2",
+        "en-41-formal"
+      ]
+    },
+    {
+      "key": "coma-oxford-ted",
+      "domainId": "english",
+      "kind": "lesson",
+      "title": "Grammar's great divide: the Oxford comma",
+      "minutes": 3,
+      "watch": {
+        "channel": "TED-Ed",
+        "url": "https://www.youtube.com/watch?v=ptM7FzyjtRk",
+        "language": "en"
+      },
+      "about": "Lección animada: la coma que divide a quienes escriben en inglés.",
+      "questions": [
+        "¿Qué frase cambia de sentido sin ella?",
+        "¿La vas a usar o no?"
+      ],
+      "modules": [
+        "en-41-formal"
+      ]
+    },
+    {
+      "key": "vida-planeta",
+      "domainId": "english",
+      "kind": "documentary",
+      "title": "David Attenborough: Una vida en nuestro planeta",
+      "by": "Alastair Fothergill, Jonathan Hughes y Keith Scholey",
+      "year": 2020,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film884195.html",
+        "rating": 8.0,
+        "votes": 3006
+      },
+      "about": "Attenborough repasa lo que ha visto cambiar en la naturaleza. Dicción clara: ideal en inglés con subtítulos.",
+      "questions": [
+        "¿Cuándo usa el pasado y cuándo el «present perfect»?",
+        "¿Qué cinco palabras sobre naturaleza te llevas?",
+        "¿Qué ha cambiado durante su vida?"
+      ],
+      "modules": [
+        "en-03-present-past",
+        "en-26-perfect"
+      ]
+    },
+    {
+      "key": "super-size-me",
+      "domainId": "english",
+      "kind": "documentary",
+      "title": "Super Size Me",
+      "by": "Morgan Spurlock",
+      "year": 2004,
+      "minutes": 100,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film247742.html",
+        "rating": 6.6,
+        "votes": 36195
+      },
+      "about": "Un mes comiendo solo en McDonald's, con control médico. Años después, el director reconoció problemas con el alcohol que aquí no se cuentan.",
+      "questions": [
+        "¿Cómo piden y cómo les ofrecen más comida?",
+        "¿Qué síntomas describe y con qué palabras?",
+        "¿Qué le falta al experimento para ser serio?"
+      ],
+      "modules": [
+        "en-15-food",
+        "en-19-health"
+      ]
+    },
+    {
+      "key": "business-speak",
+      "domainId": "english",
+      "kind": "talk",
+      "title": "How to take the BS out of business speak",
+      "by": "Bob Wiltfong",
+      "minutes": 19,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=41fjuqBaUt4",
+        "language": "en"
+      },
+      "about": "Charla de un periodista y cómico sobre la jerga de oficina: de dónde viene y cómo decirlo claro.",
+      "questions": [
+        "¿Qué tres expresiones de oficina reconoces?",
+        "¿Cómo las dirías en inglés sencillo?"
+      ],
+      "modules": [
+        "en-11-professional",
+        "en-30-phrasal-3"
+      ]
+    },
+    {
+      "key": "presentarse-ted",
+      "domainId": "english",
+      "kind": "talk",
+      "title": "How to introduce yourself, and get hired",
+      "by": "Rebecca Okamoto",
+      "minutes": 9,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=d1yfb93beSI",
+        "language": "en"
+      },
+      "about": "Charla: cinco formas de presentarte en veinte palabras o menos.",
+      "questions": [
+        "¿Qué estructura usa cada una?",
+        "¿Cuál es tu presentación en veinte palabras?"
+      ],
+      "modules": [
+        "en-38-interviews"
+      ]
+    },
+    {
+      "key": "feedback-ted",
+      "domainId": "english",
+      "kind": "talk",
+      "title": "The secret to giving great feedback",
+      "by": "LeeAnn Renninger",
+      "minutes": 5,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=wtl5UrrgU8c",
+        "language": "en"
+      },
+      "about": "Vídeo de TED: una fórmula de cuatro pasos para dar una opinión que ayude.",
+      "questions": [
+        "¿Cuáles son los cuatro pasos?",
+        "¿Con qué frase empezarías tú?"
+      ],
+      "modules": [
+        "en-39-leading"
+      ]
+    },
+    {
+      "key": "ultimo-baile",
+      "domainId": "english",
+      "kind": "documentary",
+      "title": "El último baile",
+      "by": "Jason Hehir",
+      "year": 2020,
+      "minutes": 50,
+      "episodes": 10,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film632155.html",
+        "rating": 8.2,
+        "votes": 17182
+      },
+      "about": "Michael Jordan y la última temporada de los Bulls campeones. Mejor en inglés, con acentos muy distintos.",
+      "questions": [
+        "¿Cómo exige Jordan y cómo responde cada uno?",
+        "¿Qué expresiones de equipo se repiten?",
+        "¿A quién entiendes peor y por qué?"
+      ],
+      "modules": [
+        "en-39-leading",
+        "en-24-feelings"
+      ]
+    },
+    {
+      "key": "enron",
+      "domainId": "english",
+      "kind": "documentary",
+      "title": "Enron, los tipos que estafaron a América",
+      "by": "Alex Gibney",
+      "year": 2005,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film783756.html",
+        "rating": 7.1,
+        "votes": 3462
+      },
+      "about": "Cómo se hundió una de las mayores empresas de Estados Unidos. Mejor en inglés: vocabulario de empresa y dinero.",
+      "questions": [
+        "¿Cómo escondían las pérdidas?",
+        "¿Qué palabras de contabilidad te llevas?",
+        "¿Quién avisó?"
+      ],
+      "modules": [
+        "en-34-money-work"
+      ]
+    },
+    {
+      "key": "dilema-redes",
+      "domainId": "english",
+      "kind": "documentary",
+      "title": "El dilema de las redes sociales",
+      "by": "Jeff Orlowski",
+      "year": 2020,
+      "minutes": 93,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film640069.html",
+        "rating": 6.8,
+        "votes": 9169
+      },
+      "about": "Antiguos directivos de las redes explican cómo compiten por nuestra atención. Mejor en inglés con subtítulos.",
+      "questions": [
+        "¿Qué quiere decir que el producto eres tú?",
+        "¿Qué cinco palabras de tecnología se repiten?",
+        "¿Qué parte exagera la dramatización?"
+      ],
+      "modules": [
+        "en-35-tech-media"
+      ]
+    },
+    {
+      "key": "txting-ted",
+      "domainId": "english",
+      "kind": "talk",
+      "title": "Txtng is killing language. JK!!!",
+      "by": "John McWhorter",
+      "minutes": 14,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=UmvOgW6iV2s",
+        "language": "en"
+      },
+      "about": "Charla de un lingüista: los mensajes del móvil no estropean el inglés, son otra forma de hablar.",
+      "questions": [
+        "¿Por qué dice que es «hablar con los dedos»?",
+        "¿Qué le pasó a «lol»?"
+      ],
+      "modules": [
+        "en-35-tech-media",
+        "en-41-formal"
+      ]
+    },
+    {
+      "key": "lenguaje-pensar",
+      "domainId": "english",
+      "kind": "talk",
+      "title": "How language shapes the way we think",
+      "by": "Lera Boroditsky",
+      "minutes": 14,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=RKK7wGAYP6k",
+        "language": "en"
+      },
+      "about": "Charla de una científica cognitiva: hay unas siete mil lenguas, y quizá cambian cómo pensamos.",
+      "questions": [
+        "¿Qué ejemplo te convence más?",
+        "¿Qué palabras usa para no afirmar demasiado?"
+      ],
+      "modules": [
+        "en-33-debate",
+        "en-12-nuance"
+      ]
+    },
+    {
+      "key": "cunk-tierra",
+      "domainId": "english",
+      "kind": "documentary",
+      "title": "La Tierra según Philomena Cunk",
+      "by": "Charlie Brooker",
+      "year": 2022,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film347360.html",
+        "rating": 7.0,
+        "votes": 1905
+      },
+      "about": "Falso documental: una presentadora despistada pregunta disparates a expertos de verdad. Imprescindible en inglés.",
+      "questions": [
+        "¿Cómo dice una barbaridad sin cambiar de cara?",
+        "¿Qué hace el experto para contestar en serio?",
+        "¿Qué frase no funcionaría traducida?"
+      ],
+      "modules": [
+        "en-42-british-humour"
+      ]
+    },
+    {
+      "key": "cunk-britain",
+      "domainId": "english",
+      "kind": "documentary",
+      "title": "Cunk on Britain",
+      "by": "Lorry Powles",
+      "year": 2018,
+      "filmaffinity": {
+        "url": "https://www.filmaffinity.com/es/film164974.html",
+        "rating": 7.3,
+        "votes": 116
+      },
+      "about": "Falso documental sobre la historia británica, con la misma Philomena Cunk. En inglés.",
+      "questions": [
+        "¿Qué datos son verdad y cuáles no?",
+        "¿Qué expresiones solemnes usa para decir tonterías?"
+      ],
+      "modules": [
+        "en-42-british-humour"
+      ]
+    }
+  ]
+}

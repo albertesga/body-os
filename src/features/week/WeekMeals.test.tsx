@@ -18,9 +18,10 @@ async function setup(o: FoodOptions = { meals: THURSDAY }, change?: (w: WeekPlan
   const get = week.handlers.get_week!;
   const backend = mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers, ...food.handlers, ...(change && { get_week: (a) => change(get(a) as WeekPlan) }) });
   const onCook = vi.fn();
-  render(<WeekScreen today="2026-12-10" now={() => new Date(2026, 11, 10, 13, 20)} onStarted={vi.fn()} onCook={onCook} />);
+  const onStudy = vi.fn();
+  render(<WeekScreen today="2026-12-10" now={() => new Date(2026, 11, 10, 13, 20)} onStarted={vi.fn()} onCook={onCook} onStudy={onStudy} />);
   await screen.findByRole("heading", { name: "Tiempo de la semana" });
-  return { user: userEvent.setup(), food, week, backend, onCook };
+  return { user: userEvent.setup(), food, week, backend, onCook, onStudy };
 }
 const block = (name: RegExp) => screen.findByRole("button", { name });
 const LUNCH = /^Salmón teriyaki.*, jueves 10, de 14:00 a 14:30$/;

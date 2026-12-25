@@ -118,6 +118,40 @@ import type { RecipeCard } from "./bindings/RecipeCard";
 import type { RecipePreference } from "./bindings/RecipePreference";
 import type { RecipeView } from "./bindings/RecipeView";
 import type { ShoppingWeek } from "./bindings/ShoppingWeek";
+import type { LearnState } from "./bindings/LearnState";
+import type { StudyToday } from "./bindings/StudyToday";
+import type { StudyBlock } from "./bindings/StudyBlock";
+import type { StudyBlockInput } from "./bindings/StudyBlockInput";
+import type { StudyStatus } from "./bindings/StudyStatus";
+import type { StudyProposal } from "./bindings/StudyProposal";
+import type { FinishStudyInput } from "./bindings/FinishStudyInput";
+import type { DocumentaryPage } from "./bindings/DocumentaryPage";
+import type { Catalog } from "./bindings/learn/Catalog";
+import type { CardDetail } from "./bindings/learn/CardDetail";
+import type { CardType } from "./bindings/learn/CardType";
+import type { FormatStatus } from "./bindings/learn/FormatStatus";
+import type { ItemSummary } from "./bindings/learn/ItemSummary";
+import type { LessonInput } from "./bindings/learn/LessonInput";
+import type { LessonRun } from "./bindings/learn/LessonRun";
+import type { LessonSummary } from "./bindings/learn/LessonSummary";
+import type { ModuleAdded } from "./bindings/learn/ModuleAdded";
+import type { PostponeInput } from "./bindings/learn/PostponeInput";
+import type { PostponeResult } from "./bindings/learn/PostponeResult";
+import type { PracticeInput } from "./bindings/learn/PracticeInput";
+import type { Progress } from "./bindings/learn/Progress";
+import type { ReviewInput } from "./bindings/learn/ReviewInput";
+import type { ReviewQueue } from "./bindings/learn/ReviewQueue";
+import type { ReviewResult } from "./bindings/learn/ReviewResult";
+import type { Round } from "./bindings/learn/Round";
+import type { RoundInput } from "./bindings/learn/RoundInput";
+import type { SaveCardInput } from "./bindings/learn/SaveCardInput";
+import type { SearchQuery } from "./bindings/learn/SearchQuery";
+import type { SearchResult } from "./bindings/learn/SearchResult";
+import type { Settings as ReviewSettings } from "./bindings/learn/Settings";
+import type { StarterPath } from "./bindings/learn/StarterPath";
+import type { StudySettings } from "./bindings/learn/StudySettings";
+import type { Topic } from "./bindings/learn/Topic";
+import type { Verdict } from "./bindings/learn/Verdict";
 
 /** Minutes east of UTC of the user's zone (Rust converts workout instants to local days). */
 export const utcOffsetMin = () => -new Date().getTimezoneOffset();
@@ -304,6 +338,52 @@ export const api = {
   listImportedSleep: (limit?: number) => invoke<SleepNightView[]>("list_imported_sleep", { limit: limit ?? null }),
   getImportedComparison: (metric: ComparisonMetric) => invoke<ComparisonView>("get_imported_comparison", { metric }),
   listIntegrations: () => invoke<IntegrationInfo[]>("list_integrations"),
+  // Aprender: study path, sessions, practice, library and documentaries. Every answer is checked
+  // and scheduled in Rust.
+  getLearnState: () => invoke<LearnState>("learn_get_state"),
+  /** Copies the data of Learn OS found on this computer; the original is never written. */
+  adoptLearnData: () => invoke<LearnState>("learn_adopt_data"),
+  completeLearnSetup: (input: StudySettings) => invoke<LearnState>("learn_complete_setup", { input }),
+  saveLearnProfile: (input: StudySettings) => invoke<LearnState>("learn_save_profile", { input }),
+  createLearnDomain: (name: string) => invoke<LearnState>("learn_create_domain", { name }),
+  getReviewSettings: () => invoke<ReviewSettings>("learn_get_review_settings"),
+  saveReviewSettings: (input: ReviewSettings) => invoke<ReviewSettings>("learn_save_review_settings", { input }),
+  getLearnPath: () => invoke<StarterPath>("learn_get_path"),
+  getTopic: (domainId: string, moduleKey: string) => invoke<Topic>("learn_get_topic", { domainId, moduleKey }),
+  addTopic: (domainId: string, moduleKey: string) => invoke<ModuleAdded>("learn_add_topic", { domainId, moduleKey }),
+  addAllTopics: () => invoke<ModuleAdded>("learn_add_all_topics"),
+  getStudyToday: () => invoke<StudyToday>("learn_get_today", { utcOffsetMinutes: utcOffsetMin() }),
+  startStudy: (input: Omit<LessonInput, "utcOffsetMinutes">) =>
+    invoke<LessonRun>("learn_start_session", { input: { ...input, utcOffsetMinutes: utcOffsetMin() } satisfies LessonInput }),
+  finishStudy: (input: Omit<FinishStudyInput, "utc_offset_minutes">) =>
+    invoke<LessonSummary>("learn_finish_session", { input: { ...input, utc_offset_minutes: utcOffsetMin() } satisfies FinishStudyInput }),
+  checkAnswer: (itemId: number, accepted: string[], given: string) => invoke<Verdict>("learn_check_answer", { itemId, accepted, given }),
+  recordReview: (input: Omit<ReviewInput, "utcOffsetMinutes">) =>
+    invoke<ReviewResult>("learn_record_review", { input: { ...input, utcOffsetMinutes: utcOffsetMin() } satisfies ReviewInput }),
+  correctReview: (reviewId: number, rating: number) => invoke<ReviewResult>("learn_correct_review", { reviewId, rating }),
+  recordPractice: (input: PracticeInput) => invoke<number>("learn_record_practice", { input }),
+  listFormats: () => invoke<FormatStatus[]>("learn_list_formats"),
+  composeRound: (input: RoundInput) => invoke<Round>("learn_compose_round", { input }),
+  getReviewQueue: (domainId: string | null = null) => invoke<ReviewQueue>("learn_get_review_queue", { domainId, utcOffsetMinutes: utcOffsetMin() }),
+  postponeReviews: (input: Omit<PostponeInput, "utcOffsetMinutes">) =>
+    invoke<PostponeResult>("learn_postpone_reviews", { input: { ...input, utcOffsetMinutes: utcOffsetMin() } satisfies PostponeInput }),
+  searchCards: (query: SearchQuery) => invoke<SearchResult>("learn_search_cards", { query }),
+  getCard: (id: number) => invoke<CardDetail>("learn_get_card", { id }),
+  listCardTypes: () => invoke<CardType[]>("learn_list_card_types"),
+  saveCard: (input: SaveCardInput) => invoke<CardDetail>("learn_save_card", { input }),
+  restoreCardVersion: (id: number, versionNo: number, expectedVersion: number) =>
+    invoke<CardDetail>("learn_restore_card_version", { id, versionNo, expectedVersion }),
+  setCardArchived: (id: number, archived: boolean) => invoke<CardDetail>("learn_set_card_archived", { id, archived }),
+  setCardFavorite: (id: number, favorite: boolean) => invoke<ItemSummary>("learn_set_card_favorite", { id, favorite }),
+  listDocumentaries: () => invoke<Catalog>("learn_list_documentaries"),
+  /** Page of the app itself that plays the film; nothing is requested until it is shown. */
+  getDocumentaryPlayer: (key: string) => invoke<string>("learn_get_documentary_player", { key }),
+  openDocumentaryPage: (key: string, page: DocumentaryPage) => invoke<null>("learn_open_documentary_page", { key, page }),
+  getLearnProgress: () => invoke<Progress>("learn_get_progress"),
+  proposeStudyWeek: (date: string, today: string, nowMin: number) =>
+    invoke<StudyProposal>("learn_propose_week", { date, today, nowMin, utcOffsetMinutes: utcOffsetMin() }),
+  saveStudyBlock: (input: StudyBlockInput) => invoke<StudyBlock>("learn_save_block", { input }),
+  setStudyStatus: (id: number, status: StudyStatus) => invoke<StudyBlock>("learn_set_block_status", { id, status }),
 };
 
 export function isAppError(e: unknown): e is AppError {

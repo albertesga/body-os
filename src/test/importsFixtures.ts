@@ -31,24 +31,24 @@ export const ANALYSIS: ImportAnalysis = {
     { name: "Pasos", examples: ["3000"] },
   ],
   kinds: [
-    { kind: "body_mass", rows: 2n, records: 2n, daily: false },
-    { kind: "steps", rows: 1n, records: 2n, daily: true },
+    { kind: "body_mass", rows: 2, records: 2, daily: false },
+    { kind: "steps", rows: 1, records: 2, daily: true },
   ],
-  records_read: 4n as unknown as number,
+  records_read: 4,
   first_at: "2026-03-01T07:00:00Z",
   last_at: "2026-03-02T07:00:00Z",
   preview: [
     { kind: "body_mass", when_utc: "2026-03-01T07:00:00Z", value: "80,5 kg", source_name: "datos" },
     { kind: "steps", when_utc: "2026-03-01T00:00:00Z", value: "7.000 pasos", source_name: "datos" },
   ],
-  rejects: [{ reason: "out_of_range", count: 1n, first_at: [4n] }],
+  rejects: [{ reason: "out_of_range", count: 1, first_at: [4] }],
   notices: [],
 };
 
 export const DUPS_CLEAN: DuplicateReport = {
   per_kind: [
-    { kind: "body_mass", new: 2n, exact: 0n, conflicts: 0n },
-    { kind: "steps", new: 1n, exact: 0n, conflicts: 0n },
+    { kind: "body_mass", new: 2, exact: 0, conflicts: 0 },
+    { kind: "steps", new: 1, exact: 0, conflicts: 0 },
   ],
   conflict_examples: [],
   probable: [],
@@ -56,7 +56,7 @@ export const DUPS_CLEAN: DuplicateReport = {
 
 export const RESULT: ImportResult = {
   batch_id: 3,
-  per_kind: [{ kind: "body_mass", inserted: 2n, exact: 0n, conflicts: 0n, probable_skipped: 0n, not_consented: 0n }],
+  per_kind: [{ kind: "body_mass", inserted: 2, exact: 0, conflicts: 0, probable_skipped: 0, not_consented: 0 }],
   conflict_examples: [],
   rejects: [],
 };

@@ -1,0 +1,27 @@
+[package]
+name = "body-os-learn"
+description = "Learn module engine: cards, spaced repetition, guided sessions, documentaries and its own SQLite (no Tauri, no network)"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+body-os-adopt.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rusqlite = { workspace = true, features = ["backup"] }
+ts-rs = { workspace = true, features = ["serde-json-impl"] }
+rusqlite_migration = "2.9"
+csv = "1.4.0"
+tempfile.workspace = true
+# FSRS scheduler (official open-spaced-repetition crate, BSD-3-Clause). Pinned: another version
+# would change the dates of the reviews.
+fsrs = "=7.0.0"
+zip = { version = "9.9.0", default-features = false, features = ["deflate"] }
+sha2 = "0.11.3"
+
+[features]
+# Test helpers used by the app's tests (never in the app build).
+test-util = []

@@ -5,8 +5,8 @@ export type KindSummary = { kind: DataKind,
 /**
  * Rows that would be stored.
  */
-rows: bigint, 
+rows: number, 
 /**
  * Records read for this kind (more than `rows` when folded into daily aggregates).
  */
-records: bigint, daily: boolean, };
+records: number, daily: boolean, };

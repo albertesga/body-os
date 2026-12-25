@@ -25,7 +25,7 @@ function setup(o: { today?: string; withPlan?: boolean; active?: boolean; handle
     get_recommendations: () => recs(ALL_RECS),
     ...o.handlers,
   });
-  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onOpenNutrition: vi.fn(), onOpenCredits: vi.fn() };
+  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onOpenCredits: vi.fn() };
   const active = o.active ? (workout.handlers.get_active_workout!({}) as WorkoutView) : null;
   render(<TodayScreen today={today} active={active} {...on} />);
   return { user: userEvent.setup(), backend, plan, on };

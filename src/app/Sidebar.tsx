@@ -28,10 +28,18 @@ const FOOD: Item[] = [
   { screen: "nutrition", label: "Nutrición", icon: svg(<path d="M5 20V11M12 20V5M19 20v-7" />) },
 ];
 
-/** One group per module with screens: Aprender will get its own when it has them. */
+const LEARN: Item[] = [
+  { screen: "path", label: "Camino", icon: svg(<><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M8 19h7a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h7" /></>) },
+  { screen: "practice", label: "Practicar", icon: svg(<path d="M13 3 5 14h6l-1 7 8-11h-6z" />) },
+  { screen: "cards", label: "Biblioteca", icon: svg(<path d="M5 4h4v16H5zM9 4h4v16H9zM14.5 5l3.8-1 3.2 15-3.8 1z" />) },
+  { screen: "learning", label: "Avance", icon: svg(<path d="M4 20h4v-5h5v-5h5V5h2" />) },
+];
+
+/** One group per module. */
 const MODULES = [
   { id: "nav-body", name: "Cuerpo", items: BODY },
   { id: "nav-food", name: "Comida", items: FOOD },
+  { id: "nav-learn", name: "Aprender", items: LEARN },
 ];
 
 const SETTINGS: Item = {
@@ -40,8 +48,9 @@ const SETTINGS: Item = {
   icon: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2" /></>),
 };
 
-/** Position in the menu (1-based) → destination, for the ⌘1…⌘9 shortcuts. */
-export const SHORTCUTS: Screen[] = [...SHARED, ...MODULES.flatMap((m) => m.items)].map((i) => i.screen);
+/** Position in the menu (1-based) → destination, for the ⌘1…⌘9 shortcuts: there are no more
+ * digits, so the ones after the ninth have none. */
+export const SHORTCUTS: Screen[] = [...SHARED, ...MODULES.flatMap((m) => m.items)].slice(0, 9).map((i) => i.screen);
 
 function isTyping(t: EventTarget | null) {
   const el = t as HTMLElement | null;

@@ -7,6 +7,10 @@ import type { IslandInput } from "../../ipc/bindings/IslandInput";
 import type { PlanIsland } from "../../ipc/bindings/PlanIsland";
 import type { PlannedMeal } from "../../ipc/bindings/PlannedMeal";
 import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
+import type { ProposedStudy } from "../../ipc/bindings/ProposedStudy";
+import type { StudyBlock } from "../../ipc/bindings/StudyBlock";
+import type { StudyProposal } from "../../ipc/bindings/StudyProposal";
+import type { StudyStatus } from "../../ipc/bindings/StudyStatus";
 import type { UnplacedSession } from "../../ipc/bindings/UnplacedSession";
 import type { WeekPlan } from "../../ipc/bindings/WeekPlan";
 import type { WeekProposal } from "../../ipc/bindings/WeekProposal";
@@ -17,24 +21,33 @@ import { sessionName } from "../../shared/labels";
 import type { CookTarget } from "../food/CookLayer";
 import { dishInText, filledText } from "../food/labels";
 import { MealOptionsLayer } from "../food/MealOptionsLayer";
+import type { StudyTarget } from "../learn/session/SessionLayer";
+import { useRefresh } from "../learn/useRefresh";
 import { IslandPanel, sameSlot, type Slot } from "./IslandPanel";
 import { ProposalPanel } from "./ProposalPanel";
-import { clamp, DAY_END, firstMinute, MAX_DURATION, MIN_DURATION, slotAt, snap, STEP } from "./layout";
+import { clamp, DAY_END, firstMinute, MAX_DURATION, MIN_DURATION, MIN_STUDY, slotAt, snap, STEP } from "./layout";
 import { MealPanel } from "./MealPanel";
 import { COLOR_IDS } from "./palette";
+import { StudyPanel } from "./StudyPanel";
 import { ThemeForm } from "./ThemeForm";
 import { WeekGrid, type GridBlock } from "./WeekGrid";
+import { StudyProposalPanel } from "./WeekStudy";
 import { WeekSummary } from "./WeekSummary";
 
 const NEW_DURATION = 60;
 /** Hour offered to a session when the week has no free slot to suggest. */
 const FALLBACK_START = 18 * 60;
+const FALLBACK_STUDY = 19 * 60;
+/** Minutes that a study session grows or shrinks each time. */
+const STUDY_STEP = 5;
 const TOAST_MS = 8000;
 
 type Panel =
   | { kind: "island"; id: number }
   | { kind: "draft"; key: number; island: IslandInput; session?: UnplacedSession }
   | { kind: "meal"; id: number }
+  /** `offered`: hour for a session that is waiting for one. */
+  | { kind: "study"; id: number; offered?: number }
   | { kind: "theme"; id: number | null };
 type Preview = Slot & { block: string };
 type Toast = { text: string; undo?: () => void };
@@ -43,6 +56,8 @@ const toError = (e: unknown): AppError => (isAppError(e) ? e : { kind: "internal
 const islandName = (i: PlanIsland) => (i.session ? sessionName(i.title) : i.title);
 const blockId = (id: number) => `island-${id}`;
 const mealBlock = (id: number) => `meal-${id}`;
+const studyBlock = (id: number) => `study-${id}`;
+const hasHour = (b: StudyBlock): b is StudyBlock & { start_min: number } => b.start_min !== null;
 const toInput = (i: PlanIsland): IslandInput => ({
   id: i.id,
   date: i.date,
@@ -56,7 +71,7 @@ const toInput = (i: PlanIsland): IslandInput => ({
 });
 const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
-export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onCook: (t: CookTarget) => void; now?: () => Date }) {
+export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onCook: (t: CookTarget) => void; onStudy: (t: StudyTarget) => void; refresh?: number; now?: () => Date }) {
   const { today } = props;
   const [clock] = useState(() => props.now ?? (() => new Date()));
   const [monday, setMonday] = useState(weekStart(today));
@@ -83,6 +98,10 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   /** Last failure of a button of the meal panel. */
   const [mealError, setMealError] = useState<string>();
   const [mealBusy, setMealBusy] = useState(false);
+  const [studyError, setStudyError] = useState<string>();
+  const [studyBusy, setStudyBusy] = useState(false);
+  /** Study to share out, before anything is saved. */
+  const [sharing, setSharing] = useState<StudyProposal | null>(null);
   const area = useRef<HTMLDivElement>(null);
   const shown = useRef(monday);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -110,6 +129,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     shown.current = monday;
     void load();
   }, [monday, load]);
+  useRefresh(props.refresh ?? 0, load);
   useEffect(() => {
     const t = setInterval(() => setNowMin(minuteOf(clock())), 30_000);
     return () => clearInterval(t);
@@ -152,17 +172,22 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     setMonday(to);
     setPanel(null);
     setPreview(null);
-    setProposal(null);
+    dropProposals();
     setQuestion(null);
     setError(undefined);
+  };
+  const dropProposals = () => {
+    setProposal(null);
+    setSharing(null);
   };
   const close = () => {
     setPanel(null);
     setPreview(null);
     setMealError(undefined);
+    setStudyError(undefined);
   };
   const openIsland = (id: number) => {
-    setProposal(null);
+    dropProposals();
     if (panel?.kind === "island" && panel.id === id) return;
     setPreview(null);
     setPanel({ kind: "island", id });
@@ -223,7 +248,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     });
 
   const openMeal = (id: number) => {
-    setProposal(null);
+    dropProposals();
     if (panel?.kind === "meal" && panel.id === id) return;
     setPreview(null);
     setMealError(undefined);
@@ -284,9 +309,119 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       setToast({ text: filledText(r) });
     });
 
+  const openStudy = (id: number, offered?: number) => {
+    dropProposals();
+    if (panel?.kind === "study" && panel.id === id) return;
+    setPreview(null);
+    setStudyError(undefined);
+    setPanel({ kind: "study", id, offered });
+  };
+  /** Another slot for a study session, or its first hour. */
+  const moveStudy = async (b: StudyBlock, s: Slot): Promise<AppError | undefined> => {
+    setError(undefined);
+    setPreview((p) => (p?.block === studyBlock(b.id) ? null : p));
+    setLocal((l) => ({ ...l, [studyBlock(b.id)]: s }));
+    setFocus({ id: studyBlock(b.id) });
+    try {
+      await change(() => api.saveStudyBlock({ id: b.id, domain_id: b.domain_id, ...s }));
+      return undefined;
+    } catch (e) {
+      return toError(e);
+    }
+  };
+  const newStudy = async (domain_id: string, s: Slot): Promise<AppError | undefined> => {
+    setError(undefined);
+    try {
+      const b = await change(() => api.saveStudyBlock({ id: null, domain_id, ...s }));
+      setFocus({ id: studyBlock(b.id) });
+      close();
+      return undefined;
+    } catch (e) {
+      return toError(e);
+    }
+  };
+  /** A button of the study panel: its error stays beside it. */
+  const onStudyStatus = async (b: StudyBlock, to: StudyStatus) => {
+    setStudyBusy(true);
+    setStudyError(undefined);
+    try {
+      await change(() => api.setStudyStatus(b.id, to));
+    } catch (e) {
+      setStudyError(errorMessage(e));
+    }
+    setStudyBusy(false);
+  };
+  const removeStudy = (b: StudyBlock) =>
+    once(`remove-study-${b.id}`, async () => {
+      setError(undefined);
+      await change(() => api.setStudyStatus(b.id, "removed"));
+      if (panel?.kind === "study" && panel.id === b.id) close();
+      const undone: Toast = {
+        text: `«${b.title}» quitada`,
+        undo: () =>
+          void change(() => api.setStudyStatus(b.id, b.status)).catch((e) => {
+            setError(errorMessage(e));
+            setToast(undone);
+          }),
+      };
+      setToast(undone);
+    });
+  const placeStudy = async (b: StudyBlock) => {
+    // The same free slot that sharing out the whole week would give it.
+    const all = await api.proposeStudyWeek(monday, today, nowMin).catch(() => null);
+    if (shown.current !== monday) return;
+    openStudy(b.id, all?.placed.find((p) => p.id === b.id)?.start_min ?? FALLBACK_STUDY);
+  };
+  const shareStudy = async () => {
+    setError(undefined);
+    close();
+    setProposal(null);
+    try {
+      const p = await api.proposeStudyWeek(monday, today, nowMin);
+      if (shown.current !== monday) return;
+      if (p.placed.length === 0 && p.full_days.length === 0) setToast({ text: "El estudio de esta semana ya está repartido" });
+      else setSharing(p);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+  const acceptStudy = (p: StudyProposal) =>
+    once("accept-study", async () => {
+      const saved: { id: number; from: ProposedStudy }[] = [];
+      try {
+        await change(async () => {
+          for (const from of p.placed) {
+            const { domain_id, date, start_min, duration_min } = from;
+            saved.push({ id: (await api.saveStudyBlock({ id: from.id, domain_id, date, start_min, duration_min })).id, from });
+          }
+        });
+      } finally {
+        setSharing(null);
+        if (saved.length > 0) {
+          const undone: Toast = {
+            text: saved.length === 1 ? "1 sesión de estudio con hora" : `${saved.length} sesiones de estudio con hora`,
+            undo: () =>
+              void change(async () => {
+                for (const { id, from } of saved) {
+                  if (from.id === null) await api.setStudyStatus(id, "removed");
+                  else await api.saveStudyBlock({ id, domain_id: from.domain_id, date: from.date, start_min: null, duration_min: from.duration_min });
+                }
+              }).catch((e) => {
+                setError(errorMessage(e));
+                setToast(undone);
+              }),
+          };
+          setToast(undone);
+        }
+      }
+    });
+
   const plan = data?.week_start === monday ? data : undefined;
   const islands = (plan?.islands ?? []).map((i) => ({ ...i, ...local[blockId(i.id)] }));
   const meals = (plan?.meals ?? []).map((m) => ({ ...m, ...local[mealBlock(m.id)] }));
+  const allStudy = (plan?.study.blocks ?? []).map((b) => ({ ...b, ...local[studyBlock(b.id)] }));
+  const studies = allStudy.filter(hasHour);
+  const studyMax = plan?.study.session_max_min ?? MIN_STUDY;
   /** Where the grid draws a block: also while it is dragged or edited in the panel. */
   const drawn = (block: string, saved: Slot): Slot => {
     const { date, start_min, duration_min } = [carrying, preview].find((p) => p?.block === block) ?? saved;
@@ -301,7 +436,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const draft = (slot: Slot, session?: UnplacedSession) => {
     const theme = session ? themes.find((t) => t.key === "body") : defaultTheme;
     if (!theme) return;
-    setProposal(null);
+    dropProposals();
     setPreview(null);
     setPanel({
       kind: "draft",
@@ -326,6 +461,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const propose = async () => {
     setError(undefined);
     close();
+    setSharing(null);
     try {
       const p = await api.proposeWeek(monday, today, nowMin);
       if (shown.current === monday) setProposal(p);
@@ -388,7 +524,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   };
 
   // A drag never goes above the first hour shown, so the grid does not move under it.
-  const from = firstMinute([...islands, ...meals, ...[carrying, preview].filter((p) => p !== null), ...(panel?.kind === "draft" ? [panel.island] : [])]);
+  const from = firstMinute([...islands, ...meals, ...studies, ...(sharing?.placed ?? []), ...[carrying, preview].filter((p) => p !== null), ...(panel?.kind === "draft" ? [panel.island] : [])]);
 
   /** Follows the pointer from the press to the release; `at` turns a point into a slot. */
   const drag = (e: PointerEvent, block: string, at: (x: number, y: number) => Slot | null, drop: (s: Slot) => void) => {
@@ -430,7 +566,8 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const dragBlock = (e: PointerEvent, b: GridBlock, kind: "move" | "resize") => {
     const i = islands.find((x) => blockId(x.id) === b.id);
     const m = meals.find((x) => mealBlock(x.id) === b.id);
-    const saved = i ?? m;
+    const s = studies.find((x) => studyBlock(x.id) === b.id);
+    const saved = i ?? m ?? s;
     const grab = point(e.clientX, e.clientY);
     if (!saved || !grab) return;
     const slot = drawn(b.id, saved);
@@ -440,13 +577,16 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       (x, y) => {
         const p = point(x, y);
         if (!p) return null;
-        if (kind === "resize") return { ...slot, duration_min: clamp(snap(p.min - slot.start_min), MIN_DURATION, Math.min(MAX_DURATION, DAY_END - slot.start_min)) };
+        const length = p.min - slot.start_min;
+        if (kind === "resize" && s) return { ...slot, duration_min: clamp(Math.round(length / STUDY_STEP) * STUDY_STEP, MIN_STUDY, Math.min(studyMax, DAY_END - slot.start_min)) };
+        if (kind === "resize") return { ...slot, duration_min: clamp(snap(length), MIN_DURATION, Math.min(MAX_DURATION, DAY_END - slot.start_min)) };
         return { ...slot, date: addDays(monday, p.day), start_min: clamp(snap(p.min - (grab.min - slot.start_min)), from, DAY_END - slot.duration_min) };
       },
-      (s) => {
-        if (sameSlot(s, slot)) return;
-        if (i) moveTo(i, s);
-        else if (m) void moveMeal(m, s).then((err) => err && setError(err.message));
+      (to) => {
+        if (sameSlot(to, slot)) return;
+        if (i) moveTo(i, to);
+        else if (m) void moveMeal(m, to).then((err) => err && setError(err.message));
+        else if (s) void moveStudy(s, to).then((err) => err && setError(err.message));
       },
     );
   };
@@ -466,21 +606,39 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     );
   };
 
+  /** A study session without an hour, from the side column to the grid. */
+  const dragStudy = (e: PointerEvent, b: StudyBlock) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    drag(
+      e,
+      studyBlock(b.id),
+      (x, y) => {
+        const p = point(x, y);
+        return p && { date: addDays(monday, p.day), start_min: clamp(snap(p.min), from, DAY_END - b.duration_min), duration_min: b.duration_min };
+      },
+      (to) => void moveStudy(b, to).then((err) => err && setError(err.message)),
+    );
+  };
+
   const onKey = (e: KeyboardEvent, b: GridBlock) => {
     const i = islands.find((x) => blockId(x.id) === b.id);
     const m = meals.find((x) => mealBlock(x.id) === b.id);
-    const saved = i ?? m;
+    const s = studies.find((x) => studyBlock(x.id) === b.id);
+    const saved = i ?? m ?? s;
     if (!saved || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       if (i) openIsland(i.id);
-      else openMeal(saved.id);
+      else if (m) openMeal(m.id);
+      else openStudy(saved.id);
       return;
     }
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       if (i) void remove(i);
       else if (m) removeMeal(m);
+      else if (s?.status === "pending") void removeStudy(s);
       return;
     }
     const [days, minutes] = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] } as Record<string, [number, number]>)[e.key] ?? [0, 0];
@@ -491,7 +649,8 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     const slot = { ...was };
     // A meal always takes the same time.
     if (e.shiftKey && minutes && m) return;
-    if (e.shiftKey && minutes) slot.duration_min = clamp(was.duration_min + minutes, MIN_DURATION, Math.min(MAX_DURATION, DAY_END - was.start_min));
+    if (e.shiftKey && minutes && s) slot.duration_min = clamp(was.duration_min + Math.sign(minutes) * STUDY_STEP, MIN_STUDY, Math.min(Math.max(studyMax, was.duration_min), DAY_END - was.start_min));
+    else if (e.shiftKey && minutes) slot.duration_min = clamp(was.duration_min + minutes, MIN_DURATION, Math.min(MAX_DURATION, DAY_END - was.start_min));
     else {
       const to = addDays(was.date, days);
       if (to >= monday && to < addDays(monday, 7)) slot.date = to;
@@ -500,6 +659,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     if (sameSlot(slot, was)) return;
     if (i) moveTo(i, slot);
     else if (m) void moveMeal(m, slot).then((err) => err && setError(err.message));
+    else if (s) void moveStudy(s, slot).then((err) => err && setError(err.message));
   };
 
   const blocks: GridBlock[] = islands.map((i) => {
@@ -527,6 +687,29 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       selected: panel?.kind === "meal" && panel.id === m.id,
       movable: m.status === "planned",
     });
+  const learnColor = themes.find((t) => t.key === "learn")?.color;
+  for (const b of studies)
+    blocks.push({
+      id: studyBlock(b.id),
+      ...drawn(studyBlock(b.id), b),
+      title: b.title,
+      color: learnColor,
+      kind: "study",
+      state: b.status === "done" ? "done" : b.status === "skipped" ? "skipped" : undefined,
+      selected: panel?.kind === "study" && panel.id === b.id,
+      movable: b.status === "pending",
+    });
+  // One that waits for an hour, where it would go.
+  const openedStudy = panel?.kind === "study" ? allStudy.find((b) => b.id === panel.id) : undefined;
+  const waitingStudy = allStudy.find((b) => !hasHour(b) && (carrying?.block === studyBlock(b.id) || b === openedStudy));
+  if (waitingStudy) {
+    const id = studyBlock(waitingStudy.id);
+    const offered = panel?.kind === "study" ? panel.offered : undefined;
+    const { date, start_min, duration_min } = drawn(id, { date: waitingStudy.date, start_min: offered ?? FALLBACK_STUDY, duration_min: waitingStudy.duration_min });
+    blocks.push({ id, date, start_min, duration_min, title: waitingStudy.title, color: learnColor, kind: "draft", movable: false });
+  }
+  for (const [k, p] of (sharing?.placed ?? []).entries())
+    blocks.push({ id: `sharing-${k}`, date: p.date, start_min: p.start_min, duration_min: p.duration_min, title: p.title, color: learnColor, kind: "proposal", movable: false });
   if (panel?.kind === "draft") {
     const at = preview?.block === "draft" ? preview : panel.island;
     blocks.push({
@@ -557,9 +740,9 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       className="week"
       onKeyDown={(e) => {
         // During a drag, Escape only drops what is being carried.
-        if (e.key === "Escape" && !stopDrag.current && (panel || proposal)) {
+        if (e.key === "Escape" && !stopDrag.current && (panel || proposal || sharing)) {
           close();
-          setProposal(null);
+          dropProposals();
         }
       }}
     >
@@ -621,6 +804,8 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
             if (i) openIsland(i.id);
             const m = meals.find((x) => mealBlock(x.id) === b.id);
             if (m) openMeal(m.id);
+            const s = studies.find((x) => studyBlock(x.id) === b.id);
+            if (s) openStudy(s.id);
           }}
           onEmpty={(day, min) => {
             if (dragged.current || !plan) return;
@@ -634,6 +819,13 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
             <p className="muted">Cargando…</p>
           ) : proposal ? (
             <ProposalPanel proposal={proposal} onAccept={() => void accept(proposal)} onCancel={() => setProposal(null)} />
+          ) : sharing ? (
+            <StudyProposalPanel
+              proposal={sharing}
+              onDrop={(s) => setSharing({ ...sharing, placed: sharing.placed.filter((x) => x !== s) })}
+              onAccept={() => void acceptStudy(sharing)}
+              onCancel={() => setSharing(null)}
+            />
           ) : panel?.kind === "draft" ? (
             <IslandPanel
               key={`draft-${panel.key}`}
@@ -642,6 +834,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               themes={themes}
               onSlot={(s) => setPreview({ block: "draft", ...s })}
               onSave={save}
+              study={plan.study.status === "ready" ? { max: studyMax, onSave: newStudy } : undefined}
               onClose={close}
             />
           ) : open ? (
@@ -682,6 +875,29 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
                 setFocus({ id: mealBlock(openedMeal.id) });
               }}
             />
+          ) : openedStudy ? (
+            <StudyPanel
+              // Another slot, wherever it was changed, starts the form again.
+              key={`${openedStudy.id}-${openedStudy.date}-${openedStudy.start_min}-${openedStudy.duration_min}`}
+              block={openedStudy}
+              offered={panel?.kind === "study" ? panel.offered : undefined}
+              max={studyMax}
+              busy={studyBusy}
+              error={studyError}
+              onSlot={(s) => setPreview({ block: studyBlock(openedStudy.id), ...s })}
+              onMove={(s) => void moveStudy(openedStudy, s).then((e) => e && setStudyError(e.message))}
+              onStudy={
+                openedStudy.domain_id === null
+                  ? undefined
+                  : () => props.onStudy({ kind: "session", domainId: openedStudy.domain_id!, minutes: openedStudy.duration_min, blockId: openedStudy.id })
+              }
+              onStatus={(to) => void onStudyStatus(openedStudy, to)}
+              onRemove={() => void removeStudy(openedStudy)}
+              onClose={() => {
+                close();
+                setFocus({ id: studyBlock(openedStudy.id) });
+              }}
+            />
           ) : panel?.kind === "theme" ? (
             <ThemeForm
               key={panel.id ?? "new"}
@@ -696,6 +912,9 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               plan={{ ...plan, islands }}
               onPlace={(s) => void place(s)}
               onDragStart={dragSession}
+              onPlaceStudy={(b) => void placeStudy(b)}
+              onDragStudy={dragStudy}
+              onShareStudy={() => void shareStudy()}
               onEditTheme={(t) => setPanel({ kind: "theme", id: t?.id ?? null })}
               onRestoreTheme={(t) => void archive(t, false)}
               canFill={addDays(monday, 6) >= today}

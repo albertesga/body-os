@@ -118,15 +118,15 @@ describe("ImportsScreen", () => {
   it("explains conflicts (the original stays) and leaves probable duplicates out unless chosen", async () => {
     const dups: DuplicateReport = {
       per_kind: [
-        { kind: "body_mass", new: 0n, exact: 1n, conflicts: 1n },
-        { kind: "activity", new: 1n, exact: 0n, conflicts: 0n },
+        { kind: "body_mass", new: 0, exact: 1, conflicts: 1 },
+        { kind: "activity", new: 1, exact: 0, conflicts: 0 },
       ],
       conflict_examples: [{ kind: "body_mass", when: "2026-03-01T07:00:00Z", existing: 80.5, incoming: 99.9 }],
       probable: [
         { index: 0, sport: "running", start_utc: "2026-03-01T06:00:40Z", duration_s: 1818, source_name: "Strava", other_start_utc: "2026-03-01T06:00:00Z", other_duration_s: 1800, other_source_name: "Garmin" },
       ],
     };
-    const a: ImportAnalysis = { ...ANALYSIS, kinds: [...ANALYSIS.kinds, { kind: "activity", rows: 1n, records: 1n, daily: false }] };
+    const a: ImportAnalysis = { ...ANALYSIS, kinds: [...ANALYSIS.kinds, { kind: "activity", rows: 1, records: 1, daily: false }] };
     const { user, backend } = setup({ pick_import_file: () => a, check_import_duplicates: () => dups });
     await user.click(screen.getByRole("button", { name: "Elegir archivo…" }));
     expect(await screen.findByText(/No se sobrescribe nada/)).toBeInTheDocument();
@@ -191,8 +191,8 @@ describe("ImportsScreen", () => {
       ...ANALYSIS,
       adapter_id: "apple_health_export",
       kinds: [
-        { kind: "body_mass", rows: 1n, records: 1n, daily: false },
-        { kind: "sleep", rows: 30n, records: 30n, daily: false },
+        { kind: "body_mass", rows: 1, records: 1, daily: false },
+        { kind: "sleep", rows: 30, records: 30, daily: false },
       ],
     };
     const { user, backend } = setup({ pick_import_file: () => a });

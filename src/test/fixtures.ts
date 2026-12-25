@@ -13,6 +13,7 @@ import type { SelectionEntry } from "../ipc/bindings/SelectionEntry";
 import type { SelectionPeriod } from "../ipc/bindings/SelectionPeriod";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
 import { NEEDS_SETUP } from "./foodFixtures";
+import { LEARN_NEEDS_SETUP } from "./learnFixtures";
 import { mockMarks } from "./marksFixtures";
 
 export const CATALOG = catalogJson as unknown as AnatomyCatalog;
@@ -176,6 +177,8 @@ export function mockBackend(
       }
       case "get_food_state":
         return NEEDS_SETUP;
+      case "learn_get_state":
+        return LEARN_NEEDS_SETUP;
       default:
         throw new Error(`unexpected command ${cmd}`);
     }

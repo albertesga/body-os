@@ -1,0 +1,154 @@
+english en-01-survival en-01-01 en-01-02 en-01-03 en-01-04 en-01-05 en-01-06 en-01-07 en-01-08 en-01-09 en-01-10
+english en-13-numbers-time en-13-01 en-13-02 en-13-03 en-13-04 en-13-05 en-13-06 en-13-07 en-13-08 en-13-09 en-13-10
+english en-14-questions en-14-01 en-14-02 en-14-03 en-14-04 en-14-05 en-14-06 en-14-07 en-14-08 en-14-09 en-14-10
+english en-02-core-verbs en-02-01 en-02-02 en-02-03 en-02-04 en-02-05 en-02-06 en-02-07 en-02-08 en-02-09 en-02-10
+english en-15-food en-15-01 en-15-02 en-15-03 en-15-04 en-15-05 en-15-06 en-15-07 en-15-08 en-15-09 en-15-10
+english en-16-home-routine en-16-01 en-16-02 en-16-03 en-16-04 en-16-05 en-16-06 en-16-07 en-16-08 en-16-09 en-16-10
+english en-03-present-past en-03-01 en-03-02 en-03-03 en-03-04 en-03-05 en-03-06 en-03-07 en-03-08 en-03-09 en-03-10
+english en-17-travel en-17-01 en-17-02 en-17-03 en-17-04 en-17-05 en-17-06 en-17-07 en-17-08 en-17-09 en-17-10
+english en-18-shopping-directions en-18-01 en-18-02 en-18-03 en-18-04 en-18-05 en-18-06 en-18-07 en-18-08 en-18-09 en-18-10
+english en-04-false-friends en-04-01 en-04-02 en-04-03 en-04-04 en-04-05 en-04-06 en-04-07 en-04-08 en-04-09 en-04-10
+english en-20-prepositions en-20-01 en-20-02 en-20-03 en-20-04 en-20-05 en-20-06 en-20-07 en-20-08 en-20-09 en-20-10
+english en-19-health en-19-01 en-19-02 en-19-03 en-19-04 en-19-05 en-19-06 en-19-07 en-19-08 en-19-09 en-19-10
+english en-21-future en-21-01 en-21-02 en-21-03 en-21-04 en-21-05 en-21-06 en-21-07 en-21-08 en-21-09 en-21-10
+english en-22-modals en-22-01 en-22-02 en-22-03 en-22-04 en-22-05 en-22-06 en-22-07 en-22-08 en-22-09 en-22-10
+english en-05-phrasal-1 en-05-01 en-05-02 en-05-03 en-05-04 en-05-05 en-05-06 en-05-07 en-05-08 en-05-09 en-05-10
+english en-06-connectors en-06-01 en-06-02 en-06-03 en-06-04 en-06-05 en-06-06 en-06-07 en-06-08 en-06-09 en-06-10
+english en-07-social en-07-01 en-07-02 en-07-03 en-07-04 en-07-05 en-07-06 en-07-07 en-07-08 en-07-09 en-07-10
+english en-24-feelings en-24-01 en-24-02 en-24-03 en-24-04 en-24-05 en-24-06 en-24-07 en-24-08 en-24-09 en-24-10
+english en-23-phrasal-2 en-23-01 en-23-02 en-23-03 en-23-04 en-23-05 en-23-06 en-23-07 en-23-08 en-23-09 en-23-10
+english en-26-perfect en-26-01 en-26-02 en-26-03 en-26-04 en-26-05 en-26-06 en-26-07 en-26-08 en-26-09 en-26-10
+english en-25-calls en-25-01 en-25-02 en-25-03 en-25-04 en-25-05 en-25-06 en-25-07 en-25-08 en-25-09 en-25-10
+english en-08-pronunciation en-08-01 en-08-02 en-08-03 en-08-04 en-08-05 en-08-06 en-08-07 en-08-08 en-08-09 en-08-10
+english en-44-stress-rhythm en-44-01 en-44-02 en-44-03 en-44-04 en-44-05 en-44-06 en-44-07 en-44-08 en-44-09 en-44-10
+english en-45-connected en-45-01 en-45-02 en-45-03 en-45-04 en-45-05 en-45-06 en-45-07 en-45-08 en-45-09 en-45-10
+english en-09-storytelling en-09-01 en-09-02 en-09-03 en-09-04 en-09-05 en-09-06 en-09-07 en-09-08 en-09-09 en-09-10
+english en-10-collocations en-10-01 en-10-02 en-10-03 en-10-04 en-10-05 en-10-06 en-10-07 en-10-08 en-10-09 en-10-10
+english en-28-mistakes-2 en-28-01 en-28-02 en-28-03 en-28-04 en-28-05 en-28-06 en-28-07 en-28-08 en-28-09 en-28-10
+english en-27-conditionals en-27-01 en-27-02 en-27-03 en-27-04 en-27-05 en-27-06 en-27-07 en-27-08 en-27-09 en-27-10
+english en-31-gerund en-31-01 en-31-02 en-31-03 en-31-04 en-31-05 en-31-06 en-31-07 en-31-08 en-31-09 en-31-10
+english en-34-money-work en-34-01 en-34-02 en-34-03 en-34-04 en-34-05 en-34-06 en-34-07 en-34-08 en-34-09 en-34-10
+english en-35-tech-media en-35-01 en-35-02 en-35-03 en-35-04 en-35-05 en-35-06 en-35-07 en-35-08 en-35-09 en-35-10
+english en-29-collocations-2 en-29-01 en-29-02 en-29-03 en-29-04 en-29-05 en-29-06 en-29-07 en-29-08 en-29-09 en-29-10
+english en-32-passive-reported en-32-01 en-32-02 en-32-03 en-32-04 en-32-05 en-32-06 en-32-07 en-32-08 en-32-09 en-32-10
+english en-33-debate en-33-01 en-33-02 en-33-03 en-33-04 en-33-05 en-33-06 en-33-07 en-33-08 en-33-09 en-33-10
+english en-11-professional en-11-01 en-11-02 en-11-03 en-11-04 en-11-05 en-11-06 en-11-07 en-11-08 en-11-09 en-11-10
+english en-30-phrasal-3 en-30-01 en-30-02 en-30-03 en-30-04 en-30-05 en-30-06 en-30-07 en-30-08 en-30-09 en-30-10
+english en-36-presentations en-36-01 en-36-02 en-36-03 en-36-04 en-36-05 en-36-06 en-36-07 en-36-08 en-36-09 en-36-10
+english en-38-interviews en-38-01 en-38-02 en-38-03 en-38-04 en-38-05 en-38-06 en-38-07 en-38-08 en-38-09 en-38-10
+english en-37-negotiation en-37-01 en-37-02 en-37-03 en-37-04 en-37-05 en-37-06 en-37-07 en-37-08 en-37-09 en-37-10
+english en-39-leading en-39-01 en-39-02 en-39-03 en-39-04 en-39-05 en-39-06 en-39-07 en-39-08 en-39-09 en-39-10
+english en-12-nuance en-12-01 en-12-02 en-12-03 en-12-04 en-12-05 en-12-06 en-12-07 en-12-08 en-12-09 en-12-10
+english en-40-idioms-2 en-40-01 en-40-02 en-40-03 en-40-04 en-40-05 en-40-06 en-40-07 en-40-08 en-40-09 en-40-10
+english en-41-formal en-41-01 en-41-02 en-41-03 en-41-04 en-41-05 en-41-06 en-41-07 en-41-08 en-41-09 en-41-10
+english en-42-british-humour en-42-01 en-42-02 en-42-03 en-42-04 en-42-05 en-42-06 en-42-07 en-42-08 en-42-09 en-42-10
+english en-43-emphasis en-43-01 en-43-02 en-43-03 en-43-04 en-43-05 en-43-06 en-43-07 en-43-08 en-43-09 en-43-10
+history hi-01-01 hi-0101 hi-0102 hi-0103 hi-0104
+history hi-01-02 hi-0105 hi-0106 hi-0107 hi-0108
+history hi-01-03 hi-0109 hi-0110 hi-0111 hi-0112
+history hi-01-persia hi-01-persia-01 hi-01-persia-02 hi-01-persia-03 hi-01-persia-04 hi-01-persia-05 hi-01-persia-06
+history hi-02-04 hi-0201 hi-0202 hi-0203 hi-0204
+history hi-02-05 hi-0205 hi-0206 hi-0207 hi-0208
+history hi-02-06 hi-0209 hi-0210 hi-0211 hi-0212
+history hi-02-thought hi-02-thought-01 hi-02-thought-02 hi-02-thought-03 hi-02-thought-04 hi-02-thought-05 hi-02-thought-06
+history hi-02-culture hi-02-culture-01 hi-02-culture-02 hi-02-culture-03 hi-02-culture-04 hi-02-culture-05 hi-02-culture-06
+history hi-03-07 hi-0301 hi-0302 hi-0303 hi-0304
+history hi-03-08 hi-0305 hi-0306 hi-0307 hi-0308
+history hi-03-09 hi-0309 hi-0310 hi-0311 hi-0312
+history hi-03-life hi-03-life-01 hi-03-life-02 hi-03-life-03 hi-03-life-04 hi-03-life-05 hi-03-life-06
+history hi-03-hispania hi-03-hispania-01 hi-03-hispania-02 hi-03-hispania-03 hi-03-hispania-04 hi-03-hispania-05 hi-03-hispania-06
+history hi-04-10 hi-0401 hi-0402 hi-0403 hi-0404
+history hi-04-11 hi-0405 hi-0406 hi-0407 hi-0408
+history hi-04-12 hi-0409 hi-0410 hi-0411 hi-0412
+history hi-04-vikings hi-04-vikings-01 hi-04-vikings-02 hi-04-vikings-03 hi-04-vikings-04 hi-04-vikings-05 hi-04-vikings-06
+history hi-04-visigoths hi-04-visigoths-01 hi-04-visigoths-02 hi-04-visigoths-03 hi-04-visigoths-04 hi-04-visigoths-05 hi-04-visigoths-06
+history hi-05-13 hi-0501 hi-0502 hi-0503 hi-0504
+history hi-05-14 hi-0505 hi-0506 hi-0507 hi-0508
+history hi-05-15 hi-0509 hi-0510 hi-0511 hi-0512
+history hi-05-cities hi-05-cities-01 hi-05-cities-02 hi-05-cities-03 hi-05-cities-04 hi-05-cities-05 hi-05-cities-06
+history hi-05-mongols hi-05-mongols-01 hi-05-mongols-02 hi-05-mongols-03 hi-05-mongols-04 hi-05-mongols-05 hi-05-mongols-06
+history hi-06-16 hi-0601 hi-0602 hi-0603 hi-0604
+history hi-06-17 hi-0605 hi-0606 hi-0607 hi-0608
+history hi-06-18 hi-0609 hi-0610 hi-0611 hi-0612
+history hi-06-conquest hi-06-conquest-01 hi-06-conquest-02 hi-06-conquest-03 hi-06-conquest-04 hi-06-conquest-05 hi-06-conquest-06
+history hi-06-ottomans hi-06-ottomans-01 hi-06-ottomans-02 hi-06-ottomans-03 hi-06-ottomans-04 hi-06-ottomans-05 hi-06-ottomans-06
+history hi-07-19 hi-0701 hi-0702 hi-0703 hi-0704
+history hi-07-20 hi-0705 hi-0706 hi-0707 hi-0708
+history hi-07-21 hi-0709 hi-0710 hi-0711 hi-0712
+history hi-07-golden hi-07-golden-01 hi-07-golden-02 hi-07-golden-03 hi-07-golden-04 hi-07-golden-05 hi-07-golden-06
+history hi-07-trade hi-07-trade-01 hi-07-trade-02 hi-07-trade-03 hi-07-trade-04 hi-07-trade-05 hi-07-trade-06
+history hi-08-22 hi-0801 hi-0802 hi-0803 hi-0804
+history hi-08-23 hi-0805 hi-0806 hi-0807 hi-0808
+history hi-08-24 hi-0809 hi-0810 hi-0811 hi-0812
+history hi-08-haiti hi-08-haiti-01 hi-08-haiti-02 hi-08-haiti-03 hi-08-haiti-04 hi-08-haiti-05 hi-08-haiti-06
+history hi-08-culture hi-08-culture-01 hi-08-culture-02 hi-08-culture-03 hi-08-culture-04 hi-08-culture-05 hi-08-culture-06
+history hi-09-25 hi-0901 hi-0902 hi-0903 hi-0904
+history hi-09-26 hi-0905 hi-0906 hi-0907 hi-0908
+history hi-09-27 hi-0909 hi-0910 hi-0911 hi-0912
+history hi-09-science hi-09-science-01 hi-09-science-02 hi-09-science-03 hi-09-science-04 hi-09-science-05 hi-09-science-06
+history hi-09-usa hi-09-usa-01 hi-09-usa-02 hi-09-usa-03 hi-09-usa-04 hi-09-usa-05 hi-09-usa-06
+history hi-09-spain hi-09-spain-01 hi-09-spain-02 hi-09-spain-03 hi-09-spain-04 hi-09-spain-05 hi-09-spain-06
+history hi-10-28 hi-1001 hi-1002 hi-1003 hi-1004
+history hi-10-29 hi-1005 hi-1006 hi-1007 hi-1008
+history hi-10-30 hi-1009 hi-1010 hi-1011 hi-1012
+history hi-10-civil-war hi-10-civil-war-01 hi-10-civil-war-02 hi-10-civil-war-03 hi-10-civil-war-04 hi-10-civil-war-05 hi-10-civil-war-06
+history hi-10-holocaust hi-10-holocaust-01 hi-10-holocaust-02 hi-10-holocaust-03 hi-10-holocaust-04 hi-10-holocaust-05 hi-10-holocaust-06
+history hi-10-women hi-10-women-01 hi-10-women-02 hi-10-women-03 hi-10-women-04 hi-10-women-05 hi-10-women-06
+history hi-11-31 hi-1101 hi-1102 hi-1103 hi-1104
+history hi-11-32 hi-1105 hi-1106 hi-1107 hi-1108
+history hi-11-33 hi-1109 hi-1110 hi-1111 hi-1112
+history hi-11-space hi-11-space-01 hi-11-space-02 hi-11-space-03 hi-11-space-04 hi-11-space-05 hi-11-space-06
+history hi-11-rights hi-11-rights-01 hi-11-rights-02 hi-11-rights-03 hi-11-rights-04 hi-11-rights-05 hi-11-rights-06
+history hi-11-europe hi-11-europe-01 hi-11-europe-02 hi-11-europe-03 hi-11-europe-04 hi-11-europe-05 hi-11-europe-06
+history hi-11-latam hi-11-latam-01 hi-11-latam-02 hi-11-latam-03 hi-11-latam-04 hi-11-latam-05 hi-11-latam-06
+history hi-12-nineties hi-12-nineties-01 hi-12-nineties-02 hi-12-nineties-03 hi-12-nineties-04 hi-12-nineties-05 hi-12-nineties-06
+history hi-12-global hi-12-global-01 hi-12-global-02 hi-12-global-03 hi-12-global-04 hi-12-global-05 hi-12-global-06
+history hi-12-recent hi-12-recent-01 hi-12-recent-02 hi-12-recent-03 hi-12-recent-04 hi-12-recent-05 hi-12-recent-06
+history hi-13-china hi-13-china-01 hi-13-china-02 hi-13-china-03 hi-13-china-04 hi-13-china-05 hi-13-china-06
+history hi-13-japan hi-13-japan-01 hi-13-japan-02 hi-13-japan-03 hi-13-japan-04 hi-13-japan-05 hi-13-japan-06
+history hi-13-africa hi-13-africa-01 hi-13-africa-02 hi-13-africa-03 hi-13-africa-04 hi-13-africa-05 hi-13-africa-06
+history hi-13-india hi-13-india-01 hi-13-india-02 hi-13-india-03 hi-13-india-04 hi-13-india-05 hi-13-india-06
+history hi-13-america hi-13-america-01 hi-13-america-02 hi-13-america-03 hi-13-america-04 hi-13-america-05 hi-13-america-06
+rhetoric rh-01-foundations rh-01-01 rh-01-02 rh-01-03 rh-01-04 rh-01-05 rh-01-06 rh-01-07 rh-01-08
+rhetoric rh-02-structure rh-02-01 rh-02-02 rh-02-03 rh-02-04 rh-02-05 rh-02-06 rh-02-07 rh-02-08
+rhetoric rh-15-voice-stage rh-15-01 rh-15-02 rh-15-03 rh-15-04 rh-15-05 rh-15-06 rh-15-07 rh-15-08
+rhetoric rh-18-listening rh-18-01 rh-18-02 rh-18-03 rh-18-04 rh-18-05 rh-18-06 rh-18-07 rh-18-08
+rhetoric rh-03-arguing rh-03-01 rh-03-02 rh-03-03 rh-03-04 rh-03-05 rh-03-06 rh-03-07 rh-03-08
+rhetoric rh-19-questions rh-19-01 rh-19-02 rh-19-03 rh-19-04 rh-19-05 rh-19-06 rh-19-07 rh-19-08
+rhetoric rh-04-fallacies rh-04-01 rh-04-02 rh-04-03 rh-04-04 rh-04-05 rh-04-06 rh-04-07 rh-04-08
+rhetoric rh-09-fallacies-2 rh-09-01 rh-09-02 rh-09-03 rh-09-04 rh-09-05 rh-09-06 rh-09-07 rh-09-08
+rhetoric rh-10-data-traps rh-10-01 rh-10-02 rh-10-03 rh-10-04 rh-10-05 rh-10-06 rh-10-07 rh-10-08
+rhetoric rh-11-biases rh-11-01 rh-11-02 rh-11-03 rh-11-04 rh-11-05 rh-11-06 rh-11-07 rh-11-08
+rhetoric rh-05-rhythm rh-05-01 rh-05-02 rh-05-03 rh-05-04 rh-05-05 rh-05-06 rh-05-07 rh-05-08
+rhetoric rh-06-figures rh-06-01 rh-06-02 rh-06-03 rh-06-04 rh-06-05 rh-06-06 rh-06-07 rh-06-08
+rhetoric rh-12-figures-2 rh-12-01 rh-12-02 rh-12-03 rh-12-04 rh-12-05 rh-12-06 rh-12-07 rh-12-08
+rhetoric rh-13-figures-3 rh-13-01 rh-13-02 rh-13-03 rh-13-04 rh-13-05 rh-13-06 rh-13-07 rh-13-08
+rhetoric rh-14-storytelling rh-14-01 rh-14-02 rh-14-03 rh-14-04 rh-14-05 rh-14-06 rh-14-07 rh-14-08
+rhetoric rh-16-slides rh-16-01 rh-16-02 rh-16-03 rh-16-04 rh-16-05 rh-16-06 rh-16-07 rh-16-08
+rhetoric rh-21-impromptu rh-21-01 rh-21-02 rh-21-03 rh-21-04 rh-21-05 rh-21-06 rh-21-07 rh-21-08
+rhetoric rh-22-speeches rh-22-01 rh-22-02 rh-22-03 rh-22-04 rh-22-05 rh-22-06 rh-22-07 rh-22-08
+rhetoric rh-07-applied rh-07-01 rh-07-02 rh-07-03 rh-07-04 rh-07-05 rh-07-06 rh-07-07 rh-07-08
+rhetoric rh-20-influence rh-20-01 rh-20-02 rh-20-03 rh-20-04 rh-20-05 rh-20-06 rh-20-07 rh-20-08
+rhetoric rh-17-negotiation rh-17-01 rh-17-02 rh-17-03 rh-17-04 rh-17-05 rh-17-06 rh-17-07 rh-17-08
+rhetoric rh-08-debate rh-08-01 rh-08-02 rh-08-03 rh-08-04 rh-08-05 rh-08-06 rh-08-07 rh-08-08
+rhetoric rh-23-debate-topics rh-23-01 rh-23-02 rh-23-03 rh-23-04 rh-23-05 rh-23-06 rh-23-07 rh-23-08
+humor hu-01-anatomy hu-01-01 hu-01-02 hu-01-03 hu-01-04 hu-01-05 hu-01-06 hu-01-07
+humor hu-02-structures hu-02-01 hu-02-02 hu-02-03 hu-02-04 hu-02-05 hu-02-06 hu-02-07
+humor hu-03-devices hu-03-01 hu-03-02 hu-03-03 hu-03-04 hu-03-05 hu-03-06 hu-03-07
+humor hu-08-wordplay hu-08-01 hu-08-02 hu-08-03 hu-08-04 hu-08-05 hu-08-06 hu-08-07 hu-08-08
+humor hu-07-judgement hu-07-01 hu-07-02 hu-07-03 hu-07-04 hu-07-05 hu-07-06 hu-07-07
+humor hu-04-observational hu-04-01 hu-04-02 hu-04-03 hu-04-04 hu-04-05 hu-04-06 hu-04-07
+humor hu-09-absurd hu-09-01 hu-09-02 hu-09-03 hu-09-04 hu-09-05 hu-09-06 hu-09-07 hu-09-08
+humor hu-10-satire hu-10-01 hu-10-02 hu-10-03 hu-10-04 hu-10-05 hu-10-06 hu-10-07 hu-10-08
+humor hu-13-comic-stories hu-13-01 hu-13-02 hu-13-03 hu-13-04 hu-13-05 hu-13-06 hu-13-07 hu-13-08
+humor hu-12-monologue hu-12-01 hu-12-02 hu-12-03 hu-12-04 hu-12-05 hu-12-06 hu-12-07 hu-12-08
+humor hu-17-workshop hu-17-01 hu-17-02 hu-17-03 hu-17-04 hu-17-05 hu-17-06 hu-17-07 hu-17-08
+humor hu-05-timing hu-05-01 hu-05-02 hu-05-03 hu-05-04 hu-05-05 hu-05-06 hu-05-07
+humor hu-06-improv hu-06-01 hu-06-02 hu-06-03 hu-06-04 hu-06-05 hu-06-06 hu-06-07
+humor hu-11-characters hu-11-01 hu-11-02 hu-11-03 hu-11-04 hu-11-05 hu-11-06 hu-11-07 hu-11-08
+humor hu-18-physical hu-18-01 hu-18-02 hu-18-03 hu-18-04 hu-18-05 hu-18-06 hu-18-07 hu-18-08
+humor hu-16-recover hu-16-01 hu-16-02 hu-16-03 hu-16-04 hu-16-05 hu-16-06 hu-16-07 hu-16-08
+humor hu-14-conversation hu-14-01 hu-14-02 hu-14-03 hu-14-04 hu-14-05 hu-14-06 hu-14-07 hu-14-08
+humor hu-15-work hu-15-01 hu-15-02 hu-15-03 hu-15-04 hu-15-05 hu-15-06 hu-15-07 hu-15-08
+humor hu-19-why-we-laugh hu-19-01 hu-19-02 hu-19-03 hu-19-04 hu-19-05 hu-19-06
+humor hu-20-masters hu-20-01 hu-20-02 hu-20-03 hu-20-04 hu-20-05 hu-20-06 hu-20-07 hu-20-08

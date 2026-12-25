@@ -1,9 +1,9 @@
 # Body OS
 
 App de escritorio, local-first, construida con Tauri 2. En la interfaz se llama **Plan OS** (aprobado por
-Tito con la spec de la Semana, 2026-12-24): une entrenamiento (Cuerpo), nutrición (Comida) y, más adelante, estudio (Aprender) en un
+Tito con la spec de la Semana, 2026-12-24): une entrenamiento (Cuerpo), nutrición (Comida) y estudio (Aprender) en un
 solo Hoy y una sola Semana, con el diseño de Body OS en todas las pantallas.
-Estado: Cuerpo, Semana y Comida en uso; Aprender y Google Calendar, pendientes.
+Estado: Cuerpo, Semana, Comida y Aprender en uso; las herramientas avanzadas de Comida y Aprender y Google Calendar, pendientes.
 
 ## Idioma y estilo
 - Conversación y documentación en español. Código, ids, nombres de tablas y commits en inglés.
@@ -23,9 +23,12 @@ src-tauri/          # binario Tauri: comandos, capabilities, setup
 crates/domain/      # modelos y reglas puras (e1RM, volumen, progresión) + tests
 crates/storage/     # SQLite, migraciones, repositorios (`body-os.sqlite3`)
 crates/food/        # motor de Comida, traído de Food OS: recetas, plan de comidas, compra, nutrición y su base propia (`food.sqlite3`)
+crates/learn/       # motor de Aprender, traído de Learn OS: temas, tarjetas, repaso espaciado, sesiones y su base propia (`learn.sqlite3`)
+crates/adopt/       # copia segura de los datos de Food OS y Learn OS, común a los dos motores
 src/                # frontend (UI, sin reglas de negocio ni SQL)
 data/exercises/     # catálogo de ejercicios versionado (JSON) y media/ (imágenes CC BY-SA con atribución)
 data/anatomy/       # catálogo anatómico versionado (regiones musculares con ids estables)
+crates/learn/starter-pack/      # temas y catálogo de documentales; `published/` guarda las versiones ya publicadas (no editar)
 crates/food/resources/recipes/  # recetas y créditos de sus fotos y vídeos (autor, licencia y origen)
 public/recipe-photos/           # fotos de recetas; public/recipe-videos/ son las portadas de los vídeos
 data/recipes/videos/            # vídeos de técnica, compilados en el binario y servidos por un protocolo propio
@@ -49,6 +52,16 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - La energía y los nutrientes salen de los ingredientes, calculados en Rust; `recipe_id` es kebab-case inglés, inmutable.
 - Lo comido es sólido y lo planificado, rayado. Una comida no registrada no se da por comida ni por saltada.
 - Pendiente (change `add-food-tools`): constructor de recetas, despensa, informes y el resto de herramientas de Food OS.
+
+## Módulo Aprender
+- **Base propia** (`learn.sqlite3`), con las mismas reglas que Comida: no se cruza con las otras, si falla solo Aprender lo
+  avisa y los datos de Learn OS se copian una vez, con el original en solo lectura.
+- El motor compone las sesiones, decide qué se repasa y corrige lo escrito; la interfaz solo pinta pasos y guarda respuestas.
+- Los días del estudio son los del reloj del usuario: el núcleo recibe su desfase y no usa el día UTC.
+- Una tarjeta añadida, vista o emparejada no cuenta como recordada; en Avance, estudiar, recordar y usar van por separado y sin porcentajes.
+- Documentales: catálogo local. Nada de red hasta pulsar, con el mismo ajuste y la misma página puente que los vídeos de ejercicios.
+- Tests del frontend: `src/test/learn/sample.json` son respuestas reales del motor con historia inventada.
+- Pendiente (change `add-learn-tools`): captura, fuentes, vídeos propios, mapa, objetivos, informes, importar y exportar.
 
 ## Flujo de trabajo: spec-driven automático (OpenSpec 2.3)
 - **Autorización permanente de Tito**: en este repo, una petición de cambio de comportamiento autoriza planificar **e implementar** en el mismo turno. No hace falta que diga propose, apply ni archive.

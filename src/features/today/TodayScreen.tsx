@@ -1,4 +1,4 @@
-// Home: what comes next, a meal or the session, with one button to start. Below, the day by
+// Home: what comes next, a meal, some study or the session, with one button to start. Below, the day by
 // hour, the week, the main goal and at most one piece of advice. Each block loads on its
 // own: one failure never hides the session.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -7,10 +7,12 @@ import type { CalendarEntry } from "../../ipc/bindings/CalendarEntry";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
 import type { PlannedMeal } from "../../ipc/bindings/PlannedMeal";
+import type { StudyBlock } from "../../ipc/bindings/StudyBlock";
 import type { StartWorkout } from "../../ipc/bindings/StartWorkout";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
+import type { Today } from "../../ipc/bindings/learn/Today";
 import { capitalize } from "../../shared/capitalize";
-import { addDays, dayLabel, weekStart } from "../../shared/dates";
+import { addDays, dayLabel, durationText, weekStart } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { ExerciseMotion } from "../../shared/ExerciseMotion";
 import { sessionInText, sessionName } from "../../shared/labels";
@@ -25,15 +27,21 @@ import { DayBars } from "../food/DayBars";
 import { filledText } from "../food/labels";
 import { remainingText } from "../goals/labels";
 import { goalVisual, mainGoal } from "../goals/visual";
+import { sizeText, topicWord } from "../learn/labels";
+import type { StudyTarget } from "../learn/session/SessionLayer";
 import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { detectedText } from "../recommendations/labels";
 import { dayItems, nextUp } from "./day";
 import { DayLine } from "./DayLine";
 import { MealHero } from "./MealHero";
 import { doseText, itemsZone, sessionItems, todayState, weekSessions, whenText } from "./session";
+import { StudyHero, studyDomain } from "./StudyHero";
 import { useFoodDay } from "./useFoodDay";
+import { useStudyDay } from "./useStudyDay";
 
 const countText = (n: number) => (n > 0 ? `${n} ${n === 1 ? "ejercicio" : "ejercicios"}` : "");
+/** Id of the session that Aprender proposes, which is not in the week. */
+const PROPOSED = "study";
 const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
 export function TodayScreen(props: {
@@ -46,6 +54,7 @@ export function TodayScreen(props: {
   onOpenProgress: () => void;
   onOpenAdvice: () => void;
   onCook: (t: CookTarget) => void;
+  onStudy: (t: StudyTarget) => void;
   onOpenNutrition: () => void;
   onOpenCredits: () => void;
   now?: () => Date;
@@ -58,6 +67,7 @@ export function TodayScreen(props: {
     return () => clearInterval(t);
   }, [clock]);
   const food = useFoodDay(today);
+  const learning = useStudyDay();
   /** Item of the day brought to the top by hand. */
   const [picked, setPicked] = useState<string>();
   const main = useRef<HTMLElement>(null);
@@ -130,13 +140,19 @@ export function TodayScreen(props: {
   const other = !active && state?.kind === "rest" ? state.others.find((o) => o.status !== "skipped") : undefined;
   const activity = other && activityLook(other, byId);
   const shown = activity?.art ?? known.find((e) => e.clip) ?? lead ?? (state?.kind === "no-plan" ? library.data?.exercises.find((e) => e.clip) : undefined);
-  const day = food.kind === "ready" ? dayItems(food.day.meals, state, other, calendar.data?.hours ?? []) : [];
   const meals = food.kind === "ready" ? food.day.meals : [];
+  const study = learning.kind === "ready" ? learning.study : undefined;
+  const day = food.kind === "ready" || study ? dayItems({ meals, study: study?.blocks ?? [], state, other, hours: calendar.data?.hours ?? [] }) : [];
   // Until the plan answers there is no way to know what comes first.
   const top = !active && (state || plan.error || calendar.error) ? (day.find((i) => i.id === picked) ?? nextUp(day, nowMin)) : undefined;
   const mealOnTop = top?.kind === "meal" ? top.meal : undefined;
+  // A day of study with nothing planned: what Aprender proposes, once the rest is done.
+  const mustStudy = study?.plan.status === "ready" && study.plan.spentMinutes === 0 && study.blocks.length === 0 && (state?.kind === "done" || state?.kind === "rest");
+  const proposed = study && !active && studyDomain(study.plan) && (picked === PROPOSED || (!top && mustStudy));
+  const studyOnTop = proposed ? {} : top?.kind === "study" ? { block: top.block } : undefined;
+  const elsewhere = mealOnTop ?? studyOnTop;
   // What the user pressed goes away with its block: the focus goes to the new title.
-  const view = `${top?.id}-${mealOnTop?.status}`;
+  const view = `${proposed ? PROPOSED : top?.id}-${mealOnTop?.status ?? studyOnTop?.block?.status}`;
   useEffect(() => {
     if (acted.current) main.current?.querySelector("h1")?.focus();
     acted.current = false;
@@ -241,8 +257,8 @@ export function TodayScreen(props: {
       }
     }
   };
-  // The food answers a moment later: without this the top of the screen would change under the pointer.
-  const h = food.kind === "loading" && !active ? undefined : head();
+  // Food and study answer a moment later: without this the top of the screen would change under the pointer.
+  const h = (food.kind === "loading" || learning.kind === "loading") && !active ? undefined : head();
   const loadError = !active && !state ? (plan.error ?? calendar.error) : undefined;
   const sessions = calendar.data ? weekSessions(calendar.data, today) : [];
   const doneCount = sessions.filter((s) => s.status === "completed").length;
@@ -254,7 +270,20 @@ export function TodayScreen(props: {
 
   return (
     <main className="page today" ref={main}>
-      {mealOnTop ? (
+      {studyOnTop && study ? (
+        <StudyHero
+          key={view}
+          plan={study.plan}
+          block={studyOnTop.block}
+          day={capitalize(dayLabel(today))}
+          onStudy={props.onStudy}
+          onChanged={() => {
+            acted.current = true;
+            setPicked(undefined);
+            learning.reload();
+          }}
+        />
+      ) : mealOnTop ? (
         <MealHero
           meal={mealOnTop}
           day={capitalize(dayLabel(today))}
@@ -304,7 +333,7 @@ export function TodayScreen(props: {
         <p className="loading">Cargando…</p>
       )}
 
-      {mealOnTop && loadError && (
+      {elsewhere && loadError && (
         <p className="banner banner-error page-note" role="alert">
           {loadError}
         </p>
@@ -314,8 +343,13 @@ export function TodayScreen(props: {
           Faltan tus comidas: no se han podido leer. El entrenamiento está bien.
         </p>
       )}
+      {learning.kind === "failed" && (
+        <p className="banner banner-warn page-note" role="alert">
+          Falta tu estudio: no se ha podido leer. Lo demás está bien.
+        </p>
+      )}
 
-      {day.some((i) => i.kind === "meal") && (
+      {(day.some((i) => i.kind === "meal" || i.kind === "study") || (studyOnTop && day.length > 0)) && (
         <DayLine
           items={day}
           current={top?.id}
@@ -323,6 +357,7 @@ export function TodayScreen(props: {
           exercise={plannedItems.map((i) => byId.get(i.exercise_id)).find((e) => !!e)}
           sessionNote={countText(plannedItems.length)}
           activity={activity}
+          topicOf={(b: StudyBlock) => topicWord((study && studyDomain(study.plan, b)?.moduleTitle) || b.title)}
           onPick={active ? undefined : pick}
         />
       )}
@@ -335,7 +370,7 @@ export function TodayScreen(props: {
         </aside>
       )}
 
-      {items.length > 0 && !mealOnTop && (
+      {items.length > 0 && !elsewhere && (
         <ol className="strip" aria-label={!active && state?.kind === "rest" ? "Ejercicios de la próxima sesión" : "Ejercicios de la sesión"}>
           {items.map((i, k) => {
             const e = byId.get(i.exercise_id);
@@ -368,7 +403,7 @@ export function TodayScreen(props: {
             )}
           </section>
         )}
-        {mealOnTop && state?.kind === "no-plan" && (
+        {elsewhere && state?.kind === "no-plan" && (
           <section aria-label="Tu plan">
             <h2>Empieza por tu plan</h2>
             <p>Todavía no tienes entrenamientos. La app puede proponerte un plan.</p>
@@ -376,6 +411,9 @@ export function TodayScreen(props: {
               Ver el plan
             </button>
           </section>
+        )}
+        {study && !proposed && !study.blocks.some((b) => b.status === "pending") && (
+          <StudyOffer plan={study.plan} disabled={active !== null} onPick={() => pick(PROPOSED)} />
         )}
         {sessions.length > 0 && (
           <section aria-label="Tu semana">
@@ -432,6 +470,23 @@ function GoalBlock(props: { goal: GoalSummary; zone: ReturnType<typeof goalVisua
         Ver el camino
       </button>
     </>
+  );
+}
+
+/** Study as one more option: the day has none planned, or it is done. */
+function StudyOffer(props: { plan: Today; disabled: boolean; onPick: () => void }) {
+  const { plan } = props;
+  const d = studyDomain(plan);
+  if (!d) return null;
+  const brings = sizeText(d.sizes.find((s) => s.minutes === plan.defaultMinutes));
+  return (
+    <section aria-label="Estudio">
+      <h2>Estudio</h2>
+      <p>{plan.spentMinutes > 0 ? `Hoy llevas ${durationText(plan.spentMinutes)}. Si quieres más, sigue con ${d.name}.` : [d.name, d.moduleTitle, brings].filter(Boolean).join(", ")}</p>
+      <button type="button" className="btn" disabled={props.disabled} onClick={props.onPick}>
+        {plan.spentMinutes > 0 ? "Seguir estudiando" : "Ver la sesión"}
+      </button>
+    </section>
   );
 }
 

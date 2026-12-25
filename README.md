@@ -1,6 +1,6 @@
 # Body OS
 
-App de escritorio para organizar la semana: entrenamiento, comidas y tu propio tiempo. Local-first,
+App de escritorio para organizar la semana: entrenamiento, comidas, estudio y tu propio tiempo. Local-first,
 construida con Tauri 2 (Rust + TypeScript). Los datos de salud se quedan en tu equipo. En la interfaz
 se llama Plan OS.
 
@@ -27,7 +27,7 @@ npm install
 npm run tauri dev
 ```
 
-Los datos se guardan en dos bases SQLite, una de entrenamiento y otra de comidas, en la carpeta de
+Los datos se guardan en tres bases SQLite, una de entrenamiento, otra de comidas y otra de estudio, en la carpeta de
 datos de la app del sistema (en macOS, `~/Library/Application Support/app.bodyos.desktop/`). Tests: `cargo test --all`
 y `npm test`.
 
@@ -47,7 +47,7 @@ y `npm test`.
 openspec/       specs vivas (specs/) y cambios en curso (changes/)
 scripts/        setup.sh y check-env.mjs
 src-tauri/      binario Tauri: comandos, capabilities, configuración
-crates/         dominio (Rust puro), almacenamiento SQLite y motor de comidas
+crates/         dominio (Rust puro), almacenamiento SQLite y motores de comidas y de estudio
 src/            interfaz React + TypeScript
 data/           catálogos versionados (anatomía, ejercicios) y vídeos de recetas
 ```

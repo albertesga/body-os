@@ -12,6 +12,7 @@ use time::OffsetDateTime;
 
 use crate::error::AppError;
 use crate::food::FoodStore;
+use crate::learn::LearnStore;
 use crate::media::random_token;
 use crate::tutorials::Bridge;
 
@@ -31,6 +32,8 @@ pub struct AppState {
     pub(crate) tutorials: Bridge,
     /// The food module, with its own database.
     pub(crate) food: Option<FoodStore>,
+    /// The learn module, with its own database.
+    pub(crate) learn: Option<LearnStore>,
 }
 
 pub(crate) fn now_utc() -> String {
@@ -60,6 +63,7 @@ impl AppState {
             imports: body_os_import_service::Workspace::new(),
             tutorials: Bridge::default(),
             food: None,
+            learn: None,
         }
     }
 
@@ -70,6 +74,11 @@ impl AppState {
 
     pub(crate) fn with_food(mut self, food: FoodStore) -> Self {
         self.food = Some(food);
+        self
+    }
+
+    pub(crate) fn with_learn(mut self, learn: LearnStore) -> Self {
+        self.learn = Some(learn);
         self
     }
 
