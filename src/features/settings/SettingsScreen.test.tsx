@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { mockBackend, PROFILE } from "../../test/fixtures";
@@ -36,6 +36,18 @@ describe("SettingsScreen", () => {
       await user.click(screen.getByRole("button", { name: s }));
       expect(screen.getByRole("button", { name: s })).toHaveAttribute("aria-current", "page");
     }
+  });
+
+  it("puts each section under the name of its module", async () => {
+    mockBackend({ profile: PROFILE });
+    const onOpenImports = vi.fn();
+    render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onOpenImports={onOpenImports} onClose={() => {}} />);
+    const names = (group: string) => within(screen.getByRole("group", { name: group })).getAllByRole("button").map((b) => b.textContent);
+    expect(names("Cuerpo")).toEqual(["Equipamiento", "Objetivos", "Disponibilidad", "Entrenamiento", "Importar datos"]);
+    expect(names("Comida y estudio")).toEqual(["Comida", "Aprender"]);
+    expect(names("La app")).toEqual(["Créditos"]);
+    await userEvent.click(screen.getByRole("button", { name: "Importar datos" }));
+    expect(onOpenImports).toHaveBeenCalled();
   });
 
   it("cancel leaves the stored data unchanged", async () => {

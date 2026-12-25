@@ -13,6 +13,15 @@ import { VideoSettings } from "./VideoSettings";
 
 type Section = StepId | "training" | "food" | "learn" | "credits";
 
+/** The sections, under the same names as the main menu. */
+const GROUPS: { id: string; name: string; sections: Section[] }[] = [
+  { id: "settings-body", name: "Cuerpo", sections: ["equipment", "goals", "availability", "training"] },
+  { id: "settings-modules", name: "Comida y estudio", sections: ["food", "learn"] },
+  { id: "settings-app", name: "La app", sections: ["credits"] },
+];
+const TITLES: Partial<Record<Section, string>> = { training: "Entrenamiento", food: "Comida", learn: "Aprender", credits: "Créditos" };
+const titleOf = (id: Section) => TITLES[id] ?? STEPS.find((s) => s.id === id)?.title;
+
 export function SettingsScreen(props: {
   profile: UserProfile;
   initialSection?: "credits" | "food" | "learn";
@@ -45,6 +54,12 @@ export function SettingsScreen(props: {
     setBanner({ kind: "error", text: result.message ?? "Revisa los campos marcados." });
   }
 
+  const tab = (id: Section) => (
+    <button key={id} type="button" className="settings-tab" aria-current={section === id ? "page" : undefined} onClick={() => setSection(id)}>
+      {titleOf(id)}
+    </button>
+  );
+
   return (
     <main className="settings">
       <header className="page-head">
@@ -52,44 +67,18 @@ export function SettingsScreen(props: {
       </header>
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Secciones">
-          {STEPS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="settings-tab"
-              aria-current={section === s.id ? "page" : undefined}
-              onClick={() => setSection(s.id)}
-            >
-              {s.title}
-            </button>
+          {tab("profile")}
+          {GROUPS.map((g) => (
+            <div key={g.id} className="settings-group" role="group" aria-labelledby={g.id}>
+              <p id={g.id}>{g.name}</p>
+              {g.sections.map(tab)}
+              {g.id === "settings-body" && props.onOpenImports && (
+                <button type="button" className="settings-tab" onClick={props.onOpenImports}>
+                  Importar datos
+                </button>
+              )}
+            </div>
           ))}
-          <button
-            type="button"
-            className="settings-tab"
-            aria-current={section === "training" ? "page" : undefined}
-            onClick={() => setSection("training")}
-          >
-            Entrenamiento
-          </button>
-          <button type="button" className="settings-tab" aria-current={section === "food" ? "page" : undefined} onClick={() => setSection("food")}>
-            Comida
-          </button>
-          <button type="button" className="settings-tab" aria-current={section === "learn" ? "page" : undefined} onClick={() => setSection("learn")}>
-            Aprender
-          </button>
-          <button
-            type="button"
-            className="settings-tab"
-            aria-current={section === "credits" ? "page" : undefined}
-            onClick={() => setSection("credits")}
-          >
-            Créditos
-          </button>
-          {props.onOpenImports && (
-            <button type="button" className="settings-tab" onClick={props.onOpenImports}>
-              Importar datos
-            </button>
-          )}
         </nav>
         {section === "credits" ? (
           <ImageCreditsPanel />
