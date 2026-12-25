@@ -14,6 +14,7 @@ mod plan;
 mod recommend;
 mod report;
 mod tutorials;
+mod week;
 mod workout;
 
 use body_os_storage::Db;
@@ -132,6 +133,14 @@ pub fn run() {
             calendar::update_calendar_entry,
             calendar::delete_calendar_entry,
             calendar::save_entry_routine,
+            week::get_week,
+            week::save_island,
+            week::delete_island,
+            week::propose_week,
+            week::apply_week_proposal,
+            week::copy_week,
+            week::save_theme,
+            week::set_theme_archived,
             workout::get_active_workout,
             workout::get_workout,
             workout::start_workout,

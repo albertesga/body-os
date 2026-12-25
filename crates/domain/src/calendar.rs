@@ -94,13 +94,19 @@ pub struct WeekSummary {
     pub below_minimum: bool,
 }
 
-fn title_ok(t: &str) -> Result<String, ValidationError> {
+pub(crate) fn title_ok(t: &str) -> Result<String, ValidationError> {
     let t = t.trim();
     let n = t.chars().count();
     if n == 0 || n > TITLE_MAX_CHARS {
         return Err(ValidationError::new(
             "title",
             format!("El título debe tener entre 1 y {TITLE_MAX_CHARS} caracteres."),
+        ));
+    }
+    if t.chars().any(char::is_control) {
+        return Err(ValidationError::new(
+            "title",
+            "El título tiene caracteres que no se pueden guardar.",
         ));
     }
     Ok(t.to_string())

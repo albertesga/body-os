@@ -25,6 +25,7 @@ pub mod recommend;
 pub mod report;
 pub mod units;
 pub mod volume;
+pub mod week;
 pub mod workout;
 
 pub use error::ValidationError;

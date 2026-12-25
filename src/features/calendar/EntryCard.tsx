@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { CalendarEntry } from "../../ipc/bindings/CalendarEntry";
 import type { EntryAction } from "../../ipc/bindings/EntryAction";
 import type { EntryWorkout } from "../../ipc/bindings/EntryWorkout";
-import { dayLabel } from "../../shared/dates";
+import { dayLabel, hourText } from "../../shared/dates";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { sessionName } from "../../shared/labels";
 import { ENTRY_KIND_LABELS, STATUS_LABELS } from "../plan/labels";
@@ -14,6 +14,8 @@ import { DRAG_TYPE, focusAdd } from "./board";
 export function EntryCard(props: {
   entry: CalendarEntry;
   workout?: EntryWorkout;
+  /** Hour given in the week planner, in minutes from midnight. */
+  startMin?: number;
   compact?: boolean;
   isToday?: boolean;
   look: Look;
@@ -54,7 +56,9 @@ export function EntryCard(props: {
       {text}
     </button>
   );
+  const hour = props.startMin !== undefined && hourText(props.startMin);
   const info = [
+    hour,
     e.kind !== "strength" && name !== ENTRY_KIND_LABELS[e.kind] && ENTRY_KIND_LABELS[e.kind],
     !pending ? STATUS_LABELS[e.status] : e.planned_duration_s && `${Math.round(e.planned_duration_s / 60)} min`,
     props.changed && "Cambiada solo este día",
@@ -75,6 +79,7 @@ export function EntryCard(props: {
     >
       <div className="entry-head">
         <span className="entry-title">{name}</span>
+        {props.compact && hour && <span className="small">{hour}</span>}
         {!props.compact && movable && !recorded && (
           <button
             type="button"

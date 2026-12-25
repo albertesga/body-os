@@ -29,6 +29,13 @@ import type { RoutineItem } from "./bindings/RoutineItem";
 import type { RoutineVersion } from "./bindings/RoutineVersion";
 import type { RoutineVersionInput } from "./bindings/RoutineVersionInput";
 import type { WeeklyVolume } from "./bindings/WeeklyVolume";
+import type { IslandChangeResult } from "./bindings/IslandChangeResult";
+import type { IslandInput } from "./bindings/IslandInput";
+import type { PlanTheme } from "./bindings/PlanTheme";
+import type { ProposedSession } from "./bindings/ProposedSession";
+import type { ThemeInput } from "./bindings/ThemeInput";
+import type { WeekPlan } from "./bindings/WeekPlan";
+import type { WeekProposal } from "./bindings/WeekProposal";
 import type { AppError } from "./bindings/AppError";
 import type { ActivityView } from "./bindings/ActivityView";
 import type { SleepNightView } from "./bindings/SleepNightView";
@@ -131,6 +138,14 @@ export const api = {
   /** Exercises of one session for its day only; `null` goes back to its routine. */
   saveEntryRoutine: (id: number, items: RoutineItem[] | null) => invoke<null>("save_entry_routine", { id, items }),
   deleteCalendarEntry: (id: number, confirmed: boolean) => invoke<EntryChangeResult>("delete_calendar_entry", { id, confirmed }),
+  getWeek: (date: string, today: string) => invoke<WeekPlan>("get_week", { date, today }),
+  saveIsland: (island: IslandInput, confirmed: boolean) => invoke<IslandChangeResult>("save_island", { island, confirmed }),
+  deleteIsland: (id: number) => invoke<null>("delete_island", { id }),
+  proposeWeek: (date: string, today: string, nowMin: number) => invoke<WeekProposal>("propose_week", { date, today, nowMin }),
+  applyWeekProposal: (placed: ProposedSession[]) => invoke<WeekPlan>("apply_week_proposal", { placed }),
+  copyWeek: (date: string) => invoke<number>("copy_week", { date }),
+  saveTheme: (theme: ThemeInput) => invoke<PlanTheme>("save_theme", { theme }),
+  setThemeArchived: (id: number, archived: boolean) => invoke<PlanTheme>("set_theme_archived", { id, archived }),
   getActiveWorkout: () => invoke<WorkoutView | null>("get_active_workout"),
   getWorkout: (id: number) => invoke<WorkoutView>("get_workout", { id }),
   startWorkout: (input: StartWorkout, today: string) => invoke<WorkoutView>("start_workout", { input, today }),

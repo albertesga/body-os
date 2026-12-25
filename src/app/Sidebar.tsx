@@ -9,7 +9,10 @@ const svg = (d: ReactNode) => (
 
 type Item = { screen: Screen; label: string; icon: ReactNode };
 
-const ITEMS: Item[] = [
+const WEEK: Item = { screen: "week", label: "Semana", icon: svg(<path d="M4 5h16v15H4zM8 9v7M12 9v4M16 9v9" />) };
+
+/** The training module. Comida and Aprender will get their own group with their screens. */
+const BODY: Item[] = [
   { screen: "today", label: "Hoy", icon: svg(<path d="M4 11 12 4l8 7v9H4z" />) },
   { screen: "plan", label: "Plan", icon: svg(<path d="M4 6h16v14H4zM4 11h16M9 3v5M15 3v5" />) },
   { screen: "exercises", label: "Ejercicios", icon: svg(<path d="M3 12h18M6 7v10M18 7v10" />) },
@@ -23,8 +26,8 @@ const SETTINGS: Item = {
   icon: svg(<><circle cx="12" cy="12" r="3" /><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2" /></>),
 };
 
-/** Position in the menu (1-based) → destination, for the ⌘1…⌘5 shortcuts. */
-export const SHORTCUTS: Screen[] = ITEMS.map((i) => i.screen);
+/** Position in the menu (1-based) → destination, for the ⌘1…⌘6 shortcuts. */
+export const SHORTCUTS: Screen[] = [WEEK, ...BODY].map((i) => i.screen);
 
 function isTyping(t: EventTarget | null) {
   const el = t as HTMLElement | null;
@@ -65,9 +68,15 @@ export function Sidebar(props: { current: Screen; onNavigate: (s: Screen) => voi
   return (
     <aside className="sidebar">
       <div className="brand">
-        Body<span>OS</span>
+        Plan<span>OS</span>
       </div>
-      <nav aria-label="Principal">{ITEMS.map(button)}</nav>
+      <nav aria-label="Principal">
+        {button(WEEK)}
+        <div className="nav-group" role="group" aria-labelledby="nav-body">
+          <p id="nav-body">Cuerpo</p>
+          {BODY.map(button)}
+        </div>
+      </nav>
       {button(SETTINGS)}
     </aside>
   );

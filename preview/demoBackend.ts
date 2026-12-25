@@ -15,6 +15,7 @@ import annualJson from "../src/test/reports/annual.json";
 import monthlyJson from "../src/test/reports/monthly.json";
 import { ANALYSIS, BATCH, DUPS_CLEAN, INTEGRATIONS, NIGHT, RESULT, SLEEP_BATCH } from "../src/test/importsFixtures";
 import { mockMarks, SAMPLE_WORKOUTS } from "../src/test/marksFixtures";
+import { mockWeekState } from "../src/test/weekFixtures";
 import { mockWorkoutState } from "../src/test/workoutFixtures";
 
 type Handler = (a: Record<string, unknown>) => unknown;
@@ -54,6 +55,26 @@ export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout
 
 export function installDemoBackend(opts: DemoOptions = {}) {
   const plan = mockPlanState({ withPlan: !opts.empty, today: "2026-12-10" });
+  const day = (n: number) => `2026-12-${String(7 + n).padStart(2, "0")}`;
+  const meals = [0, 1, 2, 3, 4, 5, 6].map((n) => ({ date: day(n), start_min: 825, duration_min: 45, theme_id: 2, title: n < 5 ? "Comer" : "Comida en familia", done: n < 3 }));
+  if (!opts.empty)
+    plan.handlers.add_calendar_entry!({ entry: { date: day(5), kind: "sport", routine_id: null, title: "Pádel", planned_duration_s: 5400, note: null } });
+  const firstSession = plan.state.entries[0]?.id ?? null;
+  const week = mockWeekState(
+    plan,
+    opts.empty
+      ? []
+      : [
+          ...meals,
+          { date: day(0), start_min: 1080, duration_min: 60, theme_id: 1, title: null, calendar_entry_id: firstSession },
+          { date: day(1), start_min: 1110, duration_min: 30, title: "Inglés" },
+          { date: day(2), start_min: 1200, duration_min: 15, title: "Repasar tarjetas" },
+          { date: day(4), start_min: 1110, duration_min: 90, theme_id: 4, title: "Tarde de juegos" },
+          { date: day(4), start_min: 1170, duration_min: 60, title: "Historia con vídeo" },
+          { date: day(6), start_min: 660, duration_min: 75, theme_id: 2, title: "Cocinar para tres días" },
+        ],
+  );
+  week.state.themes[2]!.weekly_goal_min = 180;
   const workout = mockWorkoutState();
   const h = workout.handlers;
   if (!opts.empty) {
@@ -73,6 +94,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
 
   const extra: Record<string, Handler> = {
     ...plan.handlers,
+    ...week.handlers,
     ...h,
     ...mockMarks(opts.empty ? {} : { workouts: DEMO_WORKOUTS, marks: DEMO_MARKS }).handlers,
     get_dashboard: () => {

@@ -17,6 +17,7 @@ mod profile;
 mod recommend;
 mod report;
 mod selection;
+mod week;
 mod workout;
 
 use std::path::Path;

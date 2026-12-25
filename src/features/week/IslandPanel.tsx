@@ -1,0 +1,184 @@
+// Everything about one island. New islands and changes are saved with the button; the
+// grid shows the hour being edited meanwhile.
+import { useEffect, useRef, useState } from "react";
+import type { AppError } from "../../ipc/bindings/AppError";
+import type { IslandInput } from "../../ipc/bindings/IslandInput";
+import type { IslandSession } from "../../ipc/bindings/IslandSession";
+import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
+import { hourText, parseHour } from "../../shared/dates";
+import { isFirstClick } from "../../shared/firstClick";
+import { Field, FieldError, invalidProps } from "./Field";
+import { MAX_DURATION, MIN_DURATION } from "./layout";
+import { colorVars } from "./palette";
+
+export type Slot = { date: string; start_min: number; duration_min: number };
+
+export const sameSlot = (a: Slot, b: Slot) => a.date === b.date && a.start_min === b.start_min && a.duration_min === b.duration_min;
+
+export function IslandPanel(props: {
+  island: IslandInput;
+  /** Grows each time the island is moved on the grid. */
+  moves?: number;
+  /** Name of the session it stands for. */
+  sessionTitle?: string;
+  session?: IslandSession | null;
+  themes: PlanTheme[];
+  onSlot: (s: Slot) => void;
+  /** Resolves to the error to show, if any. */
+  onSave: (i: IslandInput) => Promise<AppError | undefined>;
+  onRemove?: () => void;
+  onClose: () => void;
+  onStart?: () => void;
+  onStatus?: (to: "complete" | "reopen") => void;
+}) {
+  const { island, session } = props;
+  const isNew = island.id === null;
+  const linked = island.calendar_entry_id !== null;
+  const [form, setForm] = useState(island);
+  const [minutes, setMinutes] = useState(String(island.duration_min));
+  const [hour, setHour] = useState(hourText(island.start_min));
+  const [error, setError] = useState<AppError>();
+  const [busy, setBusy] = useState(false);
+  const name = useRef<HTMLInputElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+
+  // The island was dragged while open: take its new hour, keep the rest of what is typed.
+  const [seen, setSeen] = useState({ slot: island as Slot, moves: props.moves });
+  if (seen.moves !== props.moves || !sameSlot(seen.slot, island)) {
+    setSeen({ slot: island, moves: props.moves });
+    setForm({ ...form, date: island.date, start_min: island.start_min, duration_min: island.duration_min });
+    setMinutes(String(island.duration_min));
+    setHour(hourText(island.start_min));
+  }
+
+  useEffect(() => {
+    if (!isNew) return;
+    (name.current ?? title.current)?.focus({ preventScroll: true });
+    name.current?.select();
+  }, [isNew]);
+
+  const patch = (p: Partial<IslandInput>) => {
+    const next = { ...form, ...p };
+    setForm(next);
+    if (!sameSlot(next, form)) props.onSlot(next);
+  };
+  const KNOWN = ["title", "theme_id", "date", "start_min", "duration_min", "note"];
+  const fixed = session ? !session.movable : false;
+  const options = props.themes.filter((t) => !t.archived || t.id === island.theme_id);
+
+  return (
+    <form
+      className="wk-panel"
+      aria-label={isNew ? "Nueva isla" : "Isla"}
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        const start = parseHour(hour);
+        const length = Number(minutes);
+        const fail = (field: string, message: string) => setError({ kind: "validation", field, message });
+        if (start === null) return fail("start_min", "Escribe la hora de inicio.");
+        if (!form.date) return fail("date", "Elige un día.");
+        if (!Number.isInteger(length) || length < MIN_DURATION || length > MAX_DURATION) return fail("duration_min", "La duración debe estar entre 15 minutos y 12 horas.");
+        setBusy(true);
+        setError(undefined);
+        void props.onSave({ ...form, start_min: start, duration_min: length, note: form.note?.trim() || null }).then((err) => {
+          setBusy(false);
+          setError(err);
+        });
+      }}
+    >
+      <header>
+        <h2 ref={title} tabIndex={-1}>
+          {linked ? props.sessionTitle : isNew ? "Nueva isla" : "Isla"}
+        </h2>
+        <button type="button" className="btn btn-ghost" onClick={props.onClose}>
+          Cerrar
+        </button>
+      </header>
+      {error && !KNOWN.includes(error.field ?? "") && (
+        <p className="banner banner-error" role="alert">
+          {error.message}
+        </p>
+      )}
+      {session && props.onStart && (
+        <button type="button" className="btn btn-primary wk-start" onClick={props.onStart}>
+          Empezar
+        </button>
+      )}
+      {!linked && (
+        <Field label="Nombre" field="title" error={error}>
+          <input ref={name} value={form.title ?? ""} maxLength={80} onChange={(e) => patch({ title: e.target.value })} {...invalidProps(error, "title")} />
+        </Field>
+      )}
+      <fieldset className="wk-themes">
+        <legend>Tema</legend>
+        {options.map((t) => (
+          <label key={t.id} style={colorVars(t.color)}>
+            <input type="radio" name="theme" checked={form.theme_id === t.id} onChange={() => patch({ theme_id: t.id })} />
+            {t.name}
+          </label>
+        ))}
+        <FieldError field="theme_id" error={error} />
+      </fieldset>
+      {fixed && <p className="wk-hint">Esta sesión ya está hecha o tiene registro: se queda en su hora.</p>}
+      <Field label="Día" field="date" error={error}>
+        <input type="date" value={form.date} disabled={fixed} onChange={(e) => patch({ date: e.target.value })} {...invalidProps(error, "date")} />
+      </Field>
+      <div className="wk-two">
+        <Field label="Empieza" field="start_min" error={error}>
+          <input
+            type="time"
+            value={hour}
+            disabled={fixed}
+            onChange={(e) => {
+              setHour(e.target.value);
+              const m = parseHour(e.target.value);
+              if (m !== null) patch({ start_min: m });
+            }}
+            {...invalidProps(error, "start_min")}
+          />
+        </Field>
+        <Field label="Minutos" field="duration_min" error={error}>
+          <input
+            type="number"
+            min={MIN_DURATION}
+            max={MAX_DURATION}
+            step={5}
+            value={minutes}
+            disabled={fixed}
+            onChange={(e) => {
+              setMinutes(e.target.value);
+              const n = Number(e.target.value);
+              if (Number.isInteger(n) && n >= MIN_DURATION && n <= MAX_DURATION) patch({ duration_min: n });
+            }}
+            {...invalidProps(error, "duration_min")}
+          />
+        </Field>
+      </div>
+      <Field label="Nota" field="note" error={error}>
+        <textarea rows={2} maxLength={500} value={form.note ?? ""} onChange={(e) => patch({ note: e.target.value })} {...invalidProps(error, "note")} />
+      </Field>
+      {!linked && !isNew && (
+        <label className="wk-check">
+          <input type="checkbox" checked={form.done} onChange={(e) => patch({ done: e.target.checked })} />
+          Hecha
+        </label>
+      )}
+      <div className="wk-actions">
+        <button type="submit" className="btn btn-primary" disabled={busy}>
+          Guardar
+        </button>
+        {props.onRemove && (
+          <button type="button" className="btn btn-ghost" onClick={props.onRemove}>
+            {linked ? "Quitar hora" : "Quitar"}
+          </button>
+        )}
+      </div>
+      {session && props.onStatus && (
+        <button type="button" className="btn-text" onClick={(e) => isFirstClick(e) && props.onStatus?.(session.status === "pending" ? "complete" : "reopen")}>
+          {session.status === "pending" ? "Marcar como hecha" : "Volver a dejarla pendiente"}
+        </button>
+      )}
+    </form>
+  );
+}

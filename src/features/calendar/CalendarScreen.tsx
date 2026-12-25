@@ -165,6 +165,7 @@ export function CalendarScreen(props: {
                 key={e.id}
                 entry={e}
                 workout={data?.workouts?.find((w) => w.entry_id === e.id)}
+                startMin={data?.hours?.find((h) => h.entry_id === e.id)?.start_min}
                 look={lookOf(e)}
                 compact={compact}
                 isToday={d === today}

@@ -113,6 +113,21 @@ fn expand(
     Ok(())
 }
 
+/// Date change of an entry that is not completed. Its island follows at the same hour.
+pub(crate) fn move_entry(tx: &Transaction<'_>, id: u32, date: CivilDate, now: &str) -> Result<()> {
+    let moved = tx.execute(
+        "UPDATE calendar_entry SET date = ?2, moved_manually = 1, updated_at = ?3 WHERE id = ?1 AND status <> 'completed'",
+        params![id, date.to_string(), now],
+    )?;
+    if moved == 1 {
+        tx.execute(
+            "UPDATE plan_island SET date = ?2, updated_at = ?3 WHERE calendar_entry_id = ?1",
+            params![id, date.to_string(), now],
+        )?;
+    }
+    Ok(())
+}
+
 /// Entries as the pattern left them.
 const UNTOUCHED: &str = "from_pattern = 1 AND moved_manually = 0 AND status = 'pending'";
 
@@ -291,11 +306,12 @@ impl Db {
         Ok(id)
     }
 
+    /// Moves the entry and, if it has one, its island of the week at the same hour.
     pub fn move_calendar_entry(&self, id: u32, date: CivilDate, now: &str) -> Result<()> {
-        self.conn().execute(
-            "UPDATE calendar_entry SET date = ?2, moved_manually = 1, updated_at = ?3 WHERE id = ?1 AND status <> 'completed'",
-            params![id, date.to_string(), now],
-        )?;
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        move_entry(&tx, id, date, now)?;
+        tx.commit()?;
         Ok(())
     }
 

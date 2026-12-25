@@ -23,7 +23,7 @@ use crate::error::AppError;
 /// Longest range one `get_calendar` call may ask for (a month view plus margins).
 const MAX_RANGE_DAYS: i64 = 62;
 /// Most entries one day can hold (sessions, sport, cardio, mobility, tests).
-const MAX_ENTRIES_PER_DAY: u32 = 10;
+pub(crate) const MAX_ENTRIES_PER_DAY: u32 = 10;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
@@ -38,9 +38,19 @@ pub struct CalendarView {
     pub pattern_strength: u32,
     /// Entries of the range with a workout record.
     pub workouts: Vec<EntryWorkout>,
+    /// Entries of the range with an island in the week planner.
+    pub hours: Vec<EntryHour>,
     /// Entries of the range (and the next session) with their exercises changed for
     /// that day only.
     pub changed: Vec<EntryRoutine>,
+}
+
+/// Local hour the week planner gives to an entry, in minutes from midnight.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct EntryHour {
+    pub entry_id: u32,
+    pub start_min: u32,
 }
 
 /// Exercises of one entry that differ from those of its routine.
@@ -104,12 +114,12 @@ fn ask() -> EntryChangeResult {
 }
 
 impl AppState {
-    fn routine_name(&self, id: u32) -> Option<String> {
+    pub(crate) fn routine_name(&self, id: u32) -> Option<String> {
         let r = self.db().ok()?.routine(id).ok()??;
         (!r.archived).then_some(r.current.name)
     }
 
-    fn entry_or_err(&self, id: u32) -> Result<CalendarEntry, AppError> {
+    pub(crate) fn entry_or_err(&self, id: u32) -> Result<CalendarEntry, AppError> {
         self.db()?
             .calendar_entry(id)?
             .ok_or_else(|| ValidationError::new("id", "La entrada no existe.").into())
@@ -124,6 +134,28 @@ impl AppState {
             .into());
         }
         Ok(())
+    }
+
+    /// Rules for taking an entry to another day, shared by Plan and the week planner.
+    /// Returns the question to ask when the change needs confirmation.
+    pub(crate) fn check_move(
+        &self,
+        entry: &CalendarEntry,
+        to: CivilDate,
+        confirmed: bool,
+    ) -> Result<Option<EntryChangeResult>, AppError> {
+        if self.db()?.calendar_entry_workouts(entry.id)?.1 {
+            return Err(ValidationError::new("id", LOGGED).into());
+        }
+        check_movable(entry)?;
+        if to.to_string() != entry.date {
+            self.check_day_capacity(to)?;
+            if self.db()?.island_of_entry(entry.id)?.is_some() {
+                self.check_island_room(to, 1)?;
+            }
+        }
+        let asks = !confirmed && self.below_minimum_after(entry, EntryChange::Move(to))?;
+        Ok(asks.then(ask))
     }
 
     /// Entries of the entry's ISO week, to apply the two-session rule.
@@ -281,6 +313,16 @@ impl AppState {
                 });
             }
         }
+        let hours = db
+            .plan_islands(from, to)?
+            .into_iter()
+            .filter_map(|i| {
+                Some(EntryHour {
+                    entry_id: i.session?.calendar_entry_id,
+                    start_min: i.start_min,
+                })
+            })
+            .collect();
         let changed = db
             .entry_routines()?
             .into_iter()
@@ -300,6 +342,7 @@ impl AppState {
                 .is_some_and(|id| routines.get(&id) == Some(&true))
         };
         Ok(CalendarView {
+            hours,
             changed,
             pattern_strength: pattern.iter().filter(counts).count() as u32,
             entries: all,
@@ -366,12 +409,8 @@ impl AppState {
         match action {
             EntryAction::Move { date } => {
                 let to = CivilDate::parse_field(&date, "date")?;
-                check_movable(&entry)?;
-                if to.to_string() != entry.date {
-                    self.check_day_capacity(to)?;
-                }
-                if !confirmed && self.below_minimum_after(&entry, EntryChange::Move(to))? {
-                    return Ok(ask());
+                if let Some(question) = self.check_move(&entry, to, confirmed)? {
+                    return Ok(question);
                 }
                 db.move_calendar_entry(id, to, now)?;
             }

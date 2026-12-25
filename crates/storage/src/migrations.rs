@@ -24,6 +24,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0014_app_preferences.sql"),
     include_str!("../migrations/0015_typical_week.sql"),
     include_str!("../migrations/0016_exercise_marks.sql"),
+    include_str!("../migrations/0017_week_planner.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;
@@ -578,5 +579,35 @@ mod tests {
         assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
         assert_eq!(db.active_targets().unwrap().len(), 1);
         assert!(db.marked_exercise_ids().unwrap().is_empty());
+    }
+
+    #[test]
+    fn upgrade_from_version_16_keeps_the_calendar_and_adds_the_week_planner() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("v16.sqlite3");
+        {
+            let mut conn = Connection::open(&path).unwrap();
+            let tx = conn.transaction().unwrap();
+            for m in &MIGRATIONS[..16] {
+                tx.execute_batch(m).unwrap();
+            }
+            tx.pragma_update(None, "user_version", 16).unwrap();
+            tx.execute(
+                "INSERT INTO calendar_entry (date, kind, title, status, from_pattern, moved_manually, created_at, updated_at)
+                 VALUES ('2026-12-08', 'sport', 'Pádel', 'pending', 0, 0, 't', 't')",
+                [],
+            )
+            .unwrap();
+            tx.commit().unwrap();
+        }
+        let db = Db::open(&path).unwrap();
+        assert_eq!(db.schema_version().unwrap(), CURRENT_SCHEMA_VERSION);
+        assert!(db.calendar_entry(1).unwrap().is_some());
+        assert_eq!(db.plan_themes().unwrap().len(), 4);
+        let n: u32 = db
+            .conn()
+            .query_row("SELECT count(*) FROM plan_island", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(n, 0);
     }
 }
