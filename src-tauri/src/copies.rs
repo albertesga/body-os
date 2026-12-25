@@ -10,6 +10,20 @@ use time::{Duration, OffsetDateTime};
 pub(crate) enum Reason {
     Restore,
     Delete,
+    /// A new version was going to change the data.
+    Update,
+}
+
+impl Reason {
+    const ALL: [Self; 3] = [Self::Restore, Self::Delete, Self::Update];
+
+    fn name(self) -> &'static str {
+        match self {
+            Self::Restore => "restore",
+            Self::Delete => "delete",
+            Self::Update => "update",
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -23,11 +37,13 @@ pub(crate) struct SafetyCopy {
 /// `before-restore-20261224T115255Z.learnosbackup`. Any other file of the folder is not a copy
 /// of the app, whoever put it there.
 fn parse(name: &str, extension: &str) -> Option<SafetyCopy> {
-    let rest = name.strip_suffix(&format!(".{extension}"))?;
-    let (reason, stamp) = match rest.strip_prefix("before-restore-") {
-        Some(s) => (Reason::Restore, s),
-        None => (Reason::Delete, rest.strip_prefix("before-delete-")?),
-    };
+    let rest = name
+        .strip_suffix(&format!(".{extension}"))?
+        .strip_prefix("before-")?;
+    let (reason, stamp) = Reason::ALL.into_iter().find_map(|r| {
+        let stamp = rest.strip_prefix(r.name())?.strip_prefix('-')?;
+        Some((r, stamp))
+    })?;
     let b = stamp.as_bytes();
     let shape = b.len() == 16
         && b.iter().enumerate().all(|(i, x)| match i {
@@ -72,10 +88,6 @@ pub(crate) fn next(
 ) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
     let mut at = OffsetDateTime::parse(now, &Rfc3339).map_err(std::io::Error::other)?;
-    let why = match reason {
-        Reason::Restore => "restore",
-        Reason::Delete => "delete",
-    };
     // Two in the same second, or a clock that went back: the copy that was there is kept.
     loop {
         let stamp = format!(
@@ -87,7 +99,7 @@ pub(crate) fn next(
             at.minute(),
             at.second()
         );
-        let path = dir.join(format!("before-{why}-{stamp}.{extension}"));
+        let path = dir.join(format!("before-{}-{stamp}.{extension}", reason.name()));
         if !path.try_exists()? {
             return Ok(path);
         }

@@ -192,7 +192,7 @@ impl Choices {
     }
 
     /// The numbers go on: one from before the change never means something else.
-    fn forget(&mut self) {
+    pub(super) fn forget(&mut self) {
         self.import = None;
         self.backup = None;
     }
@@ -221,13 +221,17 @@ fn wrong_word(field: &'static str, word: &str) -> AppError {
 fn copies_in(dir: &Path) -> Vec<FoodCopy> {
     copies::list(dir, backup::EXTENSION)
         .into_iter()
-        .map(|c: SafetyCopy| FoodCopy {
-            name: c.name,
-            reason: match c.reason {
-                Reason::Restore => FoodCopyReason::Restore,
-                Reason::Delete => FoodCopyReason::Delete,
-            },
-            created_at: c.created_at,
+        .filter_map(|c: SafetyCopy| {
+            Some(FoodCopy {
+                reason: match c.reason {
+                    Reason::Restore => FoodCopyReason::Restore,
+                    Reason::Delete => FoodCopyReason::Delete,
+                    // Before an update, all the data go in one copy (`full_copy`).
+                    Reason::Update => return None,
+                },
+                name: c.name,
+                created_at: c.created_at,
+            })
         })
         .collect()
 }

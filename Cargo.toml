@@ -28,3 +28,11 @@ body-os-learn = { path = "crates/learn" }
 # The solver of the dish proposals takes twenty times longer without optimizing.
 [profile.dev.package.microlp]
 opt-level = 3
+
+# Copies are hashed and compressed whole: without optimizing, each one takes half a minute.
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.zlib-rs]
+opt-level = 3
+[profile.dev.package.crc32fast]
+opt-level = 3

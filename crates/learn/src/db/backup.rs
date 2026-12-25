@@ -256,10 +256,13 @@ fn forget_foreign_paths(candidate: &Connection, live: Option<&Connection>) -> Ap
                 .collect::<Result<_, _>>()?,
         )
     };
-    let known: BTreeSet<String> = match live {
-        Some(live) => paths(live)?.into_iter().map(|(_, p)| p).collect(),
-        None => BTreeSet::new(),
-    };
+    // If the live data cannot be read, no path is known.
+    let known: BTreeSet<String> = live
+        .and_then(|live| paths(live).ok())
+        .into_iter()
+        .flatten()
+        .map(|(_, p)| p)
+        .collect();
     for (id, path) in paths(candidate)? {
         if !known.contains(&path) {
             let name = Some(super::video::file_name(&path)).filter(|n| !n.is_empty());

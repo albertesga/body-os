@@ -7,6 +7,7 @@ mod error;
 mod exercises;
 mod files;
 mod food;
+mod full_copy;
 mod goal_plans;
 mod goals;
 mod guides;
@@ -21,28 +22,14 @@ mod tutorials;
 mod week;
 mod workout;
 
-use body_os_storage::Db;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tauri::webview::PermissionResponse;
 use tauri::Manager;
 
 use commands::AppState;
-use food::FoodStore;
-use learn::LearnStore;
 use media::MEDIA_SCHEME;
 
-const DB_FILE: &str = "body-os.sqlite3";
-const FOOD_DB_FILE: &str = "food.sqlite3";
-/// Folder (next to ours) and file of the Food OS app. Only read: until Comida is set up, to know
-/// whether there is something to bring, and once more if the user asks for the copy.
-const FOOD_OS_DIR: &str = "app.foodos.desktop";
-const FOOD_OS_DB_FILE: &str = "food-os.sqlite3";
-const LEARN_DB_FILE: &str = "learn.sqlite3";
-/// The same with Learn OS and Aprender.
-const LEARN_OS_DIR: &str = "com.learnos.app";
-const LEARN_OS_DB_FILE: &str = "learn-os.db";
-const MEDIA_DIR: &str = "goal-media";
 const MAX_MEDIA_REQUESTS: usize = 8;
 static MEDIA_REQUESTS: AtomicUsize = AtomicUsize::new(0);
 
@@ -110,15 +97,7 @@ pub fn run() {
             // the WebView.
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            let media = dir.join(MEDIA_DIR);
-            std::fs::create_dir_all(&media)?;
-            let other = |folder: &str, file: &str| dir.parent().map(|p| p.join(folder).join(file));
-            let food_os = other(FOOD_OS_DIR, FOOD_OS_DB_FILE);
-            let learn_os = other(LEARN_OS_DIR, LEARN_OS_DB_FILE);
-            let state = AppState::new(Db::open(&dir.join(DB_FILE)))
-                .with_media_dir(media)
-                .with_food(FoodStore::open(dir.join(FOOD_DB_FILE), food_os))
-                .with_learn(LearnStore::open(dir.join(LEARN_DB_FILE), learn_os));
+            let state = full_copy::open_state(&dir)?;
             state.clean_media_dir();
             // Goals created before phase plans existed receive the app's plan once. A
             // failure here only leaves those plans empty; the app still opens.
@@ -485,6 +464,11 @@ pub fn run() {
             learn::learn_propose_week,
             learn::learn_save_block,
             learn::learn_set_block_status,
+            full_copy::get_full_copies,
+            full_copy::save_full_copy,
+            full_copy::pick_full_copy,
+            full_copy::open_full_copy,
+            full_copy::restore_full_copy,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Plan OS");

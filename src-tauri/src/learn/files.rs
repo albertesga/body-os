@@ -33,6 +33,13 @@ impl Choices {
         self.last = self.last.wrapping_add(1);
         self.last
     }
+
+    /// The numbers go on: one from before the change never means something else.
+    pub(super) fn forget(&mut self) {
+        self.video = None;
+        self.import = None;
+        self.backup = None;
+    }
 }
 
 /// What was chosen with `choice`, if nothing else was chosen since.

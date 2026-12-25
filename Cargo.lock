@@ -232,6 +232,7 @@ dependencies = [
 name = "body-os"
 version = "0.1.0"
 dependencies = [
+ "body-os-adopt",
  "body-os-domain",
  "body-os-food",
  "body-os-import",
@@ -243,6 +244,7 @@ dependencies = [
  "open",
  "serde",
  "serde_json",
+ "sha2",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
@@ -250,6 +252,7 @@ dependencies = [
  "thiserror 2.0.21",
  "time",
  "ts-rs",
+ "zip",
 ]
 
 [[package]]

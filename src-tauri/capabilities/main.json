@@ -368,6 +368,11 @@
     "allow-learn-delete-data",
     "allow-learn-propose-week",
     "allow-learn-save-block",
-    "allow-learn-set-block-status"
+    "allow-learn-set-block-status",
+    "allow-get-full-copies",
+    "allow-save-full-copy",
+    "allow-pick-full-copy",
+    "allow-open-full-copy",
+    "allow-restore-full-copy"
   ]
 }

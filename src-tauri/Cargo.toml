@@ -21,6 +21,7 @@ body-os-import.workspace = true
 body-os-import-service.workspace = true
 body-os-food.workspace = true
 body-os-learn.workspace = true
+body-os-adopt.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -29,11 +30,14 @@ ts-rs.workspace = true
 tauri = { version = "2.13.0", features = [] }
 tauri-plugin-dialog = "2.9.0"
 getrandom = "0.4.4"
+# The file of a copy of everything.
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+sha2 = "0.11.3"
+tempfile.workspace = true
 # Only from Rust, with an address of the catalogs or a web link the user saved in a source.
 open = "5.4.5"
 
 [dev-dependencies]
-tempfile.workspace = true
 body-os-storage = { workspace = true, features = ["test-util"] }
 body-os-food = { workspace = true, features = ["test-util"] }
 body-os-learn = { workspace = true, features = ["test-util"] }

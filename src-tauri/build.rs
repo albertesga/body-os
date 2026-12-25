@@ -359,6 +359,11 @@ const COMMANDS: &[&str] = &[
     "learn_propose_week",
     "learn_save_block",
     "learn_set_block_status",
+    "get_full_copies",
+    "save_full_copy",
+    "pick_full_copy",
+    "open_full_copy",
+    "restore_full_copy",
 ];
 
 fn main() {
