@@ -12,5 +12,5 @@
 
 ## 3. Cierre
 
-- [ ] 3.1 Datos de ejemplo en `preview/`, capturas a 900 y 1440 px y README
-- [ ] 3.2 Verificación: `spec-verifier`, `tauri-security-reviewer`, tests completos y CI
+- [x] 3.1 Datos de ejemplo en `preview/`, capturas a 900 y 1440 px y README
+- [x] 3.2 Verificación: `spec-verifier`, `tauri-security-reviewer` y tests completos

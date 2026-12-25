@@ -476,7 +476,7 @@ mod tests {
         // Archived since then: it was already on the plan, so it comes back all the same.
         s.mark_dish(dish, None, Some(true)).unwrap();
         assert_eq!(s.restore_meal(m.id).unwrap(), m);
-        assert_eq!(week(&s), [m.clone()]);
+        assert_eq!(week(&s), std::slice::from_ref(&m));
         assert!(s.restore_meal(m.id).is_err(), "only once");
         assert!(s.restore_meal(9999).is_err());
         // After changing all the data, what was removed before means nothing.

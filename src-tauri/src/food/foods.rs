@@ -12,7 +12,6 @@ use body_os_food::domain::composition::{Basis, FoodKind, Portion, PreparationSta
 use body_os_food::domain::foods::{Allergen, BlockKind, Origin, PreferenceLevel};
 use body_os_food::domain::preferences::substitution::UserAttributes;
 use body_os_food::domain::preferences::{DataStatus, PreferenceRule, RuleScope, Verdict};
-use body_os_food::domain::shopping::PantryStock;
 use body_os_food::error::{AppError as EngineError, AppResult as EngineResult};
 use body_os_food::rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -205,18 +204,10 @@ pub(super) fn sheet(conn: &Connection, id: &str) -> EngineResult<FoodSheet> {
         return Err(EngineError::validation("id", "Alimento no encontrado."));
     }
     let facts = prefs::food_facts(conn, id)?;
-    let (stock, row) = shopping_repo::pantry_stock(conn, id)?;
-    let home = match stock {
-        PantryStock::Quantity(q) => Some(q),
-        _ => None,
-    };
-    let home_note = match row {
-        Some(row) => prefs::list_pantry(conn)?
-            .into_iter()
-            .find(|p| p.food_id == row)
-            .and_then(|p| p.note),
-        None => None,
-    };
+    let (home_amount, home_note) = prefs::list_pantry(conn)?
+        .into_iter()
+        .find(|p| p.food_id == id)
+        .map_or((None, None), |p| (p.quantity_g, p.note));
     // A correction is still of the kind of the food it corrects.
     let mut group = d.summary.food_group;
     if let (None, Some(o)) = (&group, &d.derived_from) {
@@ -245,7 +236,7 @@ pub(super) fn sheet(conn: &Connection, id: &str) -> EngineResult<FoodSheet> {
             .collect(),
         portions: d.portions,
         note: d.notes,
-        home_amount: home,
+        home_amount,
         home_note,
         prep_minutes: prefs::get_attributes(conn, id)?.prep_minutes,
         price: shopping_repo::current_price(conn, id)?.map(FoodPrice::from),
@@ -937,6 +928,8 @@ mod tests {
         assert_eq!(new.food.level, PreferenceLevel::Dislike);
         assert_eq!(new.home_amount, Some(300.0));
         assert_eq!(new.home_note.as_deref(), Some("Abierto"));
+        let old = s.get_food_sheet(&oats).unwrap();
+        assert!(!old.food.at_home && old.home_amount.is_none() && old.home_note.is_none());
         assert_eq!(group(PreferenceLevel::Neutral).tastes.len(), 0);
         let now = s.get_food_sheet(&new.food.id).unwrap();
         assert_eq!(now.food.level, PreferenceLevel::Neutral);
