@@ -112,3 +112,5 @@ CREATE TABLE calendar_link (
 - Un evento de la app que el usuario convierta en repetido en Google solo se cambia o borra en una de sus repeticiones → sin resolver.
 - Una escritura que tarda más de 20 segundos se da por fallida: si no había empezado no se hace, y si crea el evento tarde se borra.
 - Restaurar una copia de Aprender cambia ids → un enlace que no cuadra se deshace y se publica de nuevo, sin duplicar.
+- El paquete que sale de `tauri build` lleva solo la firma del enlazador, sin el `Info.plist`, y macOS puede no pedir bien el permiso →
+  al instalarlo a mano se firma entero en ese Mac (`codesign -f -s -`), como en la prueba. El repositorio sigue sin firmar nada.
