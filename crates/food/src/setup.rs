@@ -4,11 +4,12 @@ use rusqlite::Connection;
 
 use crate::db::{preferences_repo, repo};
 use crate::domain::cooking::{BatchCooking, Budget, CookingPreferences, PrepTime, Temperature};
+use crate::domain::engine::energy::EnergyConvention;
 use crate::domain::foods::{Allergen, DietaryPattern, Intolerance, PatternChoice};
 use crate::domain::meals::{allocate, MealInput, NutrientValues};
 use crate::domain::nutrition::{
     estimate_energy, propose_macros, with_protein, DailyTargets, EnergyEstimate, MacroProposal,
-    TargetMethod,
+    Micronutrient, TargetMethod,
 };
 use crate::domain::nutrition::{AdjustmentKind, Range};
 use crate::domain::preferences::{ExclusionScope, PreferenceContext};
@@ -323,6 +324,112 @@ pub fn save_target(
     Ok(())
 }
 
+/// Lo que se puede fijar aparte de la energía y la proteína. `None` = sin objetivo.
+#[derive(Debug, Clone, Default)]
+pub struct ExtraTargets {
+    pub carbs_g: Option<f64>,
+    pub fat_g: Option<f64>,
+    pub fiber_g: Option<f64>,
+    pub vegetables_g: Option<f64>,
+    pub fruit_g: Option<f64>,
+    pub micronutrients: Vec<Micronutrient>,
+}
+
+/// Energía de los tres macronutrientes (4/4/9 kcal/g, Reglamento UE 1169/2011, anexo XIV), si los
+/// tres tienen objetivo.
+pub fn macros_kcal(v: &NutrientValues) -> Option<f64> {
+    let f = EnergyConvention::Eu1169Annex14.factors();
+    Some(v.protein_g? * f.protein + v.carbs_g? * f.carbohydrate + v.fat_g? * f.fat)
+}
+
+/// Límite de cordura de una cantidad diaria en gramos: evita erratas, no es una recomendación.
+const MAX_EXTRA_G: f64 = 2000.0;
+
+/// Una versión nueva del objetivo con la misma energía y proteína.
+pub fn save_extra_targets(conn: &mut Connection, x: ExtraTargets) -> AppResult<()> {
+    let Some(current) = repo::current_targets(conn)?.map(|t| t.targets) else {
+        return Err(AppError::validation(
+            "energyKcal",
+            "Fija antes tu objetivo de energía.",
+        ));
+    };
+    for (field, v) in [
+        ("carbsG", x.carbs_g),
+        ("fatG", x.fat_g),
+        ("fiberG", x.fiber_g),
+        ("vegetablesG", x.vegetables_g),
+        ("fruitG", x.fruit_g),
+    ] {
+        if v.is_some_and(|v| !v.is_finite() || v <= 0.0 || v > MAX_EXTRA_G) {
+            return Err(AppError::validation(
+                field,
+                "Escribe una cantidad mayor que 0, hasta 2.000 g, o déjalo vacío.",
+            ));
+        }
+    }
+    let target = DailyTargets {
+        values: NutrientValues {
+            carbs_g: x.carbs_g,
+            fat_g: x.fat_g,
+            fiber_g: x.fiber_g,
+            vegetables_g: x.vegetables_g,
+            fruit_g: x.fruit_g,
+            ..current.values.clone()
+        },
+        micronutrients: x.micronutrients,
+        method: TargetMethod::Manual,
+        estimate: current.estimate.clone(),
+    }
+    .validated()?;
+    if target.values == current.values && target.micronutrients == current.micronutrients {
+        return Ok(());
+    }
+    let plan = allocate(repo::get_meal_inputs(conn)?, Some(&target.values))?;
+    let tx = conn.transaction()?;
+    repo::insert_targets(&tx, &target)?;
+    repo::save_meals(&tx, &plan)?;
+    tx.commit()?;
+    Ok(())
+}
+
+/// Parte mínima del día de una comida: con menos no hay raciones que proponer.
+pub const MIN_SHARE_PCT: f64 = 5.0;
+
+/// Reparte el día entre las comidas. Lo ya planificado no cambia.
+pub fn save_shares(conn: &mut Connection, pct: &[f64]) -> AppResult<()> {
+    let mut meals = repo::get_meal_inputs(conn)?;
+    if pct.len() != meals.len() {
+        return Err(AppError::validation(
+            "shares",
+            "El reparto no corresponde a tus comidas.",
+        ));
+    }
+    if pct.iter().any(|p| !p.is_finite() || *p < MIN_SHARE_PCT) {
+        return Err(AppError::validation(
+            "shares",
+            format!("Cada comida lleva al menos el {MIN_SHARE_PCT:.0} %."),
+        ));
+    }
+    let sum: f64 = pct.iter().sum();
+    if (sum - 100.0).abs() > 0.01 {
+        return Err(AppError::validation(
+            "shares",
+            format!("El reparto tiene que sumar 100 %. Ahora suma {sum:.0} %."),
+        ));
+    }
+    for (m, p) in meals.iter_mut().zip(pct) {
+        m.energy_share_pct = Some(*p);
+        // Los valores que Food OS dejaba fijar a mano mandan sobre el reparto: elegir uno los quita.
+        m.manual = NutrientValues::default();
+    }
+    let targets = repo::current_targets(conn)?.map(|t| t.targets.values);
+    let plan = allocate(meals, targets.as_ref())?;
+    let tx = conn.transaction()?;
+    repo::save_meals(&tx, &plan)?;
+    tx.commit()?;
+    Ok(())
+}
+
 /// Copia al perfil de Comida lo que ha cambiado en el de la app. El objetivo no cambia.
 /// Devuelve si había algo distinto.
 pub fn sync_profile(conn: &Connection, profile: Profile) -> AppResult<bool> {
@@ -377,20 +484,27 @@ fn target_of(
     protein_g: f64,
 ) -> AppResult<DailyTargets> {
     let p = preview_target(profile, goals, Some(energy_kcal), Some(protein_g))?;
+    // Con la misma energía y proteína no se pierde lo que el usuario haya fijado a su gusto en lo demás.
+    // Si cambian, hidratos y grasa se vuelven a repartir; fibra, verdura y fruta no dependen de ellas.
+    let current = repo::current_targets(conn)?.map(|t| t.targets);
+    let same = current.as_ref().filter(|c| {
+        c.values.energy_kcal == Some(energy_kcal) && c.values.protein_g == Some(protein_g)
+    });
     let as_proposed = energy_kcal == p.suggested_kcal && protein_g == p.suggested_protein_g;
     let m = &p.macros;
     DailyTargets {
         values: NutrientValues {
             energy_kcal: Some(m.energy_kcal),
             protein_g: Some(m.protein_g),
-            carbs_g: Some(m.carbs_g),
-            fat_g: Some(m.fat_g),
-            fiber_g: Some(m.fiber_g),
-            vegetables_g: None,
-            fruit_g: None,
+            carbs_g: same.map_or(Some(m.carbs_g), |c| c.values.carbs_g),
+            fat_g: same.map_or(Some(m.fat_g), |c| c.values.fat_g),
+            fiber_g: current
+                .as_ref()
+                .map_or(Some(m.fiber_g), |c| c.values.fiber_g),
+            vegetables_g: current.as_ref().and_then(|c| c.values.vegetables_g),
+            fruit_g: current.as_ref().and_then(|c| c.values.fruit_g),
         },
-        micronutrients: repo::current_targets(conn)?
-            .map_or_else(Vec::new, |t| t.targets.micronutrients),
+        micronutrients: current.map_or_else(Vec::new, |c| c.micronutrients),
         method: if as_proposed {
             TargetMethod::Estimated
         } else {

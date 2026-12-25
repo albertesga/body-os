@@ -124,8 +124,9 @@ pub struct MacroSplit {
     pub complete: bool,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum FoodGroup {
     Vegetables,
     Fruit,

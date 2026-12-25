@@ -458,6 +458,32 @@ pub fn ensure_allowed(conn: &Connection, food_ids: &[&str]) -> AppResult<()> {
 
 // ── Edición ─────────────────────────────────────────────────────────────────
 
+/// Un gusto nunca levanta una exclusión: la de un alimento se quita en las exclusiones.
+pub fn set_taste(conn: &mut Connection, id: &str, level: PreferenceLevel) -> AppResult<()> {
+    if level == PreferenceLevel::Exclude {
+        return Err(AppError::validation(
+            "level",
+            "Para no usarlo nunca, añádelo a tus exclusiones.",
+        ));
+    }
+    let own_exclusion: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM exclusion_rule WHERE scope = 'food' AND scope_value = ?1)",
+        [id],
+        |r| r.get(0),
+    )?;
+    if level == PreferenceLevel::Neutral {
+        conn.execute("DELETE FROM food_preference WHERE food_id = ?1", [id])?;
+        return Ok(());
+    }
+    if own_exclusion {
+        return Err(AppError::validation(
+            "level",
+            "Lo tienes excluido: quita antes la exclusión.",
+        ));
+    }
+    set_food_levels(conn, &[id.to_string()], level)
+}
+
 /// Nivel para varios alimentos en una operación atómica. «Excluido» crea exclusiones personales.
 pub fn set_food_levels(
     conn: &mut Connection,
@@ -966,22 +992,31 @@ pub fn overview(conn: &Connection) -> AppResult<PreferenceOverview> {
 
 // ── Aprendizaje ─────────────────────────────────────────────────────────────
 
+/// Fila de `connector_state` que lo enciende. Food OS lo traía encendido sin preguntar
+/// (`learning_settings`): eso no cuenta como haberlo elegido.
+const LEARNING: &str = "taste-suggestions";
+
 pub fn learning_enabled(conn: &Connection) -> AppResult<bool> {
     Ok(conn
         .query_row(
-            "SELECT enabled FROM learning_settings WHERE id = 1",
-            [],
+            "SELECT enabled FROM connector_state WHERE connector_id = ?1",
+            [LEARNING],
             |r| r.get(0),
         )
         .optional()?
-        .unwrap_or(true))
+        .unwrap_or(false))
+}
+
+/// Acciones guardadas para sugerir gustos.
+pub fn count_events(conn: &Connection) -> AppResult<u32> {
+    Ok(conn.query_row("SELECT COUNT(*) FROM preference_event", [], |r| r.get(0))?)
 }
 
 pub fn set_learning_enabled(conn: &Connection, enabled: bool) -> AppResult<bool> {
     conn.execute(
-        "INSERT INTO learning_settings (id, enabled) VALUES (1, ?1)
-         ON CONFLICT (id) DO UPDATE SET enabled = excluded.enabled",
-        [enabled],
+        "INSERT INTO connector_state (connector_id, enabled, updated_at) VALUES (?1, ?2, ?3)
+         ON CONFLICT (connector_id) DO UPDATE SET enabled = excluded.enabled, updated_at = excluded.updated_at",
+        params![LEARNING, enabled, now(conn)?],
     )?;
     learning_enabled(conn)
 }
@@ -1071,7 +1106,14 @@ pub fn record_meal_event(conn: &mut Connection, kind: EventKind, meal_id: i64) -
 
 fn refresh_suggestions(conn: &mut Connection) -> AppResult<()> {
     let events: Vec<PreferenceEvent> = conn
-        .prepare("SELECT kind, food_id, other_food_id, meal_id, created_at FROM preference_event ORDER BY id")?
+        .prepare(
+            // Una comida guardada solo cuenta para lo que sigue llevando.
+            "SELECT kind, food_id, other_food_id, meal_id, created_at FROM preference_event e
+             WHERE kind NOT IN ('meal_saved', 'meal_repeated')
+                OR EXISTS (SELECT 1 FROM meal_ingredient i WHERE i.food_id = e.food_id AND i.version_id =
+                             (SELECT MAX(v.id) FROM meal_version v WHERE v.meal_id = e.meal_id))
+             ORDER BY id",
+        )?
         .query_map([], |r| {
             Ok(PreferenceEvent {
                 kind: parse(r.get(0)?)?,
@@ -1722,6 +1764,7 @@ mod tests {
     #[test]
     fn aprendizaje_sugiere_y_se_puede_desactivar() {
         let mut c = setup();
+        set_learning_enabled(&c, true).unwrap();
         for _ in 0..3 {
             record_event(
                 &mut c,

@@ -17,8 +17,9 @@ pub const MAX_REASON: usize = 200;
 /// Diferencia de cantidad que se considera «igual al plan» (g o ml), para absorber redondeos.
 pub const SAME_AMOUNT_EPS: f64 = 0.05;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum IntakeSource {
     Plan,
     SavedMeal,
@@ -41,8 +42,9 @@ impl IntakeSource {
 }
 
 /// Tipo de valor. Lo planificado nunca es un tipo de registro: sale del plan.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum ValueKind {
     /// Comido, cantidades pesadas.
     Consumed,

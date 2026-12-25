@@ -19,8 +19,11 @@ pub const MAX_NOTE_LEN: usize = 500;
 
 /// Estilos de preparación del prompt 5. Los que existen como `preparation_state` de un registro se
 /// aplican a ese registro; horneado, vapor, frío y templado no tienen dato en los registros.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, ts_rs::TS,
+)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum PrepStyle {
     Raw,
     Cooked,
@@ -59,8 +62,9 @@ impl PrepStyle {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum RuleScope {
     /// Alimento + estado de preparación (`qualifier`), p. ej. pollo + frito.
     FoodPreparation,
@@ -82,8 +86,9 @@ pub struct PreferenceRule {
     pub level: PreferenceLevel,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum ExclusionKind {
     Medical,
     ReligiousEthical,
@@ -91,8 +96,9 @@ pub enum ExclusionKind {
     Temporary,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum ExclusionScope {
     Food,
     Category,

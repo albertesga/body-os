@@ -5,8 +5,11 @@ use crate::domain::composition::{Basis, NutrientValue, Portion, PreparationState
 
 /// Rol culinario primario para la composición del plato. Códigos de la Fase 1 (`food.culinary_role`)
 /// más `other`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, ts_rs::TS,
+)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum CulinaryRole {
     Carbohydrate,
     Protein,

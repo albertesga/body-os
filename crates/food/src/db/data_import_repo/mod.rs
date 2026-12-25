@@ -18,6 +18,7 @@ use crate::domain::interop::apple_health::HealthItem;
 use crate::domain::interop::bodyos::{self, TrainingDay};
 use crate::domain::interop::connectors::{APPLE_HEALTH, BODYOS};
 use crate::domain::interop::{RowIssue, SuggestedActivity};
+use crate::domain::shopping::export::csv_plain;
 use crate::domain::tracking::body::MeasurementInput;
 use crate::domain::tracking::intake::{IntakeSource, LogItem, ValueKind};
 use crate::error::{AppError, AppResult};
@@ -508,7 +509,7 @@ fn parse_intake_csv(conn: &Connection, path: &Path, slots: &[String]) -> AppResu
     let get = |rec: &csv::StringRecord, k: &str| -> Option<String> {
         col(k)
             .and_then(|p| rec.get(p))
-            .map(str::trim)
+            .map(|s| csv_plain(s.trim()))
             .filter(|s| !s.is_empty())
             .map(str::to_string)
     };

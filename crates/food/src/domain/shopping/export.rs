@@ -57,7 +57,7 @@ fn num_es(v: f64) -> String {
 }
 
 /// Neutraliza fórmulas al abrir el CSV en una hoja de cálculo (OWASP «CSV Injection»).
-fn csv_text(s: &str) -> String {
+pub fn csv_text(s: &str) -> String {
     if s.starts_with(['=', '+', '-', '@', '\t', '\r']) {
         format!("'{s}")
     } else {
@@ -65,7 +65,15 @@ fn csv_text(s: &str) -> String {
     }
 }
 
-fn csv_field(s: &str) -> String {
+/// Deshace `csv_text`, para leer lo que esta app exportó.
+pub fn csv_plain(s: &str) -> &str {
+    match s.strip_prefix('\'') {
+        Some(rest) if csv_text(rest) != rest => rest,
+        _ => s,
+    }
+}
+
+pub fn csv_field(s: &str) -> String {
     if s.contains([',', '"', '\n', '\r', ';']) {
         format!("\"{}\"", s.replace('"', "\"\""))
     } else {

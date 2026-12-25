@@ -7,7 +7,7 @@ use rusqlite::{params, Connection, OptionalExtension, Transaction};
 use serde::{Deserialize, Serialize};
 
 use super::planner_repo::{self, PlanEntryRef};
-use super::{meals_repo, repo};
+use super::{meals_repo, repo, shopping_repo};
 use crate::domain::builder::{MealDraft, PlateFormat};
 use crate::domain::composition::nutrients::{convert, Unit, NUTRIENTS};
 use crate::domain::engine::meal::MealResult;
@@ -15,7 +15,7 @@ use crate::domain::engine::totals::TotalStatus;
 use crate::domain::meals::NutrientValues;
 use crate::domain::planner::dates;
 use crate::domain::planner::totals::PlanMetric;
-use crate::domain::planner::EntryStatus;
+use crate::domain::planner::{adjusted_targets, EntryStatus, TargetAdjustment};
 use crate::domain::tracking::analytics::{
     analytics, period_range, Analytics, DayPoint, LogPoint, MetricValue, Period, MAX_DAYS,
 };
@@ -621,6 +621,9 @@ fn insert(tx: &Transaction, p: &Prepared, replaces: Option<i64>) -> AppResult<(i
             params![id, n, at],
         )?;
     }
+    if p.plan.is_some() {
+        shopping_repo::spend(tx, &p.result, &at)?;
+    }
     Ok((id, log_id))
 }
 
@@ -743,6 +746,17 @@ fn void_in(tx: &Transaction, id: i64, log: Option<i64>, reason: Option<&str>) ->
             "INSERT OR IGNORE INTO meal_log_void (log_id, voided_at, reason) VALUES (?1, ?2, ?3)",
             params![l, at, reason],
         )?;
+    }
+    // Solo una comida del plan restó algo de casa.
+    let logged: Option<String> = tx
+        .query_row(
+            "SELECT logged_at FROM intake_entry WHERE id = ?1 AND plan_entry_id IS NOT NULL",
+            [id],
+            |r| r.get(0),
+        )
+        .optional()?;
+    if let Some(logged) = logged {
+        shopping_repo::give_back(tx, &logged)?;
     }
     Ok(())
 }
@@ -1107,7 +1121,7 @@ fn norm(s: &str) -> String {
 
 /// Objetivos de micronutrientes del usuario (texto libre de la Fase 1) que se pueden asociar sin
 /// ambigüedad a un código de `nutrient_definition` y convertir a su unidad.
-fn micro_targets(conn: &Connection, target_id: Option<i64>) -> AppResult<Vec<MicroTarget>> {
+pub fn micro_targets(conn: &Connection, target_id: Option<i64>) -> AppResult<Vec<MicroTarget>> {
     let Some(tid) = target_id else {
         return Ok(vec![]);
     };
@@ -1164,9 +1178,11 @@ pub struct TrackingDay {
     pub slots: Vec<SlotBrief>,
     /// Hay objetivo diario configurado.
     pub has_targets: bool,
+    /// Lo que suma al objetivo guardado por lo que se hace ese día.
+    pub adjustment: Option<TargetAdjustment>,
 }
 
-fn plan_facts(
+pub(crate) fn plan_facts(
     conn: &Connection,
     from: &str,
     to: &str,
@@ -1206,7 +1222,9 @@ pub fn get_day(conn: &Connection, date: &str, now_hhmm: Option<String>) -> AppRe
         .unwrap_or_default();
     let versions = target_versions(conn)?;
     let v = version_for(conn, &versions, date)?;
-    let targets = v.map(|v| v.2.clone()).unwrap_or_default();
+    let base = v.map(|v| v.2.clone()).unwrap_or_default();
+    let adjustment = planner_repo::adjustments(conn, date, date)?.remove(date);
+    let targets = adjusted_targets(&base, adjustment.as_ref());
     let micro = micro_targets(conn, v.map(|v| v.0))?;
     let report = day_report(DayInput {
         date,
@@ -1229,12 +1247,14 @@ pub fn get_day(conn: &Connection, date: &str, now_hhmm: Option<String>) -> AppRe
             })
             .collect(),
         has_targets: v.is_some(),
+        adjustment,
     })
 }
 
 // ── Analítica ───────────────────────────────────────────────────────────────
 
-fn first_date(conn: &Connection) -> AppResult<Option<String>> {
+/// Primer día con algo registrado.
+pub fn first_date(conn: &Connection) -> AppResult<Option<String>> {
     Ok(conn.query_row(
         "SELECT MIN(d) FROM (SELECT MIN(date) AS d FROM intake_entry UNION ALL SELECT MIN(date) FROM meal_log)",
         [],
@@ -1280,6 +1300,7 @@ pub fn range_data(conn: &Connection, from: &str, to: &str) -> AppResult<RangeDat
         }
     }
     let versions = target_versions(conn)?;
+    let extra = planner_repo::adjustments(conn, &from, &to)?;
     let mut logs: Vec<LogPoint> = Vec::new();
     let days: Vec<DayPoint> = all
         .iter()
@@ -1313,7 +1334,7 @@ pub fn range_data(conn: &Connection, from: &str, to: &str) -> AppResult<RangeDat
             })
             .rows;
             let targets = version_for(conn, &versions, date)?
-                .map(|v| v.2.clone())
+                .map(|v| adjusted_targets(&v.2, extra.get(date)))
                 .unwrap_or_default();
             Ok(DayPoint {
                 date: date.clone(),

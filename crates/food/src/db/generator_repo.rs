@@ -1,21 +1,40 @@
 //! Datos para el generador (Fase 6): candidatos con registro del motor, veredicto de preferencias
 //! (Fase 5), atributos del usuario (precio, tiempo) y rol culinario. Solo lectura. La resolución del
 //! modelo se hace fuera del bloqueo de la BD (`commands::generator`).
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
 use rusqlite::Connection;
 
-use super::{calc_repo, foods_repo, preferences_repo};
+use super::{calc_repo, foods_repo, preferences_repo, recipes_repo, shopping_repo};
+use crate::domain::composition::{enum_str, Basis};
+use crate::domain::engine::food::CalcFood;
+use crate::domain::engine::CulinaryRole;
 use crate::domain::generator::roles::suggest_role;
 use crate::domain::generator::{
     Candidate, CandidateInput, GenerationRequest, OptimizeAction, OptimizeRequest,
 };
+use crate::domain::meals::MealType;
+use crate::domain::planner::recipe_week;
 use crate::domain::preferences::{evaluate, rank_candidates, PreferenceContext};
+use crate::domain::recipes;
+use crate::domain::shopping::cost::PricePer;
 use crate::error::AppResult;
 
 /// Máximo de candidatos que FOOD OS propone cuando el usuario no elige ingredientes.
 pub const AUTO_POOL: usize = 40;
 const AUTO_SCAN: usize = 300;
+
+/// Precio vigente por kilo o litro en la moneda del usuario. Uno en otra moneda no se puede sumar.
+fn price_of(conn: &Connection, food: &CalcFood) -> AppResult<Option<f64>> {
+    let per = match food.basis {
+        Basis::Per100ml => PricePer::L,
+        Basis::Per100g => PricePer::Kg,
+    };
+    let own = shopping_repo::currency(conn)?;
+    Ok(shopping_repo::current_price(conn, &food.id)?
+        .filter(|p| p.per == per && p.currency == own)
+        .map(|p| p.value))
+}
 
 fn candidate(
     conn: &Connection,
@@ -46,10 +65,10 @@ fn candidate_with_facts(
     Ok((
         Candidate {
             input,
-            food,
             verdict,
             role,
-            price_per_kg: attrs.price_per_kg,
+            price_per_kg: price_of(conn, &food)?,
+            food,
             prep_minutes: attrs.prep_minutes,
         },
         facts_out,
@@ -62,6 +81,7 @@ fn blank(id: &str) -> CandidateInput {
         min_g: None,
         max_g: None,
         locked_g: None,
+        required: false,
         preferred: false,
         role: None,
     }
@@ -131,6 +151,167 @@ pub fn generation_candidates(
         out.push(candidate(conn, &ctx, c.clone())?);
     }
     Ok((out, false))
+}
+
+/// Alimentos de cada tipo que se ofrecen a la vez: con más, el cálculo tarda y no propone mejor.
+const PER_ROLE: usize = 10;
+/// Por debajo, en las recetas adereza (ajo, alcaparras, parmesano) y no hace de proteína, hidrato
+/// ni verdura del plato. *Criterio de Plan OS*.
+const MAIN_G: f64 = 40.0;
+
+/// Gramos por ración de un ingrediente en las recetas que van con una comida del día.
+struct Servings {
+    role: CulinaryRole,
+    /// En orden; nunca vacío.
+    grams: Vec<f64>,
+}
+
+impl Servings {
+    fn makes_a_dish(&self) -> bool {
+        match self.role {
+            CulinaryRole::Condiment | CulinaryRole::Other => false,
+            CulinaryRole::AddedFat => true,
+            _ => self.grams[self.grams.len() / 2] >= MAIN_G,
+        }
+    }
+
+    /// De algo menos que la ración más pequeña a algo más que la más grande.
+    fn limits(&self) -> (Option<f64>, Option<f64>) {
+        let (first, last) = (self.grams[0], self.grams[self.grams.len() - 1]);
+        (Some((first * 0.8).round()), Some((last * 1.5).round()))
+    }
+}
+
+fn servings<'a>(
+    c: &'a recipes::Catalog,
+    meal_type: MealType,
+) -> impl Iterator<Item = (&'a str, f64)> + 'a {
+    c.recipes
+        .iter()
+        .filter(move |r| recipe_week::fits(meal_type, r.kind))
+        .flat_map(|r| {
+            let per = |g: f64| g / r.servings;
+            r.ingredients
+                .iter()
+                .map(move |i| (i.key.as_str(), per(i.grams)))
+        })
+}
+
+/// Lo que hace un plato, por tipo: primero lo que más se usa en las recetas.
+fn by_role(c: &recipes::Catalog, meal_type: MealType) -> BTreeMap<String, Vec<(&str, Servings)>> {
+    let mut all: BTreeMap<&str, Vec<f64>> = BTreeMap::new();
+    for (key, g) in servings(c, meal_type) {
+        all.entry(key).or_default().push(g);
+    }
+    let mut out: BTreeMap<String, Vec<(&str, Servings)>> = BTreeMap::new();
+    for (key, mut grams) in all {
+        grams.sort_by(f64::total_cmp);
+        let role = c.def(key).role;
+        let s = Servings { role, grams };
+        if s.makes_a_dish() {
+            out.entry(enum_str(role)).or_default().push((key, s));
+        }
+    }
+    for v in out.values_mut() {
+        v.sort_by_key(|(key, s)| (std::cmp::Reverse(s.grams.len()), *key));
+    }
+    out
+}
+
+/// Las raciones de un alimento, si es de los que citan las recetas.
+fn servings_of(
+    conn: &Connection,
+    c: &recipes::Catalog,
+    meal_type: MealType,
+    food_id: &str,
+) -> AppResult<Option<Servings>> {
+    let (source, id): (String, Option<String>) = conn.query_row(
+        "SELECT source_id, source_food_id FROM food WHERE id = ?1",
+        [food_id],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    let Some(def) = id.and_then(|id| {
+        recipes::defs_for_source(&source, &id)
+            .ok()?
+            .first()
+            .copied()
+    }) else {
+        return Ok(None);
+    };
+    let mut grams: Vec<f64> = servings(c, meal_type)
+        .filter(|(key, _)| *key == def.key)
+        .map(|(_, g)| g)
+        .collect();
+    grams.sort_by(f64::total_cmp);
+    Ok((!grams.is_empty()).then_some(Servings {
+        role: def.role,
+        grams,
+    }))
+}
+
+/// Candidatos para proponer platos de una franja: los que pide el usuario, los que le gustan o suele
+/// tener y los ingredientes de las recetas que encajan en esa comida. Sin lo que no come.
+pub fn dish_candidates(
+    conn: &Connection,
+    meal_type: MealType,
+    chosen: &[String],
+    round: u32,
+) -> AppResult<Vec<Candidate>> {
+    let ctx = preferences_repo::load_context(conn)?;
+    let mut out: Vec<Candidate> = vec![];
+    for id in chosen {
+        if out.iter().any(|c| &c.food.id == id) {
+            continue;
+        }
+        // Lo que pide va en el plato aunque en las recetas solo aderece.
+        let known = servings_of(conn, recipes::catalog()?, meal_type, id)?;
+        let (min_g, max_g) = known.map_or((None, None), |s| s.limits());
+        let input = CandidateInput {
+            required: true,
+            preferred: true,
+            min_g,
+            max_g,
+            ..blank(id)
+        };
+        out.push(candidate(conn, &ctx, input)?);
+    }
+    let c = recipes::catalog()?;
+    let mut more = vec![];
+    for mut x in auto_pool(conn, &ctx)? {
+        // Lo que le gusta o tiene en casa entra siempre, en las cantidades de las recetas.
+        match servings_of(conn, c, meal_type, &x.food.id)? {
+            Some(s) if !s.makes_a_dish() => continue,
+            Some(s) => (x.input.min_g, x.input.max_g) = s.limits(),
+            None => {}
+        }
+        more.push(x);
+    }
+    for (_, mut keys) in by_role(c, meal_type) {
+        let n = keys.len();
+        // Otra tanda: los siguientes de cada tipo, y vuelta a empezar.
+        keys.rotate_left((round as usize * PER_ROLE) % n.max(1));
+        for (key, s) in keys.into_iter().take(PER_ROLE) {
+            let def = c.def(key);
+            if let Some(id) = recipes_repo::resolve(conn, def)? {
+                let (min_g, max_g) = s.limits();
+                let input = CandidateInput {
+                    role: Some(def.role),
+                    min_g,
+                    max_g,
+                    ..blank(&id)
+                };
+                more.push(candidate(conn, &ctx, input)?);
+            }
+        }
+    }
+    for c in more {
+        // Sin revisar o no apto: fuera, igual que en las recetas.
+        let ok = c.verdict.allowed && c.verdict.warnings.is_empty();
+        if ok && !out.iter().any(|o| o.food.id == c.food.id) {
+            out.push(c);
+        }
+    }
+    Ok(out)
 }
 
 /// Candidatos de cada alimento del borrador, del sustituto y de los extra.
