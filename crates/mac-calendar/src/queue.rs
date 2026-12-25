@@ -119,9 +119,11 @@ mod tests {
     #[test]
     fn a_late_job_is_undone_and_one_not_started_never_runs() {
         let q = queue(60);
+        // It does not finish until the test has given it up, however slow the machine is.
+        let (finish, held) = channel::<()>();
         let late = q.run_or_undo(
-            |w| {
-                std::thread::sleep(Duration::from_millis(200));
+            move |w| {
+                let _ = held.recv();
                 w.borrow_mut().push("late");
                 Ok(())
             },
@@ -133,9 +135,14 @@ mod tests {
             Ok(())
         });
         assert_eq!(queued, Err(CalendarError::NoAnswer));
-        std::thread::sleep(Duration::from_millis(250));
-        let seen = q.run(|w| Ok(w.borrow().clone()));
-        assert_eq!(seen, Ok(vec!["late", "undone"]));
+        finish.send(()).unwrap();
+        // The jobs go in order, so any later one sees what the others left.
+        let seen = loop {
+            if let Ok(seen) = q.run(|w| Ok(w.borrow().clone())) {
+                break seen;
+            }
+        };
+        assert_eq!(seen, ["late", "undone"]);
     }
 
     #[test]
