@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change add-full-copy. Update Purpose after archive.
+Guardar en un solo fichero todos los datos de Plan OS, volver a ellos sin perder lo que había y tener siempre una copia antes de actualizar.
 
 ## Requirements
 
