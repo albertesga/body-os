@@ -1,3 +1,4 @@
+use rusqlite::Connection;
 use rusqlite_migration::{Migrations, M};
 
 /// Ordered list of schema migrations. Never edit a published migration: append a new one.
@@ -37,6 +38,12 @@ const MIGRATIONS: &[&str] = &[
 
 pub fn migrations() -> Migrations<'static> {
     Migrations::new(MIGRATIONS.iter().map(|sql| M::up(sql)).collect())
+}
+
+/// A new database with the schema of an earlier version, or the latest one it knows.
+pub(crate) fn to_version(conn: &mut Connection, version: i64) -> rusqlite_migration::Result<()> {
+    let version = usize::try_from(version).unwrap_or(0).min(latest_version());
+    migrations().to_version(conn, version)
 }
 
 pub fn sources() -> &'static [&'static str] {

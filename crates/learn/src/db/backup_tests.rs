@@ -511,3 +511,32 @@ fn a_backup_from_elsewhere_only_brings_the_names_of_unknown_videos() {
         "/home/me/private.mp4"
     );
 }
+
+/// The copy the app makes before an update has the schema of that version, with the triggers a
+/// later one took away.
+#[test]
+fn a_copy_from_before_an_update_is_ready_to_open() {
+    let env = Env::new();
+    let mut old = Connection::open(env.path("old.db")).unwrap();
+    migrations::to_version(&mut old, 16).unwrap();
+    old.execute_batch(
+        "INSERT OR IGNORE INTO user_profile (id) VALUES (1);
+         INSERT INTO knowledge_source (kind, title) VALUES ('book', 'La Regenta');",
+    )
+    .unwrap();
+    let copy = env.path("old.learnosbackup");
+    assert_eq!(create_backup(&old, None, &copy).unwrap().schema_version, 16);
+    let ready = prepare_backup(&copy, Source::App, None).unwrap();
+    let title = |c: &Connection| -> String {
+        c.query_row("SELECT title FROM knowledge_source", [], |r| r.get(0))
+            .unwrap()
+    };
+    let new = env.path("new.db");
+    ready.save_as(&new).unwrap();
+    let c = db::open(&new).unwrap();
+    assert_eq!(schema_version(&c).unwrap(), latest_schema());
+    assert_eq!(title(&c), "La Regenta");
+    let mut live = env.db();
+    ready.replace(&mut live).unwrap();
+    assert_eq!(title(&live), "La Regenta");
+}

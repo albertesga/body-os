@@ -354,6 +354,7 @@ dependencies = [
 name = "body-os-storage"
 version = "0.1.0"
 dependencies = [
+ "body-os-adopt",
  "body-os-domain",
  "rusqlite",
  "serde_json",

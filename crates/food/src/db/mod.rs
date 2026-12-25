@@ -108,9 +108,18 @@ pub fn migrate(conn: &mut Connection) -> AppResult<()> {
             supported: schema_version(),
         });
     }
+    migrate_to(conn, schema_version())?;
+    foods_repo::backfill_name_norm(conn)?;
+    food_names::apply(conn, None)?;
+    Ok(())
+}
+
+/// Aplica las que falten hasta `last`, incluida.
+pub(crate) fn migrate_to(conn: &mut Connection, last: i64) -> AppResult<()> {
+    let current = user_version(conn)?;
     for (i, (_name, sql)) in MIGRATIONS.iter().enumerate() {
         let version = i as i64 + 1;
-        if version <= current {
+        if version <= current || version > last {
             continue;
         }
         let tx = conn.transaction()?;
@@ -118,8 +127,6 @@ pub fn migrate(conn: &mut Connection) -> AppResult<()> {
         tx.pragma_update(None, "user_version", version)?;
         tx.commit()?;
     }
-    foods_repo::backfill_name_norm(conn)?;
-    food_names::apply(conn, None)?;
     Ok(())
 }
 

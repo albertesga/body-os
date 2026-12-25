@@ -5,7 +5,7 @@ use std::path::Path;
 pub use body_os_adopt::{clean_staging, Staged};
 use body_os_adopt::{Error, Origin};
 
-use super::{configure, migrate, schema_version};
+use super::{configure, migrate, migrate_to, schema_version};
 use crate::error::{AppError, AppResult};
 
 const FOOD_OS: Origin = Origin {
@@ -17,6 +17,7 @@ const FOOD_OS: Origin = Origin {
         configure(c)?;
         Ok(migrate(c)?)
     },
+    at: |c, version| Ok(migrate_to(c, version)?),
     adapt: |c| Ok(crate::setup::close_intolerances(c)?),
 };
 

@@ -18,7 +18,7 @@ use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-use super::{lesson, prepare, profile, schema_version};
+use super::{lesson, migrations, prepare, profile, schema_version};
 use crate::domain::backup::{
     self as bk, FileEntry, Manifest, AUDIO_PREFIX, DB_NAME, FORMAT, FORMAT_VERSION, MANIFEST_NAME,
 };
@@ -248,7 +248,7 @@ pub enum Source {
 
 /// A file from elsewhere cannot make the app read videos that the user never chose: of the paths
 /// that were not here already, only the name is left, and the screen asks for the file again.
-fn forget_foreign_paths(candidate: &Connection, live: &Connection) -> AppResult<()> {
+fn forget_foreign_paths(candidate: &Connection, live: Option<&Connection>) -> AppResult<()> {
     let paths = |c: &Connection| -> AppResult<Vec<(i64, String)>> {
         Ok(
             c.prepare("SELECT source_id, local_path FROM video_source WHERE location = 'local'")?
@@ -256,7 +256,10 @@ fn forget_foreign_paths(candidate: &Connection, live: &Connection) -> AppResult<
                 .collect::<Result<_, _>>()?,
         )
     };
-    let known: BTreeSet<String> = paths(live)?.into_iter().map(|(_, p)| p).collect();
+    let known: BTreeSet<String> = match live {
+        Some(live) => paths(live)?.into_iter().map(|(_, p)| p).collect(),
+        None => BTreeSet::new(),
+    };
     for (id, path) in paths(candidate)? {
         if !known.contains(&path) {
             let name = Some(super::video::file_name(&path)).filter(|n| !n.is_empty());
@@ -273,13 +276,18 @@ fn forget_foreign_paths(candidate: &Connection, live: &Connection) -> AppResult<
 /// one of Aprender and leaves it as it has to be used.
 fn open_candidate(
     db: &Path,
-    live: &Connection,
+    live: Option<&Connection>,
     source: Source,
     event: Value,
 ) -> AppResult<Connection> {
     let mut c = Connection::open(db)?;
     // An older backup is upgraded on the copy, never on the live data.
-    body_os_adopt::check(&mut c, |c| Ok(prepare(c)?)).map_err(|e| {
+    body_os_adopt::check(
+        &mut c,
+        |c| Ok(prepare(c)?),
+        |c, version| Ok(migrations::to_version(c, version)?),
+    )
+    .map_err(|e| {
         eprintln!("[learn] backup refused: {e}");
         invalid("La base de datos de la copia está dañada o no es de Aprender.")
     })?;
@@ -305,6 +313,68 @@ fn open_candidate(
     Ok(c)
 }
 
+/// Every page in one step: the database changes whole or not at all.
+fn replace(from: &Connection, live: &mut Connection) -> AppResult<()> {
+    match Backup::new(from, live)?.step(-1)? {
+        StepResult::Done => Ok(()),
+        other => Err(AppError::Internal(format!(
+            "No se pudo cambiar la base de datos: {other:?}"
+        ))),
+    }
+}
+
+/// A backup checked and brought up to date, away from the live data.
+pub struct Ready {
+    db: Connection,
+    /// Deleted when dropped, after closing the database.
+    _work: tempfile::TempDir,
+}
+
+impl Ready {
+    /// Replaces the whole live database with this one.
+    pub fn replace(&self, live: &mut Connection) -> AppResult<()> {
+        replace(&self.db, live)
+    }
+
+    /// Writes it in a new file, when there is no live database to replace.
+    pub fn save_as(&self, path: &Path) -> AppResult<()> {
+        self.db
+            .execute("VACUUM INTO ?1", [path.to_string_lossy().as_ref()])?;
+        Ok(())
+    }
+}
+
+/// Checks a whole backup and leaves its database ready without touching any data. `live` is the
+/// database it will replace, if it can be read. The recordings of Learn OS are left out.
+pub fn prepare_backup(
+    backup_path: &Path,
+    source: Source,
+    live: Option<&Connection>,
+) -> AppResult<Ready> {
+    let manifest = inspect_backup(backup_path, migrations::latest_version() as i64)?;
+    let work = tempfile::tempdir().map_err(io_err)?;
+    let db = work.path().join(DB_NAME);
+    extract(
+        &mut open_archive(backup_path)?,
+        database_of(&manifest)?,
+        &db,
+    )?;
+    let db = open_candidate(&db, live, source, restored(&manifest, 0))?;
+    Ok(Ready { db, _work: work })
+}
+
+fn database_of(manifest: &Manifest) -> AppResult<&FileEntry> {
+    manifest
+        .files
+        .iter()
+        .find(|f| f.path == DB_NAME)
+        .ok_or_else(|| invalid("Falta la base de datos."))
+}
+
+fn restored(manifest: &Manifest, audio: usize) -> Value {
+    json!({ "backupCreatedAt": manifest.created_at, "schemaVersion": manifest.schema_version, "audioFiles": audio })
+}
+
 /// Replaces the live database with the one in a verified backup (and the audio folder).
 pub fn restore_backup(
     conn: &mut Connection,
@@ -318,13 +388,8 @@ pub fn restore_backup(
     let mut zip = open_archive(backup_path)?;
 
     // 1. Everything is extracted and checked away from the live data.
-    let db_entry = manifest
-        .files
-        .iter()
-        .find(|f| f.path == DB_NAME)
-        .ok_or_else(|| invalid("Falta la base de datos."))?;
     let db_tmp = work.path().join(DB_NAME);
-    extract(&mut zip, db_entry, &db_tmp)?;
+    extract(&mut zip, database_of(&manifest)?, &db_tmp)?;
     // Without a folder for them there is nowhere to put the recordings of a Learn OS backup.
     let audio_entries: Vec<&FileEntry> = manifest
         .files
@@ -333,9 +398,9 @@ pub fn restore_backup(
         .collect();
     let candidate = open_candidate(
         &db_tmp,
-        conn,
+        Some(conn),
         source,
-        json!({ "backupCreatedAt": manifest.created_at, "schemaVersion": manifest.schema_version, "audioFiles": audio_entries.len() }),
+        restored(&manifest, audio_entries.len()),
     )?;
     let audio_tmp = work.path().join("audio");
     for f in &audio_entries {
@@ -346,17 +411,7 @@ pub fn restore_backup(
     create_backup(conn, audio_dir, pre_restore_path)?;
 
     // 3. Atomic replacement of the database (one SQLite backup step for all pages).
-    {
-        let b = Backup::new(&candidate, conn)?;
-        match b.step(-1)? {
-            StepResult::Done => {}
-            other => {
-                return Err(AppError::Internal(format!(
-                    "No se pudo completar la restauración: {other:?}"
-                )))
-            }
-        }
-    }
+    replace(&candidate, conn)?;
 
     // 4. Audio folder: the previous one is kept aside (it is also inside the pre-restore backup).
     if let Some(dir) = audio_dir {
@@ -420,17 +475,7 @@ pub fn reset_all(
         "data_reset",
         json!({ "audioFiles": recordings.map_or(0, |(_, n)| n), "safetyCopy": safety_copy.is_some() }),
     )?;
-    {
-        let b = Backup::new(&fresh, conn)?;
-        match b.step(-1)? {
-            StepResult::Done => {}
-            other => {
-                return Err(AppError::Internal(format!(
-                    "No se pudo borrar los datos: {other:?}"
-                )))
-            }
-        }
-    }
+    replace(&fresh, conn)?;
     if let Some((dir, _)) = recordings {
         fs::remove_dir_all(dir).map_err(io_err)?;
     }

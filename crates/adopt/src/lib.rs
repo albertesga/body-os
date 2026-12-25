@@ -22,6 +22,7 @@ pub struct Origin {
     /// Query that returns whether the user finished its setup.
     pub finished: &'static str,
     pub migrate: Migrate,
+    pub at: At,
     /// Last changes to a copy with the current schema.
     pub adapt: fn(&mut Connection) -> Result<(), Failure>,
 }
@@ -29,6 +30,8 @@ pub struct Origin {
 pub type Failure = Box<dyn std::error::Error>;
 /// Configures a connection and applies the missing migrations; all of them on a new one.
 pub type Migrate = fn(&mut Connection) -> Result<(), Failure>;
+/// Builds a new database with the schema it had in an earlier version, without data.
+pub type At = fn(&mut Connection, i64) -> Result<(), Failure>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
@@ -166,28 +169,83 @@ fn schema(c: &Connection) -> rusqlite::Result<Schema> {
     Ok(Schema { columns, code })
 }
 
+/// Version of the schema of a database that nobody has opened yet, without writing in it. `None`
+/// if there is no file, or it was never used.
+pub fn stored_version(path: &Path) -> rusqlite::Result<Option<i64>> {
+    if size(path) == 0 {
+        return Ok(None);
+    }
+    let c = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    let found: i64 = c.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    Ok(Some(found).filter(|v| *v > 0))
+}
+
+/// Whether the structure of the file is broken, which is not the same as not being able to use
+/// it now.
+pub fn is_damaged(path: &Path) -> bool {
+    let ok = || -> rusqlite::Result<bool> {
+        let c = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+        let found: String = c.query_row("PRAGMA quick_check(1)", [], |r| r.get(0))?;
+        Ok(found == "ok")
+    };
+    match ok() {
+        Ok(fine) => !fine,
+        Err(e) => is_damage(&e),
+    }
+}
+
+/// Whether an error of SQLite means that the file is broken or is not a database.
+pub fn is_damage(e: &rusqlite::Error) -> bool {
+    matches!(
+        e.sqlite_error_code(),
+        Some(rusqlite::ErrorCode::DatabaseCorrupt | rusqlite::ErrorCode::NotADatabase)
+    )
+}
+
 /// Checks a database that comes from outside and migrates it. `c` is a copy of it: after an
 /// error it may be half migrated. Tables and columns that this app does not know are kept: they
 /// are data of the user and nothing reads them.
-pub fn check(c: &mut Connection, migrate: Migrate) -> Result<(), Failure> {
-    let own = {
+pub fn check(c: &mut Connection, migrate: Migrate, at: At) -> Result<(), Failure> {
+    check_known(c, migrate, at, false)
+}
+
+/// The same, for a database that only this app has written: another table is not of ours either.
+pub fn check_exact(c: &mut Connection, migrate: Migrate, at: At) -> Result<(), Failure> {
+    check_known(c, migrate, at, true)
+}
+
+fn check_known(c: &mut Connection, migrate: Migrate, at: At, exact: bool) -> Result<(), Failure> {
+    let new = |build: &dyn Fn(&mut Connection) -> Result<(), Failure>| {
         let mut c = Connection::open_in_memory()?;
-        migrate(&mut c)?;
-        schema(&c)?
+        build(&mut c)?;
+        Ok::<_, Failure>(schema(&c)?)
     };
+    let own = new(&|c| migrate(c))?;
     c.pragma_update(None, "trusted_schema", false)?;
     stop_after(c, COPY_LIMIT)?;
     let check: String = c.query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))?;
     if check != "ok" {
         return Err("integrity check failed".into());
     }
-    // A trigger or a view of someone else would act inside this app.
-    if !schema(c)?.code.is_subset(&own.code) {
-        return Err("unknown triggers or views".into());
+    // A trigger or a view of someone else would act inside this app. The ones a later version
+    // took away are still ours.
+    let version: i64 = c.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+    let then = new(&|c| at(c, version))?;
+    let before = schema(c)?;
+    if !before
+        .code
+        .iter()
+        .all(|x| own.code.contains(x) || then.code.contains(x))
+        || (exact && before.columns != then.columns)
+    {
+        return Err("unknown tables, triggers or views".into());
     }
     migrate(c)?;
     let found = schema(c)?;
-    if found.code != own.code || !own.columns.is_subset(&found.columns) {
+    if found.code != own.code
+        || !own.columns.is_subset(&found.columns)
+        || (exact && own.columns != found.columns)
+    {
         return Err("the schema is not the expected one".into());
     }
     Ok(())
@@ -284,7 +342,7 @@ impl Origin {
         // Never created here: without the file there is nothing to check. Closing the connection
         // leaves the file without a journal.
         let mut c = Connection::open_with_flags(tmp, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
-        check(&mut c, self.migrate)?;
+        check(&mut c, self.migrate, self.at)?;
         (self.adapt)(&mut c)?;
         Ok(c.query_row(self.finished, [], |r| r.get(0))?)
     }
@@ -339,6 +397,7 @@ mod tests {
             )?;
             Ok(())
         },
+        at: |_, _| Ok(()),
         adapt: |_| Ok(()),
     };
 
@@ -363,6 +422,83 @@ mod tests {
             .query_row(ORIGIN.finished, [], |r| r.get(0))
             .unwrap();
         assert!(done && !staging(&to).exists());
+    }
+
+    /// Two versions: the second one takes away a trigger of the first.
+    fn two_versions(c: &mut Connection, last: i64) -> Result<(), Failure> {
+        let found: i64 = c.query_row("PRAGMA user_version", [], |r| r.get(0))?;
+        if found < 1 && last >= 1 {
+            c.execute_batch(
+                "CREATE TABLE mark (x);
+                 CREATE TRIGGER keep BEFORE DELETE ON mark BEGIN SELECT RAISE(ABORT, 'no'); END;
+                 PRAGMA user_version = 1;",
+            )?;
+        }
+        if found < 2 && last >= 2 {
+            c.execute_batch("DROP TRIGGER keep; CREATE TABLE note (y); PRAGMA user_version = 2;")?;
+        }
+        Ok(())
+    }
+
+    fn at_version(version: i64, extra: &str) -> Connection {
+        let mut c = Connection::open_in_memory().unwrap();
+        two_versions(&mut c, version).unwrap();
+        c.execute_batch(extra).unwrap();
+        c
+    }
+
+    #[test]
+    fn a_database_from_before_an_update_is_still_ours() {
+        let latest: Migrate = |c| two_versions(c, 2);
+        for version in [1, 2] {
+            let mut c = at_version(version, "INSERT INTO mark VALUES (7)");
+            check_exact(&mut c, latest, two_versions).unwrap();
+            let n: i64 = c.query_row("SELECT x FROM mark", [], |r| r.get(0)).unwrap();
+            assert_eq!(n, 7);
+        }
+        // The same trigger where that version no longer has it, or one of someone else.
+        for (version, extra) in [
+            (
+                2,
+                "CREATE TRIGGER keep BEFORE DELETE ON mark BEGIN SELECT RAISE(ABORT, 'no'); END;",
+            ),
+            (
+                1,
+                "CREATE TRIGGER t AFTER INSERT ON mark BEGIN DELETE FROM mark; END;",
+            ),
+            (1, "CREATE VIEW v AS SELECT x FROM mark;"),
+        ] {
+            assert!(check(&mut at_version(version, extra), latest, two_versions).is_err());
+        }
+    }
+
+    #[test]
+    fn another_table_is_kept_unless_the_schema_has_to_be_exact() {
+        let latest: Migrate = |c| two_versions(c, 2);
+        let other = "CREATE TABLE other (z);";
+        for version in [1, 2] {
+            check(&mut at_version(version, other), latest, two_versions).unwrap();
+            assert!(check_exact(&mut at_version(version, other), latest, two_versions).is_err());
+        }
+    }
+
+    #[test]
+    fn a_file_is_looked_at_without_changing_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.db");
+        assert_eq!(stored_version(&path).unwrap(), None);
+        assert!(!path.exists());
+        std::fs::write(&path, "").unwrap();
+        assert_eq!(stored_version(&path).unwrap(), None);
+        std::fs::write(&path, "esto no es una base de datos").unwrap();
+        assert!(stored_version(&path).is_err() && is_damaged(&path));
+        std::fs::remove_file(&path).unwrap();
+        two_versions(&mut Connection::open(&path).unwrap(), 1).unwrap();
+        let before = std::fs::read(&path).unwrap();
+        assert_eq!(stored_version(&path).unwrap(), Some(1));
+        assert!(!is_damaged(&path));
+        assert_eq!(std::fs::read(&path).unwrap(), before);
+        assert!(!is_damaged(&dir.path().join("no.db")));
     }
 
     #[test]
