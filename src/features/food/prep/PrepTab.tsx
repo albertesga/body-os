@@ -228,6 +228,9 @@ function Guide({ guide: g }: { guide: KeepingGuide }) {
       <p>
         {g.fridge} {g.freezer}
       </p>
+      {g.conditions_from.map((id) => (
+        <SourceLine key={id} id={id} guide={g} />
+      ))}
       <ul>
         {g.rules.map((r) => (
           <li key={r.text}>
@@ -236,7 +239,7 @@ function Guide({ guide: g }: { guide: KeepingGuide }) {
           </li>
         ))}
       </ul>
-      <p className="muted small">La app no calcula caducidades. Si algo huele, sabe o se ve raro, tíralo.</p>
+      <p className="muted small">La app no calcula caducidades. No pruebes la comida para saber si está bien: las bacterias peligrosas no se ven, no huelen ni cambian el sabor. Ante la duda, tírala.</p>
     </Fold>
   );
 }

@@ -56,21 +56,33 @@ fn num_es(v: f64) -> String {
     num(v).replace('.', ",")
 }
 
+/// Trozos que una hoja de cálculo puede leer como celdas: si no separa por comas, también corta
+/// por «;», tabuladores y saltos de línea.
+fn cells(s: &str) -> impl Iterator<Item = &str> {
+    s.split_inclusive([';', '\t', '\n', '\r'])
+}
+
+/// Empieza como una fórmula, o como una ya neutralizada.
+fn formula(cell: &str) -> bool {
+    cell.trim_start_matches('\'')
+        .starts_with(['=', '+', '-', '@', '\t', '\r'])
+}
+
 /// Neutraliza fórmulas al abrir el CSV en una hoja de cálculo (OWASP «CSV Injection»).
 pub fn csv_text(s: &str) -> String {
-    if s.starts_with(['=', '+', '-', '@', '\t', '\r']) {
-        format!("'{s}")
-    } else {
-        s.to_string()
-    }
+    cells(s)
+        .flat_map(|c| [if formula(c) { "'" } else { "" }, c])
+        .collect()
 }
 
 /// Deshace `csv_text`, para leer lo que esta app exportó.
-pub fn csv_plain(s: &str) -> &str {
-    match s.strip_prefix('\'') {
-        Some(rest) if csv_text(rest) != rest => rest,
-        _ => s,
-    }
+pub fn csv_plain(s: &str) -> String {
+    cells(s)
+        .map(|c| match c.strip_prefix('\'') {
+            Some(rest) if formula(rest) => rest,
+            _ => c,
+        })
+        .collect()
 }
 
 pub fn csv_field(s: &str) -> String {
@@ -214,6 +226,11 @@ mod tests {
         l.lines[0].label = "=HYPERLINK(\"x\")".into();
         let s = to_csv(&l);
         assert!(s.contains("\"'=HYPERLINK(\"\"x\"\")\""));
+        // Si la hoja corta por «;», lo que va detrás tampoco es una fórmula. Y todo vuelve igual.
+        assert_eq!(csv_text("Pan;=1+1\n@x"), "Pan;'=1+1\n'@x");
+        for s in ["Pan;=1", "'=1", "''-2;\t=3", "\r\n+4", "d'or; a", "", "-"] {
+            assert_eq!(csv_plain(&csv_text(s)), s);
+        }
     }
 
     #[test]

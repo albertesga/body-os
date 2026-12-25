@@ -72,9 +72,11 @@ pub struct FoodCost {
     /// Of what has a price; `null` when nothing has one or the currencies are different.
     pub value: Option<f64>,
     pub currency: Option<String>,
-    /// Ingredients with a cost and all of them: with fewer, the total is partial.
+    /// Uses with a cost and all of them: with fewer, the total is partial.
     pub priced: u32,
     pub total: u32,
+    /// Foods without a price that applies, each one once.
+    pub missing: u32,
     pub mixed_currency: bool,
 }
 
@@ -85,6 +87,7 @@ impl From<&CostSum> for FoodCost {
             currency: c.currency.clone(),
             priced: c.priced as u32,
             total: c.total as u32,
+            missing: c.missing.len() as u32,
             mixed_currency: c.mixed_currency,
         }
     }
@@ -352,6 +355,21 @@ mod tests {
             (None, 0, 2)
         );
         assert_eq!(none.missing.len(), 2);
+        // The same dish another time: more uses, the same foods without a price.
+        assert_eq!((none.meals.missing, none.meals.total), (2, 2));
+        let twice = s
+            .plan_dish(PlanDishInput {
+                date: TUESDAY.into(),
+                slot: 2,
+                dish_id: d.id.unwrap(),
+                servings: Some(1.0),
+                start_min: None,
+                replace_id: None,
+            })
+            .unwrap();
+        let w = s.get_week_costs(MONDAY).unwrap();
+        assert_eq!((w.meals.missing, w.meals.total), (2, 4));
+        s.remove_meal(twice.id).unwrap();
 
         price(&s, &greens, 8.0);
         let history = price(&s, &greens, 9.0);

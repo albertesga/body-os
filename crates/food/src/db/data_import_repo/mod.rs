@@ -3,7 +3,8 @@
 //! Dos pasos: `parse_path` + `preview` (no escribe) y `commit` (una transacción). Nunca modifica,
 //! anula ni borra registros existentes: los duplicados se omiten y los días que ya tienen datos
 //! solo se añaden si el usuario los incluye explícitamente.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::io::Read;
 use std::path::Path;
 
 use rusqlite::{params, Connection, OptionalExtension, Transaction};
@@ -25,6 +26,8 @@ use crate::error::{AppError, AppResult};
 
 /// Tamaño máximo de un fichero de datos personales (Apple Health puede ocupar varios GB).
 pub const MAX_JSON_BYTES: u64 = 256 * 1024 * 1024;
+/// Filas o registros de un fichero: décadas de comidas. Más, se importa por partes.
+pub const MAX_ROWS: usize = 50_000;
 pub const MAX_HEALTH_BYTES: u64 = 8 * 1024 * 1024 * 1024;
 const MAX_ISSUES: usize = 200;
 const SAMPLE: usize = 20;
@@ -166,8 +169,39 @@ fn resolve_food(
     Ok(None)
 }
 
+/// Alimentos por su nombre en minúsculas; `None` si lo comparten varios. Se lee una vez por fichero.
+type Names = HashMap<String, Option<String>>;
+
+fn food_names(conn: &Connection) -> AppResult<Names> {
+    let mut names = Names::new();
+    let mut st = conn.prepare(
+        "SELECT id, name_es, display_name_es FROM food
+         WHERE kind <> 'concept' AND superseded_by_food_id IS NULL",
+    )?;
+    let rows = st.query_map([], |r| {
+        Ok((
+            r.get::<_, String>(0)?,
+            [r.get::<_, Option<String>>(1)?, r.get(2)?],
+        ))
+    })?;
+    for row in rows {
+        let (id, both) = row?;
+        for name in both.into_iter().flatten() {
+            names
+                .entry(name.to_lowercase())
+                .and_modify(|x| {
+                    if x.as_deref() != Some(&id) {
+                        *x = None;
+                    }
+                })
+                .or_insert_with(|| Some(id.clone()));
+        }
+    }
+    Ok(names)
+}
+
 /// Alimento por texto libre del CSV: ID, `fuente:ID de origen` o nombre exacto (único).
-fn resolve_food_text(conn: &Connection, text: &str) -> AppResult<Option<String>> {
+fn resolve_food_text(conn: &Connection, names: &Names, text: &str) -> AppResult<Option<String>> {
     if let Some(id) = resolve_food(conn, Some(text), None, None)? {
         return Ok(Some(id));
     }
@@ -176,14 +210,7 @@ fn resolve_food_text(conn: &Connection, text: &str) -> AppResult<Option<String>>
             return Ok(Some(id));
         }
     }
-    let ids: Vec<String> = conn
-        .prepare_cached(
-            "SELECT id FROM food WHERE kind <> 'concept' AND superseded_by_food_id IS NULL
-             AND (lower(name_es) = lower(?1) OR lower(display_name_es) = lower(?1)) LIMIT 2",
-        )?
-        .query_map([text.trim()], |r| r.get(0))?
-        .collect::<Result<_, _>>()?;
-    Ok((ids.len() == 1).then(|| ids[0].clone()))
+    Ok(names.get(&text.trim().to_lowercase()).cloned().flatten())
 }
 
 fn slot_position(slots: &[String], name: Option<&str>) -> Option<usize> {
@@ -232,10 +259,13 @@ fn ingredient(conn: &Connection, i: &Value) -> Result<BuilderIngredient, String>
 
 // ── Lectura ─────────────────────────────────────────────────────────────────
 
-fn read_envelope(path: &Path, dataset: &str) -> AppResult<Vec<Value>> {
-    let f = open_checked(path, MAX_JSON_BYTES, "256 MiB")?;
-    let v: Value = serde_json::from_reader(std::io::BufReader::new(f))
-        .map_err(|e| file_err(format!("JSON no válido: {e}")))?;
+fn too_many() -> AppError {
+    file_err("El fichero tiene demasiados registros para leerlos de una vez. Divídelo.")
+}
+
+fn read_envelope(text: &str, dataset: &str) -> AppResult<Vec<Value>> {
+    let mut v: Value =
+        serde_json::from_str(text).map_err(|_| file_err("El fichero no es un JSON válido."))?;
     if v["schema"] != SCHEMA {
         return Err(file_err(format!(
             "No es una exportación de FOOD OS ({SCHEMA})."
@@ -247,14 +277,15 @@ fn read_envelope(path: &Path, dataset: &str) -> AppResult<Vec<Value>> {
             v["dataset"].as_str().unwrap_or("?")
         )));
     }
-    match v.get("records") {
-        Some(Value::Array(a)) => Ok(a.clone()),
+    match v["records"].take() {
+        Value::Array(a) if a.len() > MAX_ROWS => Err(too_many()),
+        Value::Array(a) => Ok(a),
         _ => Err(file_err("Falta la lista «records».")),
     }
 }
 
-fn parse_meals(conn: &Connection, path: &Path) -> AppResult<Parsed> {
-    let recs = read_envelope(path, "meals")?;
+fn parse_meals(conn: &Connection, text: &str) -> AppResult<Parsed> {
+    let recs = read_envelope(text, "meals")?;
     let mut out = Vec::new();
     let mut errors = Vec::new();
     for (k, r) in recs.iter().enumerate() {
@@ -362,8 +393,8 @@ fn valid_time(t: &str) -> bool {
         && t[3..].parse::<u8>().is_ok_and(|m| m < 60)
 }
 
-fn parse_intake_json(conn: &Connection, path: &Path, slots: &[String]) -> AppResult<Parsed> {
-    let recs = read_envelope(path, "intake")?;
+fn parse_intake_json(conn: &Connection, text: &str, slots: &[String]) -> AppResult<Parsed> {
+    let recs = read_envelope(text, "intake")?;
     let (mut out, mut errors, mut warnings) = (Vec::new(), Vec::new(), Vec::new());
     for (k, r) in recs.iter().enumerate() {
         let row = format!("registro #{}", k + 1);
@@ -449,9 +480,21 @@ fn parse_intake_json(conn: &Connection, path: &Path, slots: &[String]) -> AppRes
 
 /// CSV de registros: plantilla simple (`date, time, slot, food, amount, unit, state`; una fila =
 /// un registro) o el CSV de registros que exporta FOOD OS (`entry_id`… una fila por alimento).
-fn parse_intake_csv(conn: &Connection, path: &Path, slots: &[String]) -> AppResult<Parsed> {
-    let f = open_checked(path, MAX_JSON_BYTES, "256 MiB")?;
-    let mut rdr = csv::ReaderBuilder::new().flexible(true).from_reader(f);
+/// El separador de la cabecera: las hojas de cálculo en español guardan con «;».
+fn delimiter(text: &str) -> u8 {
+    let head = text.lines().next().unwrap_or_default();
+    b",;\t"
+        .iter()
+        .copied()
+        .max_by_key(|d| (head.matches(char::from(*d)).count(), *d == b','))
+        .unwrap_or(b',')
+}
+
+fn parse_intake_csv(conn: &Connection, text: &str, slots: &[String]) -> AppResult<Parsed> {
+    let mut rdr = csv::ReaderBuilder::new()
+        .flexible(true)
+        .delimiter(delimiter(text))
+        .from_reader(text.as_bytes());
     let headers: Vec<String> = rdr
         .headers()
         .map_err(|e| file_err(format!("Cabecera CSV no válida: {e}")))?
@@ -482,6 +525,9 @@ fn parse_intake_csv(conn: &Connection, path: &Path, slots: &[String]) -> AppResu
     let mut groups: BTreeMap<String, (String, Vec<csv::StringRecord>)> = BTreeMap::new();
     let mut read = 0_u32;
     for (i, rec) in rdr.records().enumerate() {
+        if i >= MAX_ROWS {
+            return Err(too_many());
+        }
         let row = format!("fila {}", i + 2);
         let rec = match rec {
             Ok(r) => r,
@@ -511,7 +557,11 @@ fn parse_intake_csv(conn: &Connection, path: &Path, slots: &[String]) -> AppResu
             .and_then(|p| rec.get(p))
             .map(|s| csv_plain(s.trim()))
             .filter(|s| !s.is_empty())
-            .map(str::to_string)
+    };
+    let names = if export {
+        Names::new()
+    } else {
+        food_names(conn)?
     };
     let mut out = Vec::new();
     for (_, (row, recs)) in groups {
@@ -557,7 +607,7 @@ fn parse_intake_csv(conn: &Connection, path: &Path, slots: &[String]) -> AppResu
             } else {
                 let text = get(rec, "food").unwrap_or_default();
                 (
-                    resolve_food_text(conn, &text)?,
+                    resolve_food_text(conn, &names, &text)?,
                     get(rec, "amount"),
                     get(rec, "unit"),
                     None,
@@ -695,22 +745,34 @@ fn parse_bodyos(path: &Path) -> AppResult<Parsed> {
     })
 }
 
-pub fn parse_path(conn: &Connection, kind: DataKind, path: &Path) -> AppResult<Parsed> {
+/// Platos o registros de un texto ya leído, para que se importe justo lo que se ha enseñado.
+pub fn parse_text(conn: &Connection, kind: DataKind, text: &str, csv: bool) -> AppResult<Parsed> {
     let slots: Vec<String> = planner_repo::slots(conn)?
         .into_iter()
         .map(|s| s.name)
         .collect();
     match kind {
-        DataKind::Meals => parse_meals(conn, path),
-        DataKind::Intake => {
-            if path
+        DataKind::Meals => parse_meals(conn, text),
+        DataKind::Intake if csv => parse_intake_csv(conn, text, &slots),
+        DataKind::Intake => parse_intake_json(conn, text, &slots),
+        DataKind::AppleHealth | DataKind::Bodyos => {
+            Err(file_err("Ese tipo de fichero se lee por partes."))
+        }
+    }
+}
+
+pub fn parse_path(conn: &Connection, kind: DataKind, path: &Path) -> AppResult<Parsed> {
+    match kind {
+        DataKind::Meals | DataKind::Intake => {
+            let mut text = String::new();
+            open_checked(path, MAX_JSON_BYTES, "256 MiB")?
+                .take(MAX_JSON_BYTES)
+                .read_to_string(&mut text)
+                .map_err(|_| file_err("El fichero no es un texto válido."))?;
+            let csv = path
                 .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("csv"))
-            {
-                parse_intake_csv(conn, path, &slots)
-            } else {
-                parse_intake_json(conn, path, &slots)
-            }
+                .is_some_and(|e| e.eq_ignore_ascii_case("csv"));
+            parse_text(conn, kind, &text, csv)
         }
         DataKind::AppleHealth => parse_health(path),
         DataKind::Bodyos => parse_bodyos(path),

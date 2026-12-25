@@ -158,12 +158,16 @@ pub fn food_facts(conn: &Connection, id: &str) -> AppResult<FoodFacts> {
         Option<String>,
         String,
         Option<String>,
+        Option<String>,
+        bool,
     );
     let row: Row = conn
         .prepare_cached(
             "SELECT COALESCE(f.display_name_es, f.name_es), f.kind, f.concept_id, f.category, f.food_group_id, f.brand, f.preparation_state,
-                    f.origin, c.origin, rv.origin, rv.allergens_json, f.source_id, f.source_food_id
+                    f.origin, c.origin, rv.origin, rv.allergens_json, f.source_id, f.source_food_id,
+                    f.derived_from_food_id, COALESCE(o.superseded_by_food_id = f.id, 0)
              FROM food f LEFT JOIN food c ON c.id = f.concept_id
+             LEFT JOIN food o ON o.id = f.derived_from_food_id
              LEFT JOIN food_restriction_review rv ON rv.food_id = f.id WHERE f.id = ?1",
         )?
         .query_row([id], |r| {
@@ -181,6 +185,8 @@ pub fn food_facts(conn: &Connection, id: &str) -> AppResult<FoodFacts> {
                 r.get(10)?,
                 r.get(11)?,
                 r.get(12)?,
+                r.get(13)?,
+                r.get(14)?,
             ))
         })
         .optional()?
@@ -199,7 +205,14 @@ pub fn food_facts(conn: &Connection, id: &str) -> AppResult<FoodFacts> {
         rv_json,
         source_id,
         source_food_id,
+        derived_from,
+        corrects_it,
     ) = row;
+    // Una corrección es el mismo alimento con otros valores; un duplicado, uno que procede de él.
+    let base = match &derived_from {
+        Some(o) if o != id => Some(food_facts(conn, o)?),
+        _ => None,
+    };
     // Lo que el recetario sabe del registro que cita vale en toda la app, no solo en la receta.
     let defs = match &source_food_id {
         Some(fdc) if kind != "concept" => defs_for_source(&source_id, fdc)?,
@@ -218,6 +231,19 @@ pub fn food_facts(conn: &Connection, id: &str) -> AppResult<FoodFacts> {
             if def_origin.is_none() {
                 def_origin = concept_origin(conn, c)?;
             }
+        }
+    }
+    let mut corrects: Vec<String> = Vec::new();
+    let mut group = group;
+    if let Some(b) = base {
+        related.extend(b.related);
+        related.extend(b.concept_id);
+        group = group.or(b.food_group_id);
+        if corrects_it {
+            corrects = b.corrects;
+            corrects.push(b.id);
+        } else {
+            related.push(b.id);
         }
     }
     related.sort();
@@ -249,6 +275,7 @@ pub fn food_facts(conn: &Connection, id: &str) -> AppResult<FoodFacts> {
         name,
         concept_id,
         related,
+        corrects,
         category: (category != UNCATEGORIZED).then_some(category),
         food_group_id: group,
         brand,

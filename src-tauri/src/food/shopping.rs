@@ -46,7 +46,9 @@ pub struct ShoppingItem {
     pub own: bool,
     /// What has been taken off for being at home, in g or ml.
     pub home_amount: Option<f64>,
-    /// The user fixed the amount.
+    /// It is at home without saying how much, or it cannot be compared: nothing is taken off.
+    pub home_unknown: bool,
+    /// The user fixed the amount: it is bought as written, whatever there is at home.
     pub fixed: bool,
 }
 
@@ -141,6 +143,7 @@ fn item(i: ItemView) -> Result<ShoppingItem, AppError> {
         unit: i.display_unit,
         note: note(i.measure),
         home_amount: Some(i.remaining.from_pantry).filter(|q| *q > 0.0),
+        home_unknown: i.remaining.pantry_not_applied && !at_home,
         fixed: i.manual_qty.is_some() && i.food_id.is_some(),
     })
 }

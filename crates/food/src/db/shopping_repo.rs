@@ -1051,7 +1051,13 @@ pub fn get_list(conn: &Connection, id: i64) -> AppResult<ListView> {
                 pantry_not_applied: false,
             }
         } else {
-            remaining(needed, measure, pantry, purchased)
+            // La cantidad que pone el usuario es la que quiere comprar: no se le resta lo de casa.
+            let home = if row.9.is_some() {
+                PantryStock::None
+            } else {
+                pantry
+            };
+            remaining(needed, measure, home, purchased)
         };
         let (display_qty, display_unit) = match (rem.to_buy, measure) {
             (_, Measure::Free) => (rem.to_buy, row.10.clone().unwrap_or_default()),
@@ -1102,8 +1108,11 @@ pub fn get_list(conn: &Connection, id: i64) -> AppResult<ListView> {
             cost,
         };
         if !item.removed && item.remaining.to_buy.is_some_and(|q| q > 0.0) {
-            v.cost
-                .add(item.cost, item.price.as_ref().map(|p| p.currency.as_str()));
+            v.cost.add(
+                item.food_id.as_deref().unwrap_or(&item.label),
+                item.cost,
+                item.price.as_ref().map(|p| p.currency.as_str()),
+            );
         }
         v.items.push(item);
     }
@@ -1791,7 +1800,8 @@ fn cost_of_entries(
         let mut c = CostSum::default();
         for (fid, u) in &uses {
             let p = prices.get(conn, fid)?;
-            c.add(cost_of(u.measure, u.qty, p), p.map(|p| p.currency.as_str()));
+            let cost = cost_of(u.measure, u.qty, p);
+            c.add(fid, cost, p.map(|p| p.currency.as_str()));
         }
         total.merge(&c);
         let d = days.entry(e.date.clone()).or_insert_with(|| DayCost {
@@ -1859,7 +1869,8 @@ pub fn compare_meals(conn: &Connection, meal_ids: &[i64]) -> AppResult<Vec<MealC
                 },
             );
             let p = prices.get(conn, &info.id)?;
-            cost.add(cost_of(u.measure, u.qty, p), p.map(|p| p.currency.as_str()));
+            let c = cost_of(u.measure, u.qty, p);
+            cost.add(&info.id, c, p.map(|p| p.currency.as_str()));
         }
         let known = |code: &str| {
             result

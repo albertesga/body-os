@@ -1,13 +1,14 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { RecipeCard } from "../../ipc/bindings/RecipeCard";
 import { mockBackend, PROFILE } from "../../test/fixtures";
 import { mockFoodState, REVIEWS, type FoodOptions } from "../../test/foodFixtures";
 import { RecipesScreen } from "./RecipesScreen";
 
-async function setup(o: FoodOptions = {}) {
+async function setup(o: FoodOptions = {}, handlers = {}) {
   const food = mockFoodState(o);
-  const backend = mockBackend({ profile: PROFILE }, food.handlers);
+  const backend = mockBackend({ profile: PROFILE }, { ...food.handlers, ...handlers });
   const on = { onCook: vi.fn(), onOpenWeek: vi.fn(), onOpenCredits: vi.fn() };
   render(<RecipesScreen state={food.state.food} today="2026-12-10" {...on} />);
   const user = userEvent.setup();
@@ -34,6 +35,16 @@ describe("RecipesScreen", () => {
     const card = dish(/^Salmón teriyaki/);
     fireEvent.error(card.querySelector("img")!);
     expect(card.querySelector(".dish-name")).toHaveTextContent(/^Salmón teriyaki/);
+  });
+
+  it("puts what the user likes first and what they do not like last, without hiding it", async () => {
+    const food = mockFoodState();
+    const all = food.handlers.list_recipes!({}) as RecipeCard[];
+    const [liked, disliked] = [all.at(-1)!.id, all[0]!.id];
+    await setup({}, { list_recipes: () => all.map((r) => ({ ...r, taste: r.id === liked ? 1 : r.id === disliked ? -1 : 0 })) });
+    expect(names()).toHaveLength(all.length);
+    expect(names()[0]).toContain(all.at(-1)!.name);
+    expect(names().at(-1)).toContain(all[0]!.name);
   });
 
   it("searches by name or ingredient, without accents, and filters by moment and time", async () => {

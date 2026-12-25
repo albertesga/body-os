@@ -11,7 +11,7 @@ import { Picks, Problem, useAct } from "../../../shared/bits";
 import { Layer } from "../../../shared/Layer";
 import { AmountField } from "../AmountField";
 import { FoodPicker } from "../foods/FoodPicker";
-import { fineText, PRIORITIES, sumText } from "../toolLabels";
+import { fineText, moneyText, PRIORITIES, sumText } from "../toolLabels";
 
 export function ProposeLayer(props: { meals: MealTime[]; onOpen: (d: ProposedDish) => void; onClose: () => void }) {
   const { meals } = props;
@@ -85,8 +85,8 @@ export function ProposeLayer(props: { meals: MealTime[]; onOpen: (d: ProposedDis
                       {d.evaluation.lines.map((l) => `${fineText(Math.round(l.amount))} ${l.unit} de ${l.name.toLowerCase()}`).join(", ")}
                       <br />
                       {sumText(d.evaluation.per_serving.energy_kcal, "kcal")}, {sumText(d.evaluation.per_serving.protein_g, "g")} de proteína
-                      {d.minutes !== null && `, ${Math.round(d.minutes)} min`}
-                      {d.cost !== null && `, ${fineText(d.cost)} por ración`}
+                      {d.minutes !== null ? `, ${Math.round(d.minutes)} min` : minutes !== null && ", sin todos los minutos"}
+                      {d.cost !== null ? `, ${moneyText(d.cost, found.currency)} por ración` : cost !== null && ", sin todos los precios"}
                     </span>
                     <em>Abrir</em>
                   </button>

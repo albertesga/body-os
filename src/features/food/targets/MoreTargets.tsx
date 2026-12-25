@@ -56,7 +56,7 @@ function Extra({ targets: t, onSaved }: PartProps) {
           void act(() => foodApi.saveExtraTargets(extra), onSaved);
         }}
       >
-        <p>Todos son opcionales. En blanco, no se compara nada. Un cambio vale desde hoy.</p>
+        <p>Todos son opcionales. En blanco, no se compara nada. Hidratos y grasa vienen calculados de tu energía y tu proteína. Un cambio vale desde hoy.</p>
         <div className="pair">
           {FIELDS.map((f) => (
             <AmountField key={f.id} label={f.label} unit="g" hint={f.hint} value={extra[f.id]} onChange={(n) => setExtra({ ...extra, [f.id]: n })} />

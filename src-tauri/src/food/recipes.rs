@@ -64,6 +64,8 @@ pub struct RecipeCard {
     pub has_video: bool,
     pub ingredients: Vec<String>,
     pub preference: Option<RecipePreference>,
+    /// 1 when it has something they like, -1 when it has something they do not, 0 otherwise.
+    pub taste: i32,
     pub suitability: RecipeSuitability,
 }
 
@@ -75,6 +77,11 @@ impl From<recipes_repo::RecipeSummary> for RecipeCard {
             protein_g: n.and_then(|n| n.protein_g),
             photo: r.photo.map(|p| p.file),
             has_video: r.video.is_some(),
+            taste: match (r.fit.raises.is_empty(), r.fit.lowers.is_empty()) {
+                (_, false) => -1,
+                (false, true) => 1,
+                _ => 0,
+            },
             suitability: (&r.fit).into(),
             id: r.id,
             name: r.name,
@@ -255,12 +262,8 @@ pub(super) fn from_meal(
     m: MealDetail,
     servings: f64,
 ) -> EngineResult<RecipeView> {
-    let base = match &m.recipe_id {
-        Some(id) => Some(from_catalog(conn, id, servings)),
-        None => None,
-    }
     // A recipe that left the catalog still has its planned copy.
-    .and_then(Result::ok);
+    let base = (m.recipe_id.as_ref()).and_then(|id| from_catalog(conn, id, servings).ok());
     let result = &m.version.snapshot.result;
     let factor = servings / result.servings;
     let total = |code: &str| Some(find(&result.total, code)?.value? * factor);

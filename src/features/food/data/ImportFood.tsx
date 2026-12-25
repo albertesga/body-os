@@ -1,7 +1,7 @@
 // Foods, dishes or records from a file: what would come out of it, before anything is saved.
 import { useState } from "react";
 import type { FoodImportChoice } from "../../../ipc/bindings/food/FoodImportChoice";
-import type { FoodImported } from "../../../ipc/bindings/food/FoodImported";
+import type { FoodAdded } from "../../../ipc/bindings/food/FoodAdded";
 import type { FoodImportKind } from "../../../ipc/bindings/food/FoodImportKind";
 import { foodApi } from "../../../ipc/foodApi";
 import { Problem, useAct } from "../../../shared/bits";
@@ -19,7 +19,7 @@ const WHAT: Record<FoodImportKind, [string, string]> = {
 
 export function ImportFood() {
   const [choice, setChoice] = useState<FoodImportChoice | null>(null);
-  const [done, setDone] = useState<FoodImported>();
+  const [done, setDone] = useState<FoodAdded>();
   const { busy, error, act } = useAct();
   return (
     <section>
@@ -65,7 +65,7 @@ export function ImportFood() {
   );
 }
 
-function Preview(props: { choice: FoodImportChoice; onDone: (r: FoodImported) => void; onCancel: () => void }) {
+function Preview(props: { choice: FoodImportChoice; onDone: (r: FoodAdded) => void; onCancel: () => void }) {
   const { choice: c } = props;
   const [days, setDays] = useState<string[]>([]);
   const [accepted, setAccepted] = useState(false);

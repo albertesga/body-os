@@ -128,6 +128,8 @@ pub struct EnergyPart {
     pub metric: FoodMetric,
     pub grams: Option<f64>,
     pub energy_kcal: Option<f64>,
+    /// Some food has no value: it is at least this.
+    pub partial: bool,
     /// `null` when one of the three is not known whole.
     pub pct: Option<f64>,
 }
@@ -200,6 +202,8 @@ pub struct FoodDayDetail {
     pub training: Option<TrainingExtra>,
     pub energy_parts: Vec<EnergyPart>,
     pub groups: Vec<GroupAmount>,
+    /// Foods measured in ml: they are not added to a weight.
+    pub groups_without: u32,
     pub nutrients: Vec<NutrientDay>,
     /// Of the day, not of a meal.
     pub notes: Vec<FoodNote>,
@@ -346,9 +350,11 @@ fn part_missing(e: &IntakeBrief) -> bool {
 }
 
 fn energy_part(metric: FoodMetric, r: &MacroRow) -> EnergyPart {
+    let (grams, partial) = part(&r.grams);
     EnergyPart {
         metric,
-        grams: part(&r.grams).0,
+        grams,
+        partial,
         energy_kcal: r.kcal,
         pct: r.pct,
     }
@@ -387,6 +393,7 @@ fn detail(c: &Connection, date: &str) -> EngineResult<FoodDayDetail> {
             energy_part(FoodMetric::Fat, &r.macros.fat),
         ],
         groups: groups(&r.groups),
+        groups_without: r.groups.volume_items,
         nutrients: r
             .micronutrients
             .into_iter()

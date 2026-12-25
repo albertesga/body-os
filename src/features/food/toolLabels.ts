@@ -84,7 +84,7 @@ export const GAPS: Record<TargetMetric, FoodMetric> = {
   fruit_g: "fruit",
 };
 
-export const FROM: Record<FoodOriginKind, string> = { included: "De la app", own: "Tuyo", imported: "Importado" };
+export const FROM: Record<FoodOriginKind, string> = { included: "De la app", own: "Tuyo", file: "De un fichero" };
 
 const fine = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 export const fineText = (n: number) => fine.format(n);
@@ -100,7 +100,7 @@ export const per100 = (unit: FoodUnit) => `por 100 ${unit}`;
 export function costText(c: FoodCost): string {
   if (c.mixed_currency) return "precios en monedas distintas";
   if (c.value === null || c.currency === null) return "sin precios";
-  const missing = c.total - c.priced;
+  const missing = c.missing;
   const money = moneyText(c.value, c.currency);
   return missing === 0 ? money : `al menos ${money}, ${missing === 1 ? "falta 1 precio" : `faltan ${missing} precios`}`;
 }

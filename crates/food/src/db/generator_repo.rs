@@ -293,6 +293,7 @@ pub fn dish_candidates(
         for (key, s) in keys.into_iter().take(PER_ROLE) {
             let def = c.def(key);
             if let Some(id) = recipes_repo::resolve(conn, def)? {
+                let id = foods_repo::current(conn, &id)?;
                 let (min_g, max_g) = s.limits();
                 let input = CandidateInput {
                     role: Some(def.role),

@@ -78,7 +78,7 @@ describe("Evolution", () => {
   it("averages only the days with something logged, and says how many", async () => {
     const { user, backend } = setup();
     await user.click(button("Evolución"));
-    expect(await screen.findByText(/Apuntaste 22 días de 30, 6 incompletos\.$/)).toBeInTheDocument();
+    expect(await screen.findByText(/Apuntaste 22 días de 30, 6 incompletos\. En ellos falta algo por apuntar, así que la media se queda corta\.$/)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Media al día" })).toHaveTextContent("Energía1.895 kcalObjetivo: 2.159 kcal");
     expect(screen.getByRole("region", { name: "Cerca de tus objetivos" })).toHaveTextContent("Solo cuentan los días completos.");
     await user.click(button("3 meses"));

@@ -3,4 +3,4 @@
 /**
  * Who gives the values.
  */
-export type FoodOriginKind = "included" | "own" | "imported";
+export type FoodOriginKind = "included" | "own" | "file";

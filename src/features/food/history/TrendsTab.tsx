@@ -46,6 +46,7 @@ function Trends({ t }: { t: FoodTrends }) {
       <p className="lead">
         Del {shortDate(t.from)} al {shortDate(t.to)}. Apuntaste {countText(t.days_logged, "día", "días")} de {t.days}
         {t.days_incomplete > 0 && `, ${t.days_incomplete === 1 ? "1 incompleto" : `${t.days_incomplete} incompletos`}`}.
+        {t.days_incomplete > 0 && " En ellos falta algo por apuntar, así que la media se queda corta."}
       </p>
       <section aria-label="Media al día">
         <h2>Media de {t.days_logged === 1 ? "ese día" : `esos ${t.days_logged} días`}</h2>
@@ -78,7 +79,7 @@ function Trends({ t }: { t: FoodTrends }) {
       {t.near.length > 0 && (
         <section aria-label="Cerca de tus objetivos">
           <h2>Cerca de tus objetivos</h2>
-          <p className="muted">Cerca es a menos de un {roundText(t.tolerance_pct)} %. Solo cuentan los días completos.</p>
+          <p className="muted">Cerca es a un {roundText(t.tolerance_pct)} % o menos. Solo cuentan los días completos.</p>
           <table className="bars-table">
             <thead>
               <tr>

@@ -884,6 +884,19 @@ mod tests {
             text: text.into(),
         };
         s.add_food_note(note("Comí fuera")).unwrap();
+        let of_day = |s: &AppState| logs(s, TUESDAY)[0].intake_id.unwrap() as u32;
+        // The note of a record goes on with its correction.
+        s.add_food_note(FoodNoteInput {
+            log_id: Some(of_day(&s)),
+            date: None,
+            text: "Con pan".into(),
+        })
+        .unwrap();
+        s.correct_food_log(of_day(&s), change(None), day(TUESDAY))
+            .unwrap();
+        let kept = &s.get_food_day_detail(TUESDAY).unwrap().eaten[0].notes;
+        assert_eq!(kept.len(), 1);
+        assert_eq!(kept[0].text, "Con pan");
         assert!(s.add_food_note(note(" ")).is_err());
     }
 }

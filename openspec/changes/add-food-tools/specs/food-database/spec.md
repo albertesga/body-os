@@ -36,8 +36,13 @@ pedir sus alérgenos antes de usarlo.
 
 ### Requirement: Corregir un alimento
 SHALL poder corregirse cualquier alimento. La corrección SHALL usarse desde entonces en los platos y registros nuevos; el
-original, lo ya comido y las recetas incluidas MUST NOT cambiar.
+original, lo ya comido y las recetas incluidas MUST NOT cambiar. Lo que se dijo del original (si gusta, precio, si está
+en casa) SHALL valer para la corregida, y una exclusión o alergia al original MUST seguir bloqueándola.
 
 #### Scenario: Corregir un dato
 - **WHEN** corrige la proteína de un yogur que comió ayer
 - **THEN** los platos nuevos usan el dato corregido y ayer sigue igual
+
+#### Scenario: Corregir algo que no come
+- **WHEN** corrige el salmón, que tiene excluido por salud
+- **THEN** el salmón corregido sigue bloqueado

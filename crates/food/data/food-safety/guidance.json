@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-10",
+  "version": "2026-12-25",
   "note": "Fichas de conservación verificadas a mano en las fuentes oficiales citadas. Solo se incluyen plazos que la fuente da para esa categoría de alimento. Tiempos de congelador: calidad, no seguridad (según la fuente).",
   "sources": [
     {
@@ -17,6 +17,13 @@
       "retrievedOn": "2026-12-10"
     },
     {
+      "id": "usda-fsis-leftovers",
+      "name": "Leftovers and Food Safety",
+      "publisher": "USDA Food Safety and Inspection Service",
+      "url": "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/leftovers-and-food-safety",
+      "retrievedOn": "2026-12-25"
+    },
+    {
       "id": "aesan-bacillus-cereus-2026",
       "name": "Intoxicación y toxiinfección por Bacillus cereus (14/01/2026)",
       "publisher": "Agencia Española de Seguridad Alimentaria y Nutrición (AESAN)",
@@ -30,6 +37,7 @@
     "sourceIds": ["foodsafety-gov-cold-storage", "usda-fsis-steps"]
   },
   "general": [
+    { "text": "Las sobras cocinadas, en general: 3–4 días en la nevera o 3–4 meses en el congelador (calidad).", "sourceId": "usda-fsis-leftovers" },
     { "text": "Refrigera los alimentos perecederos en 2 horas como máximo (1 hora si hace más de 32 °C / 90 °F).", "sourceId": "usda-fsis-steps" },
     { "text": "Para enfriar rápido, reparte la comida en recipientes poco profundos y llévala de inmediato a la nevera o el congelador.", "sourceId": "usda-fsis-steps" },
     { "text": "Recalienta las sobras hasta 74 °C (165 °F).", "sourceId": "usda-fsis-steps" },
@@ -78,12 +86,12 @@
     },
     {
       "id": "cooked-no-specific",
-      "titleEs": "Otros alimentos cocinados (legumbres, verduras, patata, pescado, salsas…)",
-      "categories": ["legumes", "vegetables", "potatoes_tubers", "fish_seafood", "sauces_condiments", "plant_proteins"],
-      "fridge": null,
-      "freezer": null,
+      "titleEs": "Otros alimentos cocinados (legumbres, verduras, patata, pescado…)",
+      "categories": ["legumes", "vegetables", "potatoes_tubers", "fish_seafood", "plant_proteins"],
+      "fridge": "3–4 días, la regla general de las sobras",
+      "freezer": "3–4 meses (calidad)",
       "handling": [],
-      "sourceId": "foodsafety-gov-cold-storage"
+      "sourceId": "usda-fsis-leftovers"
     }
   ]
 }

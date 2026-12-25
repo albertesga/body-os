@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use body_os_food::db::recipe_week_repo::meal_type_of;
-use body_os_food::db::{generator_repo, meals_repo, planner_repo, preferences_repo};
+use body_os_food::db::{generator_repo, meals_repo, planner_repo, preferences_repo, shopping_repo};
 use body_os_food::domain::builder::targets::{actual, DeviationStatus};
 use body_os_food::domain::builder::{MealDraft, MealTarget, TargetMetric, TargetPriority};
 use body_os_food::domain::engine::quantity::{QuantityInput, QuantityUnit};
@@ -198,6 +198,8 @@ pub struct ProposedDish {
 #[ts(export, export_to = "food/")]
 pub struct DishProposals {
     pub dishes: Vec<ProposedDish>,
+    /// Of the costs and of the limit.
+    pub currency: String,
     /// Why there is none, or what could not be taken into account.
     pub reasons: Vec<String>,
 }
@@ -638,7 +640,7 @@ impl AppState {
     pub fn propose_dishes(&self, wish: &DishWish) -> Result<DishProposals, AppError> {
         self.require_food()?;
         let _busy = Busy::take()?;
-        let (mut request, candidates) = self.food(|c| {
+        let (mut request, candidates, currency) = self.food(|c| {
             let slot = wish.slot as usize;
             let meal = meal_type_of(c, slot)?;
             let request = GenerationRequest {
@@ -676,7 +678,7 @@ impl AppState {
                 ));
             }
             let candidates = generator_repo::dish_candidates(c, meal, &wish.food_ids, wish.round)?;
-            Ok((request, candidates))
+            Ok((request, candidates, shopping_repo::currency(c)?))
         })?;
         // A food they asked for and cannot have: it is said, not left out in silence.
         if let Some(c) = candidates
@@ -686,6 +688,7 @@ impl AppState {
             let why = c.verdict.blocks.first().map_or("", |b| b.message.as_str());
             return Ok(DishProposals {
                 dishes: vec![],
+                currency,
                 reasons: vec![format!("{}: {why}.", c.food.name)],
             });
         }
@@ -739,7 +742,26 @@ impl AppState {
             if dishes.is_empty() && reasons.is_empty() {
                 reasons.push("Ningún plato cumple lo que pides.".into());
             }
-            Ok(DishProposals { dishes, reasons })
+            // Some food without the figure: what is known fits, and the total may not.
+            if wish.max_minutes.is_some()
+                && !no_minutes
+                && dishes.iter().any(|d| d.minutes.is_none())
+            {
+                reasons.push(
+                    "Algún alimento no tiene minutos escritos: ese plato puede pasarse del límite."
+                        .into(),
+                );
+            }
+            if wish.max_cost.is_some() && !no_prices && dishes.iter().any(|d| d.cost.is_none()) {
+                reasons.push(
+                    "Algún alimento no tiene precio: ese plato puede pasarse del gasto.".into(),
+                );
+            }
+            Ok(DishProposals {
+                dishes,
+                currency,
+                reasons,
+            })
         })
     }
 }
@@ -774,8 +796,9 @@ pub fn food_propose_dishes(
 mod tests {
     use body_os_food::domain::foods::Allergen;
 
-    use super::super::testing::{allergic_to, dish_of, food_id, ready};
+    use super::super::testing::{allergic_to, dish_of, food_id, ready, MONDAY};
     use super::*;
+    use body_os_food::domain::shopping::cost::PricePer;
 
     /// They share the flag of one calculation at a time.
     static ONE: std::sync::Mutex<()> = std::sync::Mutex::new(());
@@ -920,10 +943,13 @@ mod tests {
         let again = s.propose_dishes(&w).unwrap();
         assert!(!again.dishes.is_empty());
         assert!(again.dishes.iter().all(|d| !names.contains(&d.name)));
-        eprintln!(
-            "{names:?} {:?}",
-            again.dishes.iter().map(|d| &d.name).collect::<Vec<_>>()
-        );
+        // With the price of one food only, the limit is not said to be met.
+        s.add_food_price(&chickpeas, 3.0, PricePer::Kg, None, MONDAY)
+            .unwrap();
+        w.max_cost = Some(5.0);
+        let r = s.propose_dishes(&w).unwrap();
+        assert!(r.dishes.iter().all(|d| d.cost.is_none()));
+        assert!(r.reasons.iter().any(|x| x.contains("no tiene precio")));
         assert!(s.list_dishes().unwrap().is_empty());
     }
 

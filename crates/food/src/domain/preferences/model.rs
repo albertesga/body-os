@@ -216,6 +216,9 @@ pub struct FoodFacts {
     /// Otros conceptos que lleva o de los que procede (`recipes::RecipeIngredientDef`).
     #[serde(default)]
     pub related: Vec<String>,
+    /// Registros a los que corrige: lo que se dijo de ellos vale también para este.
+    #[serde(default)]
+    pub corrects: Vec<String>,
     pub category: Option<String>,
     pub food_group_id: Option<String>,
     pub brand: Option<String>,
@@ -229,7 +232,9 @@ pub struct FoodFacts {
 
 impl FoodFacts {
     fn is(&self, id: &str) -> bool {
-        self.id == id || self.concept_id.as_deref() == Some(id)
+        self.id == id
+            || self.concept_id.as_deref() == Some(id)
+            || self.corrects.iter().any(|c| c == id)
     }
 
     /// Es ese alimento, lo lleva o procede de él. Para restricciones de salud o religiosas.
@@ -557,6 +562,7 @@ pub(crate) mod tests {
             name: id.into(),
             concept_id: None,
             related: vec![],
+            corrects: vec![],
             category: None,
             food_group_id: None,
             brand: None,
@@ -728,6 +734,8 @@ pub(crate) mod tests {
         c.exclusions.push(rule);
         let f = facts("coffee", Some(Origin::Plant), &[]);
         assert!(!evaluate(&f, &c).allowed);
+        c.today = "2026-12-20".into();
+        assert!(!evaluate(&f, &c).allowed, "el último día cuenta");
         c.today = "2026-12-21".into();
         assert!(evaluate(&f, &c).allowed);
     }

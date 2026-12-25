@@ -769,7 +769,9 @@ pub fn correct_intake(conn: &mut Connection, id: i64, input: LogInput) -> AppRes
         return Err(AppError::validation("id", "El registro ya está anulado."));
     }
     // Un alimento suelto al que se añade otro pasa a ser una comida libre; no cambia de origen.
-    let grown = input.source == IntakeSource::Built && ex.source == IntakeSource::Food.as_str();
+    let grown = input.source == IntakeSource::Built
+        && ex.source == IntakeSource::Food.as_str()
+        && input.items.as_ref().is_some_and(|i| i.len() > 1);
     if input.source.as_str() != ex.source && !grown {
         return Err(AppError::validation(
             "source",
@@ -786,6 +788,12 @@ pub fn correct_intake(conn: &mut Connection, id: i64, input: LogInput) -> AppRes
     let tx = conn.transaction()?;
     void_in(&tx, id, ex.meal_log_id, Some("Corregido"))?;
     let (new_id, _) = insert(&tx, &p, Some(id))?;
+    // Lo que se anotó en el registro sigue siendo de esa comida.
+    tx.execute(
+        "INSERT INTO intake_note (entry_id, date, text, created_at)
+         SELECT ?1, NULL, text, created_at FROM intake_note WHERE entry_id = ?2 ORDER BY id",
+        [new_id, id],
+    )?;
     tx.commit()?;
     Ok(new_id)
 }

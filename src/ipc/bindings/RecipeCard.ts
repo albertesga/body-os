@@ -11,4 +11,8 @@ energy_kcal: number | null, protein_g: number | null,
 /**
  * File in `/recipe-photos/`.
  */
-photo: string | null, has_video: boolean, ingredients: Array<string>, preference: RecipePreference | null, suitability: RecipeSuitability, };
+photo: string | null, has_video: boolean, ingredients: Array<string>, preference: RecipePreference | null, 
+/**
+ * 1 when it has something they like, -1 when it has something they do not, 0 otherwise.
+ */
+taste: number, suitability: RecipeSuitability, };

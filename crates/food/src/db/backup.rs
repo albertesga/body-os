@@ -183,7 +183,9 @@ fn replace(from: &Connection, live: &mut Connection) -> AppResult<()> {
         other => return Err(disk(format!("{other:?}"))),
     }
     // El modo de la base viene dentro de ella.
-    configure(live)
+    configure(live)?;
+    // Lo que había no se queda en el diario de la base.
+    Ok(live.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?)
 }
 
 /// Cambia la base viva por la de la copia. Antes guarda en `before` lo que hay.

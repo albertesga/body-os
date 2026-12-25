@@ -2,6 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
+use time::format_description::well_known::Rfc3339;
+use time::{Duration, OffsetDateTime};
+
 /// Why the copy was made.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Reason {
@@ -68,16 +71,28 @@ pub(crate) fn next(
     extension: &str,
 ) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
-    let stamp: String = now
-        .chars()
-        .take(19)
-        .filter(|c| c.is_ascii_digit() || *c == 'T')
-        .collect();
+    let mut at = OffsetDateTime::parse(now, &Rfc3339).map_err(std::io::Error::other)?;
     let why = match reason {
         Reason::Restore => "restore",
         Reason::Delete => "delete",
     };
-    Ok(dir.join(format!("before-{why}-{stamp}Z.{extension}")))
+    // Two in the same second, or a clock that went back: the copy that was there is kept.
+    loop {
+        let stamp = format!(
+            "{:04}{:02}{:02}T{:02}{:02}{:02}Z",
+            at.year(),
+            u8::from(at.month()),
+            at.day(),
+            at.hour(),
+            at.minute(),
+            at.second()
+        );
+        let path = dir.join(format!("before-{why}-{stamp}.{extension}"));
+        if !path.try_exists()? {
+            return Ok(path);
+        }
+        at += Duration::SECOND;
+    }
 }
 
 #[cfg(test)]
@@ -107,5 +122,10 @@ mod tests {
         assert_eq!(all[0].reason, Reason::Delete);
         assert_eq!(all[0].created_at, "2026-12-25T01:02:03Z");
         assert_eq!(all[1].name, "before-restore-20261224T115255Z.x");
+        let again = next(&folder, Reason::Restore, "2026-12-24T11:52:55Z", "x").unwrap();
+        assert_eq!(
+            again.file_name().unwrap(),
+            "before-restore-20261224T115256Z.x"
+        );
     }
 }

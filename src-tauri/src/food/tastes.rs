@@ -601,12 +601,15 @@ mod tests {
             .unwrap();
         assert_eq!(t.tastes.len(), 1);
         assert_eq!(t.tastes[0].name, "Coliflor cocida");
-        // It does not rule anything out.
+        // It does not rule anything out, but it is lower in the gallery.
         let mut with = 0;
         for r in s.list_recipes().unwrap() {
             if r.ingredients.iter().any(|i| i == "Coliflor cocida") {
                 with += 1;
                 assert_ne!(r.suitability, super::super::RecipeSuitability::Blocked);
+                assert_eq!(r.taste, -1);
+            } else {
+                assert_eq!(r.taste, 0);
             }
         }
         assert!(with > 0);

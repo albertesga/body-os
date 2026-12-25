@@ -6,6 +6,10 @@ export type FoodCost = {
  */
 value: number | null, currency: string | null, 
 /**
- * Ingredients with a cost and all of them: with fewer, the total is partial.
+ * Uses with a cost and all of them: with fewer, the total is partial.
  */
-priced: number, total: number, mixed_currency: boolean, };
+priced: number, total: number, 
+/**
+ * Foods without a price that applies, each one once.
+ */
+missing: number, mixed_currency: boolean, };

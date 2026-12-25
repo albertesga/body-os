@@ -224,6 +224,7 @@ mod tests {
         let d = s.get_shopping_item(line.id).unwrap();
         assert!(d.home_unknown && d.home_amount.is_none());
         assert_eq!(d.to_buy, Some(20.0));
+        assert!(line.home_unknown && !line.at_home);
         assert!(s.remove_pantry(&oil, true).unwrap().items.is_empty());
         assert!(s.remove_pantry(&oil, true).is_err());
     }
@@ -292,6 +293,10 @@ mod tests {
         };
         assert_eq!(line(&oats).home_amount, Some(100.0));
         assert_eq!(line(&oats).quantity, Some(300.0));
+        // What the user fixes is bought as written.
+        let fixed = s.fix_shopping_item(line(&oats).id, Some(1000.0)).unwrap();
+        assert_eq!((fixed.to_buy, fixed.planned), (Some(1000.0), Some(400.0)));
+        s.fix_shopping_item(line(&oats).id, None).unwrap();
         for i in &list.items {
             s.set_shopping_item(i.id, Some(true), None).unwrap();
         }

@@ -2,7 +2,7 @@
 
 ### Requirement: Objetivos completos
 Además de energía y proteína, SHALL poder fijarse hidratos, grasa, fibra, verdura, fruta y micronutrientes concretos.
-Todos SHALL ser opcionales. MUST decir de dónde sale cada valor de referencia, y no proponer cantidades de
+Todos SHALL ser opcionales, y solo hidratos y grasa vienen calculados con la energía. MUST decir de dónde sale cada valor de referencia, y no proponer cantidades de
 micronutrientes. Un cambio SHALL valer desde hoy, sin alterar los días anteriores.
 
 #### Scenario: Solo fibra

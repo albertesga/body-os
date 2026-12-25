@@ -15,7 +15,7 @@ contarlo como cero, ni sumar monedas distintas.
 
 #### Scenario: Falta un precio
 - **WHEN** 2 de 10 alimentos de la semana no tienen precio
-- **THEN** el total aparece como parcial, con "faltan 2 precios"
+- **THEN** el total aparece como parcial, con "faltan 2 precios", aunque salgan en más de una comida
 
 #### Scenario: Ningún precio
 - **WHEN** no ha escrito ninguno

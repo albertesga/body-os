@@ -446,22 +446,26 @@ fn target_of(
 ) -> AppResult<DailyTargets> {
     let p = preview_target(profile, goals, Some(energy_kcal), Some(protein_g))?;
     // Con la misma energía y proteína no se pierde lo que el usuario haya fijado a su gusto en lo demás.
-    // Si cambian, hidratos y grasa se vuelven a repartir; fibra, verdura y fruta no dependen de ellas.
+    // Si cambian, hidratos y grasa se vuelven a repartir, salvo el que haya dejado en blanco; fibra,
+    // verdura y fruta no dependen de ellas y no vienen puestas.
     let current = repo::current_targets(conn)?.map(|t| t.targets);
     let same = current.as_ref().filter(|c| {
         c.values.energy_kcal == Some(energy_kcal) && c.values.protein_g == Some(protein_g)
     });
+    let share = |new: f64, of: fn(&NutrientValues) -> Option<f64>| match (&current, same) {
+        (None, _) => Some(new),
+        (Some(c), Some(_)) => of(&c.values),
+        (Some(c), None) => of(&c.values).map(|_| new),
+    };
     let as_proposed = energy_kcal == p.suggested_kcal && protein_g == p.suggested_protein_g;
     let m = &p.macros;
     DailyTargets {
         values: NutrientValues {
             energy_kcal: Some(m.energy_kcal),
             protein_g: Some(m.protein_g),
-            carbs_g: same.map_or(Some(m.carbs_g), |c| c.values.carbs_g),
-            fat_g: same.map_or(Some(m.fat_g), |c| c.values.fat_g),
-            fiber_g: current
-                .as_ref()
-                .map_or(Some(m.fiber_g), |c| c.values.fiber_g),
+            carbs_g: share(m.carbs_g, |v| v.carbs_g),
+            fat_g: share(m.fat_g, |v| v.fat_g),
+            fiber_g: current.as_ref().and_then(|c| c.values.fiber_g),
             vegetables_g: current.as_ref().and_then(|c| c.values.vegetables_g),
             fruit_g: current.as_ref().and_then(|c| c.values.fruit_g),
         },

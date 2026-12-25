@@ -5,7 +5,7 @@ use body_os_food::db::foods_repo::{self, CustomFoodInput, FoodDetail, NutrientIn
 use body_os_food::db::preferences_repo::{
     self as prefs, ListFilter, PreferenceFoodView, PreferenceSearch, RestrictionReview,
 };
-use body_os_food::db::shopping_repo;
+use body_os_food::db::shopping_repo::{self, PriceInput};
 use body_os_food::domain::composition::label::{energy_from_macros, energy_mismatch, LabelMacros};
 use body_os_food::domain::composition::text::{normalize, tokens};
 use body_os_food::domain::composition::{Basis, FoodKind, Portion, PreparationState, ValueStatus};
@@ -44,7 +44,7 @@ pub enum FoodOriginKind {
     /// Written or corrected by the user.
     Own,
     /// From a file the user imported.
-    Imported,
+    File,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
@@ -77,7 +77,7 @@ impl FoodHit {
             } else if f.source_id.starts_with("usda-") {
                 FoodOriginKind::Included
             } else {
-                FoodOriginKind::Imported
+                FoodOriginKind::File
             },
             blocked: v.verdict.blocks.first().map(|b| b.message.clone()),
             needs_review: only_unconfirmed(&v.verdict),
@@ -206,9 +206,14 @@ pub(super) fn sheet(conn: &Connection, id: &str) -> EngineResult<FoodSheet> {
         body_os_food::domain::shopping::PantryStock::Quantity(q) => Some(q),
         _ => None,
     };
+    // A correction is still of the kind of the food it corrects.
+    let mut group = d.summary.food_group;
+    if let (None, Some(o)) = (&group, &d.derived_from) {
+        group = foods_repo::get_food(conn, &o.id)?.summary.food_group;
+    }
     Ok(FoodSheet {
         food: hit(conn, id)?,
-        group: d.summary.food_group,
+        group,
         source_name: d.source.name,
         source_url: d.source.homepage,
         license: d.source.license,
@@ -380,7 +385,8 @@ fn custom(input: OwnFoodInput, original: Option<&FoodDetail>) -> CustomFoodInput
     }
 }
 
-/// Moves to a corrected food what the user had said about the original one.
+/// Moves to a corrected food what the user had said about the original one. What they do not eat
+/// needs no copy: it is looked up through the food it corrects.
 fn carry(c: &mut Connection, from: &str, to: &str) -> EngineResult<()> {
     let ctx = prefs::load_context(c)?;
     let level = prefs::verdict(c, &ctx, from)?.level;
@@ -400,6 +406,22 @@ fn carry(c: &mut Connection, from: &str, to: &str) -> EngineResult<()> {
             }],
         )?;
         prefs::remove_pantry(c, &[from.to_string()])?;
+    }
+    if let Some(p) = shopping_repo::list_prices(c, Some(from))?
+        .into_iter()
+        .next()
+    {
+        shopping_repo::add_price(
+            c,
+            PriceInput {
+                food_id: to.into(),
+                price: p.price,
+                per: p.per,
+                currency: Some(p.currency),
+                source_note: p.source_note,
+                recorded_on: Some(p.recorded_on),
+            },
+        )?;
     }
     Ok(())
 }
@@ -623,8 +645,9 @@ pub fn food_confirm_allergens(
 
 #[cfg(test)]
 mod tests {
-    use super::super::testing::{allergic_to, ready};
+    use super::super::testing::{allergic_to, day, eating_foods, food_id, ready, MONDAY};
     use super::*;
+    use body_os_food::domain::shopping::cost::PricePer;
 
     fn search(s: &AppState, text: &str, filter: Option<FoodFilter>) -> Vec<FoodHit> {
         s.search_foods(FoodSearch {
@@ -757,7 +780,13 @@ mod tests {
             },
         )
         .unwrap();
+        s.add_food_price(&old.id, 2.5, PricePer::Kg, Some("Mercado".into()), MONDAY)
+            .unwrap();
         let before = s.get_food_sheet(&old.id).unwrap();
+        s.log_food(eating_foods(&[(&old.id, 125.0)]), day(MONDAY))
+            .unwrap();
+        let eaten = || s.get_food_day_detail(MONDAY).unwrap().amounts;
+        let yesterday = eaten();
         let mut input = label("Yogur corregido", &[("protein", 9.9)]);
         input.state = old.state;
         let new = s.save_own_food(input, Some(&old.id)).unwrap();
@@ -767,6 +796,9 @@ mod tests {
         assert_eq!(new.food.level, PreferenceLevel::Like);
         assert_eq!(new.prep_minutes, Some(2));
         assert_eq!(new.corrects.as_ref().unwrap().id, old.id);
+        assert_eq!(new.price, before.price);
+        assert_eq!(eaten(), yesterday, "what was eaten stays as it was");
+        assert_eq!(new.group, before.group);
         let after = s.get_food_sheet(&old.id).unwrap();
         assert_eq!(after.nutrients, before.nutrients);
         assert_eq!(after.corrected_by.unwrap().id, new.food.id);
@@ -774,6 +806,45 @@ mod tests {
         assert!(found.iter().all(|f| f.id != old.id));
         assert!(found.iter().any(|f| f.id == new.food.id));
         assert!(s.save_own_food(label("Otra", &[]), Some(&old.id)).is_err());
+    }
+
+    /// What they do not eat is said of a food, not of one of its versions.
+    #[test]
+    fn a_correction_or_a_copy_does_not_escape_what_they_do_not_eat() {
+        use super::super::tastes::NewExclusion;
+        use body_os_food::domain::preferences::{ExclusionKind, ExclusionScope};
+        let s = ready();
+        let salmon = food_id(&s, "salmon-cooked");
+        let rule = |kind, value: &str| NewExclusion {
+            kind,
+            scope: ExclusionScope::Food,
+            values: vec![value.into()],
+            note: None,
+            ends_on: None,
+        };
+        let day = body_os_domain::civil_date::CivilDate::parse_field(MONDAY, "today").unwrap();
+        s.add_food_exclusions(rule(ExclusionKind::Personal, &salmon), day)
+            .unwrap();
+        let state = s.get_food_sheet(&salmon).unwrap().food.state;
+        let version = |name: &str, protein: f64| {
+            let mut x = label(name, &[("protein", protein)]);
+            x.state = state;
+            x
+        };
+        let one = s
+            .save_own_food(version("Salmón mío", 21.0), Some(&salmon))
+            .unwrap();
+        assert!(one.food.blocked.is_some());
+        let two = s
+            .save_own_food(version("Salmón de verdad", 22.0), Some(&one.food.id))
+            .unwrap();
+        assert!(two.food.blocked.is_some(), "the correction of a correction");
+        // A medical one reaches also what comes from that food.
+        let oats = food_id(&s, "rolled-oats");
+        s.add_food_exclusions(rule(ExclusionKind::Medical, &oats), day)
+            .unwrap();
+        let copy = s.duplicate_food(&oats).unwrap();
+        assert!(copy.food.blocked.is_some());
     }
 
     #[test]

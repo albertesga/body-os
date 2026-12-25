@@ -13,13 +13,13 @@ import type { DishProposal } from "./bindings/food/DishProposal";
 import type { DishProposals } from "./bindings/food/DishProposals";
 import type { DishWish } from "./bindings/food/DishWish";
 import type { ExtraTarget } from "./bindings/food/ExtraTarget";
+import type { FoodAdded } from "./bindings/food/FoodAdded";
 import type { FoodBackupChoice } from "./bindings/food/FoodBackupChoice";
 import type { FoodDataFiles } from "./bindings/food/FoodDataFiles";
 import type { FoodDayDetail } from "./bindings/food/FoodDayDetail";
 import type { FoodExport } from "./bindings/food/FoodExport";
 import type { FoodGroup } from "./bindings/food/FoodGroup";
 import type { FoodImportChoice } from "./bindings/food/FoodImportChoice";
-import type { FoodImported } from "./bindings/food/FoodImported";
 import type { FoodLogDraft } from "./bindings/food/FoodLogDraft";
 import type { FoodLogInput } from "./bindings/food/FoodLogInput";
 import type { FoodNoteInput } from "./bindings/food/FoodNoteInput";
@@ -79,7 +79,7 @@ export const foodApi = {
   getDataFiles: () => invoke<FoodDataFiles>("food_get_data_files"),
   /** Reads a file and says what would come out of it. Nothing is saved. */
   pickImport: () => invoke<FoodImportChoice | null>("food_pick_import"),
-  commitImport: (choice: number, busyDays: string[], acceptLicense: boolean) => invoke<FoodImported>("food_commit_import", { choice, busyDays, acceptLicense }),
+  commitImport: (choice: number, busyDays: string[], acceptLicense: boolean) => invoke<FoodAdded>("food_commit_import", { choice, busyDays, acceptLicense }),
   /** Saves the data where the user says. Returns the name of the file, or `null` if they cancel. */
   exportData: (data: FoodExport) => invoke<string | null>("food_export_data", { export: data }),
   createBackup: () => invoke<string | null>("food_create_backup"),

@@ -3,6 +3,10 @@ import type { FoodMetric } from "./FoodMetric";
 
 export type EnergyPart = { metric: FoodMetric, grams: number | null, energy_kcal: number | null, 
 /**
+ * Some food has no value: it is at least this.
+ */
+partial: boolean, 
+/**
  * `null` when one of the three is not known whole.
  */
 pct: number | null, };

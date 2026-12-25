@@ -24,6 +24,10 @@ own: boolean,
  */
 home_amount: number | null, 
 /**
- * The user fixed the amount.
+ * It is at home without saying how much, or it cannot be compared: nothing is taken off.
+ */
+home_unknown: boolean, 
+/**
+ * The user fixed the amount: it is bought as written, whatever there is at home.
  */
 fixed: boolean, };

@@ -3,6 +3,10 @@ import type { ProposedDish } from "./ProposedDish";
 
 export type DishProposals = { dishes: Array<ProposedDish>, 
 /**
+ * Of the costs and of the limit.
+ */
+currency: string, 
+/**
  * Why there is none, or what could not be taken into account.
  */
 reasons: Array<string>, };

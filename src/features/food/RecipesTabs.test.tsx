@@ -160,7 +160,7 @@ describe("Mis platos", () => {
   });
 
   it("says why there is none, without loosening what was asked", async () => {
-    const { user } = await setup("Mis platos", { food_propose_dishes: () => ({ dishes: [], reasons: ["Ninguno baja de 5 minutos."] }) });
+    const { user } = await setup("Mis platos", { food_propose_dishes: () => ({ dishes: [], currency: "€", reasons: ["Ninguno baja de 5 minutos."] }) });
     await user.click(await screen.findByRole("button", { name: "Proponme un plato" }));
     await user.click(button("Ver propuestas"));
     expect(await screen.findByRole("region", { name: "Propuestas" })).toHaveTextContent("Ningún plato cumple todoNinguno baja de 5 minutos.");
@@ -246,15 +246,27 @@ describe("Cocinar para varios días", () => {
     expect(lastArgs(backend, "food_finish_prepared")).toEqual({ id: 1, end: "thrown_away" });
   });
 
-  it("says that the source gives no days, and only opens it when pressed", async () => {
+  it("says the days of the source or that it gives none, and only opens it when pressed", async () => {
     const { user, backend } = await setup("Cocinar para varios días");
     const what = await screen.findByRole("region", { name: "Qué cocinar" });
     const beans = within(what).getByText(/^Hervir alubias rojas$/).closest("li")!;
-    expect(beans).toHaveTextContent("Nevera: la fuente no da un número de días");
+    expect(beans).toHaveTextContent("Nevera: 3–4 días, la regla general de las sobras. Congelador: 3–4 meses (calidad).");
+    const rice = within(what).getByText(/arroz integral$/).closest("li")!;
+    expect(rice).toHaveTextContent("Nevera: la fuente no da un número de días");
+    // Honey is not a leftover: nothing is said of it.
+    const honey = within(what).getByText(/miel$/).closest("li")!;
+    expect(honey).not.toHaveTextContent("Nevera");
     expect(backend.callsTo("food_open_keeping_source")).toHaveLength(0);
     await user.click(within(beans).getByText("Para 1 comida"));
     await user.click(beans.querySelector<HTMLButtonElement>(".keeping .link-text")!);
     expect(backend.callsTo("food_open_keeping_source")).toHaveLength(1);
+  });
+
+  it("says who gives the temperatures, and not to taste the food", async () => {
+    await setup("Cocinar para varios días");
+    const fold = (await screen.findByText("Enfriar, guardar y recalentar")).closest("details")!;
+    expect(fold).toHaveTextContent(/Nevera a 4 °C.*FoodSafety\.gov/);
+    expect(fold).toHaveTextContent("No pruebes la comida para saber si está bien");
   });
 
   it("without pending meals sends to the week", async () => {

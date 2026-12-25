@@ -87,6 +87,8 @@ pub struct KeepingGuide {
     pub rules: Vec<KeepingRule>,
     pub fridge: String,
     pub freezer: String,
+    /// Sources of the temperatures.
+    pub conditions_from: Vec<String>,
     pub sources: Vec<KeepingSource>,
 }
 
@@ -328,6 +330,7 @@ fn keeping_guide() -> KeepingGuide {
             .collect(),
         fridge: g.conditions.fridge.clone(),
         freezer: g.conditions.freezer.clone(),
+        conditions_from: g.conditions.source_ids.clone(),
         sources: g.sources.iter().map(KeepingSource::from).collect(),
     }
 }

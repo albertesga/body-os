@@ -4,7 +4,7 @@
 use body_os_food::db::meals_repo::{self, MealDetail, SaveMealInput, MAX_TAGS};
 use body_os_food::db::preferences_repo::EventInput;
 use body_os_food::db::{
-    calc_repo, dishes_repo as repo, preferences_repo, recipes_repo, shopping_repo,
+    calc_repo, dishes_repo as repo, foods_repo, preferences_repo, recipes_repo, shopping_repo,
 };
 use body_os_food::domain::builder::MealDraft;
 use body_os_food::domain::composition::{Portion, PreparationState};
@@ -290,7 +290,11 @@ fn get(conn: &Connection, id: u32) -> EngineResult<Dish> {
 fn adapt(conn: &Connection, recipe_id: &str) -> EngineResult<Dish> {
     let c = catalog()?;
     let r = c.recipe(recipe_id)?;
-    let draft = recipes_repo::builder_draft(conn, recipe_id, &[])?;
+    let mut draft = recipes_repo::builder_draft(conn, recipe_id, &[])?;
+    // The recipe keeps the data of its sources; the dish of the user, what they have corrected.
+    for i in &mut draft.ingredients {
+        i.food_id = foods_repo::current(conn, &i.food_id)?;
+    }
     Ok(Dish {
         id: None,
         name: r.name.clone(),

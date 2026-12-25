@@ -36,8 +36,8 @@ const HIDDEN: Extra[] = [
   { id: "blocked", label: "No encajan contigo", is: (r) => r.suitability === "blocked" },
 ];
 
-/** Favourites first, then the ones with a photo; the rest as they come. */
-const rank = (r: RecipeCard) => (r.preference === "favorite" ? 0 : r.photo ? 1 : 2);
+/** Favourites first, then by the tastes of the user and, among equals, the ones with a photo. */
+const rank = (r: RecipeCard) => (r.preference === "favorite" ? 0 : 2 * (2 - r.taste) + (r.photo ? 0 : 1));
 
 type Tab = "recipes" | "dishes" | "foods" | "prep";
 const TABS: { id: Tab; label: string }[] = [
@@ -133,7 +133,7 @@ function Gallery(props: Props & { onAdapt: (recipeId: string) => void }) {
   const [withHand, setWithHand] = useState(false);
   const picking = useAct();
   const onHand = chosenHand ?? hand.data;
-  const uses = useMemo(() => new Map(onHand?.recipes.map((r, i) => [r.id, { ...r, place: i }])), [onHand]);
+  const uses = useMemo(() => new Map(onHand?.recipes.map((r) => [r.id, r])), [onHand]);
   const sorting = withHand && uses.size > 0;
 
   const all = useMemo(() => [...(data ?? [])].sort((a, b) => rank(a) - rank(b)), [data]);
@@ -149,7 +149,12 @@ function Gallery(props: Props & { onAdapt: (recipeId: string) => void }) {
       (hidden || !HIDDEN.some((x) => x.is(r))) &&
       (!wanted || plain(r.name).includes(wanted) || r.ingredients.some((i) => plain(i).includes(wanted))),
   );
-  const list = sorting ? [...matching].sort((a, b) => uses.get(a.id)!.place - uses.get(b.id)!.place) : matching;
+  /** What uses the most and needs the least goes first; among equals, the usual order. */
+  const byUse = (a: RecipeCard, b: RecipeCard) => {
+    const [x, y] = [uses.get(a.id)!, uses.get(b.id)!];
+    return y.uses.length - x.uses.length || x.missing.length - y.missing.length;
+  };
+  const list = sorting ? [...matching].sort(byUse) : matching;
   /** With the chosen ingredients, what each recipe uses of them and what is missing. */
   const note = (r: RecipeCard) => {
     const u = sorting ? uses.get(r.id) : undefined;

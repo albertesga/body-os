@@ -27,7 +27,8 @@ preparado SHALL verse en En casa hasta marcarlo como comido o tirado. La app MUS
 
 ### Requirement: Conservación con su fuente
 Los consejos de conservación SHALL salir solo de las fichas oficiales incluidas, con organismo, enlace y fecha de
-consulta. Si la fuente no da un plazo para ese alimento, MUST decirlo y MUST NOT dar uno genérico.
+consulta. Si solo aplica la regla general de las sobras, SHALL decir que es la general. Si la fuente no da un plazo para
+ese alimento, MUST decirlo y MUST NOT calcular uno.
 
 #### Scenario: Con plazo
 - **WHEN** guarda pollo cocinado

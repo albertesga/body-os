@@ -12,6 +12,10 @@ de uno crudo.
 - **WHEN** hay de sobra
 - **THEN** la línea aparece como "En casa" y no cuenta en lo pendiente
 
+#### Scenario: Sin cantidad
+- **WHEN** hay aceite en casa sin decir cuánto
+- **THEN** la línea lo dice y no resta nada
+
 ### Requirement: Detalle de una línea
 Al abrir una línea SHALL verse para qué comidas es y poder fijar otra cantidad, volver a la calculada, cambiar su sección y
 escribir su precio. Lo quitado SHALL poder recuperarse. Lo fijado MUST conservarse cuando cambian las comidas.

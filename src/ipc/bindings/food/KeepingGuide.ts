@@ -7,4 +7,8 @@ export type KeepingGuide = { sheets: Array<KeepingSheet>,
 /**
  * Cooling and reheating, for everything.
  */
-rules: Array<KeepingRule>, fridge: string, freezer: string, sources: Array<KeepingSource>, };
+rules: Array<KeepingRule>, fridge: string, freezer: string, 
+/**
+ * Sources of the temperatures.
+ */
+conditions_from: Array<string>, sources: Array<KeepingSource>, };

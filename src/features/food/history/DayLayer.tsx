@@ -19,7 +19,7 @@ import { differenceText, eatenText, plannedText } from "../dayAmount";
 import { kcalText, roundText } from "../labels";
 import { LogLayer, type LogStart } from "../log/LogLayer";
 import { loggedText } from "../log/MealLogLayer";
-import { fineText, listText, METRICS } from "../toolLabels";
+import { countText, fineText, listText, METRICS } from "../toolLabels";
 
 const GROUPS: Record<EatenGroup, string> = { vegetables: "Verdura", fruit: "Fruta", carbs: "Cereales, pan y tubérculos", legumes: "Legumbres", protein: "Alimentos con proteína", fats: "Aceites y grasas" };
 
@@ -103,10 +103,10 @@ function Detail(props: { day: FoodDayDetail; past: boolean; onCorrect: (id: numb
         {parts.length > 0 && (
           <p>
             De lo comido, la energía viene de:{" "}
-            {listText(parts.map((p) => `${METRICS[p.metric].label.toLowerCase()} ${kcalText(p.energy_kcal)}${p.pct === null ? "" : ` (${roundText(p.pct)} %)`}`))}.
+            {listText(parts.map((p) => `${METRICS[p.metric].label.toLowerCase()} ${p.partial ? "al menos " : ""}${kcalText(p.energy_kcal)}${p.pct === null ? "" : ` (${roundText(p.pct)} %)`}`))}.
           </p>
         )}
-        {d.groups.length > 0 && <p>Por grupos: {listText(d.groups.map((g) => `${GROUPS[g.group].toLowerCase()} ${roundText(g.grams)} g`))}.</p>}
+        {d.groups.length > 0 && <p>Por grupos: {listText(d.groups.map((g) => `${GROUPS[g.group].toLowerCase()} ${roundText(g.grams)} g`))}.{d.groups_without > 0 && ` Sin contar ${countText(d.groups_without, "alimento medido", "alimentos medidos")} en ml.`}</p>}
       </section>
       <section aria-label="Lo que has comido">
         <h2>Lo que has comido</h2>

@@ -14,7 +14,7 @@ serde_json = "1.0.157"
 thiserror = "2.0.21"
 ts-rs = "12.0.1"
 rusqlite = { version = "0.43.0", features = ["bundled", "hooks"] }
-time = { version = "0.3.55", features = ["formatting", "macros"] }
+time = { version = "0.3.55", features = ["formatting", "macros", "parsing"] }
 tempfile = "3.27.0"
 body-os-domain = { path = "crates/domain" }
 body-os-storage = { path = "crates/storage" }

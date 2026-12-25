@@ -114,6 +114,18 @@ describe("ShoppingScreen", () => {
     expect(screen.getByRole("region", { name: "Verdura" })).toHaveTextContent("Ya tienes 50 g en casa");
   });
 
+  it("says that there is some at home when nobody wrote how much", async () => {
+    const food = mockFoodState({ meals: TWICE });
+    setup(undefined, {
+      get_shopping_list: (a: Record<string, unknown>) => {
+        const w = food.handlers.get_shopping_list!(a) as ShoppingWeek;
+        return { ...w, items: w.items.map((i) => ({ ...i, home_unknown: i.name === "Arroz blanco" })) };
+      },
+    });
+    const rice = (await screen.findByRole("checkbox", { name: /Arroz blanco/ })).closest("li")!;
+    expect(rice).toHaveTextContent("En casa hay algo, sin saber cuánto");
+  });
+
   it("keeps at home what is ticked, and says what it could not keep", async () => {
     const { user, backend } = setup(undefined, { food_store_shopping: () => ({ stored: 1, skipped: ["col"], list: null }) });
     expect(screen.queryByRole("button", { name: "Guardar en casa" })).not.toBeInTheDocument();

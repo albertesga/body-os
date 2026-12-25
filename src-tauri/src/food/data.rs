@@ -30,7 +30,7 @@ use body_os_domain::ValidationError;
 const RESTORE_WORD: &str = "RESTAURAR";
 const DELETE_WORDS: &str = "BORRAR TODO";
 const MAX_IMPORT_BYTES: u64 = 32 * 1024 * 1024;
-/// Looking at a file never takes longer than this; then it says it has not read all of it.
+/// Looking at the foods of a file never takes longer than this; then it says it has not read all of it.
 const LOOK_FOR: Duration = Duration::from_secs(20);
 /// Problems shown one by one. All of them are counted.
 const MAX_ISSUES: usize = 50;
@@ -119,7 +119,7 @@ pub struct FoodImportChoice {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[ts(export, export_to = "food/")]
-pub struct FoodImported {
+pub struct FoodAdded {
     pub kind: FoodImportKind,
     pub created: u32,
     pub skipped: u32,
@@ -190,6 +190,12 @@ impl Choices {
         self.last = self.last.wrapping_add(1);
         self.last
     }
+
+    /// The numbers go on: one from before the change never means something else.
+    fn forget(&mut self) {
+        self.import = None;
+        self.backup = None;
+    }
 }
 
 /// What was chosen with `choice`, if nothing else was chosen since.
@@ -253,9 +259,16 @@ const UNKNOWN: &str = "Ese archivo no tiene alimentos, platos ni registros que l
 const OWN_FOODS: &str =
     "Ese archivo trae los alimentos que la app ya tiene. Exporta solo «Mis alimentos».";
 
+fn is_csv(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|x| x.eq_ignore_ascii_case("csv"))
+}
+
 fn shape_of(path: &Path, text: &str) -> EngineResult<Shape> {
-    let is = |e: &str| path.extension().is_some_and(|x| x.eq_ignore_ascii_case(e));
-    if is("json") {
+    if path
+        .extension()
+        .is_some_and(|x| x.eq_ignore_ascii_case("json"))
+    {
         let v: Value =
             serde_json::from_str(text).map_err(|_| refused("El archivo no es un JSON válido."))?;
         if v["schema"] == SCHEMA {
@@ -279,7 +292,7 @@ fn shape_of(path: &Path, text: &str) -> EngineResult<Shape> {
         }
         return Err(refused(UNKNOWN));
     }
-    if !is("csv") {
+    if !is_csv(path) {
         return Err(refused("Elige un archivo CSV o JSON."));
     }
     let head = text.lines().next().unwrap_or_default().to_lowercase();
@@ -341,7 +354,8 @@ impl AppState {
             Ok(match shape_of(&path, &text)? {
                 Shape::Foods(f, source) => Content::Foods(f, source),
                 Shape::Records(kind) => {
-                    Content::Records(Box::new(records::parse_path(c, kind, &path)?))
+                    let csv = is_csv(&path);
+                    Content::Records(Box::new(records::parse_text(c, kind, &text, csv)?))
                 }
             })
         })?;
@@ -446,7 +460,7 @@ impl AppState {
         choice: u32,
         busy_days: Vec<String>,
         accept_license: bool,
-    ) -> Result<FoodImported, AppError> {
+    ) -> Result<FoodAdded, AppError> {
         let store = self.food_store()?;
         let p = chosen(&store.choices().import, choice)?;
         // What comes in is what was shown.
@@ -472,7 +486,7 @@ impl AppState {
                 if let Some(why) = j.failure {
                     return Err(refused(&why));
                 }
-                Ok(FoodImported {
+                Ok(FoodAdded {
                     kind,
                     created: small(j.imported)?,
                     skipped: small(j.skipped)?,
@@ -489,7 +503,7 @@ impl AppState {
                         include_days: busy_days,
                     },
                 )?;
-                Ok(FoodImported {
+                Ok(FoodAdded {
                     kind,
                     created: small(j.imported)?,
                     skipped: small(j.skipped)?,
@@ -577,7 +591,7 @@ impl AppState {
             // Checks it whole again: the file may have changed since it was chosen.
             backup::restore(c, &path, &next_copy(&dir, Reason::Restore)?)
         })?;
-        *store.choices() = Choices::default();
+        store.choices().forget();
         self.food_data_files()
     }
 
@@ -597,7 +611,7 @@ impl AppState {
                 .transpose()?;
             backup::reset(c, before.as_deref())
         })?;
-        *store.choices() = Choices::default();
+        store.choices().forget();
         if !keep_copy {
             forget_copies(&dir)?;
         }
@@ -632,7 +646,7 @@ pub fn food_commit_import(
     choice: u32,
     busy_days: Vec<String>,
     accept_license: bool,
-) -> Result<FoodImported, AppError> {
+) -> Result<FoodAdded, AppError> {
     state.commit_food_import(choice, busy_days, accept_license)
 }
 

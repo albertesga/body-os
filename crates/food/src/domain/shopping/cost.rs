@@ -1,5 +1,7 @@
 //! Costes estimados con precios introducidos por el usuario. Siempre son estimaciones: un uso sin
 //! precio o con medida no valorable no cuenta como 0 en silencio, marca el total como parcial.
+use std::collections::BTreeSet;
+
 use serde::{Deserialize, Serialize};
 
 use super::{Measure, PurchaseUse};
@@ -49,6 +51,9 @@ pub struct CostSum {
     pub value: f64,
     pub priced: usize,
     pub total: usize,
+    /// Alimentos sin precio, cada uno una vez aunque salga en varias comidas.
+    #[serde(default)]
+    pub missing: BTreeSet<String>,
     /// Moneda del primer precio; `mixed` si hay varias.
     pub currency: Option<String>,
     pub mixed_currency: bool,
@@ -58,8 +63,11 @@ impl CostSum {
     pub fn partial(&self) -> bool {
         self.priced < self.total
     }
-    pub fn add(&mut self, c: Option<f64>, currency: Option<&str>) {
+    pub fn add(&mut self, food: &str, c: Option<f64>, currency: Option<&str>) {
         self.total += 1;
+        if c.is_none() {
+            self.missing.insert(food.to_string());
+        }
         if let Some(v) = c {
             self.value += v;
             self.priced += 1;
@@ -74,6 +82,7 @@ impl CostSum {
         self.value += o.value;
         self.priced += o.priced;
         self.total += o.total;
+        self.missing.extend(o.missing.iter().cloned());
         match (&self.currency, &o.currency) {
             (None, Some(c)) => self.currency = Some(c.clone()),
             (Some(a), Some(b)) if a != b => self.mixed_currency = true,
@@ -91,7 +100,8 @@ pub fn uses_cost<'a>(
     let mut s = CostSum::default();
     for (food_id, u) in uses {
         let p = price(food_id);
-        s.add(cost_of(u.measure, u.qty, p), p.map(|p| p.currency.as_str()));
+        let c = cost_of(u.measure, u.qty, p);
+        s.add(food_id, c, p.map(|p| p.currency.as_str()));
     }
     s
 }
@@ -177,13 +187,13 @@ mod tests {
     #[test]
     fn metricas_de_comparacion() {
         let mut s = CostSum::default();
-        s.add(Some(3.0), Some("€"));
+        s.add("a", Some(3.0), Some("€"));
         let (ps, k, p) = compare_metrics(&s, 2.0, Some(600.0), Some(40.0));
         assert_eq!(ps, Some(1.5));
         assert!((k.unwrap() - 0.5).abs() < 1e-9);
         assert!((p.unwrap() - 0.75).abs() < 1e-9);
         let mut m = CostSum::default();
-        m.add(Some(1.0), Some("$"));
+        m.add("b", Some(1.0), Some("$"));
         s.merge(&m);
         assert!(s.mixed_currency);
     }

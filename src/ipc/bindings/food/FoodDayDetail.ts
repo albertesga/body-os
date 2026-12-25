@@ -11,7 +11,11 @@ export type FoodDayDetail = { date: string,
 /**
  * Meals of the day neither logged nor skipped.
  */
-open_meals: Array<string>, eaten: Array<EatenMeal>, amounts: Array<MetricDay>, training: TrainingExtra | null, energy_parts: Array<EnergyPart>, groups: Array<GroupAmount>, nutrients: Array<NutrientDay>, 
+open_meals: Array<string>, eaten: Array<EatenMeal>, amounts: Array<MetricDay>, training: TrainingExtra | null, energy_parts: Array<EnergyPart>, groups: Array<GroupAmount>, 
+/**
+ * Foods measured in ml: they are not added to a weight.
+ */
+groups_without: number, nutrients: Array<NutrientDay>, 
 /**
  * Of the day, not of a meal.
  */

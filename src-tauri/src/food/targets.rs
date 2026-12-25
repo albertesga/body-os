@@ -363,7 +363,8 @@ mod tests {
             .nutrients
             .iter()
             .any(|n| n.code == "iron" && n.unit == "mg"));
-        assert!(t.extra.micronutrients.is_empty());
+        // Nothing optional comes set.
+        assert!(t.extra.micronutrients.is_empty() && t.extra.fiber_g.is_none());
         let mut x = t.extra;
         x.fiber_g = Some(30.0);
         x.carbs_g = None;
@@ -373,12 +374,14 @@ mod tests {
         }];
         let t = s.save_extra_targets(x.clone()).unwrap();
         assert_eq!((&t.extra, t.macros_kcal), (&x, None));
-        // Another energy: the shares of the macronutrients are calculated again, the rest stays.
+        // Another energy: the shares of the macronutrients are calculated again, but not the one
+        // left blank, and the rest stays.
         s.save_food_target(2200.0, 120.0).unwrap();
         let t = s.get_food_targets().unwrap();
         assert_eq!(t.extra.fiber_g, Some(30.0));
         assert_eq!(t.extra.micronutrients, x.micronutrients);
-        assert!(t.extra.carbs_g.is_some());
+        assert_eq!(t.extra.carbs_g, None);
+        assert!(t.extra.fat_g.unwrap() < x.fat_g.unwrap());
         for bad in [0.0, -5.0, f64::NAN, 5000.0] {
             let x = ExtraTarget {
                 fiber_g: Some(bad),

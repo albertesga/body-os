@@ -26,7 +26,7 @@ cantidades, quitar, añadir o cambiar ingredientes antes de registrarla, y guard
 
 ### Requirement: Corregir y anular
 Un registro SHALL poder corregirse o anularse cualquier día, y llevar notas. Corregir SHALL anular el anterior y crear
-otro. El anterior MUST conservarse y MUST NOT contar.
+otro con sus notas. El anterior MUST conservarse y MUST NOT contar.
 
 #### Scenario: Corregir ayer
 - **WHEN** corrige la cena de ayer de 2 a 1 ración

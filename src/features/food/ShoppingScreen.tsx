@@ -271,6 +271,7 @@ function Aisles(props: { week: ShoppingWeek; isDone: (i: ShoppingItem) => boolea
                     <input type="checkbox" checked={isDone(i)} disabled={i.at_home} onChange={() => props.onTick(i)} />
                     <span>
                       {i.name}
+                      {i.home_unknown && <small>En casa hay algo, sin saber cuánto</small>}
                       {i.home_amount !== null && i.home_amount > 0 && !i.at_home && <small>Ya tienes {roundText(i.home_amount)} {i.unit === "ml" || i.unit === "l" ? "ml" : "g"} en casa</small>}
                     </span>
                     <span>{quantityText(i)}</span>

@@ -91,7 +91,7 @@ export function mockFoodState(o: FoodOptions = {}) {
   const fit = (id: string): RecipeSuitability => (o.blocked?.includes(id) ? "blocked" : state.reviews.length > 0 && o.review?.includes(id) ? "needs_review" : "suitable");
   const card = (r: Recipe): RecipeCard => ({
     id: r.id, name: r.name, kind: r.kind, minutes: r.minutes, energy_kcal: AMOUNTS[r.id]![0], protein_g: AMOUNTS[r.id]![1], photo: photoOf(r.id)?.file ?? null,
-    has_video: !!videoOf(r.id), ingredients: r.ingredients.map((i) => INGREDIENTS.get(i.key)!.nameEs), preference: state.marks.get(r.id) ?? null, suitability: fit(r.id),
+    has_video: !!videoOf(r.id), ingredients: r.ingredients.map((i) => INGREDIENTS.get(i.key)!.nameEs), preference: state.marks.get(r.id) ?? null, taste: 0, suitability: fit(r.id),
   });
   const view = (id: string, servings: number): RecipeView => {
     const r = ALL.get(id)!;
@@ -160,7 +160,7 @@ export function mockFoodState(o: FoodOptions = {}) {
     const need = new Map<string, number>();
     for (const m of state.meals.filter((x) => weekStart(x.date) === week_start && x.status === "planned")) for (const i of ALL.get(m.recipe_id!)!.ingredients) need.set(i.key, (need.get(i.key) ?? 0) + i.grams * m.servings);
     const row = (key: string, name: string, rest: Partial<ShoppingItem>): ShoppingItem => ({
-      id: [...INGREDIENTS.keys()].indexOf(key) + 1, name, detail: null, group: "other", quantity: null, unit: "", note: null, done: state.ticked.has(key), at_home: false, own: false, home_amount: null, fixed: false, ...rest,
+      id: [...INGREDIENTS.keys()].indexOf(key) + 1, name, detail: null, group: "other", quantity: null, unit: "", note: null, done: state.ticked.has(key), at_home: false, own: false, home_amount: null, home_unknown: false, fixed: false, ...rest,
     });
     const items = [...need].map(([key, quantity]) => {
       const i = INGREDIENTS.get(key)!;
