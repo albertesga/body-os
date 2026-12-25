@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "sources": {
   "nsca-etm-4": "NSCA. Exercise Technique Manual for Resistance Training, 4.ª ed. Human Kinetics, 2022. ISBN 9781492597001."
  },
@@ -636,6 +636,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.8"
+   },
+   "tutorial": {
+    "youtube_id": "StdxZNWZeUI",
+    "title": "Pec Deck en máquina",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -1135,7 +1142,14 @@
    "variants": [
     "machine-chest-press"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "PTrOW--0y2k",
+    "title": "PRESS de PECHO con LIGAS de resistencia 💪 en Casa 🏠 (APRENDE paso a paso)",
+    "channel": "Javier Giménez - Healthy Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "pull-up",
@@ -2101,6 +2115,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.21"
+   },
+   "tutorial": {
+    "youtube_id": "vJwAbr_pVVM",
+    "title": "How to PROPERLY Straight-Arm Lat Pulldown for Bigger Lats",
+    "channel": "Colossus Fitness",
+    "lang": "en",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -2427,7 +2448,14 @@
     "reverse-pec-deck",
     "face-pull"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "jWfkuLyQbBs",
+    "title": "BAND PULL APART (II) para FORTALECER la ESPALDA | #YoPRObooster",
+    "channel": "YoPRO",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "barbell-shrug",
@@ -2504,7 +2532,14 @@
    "variants": [
     "farmers-carry"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "grQ3s_zU9n4",
+    "title": "Encogimiento de Hombros con Barra. Técnica y Errores.",
+    "channel": "DrVíctorLópez",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "dumbbell-pullover",
@@ -2595,6 +2630,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.20"
+   },
+   "tutorial": {
+    "youtube_id": "EkSfflz4KGQ",
+    "title": "Como Hacer Pull over Con Mancuerna (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -2911,6 +2953,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.22"
+   },
+   "tutorial": {
+    "youtube_id": "A20O8ZMn190",
+    "title": "Press de hombros en máquina",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -3106,6 +3155,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "5.6"
+   },
+   "tutorial": {
+    "youtube_id": "mhReHlKXoW4",
+    "title": "Press de hombro con kettlebell (1 Arm KB Press)",
+    "channel": "Harbiz",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -3356,7 +3412,14 @@
    "variants": [
     "dumbbell-lateral-raise"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "FU7cH2XeYVg",
+    "title": "Elevaciones de Hombro LATERALES con Banda T -  Ejercicio para Deltoides",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "dumbbell-front-raise",
@@ -3439,6 +3502,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.28"
+   },
+   "tutorial": {
+    "youtube_id": "vcJm1sFxNco",
+    "title": "Cómo hacer correctamente las Elevaciones frontales",
+    "channel": "Saber Entrenar",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -3620,7 +3690,14 @@
    "variants": [
     "bent-over-lateral-raise"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "KbWXIahTAQA",
+    "title": "Peck deck invertido para posterior",
+    "channel": "Esteban Acevedo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "face-pull",
@@ -4000,6 +4077,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.31"
+   },
+   "tutorial": {
+    "youtube_id": "jkwxFce71ao",
+    "title": "Como Hacer Curl con Barra Z",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -4089,6 +4173,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.33"
+   },
+   "tutorial": {
+    "youtube_id": "xLxKMBYDy_E",
+    "title": "¿Cómo hacer CURL MANCUERNA ALTERNADO?",
+    "channel": "Powerbeards",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -4265,7 +4356,14 @@
     "barbell-curl",
     "band-curl"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "lI5r6DnQhC4",
+    "title": "curl de bíceps con soga en polea baja",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "preacher-curl",
@@ -4348,7 +4446,14 @@
    "variants": [
     "ez-bar-curl"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "lXbs6as_TvA",
+    "title": "CÓMO HACER CURL PREDICADOR CORRECTAMENTE / HOW TO DO PREACHER CURL CORRECTLY",
+    "channel": "MTOR trainer",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "band-curl",
@@ -4430,7 +4535,14 @@
    "variants": [
     "cable-curl"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "_Sq4GXkkzi0",
+    "title": "COMO HACER CURL DE BICEPS CON BANDA ELASTICA",
+    "channel": "entrenador de habitos",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "triceps-pushdown",
@@ -4671,6 +4783,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.36"
+   },
+   "tutorial": {
+    "youtube_id": "fQ-KB40W3d8",
+    "title": "TRÍCEPS con MANCUERNA por encima de la cabeza | GFit Coach",
+    "channel": "Guillermo Fernández",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -4752,6 +4871,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.34"
+   },
+   "tutorial": {
+    "youtube_id": "PTO862T8U7Y",
+    "title": "PRESS FRANCES TECNICA CORRECTA",
+    "channel": "Entrenamiento Diferencial",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -4929,7 +5055,14 @@
    "variants": [
     "diamond-push-up"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "H6r0fh2-YNU",
+    "title": "🔴 Cómo hacer FONDOS en banco para TRICEPS  ✅",
+    "channel": "Javi NewBody",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "diamond-push-up",
@@ -5017,7 +5150,14 @@
     "push-up"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "eEi54s7TFvo",
+    "title": "Como Hacer Flexiones Diamante (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "band-triceps-pushdown",
@@ -5089,7 +5229,14 @@
    "variants": [
     "triceps-pushdown"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "Om22Y8Z5MXo",
+    "title": "Extensión de triceps con liga",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "wrist-curl",
@@ -5169,6 +5316,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "3.37"
+   },
+   "tutorial": {
+    "youtube_id": "w6omFgp1Zyo",
+    "title": "Flexión de muñeca sentado con mancuerna",
+    "channel": "trainido",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -5558,7 +5712,14 @@
    "variants": [
     "farmers-carry"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "-31tCeBwPV0",
+    "title": "DEAD HANG | Colgarse de la Barra - HAZLO DE ESTA MANERA! Calistenia",
+    "channel": "Olwyn Kubebarz",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "curl-up",
@@ -5642,6 +5803,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "4.1"
+   },
+   "tutorial": {
+    "youtube_id": "3pd_MLk5018",
+    "title": "McGill Curl Up Exercise Español",
+    "channel": "Drwithin Chiropractic",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -5730,6 +5898,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "4.2"
+   },
+   "tutorial": {
+    "youtube_id": "JWUyng_c-G0",
+    "title": "Crunch ejercicios abdominales",
+    "channel": "Ejercicios en Casa",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -5809,7 +5984,14 @@
    "variants": [
     "machine-crunch"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "ui3iEsYbXtI",
+    "title": "Crunches abdominales en polea - Técnica correcta✅ - Galvistrainer",
+    "channel": "Galvistrainer",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "machine-crunch",
@@ -5889,6 +6071,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "4.7"
+   },
+   "tutorial": {
+    "youtube_id": "b5pAOJlPsEI",
+    "title": "Crunch abdominal en máquina (tutorial express)",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -6164,6 +6353,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "4.14"
+   },
+   "tutorial": {
+    "youtube_id": "wuc66c3DOQo",
+    "title": "Cómo Se Hacen Los Giros Rusos con Peso (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -6961,6 +7157,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "4.11"
+   },
+   "tutorial": {
+    "youtube_id": "TCgjb7voz9k",
+    "title": "Cómo Usar la Silla Romana para Extensión de Espalda en el Gimnasio | PROCLUB",
+    "channel": "Pro Club Panama",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -7250,6 +7453,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.11"
+   },
+   "tutorial": {
+    "youtube_id": "DFIVNdnVrEk",
+    "title": "Hip thrust a una pierna",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -7413,7 +7623,14 @@
     "glute-bridge"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "zkCABP4bzlU",
+    "title": "Puente de glúteos con banda elástica",
+    "channel": "Therapeutic International",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "kettlebell-swing",
@@ -7608,7 +7825,14 @@
    "variants": [
     "cable-kickback"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "OmhY5_tVzt0",
+    "title": "Pull Through Polea Baja con Cuerdas. Técnica para GLÚTEO",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "barbell-back-squat",
@@ -8051,6 +8275,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "5.7"
+   },
+   "tutorial": {
+    "youtube_id": "LPptu-WhASk",
+    "title": "Sentadilla con Kettlebell paso a paso – Fortalecé glúteos y piernas",
+    "channel": "ReFUERZAtte",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -8736,7 +8967,14 @@
     "wall-sit"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "BjixzWEw4EY",
+    "title": "¿Cómo hacer sentadillas correctamente? Sentadillas bien y mal hechas",
+    "channel": "FisioOnline",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "single-leg-squat",
@@ -9295,6 +9533,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.14"
+   },
+   "tutorial": {
+    "youtube_id": "tAEkKRddd7E",
+    "title": "Peso muerto piernas rígidas: la CLAVE frente al convencional",
+    "channel": "Sergio Tejeda",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -9382,6 +9627,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.15"
+   },
+   "tutorial": {
+    "youtube_id": "xECk6qrTF5o",
+    "title": "¿Cómo REALIZAR el Ejercicio BUENOS DÍAS? | ESPALDA BAJA Más FUERTE 🏋️‍♀️",
+    "channel": "Doble GYM",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -9743,6 +9995,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "2.9"
+   },
+   "tutorial": {
+    "youtube_id": "c2pWqsHR7FU",
+    "title": "Best Hamstring Exercise? How To Perform Glute Ham Raises",
+    "channel": "Barbell Logic",
+    "lang": "en",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -9841,6 +10100,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "5.3"
+   },
+   "tutorial": {
+    "youtube_id": "_tserY9Wxkc",
+    "title": "Peso muerto a una pierna con Kettlebell | Men's Health España",
+    "channel": "Men's Health España",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -9927,6 +10193,13 @@
    "source": {
     "id": "nsca-etm-4",
     "locator": "5.8"
+   },
+   "tutorial": {
+    "youtube_id": "wIdJWiDl9Fg",
+    "title": "CURL FEMORAL tumbado con FITBALL: ejecución paso a paso 🦵🔥",
+    "channel": "Vitar Club",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   },
   {
@@ -10001,7 +10274,14 @@
    "variants": [
     "cable-hip-adduction"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "9EuO_mMQ3i8",
+    "title": "aductores en máquina",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "cable-hip-adduction",
@@ -10079,7 +10359,14 @@
    "variants": [
     "machine-hip-adduction"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "y9T20YKMEWU",
+    "title": "ADUCTORES POLEA BAJA 🔥 FORTALECE tus Aductores y Prevén LESIONES con este ejercicio",
+    "channel": "Ninolift",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "copenhagen-plank",
@@ -10239,7 +10526,14 @@
     "cable-hip-abduction",
     "banded-lateral-walk"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "2vCRMi-lgJ4",
+    "title": "Abducción de cadera en máquina -Técnica correcta📝✅ Galvistrainer",
+    "channel": "Galvistrainer",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "cable-hip-abduction",
@@ -10322,7 +10616,14 @@
    "variants": [
     "machine-hip-abduction"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "UT5Z0hhe6mY",
+    "title": "Las claves para un GLUTEO MEDIO 🍑 y Cadera MÁS FUERTES 🔥 con las ABDUCCIONES en Polea Baja",
+    "channel": "Ninolift",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "banded-lateral-walk",
@@ -10392,7 +10693,14 @@
     "side-lying-hip-abduction",
     "machine-hip-abduction"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "HgUZkJs1qeM",
+    "title": "Pasos laterales con BANDA elástica 🔥 | Activa el glúteo medio",
+    "channel": "Vitar Club",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "side-lying-hip-abduction",
@@ -10471,7 +10779,14 @@
     "clamshell"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "dILxTvY88uI",
+    "title": "Ejercicio ABDUCCIÓN de CADERA 💪 Tumbado o Acostado ✅ (APRENDE la Mejor Técnica para Glúteo Medio)",
+    "channel": "Javier Giménez - Healthy Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "standing-calf-raise",
@@ -10718,7 +11033,14 @@
    "variants": [
     "standing-calf-raise"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "4si0QMuLPmA",
+    "title": "Elevación de Talón Individual con Mancuerna",
+    "channel": "Coach Luis Solís",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "leg-press-calf-raise",
@@ -10795,7 +11117,14 @@
    "variants": [
     "standing-calf-raise"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "wK1Ab6Yrb2Y",
+    "title": "ELEVACIONES DE TALÓN EN PRENSA",
+    "channel": "TRENA",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "wall-tibialis-raise",
@@ -10866,7 +11195,14 @@
    "variants": [
     "band-dorsiflexion"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "UVh1ztx8kZI",
+    "title": "Elevaciones de tibial anterior - Técnica",
+    "channel": "Academia de Movimiento",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "band-dorsiflexion",
@@ -10939,7 +11275,14 @@
    "variants": [
     "wall-tibialis-raise"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "p_Gz7_IFLOQ",
+    "title": "Dorsiflexión + banda elástica",
+    "channel": "T4LL",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "heel-walk",
@@ -11019,7 +11362,14 @@
    "variants": [
     "wall-tibialis-raise"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "WhzNEOlxCg0",
+    "title": "Caminar de talones",
+    "channel": "Sanitas",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "wall-push-up",
@@ -11112,7 +11462,14 @@
    "variants": [
     "band-chest-press"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "23NYAAo1usA",
+    "title": "Cómo Hacer FLEXIONES en la PARED 💪 [ de PECHO ] ✅ ¡Los Mejores BENEFICIOS!",
+    "channel": "Javier Giménez - Healthy Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "incline-push-up",
@@ -11437,7 +11794,14 @@
    "variants": [
     "diamond-push-up"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "4vzeg9wCbtg",
+    "title": "FLEXIÓN con pies ELEVADOS TUTORIAL",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "archer-push-up",
@@ -11536,7 +11900,14 @@
     "diamond-push-up"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "rDhw9y8PIXc",
+    "title": "TUTORIAL FLEXIONES EN ARQUERO | 4 Ejercicios para lograr la Archer Push Ups #calistenia",
+    "channel": "Olwyn Kubebarz",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "wall-handstand-push-up",
@@ -11637,7 +12008,14 @@
    "variants": [
     "barbell-overhead-press"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "YhINuXWndVc",
+    "title": "FLEXIONES A PINO ASISTIDAS: de espaldas y de cara a la pared - Técnica, ventajas y desventajas y más",
+    "channel": "Podcastenia con Yerai Alonso",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "barbell-decline-bench-press",
@@ -11737,7 +12115,14 @@
    "variants": [
     "barbell-bench-press"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "iEJYLSbkQxg",
+    "title": "✅ Press banca declinado con barra: TÉCNICA paso a paso",
+    "channel": "Vitar Club",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "incline-cable-fly",
@@ -11824,7 +12209,14 @@
     "cable-crossover",
     "dumbbell-fly"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "ssgvLSaLwr8",
+    "title": "Cómo realizar el ejercicio de aperturas con polea en banco inclinado.",
+    "channel": "Fit Kamp",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "arnold-press",
@@ -12284,7 +12676,14 @@
     "machine-seated-row",
     "one-arm-dumbbell-row"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "LDxVARwqzy4",
+    "title": "TECNICA REMO DE PECHO APOYADO",
+    "channel": "Gabriel Fischman",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "pendlay-row",
@@ -12510,7 +12909,14 @@
    "variants": [
     "chin-up"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "N_MO0X2ft40",
+    "title": "Cómo hacer Dominadas Neutras para sacar Espalda ✅TRUCO 100% efectivo!!",
+    "channel": "AnthoniMontalvan",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "negative-pull-up",
@@ -12708,7 +13114,14 @@
     "dead-hang"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "X4yhrvlM8_Y",
+    "title": "DOMINADA Escapular (Técnica): Explicación y ejecución - THE PULL UP GUIDE #calistenia",
+    "channel": "KIONOX by @carlosrpcoach - Entrenamiento Híbrido",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "concentration-curl",
@@ -13897,7 +14310,14 @@
    "variants": [
     "cable-pull-through"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "frL1ODvCZWM",
+    "title": "Patada  de Glúteo en Polea",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "donkey-kick",
@@ -13986,7 +14406,14 @@
    "variants": [
     "glute-bridge"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "jX4ojYiFYAg",
+    "title": "Cómo realizar el ejercicio de patada de glúteo en cuadrupedia.",
+    "channel": "Fit Kamp",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "clamshell",
@@ -14171,7 +14598,14 @@
     "bird-dog"
    ],
    "variants": [],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "vxaPBQdVaQg",
+    "title": "¿CÓMO HACER CORRECTAMENTE EL EJERCICIO DE SUPERMAN?",
+    "channel": "Deportika Online",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "hollow-body-hold",
@@ -14835,7 +15269,14 @@
    "variants": [
     "mountain-climber"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "CqKgj_2uDoo",
+    "title": "¿CÓMO HACER LA CAMINATA DE OSO (BEAR CRAWL)?",
+    "channel": "Aida Fitness Coach",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "crab-walk",
@@ -14913,7 +15354,14 @@
     "bear-crawl",
     "bench-dip"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "pPYUMzhWbuQ",
+    "title": "Paseo de cangrejo",
+    "channel": "Northwest Paterna",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "inchworm",
@@ -15000,7 +15448,14 @@
    "variants": [
     "bear-crawl"
    ],
-   "source": null
+   "source": null,
+   "tutorial": {
+    "youtube_id": "G6rZNEXYVFQ",
+    "title": "Gusano con sentadilla / How to Do an Inchworm/ Squat /",
+    "channel": "MYCOACH ",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
   },
   {
    "id": "burpee",
@@ -24444,6 +24899,4076 @@
     "channel": "Zenkai Kaizen Fitness",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   }
+  },
+  {
+   "id": "decline-dumbbell-press",
+   "name": {
+    "es": "Press declinado con mancuernas",
+    "en": "Decline dumbbell press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Press con mancuernas en un banco con la cabeza más baja que la cadera.",
+   "technique": [
+    "Fija los pies en los rodillos y túmbate con las mancuernas pegadas al pecho.",
+    "Empuja hacia arriba hasta estirar los codos sin chocar las mancuernas.",
+    "Baja con los codos a unos 45° del tronco hasta notar tensión en el pecho."
+   ],
+   "tips": [
+    "Pide que te den las mancuernas: incorporarte con peso es lo más incómodo.",
+    "Si te mareas con la cabeza baja, usa un banco plano."
+   ],
+   "requirements": [
+    "Banco declinado con sujeción de pies."
+   ],
+   "media": [
+    {
+     "file": "decline-dumbbell-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/decline-dumbbell-press/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "decline-dumbbell-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/decline-dumbbell-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0052-tension.svg"
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-decline-bench-press"
+   ],
+   "regressions": [
+    "dumbbell-bench-press"
+   ],
+   "variants": [
+    "dumbbell-incline-bench-press"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "BYsYP1SWrRo",
+    "title": "Press declinado con mancuernas: ¿cuándo SÍ merece la pena?",
+    "channel": "Sergio Tejeda",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "smith-bench-press",
+   "name": {
+    "es": "Press de banca en multipower",
+    "en": "Smith machine bench press"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "smith",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    }
+   ],
+   "description": "Press de banca con la barra guiada: no hay que equilibrarla.",
+   "technique": [
+    "Coloca el banco para que la barra baje a la parte media del pecho.",
+    "Gira la barra para soltarla y baja con control hasta rozar el pecho.",
+    "Empuja hasta estirar los codos y vuelve a engancharla al acabar."
+   ],
+   "tips": [
+    "Pon los topes de seguridad a la altura del pecho.",
+    "La barra no baja en arco: mueve el banco, no los hombros."
+   ],
+   "requirements": [
+    "Multipower con topes de seguridad."
+   ],
+   "media": [
+    {
+     "file": "smith-bench-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/smith-machine-bench-press/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "smith-bench-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/smith-machine-bench-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0078-tension.svg"
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-bench-press"
+   ],
+   "regressions": [
+    "machine-chest-press"
+   ],
+   "variants": [
+    "dumbbell-bench-press"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "CQ6V6o7VXcQ",
+    "title": "Press de banca en máquina smith",
+    "channel": "MH Entrenamiento - Mr. Glúteo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "wide-push-up",
+   "name": {
+    "es": "Flexiones con manos separadas",
+    "en": "Wide push-up"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Flexión con las manos más abiertas que los hombros.",
+   "technique": [
+    "Apoya las manos más separadas que los hombros, con los dedos hacia delante.",
+    "Baja el pecho entre las manos con el cuerpo recto.",
+    "Empuja hasta estirar los codos sin hundir la cadera."
+   ],
+   "tips": [
+    "No abras tanto las manos que notes molestia delante del hombro.",
+    "Si te cuesta, haz lo mismo con las manos en un banco."
+   ],
+   "requirements": [
+    "Mantener la plancha sin que se hunda la cadera."
+   ],
+   "media": [
+    {
+     "file": "wide-push-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/wide-push-up/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "wide-push-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/wide-push-up/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "archer-push-up"
+   ],
+   "regressions": [
+    "incline-push-up"
+   ],
+   "variants": [
+    "push-up"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "vbEz4t7gMv4",
+    "title": "Flexiones con agarre ancho – Técnica correcta | Ejercicio de pecho",
+    "channel": "Strenivus",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "hindu-push-up",
+   "name": {
+    "es": "Flexiones hindú",
+    "en": "Hindu push-up"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "secondary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Flexión en arco: de la V invertida al pecho arriba, pasando cerca del suelo.",
+   "technique": [
+    "Empieza con la cadera alta y las manos a la anchura de los hombros.",
+    "Dobla los codos y pasa la cabeza y el pecho cerca del suelo, hacia delante.",
+    "Estira los codos con el pecho arriba y la cadera baja, y vuelve a subir la cadera."
+   ],
+   "tips": [
+    "Hazlo lento: es un recorrido largo, no una carrera.",
+    "Si te molesta la zona lumbar, no bajes tanto la cadera al final."
+   ],
+   "requirements": [
+    "Hacer flexiones completas con control."
+   ],
+   "media": [
+    {
+     "file": "hindu-push-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hindu-push-up/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "hindu-push-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hindu-push-up/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "push-up",
+    "pike-push-up"
+   ],
+   "variants": [
+    "downward-dog"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "Lr8WYW6uV-w",
+    "title": "CÓMO HACER CORRECTAMENTE LAS LAGARTIJAS HINDÚ",
+    "channel": "Train With Jeronimo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "weighted-push-up",
+   "name": {
+    "es": "Flexiones con lastre",
+    "en": "Weighted push-up"
+   },
+   "pattern": "horizontal-push",
+   "equipment": [
+    [
+     "bodyweight",
+     "other"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "primary",
+     "function": "Aduce horizontalmente el brazo: lo lleva hacia la línea media del cuerpo."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Flexión con un disco en la parte alta de la espalda o un chaleco.",
+   "technique": [
+    "Ponte en plancha y pide que te coloquen el disco entre los omóplatos.",
+    "Baja con el cuerpo recto hasta que el pecho casi toque el suelo.",
+    "Empuja hasta estirar los codos sin que el disco se mueva."
+   ],
+   "tips": [
+    "El disco va en la parte alta de la espalda, no en la lumbar.",
+    "Con un chaleco no hace falta ayuda."
+   ],
+   "requirements": [
+    "Hacer 15 flexiones seguidas sin perder la línea."
+   ],
+   "media": [
+    {
+     "file": "weighted-push-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/weighted-push-up/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "weighted-push-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/weighted-push-up/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-bench-press"
+   ],
+   "regressions": [
+    "push-up"
+   ],
+   "variants": [
+    "decline-push-up"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "FvRebC-q5jQ",
+    "title": "Flexiones con peso, aprende a colocarlo | Sweat4Success",
+    "channel": "S4S - Preparación física",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "standing-dumbbell-press",
+   "name": {
+    "es": "Press de hombro de pie con mancuernas",
+    "en": "Standing dumbbell press"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "secondary",
+     "function": "Abduce y eleva el brazo por encima de la cabeza."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Press por encima de la cabeza de pie, con una mancuerna en cada mano.",
+   "technique": [
+    "De pie, lleva las mancuernas a la altura de los hombros.",
+    "Aprieta abdomen y glúteos y empuja hacia arriba hasta estirar los codos.",
+    "Baja con control hasta los hombros."
+   ],
+   "tips": [
+    "Si arqueas la espalda, baja el peso.",
+    "De pie se levanta algo menos que sentado: es normal."
+   ],
+   "requirements": [
+    "Subir los brazos por encima de la cabeza sin dolor."
+   ],
+   "media": [
+    {
+     "file": "standing-dumbbell-press/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/standing-dumbbell-press/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "standing-dumbbell-press/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/standing-dumbbell-press/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-overhead-press"
+   ],
+   "regressions": [
+    "seated-dumbbell-shoulder-press"
+   ],
+   "variants": [
+    "arnold-press"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "hCJbZPqPVZA",
+    "title": "Press Militar con Mancuernas de Pie",
+    "channel": "Coach Luis Solís",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "barbell-upright-row",
+   "name": {
+    "es": "Remo al mentón con barra",
+    "en": "Barbell upright row"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "primary",
+     "function": "Abduce el brazo: lo separa y eleva lateralmente."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Eleva las escápulas."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Tirón vertical de la barra pegada al cuerpo hasta la altura del pecho.",
+   "technique": [
+    "De pie, coge la barra algo más abierta que los hombros.",
+    "Sube la barra pegada al cuerpo llevando los codos hacia fuera.",
+    "Para cuando los codos lleguen a la altura de los hombros y baja despacio."
+   ],
+   "tips": [
+    "Un agarre más ancho y no subir los codos por encima del hombro suele ser más cómodo.",
+    "Si notas un pinchazo en el hombro, cámbialo por elevaciones laterales."
+   ],
+   "requirements": [
+    "Elevar los brazos a los lados sin molestia."
+   ],
+   "media": [
+    {
+     "file": "barbell-upright-row/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/upright-row/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-upright-row/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/upright-row/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0014-tension.svg"
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "dumbbell-lateral-raise"
+   ],
+   "variants": [
+    "cable-lateral-raise"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "loL670Yb7nU",
+    "title": "HOMBRO y TRAPECIO GRANDES - Remo al mentón (mi ejercicio estrella)",
+    "channel": "Powerexplosive",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "cable-front-raise",
+   "name": {
+    "es": "Elevación frontal en polea",
+    "en": "Cable front raise"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "pectoralis-major",
+     "participation": "secondary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Elevación del brazo hacia delante contra la polea baja.",
+   "technique": [
+    "De espaldas a la polea baja, coge el agarre con una mano.",
+    "Sube el brazo hacia delante, casi estirado, hasta la altura del hombro.",
+    "Baja despacio sin que el cable tire de ti."
+   ],
+   "tips": [
+    "Un paso adelante mantiene la tensión desde el principio.",
+    "Si balanceas el tronco, hay demasiado peso."
+   ],
+   "requirements": [
+    "Elevar el brazo hacia delante sin dolor."
+   ],
+   "media": [
+    {
+     "file": "cable-front-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-front-raise/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "cable-front-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/cable-front-raise/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "dumbbell-front-raise"
+   ],
+   "variants": [
+    "cable-lateral-raise"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "zUf3fJjdCig",
+    "title": "Elevación frontal de HOMBRO en Polea Baja. Ejercicio de hombros frontal",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "prone-t-raise",
+   "name": {
+    "es": "Elevación en T boca abajo",
+    "en": "Prone T raise"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "bench"
+    ],
+    [
+     "bench",
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "primary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    }
+   ],
+   "description": "Tumbado boca abajo en un banco, los brazos se abren en cruz.",
+   "technique": [
+    "Túmbate boca abajo en el banco con los brazos colgando.",
+    "Abre los brazos en cruz hasta la altura del banco, juntando los omóplatos.",
+    "Aguanta un segundo arriba y baja despacio."
+   ],
+   "tips": [
+    "Empieza sin peso: con uno o dos kilos ya cuesta.",
+    "No levantes la cabeza ni arquees la espalda."
+   ],
+   "requirements": [
+    "Tumbarse boca abajo con comodidad."
+   ],
+   "media": [
+    {
+     "file": "prone-t-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/prone-t-raise/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "prone-t-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/prone-t-raise/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "bent-over-lateral-raise"
+   ],
+   "regressions": [
+    "band-pull-apart"
+   ],
+   "variants": [
+    "prone-y-raise"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "qaUHxBu-JUc",
+    "title": "Elevaciones lat. boca abajo en banco inclinado con mancuernas-Icline Bench Dumbbell Lateral Raises",
+    "channel": "Valverde Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "wall-walk",
+   "name": {
+    "es": "Subida a la pared",
+    "en": "Wall walk"
+   },
+   "pattern": "vertical-push",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "primary",
+     "function": "Flexiona el hombro: eleva el brazo hacia delante."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "secondary",
+     "function": "Mantiene el codo extendido."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    }
+   ],
+   "description": "Desde la plancha, los pies suben por la pared mientras las manos se acercan.",
+   "technique": [
+    "Ponte en plancha con los pies junto a la pared.",
+    "Sube los pies por la pared mientras acercas las manos, a pasos cortos.",
+    "Para antes de perder la línea del cuerpo y baja igual de despacio."
+   ],
+   "tips": [
+    "Sube solo hasta donde puedas bajar con control.",
+    "Aprieta glúteos y abdomen para no arquear la espalda."
+   ],
+   "requirements": [
+    "Aguantar 45 s de plancha y hacer flexiones en pica.",
+    "Sin mareos al ponerte boca abajo."
+   ],
+   "media": [
+    {
+     "file": "wall-walk/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/wall-walk/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "wall-walk/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/wall-walk/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "wall-handstand-push-up"
+   ],
+   "regressions": [
+    "pike-push-up"
+   ],
+   "variants": [
+    "decline-push-up"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "Phz05_6bhj4",
+    "title": "DOMINA LA TÉCNICA DEL WALL WALK",
+    "channel": "CrossFit España",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "meadows-row",
+   "name": {
+    "es": "Remo Meadows",
+    "en": "Meadows row"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Remo a una mano cogiendo el extremo de una barra anclada en el suelo.",
+   "technique": [
+    "Colócate de lado a la barra, con un pie adelantado y el codo apoyado en el muslo.",
+    "Coge el extremo de la barra y tira llevando el codo hacia atrás.",
+    "Baja hasta estirar el brazo sin girar el tronco."
+   ],
+   "tips": [
+    "Usa discos pequeños: dejan más recorrido.",
+    "Si te falla el agarre antes que la espalda, usa correas."
+   ],
+   "requirements": [
+    "Mantener la espalda recta inclinado hacia delante."
+   ],
+   "media": [
+    {
+     "file": "meadows-row/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/meadows-row/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "meadows-row/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/meadows-row/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "one-arm-dumbbell-row"
+   ],
+   "variants": [
+    "t-bar-row",
+    "single-arm-cable-row"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "4x52T2oQQKU",
+    "title": "Remo meadows (tutorial)",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "dumbbell-bent-over-row",
+   "name": {
+    "es": "Remo inclinado con mancuernas",
+    "en": "Dumbbell bent-over row"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound-free",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Remo con una mancuerna en cada mano y el tronco inclinado.",
+   "technique": [
+    "Dobla un poco las rodillas e inclina el tronco con la espalda recta.",
+    "Tira de las mancuernas hacia la cadera, con los codos cerca del cuerpo.",
+    "Baja hasta estirar los brazos sin mover el tronco."
+   ],
+   "tips": [
+    "Si notas la espalda baja antes que la alta, apoya el pecho en un banco.",
+    "No subas el tronco para ayudarte."
+   ],
+   "requirements": [
+    "Mantener la espalda recta inclinado hacia delante."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-bent-over-row/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-bent-over-row/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-bent-over-row/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-bent-over-row/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-bent-over-row"
+   ],
+   "regressions": [
+    "chest-supported-row"
+   ],
+   "variants": [
+    "one-arm-dumbbell-row"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "radVWm-e81I",
+    "title": "Tutorial Remo Inclinado con Mancuernas / Rutina Espalda",
+    "channel": "DrVíctorLópez",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "close-grip-lat-pulldown",
+   "name": {
+    "es": "Jalón con agarre estrecho",
+    "en": "Close-grip lat pulldown"
+   },
+   "pattern": "vertical-pull",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Desciende y estabiliza las escápulas."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Jalón al pecho con el agarre en V, palmas enfrentadas.",
+   "technique": [
+    "Siéntate con los muslos fijos y coge el agarre estrecho.",
+    "Baja los hombros y tira hasta la parte alta del pecho, con los codos hacia abajo.",
+    "Sube despacio hasta estirar los brazos."
+   ],
+   "tips": [
+    "No te eches hacia atrás para mover más peso.",
+    "Con las palmas enfrentadas la muñeca suele ir más cómoda."
+   ],
+   "requirements": [
+    "Subir los brazos por encima de la cabeza sin dolor."
+   ],
+   "media": [
+    {
+     "file": "close-grip-lat-pulldown/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/close-grip-lat-pulldown/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "close-grip-lat-pulldown/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/close-grip-lat-pulldown/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0096-tension.svg"
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "neutral-grip-pull-up"
+   ],
+   "regressions": [
+    "band-row"
+   ],
+   "variants": [
+    "lat-pulldown"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "VUJYixXx5I8",
+    "title": "Jalón al Pecho con Polea Alta Cerrado Agarre Neutro",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "machine-assisted-pull-up",
+   "name": {
+    "es": "Dominada asistida en máquina",
+    "en": "Machine-assisted pull-up"
+   },
+   "pattern": "vertical-pull",
+   "equipment": [
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "assisted",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "primary",
+     "function": "Aduce el brazo: lo baja hacia el costado desde arriba."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Desciende y estabiliza las escápulas."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Dominada con una plataforma que te ayuda a subir.",
+   "technique": [
+    "Elige la ayuda: cuanto más peso pongas, más fácil será.",
+    "Apoya las rodillas y coge las barras con los brazos estirados.",
+    "Sube hasta pasar la barbilla y baja despacio hasta estirar los codos."
+   ],
+   "tips": [
+    "Apunta la ayuda en las notas y redúcela poco a poco.",
+    "Súbete y bájate de la plataforma con control: vuelve sola arriba."
+   ],
+   "requirements": [
+    "Colgarse con los brazos estirados sin dolor de hombro."
+   ],
+   "media": [
+    {
+     "file": "machine-assisted-pull-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/assisted-pull-up/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "machine-assisted-pull-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/assisted-pull-up/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "pull-up",
+    "negative-pull-up"
+   ],
+   "regressions": [
+    "lat-pulldown"
+   ],
+   "variants": [
+    "neutral-grip-pull-up"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "lgE47t3dr2Q",
+    "title": "DOMINADAS Asistidas en MÁQUINA TUTORIAL",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "active-hang",
+   "name": {
+    "es": "Colgarse con hombros activos",
+    "en": "Active hang"
+   },
+   "pattern": "vertical-pull",
+   "equipment": [
+    [
+     "pull-up-bar"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "trapezius",
+     "participation": "primary",
+     "function": "Desciende y estabiliza las escápulas."
+    },
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "secondary",
+     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "secondary",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Colgado de la barra, con los hombros lejos de las orejas.",
+   "technique": [
+    "Cuélgate con los brazos estirados y las manos a la anchura de los hombros.",
+    "Baja los hombros, como si alejaras las orejas de ellos, sin doblar los codos.",
+    "Aguanta respirando con normalidad."
+   ],
+   "tips": [
+    "Si al principio cuesta, apoya las puntas de los pies.",
+    "Es el primer paso de cualquier dominada."
+   ],
+   "requirements": [
+    "Colgarse de la barra sin dolor de hombro."
+   ],
+   "media": [
+    {
+     "file": "active-hang/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/active-hang/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "scapular-pull-up",
+    "negative-pull-up"
+   ],
+   "regressions": [
+    "dead-hang"
+   ],
+   "variants": [],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "ppzZQuBjvN8",
+    "title": "Colgarse - pasivo / activo",
+    "channel": "Cuerpo Invertido",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "reverse-snow-angel",
+   "name": {
+    "es": "Ángel boca abajo",
+    "en": "Reverse snow angel"
+   },
+   "pattern": "horizontal-pull",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "trapezius",
+     "participation": "primary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "rhomboids",
+     "participation": "secondary",
+     "function": "Retrae las escápulas: las acerca a la columna."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "secondary",
+     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Extiende la columna: despega el pecho del suelo."
+    }
+   ],
+   "description": "Boca abajo, los brazos hacen un arco de la cadera a la cabeza sin tocar el suelo.",
+   "technique": [
+    "Túmbate boca abajo con los brazos junto a la cadera y despega un poco el pecho.",
+    "Lleva los brazos en arco hasta delante de la cabeza sin apoyarlos.",
+    "Vuelve por el mismo camino juntando los omóplatos."
+   ],
+   "tips": [
+    "Despega el pecho muy poco: no es un ejercicio de lumbares.",
+    "Si no llegas arriba sin tocar el suelo, haz medio arco."
+   ],
+   "requirements": [
+    "Tumbarse boca abajo con comodidad."
+   ],
+   "media": [
+    {
+     "file": "reverse-snow-angel/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/reverse-snow-angel/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "reverse-snow-angel/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/reverse-snow-angel/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "prone-t-raise"
+   ],
+   "regressions": [
+    "band-pull-apart"
+   ],
+   "variants": [
+    "superman"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "b3e9rENJGCE",
+    "title": "Reverse Snow Angels | CrossFit Invictus Gymnastics",
+    "channel": "CrossFit Invictus",
+    "lang": "en",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "dumbbell-shrug",
+   "name": {
+    "es": "Encogimientos con mancuernas",
+    "en": "Dumbbell shrug"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "trapezius",
+     "participation": "primary",
+     "function": "Eleva las escápulas."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Elevación de los hombros con una mancuerna en cada mano.",
+   "technique": [
+    "De pie, con una mancuerna a cada lado y los brazos estirados.",
+    "Sube los hombros hacia las orejas en línea recta.",
+    "Aguanta un segundo arriba y baja despacio."
+   ],
+   "tips": [
+    "No gires los hombros: arriba y abajo.",
+    "Si te falla el agarre, usa correas."
+   ],
+   "requirements": [
+    "Sostener el peso de pie con la espalda recta."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-shrug/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-shrug/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-shrug/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-shrug/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-shrug"
+   ],
+   "regressions": [
+    "farmers-carry"
+   ],
+   "variants": [],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "Dwg9o97kUY8",
+    "title": "Shoulder shrugs (encogimiento de hombros) con mancuerna",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "spider-curl",
+   "name": {
+    "es": "Curl araña",
+    "en": "Spider curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "barbell",
+     "bench"
+    ],
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "primary",
+     "function": "Flexiona el codo y supina el antebrazo."
+    },
+    {
+     "muscle_id": "brachialis",
+     "participation": "secondary",
+     "function": "Flexiona el codo durante la tracción."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Curl con el pecho apoyado y los brazos colgando por delante del banco.",
+   "technique": [
+    "Apoya el pecho en el banco y deja los brazos en vertical.",
+    "Dobla los codos sin moverlos hacia delante ni hacia atrás.",
+    "Baja despacio hasta casi estirar."
+   ],
+   "tips": [
+    "Con el pecho apoyado no puedes balancearte: usa menos peso que de pie.",
+    "Puedes hacerlo con barra o con mancuernas."
+   ],
+   "requirements": [
+    "Doblar y estirar el codo sin dolor."
+   ],
+   "media": [
+    {
+     "file": "spider-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/spider-curl/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "spider-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/spider-curl/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0245-tension.svg"
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "dumbbell-alternating-curl"
+   ],
+   "variants": [
+    "preacher-curl",
+    "concentration-curl"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "iDI78iWgkys",
+    "title": "Bíceps: CURL ARAÑA - Técnica y errores",
+    "channel": "Natalia Melle - Fisioterapeuta y Entrenadora",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "rope-hammer-curl",
+   "name": {
+    "es": "Curl martillo con cuerda",
+    "en": "Rope hammer curl"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "cable"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "brachialis",
+     "participation": "primary",
+     "function": "Flexiona el codo."
+    },
+    {
+     "muscle_id": "biceps-brachii",
+     "participation": "primary",
+     "function": "Flexiona el codo y supina el antebrazo."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "secondary",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "Curl en la polea baja con cuerda y las palmas enfrentadas.",
+   "technique": [
+    "De pie frente a la polea baja, coge la cuerda con las palmas enfrentadas.",
+    "Dobla los codos sin moverlos del costado.",
+    "Baja despacio hasta casi estirar los brazos."
+   ],
+   "tips": [
+    "Mantén las muñecas rectas.",
+    "La polea tira durante todo el recorrido: controla la bajada."
+   ],
+   "requirements": [
+    "Doblar y estirar el codo sin dolor."
+   ],
+   "media": [
+    {
+     "file": "rope-hammer-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/rope-hammer-curl/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "rope-hammer-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/rope-hammer-curl/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0216-tension.svg"
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "band-curl"
+   ],
+   "variants": [
+    "hammer-curl",
+    "cable-curl"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "gL428OTY9Bo",
+    "title": "Curl martillo en polea con cuerda: agarre NEUTRO y control 💪",
+    "channel": "Vitar Club",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "dumbbell-triceps-kickback",
+   "name": {
+    "es": "Patada de tríceps con mancuerna",
+    "en": "Dumbbell triceps kickback"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell",
+     "bench"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-posterior",
+     "participation": "stabilizer",
+     "function": "Sostiene el hombro con el brazo por detrás del cuerpo."
+    }
+   ],
+   "description": "Inclinado, con el brazo pegado al cuerpo, se estira el codo hacia atrás.",
+   "technique": [
+    "Apoya una mano y una rodilla en el banco, con la espalda recta.",
+    "Sube el codo hasta que el brazo quede paralelo al suelo.",
+    "Estira el codo del todo, aguanta un segundo y vuelve sin bajar el brazo."
+   ],
+   "tips": [
+    "Usa poco peso: si el codo baja, hay demasiado.",
+    "Solo se mueve el antebrazo."
+   ],
+   "requirements": [
+    "Apoyarse en una rodilla y una mano con comodidad."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-triceps-kickback/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/tricep-kickback/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-triceps-kickback/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/tricep-kickback/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
+      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0204-tension.svg"
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "lying-barbell-triceps-extension"
+   ],
+   "regressions": [
+    "band-triceps-pushdown"
+   ],
+   "variants": [
+    "triceps-pushdown"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "dpZxd4ax0eg",
+    "title": "Tutorial Patada de Mula con Mancuernas. Rutina Triceps",
+    "channel": "DrVíctorLópez",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "single-arm-dumbbell-triceps-extension",
+   "name": {
+    "es": "Extensión de tríceps a una mano",
+    "en": "Single-arm dumbbell triceps extension"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "primary",
+     "function": "Extiende el codo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "stabilizer",
+     "function": "Flexiona el hombro y lo estabiliza durante el empuje."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Extensión del codo por encima de la cabeza con una mancuerna.",
+   "technique": [
+    "De pie o sentado, sube la mancuerna por encima de la cabeza.",
+    "Baja la mancuerna por detrás de la cabeza doblando solo el codo.",
+    "Estira el codo sin arquear la espalda."
+   ],
+   "tips": [
+    "La otra mano puede sujetar el codo para que no se abra.",
+    "Si te molesta el hombro, hazlo en polea y por delante."
+   ],
+   "requirements": [
+    "Subir el brazo por encima de la cabeza sin dolor."
+   ],
+   "media": [
+    {
+     "file": "single-arm-dumbbell-triceps-extension/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/single-arm-dumbbell-tricep-extension/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "single-arm-dumbbell-triceps-extension/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/single-arm-dumbbell-tricep-extension/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "lying-barbell-triceps-extension"
+   ],
+   "regressions": [
+    "band-triceps-pushdown"
+   ],
+   "variants": [
+    "dumbbell-overhead-triceps-extension"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "EmhtA32fmcU",
+    "title": "Tríceps Tras nuca con Mancuerna",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "sissy-squat",
+   "name": {
+    "es": "Sentadilla sissy",
+    "en": "Sissy squat"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "bodyweight"
+    ],
+    [
+     "machine"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Sentadilla con el tronco echado hacia atrás y la cadera estirada.",
+   "technique": [
+    "Sujétate a algo fijo o usa el banco sissy.",
+    "Lleva las rodillas hacia delante y échate hacia atrás con la cadera estirada.",
+    "Baja hasta donde controles y sube apretando los muslos."
+   ],
+   "tips": [
+    "Empieza con poco recorrido: las rodillas necesitan adaptarse.",
+    "Si te duele la rodilla, usa la máquina de extensión con poco peso."
+   ],
+   "requirements": [
+    "Hacer sentadillas y zancadas sin dolor de rodilla."
+   ],
+   "media": [
+    {
+     "file": "sissy-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/sissy-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "sissy-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/sissy-squat/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "leg-extension",
+    "wall-sit"
+   ],
+   "variants": [
+    "barbell-front-squat"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "SuSOq25SdxY",
+    "title": "Como hacer la SISSY SQUAT | Tutorial en 1 minuto",
+    "channel": "Kranos Calistenia",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "assisted-shrimp-squat",
+   "name": {
+    "es": "Sentadilla shrimp con apoyo",
+    "en": "Assisted shrimp squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Sentadilla a una pierna con la otra doblada por detrás y una mano apoyada.",
+   "technique": [
+    "Sujétate a un poste y dobla una pierna por detrás.",
+    "Baja despacio hasta acercar la rodilla de atrás al suelo.",
+    "Sube empujando con todo el pie, ayudándote con la mano lo justo."
+   ],
+   "tips": [
+    "Pon un cojín donde baja la rodilla.",
+    "Cuando salga fácil, apoya solo dos dedos."
+   ],
+   "requirements": [
+    "Hacer zancadas hacia atrás con control."
+   ],
+   "media": [
+    {
+     "file": "assisted-shrimp-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/shrimp-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "assisted-shrimp-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/shrimp-squat/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "single-leg-squat"
+   ],
+   "regressions": [
+    "split-squat",
+    "reverse-lunge"
+   ],
+   "variants": [
+    "bulgarian-split-squat"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "bPFvscgMcs8",
+    "title": "COMO HACER SHRIMP SQUAT O SENTADILLA DE CAMARON PASO A PASO / TUTORIAL COMPLETO / PROGRESIONES",
+    "channel": "Santiago Grajales",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "curtsy-lunge",
+   "name": {
+    "es": "Zancada cruzada",
+    "en": "Curtsy lunge"
+   },
+   "pattern": "lunge",
+   "equipment": [
+    [
+     "bodyweight"
+    ],
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Estabiliza la pelvis en el plano frontal sobre la pierna de apoyo."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Zancada hacia atrás cruzando la pierna por detrás de la otra.",
+   "technique": [
+    "De pie, lleva un pie hacia atrás y en diagonal, por detrás del otro.",
+    "Baja con el tronco erguido hasta acercar la rodilla de atrás al suelo.",
+    "Empuja con la pierna de delante para volver."
+   ],
+   "tips": [
+    "Cruza poco al principio: la cadera mira siempre al frente.",
+    "La rodilla de delante sigue la dirección del pie."
+   ],
+   "requirements": [
+    "Hacer zancadas hacia atrás sin perder el equilibrio."
+   ],
+   "media": [
+    {
+     "file": "curtsy-lunge/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/curtsy-lunge/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "curtsy-lunge/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/curtsy-lunge/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "bulgarian-split-squat"
+   ],
+   "regressions": [
+    "reverse-lunge"
+   ],
+   "variants": [
+    "lateral-lunge"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "cLjDizv-wuI",
+    "title": "Zancada Reverencia",
+    "channel": "Built by Consistency",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "heel-elevated-goblet-squat",
+   "name": {
+    "es": "Sentadilla goblet con talones elevados",
+    "en": "Heel-elevated goblet squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "dumbbell",
+     "other"
+    ],
+    [
+     "kettlebell",
+     "other"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Sentadilla con el peso en el pecho y los talones sobre una cuña o discos.",
+   "technique": [
+    "Apoya los talones en una cuña y sujeta la mancuerna en el pecho.",
+    "Baja recto, dejando que las rodillas avancen sobre los pies.",
+    "Sube empujando con todo el pie."
+   ],
+   "tips": [
+    "Ayuda a bajar más si te falta movilidad de tobillo.",
+    "Usa un apoyo que no resbale."
+   ],
+   "requirements": [
+    "Hacer sentadillas sin dolor de rodilla."
+   ],
+   "media": [
+    {
+     "file": "heel-elevated-goblet-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/heel-elevated-goblet-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "heel-elevated-goblet-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/heel-elevated-goblet-squat/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-front-squat"
+   ],
+   "regressions": [
+    "bodyweight-squat"
+   ],
+   "variants": [
+    "goblet-squat"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "OY3ohJG1R9g",
+    "title": "Cómo HACER SENTADILLA GOBLET  con MANCUERNA | SENTADILLA GOBLET con TALONES ELEVADOS",
+    "channel": "APTA Vital Sport",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "dumbbell-sumo-squat",
+   "name": {
+    "es": "Sentadilla sumo con mancuerna",
+    "en": "Dumbbell sumo squat"
+   },
+   "pattern": "squat",
+   "equipment": [
+    [
+     "dumbbell"
+    ],
+    [
+     "kettlebell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayuda a extender la cadera (aductor mayor)."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Sentadilla con los pies muy abiertos y el peso colgando entre las piernas.",
+   "technique": [
+    "Separa los pies más que los hombros, con las puntas hacia fuera.",
+    "Baja con el tronco erguido y las rodillas en la dirección de los pies.",
+    "Sube apretando los glúteos."
+   ],
+   "tips": [
+    "Si la mancuerna toca el suelo, súbete a dos cajones bajos.",
+    "No dejes que las rodillas se cierren al subir."
+   ],
+   "requirements": [
+    "Hacer sentadillas sin dolor."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-sumo-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-sumo-squat/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-sumo-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-sumo-squat/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "sumo-deadlift"
+   ],
+   "regressions": [
+    "bodyweight-squat"
+   ],
+   "variants": [
+    "goblet-squat"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "fluAJnTl-xE",
+    "title": "Cómo Hacer Sentadilla Sumo Con Mancuerna (Tutorial Paso a Paso)",
+    "channel": "Your House Fitness",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "smith-hip-thrust",
+   "name": {
+    "es": "Hip thrust en multipower",
+    "en": "Smith machine hip thrust"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "smith",
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Hip thrust con la barra guiada: es más fácil de colocar.",
+   "technique": [
+    "Apoya la parte alta de la espalda en el banco y pon la barra sobre la cadera, con almohadilla.",
+    "Sube la cadera hasta alinear hombros, cadera y rodillas.",
+    "Aguanta un segundo arriba y baja con control."
+   ],
+   "tips": [
+    "Arriba, las espinillas quedan verticales: ajusta los pies.",
+    "Mete la barbilla y no arquees la espalda."
+   ],
+   "requirements": [
+    "Multipower con topes y un banco que no se mueva."
+   ],
+   "media": [
+    {
+     "file": "smith-hip-thrust/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/smith-machine-hip-thrust/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "smith-hip-thrust/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/smith-machine-hip-thrust/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-hip-thrust"
+   ],
+   "regressions": [
+    "glute-bridge"
+   ],
+   "variants": [
+    "single-leg-dumbbell-hip-thrust"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "3fW1VV5WXyM",
+    "title": "Hip Thrust en Smith",
+    "channel": "Fitness Consciente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "barbell-glute-bridge",
+   "name": {
+    "es": "Puente de glúteo con barra",
+    "en": "Barbell glute bridge"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la columna neutra frente a la carga."
+    }
+   ],
+   "description": "Puente de glúteo en el suelo con la barra sobre la cadera.",
+   "technique": [
+    "Túmbate con la barra sobre la cadera, con almohadilla, y las rodillas dobladas.",
+    "Sube la cadera apretando los glúteos hasta alinearla con los muslos.",
+    "Baja despacio hasta casi tocar el suelo."
+   ],
+   "tips": [
+    "Tiene menos recorrido que el hip thrust y no necesita banco.",
+    "Si lo notas detrás del muslo, acerca los talones."
+   ],
+   "requirements": [
+    "Hacer puentes de glúteo sin peso con control."
+   ],
+   "media": [
+    {
+     "file": "barbell-glute-bridge/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/barbell-glute-bridge/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "barbell-glute-bridge/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/barbell-glute-bridge/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "barbell-hip-thrust"
+   ],
+   "regressions": [
+    "glute-bridge",
+    "band-glute-bridge"
+   ],
+   "variants": [],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "mO3S2tDoQPo",
+    "title": "Hip thrust desde suelo con barra - Levitasalud",
+    "channel": "levitasalud - Tomás Muñoz",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "glute-bridge-march",
+   "name": {
+    "es": "Puente de glúteo con marcha",
+    "en": "Glute bridge march"
+   },
+   "pattern": "hinge",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "stabilizer",
+     "function": "Resiste la rotación del tronco."
+    }
+   ],
+   "description": "En lo alto del puente, se levanta un pie y luego el otro.",
+   "technique": [
+    "Sube al puente con los hombros y los pies apoyados.",
+    "Levanta una rodilla hacia el pecho sin que la cadera baje ni gire.",
+    "Apoya y cambia de pierna."
+   ],
+   "tips": [
+    "Cuenta cada subida de rodilla como una repetición.",
+    "Si la cadera se cae, haz antes el puente normal con pausa."
+   ],
+   "requirements": [
+    "Aguantar 30 s en lo alto del puente."
+   ],
+   "media": [
+    {
+     "file": "glute-bridge-march/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/glute-bridge-march/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "glute-bridge-march/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/glute-bridge-march/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "single-leg-glute-bridge"
+   ],
+   "regressions": [
+    "glute-bridge"
+   ],
+   "variants": [
+    "dead-bug"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "lTcGjttuhJQ",
+    "title": "Marcha glútea",
+    "channel": "Centro Médico Fisioscan",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "fire-hydrant",
+   "name": {
+    "es": "Abducción en cuadrupedia",
+    "en": "Fire hydrant"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "bodyweight"
+    ],
+    [
+     "band"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "primary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "A cuatro apoyos, una rodilla sube hacia el lado.",
+   "technique": [
+    "Ponte a cuatro apoyos con la espalda recta.",
+    "Sube una rodilla hacia el lado sin estirar la pierna.",
+    "Baja despacio sin apoyar del todo y repite."
+   ],
+   "tips": [
+    "Que no se incline el tronco: sube menos si hace falta.",
+    "Con una banda sobre las rodillas cuesta más."
+   ],
+   "requirements": [
+    "Apoyar rodillas y manos con comodidad."
+   ],
+   "media": [
+    {
+     "file": "fire-hydrant/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/fire-hydrant/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "fire-hydrant/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/fire-hydrant/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "side-lying-hip-abduction"
+   ],
+   "regressions": [
+    "clamshell"
+   ],
+   "variants": [
+    "donkey-kick"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "SeiNY5m7kE0",
+    "title": "Fire Hydrant en cuadrupedia",
+    "channel": "Instituto de Entrenamiento Personal",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "banded-monster-walk",
+   "name": {
+    "es": "Paso del monstruo con banda",
+    "en": "Banded monster walk"
+   },
+   "pattern": "isolation-lower",
+   "equipment": [
+    [
+     "band"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "primary",
+     "function": "Abduce la cadera: separa la pierna lateralmente."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Extiende la cadera."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "stabilizer",
+     "function": "Estabiliza la rodilla."
+    }
+   ],
+   "description": "Pasos en diagonal, hacia delante y hacia atrás, con una banda en las piernas.",
+   "technique": [
+    "Pon la banda sobre las rodillas o en los tobillos y dobla un poco las piernas.",
+    "Da pasos amplios en diagonal hacia delante sin que la banda se afloje.",
+    "Vuelve hacia atrás igual, con el tronco quieto."
+   ],
+   "tips": [
+    "Cuenta cada paso como una repetición.",
+    "En los tobillos cuesta más que sobre las rodillas."
+   ],
+   "requirements": [
+    "Mantener media sentadilla sin dolor de rodilla."
+   ],
+   "media": [
+    {
+     "file": "banded-monster-walk/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-monster-walk/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "cable-hip-abduction"
+   ],
+   "regressions": [
+    "clamshell"
+   ],
+   "variants": [
+    "banded-lateral-walk"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "ycJzmVn4E2U",
+    "title": "Monster walk con banda🔥Cómo hacerlo de forma correcta🙌🏽",
+    "channel": "MINDIMALFIT",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "bicycle-crunch",
+   "name": {
+    "es": "Abdominales bicicleta",
+    "en": "Bicycle crunch"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Flexiona la cadera (recto femoral)."
+    }
+   ],
+   "description": "Tumbado, un hombro va hacia la rodilla contraria mientras la otra pierna se estira.",
+   "technique": [
+    "Túmbate con las manos junto a la cabeza y las piernas levantadas.",
+    "Lleva un hombro hacia la rodilla contraria mientras estiras la otra pierna.",
+    "Cambia de lado despacio, sin tirar del cuello."
+   ],
+   "tips": [
+    "Lo que gira es el tronco, no solo los codos.",
+    "Más lento cuesta más y sale mejor."
+   ],
+   "requirements": [
+    "Hacer crunch sin molestias de cuello ni espalda."
+   ],
+   "media": [
+    {
+     "file": "bicycle-crunch/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bicycle-crunch/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "v-up"
+   ],
+   "regressions": [
+    "crunch",
+    "dead-bug"
+   ],
+   "variants": [
+    "russian-twist"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "ibGRT6byKHI",
+    "title": "Crunch Bicicleta, \"abdominal intenso\" | Protege tu cuello y activa el CORE: Técnica correcta",
+    "channel": "ReFUERZAtte",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "lying-leg-raise",
+   "name": {
+    "es": "Elevación de piernas tumbado",
+    "en": "Lying leg raise"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Flexiona la columna: acerca la pelvis al tórax."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Flexiona la cadera (recto femoral)."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Boca arriba, las piernas suben juntas y bajan sin tocar el suelo.",
+   "technique": [
+    "Túmbate con las manos junto a la cadera y la zona lumbar pegada al suelo.",
+    "Sube las piernas juntas hasta la vertical.",
+    "Baja despacio y para antes de que se despegue la espalda."
+   ],
+   "tips": [
+    "Dobla las rodillas si se te arquea la espalda.",
+    "La bajada lenta es la parte importante."
+   ],
+   "requirements": [
+    "Mantener la zona lumbar pegada al suelo con las piernas en alto."
+   ],
+   "media": [
+    {
+     "file": "lying-leg-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/lying-leg-raise/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "lying-leg-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/lying-leg-raise/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "hanging-knee-raise"
+   ],
+   "regressions": [
+    "reverse-crunch",
+    "dead-bug"
+   ],
+   "variants": [
+    "v-up"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "oxJj5FoBycQ",
+    "title": "Abdominales inferiores: Elevación de piernas en 4 pasos",
+    "channel": "P4P Español",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "flutter-kick",
+   "name": {
+    "es": "Patada de tijera",
+    "en": "Flutter kick"
+   },
+   "pattern": "anti-extension",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Flexiona la cadera (recto femoral)."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "stabilizer",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    }
+   ],
+   "description": "Boca arriba, las piernas suben y bajan alternas cerca del suelo.",
+   "technique": [
+    "Túmbate y pega la zona lumbar al suelo.",
+    "Levanta las piernas un palmo y muévelas arriba y abajo, alternas.",
+    "Sigue el tiempo marcado sin aguantar la respiración."
+   ],
+   "tips": [
+    "Cuanto más altas las piernas, más fácil.",
+    "Para cuando se despegue la espalda."
+   ],
+   "requirements": [
+    "Mantener la zona lumbar pegada al suelo."
+   ],
+   "media": [
+    {
+     "file": "flutter-kick/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/flutter-kick/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "flutter-kick/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/flutter-kick/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "hollow-body-hold"
+   ],
+   "regressions": [
+    "dead-bug"
+   ],
+   "variants": [
+    "mountain-climber"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "V9V-XXHo294",
+    "title": "¿Cómo hacer tijera abdominal? Aquí te explico 💪🏻",
+    "channel": "Meli Cardenas",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "hollow-rock",
+   "name": {
+    "es": "Balanceo hollow",
+    "en": "Hollow rock"
+   },
+   "pattern": "anti-extension",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "secondary",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Flexiona la cadera (recto femoral)."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    }
+   ],
+   "description": "Balanceo adelante y atrás sin perder la posición hollow.",
+   "technique": [
+    "Colócate en hollow: lumbar pegada, brazos y piernas estirados y en alto.",
+    "Balancéate adelante y atrás como una mecedora, sin doblarte.",
+    "Mantén la misma forma en todo el recorrido."
+   ],
+   "tips": [
+    "Si se te rompe la forma, vuelve a aguantar el hollow quieto.",
+    "El balanceo sale de los hombros, no de dar patadas."
+   ],
+   "requirements": [
+    "Aguantar 30 s de hollow."
+   ],
+   "media": [
+    {
+     "file": "hollow-rock/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hollow-rock/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "hollow-rock/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hollow-rock/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "dragon-flag"
+   ],
+   "regressions": [
+    "hollow-body-hold"
+   ],
+   "variants": [
+    "v-up"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "kojWXhc01MU",
+    "title": "💥 HOLLOW ROCK 💥 TUTORIAL Hazlo ASI¡",
+    "channel": "Zonapablo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "hanging-leg-raise",
+   "name": {
+    "es": "Elevación de piernas colgado",
+    "en": "Hanging leg raise"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "pull-up-bar"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "advanced",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Flexiona la columna: acerca la pelvis al tórax."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Flexiona la cadera (recto femoral)."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    },
+    {
+     "muscle_id": "latissimus-dorsi",
+     "participation": "stabilizer",
+     "function": "Estabiliza la escápula contra el tórax."
+    }
+   ],
+   "description": "Colgado de la barra, las piernas estiradas suben hasta la horizontal.",
+   "technique": [
+    "Cuélgate con los hombros activos y las piernas juntas.",
+    "Sube las piernas estiradas hasta la horizontal, llevando la pelvis hacia delante.",
+    "Baja despacio sin balancearte."
+   ],
+   "tips": [
+    "Si te balanceas, para abajo un segundo entre repeticiones.",
+    "Con las rodillas dobladas es la versión más fácil."
+   ],
+   "requirements": [
+    "Hacer 10 elevaciones de rodillas colgado con control."
+   ],
+   "media": [
+    {
+     "file": "hanging-leg-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hanging-leg-raise/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "hanging-leg-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/hanging-leg-raise/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "hanging-knee-raise",
+    "lying-leg-raise"
+   ],
+   "variants": [
+    "l-sit-hold"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "_QMu7MSAYQg",
+    "title": "Elevación de piernas colgado: ¿abdomen o CADERA?",
+    "channel": "Sergio Tejeda",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "decline-sit-up",
+   "name": {
+    "es": "Abdominales en banco declinado",
+    "en": "Decline sit-up"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "bench"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Flexiona la cadera (recto femoral)."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    }
+   ],
+   "description": "Incorporarse desde un banco con la cabeza más baja que los pies.",
+   "technique": [
+    "Fija los pies y túmbate con las manos en el pecho.",
+    "Sube redondeando la espalda poco a poco.",
+    "Baja despacio, vértebra a vértebra."
+   ],
+   "tips": [
+    "Cuanto más inclinado el banco, más cuesta.",
+    "No tires del cuello con las manos."
+   ],
+   "requirements": [
+    "Hacer crunch sin molestias de espalda."
+   ],
+   "media": [
+    {
+     "file": "decline-sit-up/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/decline-sit-up/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "decline-sit-up/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/decline-sit-up/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "v-up"
+   ],
+   "regressions": [
+    "crunch"
+   ],
+   "variants": [
+    "cable-crunch",
+    "machine-crunch"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "hhDJLXe4uhw",
+    "title": "Crunch declinado en banco",
+    "channel": "MH Entrenamiento - Mr. Glúteo",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "captains-chair-knee-raise",
+   "name": {
+    "es": "Elevación de rodillas en paralelas",
+    "en": "Captain's chair knee raise"
+   },
+   "pattern": "trunk-flexion",
+   "equipment": [
+    [
+     "dip-bars"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps",
+    "rir"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Flexiona la columna: acerca la pelvis al tórax."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Flexiona la cadera (recto femoral)."
+    },
+    {
+     "muscle_id": "obliques",
+     "participation": "secondary",
+     "function": "Ayuda a flexionar y rotar el tronco."
+    },
+    {
+     "muscle_id": "triceps-brachii",
+     "participation": "stabilizer",
+     "function": "Mantiene el codo extendido."
+    }
+   ],
+   "description": "Con los antebrazos apoyados, las rodillas suben hacia el pecho.",
+   "technique": [
+    "Apoya los antebrazos y la espalda, con los hombros lejos de las orejas.",
+    "Sube las rodillas hacia el pecho, redondeando la zona lumbar.",
+    "Baja despacio sin balancearte."
+   ],
+   "tips": [
+    "Subir solo hasta la horizontal deja casi todo el trabajo a la cadera.",
+    "No depende del agarre, como colgado de la barra."
+   ],
+   "requirements": [
+    "Sostenerse sobre los antebrazos sin dolor de hombro."
+   ],
+   "media": [
+    {
+     "file": "captains-chair-knee-raise/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/captains-chair-knee-raise/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "captains-chair-knee-raise/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/captains-chair-knee-raise/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "hanging-knee-raise"
+   ],
+   "regressions": [
+    "reverse-crunch"
+   ],
+   "variants": [
+    "lying-leg-raise"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "fv1ySDUObnU",
+    "title": "El Error Oculto en las Elevaciones de Rodillas para abdominales (Silla Romana) como nadie lo explica",
+    "channel": "Entrena inteligente",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "dumbbell-side-bend",
+   "name": {
+    "es": "Inclinación lateral con mancuerna",
+    "en": "Dumbbell side bend"
+   },
+   "pattern": "isolation-upper",
+   "equipment": [
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "beginner",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "isolation",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Inclina el tronco hacia un lado y controla la vuelta."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Mantiene la columna neutra frente a la carga."
+    },
+    {
+     "muscle_id": "forearm-flexors",
+     "participation": "stabilizer",
+     "function": "Mantiene el agarre de la carga."
+    }
+   ],
+   "description": "De pie, el tronco se inclina hacia el lado del peso y vuelve.",
+   "technique": [
+    "De pie, con una mancuerna en una mano y la otra en la cabeza o la cadera.",
+    "Inclínate despacio hacia el lado de la mancuerna.",
+    "Vuelve a la vertical sin girar el tronco."
+   ],
+   "tips": [
+    "Una sola mancuerna: con dos se compensan.",
+    "Recorrido corto y lento, sin rebotes."
+   ],
+   "requirements": [
+    "Inclinarse hacia los lados sin dolor de espalda."
+   ],
+   "media": [
+    {
+     "file": "dumbbell-side-bend/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-side-bend/frame-1.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    },
+    {
+     "file": "dumbbell-side-bend/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-side-bend/frame-3.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "suitcase-carry"
+   ],
+   "regressions": [
+    "side-plank"
+   ],
+   "variants": [
+    "side-plank-hip-dip"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "12AKynbrcuE",
+    "title": "Flexión lateral con mancuerna – Técnica correcta | Ejercicio de abdomen",
+    "channel": "Strenivus",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "bear-plank",
+   "name": {
+    "es": "Plancha del oso",
+    "en": "Bear plank"
+   },
+   "pattern": "anti-extension",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s"
+   ],
+   "prescription_kind": "isometric",
+   "muscles": [
+    {
+     "muscle_id": "rectus-abdominis",
+     "participation": "primary",
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+    },
+    {
+     "muscle_id": "transversus-abdominis",
+     "participation": "primary",
+     "function": "Comprime el abdomen y estabiliza el tronco."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "secondary",
+     "function": "Mantiene la rodilla flexionada y despegada del suelo."
+    },
+    {
+     "muscle_id": "deltoid-anterior",
+     "participation": "stabilizer",
+     "function": "Sostiene la posición con el peso apoyado en las manos."
+    }
+   ],
+   "description": "A cuatro apoyos, con las rodillas a un palmo del suelo.",
+   "technique": [
+    "Ponte a cuatro apoyos, con las manos bajo los hombros.",
+    "Levanta las rodillas un palmo sin subir la cadera.",
+    "Aguanta con la espalda plana, respirando."
+   ],
+   "tips": [
+    "Imagina un vaso de agua en la espalda.",
+    "Si te molestan las muñecas, apoya los puños."
+   ],
+   "requirements": [
+    "Apoyar las manos sin dolor de muñeca."
+   ],
+   "media": [
+    {
+     "file": "bear-plank/single.webp",
+     "role": "single",
+     "match": "exact",
+     "credit": {
+      "creator": "Bryl Lim",
+      "source_name": "Workout Guide",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/bear-plank/frame-2.svg",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "bear-crawl"
+   ],
+   "regressions": [
+    "bird-dog"
+   ],
+   "variants": [
+    "front-plank"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "hdMnqfsq4xA",
+    "title": "Plancha de oso Educación Física",
+    "channel": "Miguel Serrano Morote",
+    "lang": "es",
+    "reviewed_on": "2026-12-25"
    }
   }
  ]
