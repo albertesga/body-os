@@ -70,6 +70,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .onboarding-form .loaded-bar .plate { width: 24px; }
 .onboarding-actions { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px 24px; padding: 14px 0; border-top: 1px solid var(--line); background: var(--bg); }
 .onboarding-actions p { flex: 1; margin: 0; }
+.onboarding-actions .btn-text { white-space: nowrap; }
 .input-wrap input { min-height: 50px; font-size: 1.1rem; }
 .onboarding .group, .settings .group { gap: 0; border: 0; padding: 0; }
 .onboarding .group legend, .settings .group legend, .onboarding .choice legend, .settings .choice legend { padding: 0; margin-bottom: 8px; font-size: 1rem; color: var(--text); }
@@ -96,6 +97,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); background: var(--z); color: var(--on); }
 .hero-text { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: clamp(24px, 3vw, 48px); }
 .hero-text p { margin: 0; }
+.hero h1 { outline: none; }
 .shell-main .hero h1 { font-size: clamp(2.1rem, 3.9vw, 3.6rem); }
 .hero-art { display: grid; place-items: center; min-height: 320px; }
 .hero-art .art { width: min(78%, 440px); }
@@ -136,9 +138,14 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .split > .stage { position: sticky; top: 0; height: 100vh; }
 .split-info { display: flex; flex-direction: column; gap: 24px; padding: clamp(24px, 3vw, 48px); padding-top: 72px; }
 .split-info > * { margin: 0; }
+.split-info > .row { gap: 10px 14px; }
+.split-info > .btn, .split-info > .btn-text { align-self: flex-start; }
+.split-info > section > .btn { margin-top: 12px; }
+.split-info section > h2 { font-size: 1.5rem; margin-bottom: 10px; }
 .layer h1, .layer h2.display { font-size: clamp(1.9rem, 3.3vw, 3.1rem); }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
 .pills > * { padding: 5px 12px; background: var(--bg-elev-2); border-radius: 3px; font-weight: 600; font-size: 0.95rem; }
+.pills button { width: 28px; height: 28px; margin: -4px -8px -4px 2px; border: 0; padding: 0; background: none; font-size: 1.2rem; line-height: 1; }
 .steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 12px; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; font-size: 1.06rem; }
 .steps li::before { content: counter(s); font-weight: 800; font-stretch: 118%; font-size: 1.25rem; line-height: 1.2; }
@@ -587,3 +594,4 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
 .guide-item strong { font-size: 1.08rem; }
 .guide-sources { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .guide-sources p { margin: 2px 0 0; }
+form > .btn-text { align-self: start; justify-self: start; }

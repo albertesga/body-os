@@ -73,7 +73,7 @@ function Preview(props: { choice: FoodImportChoice; onDone: (r: FoodAdded) => vo
   const words = WHAT[c.kind];
   const nothing = c.new === 0 && days.length === 0;
   return (
-    <div className="preview" role="group" aria-label={`Lo que hay en ${c.file}`}>
+    <div className="file-preview" role="group" aria-label={`Lo que hay en ${c.file}`}>
       <p>
         <b>{c.file}</b>: {c.new === 0 ? "nada nuevo que añadir" : `${countText(c.new, ...words)} que se pueden añadir`}
         {c.already > 0 && `, ${c.already} que ya tienes`}
