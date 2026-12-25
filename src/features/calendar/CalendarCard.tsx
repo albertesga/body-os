@@ -140,7 +140,7 @@ export function CalendarCard(props: { today: string; onReport: (r: SyncReport) =
         !failure && <p className="loading">Cargando…</p>
       ) : state.access === "denied" ? (
         <>
-          <p>macOS no deja leer el calendario. Abre Ajustes del Sistema, Privacidad y seguridad, Calendarios, y da a Plan OS acceso completo.</p>
+          <p>macOS no deja leer el calendario. Abre Ajustes del Sistema, Privacidad y seguridad, Calendarios, y da acceso completo a Body OS, que es como macOS llama a esta app.</p>
           <div className="row">
             <button type="button" className="btn" disabled={busy} onClick={() => void run(api.connectCalendar)}>
               Volver a comprobar

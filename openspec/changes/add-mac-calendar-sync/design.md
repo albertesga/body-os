@@ -114,3 +114,5 @@ CREATE TABLE calendar_link (
 - Restaurar una copia de Aprender cambia ids → un enlace que no cuadra se deshace y se publica de nuevo, sin duplicar.
 - Volver a una copia de todo Plan OS marca `relinking`, así que no se quita nada. Lo publicado después de esa copia se queda en el
   calendario sin enlace, como un evento de fuera → se borra a mano.
+- El paquete que sale de `tauri build` lleva solo la firma del enlazador, sin el `Info.plist`, y macOS puede no pedir bien el permiso →
+  al instalarlo a mano se firma entero en ese Mac (`codesign -f -s -`), como en la prueba. El repositorio sigue sin firmar nada.
