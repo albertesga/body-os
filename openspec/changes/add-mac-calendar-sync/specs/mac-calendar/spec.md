@@ -2,11 +2,16 @@
 
 ### Requirement: Conectar con permiso
 La app SHALL pedir el permiso de Calendario de macOS solo cuando el usuario pulse "Conectar". Sin permiso, el resto de la app
-MUST seguir igual. Fuera de macOS 14 o posterior, la tarjeta SHALL decir que no está disponible y por qué.
+MUST seguir igual. La conexión SHALL tener su propia sección, Calendario, en Ajustes, y mientras no esté conectado la cabecera
+de la Semana SHALL llevar a ella. Fuera de macOS 14 o posterior, la sección SHALL decir por qué no está disponible.
+
+#### Scenario: Llegar desde la Semana
+- **WHEN** abre la Semana sin haber conectado el calendario y pulsa "Conectar calendario"
+- **THEN** se abre Ajustes, Calendario, con el botón "Conectar" a la vista; una vez conectado, la Semana ya no lo ofrece
 
 #### Scenario: Permiso denegado
 - **WHEN** el usuario pulsa "Conectar" y rechaza el permiso
-- **THEN** la tarjeta explica dónde activarlo en Ajustes del Sistema y la Semana funciona como antes
+- **THEN** la app explica dónde activarlo en Ajustes del Sistema y la Semana funciona como antes
 
 #### Scenario: Sin pulsar nada
 - **WHEN** se abre la app sin haber conectado nunca
@@ -20,9 +25,13 @@ MUST NOT estar entre los que se ven. Hasta elegirlo, la app MUST NOT escribir na
 - **WHEN** elige ver "Trabajo" y no elige dónde escribir
 - **THEN** ve sus eventos y ningún calendario cambia
 
+#### Scenario: Calendario propio ya creado
+- **WHEN** aún no ha elegido nada y hay un calendario llamado "Plan OS" que admite cambios
+- **THEN** aparece ya elegido para escribir, y no se escribe nada hasta que guarda
+
 #### Scenario: Falta el calendario propio
 - **WHEN** no hay ningún calendario llamado "Plan OS"
-- **THEN** la tarjeta explica cómo crearlo en Google Calendar
+- **THEN** la app explica cómo crearlo en Google Calendar
 
 ### Requirement: Escribir solo en el calendario propio
 La app SHALL publicar en el calendario elegido las islas, los entrenos con hora y, si están activados, el estudio y las comidas,

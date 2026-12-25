@@ -6,8 +6,7 @@ import type { Destination } from "../ipc/bindings/Destination";
 
 export type Screen = "week" | "today" | "plan" | "exercises" | "goals" | "progress" | "recipes" | "shopping" | "nutrition" | "path" | "practice" | "cards" | "learning" | "settings";
 export type ProgressView = "summary" | "body" | "history" | "assessment" | "reports" | "recommendations";
-export type SettingsSection = "credits" | "imports" | "food" | "learn";
-export type ImportsTab = "import" | "batches" | "compare" | "sources";
+export type SettingsSection = "calendar" | "credits" | "imports" | "food" | "learn";
 
 export type Route =
   | { screen: "week" }
@@ -30,7 +29,7 @@ export type Route =
   | { screen: "practice" }
   | { screen: "cards"; tab?: LibraryTab }
   | { screen: "learning" }
-  | { screen: "settings"; section?: SettingsSection; tab?: ImportsTab };
+  | { screen: "settings"; section?: SettingsSection };
 
 /** What a menu entry opens. */
 export function routeOf(screen: Screen): Route {

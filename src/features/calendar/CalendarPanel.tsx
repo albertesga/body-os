@@ -1,4 +1,4 @@
-// The calendar of the Mac among the sources: permission, which calendars are seen, the only one
+// The calendar of the Mac in the settings: permission, which calendars are seen, the only one
 // the app writes in, and what to do when the sync stops.
 import { useCallback, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
@@ -18,11 +18,12 @@ const choiceName = (c: CalendarChoice) => (c.account ? `${c.title} (${c.account}
 function Choices(props: { state: CalendarSyncState; busy: boolean; onSave: (s: CalendarSyncInput) => void }) {
   const { calendars } = props.state;
   const [read, setRead] = useState(props.state.read_ids);
-  const [target, setTarget] = useState(props.state.target_id);
   const [study, setStudy] = useState(props.state.publish_study);
   const [meals, setMeals] = useState(props.state.publish_meals);
   const writable = calendars.filter((c) => c.writable);
-  const own = writable.some((c) => c.title === OWN_NAME);
+  const own = writable.find((c) => c.title === OWN_NAME);
+  /** Until something is chosen, the calendar made for the app comes chosen; nothing is written until it is saved. */
+  const [target, setTarget] = useState(props.state.target_id ?? (props.state.read_ids.length === 0 ? (own?.id ?? null) : null));
   return (
     <form
       className="cal-form"
@@ -45,7 +46,7 @@ function Choices(props: { state: CalendarSyncState; busy: boolean; onSave: (s: C
       </label>
       <p className="small">
         {own
-          ? `Elige «${OWN_NAME}»: es el único calendario donde la app crea, cambia y borra eventos, y solo toca los suyos.`
+          ? `«${OWN_NAME}» es para esto: es el único calendario donde la app crea, cambia y borra eventos, y solo toca los suyos.`
           : `Usa uno solo para esto. Créalo en la web de Google Calendar (Otros calendarios, Crear un calendario), llámalo «${OWN_NAME}» y vuelve en unos minutos.`}
       </p>
       {props.state.target_id && target !== props.state.target_id && (
@@ -80,7 +81,7 @@ function Choices(props: { state: CalendarSyncState; busy: boolean; onSave: (s: C
   );
 }
 
-export function CalendarCard(props: { today: string; onReport: (r: SyncReport) => void }) {
+export function CalendarPanel(props: { today: string; onReport: (r: SyncReport) => void }) {
   const { today, onReport } = props;
   const loaded = useLoad(api.getCalendarSync);
   const [changed, setChanged] = useState<CalendarSyncState>();
@@ -125,9 +126,9 @@ export function CalendarCard(props: { today: string; onReport: (r: SyncReport) =
 
   const failure = error ?? loaded.error;
   return (
-    <li className="imp-source cal-card" aria-busy={busy}>
+    <section className="settings-body cal-panel" aria-label="Calendario" aria-busy={busy}>
       <div className="row">
-        <h3>Calendario del Mac</h3>
+        <h2>Calendario</h2>
         <span className={`tag ${state?.connected ? "tag-verified" : ""}`}>{state?.connected ? (state.paused ? "En pausa" : "Conectado") : "Sin conectar"}</span>
       </div>
       <p className="small muted">Google Calendar, iCloud y las demás cuentas de la app Calendario. La app no pide tu cuenta ni usa la red: lo hace macOS.</p>
@@ -138,6 +139,8 @@ export function CalendarCard(props: { today: string; onReport: (r: SyncReport) =
       )}
       {!state ? (
         !failure && <p className="loading">Cargando…</p>
+      ) : state.access === "unsupported" ? (
+        <p>Solo funciona en un Mac con macOS 14 o posterior.</p>
       ) : state.access === "denied" ? (
         <>
           <p>macOS no deja leer el calendario. Abre Ajustes del Sistema, Privacidad y seguridad, Calendarios, y da acceso completo a Body OS, que es como macOS llama a esta app.</p>
@@ -225,6 +228,6 @@ export function CalendarCard(props: { today: string; onReport: (r: SyncReport) =
           )}
         </>
       )}
-    </li>
+    </section>
   );
 }

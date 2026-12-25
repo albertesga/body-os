@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { SyncReport } from "../ipc/bindings/SyncReport";
-import { CALENDAR_SOURCE, CONNECTED, mockCalendarState, QUIET } from "../test/calendarFixtures";
+import { CONNECTED, mockCalendarState, QUIET } from "../test/calendarFixtures";
 import { mockBackend, PROFILE } from "../test/fixtures";
 import { mockPlanState } from "../test/planFixtures";
 import { mockWeekState } from "../test/weekFixtures";
@@ -13,7 +13,7 @@ function setup(reports: SyncReport[], init: Parameters<typeof mockCalendarState>
   const week = mockWeekState(plan);
   const calendar = mockCalendarState(init);
   calendar.state.reports = reports;
-  const backend = mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers, ...calendar.handlers, list_integrations: () => [CALENDAR_SOURCE] });
+  const backend = mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers, ...calendar.handlers });
   render(<App today="2026-12-10" />);
   return { user: userEvent.setup(), backend, week, calendar };
 }
@@ -52,5 +52,17 @@ describe("Sync with the calendar", () => {
     await user.click(screen.getByRole("button", { name: "Ver" }));
     await user.click(await screen.findByRole("button", { name: "Quitarlos de la semana" }));
     await waitFor(() => expect(screen.getByText("Conectado")).toBeInTheDocument());
+  });
+
+  it("leads from the week to connect it, and stops offering it then", async () => {
+    const { user } = setup([], {});
+    await user.click(await screen.findByRole("button", { name: "Semana" }));
+    await user.click(await screen.findByRole("button", { name: "Conectar calendario" }));
+    expect(screen.getByRole("button", { name: "Calendario" })).toHaveAttribute("aria-current", "page");
+    await user.click(await screen.findByRole("button", { name: "Conectar" }));
+    await user.click(await screen.findByRole("button", { name: "Guardar y sincronizar" }));
+    await user.click(screen.getByRole("button", { name: "Semana" }));
+    expect(await screen.findByRole("button", { name: "Nueva isla" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Conectar calendario" })).not.toBeInTheDocument());
   });
 });

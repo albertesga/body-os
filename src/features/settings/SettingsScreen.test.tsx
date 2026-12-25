@@ -9,7 +9,7 @@ describe("SettingsScreen", () => {
     const user = userEvent.setup();
     const backend = mockBackend({ profile: PROFILE });
     const onSaved = vi.fn();
-    render(<SettingsScreen profile={PROFILE} onSaved={onSaved} onRestored={() => {}} onClose={() => {}} />);
+    render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={onSaved} onRestored={() => {}} onClose={() => {}} />);
 
     expect(screen.getByLabelText("Altura")).toHaveValue("178");
     await user.clear(screen.getByLabelText("Peso"));
@@ -27,7 +27,7 @@ describe("SettingsScreen", () => {
   it("edits every section with the same validation", async () => {
     const user = userEvent.setup();
     mockBackend({ profile: PROFILE });
-    render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={() => {}} />);
+    render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Disponibilidad" }));
     for (const d of ["Lunes", "Miércoles", "Viernes"]) await user.click(screen.getByRole("button", { name: d }));
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
@@ -41,7 +41,7 @@ describe("SettingsScreen", () => {
   it("puts each section under the name of its module", async () => {
     mockBackend({ profile: PROFILE });
     const onOpenImports = vi.fn();
-    render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onOpenImports={onOpenImports} onClose={() => {}} />);
+    render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onOpenImports={onOpenImports} onClose={() => {}} />);
     const names = (group: string) => within(screen.getByRole("group", { name: group })).getAllByRole("button").map((b) => b.textContent);
     expect(names("Cuerpo")).toEqual(["Equipamiento", "Objetivos", "Disponibilidad", "Entrenamiento", "Importar datos"]);
     expect(names("Comida y estudio")).toEqual(["Comida", "Aprender"]);
@@ -54,7 +54,7 @@ describe("SettingsScreen", () => {
     const user = userEvent.setup();
     const backend = mockBackend({ profile: PROFILE });
     const onClose = vi.fn();
-    render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={onClose} />);
+    render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={onClose} />);
     await user.clear(screen.getByLabelText("Peso"));
     await user.type(screen.getByLabelText("Peso"), "99");
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
