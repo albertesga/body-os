@@ -204,7 +204,7 @@ export function CalendarScreen(props: {
     <section className="calendar" aria-label="Calendario">
       <header className="plan-head">
         <div>
-          <h1 ref={title} tabIndex={-1}>{mode === "typical" ? "Tu semana tipo" : mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu semana" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
+          <h1 ref={title} tabIndex={-1}>{mode === "typical" ? "Tu semana tipo" : mode === "month" ? capitalize(monthLabel(anchor)) : weekStart(anchor) === weekStart(today) ? "Tu plan" : `Semana del ${dayLabel(weekStart(anchor))}`}</h1>
           <p className="lead next-session" aria-live="polite">
             {mode === "typical" ? "Lo que se repite cada semana." : next ? `La próxima es ${sessionInText(next.title)}, el ${weekdayName(next.date)} ${Number(next.date.slice(8))}.` : "Aún no hay ninguna sesión puesta."}
           </p>

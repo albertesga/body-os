@@ -35,6 +35,7 @@ import { StageEditor, newKey, toStageInputs, type EditableStage } from "./StageE
 import { PhaseList } from "./PhaseList";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { GoalSummary } from "../../ipc/bindings/GoalSummary";
+import type { PhaseRef } from "../../ipc/bindings/PhaseRef";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { ExerciseArt } from "../../shared/ExerciseArt";
 import { Fold } from "../../shared/Fold";
@@ -206,7 +207,7 @@ function DetailsForm(props: { detail: GoalDetail; today: string; run: Busy; onDo
       </label>
       {s.goal.kind !== "skill" && unit && (
         <label>
-          Target ({unit === "cm" ? "cm" : unit})
+          Meta ({unit === "cm" ? "cm" : unit})
           <input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} />
         </label>
       )}
@@ -271,9 +272,11 @@ export function GoalDetailView(props: {
       setError(errorMessage(e));
     }
   };
+  const train = (key: PhaseRef) => run(async () => props.onWorkoutStarted?.(await api.startWorkout({ type: "goal_phase", goal_id: g.id, phase: key }, today)));
   const status = (st: GoalStatus) => run(() => api.setGoalStatus(g.id, st, today));
   // One main action: training the current phase, when there is something to train.
-  const canTrain = open && detail.phases.some((v) => v.phase.state === "current" && v.can_train);
+  const phase = open ? detail.phases.find((v) => v.phase.state === "current" && v.can_train)?.phase : undefined;
+  const canTrain = phase !== undefined;
   const level = levelText(s);
   const next = nextText(s);
   const unit = s.display_unit;
@@ -299,6 +302,13 @@ export function GoalDetailView(props: {
           </p>
           <GoalPath s={s} />
           {next && open && <p>Lo siguiente: {next}</p>}
+          {phase && (
+            <div className="row">
+              <button type="button" className="btn btn-on btn-xl" onClick={() => void train(phase.key)}>
+                Entrenar la fase {phase.position}
+              </button>
+            </div>
+          )}
           {props.visual?.exercise && props.visual.exercise.name.es !== detail.skill_def?.name.es && props.visual.exercise.id !== g.target_ref?.ref_id && <p className="small">En la imagen: {props.visual.exercise.name.es}.</p>}
         </div>
         {props.visual?.exercise && <ExerciseArt exercise={props.visual.exercise} moving />}
@@ -314,7 +324,7 @@ export function GoalDetailView(props: {
       )}
       {g.kind === "performance" && !s.has_active_target && (
         <p className="banner banner-warn" role="status">
-          Sin target activo. Fija uno nuevo en «Editar».
+          Sin meta activa. Pon una nueva en «Editar».
         </p>
       )}
       {notice && (
@@ -541,7 +551,7 @@ export function GoalDetailView(props: {
             <dd>{g.kind === "skill" ? (level ?? "—") : valueText(s, s.current_si)}</dd>
           </div>
           <div>
-            <dt>Target</dt>
+            <dt>Meta</dt>
             <dd>{g.kind === "skill" ? (detail.stages.at(-1)?.name ?? "—") : valueText(s, s.target_si)}</dd>
           </div>
           <div>
@@ -564,7 +574,7 @@ export function GoalDetailView(props: {
               <dd>
                 {remainingText(s.remaining)}
                 {s.remaining.left_si !== null && g.kind !== "skill" && (
-                  <span className="small"> · {s.remaining.left_si === 0 ? "Target alcanzado" : `Faltan ${valueText(s, s.remaining.left_si)}`}</span>
+                  <span className="small"> · {s.remaining.left_si === 0 ? "Meta alcanzada" : `Faltan ${valueText(s, s.remaining.left_si)}`}</span>
                 )}
               </dd>
             </div>

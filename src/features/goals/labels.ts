@@ -112,7 +112,7 @@ export function eventText(e: GoalEvent, unit: DisplayUnit | null): string {
     case "details-changed":
       return `Datos cambiados: ${e.label ?? ""}`;
     case "target-changed":
-      return `Target cambiado: ${numberOrValue(e.from, unit)} → ${numberOrValue(e.to, unit)}`;
+      return `Meta cambiada: ${numberOrValue(e.from, unit)} → ${numberOrValue(e.to, unit)}`;
     case "stage-reached":
       return `Etapa lograda: ${e.label ?? ""}`;
     case "stage-unreached":

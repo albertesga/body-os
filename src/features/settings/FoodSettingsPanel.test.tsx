@@ -7,13 +7,13 @@ import { mockFoodState } from "../../test/foodFixtures";
 import { FOOD } from "../../test/foodToolsFixtures";
 import { SettingsScreen } from "./SettingsScreen";
 
-async function setup(handlers: Record<string, (a: Record<string, unknown>) => unknown> = {}) {
+async function setup(part: "Gustos" | "Reparto" | "Datos", handlers: Record<string, (a: Record<string, unknown>) => unknown> = {}) {
   const food = mockFoodState();
   const backend = mockBackend({ profile: PROFILE }, { ...food.handlers, ...handlers });
   render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={() => {}} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Comida" }));
-  await screen.findByRole("heading", { name: "Tus datos de Comida" });
+  await user.click(within(await screen.findByRole("group", { name: "Apartados de Comida" })).getByRole("button", { name: part }));
   return { user, food, backend };
 }
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
@@ -21,7 +21,7 @@ const IMPORT: FoodImportChoice = { choice: 9, file: "productos.csv", kind: "food
 
 describe("Tastes and exclusions", () => {
   it("saves what the user likes, a food or a whole kind", async () => {
-    const { user, backend } = await setup();
+    const { user, backend } = await setup("Gustos");
     await user.type(await screen.findByLabelText("Un alimento que te gusta"), "plátano");
     await user.click(await screen.findByRole("button", { name: /^Plátanos, maduro/ }));
     await waitFor(() => expect(backend.callsTo("food_set_taste")[0]!.args).toMatchObject({ subject: { kind: "food", food_id: FOOD.ids.banana }, level: "like" }));
@@ -33,7 +33,7 @@ describe("Tastes and exclusions", () => {
   });
 
   it("excludes something until a date, and takes it back", async () => {
-    const { user, backend } = await setup();
+    const { user, backend } = await setup("Gustos");
     await user.click(await screen.findByRole("button", { name: "Añadir algo que no comes" }));
     const form = screen.getByRole("form", { name: "Algo que no comes" });
     await user.click(within(form).getByRole("button", { name: "Un origen" }));
@@ -51,7 +51,7 @@ describe("Tastes and exclusions", () => {
 
   it("suggests nothing until asked, and changes no taste without a yes", async () => {
     const suggestion = { id: "s1", name: "Lentejas", proposed: "like", reason: "La has comido 5 veces." };
-    const { user, backend } = await setup({ food_set_learning: (a) => ({ ...FOOD.tastes, learning: a.on, suggestions: a.on ? [suggestion] : [] }), food_decide_suggestion: () => ({ ...FOOD.tastes, learning: true, suggestions: [] }) });
+    const { user, backend } = await setup("Gustos", { food_set_learning: (a) => ({ ...FOOD.tastes, learning: a.on, suggestions: a.on ? [suggestion] : [] }), food_decide_suggestion: () => ({ ...FOOD.tastes, learning: true, suggestions: [] }) });
     const check = await screen.findByRole("checkbox", { name: "Sugerirme gustos con lo que repito, quito o cambio" });
     expect(check).not.toBeChecked();
     await user.click(check);
@@ -64,7 +64,7 @@ describe("Tastes and exclusions", () => {
 
 describe("Shares and variety", () => {
   it("only saves shares that add up to the whole day", async () => {
-    const { user, backend } = await setup();
+    const { user, backend } = await setup("Reparto");
     const form = await screen.findByRole("form", { name: "Reparto entre comidas" });
     const lunch = within(form).getByLabelText(/^Comida/);
     await user.clear(lunch);
@@ -84,7 +84,7 @@ describe("Shares and variety", () => {
 
 describe("Data of Comida", () => {
   it("shows what would come in before adding anything", async () => {
-    const { user, backend } = await setup({ food_pick_import: () => IMPORT, food_commit_import: () => ({ kind: "foods", created: 2, skipped: 1, errors: 1 }) });
+    const { user, backend } = await setup("Datos", { food_pick_import: () => IMPORT, food_commit_import: () => ({ kind: "foods", created: 2, skipped: 1, errors: 1 }) });
     await user.click(button("Elegir un fichero"));
     const preview = await screen.findByRole("group", { name: "Lo que hay en productos.csv" });
     expect(preview).toHaveTextContent("productos.csv: 2 alimentos que se pueden añadir, 1 que ya tienes, 1 con un problema.");
@@ -96,7 +96,7 @@ describe("Data of Comida", () => {
 
   it("leaves out the days that already have something, and asks for the licence", async () => {
     const choice: FoodImportChoice = { ...IMPORT, kind: "log", busy_days: ["2026-12-08"], license: { source: "Open Food Facts", license: "ODbL 1.0", attribution: "© colaboradores de Open Food Facts" } };
-    const { user, backend } = await setup({ food_pick_import: () => choice });
+    const { user, backend } = await setup("Datos", { food_pick_import: () => choice });
     await user.click(button("Elegir un fichero"));
     const preview = await screen.findByRole("group", { name: /^Lo que hay/ });
     expect(within(preview).getByRole("checkbox", { name: "8 de diciembre de 2026" })).not.toBeChecked();
@@ -107,7 +107,7 @@ describe("Data of Comida", () => {
   });
 
   it("exports between two dates, and says so when only one is given", async () => {
-    const { user, backend } = await setup();
+    const { user, backend } = await setup("Datos");
     const form = screen.getByRole("form", { name: "Exportar" });
     await user.selectOptions(within(form).getByLabelText("Qué"), "log");
     fireEvent.change(within(form).getByLabelText("Desde"), { target: { value: "2026-01-01" } });
@@ -118,7 +118,7 @@ describe("Data of Comida", () => {
   });
 
   it("restores a copy only with the word, and reads everything again", async () => {
-    const { user, backend } = await setup();
+    const { user, backend } = await setup("Datos");
     await user.click(screen.getByText("Copias que ha hecho la app (1)"));
     await user.click(button(/^Restaurar la del/));
     const confirm = await screen.findByRole("button", { name: "Restaurar" });
@@ -130,7 +130,7 @@ describe("Data of Comida", () => {
   });
 
   it("deletes only Comida, with a copy unless the user says no", async () => {
-    const { user, backend } = await setup();
+    const { user, backend } = await setup("Datos");
     expect(screen.getByText(/Tus entrenos, tus islas y Aprender quedan igual/)).toBeInTheDocument();
     await user.click(button("Borrar los datos…"));
     const confirm = button("Borrar todo");

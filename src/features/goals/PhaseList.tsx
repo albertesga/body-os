@@ -383,7 +383,7 @@ function PhaseItem(props: {
                   {(view.can_train || canTry) && (
                     <div className="row">
                       {view.can_train && (
-                        <button type="button" className={p.state === "reached" ? "btn" : "btn btn-primary btn-xl"} onClick={() => void train()}>
+                        <button type="button" className="btn" onClick={() => void train()}>
                           Entrenar esta fase
                         </button>
                       )}
@@ -446,7 +446,7 @@ export function PhaseList(props: {
   /** Colour of the path. */
   zone?: Zone;
 }) {
-  if (props.detail.phases.length === 0) return <p className="muted small">Fija un target para ver las fases.</p>;
+  if (props.detail.phases.length === 0) return <p className="muted small">Pon una meta para ver las fases.</p>;
   return (
     <ol className="phases" data-zone={props.zone}>
       {props.detail.phases.map((v) => (
