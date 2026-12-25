@@ -35,8 +35,8 @@ pedir sus alérgenos antes de usarlo.
 - **THEN** ve el aviso y puede corregirlo o guardarlo
 
 ### Requirement: Corregir un alimento
-SHALL poder corregirse cualquier alimento. La corrección SHALL usarse desde entonces; el original y lo ya comido MUST
-NOT cambiar.
+SHALL poder corregirse cualquier alimento. La corrección SHALL usarse desde entonces en los platos y registros nuevos; el
+original, lo ya comido y las recetas incluidas MUST NOT cambiar.
 
 #### Scenario: Corregir un dato
 - **WHEN** corrige la proteína de un yogur que comió ayer

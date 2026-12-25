@@ -29,5 +29,5 @@
 
 ## 3. Verificación
 
-- [ ] 3.1 CLAUDE.md, README y créditos al día
+- [x] 3.1 CLAUDE.md, README y créditos al día
 - [ ] 3.2 `openspec validate --strict`, checks de Rust y frontend, `spec-verifier`, `tauri-security-reviewer` y `fitness-evidence-reviewer`

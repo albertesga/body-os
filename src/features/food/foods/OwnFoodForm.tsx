@@ -133,7 +133,7 @@ export function OwnFoodForm(props: { corrects?: FoodSheet; onSaved: (f: FoodShee
               onChange={(e) => {
                 const next = e.target.value as "salt" | "sodium";
                 // Only one of the two is kept: the other is worked out from it.
-                setValues(({ [salt]: _gone, ...rest }) => rest);
+                setValues((all) => Object.fromEntries(Object.entries(all).filter(([code]) => code !== salt)));
                 setSalt(next);
               }}
             >

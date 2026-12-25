@@ -3,7 +3,7 @@
 App de escritorio, local-first, construida con Tauri 2. En la interfaz se llama **Plan OS** (aprobado por
 Tito con la spec de la Semana, 2026-12-24): une entrenamiento (Cuerpo), nutrición (Comida) y estudio (Aprender) en un
 solo Hoy y una sola Semana, con el diseño de Body OS en todas las pantallas.
-Estado: Cuerpo, Semana, Comida y Aprender en uso; las herramientas avanzadas de Comida y Google Calendar, pendientes.
+Estado: Cuerpo, Semana, Comida y Aprender en uso, con sus herramientas avanzadas; Google Calendar, pendiente.
 
 ## Idioma y estilo
 - Conversación y documentación en español. Código, ids, nombres de tablas y commits en inglés.
@@ -52,7 +52,16 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - Los datos de Food OS se **copian** una vez y solo si el usuario lo acepta; la base original se abre en solo lectura.
 - La energía y los nutrientes salen de los ingredientes, calculados en Rust; `recipe_id` es kebab-case inglés, inmutable.
 - Lo comido es sólido y lo planificado, rayado. Una comida no registrada no se da por comida ni por saltada.
-- Pendiente (change `add-food-tools`): constructor de recetas, despensa, informes y el resto de herramientas de Food OS.
+- Un dato que falta se dice («sin dato», «al menos»), nunca cuenta como cero. Los precios los escribe el usuario; un gasto sin
+  todos sus precios es un mínimo y dice cuántos faltan.
+- Lo que propone la app (cantidades, platos, gustos) no cambia nada hasta que el usuario lo acepta, y ningún objetivo opcional
+  viene puesto. Los días de entreno suman solo si el usuario lo activa: `src-tauri` lee las sesiones al calcular y Comida no guarda nada de ellas.
+- La conservación sale solo de las fichas oficiales de `crates/food`, con su fuente. Si la ficha no da un plazo, se dice.
+- Ficheros y copias: las mismas reglas que Aprender (diálogos en Rust, sin rutas en la interfaz, palabra escrita y copia previa
+  en `food-backups/`). Restaurar o borrar también cambia las comidas de la Semana, y nada más.
+- Fuera de Plan OS, de lo que tiene Food OS: peso y medidas, Apple Health, varias listas de compra y precios de tiendas.
+- Tests del frontend: `src/test/food/tools.json` son respuestas reales del motor con historia inventada; las sirve
+  `src/test/foodToolsFixtures.ts`.
 
 ## Módulo Aprender
 - **Base propia** (`learn.sqlite3`), con las mismas reglas que Comida: no se cruza con las otras, si falla solo Aprender lo

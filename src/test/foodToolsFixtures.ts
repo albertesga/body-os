@@ -221,8 +221,8 @@ export function mockFoodTools() {
     food_get_keeping_guide: () => s.guide,
     food_open_keeping_source: () => null,
     food_save_prepared: (a) => {
-      const { method: _, ...p } = a.prepared as PreparedInput;
-      s.pantry.prepared.push({ ...p, id: s.nextId++ });
+      const { food_id, name, cooked_on, quantity_g, storage, use_by, note, sheet_id } = a.prepared as PreparedInput;
+      s.pantry.prepared.push({ id: s.nextId++, food_id, name, cooked_on, quantity_g, storage, use_by, note, sheet_id });
       return s.pantry.prepared;
     },
     food_finish_prepared: (a) => (s.pantry.prepared = s.pantry.prepared.filter((p) => p.id !== a.id)),
