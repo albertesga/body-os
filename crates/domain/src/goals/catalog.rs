@@ -205,9 +205,9 @@ mod tests {
     #[test]
     fn bundled_catalog_has_the_prompt_skills() {
         let count = |c| cat().skills.iter().filter(|s| s.category == c).count();
-        assert_eq!(count(SkillCategory::Calisthenics), 18);
+        assert_eq!(count(SkillCategory::Calisthenics), 26);
         assert_eq!(count(SkillCategory::Mobility), 8);
-        assert_eq!(count(SkillCategory::Movement), 8);
+        assert_eq!(count(SkillCategory::Movement), 12);
         for id in [
             "pull-up",
             "ten-pull-ups",
@@ -243,6 +243,18 @@ mod tests {
             "toe-touch",
             "nordic-curl",
             "fifty-burpees",
+            "twenty-push-ups",
+            "ten-dips",
+            "toes-to-bar",
+            "shrimp-squat",
+            "crow-pose",
+            "elbow-lever",
+            "l-sit-pull-up",
+            "double-unders",
+            "hundred-squats",
+            "forward-roll",
+            "wall-walk",
+            "headstand",
         ] {
             assert!(cat().skill(id).is_some(), "{id}");
         }
@@ -344,7 +356,17 @@ mod tests {
                 "hip-thrust",
                 "dips",
                 "front-plank",
-                "waist"
+                "waist",
+                "side-plank",
+                "trunk-endurance",
+                "broad-jump",
+                "sprint-20m",
+                "t-test",
+                "cooper",
+                "ankle-mobility",
+                "thoracic-rotation",
+                "front-squat",
+                "barbell-row"
             ]
         );
     }
@@ -426,7 +448,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(stages, 184);
+        assert_eq!(stages, 236);
         // Unilateral stages say "por lado" and their dose is per side.
         let pistol = cat().skill("pistol-squat").unwrap();
         assert!(pistol.stages[..4]
