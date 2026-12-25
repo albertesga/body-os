@@ -229,7 +229,18 @@ mod tests {
         assert_eq!(st.status, LearnStatus::NeedsSetup);
         assert!(!st.adoptable && !s.learn_ready().unwrap());
         let ids: Vec<_> = st.domains.iter().map(|d| d.id.as_str()).collect();
-        assert_eq!(ids, ["english", "history", "rhetoric", "humor"]);
+        assert_eq!(
+            ids,
+            [
+                "english",
+                "history",
+                "rhetoric",
+                "humor",
+                "core-economics",
+                "core-science",
+                "core-philosophy"
+            ]
+        );
         let proposed = st.settings.unwrap();
         assert_eq!(proposed.daily_minutes, 15);
         assert_eq!(proposed.study_days, [0, 1, 2, 3, 4]);
@@ -305,9 +316,9 @@ mod tests {
         s.learn(add_first).unwrap();
         let before = cards(&s);
         assert!(before > 0);
-        let st = s.learn_new_domain("Filosofía").unwrap();
+        let st = s.learn_new_domain("Fotografía").unwrap();
         let own = st.domains.iter().find(|d| d.custom).unwrap();
-        assert_eq!(own.name, "Filosofía");
+        assert_eq!(own.name, "Fotografía");
         let settings = StudySettings {
             domains: vec![own.id.clone(), "english".into()],
             ..answers()
@@ -320,7 +331,7 @@ mod tests {
             .learn(|c| body_os_learn::db::starter_pack::get_path(c))
             .unwrap();
         let mine = path.domains.iter().find(|d| d.domain_id == own.id).unwrap();
-        assert!(mine.name == "Filosofía" && mine.modules.is_empty() && mine.next.is_none());
+        assert!(mine.name == "Fotografía" && mine.modules.is_empty() && mine.next.is_none());
         assert!(s.learn_new_domain("  ").is_err());
     }
 

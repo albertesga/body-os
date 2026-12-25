@@ -452,11 +452,11 @@ fn corrections_supersede_but_keep_records() {
 #[test]
 fn custom_card_type_with_retired_field() {
     let mut conn = fresh();
-    crate::db::profile::create_custom_domain(&mut conn, "Filosofía").unwrap();
+    crate::db::profile::create_custom_domain(&mut conn, "Jardinería").unwrap();
     let t = create_card_type(
         &mut conn,
         CardTypeInput {
-            domain_id: Some("filosofia".into()),
+            domain_id: Some("jardineria".into()),
             label: "Argumento filosófico".into(),
             fields: vec![
                 FieldDef {
@@ -480,7 +480,7 @@ fn custom_card_type_with_retired_field() {
     assert_eq!(t.fields[1].key, "objeciones");
     let mut i = ItemInput {
         title: "Cogito".into(),
-        domain_id: "filosofia".into(),
+        domain_id: "jardineria".into(),
         card_type_id: t.id,
         ..Default::default()
     };
@@ -512,7 +512,7 @@ fn custom_card_type_with_retired_field() {
     let dup = create_card_type(
         &mut conn,
         CardTypeInput {
-            domain_id: Some("filosofia".into()),
+            domain_id: Some("jardineria".into()),
             label: "argumento filosofico".into(),
             fields: vec![],
         },
@@ -524,7 +524,7 @@ fn custom_card_type_with_retired_field() {
         &mut conn,
         &ItemInput {
             title: "Idea".into(),
-            domain_id: "filosofia".into(),
+            domain_id: "jardineria".into(),
             card_type_id: generic,
             ..Default::default()
         },

@@ -29,6 +29,18 @@ pub const BUNDLED: &[(&str, &str)] = &[
     ("history", include_str!("../../starter-pack/history.json")),
     ("rhetoric", include_str!("../../starter-pack/rhetoric.json")),
     ("humor", include_str!("../../starter-pack/humor.json")),
+    (
+        "core-economics",
+        include_str!("../../starter-pack/economics.json"),
+    ),
+    (
+        "core-science",
+        include_str!("../../starter-pack/science.json"),
+    ),
+    (
+        "core-philosophy",
+        include_str!("../../starter-pack/philosophy.json"),
+    ),
 ];
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
