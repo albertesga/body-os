@@ -152,12 +152,12 @@ describe("ReportsScreen", () => {
   });
 
   it("exports through the Rust save dialog and only learns the file name", async () => {
-    let saved: string | null = "body-os-informe-2026-11.pdf";
+    let saved: string | null = "plan-os-informe-2026-11.pdf";
     const { user, backend } = setup({ export_report: () => ({ saved }) });
     await unfold(user);
     await user.click(await screen.findByRole("button", { name: "Exportar PDF" }));
     expect(callsOf(backend, "export_report")[0]?.args).toEqual({ reportId: 1, format: "pdf" });
-    expect(await screen.findByRole("status")).toHaveTextContent("Guardado como body-os-informe-2026-11.pdf.");
+    expect(await screen.findByRole("status")).toHaveTextContent("Guardado como plan-os-informe-2026-11.pdf.");
     saved = null;
     await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
     await waitFor(() => expect(callsOf(backend, "export_report")).toHaveLength(2));

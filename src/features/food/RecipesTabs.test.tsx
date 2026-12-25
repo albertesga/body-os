@@ -181,6 +181,26 @@ describe("Alimentos", () => {
     expect(list).toHaveTextContent("Tuyo");
   });
 
+  it("keeps the filter just chosen when the rest of the previous list arrives late", async () => {
+    let late: (() => void) | undefined;
+    const search = mockFoodState().handlers.food_search_foods!;
+    const { user } = await setup("Alimentos", {
+      food_search_foods: (a) => {
+        const q = a.query as { offset: number; filter: string | null };
+        if (q.offset === 0) return { ...(search(a) as object), has_more: q.filter === null };
+        return new Promise((done) => (late = () => done({ foods: (search({ query: { ...q, offset: 0 } }) as { foods: object[] }).foods.map((f, i) => ({ ...f, id: `late-${i}`, name: `Tarde ${i}` })), has_more: false })));
+      },
+    });
+    await user.click(await screen.findByRole("button", { name: "Ver más" }));
+    await user.click(button("Míos"));
+    const list = screen.getByRole("list", { name: "Alimentos" });
+    await waitFor(() => expect(within(list).getAllByRole("listitem")).toHaveLength(1));
+    late!();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(within(list).getAllByRole("listitem")).toHaveLength(1);
+    expect(list).not.toHaveTextContent("Tarde");
+  });
+
   it("shows «sin dato» for what the source does not give, with its source", async () => {
     const { user } = await setup("Alimentos");
     await user.type(await screen.findByLabelText("Buscar un alimento"), "pechuga");

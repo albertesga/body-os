@@ -121,14 +121,16 @@ export function App(props: { today?: string }) {
     api.getActiveWorkout().then(setActive, () => setActive(null));
   };
   const jotLayer = jotting && (
-    <JotLayer
-      onClose={() => setJotting(false)}
-      onSaved={() => {
-        setJotting(false);
-        setJotted(true);
-        setChanges((n) => n + 1);
-      }}
-    />
+    <ErrorBoundary layer exit={{ label: "Cerrar", onClick: () => setJotting(false) }}>
+      <JotLayer
+        onClose={() => setJotting(false)}
+        onSaved={() => {
+          setJotting(false);
+          setJotted(true);
+          setChanges((n) => n + 1);
+        }}
+      />
+    </ErrorBoundary>
   );
   if (training && active)
     return (

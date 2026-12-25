@@ -111,11 +111,16 @@ describe("Today with study", () => {
   });
 
   it("asks for the study of the new day after midnight", async () => {
-    const { backend, turnTo } = setup({ blocks: ENGLISH });
-    await line();
-    const before = backend.callsTo("learn_get_today").length;
+    let day = 10;
+    const learn = mockLearnState();
+    const today = learn.handlers.learn_get_today!({}) as { blocks: object[] };
+    const block = (title: string) => ({ ...mockLearnState({ blocks: ENGLISH }).state.blocks[0]!, title });
+    const { turnTo } = setup({ blocks: ENGLISH, handlers: { learn_get_today: () => ({ ...today, blocks: [block(day === 10 ? "Inglés" : "Lo del viernes")] }) } });
+    expect((await line()).getByText(/Inglés/)).toBeInTheDocument();
+    day = 11;
     turnTo("2026-12-11");
-    await waitFor(() => expect(backend.callsTo("learn_get_today")).toHaveLength(before + 1));
+    await waitFor(async () => expect((await line()).getByText(/Lo del viernes/)).toBeInTheDocument());
+    expect((await line()).queryByText(/Inglés/)).not.toBeInTheDocument();
   });
 
   it("keeps the rest of the day when the study cannot be read", async () => {

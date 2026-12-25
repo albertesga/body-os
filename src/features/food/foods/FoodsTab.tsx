@@ -7,6 +7,7 @@ import { errorMessage } from "../../../ipc/api";
 import { foodApi } from "../../../ipc/foodApi";
 import { Picks, Problem } from "../../../shared/bits";
 import { useLoad } from "../../../shared/useLoad";
+import { useLatest } from "../../../shared/useLatest";
 import { useSoon } from "../useSoon";
 import { FoodLayer } from "./FoodLayer";
 import { hitText } from "./FoodPicker";
@@ -30,23 +31,22 @@ export function FoodsTab(props: { today: string; creating: boolean; onCreating: 
   const [page, setPage] = useState<FoodPage>();
   const [error, setError] = useState<string>();
   const [version, setVersion] = useState(0);
+  const latest = useLatest();
   useEffect(() => {
-    let live = true;
+    const isWanted = latest();
     ask(0).then(
-      (p) => live && (setPage(p), setError(undefined)),
-      (e) => live && setError(errorMessage(e)),
+      (p) => isWanted() && (setPage(p), setError(undefined)),
+      (e) => isWanted() && setError(errorMessage(e)),
     );
-    return () => {
-      live = false;
-    };
-  }, [ask, version]);
+  }, [latest, ask, version]);
   const foods: FoodHit[] = page?.foods ?? [];
   const more = async () => {
+    const isWanted = latest();
     try {
       const next = await ask(foods.length);
-      setPage({ foods: [...foods, ...next.foods], has_more: next.has_more });
+      if (isWanted()) setPage({ foods: [...foods, ...next.foods], has_more: next.has_more });
     } catch (e) {
-      setError(errorMessage(e));
+      if (isWanted()) setError(errorMessage(e));
     }
   };
   return (

@@ -3,8 +3,9 @@
 ### Requirement: Buscar alimentos
 Alimentos SHALL buscar por nombre sin conexión, en español y sin importar tildes, y filtrar por tipo, por los propios y
 por los que hay en casa. Cada resultado SHALL decir su energía y proteína por 100 g o 100 ml y si está crudo o cocinado.
-MUST NOT llamar a un alimento sano o malo. Los resultados SHALL empezar por los tuyos (propios, que te gustan o que tienes en
-casa) y los habituales, y por los que se llaman como lo buscado antes que los que solo lo llevan. MUST NOT esconder ninguno.
+MUST NOT llamar a un alimento sano o malo. Los que se llaman como lo buscado SHALL ir antes que los que solo lo
+llevan, y en cada grupo primero los tuyos (propios, que te gustan o que tienes en casa) y después los habituales. Uno creado
+por el usuario SHALL ir arriba también si solo lo lleva. MUST NOT esconder ninguno.
 
 #### Scenario: Buscar
 - **WHEN** escribe "platano"
@@ -15,8 +16,8 @@ casa) y los habituales, y por los que se llaman como lo buscado antes que los qu
 - **THEN** distingue el crudo del cocido
 
 #### Scenario: Lo que se llama así, primero
-- **WHEN** busca "arroz", "leche" o "pan"
-- **THEN** los primeros son arroces, leches y panes corrientes, no tortitas, dulces ni comidas de restaurante
+- **WHEN** busca "arroz", "leche", "pan" o "sal"
+- **THEN** los primeros son arroces, leches, panes o sal, los corrientes delante, no tortitas, dulces ni comidas de restaurante
 
 #### Scenario: Lo tuyo, primero
 - **WHEN** tiene un "Arroz de casa" propio y busca "arroz"

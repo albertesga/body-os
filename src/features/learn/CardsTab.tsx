@@ -7,6 +7,7 @@ import type { SearchQuery } from "../../ipc/bindings/learn/SearchQuery";
 import { tools } from "../../ipc/learnTools";
 import { formatNumber } from "../../shared/units";
 import { useLoad } from "../../shared/useLoad";
+import { useLatest } from "../../shared/useLatest";
 import { cardLang, domainLook, STATUS, STATUS_FILTERS, whenLabel } from "./labels";
 import { groupsOf } from "./organize/groups";
 import { searchOf } from "./search";
@@ -40,31 +41,30 @@ function queryOf(f: Filters, offset: number): SearchQuery {
 function useCards(f: Filters, refresh: number) {
   const [found, setFound] = useState<{ total: number; items: SearchHit[] }>();
   const [error, setError] = useState<string>();
+  const ask = useLatest();
   useEffect(() => {
-    let live = true;
+    const wanted = ask();
     const t = setTimeout(
       () =>
         api.searchCards(queryOf(f, 0)).then(
           (r) => {
-            if (!live) return;
+            if (!wanted()) return;
             setFound(r);
             setError(undefined);
           },
-          (e) => live && setError(errorMessage(e)),
+          (e) => wanted() && setError(errorMessage(e)),
         ),
       f.text ? 180 : 0,
     );
-    return () => {
-      live = false;
-      clearTimeout(t);
-    };
-  }, [f, refresh]);
+    return () => clearTimeout(t);
+  }, [ask, f, refresh]);
   const more = async () => {
+    const wanted = ask();
     try {
       const r = await api.searchCards(queryOf(f, found?.items.length ?? 0));
-      setFound((now) => ({ total: r.total, items: [...(now?.items ?? []), ...r.items] }));
+      if (wanted()) setFound((now) => ({ total: r.total, items: [...(now?.items ?? []), ...r.items] }));
     } catch (e) {
-      setError(errorMessage(e));
+      if (wanted()) setError(errorMessage(e));
     }
   };
   return { found, error, more };

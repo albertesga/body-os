@@ -91,6 +91,39 @@ describe("HistoryScreen", () => {
     expect(screen.getAllByText("Sesión número 25")).toHaveLength(1);
   });
 
+  it("keeps the last filter and the last exercise when an earlier answer arrives late", async () => {
+    const user = userEvent.setup();
+    const w = withLoggedWorkout();
+    const list = w.handlers.list_workout_history!;
+    const progress = w.handlers.get_exercise_progress!;
+    const late: (() => void)[] = [];
+    const slow = (value: () => unknown) => new Promise((done) => late.push(() => done(value())));
+    mockBackend({}, {
+      ...w.handlers,
+      list_workout_history: (a) => ((a.filter as { exercise_id: string | null }).exercise_id === "hammer-curl" ? slow(() => list(a)) : list(a)),
+      get_exercise_progress: (a) => (a.exerciseId === "hammer-curl" ? slow(() => ({ ...(progress({ ...a, exerciseId: "barbell-bench-press" }) as object), points: [] })) : progress(a)),
+    });
+    render(<HistoryScreen today="2026-12-10" />);
+    await screen.findByText("Sesión A");
+    await user.selectOptions(screen.getByLabelText("Ejercicio"), "hammer-curl");
+    await user.selectOptions(screen.getByLabelText("Ejercicio"), "");
+    await waitFor(() => expect(late).toHaveLength(1));
+    late[0]!();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(screen.getByText("Sesión A")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Progreso" }));
+    const panel = await screen.findByRole("region", { name: "Progreso por ejercicio" });
+    await user.selectOptions(within(panel).getByLabelText("Ejercicio"), "hammer-curl");
+    await user.selectOptions(within(panel).getByLabelText("Ejercicio"), "barbell-bench-press");
+    const rows = async () => within(await within(panel).findByRole("table", { name: "Registros del ejercicio" })).getAllByRole("row").length;
+    const before = await rows();
+    expect(before).toBeGreaterThan(1);
+    late[1]!();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(await rows()).toBe(before);
+  });
+
   it("opens the workout given by the calendar", async () => {
     const w = withLoggedWorkout();
     mockBackend({}, w.handlers);

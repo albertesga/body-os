@@ -329,11 +329,18 @@ describe("WeekScreen", () => {
     expect(await screen.findByRole("heading", { name: "Todo tiene hora" })).toBeInTheDocument();
   });
 
-  it("says that there is nothing in an empty week, not that everything has its hour", async () => {
+  it("says that nothing has an hour in an empty week, not that everything has it", async () => {
     await setup([], { withPlan: false });
-    const summary = await screen.findByRole("region", { name: "Nada planificado" });
+    const summary = await screen.findByRole("region", { name: "Nada con hora todavía" });
     expect(summary).toHaveTextContent("Pulsa un hueco para reservar tiempo");
     expect(screen.queryByText("Todo tiene hora")).not.toBeInTheDocument();
+  });
+
+  it("claims nothing about the hours of what it could not read", async () => {
+    const empty = mockWeekState(mockPlanState({ withPlan: false, today: "2026-12-08" })).handlers.get_week!;
+    await setup([], { withPlan: false, overrides: { get_week: (a) => ({ ...(empty(a) as object), meals_status: "failed" }) } });
+    expect(await screen.findByRole("heading", { name: "Nada por colocar" })).toBeInTheDocument();
+    expect(screen.queryByText(/Tus sesiones, comidas y estudio aparecerán/)).not.toBeInTheDocument();
   });
 
   it("names the sessions that do not fit or change day", async () => {

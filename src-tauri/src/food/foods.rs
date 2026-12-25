@@ -709,8 +709,14 @@ mod tests {
     fn what_is_called_like_the_search_goes_before_what_only_has_it() {
         let s = ready();
         for (text, starts, n) in [
-            ("arroz", "arroz", 4),
-            ("leche", "leche", 3),
+            // More than the usual ones: what only has the word comes later.
+            ("arroz", "arroz", 10),
+            ("leche", "leche", 10),
+            // None of these is linked to the app's own catalogue.
+            ("sal", "sal,", 2),
+            ("agua", "agua,", 3),
+            ("harina", "harina", 5),
+            ("azucar", "azúcar", 4),
             ("pan", "pan,", 3),
             ("pollo", "pollo", 4),
             ("queso", "queso", 5),
@@ -754,7 +760,13 @@ mod tests {
             .unwrap();
         s.save_own_food(label("Zumo de casa", &[]), None).unwrap();
         assert_eq!(first(&s, "arroz", 1), ["arroz de casa"]);
-        assert_eq!(first(&s, "", 2), ["arroz de casa", "zumo de casa"]);
+        s.save_own_food(label("Mi bebida de arroz", &[]), None)
+            .unwrap();
+        assert!(first(&s, "arroz", 2).contains(&"mi bebida de arroz".to_string()));
+        assert_eq!(
+            first(&s, "", 3),
+            ["arroz de casa", "mi bebida de arroz", "zumo de casa"]
+        );
         // One that is liked, although the app does not link it to anything.
         let puffed = search(&s, "arroz", None)
             .into_iter()
@@ -768,7 +780,7 @@ mod tests {
             },
         )
         .unwrap();
-        assert!(first(&s, "arroz", 2).contains(&"arroz integral, inflado".to_string()));
+        assert!(first(&s, "arroz", 3).contains(&"arroz integral, inflado".to_string()));
     }
 
     #[test]

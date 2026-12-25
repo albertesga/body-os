@@ -14,7 +14,8 @@ entrenar.
 - **Primer arranque y nombre**: la app se presenta como lo que es ahora, y dice Plan OS en todos los avisos y en la ventana.
 - **Semana**: sin nada planificado lo dice. Quitar una comida que es un plato propio se puede deshacer.
 - **Alimentos**: primero los tuyos y los habituales, y lo que se llama como lo buscado antes que lo que solo lo lleva.
-- **Historial y calendario**: pasar rápido de semana, cambiar el filtro o pulsar dos veces «Cargar más» ya no mezcla resultados.
+- **Historial, calendario, tarjetas y alimentos**: pasar rápido de semana, cambiar el filtro o pulsar dos veces para ver más ya
+  no mezcla resultados.
 - **Ajustes**: sus secciones, agrupadas como el menú.
 
 ## Capabilities
@@ -30,6 +31,7 @@ Ninguna.
 - `week-planner`: semana vacía.
 - `food-week`: deshacer al quitar un plato propio.
 - `food-database`: orden de los resultados.
+- `report-export`: nombre del fichero de un informe.
 
 ## Impact
 

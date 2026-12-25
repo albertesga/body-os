@@ -1050,28 +1050,34 @@ const YOURS: &str = "(f.kind = 'custom'
     OR EXISTS (SELECT 1 FROM food_preference fp WHERE fp.level IN ('love', 'like') AND fp.food_id IN (f.id, f.concept_id))
     OR EXISTS (SELECT 1 FROM pantry_item pi WHERE pi.food_id IN (f.id, f.concept_id)))";
 
-/// Orden de una búsqueda con texto: cómo se parece el nombre a lo escrito, con los alimentos
-/// conocidos (del usuario o ligados al catálogo propio) por delante. El orden por relevancia solo
-/// pone antes «Aperitivos, tortitas de arroz» que «Arroz». Devuelve también sus parámetros.
+/// Orden de una búsqueda con texto: primero los que se llaman así, después los que solo lo llevan,
+/// y en cada grupo los conocidos (del usuario o ligados al catálogo propio) por delante. La
+/// relevancia sola pone «Aperitivos, tortitas de arroz» antes que «Arroz». Uno creado por el
+/// usuario va arriba también si solo lo lleva. Devuelve el orden y sus parámetros.
 fn text_order(words: &[String]) -> (String, [String; 3]) {
-    let all = |end: &str, start: &str| {
-        words
-            .iter()
-            .enumerate()
-            .map(|(k, w)| format!("{{name}} : {}\"{w}\"{end}", if k == 0 { start } else { "" }))
-            .collect::<Vec<_>>()
-            .join(" AND ")
+    // La palabra tal cual o su plural.
+    let forms = |w: &str, start: &str| {
+        let any = ["", "s", "es"].map(|end| format!("{start}\"{w}{end}\""));
+        format!("{{name}} : ({})", any.join(" OR "))
     };
+    let join = |start: &str, by: &str| {
+        let all: Vec<String> = words.iter().map(|w| forms(w, start)).collect();
+        all.join(by)
+    };
+    let has = join("", " AND ");
     let is = "f.id IN (SELECT food_id FROM food_fts WHERE food_fts MATCH ?)";
     let order = format!(
-        "CASE WHEN f.concept_id IS NOT NULL OR {YOURS}
-              THEN CASE WHEN {is} THEN 0 WHEN {is} THEN 1 WHEN {is} THEN 2 ELSE 5 END
-              ELSE CASE WHEN {is} THEN 3 WHEN {is} THEN 4 WHEN {is} THEN 5 ELSE 6 END END,
+        "CASE WHEN {is} THEN 0
+              WHEN {is} THEN CASE WHEN f.kind = 'custom' THEN 0 ELSE 2 END
+              WHEN {is} THEN 4 ELSE 6 END
+         + CASE WHEN f.concept_id IS NOT NULL OR {YOURS} THEN 0 ELSE 1 END,
          NOT {YOURS}, bm25(food_fts, 0.0, 10.0, 5.0, 2.0), s.priority,
          length(COALESCE(f.display_name_es, f.name_es))"
     );
-    // Empieza por la palabra, la lleva entera, empieza por algo que la contiene (un plural).
-    (order, [all("", "^ "), all("", ""), all("*", "^ ")])
+    // Empieza por una de las palabras y las lleva todas; las lleva todas; empieza parecido.
+    let called = format!("({}) AND {has}", join("^ ", " OR "));
+    let like = format!("{{name}} : ^ \"{}\"*", words.first().map_or("", |w| w));
+    (order, [called, has, like])
 }
 
 pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchPage> {
@@ -1105,13 +1111,7 @@ pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchPage> {
         p.push(Box::new(m));
         let (by_text, matches) = text_order(&text::tokens(t));
         order = by_text;
-        for _ in 0..2 {
-            order_p.extend(
-                matches
-                    .iter()
-                    .map(|m| Box::new(m.clone()) as Box<dyn ToSql>),
-            );
-        }
+        order_p.extend(matches.map(|m| Box::new(m) as Box<dyn ToSql>));
     }
     let kinds = if q.kinds.is_empty() {
         vec![FoodKind::Generic, FoodKind::Branded, FoodKind::Custom]

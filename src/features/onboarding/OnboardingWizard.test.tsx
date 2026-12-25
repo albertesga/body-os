@@ -33,6 +33,8 @@ describe("OnboardingWizard", () => {
     render(<OnboardingWizard today="2026-12-10" onComplete={onComplete} />);
 
     expect(screen.getByRole("heading", { name: "¿Quién eres?" })).toBeInTheDocument();
+    // What the app is, and that the other two modules come later.
+    expect(screen.getByText(/Plan OS reúne tu entrenamiento, tus comidas y lo que estudias.*Comida y Aprender los pones en marcha después/)).toBeInTheDocument();
     await completeAll(user);
     await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
 

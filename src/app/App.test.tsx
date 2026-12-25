@@ -307,6 +307,15 @@ describe("App", () => {
     expect(screen.getByRole("textbox", { name: "Nombre" })).toHaveValue("Guitarra");
   });
 
+  it("just installed, leads from Today to setting up Comida and Aprender", async () => {
+    const { user } = setup({ withPlan: false });
+    await user.click(await screen.findByRole("button", { name: "Empezar con Comida" }));
+    expect(within(nav()).getByRole("button", { name: "Recetas" })).toHaveAttribute("aria-current", "page");
+    await user.click(within(nav()).getByRole("button", { name: "Hoy" }));
+    await user.click(await screen.findByRole("button", { name: "Empezar con Aprender" }));
+    expect(within(nav()).getByRole("button", { name: "Camino" })).toHaveAttribute("aria-current", "page");
+  });
+
   it("keeps the menu when a screen fails, and lets the user try again or leave", async () => {
     // React reports the error it catches in the console.
     const console_ = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -316,6 +325,7 @@ describe("App", () => {
     await user.click(within(nav()).getByRole("button", { name: "Progreso" }));
     expect(await screen.findByRole("heading", { level: 1, name: "Esta pantalla ha fallado" })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/undefined|TypeError/);
+    expect(within(nav()).getByRole("button", { name: "Progreso" })).toHaveAttribute("aria-current", "page");
     await user.click(screen.getByRole("button", { name: "Ir a Hoy" }));
     expect(await today()).toBeInTheDocument();
     await user.click(within(nav()).getByRole("button", { name: "Progreso" }));
