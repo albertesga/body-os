@@ -2,6 +2,7 @@
 // It only shows and asks; every rule and every saved value comes from Rust.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { api, errorMessage, isAppError } from "../../ipc/api";
+import { foodApi } from "../../ipc/foodApi";
 import type { AppError } from "../../ipc/bindings/AppError";
 import type { IslandInput } from "../../ipc/bindings/IslandInput";
 import type { PlanIsland } from "../../ipc/bindings/PlanIsland";
@@ -285,11 +286,11 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     }
     setMealBusy(false);
   };
-  const removeMeal = (m: PlannedMeal, confirmed = false): void => {
+  const removeMeal = (m: PlannedMeal): void => {
     setQuestion(null);
-    const { recipe_id } = m;
-    // A dish of Food OS that is not in the recipes cannot be put back.
-    if (recipe_id === null && !confirmed) return setQuestion({ message: `«${m.name}» no está entre las recetas: si la quitas, no se puede deshacer.`, confirm: () => removeMeal(m, true) });
+    const place = { date: m.date, slot: m.slot, servings: m.servings, start_min: m.start_min, replace_id: null };
+    const { recipe_id, dish_id } = m;
+    const replan = recipe_id !== null ? () => api.planRecipe({ ...place, recipe_id }) : dish_id !== null ? () => foodApi.planDish({ ...place, dish_id }) : undefined;
     void once(`remove-meal-${m.id}`, async () => {
       setError(undefined);
       await change(() => api.removeMeal(m.id));
@@ -297,13 +298,12 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       const undone: Toast = {
         text: `«${m.name}» quitada`,
         undo:
-          recipe_id === null
-            ? undefined
-            : () =>
-                void change(() => api.planRecipe({ date: m.date, slot: m.slot, recipe_id, servings: m.servings, start_min: m.start_min, replace_id: null })).catch((e) => {
-                  setError(errorMessage(e));
-                  setToast(undone);
-                }),
+          replan &&
+          (() =>
+            void change(replan).catch((e) => {
+              setError(errorMessage(e));
+              setToast(undone);
+            })),
       };
       setToast(undone);
     });

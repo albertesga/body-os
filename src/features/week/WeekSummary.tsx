@@ -33,11 +33,13 @@ export function WeekSummary(props: {
   const of = (id: number) => minutes.find((m) => m.theme_id === id)?.minutes ?? 0;
   const shown = themes.filter((t) => !t.archived || of(t.id) > 0);
   const archived = themes.filter((t) => t.archived);
+  const waits = unplaced.length + waiting.length > 0;
+  const empty = !waits && props.plan.islands.length === 0 && props.plan.meals.length === 0 && study.blocks.length === 0;
   return (
     <>
       <section aria-labelledby="wk-unplaced">
-        <h2 id="wk-unplaced">{unplaced.length + waiting.length > 0 ? "Por colocar" : "Todo tiene hora"}</h2>
-        {unplaced.length + waiting.length > 0 ? (
+        <h2 id="wk-unplaced">{waits ? "Por colocar" : empty ? "Nada planificado" : "Todo tiene hora"}</h2>
+        {waits ? (
           <ul className="wk-tray">
             {unplaced.map((s) => (
               <li key={s.calendar_entry_id} style={colorVars(body?.color)} onPointerDown={(e) => props.onDragStart(e, s)}>
@@ -67,7 +69,7 @@ export function WeekSummary(props: {
             ))}
           </ul>
         ) : (
-          <p className="muted">Pulsa un hueco de la semana para añadir una isla.</p>
+          <p className="muted">{empty ? "Pulsa un hueco para reservar tiempo a lo que quieras. Tus sesiones, comidas y estudio aparecerán aquí cuando los tengas." : "Pulsa un hueco de la semana para añadir una isla."}</p>
         )}
       </section>
       <Meals plan={props.plan} canFill={props.canFill} onFill={props.onFillMeals} onOther={props.onOtherMeals} onTemplates={props.onTemplates} />

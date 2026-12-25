@@ -40,6 +40,8 @@ pub struct PlannedMeal {
     pub slot_name: String,
     pub name: String,
     pub recipe_id: Option<String>,
+    /// The user's own dish, when it is not one of the recipes.
+    pub dish_id: Option<u32>,
     /// File in `/recipe-photos/`.
     pub photo: Option<String>,
     pub kind: Option<RecipeKind>,
@@ -82,6 +84,7 @@ fn planned(e: planner_repo::EntryView) -> Result<PlannedMeal, AppError> {
             .map(|r| r.kind),
         energy_kcal: value(PlanMetric::EnergyKcal),
         protein_g: value(PlanMetric::ProteinG),
+        dish_id: e.recipe_id.is_none().then(|| id32(e.meal_id)).transpose()?,
         date: e.date,
         slot_name: e.slot_name,
         name: e.meal_name,

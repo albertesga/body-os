@@ -771,6 +771,30 @@ mod tests {
     }
 
     #[test]
+    fn a_dish_taken_out_of_the_week_can_go_back_as_it_was() {
+        let s = ready();
+        let oats = food_id(&s, "rolled-oats");
+        let id = save(&s, "Avena", &[(&oats, 60.0)]).unwrap().id.unwrap();
+        let mut input = planned(id, 1);
+        input.servings = Some(1.5);
+        input.start_min = Some(855);
+        let m = s.plan_dish(input).unwrap();
+        assert_eq!((m.dish_id, m.recipe_id.as_deref()), (Some(id), None));
+        s.remove_meal(m.id).unwrap();
+        let mut back = planned(m.dish_id.unwrap(), m.slot);
+        back.servings = Some(m.servings);
+        back.start_min = Some(m.start_min);
+        let back = s.plan_dish(back).unwrap();
+        assert_eq!(
+            (back.date, back.start_min, back.servings, back.name),
+            (m.date, 855, 1.5, m.name)
+        );
+        // One of the recipes is planned by its own id.
+        let recipe = plan(&s, MONDAY, 0, "overnight-oats-kiwi", 1.0);
+        assert_eq!(recipe.dish_id, None);
+    }
+
+    #[test]
     fn an_archived_dish_stays_in_the_week_and_is_not_offered() {
         let s = ready();
         let oats = food_id(&s, "rolled-oats");

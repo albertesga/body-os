@@ -134,15 +134,26 @@ describe("Meals in the week", () => {
     expect(food.state.meals.find((m) => m.recipe_id === "salmon-teriyaki-plate")).toMatchObject({ start_min: 840, slot: 1 });
   });
 
-  it("asks before removing a dish of Food OS that is not a recipe", async () => {
-    const { user, backend } = await setup(undefined, (w) => ({ ...w, meals: w.meals.map((m) => ({ ...m, recipe_id: null })) }));
-    (await block(LUNCH)).focus();
+  it("brings back a dish of the user too, at its hour and with its servings, or says why not", async () => {
+    let archived = false;
+    const own = { name: "Lentejas de la abuela", recipe_id: null, dish_id: 7, start_min: 855, servings: 1.5 };
+    const { user, backend } = await setup(undefined, (w) => ({ ...w, meals: w.meals.map((m) => (m.slot === 1 ? { ...m, ...own } : m)) }), {
+      food_plan_dish: () => {
+        if (archived) throw { kind: "conflict", field: null, message: "Este plato está archivado: recupéralo para planificarlo." };
+        return null;
+      },
+    });
+    const lentils = /^Lentejas de la abuela, jueves 10, de 14:15/;
+    (await block(lentils)).focus();
     await user.keyboard("{Delete}");
-    const ask = await screen.findByRole("alertdialog", { name: "Confirmar cambio" });
-    expect(backend.callsTo("remove_meal")).toHaveLength(0);
-    await user.click(within(ask).getByRole("button", { name: "Hacerlo igualmente" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: LUNCH })).not.toBeInTheDocument());
-    expect(screen.queryByRole("button", { name: "Deshacer" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    archived = true;
+    await user.click(await screen.findByRole("button", { name: "Deshacer" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Este plato está archivado");
+    archived = false;
+    await user.click(await screen.findByRole("button", { name: "Deshacer" }));
+    await waitFor(() => expect(backend.callsTo("food_plan_dish")).toHaveLength(2));
+    expect(backend.callsTo("food_plan_dish")[1]!.args.meal).toEqual({ date: "2026-12-10", slot: 1, dish_id: 7, servings: 1.5, start_min: 855, replace_id: null });
   });
 
   it("fills the empty meals from today and leaves the past alone", async () => {

@@ -329,6 +329,13 @@ describe("WeekScreen", () => {
     expect(await screen.findByRole("heading", { name: "Todo tiene hora" })).toBeInTheDocument();
   });
 
+  it("says that there is nothing in an empty week, not that everything has its hour", async () => {
+    await setup([], { withPlan: false });
+    const summary = await screen.findByRole("region", { name: "Nada planificado" });
+    expect(summary).toHaveTextContent("Pulsa un hueco para reservar tiempo");
+    expect(screen.queryByText("Todo tiene hora")).not.toBeInTheDocument();
+  });
+
   it("names the sessions that do not fit or change day", async () => {
     const placed = [{ calendar_entry_id: 1, title: "Workout A", date: "2026-12-09", start_min: 1080, duration_min: 60, changes_day: true }];
     const no_room = [{ calendar_entry_id: 2, date: "2026-12-10", kind: "strength", title: "Workout B", duration_min: 60, movable: true }];
