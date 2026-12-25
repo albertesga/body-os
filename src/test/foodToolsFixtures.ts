@@ -15,6 +15,7 @@ import type { FoodHit } from "../ipc/bindings/food/FoodHit";
 import type { FoodLogDraft } from "../ipc/bindings/food/FoodLogDraft";
 import type { FoodLogInput } from "../ipc/bindings/food/FoodLogInput";
 import type { FoodOpinion } from "../ipc/bindings/food/FoodOpinion";
+import type { PreferenceLevel } from "../ipc/bindings/food/PreferenceLevel";
 import type { FoodPage } from "../ipc/bindings/food/FoodPage";
 import type { FoodPrice } from "../ipc/bindings/food/FoodPrice";
 import type { FoodReport } from "../ipc/bindings/food/FoodReport";
@@ -141,7 +142,8 @@ export function mockFoodTools() {
     food_duplicate_food: () => copy(s.own_food),
     food_set_opinion: (a) => {
       const f = sheetOf(a.id as string);
-      return copy({ ...f, food: { ...f.food, level: (a.opinion as FoodOpinion).level }, prep_minutes: (a.opinion as FoodOpinion).prep_minutes });
+      const o = a.opinion as FoodOpinion;
+      return copy({ ...f, food: { ...f.food, level: o.level ?? f.food.level }, prep_minutes: o.prep_minutes });
     },
     food_confirm_allergens: (a) => copy(sheetOf(a.id as string)),
 
@@ -246,8 +248,8 @@ export function mockFoodTools() {
       const subject = a.subject as TasteSubject;
       const same = s.tastes.tastes.find((t) => JSON.stringify(t.subject) === JSON.stringify(subject));
       const name = subject.kind === "food" ? hit(subject.food_id)!.name : subject.kind === "group" ? s.groups.find((g) => g.id === subject.group_id)!.name : "A la plancha";
-      if (same) same.level = a.level as FoodOpinion["level"];
-      else s.tastes.tastes.push({ subject, name, level: a.level as FoodOpinion["level"] });
+      if (same) same.level = a.level as PreferenceLevel;
+      else s.tastes.tastes.push({ subject, name, level: a.level as PreferenceLevel });
       return copy(s.tastes);
     },
     food_add_exclusions: (a) => {

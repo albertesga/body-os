@@ -100,6 +100,20 @@ describe("Mis platos", () => {
     expect(backend.callsTo("food_save_dish")).toHaveLength(0);
   });
 
+  it("drops a proposal when the dish changes, so accepting it never undoes the change", async () => {
+    const { user } = await setup("Mis platos");
+    const layer = await openBowl(user);
+    await user.click(within(layer).getByRole("button", { name: "Más proteína" }));
+    await within(layer).findByRole("group", { name: "Propuesta" });
+    const oil = within(layer).getByLabelText("Cantidad de Aceite de oliva virgen extra");
+    await user.clear(oil);
+    await user.type(oil, "25");
+    expect(within(layer).queryByRole("group", { name: "Propuesta" })).not.toBeInTheDocument();
+    await user.click(within(layer).getByRole("button", { name: "Más proteína" }));
+    expect(await within(layer).findByRole("group", { name: "Propuesta" })).toBeInTheDocument();
+    expect(oil).toHaveValue("25");
+  });
+
   it("explains why it cannot be done", async () => {
     const { user } = await setup("Mis platos", {
       food_adjust_dish: () => ({ ...FOOD.adjusted, draft: null, after: null, lines: [], reasons: ["Con estos ingredientes no se llega a la proteína."], gaps: [] }),
@@ -209,6 +223,26 @@ describe("Alimentos", () => {
     expect(within(has).getByRole("row", { name: /^Proteína/ })).toHaveTextContent("31 g");
     expect(within(has).getByRole("row", { name: /^Carbohidratos disponibles/ })).toHaveTextContent("sin dato");
     expect(has).toHaveTextContent("Fuente: USDA FoodData Central");
+  });
+
+  it("changes how much there is or the minutes without touching the note or the taste", async () => {
+    const sheet = { ...FOOD.sheet, home_note: "En el congelador" };
+    const { user, backend } = await setup("Alimentos", { food_get_food: () => structuredClone(sheet) });
+    await user.type(await screen.findByLabelText("Buscar un alimento"), "pechuga");
+    await user.click(await screen.findByRole("button", { name: /pechuga, solo carne/ }));
+    const home = await screen.findByRole("region", { name: "En casa" });
+    expect(home).toHaveTextContent("Tienes 500 g. En el congelador.");
+    const amount = within(home).getByLabelText(/^Cuánto hay/);
+    await user.clear(amount);
+    await user.type(amount, "300");
+    await user.click(within(home).getByRole("button", { name: "Cambiar" }));
+    await waitFor(() => expect(lastArgs(backend, "food_set_pantry")).toEqual({ foodId: FOOD.ids.chicken, quantity: 300, note: "En el congelador" }));
+    const time = screen.getByRole("region", { name: "Tiempo de preparación" });
+    const minutes = within(time).getByLabelText(/^Minutos que te lleva/);
+    await user.clear(minutes);
+    await user.type(minutes, "12");
+    await user.click(within(time).getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(lastCall(backend, "food_set_opinion", "opinion")).toEqual({ level: null, prep_minutes: 12 }));
   });
 
   it("saves a food by serving, leaving empty what the label does not say", async () => {

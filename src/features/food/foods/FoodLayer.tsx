@@ -120,12 +120,12 @@ function Sheet(props: { sheet: FoodSheet; today: string; onChanged: (s: FoodShee
           <Picks label="Tu opinión" value={f.level} onChange={(level) => !busy && run(() => foodApi.setOpinion(f.id, { level, prep_minutes: s.prep_minutes }))} options={TASTES.map((id) => ({ id, label: LEVELS[id] }))} />
         )}
       </section>
-      <AtHome sheet={s} busy={busy} onSave={(amount) => run(async () => (await foodApi.setPantry(f.id, amount, null), foodApi.getFood(f.id)))} onRemove={() => run(async () => (await foodApi.removePantry(f.id, true), foodApi.getFood(f.id)))} />
+      <AtHome sheet={s} busy={busy} onSave={(amount) => run(async () => (await foodApi.setPantry(f.id, amount, s.home_note), foodApi.getFood(f.id)))} onRemove={() => run(async () => (await foodApi.removePantry(f.id, true), foodApi.getFood(f.id)))} />
       <section aria-label="Precio">
         <h2>Precio</h2>
         <PriceForm foodId={f.id} unit={f.unit} current={s.price} today={props.today} onSaved={() => run(() => foodApi.getFood(f.id))} />
       </section>
-      <Minutes sheet={s} busy={busy} onSave={(prep_minutes) => run(() => foodApi.setOpinion(f.id, { level: f.level, prep_minutes }))} />
+      <Minutes sheet={s} busy={busy} onSave={(prep_minutes) => run(() => foodApi.setOpinion(f.id, { level: null, prep_minutes }))} />
       <Allergens sheet={s} busy={busy} onSave={(origin, allergens) => run(() => foodApi.confirmAllergens(f.id, origin, allergens))} />
       <div className="row">
         <button type="button" className="btn" onClick={props.onCorrect}>
@@ -155,12 +155,15 @@ function NutrientTable({ list }: { list: FoodNutrient[] }) {
 }
 
 function AtHome(props: { sheet: FoodSheet; busy: boolean; onSave: (amount: number | null) => void; onRemove: () => void }) {
-  const { food: f, home_amount } = props.sheet;
+  const { food: f, home_amount, home_note } = props.sheet;
   const [amount, setAmount] = useState(home_amount);
   return (
     <section aria-label="En casa">
       <h2>En casa</h2>
-      <p>{f.at_home ? (home_amount === null ? "Lo tienes, sin cantidad." : `Tienes ${fineText(home_amount)} ${f.unit}.`) : "No está en tu lista de lo que hay en casa."}</p>
+      <p>
+        {f.at_home ? (home_amount === null ? "Lo tienes, sin cantidad." : `Tienes ${fineText(home_amount)} ${f.unit}.`) : "No está en tu lista de lo que hay en casa."}
+        {home_note && ` ${home_note}.`}
+      </p>
       <div className="dish-form">
         <AmountField label="Cuánto hay" unit={f.unit} hint="Vacío si no lo sabes" value={amount} onChange={setAmount} />
         <button type="button" className="btn" disabled={props.busy || (f.at_home && amount === home_amount)} onClick={() => props.onSave(amount)}>

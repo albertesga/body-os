@@ -2,10 +2,14 @@
 import type { PreferenceLevel } from "./PreferenceLevel";
 
 /**
- * What the user says about a food. The whole of it: `null` clears.
+ * What the user says about a food.
  */
-export type FoodOpinion = { level: PreferenceLevel, 
+export type FoodOpinion = { 
 /**
- * Minutes of work it gives, to add up the ones of a dish.
+ * `null` leaves it as it is.
+ */
+level: PreferenceLevel | null, 
+/**
+ * Minutes of work it gives, to add up the ones of a dish; `null` clears them.
  */
 prep_minutes: number | null, };

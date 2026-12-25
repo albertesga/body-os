@@ -181,8 +181,8 @@ pub fn food_remove_pantry(
 
 #[cfg(test)]
 mod tests {
-    use super::super::testing::{food_id, plan, ready, save, MONDAY, TUESDAY};
-    use super::super::{LogWhat, PlanDishInput, PlannedMeal};
+    use super::super::testing::{food_id, label, plan, ready, save, MONDAY, TUESDAY};
+    use super::super::{LogWhat, PlanDishInput, PlannedMeal, ShoppingItem};
     use super::*;
 
     fn there_is(s: &AppState, id: &str) -> Option<f64> {
@@ -312,6 +312,77 @@ mod tests {
         let more = now.items.iter().find(|i| i.id == line(&oats).id).unwrap();
         assert!(!more.done);
         assert_eq!(more.quantity, Some(50.0));
+    }
+
+    /// The list of the week with one food, ticked and taken home.
+    fn bought(s: &AppState) -> ShoppingItem {
+        let list = s.get_shopping_list(MONDAY).unwrap();
+        s.set_shopping_item(list.items[0].id, Some(true), None)
+            .unwrap();
+        let r = s.store_shopping(MONDAY).unwrap();
+        assert_eq!((r.stored, r.skipped.len()), (1, 0));
+        r.list.items[0].clone()
+    }
+
+    #[test]
+    fn what_is_bought_when_it_is_not_known_how_much_there_is_stays_bought() {
+        let s = ready();
+        let oil = food_id(&s, "olive-oil");
+        s.set_pantry(oil.clone(), None, Some("Media".into()))
+            .unwrap();
+        planned(&s, &[(&oil, 20.0)], 1);
+        assert!(bought(&s).done);
+        assert_eq!(s.store_shopping(MONDAY).unwrap().stored, 0, "only once");
+        // There is more, but how much is still not known.
+        let p = s.get_pantry().unwrap();
+        assert_eq!(p.items[0].quantity, None);
+        assert_eq!(p.items[0].note.as_deref(), Some("Media"));
+        assert_eq!(p.changes[0].quantity, 20.0);
+        // Another meal with it: what is missing is pending again and can be bought.
+        planned(&s, &[(&oil, 30.0)], 2);
+        let more = s.get_shopping_list(MONDAY).unwrap().items[0].clone();
+        assert!(!more.done);
+        assert_eq!(more.quantity, Some(30.0));
+        assert!(bought(&s).done);
+    }
+
+    #[test]
+    fn buying_what_was_fixed_does_not_ask_for_it_again() {
+        let s = ready();
+        let oats = food_id(&s, "rolled-oats");
+        planned(&s, &[(&oats, 400.0)], 1);
+        let id = s.get_shopping_list(MONDAY).unwrap().items[0].id;
+        s.fix_shopping_item(id, Some(1000.0)).unwrap();
+        let line = bought(&s);
+        assert!(line.done && line.at_home);
+        assert_eq!(there_is(&s, &oats), Some(1000.0));
+        assert_eq!(s.get_shopping_item(id).unwrap().fixed, None);
+    }
+
+    /// The meals already planned keep the food as it was before correcting it.
+    #[test]
+    fn what_is_at_home_counts_after_correcting_the_food() {
+        let s = ready();
+        let oats = food_id(&s, "rolled-oats");
+        s.set_pantry(oats.clone(), Some(100.0), None).unwrap();
+        let meal = planned(&s, &[(&oats, 400.0)], 1);
+        let mut fixed = label("Avena mía", &[("protein", 12.0)]);
+        fixed.state = s.get_food_sheet(&oats).unwrap().food.state;
+        let new = s.save_own_food(fixed, Some(&oats)).unwrap().food.id;
+        assert_eq!(there_is(&s, &new), Some(100.0));
+        let line = s.get_shopping_list(MONDAY).unwrap().items[0].clone();
+        assert_eq!(
+            (line.home_amount, line.quantity),
+            (Some(100.0), Some(300.0))
+        );
+        assert!(bought(&s).done);
+        assert_eq!(there_is(&s, &new), Some(400.0));
+        s.log_meal(meal.id).unwrap();
+        assert!(s.get_pantry().unwrap().items.is_empty());
+        // And with nothing at home, it goes in with its name of today.
+        planned(&s, &[(&oats, 50.0)], 2);
+        bought(&s);
+        assert_eq!(there_is(&s, &new), Some(50.0));
     }
 
     #[test]

@@ -4,6 +4,7 @@ use body_os_domain::profile::GoalId;
 use body_os_food::db::fixtures::imported_copy;
 use body_os_food::db::{open_in_memory, recipes_repo};
 use body_os_food::domain::builder::{BuilderIngredient, MealDraft};
+use body_os_food::domain::composition::PreparationState;
 use body_os_food::domain::cooking::PrepTime;
 use body_os_food::domain::engine::quantity::QuantityInput;
 use body_os_food::domain::foods::{Allergen, DietaryPattern};
@@ -11,8 +12,8 @@ use body_os_food::domain::profile::{ActivityLevel, Goal};
 use body_os_food::domain::recipes::catalog;
 
 use super::{
-    Dish, DishInput, FoodLogInput, FoodSetupInput, FoodStore, LogItemInput, LogWhat, PlanMealInput,
-    PlannedMeal,
+    Dish, DishInput, FoodLogInput, FoodSetupInput, FoodStore, FoodUnit, LogItemInput, LogWhat,
+    OwnFoodInput, OwnNutrient, PlanMealInput, PlannedMeal,
 };
 use body_os_domain::calendar::{EntryKind, NewCalendarEntry};
 use body_os_domain::civil_date::CivilDate;
@@ -143,6 +144,25 @@ pub(crate) fn dish_of(foods: &[(&str, f64)]) -> MealDraft {
 
 pub(crate) fn day(d: &str) -> CivilDate {
     CivilDate::parse(d).unwrap()
+}
+
+/// A food written from its label, per 100 g.
+pub(crate) fn label(name: &str, values: &[(&str, f64)]) -> OwnFoodInput {
+    OwnFoodInput {
+        name: name.into(),
+        brand: None,
+        state: PreparationState::AsSold,
+        unit: FoodUnit::G,
+        serving_size: None,
+        nutrients: values
+            .iter()
+            .map(|(c, v)| OwnNutrient {
+                code: (*c).into(),
+                value: Some(*v),
+            })
+            .collect(),
+        note: None,
+    }
 }
 
 /// A session of Cuerpo; returns its id.

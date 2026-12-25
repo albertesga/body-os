@@ -385,7 +385,6 @@ mod tests {
     use super::super::testing::{food_id, ready, save, MONDAY, TUESDAY};
     use super::super::{FoodOpinion, PlanDishInput};
     use super::*;
-    use body_os_food::domain::foods::PreferenceLevel;
 
     fn meal(s: &AppState, date: &str, foods: &[(&str, f64)]) -> u32 {
         let dish_id = save(s, "Plato", foods).unwrap().id.unwrap();
@@ -416,7 +415,7 @@ mod tests {
         s.set_food_opinion(
             &rice,
             FoodOpinion {
-                level: PreferenceLevel::Neutral,
+                level: None,
                 prep_minutes: Some(20),
             },
         )

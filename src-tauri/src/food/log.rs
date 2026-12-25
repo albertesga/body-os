@@ -5,6 +5,7 @@ use body_os_domain::civil_date::CivilDate;
 use body_os_food::db::tracking_repo::{self as repo, DraftRequest, LogInput, NoteInput};
 use body_os_food::db::{planner_repo, preferences_repo, recipes_repo};
 use body_os_food::domain::builder::{BuilderIngredient, MealDraft};
+use body_os_food::domain::engine::quantity::QuantityUnit;
 use body_os_food::domain::planner::check_servings;
 use body_os_food::domain::recipes::catalog;
 use body_os_food::domain::tracking::intake::{IntakeSource, LogItem, ValueKind};
@@ -167,13 +168,18 @@ fn recipe_items(conn: &Connection, id: &str, servings: f64) -> EngineResult<Vec<
     Ok(scaled(items, servings / draft.servings))
 }
 
-/// The amounts of the engine have as many decimals as the calculation: on the screen, one.
+/// The amounts of the engine have as many decimals as the calculation: on the screen, one. A
+/// quarter of a portion or 30 g written in kilos need more.
 fn shown(items: Vec<LogItem>) -> Vec<LogItem> {
     items
         .into_iter()
         .map(|mut i| {
-            let q = &mut i.ingredient.quantity.amount;
-            *q = ((*q * 10.0).round() / 10.0).max(0.1);
+            let q = &mut i.ingredient.quantity;
+            let steps = match q.unit {
+                QuantityUnit::G | QuantityUnit::Ml | QuantityUnit::Mg => 10.0,
+                QuantityUnit::Kg | QuantityUnit::Portion => 1000.0,
+            };
+            q.amount = ((q.amount * steps).round() / steps).max(1.0 / steps);
             i
         })
         .collect()
@@ -627,9 +633,10 @@ mod tests {
     use body_os_food::domain::planner::EntryStatus;
 
     use super::super::testing::{
-        allergic_to, eating as input, eating_foods as foods, food_id, plan, ready, save, MONDAY,
-        TUESDAY,
+        allergic_to, dish_of, eating as input, eating_foods as foods, food_id, plan, ready, save,
+        MONDAY, TUESDAY,
     };
+    use super::super::DishInput;
     use super::*;
 
     fn day(d: &str) -> CivilDate {
@@ -730,6 +737,39 @@ mod tests {
         let r = s.log_food(foods(&[(&almonds, 20.0)]), day(MONDAY)).unwrap();
         assert_eq!(r.warnings.len(), 1);
         assert!(eaten(&s) > 0.0);
+    }
+
+    /// Rounding is for the decimals of the calculation, not for what the user measures.
+    #[test]
+    fn a_part_of_a_portion_is_logged_as_it_is() {
+        let s = ready();
+        let egg = food_id(&s, "egg-raw");
+        let portion = s.get_food_sheet(&egg).unwrap().portions[0].label.clone();
+        let mut draft = dish_of(&[(&egg, 1.0), (&egg, 0.0333), (&egg, 33.3333)]);
+        let q = &mut draft.ingredients[0].quantity;
+        (q.amount, q.unit, q.portion_label) = (0.25, QuantityUnit::Portion, Some(portion));
+        draft.ingredients[1].quantity.unit = QuantityUnit::Kg;
+        let dish = s
+            .save_dish(
+                DishInput {
+                    id: None,
+                    name: "Huevo".into(),
+                    draft,
+                    steps: String::new(),
+                    notes: String::new(),
+                    tags: vec![],
+                    recipe_id: None,
+                },
+                MONDAY,
+            )
+            .unwrap()
+            .dish;
+        let what = LogDraftOf::Dish {
+            dish_id: dish.id.unwrap(),
+        };
+        let d = s.get_food_log_draft(what, None).unwrap();
+        let amounts = d.draft.ingredients.iter().map(|i| i.quantity.amount);
+        assert_eq!(amounts.collect::<Vec<_>>(), [0.25, 0.033, 33.3]);
     }
 
     #[test]
