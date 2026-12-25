@@ -45,7 +45,7 @@ describe("SettingsScreen", () => {
     const names = (group: string) => within(screen.getByRole("group", { name: group })).getAllByRole("button").map((b) => b.textContent);
     expect(names("Cuerpo")).toEqual(["Equipamiento", "Objetivos", "Disponibilidad", "Entrenamiento", "Importar datos"]);
     expect(names("Comida y estudio")).toEqual(["Comida", "Aprender"]);
-    expect(names("La app")).toEqual(["Copias", "Créditos"]);
+    expect(names("La app")).toEqual(["Calendario", "Copias", "Créditos"]);
     await userEvent.click(screen.getByRole("button", { name: "Importar datos" }));
     expect(onOpenImports).toHaveBeenCalled();
   });
