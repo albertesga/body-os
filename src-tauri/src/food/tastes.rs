@@ -641,6 +641,46 @@ mod tests {
             .is_err());
     }
 
+    /// «Me da igual» counts against what is said of its group, not only against its own taste.
+    #[test]
+    fn neutral_wins_over_the_taste_of_its_group() {
+        let s = ready();
+        let cauliflower = food_id(&s, "cauliflower-cooked");
+        let level = |s: &AppState| s.get_food_sheet(&cauliflower).unwrap().food.level;
+        let group = |s: &AppState, level| {
+            let facts = s.food(|c| repo::food_facts(c, &cauliflower)).unwrap();
+            let group_id = facts.food_group_id.unwrap();
+            s.set_food_taste(TasteSubject::Group { group_id }, level)
+                .unwrap()
+        };
+        group(&s, PreferenceLevel::Dislike);
+        assert_eq!(level(&s), PreferenceLevel::Dislike);
+        let t = s
+            .set_food_taste(food(&cauliflower), PreferenceLevel::Neutral)
+            .unwrap();
+        assert_eq!(level(&s), PreferenceLevel::Neutral);
+        assert_eq!(t.tastes.len(), 2);
+        // Without the one of the group there is nothing left to say.
+        group(&s, PreferenceLevel::Neutral);
+        let t = s
+            .set_food_taste(food(&cauliflower), PreferenceLevel::Neutral)
+            .unwrap();
+        assert!(t.tastes.is_empty());
+        // The same food said with its state, as Food OS did, does not win over the last answer.
+        let state = s.get_food_sheet(&cauliflower).unwrap().food.state;
+        let cooked = TasteSubject::FoodCooked {
+            food_id: cauliflower.clone(),
+            state,
+        };
+        s.set_food_taste(cooked, PreferenceLevel::Dislike).unwrap();
+        assert_eq!(level(&s), PreferenceLevel::Dislike);
+        let t = s
+            .set_food_taste(food(&cauliflower), PreferenceLevel::Love)
+            .unwrap();
+        assert_eq!(level(&s), PreferenceLevel::Love);
+        assert_eq!(t.tastes.len(), 1);
+    }
+
     #[test]
     fn an_exclusion_blocks_what_comes_and_warns_about_what_is_planned() {
         let s = ready();

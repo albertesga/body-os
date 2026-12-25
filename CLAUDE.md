@@ -27,7 +27,7 @@ crates/storage/     # SQLite, migraciones, repositorios (`body-os.sqlite3`)
 crates/food/        # motor de Comida, traído de Food OS: recetas, plan de comidas, compra, nutrición y su base propia (`food.sqlite3`)
 crates/learn/       # motor de Aprender, traído de Learn OS: temas, tarjetas, repaso espaciado, sesiones y su base propia (`learn.sqlite3`)
 crates/mac-calendar/ # Calendario de macOS (EventKit) detrás de un trait; fuera de macOS, "no disponible"
-crates/adopt/       # copia segura de los datos de Food OS y Learn OS, común a los dos motores
+crates/adopt/       # comprobación de una base que viene de fuera (Food OS, Learn OS o una copia), común a los motores
 src/                # frontend (UI, sin reglas de negocio ni SQL)
 data/exercises/     # catálogo de ejercicios versionado (JSON) y media/ (imágenes CC BY-SA con atribución)
 data/anatomy/       # catálogo anatómico versionado (regiones musculares con ids estables)
@@ -47,6 +47,15 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - Serie registrada: `{ exercise_id, set_index, load_kg, reps, rir?, rpe?, is_warmup, performed_at }`.
 - Esfuerzo: RIR 0–10 (preferido) o RPE 1–10; no convertir uno en otro sin decirlo.
 - Métricas versionadas (`metric_version`) y calculadas en Rust.
+
+## Copia de todo Plan OS (`src-tauri/src/full_copy/`)
+- Un `.planosbackup` es un ZIP con un manifiesto (formato, versión, fecha, SHA-256) y las tres bases, con o sin fotos y vídeos
+  de los intentos. Cada parte la crea y la comprueba su propio motor; `src-tauri` solo las junta.
+- Al restaurar se preparan y comprueban **todas** las partes antes de cambiar nada, se guarda una copia previa y, si algo falla,
+  se vuelve atrás. Una base que no se abre se aparta con otro nombre: la app nunca borra datos del usuario que no entiende.
+- Los errores posteriores al cambio de una base no se devuelven: «Todo sigue como estaba» tiene que ser siempre verdad.
+- Al arrancar, si alguna base es de una versión anterior, primero se guarda una copia en `backups/`; sin copia no se migra.
+- Una migración nueva no necesita tocar nada de esto, pero una base nueva sí: tiene que entrar en la copia.
 
 ## Módulo Comida
 - **Dos bases separadas**: Comida nunca escribe en la base de Cuerpo ni al revés. Si `food.sqlite3` falla, el

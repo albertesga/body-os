@@ -135,6 +135,18 @@ describe("ShoppingScreen", () => {
     expect(backend.callsTo("food_store_shopping")[0]!.args).toEqual({ date: "2026-12-07" });
   });
 
+  it("does not keep as ticked what was stored if later more is needed", async () => {
+    const { user, food, backend } = setup();
+    const rice = () => screen.findByRole("checkbox", { name: /Arroz blanco/ });
+    await user.click(await rice());
+    // Stored, and the list says that it is pending again.
+    food.state.ticked.clear();
+    await user.click(screen.getByRole("button", { name: "Guardar en casa" }));
+    await waitFor(() => expect(backend.callsTo("get_shopping_list")).toHaveLength(2));
+    await waitFor(async () => expect(await rice()).not.toBeChecked());
+    expect(screen.queryByRole("button", { name: "Guardar en casa" })).not.toBeInTheDocument();
+  });
+
   it("puts back what was removed", async () => {
     const { user } = setup();
     await user.click(await screen.findByRole("button", { name: "Quitar Miel de la lista" }));

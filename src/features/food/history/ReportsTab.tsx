@@ -87,7 +87,7 @@ function Block({ block: b }: { block: ReportBlock }) {
     case "table": {
       const { headers, rows, right } = b.content;
       return (
-        <div className="report-table">
+        <div className="table-scroll">
           <table className="bars-table">
             <thead>
               <tr>

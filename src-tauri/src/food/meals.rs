@@ -40,6 +40,8 @@ pub struct PlannedMeal {
     pub slot_name: String,
     pub name: String,
     pub recipe_id: Option<String>,
+    /// The user's own dish, when it is not one of the recipes.
+    pub dish_id: Option<u32>,
     /// File in `/recipe-photos/`.
     pub photo: Option<String>,
     pub kind: Option<RecipeKind>,
@@ -82,6 +84,7 @@ fn planned(e: planner_repo::EntryView) -> Result<PlannedMeal, AppError> {
             .map(|r| r.kind),
         energy_kcal: value(PlanMetric::EnergyKcal),
         protein_g: value(PlanMetric::ProteinG),
+        dish_id: e.recipe_id.is_none().then(|| id32(e.meal_id)).transpose()?,
         date: e.date,
         slot_name: e.slot_name,
         name: e.meal_name,
@@ -251,7 +254,24 @@ impl AppState {
 
     pub fn remove_meal(&self, id: u32) -> Result<(), AppError> {
         self.require_food()?;
-        self.food(|c| planner_repo::remove_entry(c, i64::from(id)))
+        let store = self.food_store()?;
+        let removed = store.with(|c| planner_repo::remove_entry(c, i64::from(id)))?;
+        store.choices().keep_removed(removed);
+        Ok(())
+    }
+
+    /// Brings back a meal that was just removed, exactly as it was.
+    pub fn restore_meal(&self, id: u32) -> Result<PlannedMeal, AppError> {
+        self.require_food()?;
+        let id = i64::from(id);
+        let store = self.food_store()?;
+        let meal = store
+            .choices()
+            .removed(id)
+            .ok_or_else(|| AppError::stale("Esa comida ya no se puede recuperar."))?;
+        store.with(|c| planner_repo::restore_entry(c, &meal))?;
+        store.choices().drop_removed(id);
+        self.meal(id)
     }
 
     /// Records it as eaten: a copy of its foods and values that does not change afterwards.
@@ -339,6 +359,11 @@ pub fn remove_meal(state: State<'_, AppState>, id: u32) -> Result<(), AppError> 
 }
 
 #[tauri::command(async)]
+pub fn restore_meal(state: State<'_, AppState>, id: u32) -> Result<PlannedMeal, AppError> {
+    state.restore_meal(id)
+}
+
+#[tauri::command(async)]
 pub fn log_meal(state: State<'_, AppState>, id: u32) -> Result<PlannedMeal, AppError> {
     state.log_meal(id)
 }
@@ -350,7 +375,8 @@ pub fn undo_meal_log(state: State<'_, AppState>, id: u32) -> Result<PlannedMeal,
 
 #[cfg(test)]
 mod tests {
-    use super::super::testing::{plan, ready, MONDAY, TUESDAY};
+    use super::super::testing::{food_id, plan, ready, save, MONDAY, TUESDAY};
+    use super::super::PlanDishInput;
     use super::*;
 
     const WEDNESDAY: &str = "2026-12-16";
@@ -428,6 +454,35 @@ mod tests {
         assert!(s.update_meal(m.id, Some(0.0), None).is_err());
         s.remove_meal(m.id).unwrap();
         assert!(week(&s).is_empty());
+    }
+
+    #[test]
+    fn a_removed_meal_comes_back_as_it_was() {
+        let s = ready();
+        let oats = food_id(&s, "rolled-oats");
+        let dish = save(&s, "Avena", &[(&oats, 100.0)]).unwrap().id.unwrap();
+        let m = s
+            .plan_dish(PlanDishInput {
+                date: MONDAY.into(),
+                slot: 1,
+                dish_id: dish,
+                servings: Some(1.5),
+                start_min: Some(855),
+                replace_id: None,
+            })
+            .unwrap();
+        let m = s.update_meal(m.id, None, Some(true)).unwrap();
+        s.remove_meal(m.id).unwrap();
+        // Archived since then: it was already on the plan, so it comes back all the same.
+        s.mark_dish(dish, None, Some(true)).unwrap();
+        assert_eq!(s.restore_meal(m.id).unwrap(), m);
+        assert_eq!(week(&s), std::slice::from_ref(&m));
+        assert!(s.restore_meal(m.id).is_err(), "only once");
+        assert!(s.restore_meal(9999).is_err());
+        // After changing all the data, what was removed before means nothing.
+        s.remove_meal(m.id).unwrap();
+        s.food_store().unwrap().choices().forget();
+        assert!(s.restore_meal(m.id).is_err());
     }
 
     /// What the user does not eat is told apart from what is only waiting to be confirmed.

@@ -5,6 +5,7 @@
 mod assessment;
 mod calendar;
 mod calendar_sync;
+pub mod copy;
 mod dashboard;
 mod exercises;
 mod goal_plans;
@@ -50,6 +51,12 @@ pub enum StorageError {
 
 pub type Result<T> = std::result::Result<T, StorageError>;
 
+fn configure(conn: &Connection) -> Result<()> {
+    conn.pragma_update(None, "foreign_keys", "ON")?;
+    conn.pragma_update_and_check(None, "journal_mode", "WAL", |_| Ok(()))?;
+    Ok(())
+}
+
 /// Handle to the local database. One connection behind a mutex is enough for a
 /// single-user desktop app.
 pub struct Db {
@@ -67,8 +74,7 @@ impl Db {
     }
 
     fn init(mut conn: Connection) -> Result<Self> {
-        conn.pragma_update(None, "foreign_keys", "ON")?;
-        conn.pragma_update_and_check(None, "journal_mode", "WAL", |_| Ok(()))?;
+        configure(&conn)?;
         migrations::migrate(&mut conn)?;
         Ok(Self {
             conn: Mutex::new(conn),

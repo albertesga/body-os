@@ -146,7 +146,7 @@ function Delete({ status: s, onDeleted }: { status: DataStatus; onDeleted: () =>
             <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
             Guardar antes una copia en la app
           </label>
-          {!keep && <p>También se borrarán las copias que ha hecho la app. No se podrá recuperar nada.</p>}
+          {!keep && <p>También se borrarán las copias de Aprender que ha hecho la app. Las de todo Plan OS siguen en Ajustes, Copias: bórralas allí si no quieres conservar nada.</p>}
         </Confirm>
       ) : (
         <button type="button" className="btn" onClick={() => setAsking(true)}>

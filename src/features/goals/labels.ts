@@ -97,9 +97,6 @@ export function instantText(at: string): string {
   return new Date(at).toLocaleString("es-ES", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-export function sizeText(bytes: number): string {
-  return bytes >= 1024 * 1024 ? `${formatNumber(Math.round((bytes / 1024 / 1024) * 10) / 10)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
 
 function numberOrValue(raw: string | null, unit: DisplayUnit | null): string {
   if (raw === null) return "—";

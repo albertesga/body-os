@@ -93,7 +93,7 @@ function Preview(props: { choice: ImportChoice; domains: { id: string; name: str
       props.onDone,
     );
   return (
-    <div className="preview" role="group" aria-label={`Lo que hay en ${fileName}`}>
+    <div className="file-preview" role="group" aria-label={`Lo que hay en ${fileName}`}>
       <p>
         <b>{fileName}</b>: {cards.length === 0 ? "ninguna tarjeta que se pueda añadir" : `${cardsText(cards.length)} que se pueden añadir`}
         {errors.length > 0 && ` y ${countOf(errors.length, "con un problema", "con problemas")}`}.

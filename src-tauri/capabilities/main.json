@@ -153,6 +153,7 @@
     "allow-move-meal",
     "allow-update-meal",
     "allow-remove-meal",
+    "allow-restore-meal",
     "allow-log-meal",
     "allow-undo-meal-log",
     "allow-get-shopping-list",
@@ -374,6 +375,12 @@
     "allow-learn-delete-data",
     "allow-learn-propose-week",
     "allow-learn-save-block",
-    "allow-learn-set-block-status"
+    "allow-learn-set-block-status",
+    "allow-get-full-copies",
+    "allow-save-full-copy",
+    "allow-pick-full-copy",
+    "allow-open-full-copy",
+    "allow-delete-full-copy",
+    "allow-restore-full-copy"
   ]
 }

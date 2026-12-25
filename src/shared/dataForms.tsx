@@ -47,7 +47,7 @@ export function Confirm(props: {
         <button type="submit" className="btn btn-primary" disabled={busy || word.trim() !== props.word}>
           {props.action}
         </button>
-        <button type="button" className="btn-text" onClick={props.onCancel}>
+        <button type="button" className="btn-text" disabled={busy} onClick={props.onCancel}>
           Cancelar
         </button>
       </div>

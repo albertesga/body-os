@@ -131,9 +131,11 @@ fn at_home(i: &ItemView) -> bool {
 
 fn item(i: ItemView) -> Result<ShoppingItem, AppError> {
     let at_home = at_home(&i);
+    // Bought once and now more is needed: it is pending again.
+    let more = i.remaining.to_buy.is_some_and(|q| q > 0.0);
     Ok(ShoppingItem {
         id: id32(i.id)?,
-        done: i.checked || i.status != ItemStatus::Need || at_home,
+        done: i.checked || at_home || (i.status != ItemStatus::Need && !more),
         at_home,
         own: i.origin == "manual",
         detail: i.short_name.as_ref().map(|_| i.label.clone()),

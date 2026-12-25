@@ -11,7 +11,7 @@ export function GoalsBlock({ goals, onOpen, onAdd, onPast }: { goals: Goals; onO
     <section aria-labelledby="learn-goals">
       <h2 id="learn-goals">Tus metas</h2>
       {open.length === 0 && <p className="muted">Una meta cuenta algo que haces, como recordar 50 tarjetas o contar 3 historias, y se mueve sola cuando lo haces.</p>}
-      <ul className="goals">
+      <ul className="learn-goals">
         {open.map((g) => (
           <li key={g.id} data-domain={domainLook(g.domainId)}>
             <button type="button" onClick={() => onOpen(g.id)}>

@@ -10,6 +10,7 @@ import type { RoutineView } from "../../ipc/bindings/RoutineView";
 import { capitalize } from "../../shared/capitalize";
 import { addDays, addMonths, dayLabel, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
 import { sessionInText, sessionName } from "../../shared/labels";
+import { useLatest } from "../../shared/useLatest";
 import { RoutineBuilder } from "../plan/RoutineBuilder";
 import { activityLook, routineLook, type Activity } from "./activities";
 import { AddActivity } from "./AddActivity";
@@ -65,17 +66,20 @@ export function CalendarScreen(props: {
   const from = days[0] ?? anchor;
   const to = addDays(days[days.length - 1] ?? anchor, 1);
 
-  const load = useCallback(
-    () =>
-      api.getCalendar(from, to, today).then(
-        (d) => {
-          setData(d);
-          setError(undefined);
-        },
-        (e) => setError(errorMessage(e)),
-      ),
-    [from, to, today],
-  );
+  const ask = useLatest();
+  const load = useCallback(() => {
+    const wanted = ask();
+    return api.getCalendar(from, to, today).then(
+      (d) => {
+        if (!wanted()) return;
+        setData(d);
+        setError(undefined);
+      },
+      (e) => {
+        if (wanted()) setError(errorMessage(e));
+      },
+    );
+  }, [ask, from, to, today]);
   const reload = async () => {
     await load();
     props.onChanged?.();

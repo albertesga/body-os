@@ -14,7 +14,11 @@ export type FoodSheet = { food: FoodHit, group: string | null, source_name: stri
 /**
  * How much of it is at home, in the unit of the food; `null` when it is not known.
  */
-home_amount: number | null, prep_minutes: number | null, price: FoodPrice | null, origin: FoodOrigin | null, allergens: Array<Allergen>, 
+home_amount: number | null, 
+/**
+ * What the user wrote about it: open, in the freezer…
+ */
+home_note: string | null, prep_minutes: number | null, price: FoodPrice | null, origin: FoodOrigin | null, allergens: Array<Allergen>, 
 /**
  * `false`: nobody has checked its allergens yet.
  */

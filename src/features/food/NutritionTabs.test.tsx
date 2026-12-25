@@ -85,6 +85,21 @@ describe("Evolution", () => {
     expect(backend.callsTo("food_get_trends").at(-1)!.args).toMatchObject({ period: "days90", today: "2026-12-10" });
   });
 
+  it("reads the numbers again after logging the same thing twice", async () => {
+    const { user, backend } = setup();
+    await user.click(button("Evolución"));
+    const reads = () => backend.callsTo("food_get_trends").length;
+    await waitFor(() => expect(reads()).toBe(1));
+    for (const n of [2, 3]) {
+      await user.click(button("Apuntar algo"));
+      const layer = await screen.findByRole("dialog");
+      await user.click(within(layer).getByRole("button", { name: "Una receta" }));
+      await user.click((await within(layer).findByRole("list", { name: "Para apuntar" })).querySelector("button")!);
+      await user.click(await within(await screen.findByRole("dialog")).findByRole("button", { name: "Apuntarlo" }));
+      await waitFor(() => expect(reads()).toBe(n));
+    }
+  });
+
   it("without records explains how to start instead of drawing zeros", async () => {
     const { user } = setup({ food_get_trends: () => ({ ...FOOD.trends, days_logged: 0 }) });
     await user.click(button("Evolución"));

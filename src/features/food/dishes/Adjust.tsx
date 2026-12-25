@@ -14,10 +14,25 @@ import { portionLabelEs } from "../foods/portionLabel";
 import { roundText } from "../labels";
 import { fineText, GAPS, METRICS, sumText } from "../toolLabels";
 
-export function Adjust(props: { draft: MealDraft; meals: MealTime[]; onAccept: (d: MealDraft) => void }) {
-  const [proposal, setProposal] = useState<DishProposal>();
+/** A proposal is for the dish as it was when it was asked for: with another one, accepting it would undo what has changed since. */
+function useProposal(draft: MealDraft) {
+  const [made, setMade] = useState<{ draft: MealDraft; proposal: DishProposal }>();
   const { busy, error, act } = useAct();
-  const ask = (a: DishAdjustment) => void act(() => foodApi.adjustDish(props.draft, a), setProposal);
+  return {
+    proposal: made?.draft === draft ? made.proposal : undefined,
+    ask: (a: DishAdjustment) =>
+      void act(
+        () => foodApi.adjustDish(draft, a),
+        (proposal) => setMade({ draft, proposal }),
+      ),
+    close: () => setMade(undefined),
+    busy,
+    error,
+  };
+}
+
+export function Adjust(props: { draft: MealDraft; meals: MealTime[]; onAccept: (d: MealDraft) => void }) {
+  const { proposal, ask, close, busy, error } = useProposal(props.draft);
   return (
     <section aria-label="Ajustar las cantidades">
       <h2>Ajustar las cantidades</h2>
@@ -26,10 +41,10 @@ export function Adjust(props: { draft: MealDraft; meals: MealTime[]; onAccept: (
         <Proposal
           proposal={proposal}
           onAccept={(d) => {
-            setProposal(undefined);
+            close();
             props.onAccept(d);
           }}
-          onClose={() => setProposal(undefined)}
+          onClose={close}
         />
       ) : (
         <>
@@ -138,14 +153,13 @@ const change = (kcal: number | null, protein: number | null) =>
 export function Swap(props: { draft: MealDraft; at: number; name: string; onAccept: (d: MealDraft) => void; onClose: () => void }) {
   const { draft, at } = props;
   const { data, error: loadError } = useLoad(useCallback(() => foodApi.listDishSwaps(draft, at), [draft, at]));
-  const [proposal, setProposal] = useState<DishProposal>();
-  const { busy, error, act } = useAct();
+  const { proposal, ask, close, busy, error } = useProposal(draft);
   return (
     <section aria-label={`Cambiar ${props.name}`} className="swap">
       <h2>¿Qué pones en lugar de {props.name}?</h2>
       <Problem text={error ?? loadError} />
       {proposal ? (
-        <Proposal proposal={proposal} onAccept={props.onAccept} onClose={() => setProposal(undefined)} />
+        <Proposal proposal={proposal} onAccept={props.onAccept} onClose={close} />
       ) : (
         <>
           {!data && !loadError && <p className="muted">Buscando…</p>}
@@ -153,7 +167,7 @@ export function Swap(props: { draft: MealDraft; at: number; name: string; onAcce
           <ul className="rows">
             {data?.map((o) => (
               <li key={o.food_id}>
-                <button type="button" disabled={busy} onClick={() => void act(() => foodApi.adjustDish(draft, { kind: "swap", position: at, food_id: o.food_id, amount: o.amount }), setProposal)}>
+                <button type="button" disabled={busy} onClick={() => ask({ kind: "swap", position: at, food_id: o.food_id, amount: o.amount })}>
                   <b>{o.name}</b>
                   <span>
                     {fineText(o.amount)} {o.unit}. {change(o.energy_kcal, o.protein_g)}

@@ -15,7 +15,7 @@ use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-use super::{configure, migrate, repo, schema_version};
+use super::{configure, migrate, migrate_to, repo, schema_version, user_version};
 use crate::error::{AppError, AppResult};
 
 pub const EXTENSION: &str = "foodbackup";
@@ -84,7 +84,7 @@ pub fn create(conn: &Connection, dest: &Path) -> AppResult<Manifest> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let work = tempfile::tempdir().map_err(disk)?;
+    let work = body_os_adopt::work_dir().map_err(disk)?;
     let snapshot = work.path().join(DB);
     conn.execute("VACUUM INTO ?1", [snapshot.to_string_lossy().as_ref()])?;
 
@@ -98,7 +98,8 @@ pub fn create(conn: &Connection, dest: &Path) -> AppResult<Manifest> {
         format: FORMAT.into(),
         format_version: FORMAT_VERSION,
         app_version: env!("CARGO_PKG_VERSION").into(),
-        schema_version: schema_version(),
+        // La copia de antes de actualizar lleva la base sin migrar.
+        schema_version: user_version(conn)?,
         created_at: repo::now(conn)?,
         db_sha256,
         db_bytes,
@@ -156,10 +157,14 @@ pub fn inspect(path: &Path) -> AppResult<Manifest> {
 /// Abre la base de una copia, ya aparte de la viva, y la deja como la usa esta versión.
 fn candidate(db: &Path) -> AppResult<Connection> {
     let mut c = Connection::open(db)?;
-    body_os_adopt::check(&mut c, |c| {
-        configure(c)?;
-        Ok(migrate(c)?)
-    })
+    body_os_adopt::check(
+        &mut c,
+        |c| {
+            configure(c)?;
+            Ok(migrate(c)?)
+        },
+        |c, version| Ok(migrate_to(c, version)?),
+    )
     .map_err(|e| {
         eprintln!("[plan-os] food copy refused: {e}");
         refused("La base de datos de la copia está dañada o no es de Comida.")
@@ -182,21 +187,54 @@ fn replace(from: &Connection, live: &mut Connection) -> AppResult<()> {
         StepResult::Done => {}
         other => return Err(disk(format!("{other:?}"))),
     }
-    // El modo de la base viene dentro de ella.
-    configure(live)?;
-    // Lo que había no se queda en el diario de la base.
-    Ok(live.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?)
+    // Desde aquí la base ya ha cambiado: lo que falte no es motivo para decir que no. El modo de la
+    // base viene dentro de ella, y lo que había no debería quedarse en su diario.
+    let tidy = configure(live)
+        .and_then(|()| Ok(live.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?));
+    if let Err(e) = tidy {
+        eprintln!("[plan-os] food journal not emptied: {e}");
+    }
+    Ok(())
+}
+
+/// Una copia comprobada y puesta al día, lejos de los datos vivos.
+pub struct Ready {
+    db: Connection,
+    /// Se borra al soltarla, después de cerrar la base.
+    _work: tempfile::TempDir,
+}
+
+impl Ready {
+    /// Cambia la base viva por esta, entera.
+    pub fn replace(&self, live: &mut Connection) -> AppResult<()> {
+        replace(&self.db, live)
+    }
+
+    /// La escribe en un fichero nuevo, para cuando no hay base viva que cambiar.
+    pub fn save_as(&self, path: &Path) -> AppResult<()> {
+        self.db
+            .execute("VACUUM INTO ?1", [path.to_string_lossy().as_ref()])?;
+        Ok(())
+    }
+}
+
+/// Comprueba la copia entera y deja su base lista, sin tocar ningún dato.
+pub fn prepare(copy: &Path) -> AppResult<Ready> {
+    let (mut zip, m) = open_archive(copy)?;
+    let work = body_os_adopt::work_dir().map_err(disk)?;
+    let db = work.path().join(DB);
+    extract(&mut zip, &m, &mut File::create(&db).map_err(disk)?)?;
+    Ok(Ready {
+        db: candidate(&db)?,
+        _work: work,
+    })
 }
 
 /// Cambia la base viva por la de la copia. Antes guarda en `before` lo que hay.
 pub fn restore(live: &mut Connection, copy: &Path, before: &Path) -> AppResult<()> {
-    let (mut zip, m) = open_archive(copy)?;
-    let work = tempfile::tempdir().map_err(disk)?;
-    let db = work.path().join(DB);
-    extract(&mut zip, &m, &mut File::create(&db).map_err(disk)?)?;
-    let ready = candidate(&db)?;
+    let ready = prepare(copy)?;
     create(live, before)?;
-    replace(&ready, live)
+    ready.replace(live)
 }
 
 /// Deja la base como recién creada. Con `before`, guarda antes una copia.

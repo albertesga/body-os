@@ -112,3 +112,5 @@ CREATE TABLE calendar_link (
 - Un evento de la app que el usuario convierta en repetido en Google solo se cambia o borra en una de sus repeticiones → sin resolver.
 - Una escritura que tarda más de 20 segundos se da por fallida: si no había empezado no se hace, y si crea el evento tarde se borra.
 - Restaurar una copia de Aprender cambia ids → un enlace que no cuadra se deshace y se publica de nuevo, sin duplicar.
+- Volver a una copia de todo Plan OS marca `relinking`, así que no se quita nada. Lo publicado después de esa copia se queda en el
+  calendario sin enlace, como un evento de fuera → se borra a mano.

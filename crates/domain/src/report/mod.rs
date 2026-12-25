@@ -286,9 +286,9 @@ impl ExportFormat {
     }
 }
 
-/// `body-os-informe-2026-11.pdf`.
+/// `plan-os-informe-2026-11.pdf`.
 pub fn suggested_file_name(period: &str, format: ExportFormat) -> String {
-    format!("body-os-informe-{period}.{}", format.extension())
+    format!("plan-os-informe-{period}.{}", format.extension())
 }
 
 #[cfg(test)]
@@ -317,11 +317,11 @@ mod tests {
     fn file_names() {
         assert_eq!(
             suggested_file_name("2026-11", ExportFormat::Pdf),
-            "body-os-informe-2026-11.pdf"
+            "plan-os-informe-2026-11.pdf"
         );
         assert_eq!(
             suggested_file_name("2026", ExportFormat::Csv),
-            "body-os-informe-2026.csv"
+            "plan-os-informe-2026.csv"
         );
     }
 

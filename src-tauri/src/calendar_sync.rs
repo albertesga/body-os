@@ -173,7 +173,7 @@ pub enum PauseAnswer {
 }
 
 #[derive(Default)]
-struct Memory {
+pub(crate) struct Memory {
     /// Items and settings of the last complete sync.
     seen: Option<u64>,
     at: Option<Instant>,
@@ -202,7 +202,7 @@ impl CalendarSync {
         }
     }
 
-    fn memory(&self) -> MutexGuard<'_, Memory> {
+    pub(crate) fn memory(&self) -> MutexGuard<'_, Memory> {
         self.memory.lock().unwrap_or_else(|e| e.into_inner())
     }
 

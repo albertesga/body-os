@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDelta, formatDuration, formatLoad, parseNumber, toDisplay } from "./units";
+import { formatBytes, formatDelta, formatDuration, formatLoad, parseNumber, toDisplay } from "./units";
 
 describe("units", () => {
   it("shows stored kg in pounds and kilograms without false decimals", () => {
@@ -17,5 +17,10 @@ describe("units", () => {
     expect(parseNumber("62,5")).toBe(62.5);
     expect(parseNumber("")).toBeNull();
     expect(parseNumber("abc")).toBeUndefined();
+  });
+
+  it("says a size in the unit that reads best", () => {
+    const MB = 1024 * 1024;
+    expect([800, 2_048, 9.4 * MB, 412 * MB, 3.2 * 1024 * MB].map(formatBytes)).toEqual(["1 KB", "2 KB", "9,4 MB", "412 MB", "3,2 GB"]);
   });
 });

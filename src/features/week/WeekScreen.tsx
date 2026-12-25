@@ -277,25 +277,19 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     }
     setMealBusy(false);
   };
-  const removeMeal = (m: PlannedMeal, confirmed = false): void => {
+  const removeMeal = (m: PlannedMeal): void => {
     setQuestion(null);
-    const { recipe_id } = m;
-    // A dish of Food OS that is not in the recipes cannot be put back.
-    if (recipe_id === null && !confirmed) return setQuestion({ message: `«${m.name}» no está entre las recetas: si la quitas, no se puede deshacer.`, confirm: () => removeMeal(m, true) });
     void once(`remove-meal-${m.id}`, async () => {
       setError(undefined);
       await change(() => api.removeMeal(m.id));
       if (panel?.kind === "meal" && panel.id === m.id) close();
       const undone: Toast = {
         text: `«${m.name}» quitada`,
-        undo:
-          recipe_id === null
-            ? undefined
-            : () =>
-                void change(() => api.planRecipe({ date: m.date, slot: m.slot, recipe_id, servings: m.servings, start_min: m.start_min, replace_id: null })).catch((e) => {
-                  setError(errorMessage(e));
-                  setToast(undone);
-                }),
+        undo: () =>
+          void change(() => api.restoreMeal(m.id)).catch((e) => {
+            setError(errorMessage(e));
+            setToast(undone);
+          }),
       };
       setToast(undone);
     });

@@ -11,7 +11,7 @@ use body_os_food::domain::composition::text::{normalize, tokens};
 use body_os_food::domain::composition::{Basis, FoodKind, Portion, PreparationState, ValueStatus};
 use body_os_food::domain::foods::{Allergen, BlockKind, Origin, PreferenceLevel};
 use body_os_food::domain::preferences::substitution::UserAttributes;
-use body_os_food::domain::preferences::{DataStatus, Verdict};
+use body_os_food::domain::preferences::{DataStatus, PreferenceRule, RuleScope, Verdict};
 use body_os_food::error::{AppError as EngineError, AppResult as EngineResult};
 use body_os_food::rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -178,6 +178,8 @@ pub struct FoodSheet {
     pub note: Option<String>,
     /// How much of it is at home, in the unit of the food; `null` when it is not known.
     pub home_amount: Option<f64>,
+    /// What the user wrote about it: open, in the freezer…
+    pub home_note: Option<String>,
     pub prep_minutes: Option<u32>,
     pub price: Option<FoodPrice>,
     pub origin: Option<Origin>,
@@ -202,10 +204,10 @@ pub(super) fn sheet(conn: &Connection, id: &str) -> EngineResult<FoodSheet> {
         return Err(EngineError::validation("id", "Alimento no encontrado."));
     }
     let facts = prefs::food_facts(conn, id)?;
-    let home = match shopping_repo::pantry_stock(conn, id)?.0 {
-        body_os_food::domain::shopping::PantryStock::Quantity(q) => Some(q),
-        _ => None,
-    };
+    let (home_amount, home_note) = prefs::list_pantry(conn)?
+        .into_iter()
+        .find(|p| p.food_id == id)
+        .map_or((None, None), |p| (p.quantity_g, p.note));
     // A correction is still of the kind of the food it corrects.
     let mut group = d.summary.food_group;
     if let (None, Some(o)) = (&group, &d.derived_from) {
@@ -234,7 +236,8 @@ pub(super) fn sheet(conn: &Connection, id: &str) -> EngineResult<FoodSheet> {
             .collect(),
         portions: d.portions,
         note: d.notes,
-        home_amount: home,
+        home_amount,
+        home_note,
         prep_minutes: prefs::get_attributes(conn, id)?.prep_minutes,
         price: shopping_repo::current_price(conn, id)?.map(FoodPrice::from),
         origin: facts.origin,
@@ -388,12 +391,24 @@ fn custom(input: OwnFoodInput, original: Option<&FoodDetail>) -> CustomFoodInput
 /// Moves to a corrected food what the user had said about the original one. What they do not eat
 /// needs no copy: it is looked up through the food it corrects.
 fn carry(c: &mut Connection, from: &str, to: &str) -> EngineResult<()> {
+    // Only what was said about this very food: what comes from its group reaches the new one too.
     let ctx = prefs::load_context(c)?;
-    let level = prefs::verdict(c, &ctx, from)?.level;
-    let ids = [to.to_string()];
-    if level != PreferenceLevel::Neutral {
-        // Without confirmed allergens it cannot be a favorite yet: the taste can wait.
-        let _ = prefs::set_food_levels(c, &ids, level);
+    if let Some(level) = ctx.food_levels.get(from) {
+        if *level != PreferenceLevel::Exclude {
+            // Without confirmed allergens it cannot be a favorite yet: the taste can wait.
+            let _ = prefs::set_taste(c, to, *level);
+        }
+    }
+    for r in ctx.rules {
+        if r.scope == RuleScope::FoodPreparation && r.value == from {
+            prefs::set_rule(
+                c,
+                PreferenceRule {
+                    value: to.into(),
+                    ..r
+                },
+            )?;
+        }
     }
     prefs::set_attributes(c, to, prefs::get_attributes(c, from)?)?;
     let pantry = prefs::list_pantry(c)?;
@@ -426,12 +441,13 @@ fn carry(c: &mut Connection, from: &str, to: &str) -> EngineResult<()> {
     Ok(())
 }
 
-/// What the user says about a food. The whole of it: `null` clears.
+/// What the user says about a food.
 #[derive(Debug, Clone, Deserialize, TS)]
 #[ts(export, export_to = "food/")]
 pub struct FoodOpinion {
-    pub level: PreferenceLevel,
-    /// Minutes of work it gives, to add up the ones of a dish.
+    /// `null` leaves it as it is.
+    pub level: Option<PreferenceLevel>,
+    /// Minutes of work it gives, to add up the ones of a dish; `null` clears them.
     pub prep_minutes: Option<u32>,
 }
 
@@ -551,7 +567,9 @@ impl AppState {
     pub fn set_food_opinion(&self, id: &str, o: FoodOpinion) -> Result<FoodSheet, AppError> {
         self.require_food()?;
         self.food(|c| {
-            prefs::set_taste(c, id, o.level)?;
+            if let Some(level) = o.level {
+                prefs::set_taste(c, id, level)?;
+            }
             let old = prefs::get_attributes(c, id)?;
             prefs::set_attributes(
                 c,
@@ -645,7 +663,7 @@ pub fn food_confirm_allergens(
 
 #[cfg(test)]
 mod tests {
-    use super::super::testing::{allergic_to, day, eating_foods, food_id, ready, MONDAY};
+    use super::super::testing::{allergic_to, day, eating_foods, food_id, label, ready, MONDAY};
     use super::*;
     use body_os_food::domain::shopping::cost::PricePer;
 
@@ -657,24 +675,6 @@ mod tests {
         })
         .unwrap()
         .foods
-    }
-
-    pub(crate) fn label(name: &str, values: &[(&str, f64)]) -> OwnFoodInput {
-        OwnFoodInput {
-            name: name.into(),
-            brand: None,
-            state: PreparationState::AsSold,
-            unit: FoodUnit::G,
-            serving_size: None,
-            nutrients: values
-                .iter()
-                .map(|(c, v)| OwnNutrient {
-                    code: (*c).into(),
-                    value: Some(*v),
-                })
-                .collect(),
-            note: None,
-        }
     }
 
     fn of(s: &FoodSheet, code: &str) -> Option<f64> {
@@ -693,6 +693,94 @@ mod tests {
         assert!(has(PreparationState::Cooked) || has(PreparationState::Boiled));
         assert!(rice.iter().all(|f| f.source == FoodOriginKind::Included));
         assert!(s.list_food_groups().unwrap().len() > 10);
+    }
+
+    /// Names of the first foods found, in lowercase.
+    fn first(s: &AppState, text: &str, n: usize) -> Vec<String> {
+        let found = search(s, text, None);
+        found
+            .iter()
+            .take(n)
+            .map(|f| f.name.to_lowercase())
+            .collect()
+    }
+
+    #[test]
+    fn what_is_called_like_the_search_goes_before_what_only_has_it() {
+        let s = ready();
+        for (text, starts, n) in [
+            // More than the usual ones: what only has the word comes later.
+            ("arroz", "arroz", 10),
+            ("leche", "leche", 10),
+            // None of these is linked to the app's own catalogue.
+            ("sal", "sal,", 2),
+            ("agua", "agua,", 3),
+            ("harina", "harina", 5),
+            ("azucar", "azúcar", 4),
+            ("pan", "pan,", 3),
+            ("pollo", "pollo", 4),
+            ("queso", "queso", 5),
+            ("huevo", "huevo", 3),
+            ("manzana", "manzanas", 2),
+            ("tomate", "tomate", 3),
+            ("ARROZ", "arroz", 4),
+        ] {
+            let names = first(&s, text, n);
+            assert_eq!(names.len(), n, "{text}");
+            assert!(
+                names.iter().all(|f| f.starts_with(starts)),
+                "{text}: {names:?}"
+            );
+        }
+        // Several words, in any order, and what only has them is still found.
+        assert!(first(&s, "pechuga pollo", 2)
+            .iter()
+            .all(|f| f.starts_with("pollo, ")));
+        let rice = s
+            .search_foods(FoodSearch {
+                text: "arroz".into(),
+                offset: PAGE,
+                ..Default::default()
+            })
+            .unwrap();
+        assert!(!rice.foods.is_empty());
+    }
+
+    #[test]
+    fn what_is_yours_and_the_usual_goes_first() {
+        let s = ready();
+        // Without a search, the usual before the rest of the catalogue in alphabetical order.
+        let usual = search(&s, "", None);
+        assert!(
+            usual.iter().all(|f| !f.name.starts_with("Abadejo")),
+            "{:?}",
+            usual[0]
+        );
+        s.save_own_food(label("Arroz de casa", &[("protein", 7.0)]), None)
+            .unwrap();
+        s.save_own_food(label("Zumo de casa", &[]), None).unwrap();
+        assert_eq!(first(&s, "arroz", 1), ["arroz de casa"]);
+        s.save_own_food(label("Mi bebida de arroz", &[]), None)
+            .unwrap();
+        assert!(first(&s, "arroz", 2).contains(&"mi bebida de arroz".to_string()));
+        assert_eq!(
+            first(&s, "", 3),
+            ["arroz de casa", "mi bebida de arroz", "zumo de casa"]
+        );
+        // One that is liked, although the app does not link it to anything.
+        let puffed = search(&s, "arroz", None)
+            .into_iter()
+            .find(|f| f.name == "Arroz integral, inflado")
+            .expect("in the first page");
+        s.set_food_opinion(
+            &puffed.id,
+            FoodOpinion {
+                level: Some(PreferenceLevel::Like),
+                prep_minutes: None,
+            },
+        )
+        .unwrap();
+        assert!(first(&s, "arroz", 3).contains(&"arroz integral, inflado".to_string()));
     }
 
     #[test]
@@ -775,7 +863,7 @@ mod tests {
         s.set_food_opinion(
             &old.id,
             FoodOpinion {
-                level: PreferenceLevel::Like,
+                level: Some(PreferenceLevel::Like),
                 prep_minutes: Some(2),
             },
         )
@@ -806,6 +894,45 @@ mod tests {
         assert!(found.iter().all(|f| f.id != old.id));
         assert!(found.iter().any(|f| f.id == new.food.id));
         assert!(s.save_own_food(label("Otra", &[]), Some(&old.id)).is_err());
+    }
+
+    /// What was said of its group reaches it by itself: it is not a taste of the food.
+    #[test]
+    fn a_correction_only_takes_with_it_its_own_taste() {
+        use super::super::tastes::TasteSubject;
+        let s = ready();
+        let oats = food_id(&s, "rolled-oats");
+        let sheet = s.get_food_sheet(&oats).unwrap();
+        let facts = s.food(|c| prefs::food_facts(c, &oats)).unwrap();
+        let group_id = facts.food_group_id.unwrap();
+        let group = |level| {
+            let subject = TasteSubject::Group {
+                group_id: group_id.clone(),
+            };
+            s.set_food_taste(subject, level).unwrap()
+        };
+        group(PreferenceLevel::Dislike);
+        // The minutes say nothing about whether they like it.
+        let timed = FoodOpinion {
+            level: None,
+            prep_minutes: Some(5),
+        };
+        let f = s.set_food_opinion(&oats, timed).unwrap();
+        assert_eq!(f.prep_minutes, Some(5));
+        assert_eq!(s.get_food_tastes().unwrap().tastes.len(), 1);
+        s.set_pantry(oats.clone(), Some(300.0), Some("Abierto".into()))
+            .unwrap();
+        let mut input = label("Avena mía", &[("protein", 12.0)]);
+        input.state = sheet.food.state;
+        let new = s.save_own_food(input, Some(&oats)).unwrap();
+        assert_eq!(new.food.level, PreferenceLevel::Dislike);
+        assert_eq!(new.home_amount, Some(300.0));
+        assert_eq!(new.home_note.as_deref(), Some("Abierto"));
+        let old = s.get_food_sheet(&oats).unwrap();
+        assert!(!old.food.at_home && old.home_amount.is_none() && old.home_note.is_none());
+        assert_eq!(group(PreferenceLevel::Neutral).tastes.len(), 0);
+        let now = s.get_food_sheet(&new.food.id).unwrap();
+        assert_eq!(now.food.level, PreferenceLevel::Neutral);
     }
 
     /// What they do not eat is said of a food, not of one of its versions.
@@ -868,7 +995,7 @@ mod tests {
             .set_food_opinion(
                 &f.food.id,
                 FoodOpinion {
-                    level: PreferenceLevel::Exclude,
+                    level: Some(PreferenceLevel::Exclude),
                     prep_minutes: None
                 }
             )

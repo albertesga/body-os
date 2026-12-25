@@ -213,7 +213,7 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
     sources: guidesJson.sources,
     guides: guidesJson.guides.map((g) => ({
       ...g,
-      warnings: g.id === "strength" ? [...g.warnings, "Antes de usar cargas altas, si tienes síntomas, una enfermedad o una lesión, consulta a un profesional sanitario. Body OS no diagnostica."] : g.warnings,
+      warnings: g.id === "strength" ? [...g.warnings, "Antes de usar cargas altas, si tienes síntomas, una enfermedad o una lesión, consulta a un profesional sanitario. Plan OS no diagnostica."] : g.warnings,
       ideas: g.ideas.filter((i) => !("only_for" in i) || i.only_for !== "minors"),
       routines: g.routines.map((r) => {
         const items = r.items.map((d: { why: string; options: string[]; sets?: number; rest_s?: number }) => {

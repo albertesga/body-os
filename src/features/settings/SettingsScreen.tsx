@@ -5,19 +5,31 @@ import { formFromProfile, STEPS, type FieldErrors, type ProfileForm, type StepId
 import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
 import { useLoad } from "../../shared/useLoad";
+import { CopiesPanel } from "../copies/CopiesPanel";
 import { FoodSettingsPanel } from "./FoodSettingsPanel";
 import { ImageCreditsPanel } from "./ImageCreditsPanel";
 import { LearnSettingsPanel } from "./LearnSettingsPanel";
 import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
 import { VideoSettings } from "./VideoSettings";
 
-type Section = StepId | "training" | "food" | "learn" | "credits";
+type Section = StepId | "training" | "food" | "learn" | "copies" | "credits";
+
+/** The sections, under the same names as the main menu. */
+const GROUPS: { id: string; name: string; sections: Section[] }[] = [
+  { id: "settings-body", name: "Cuerpo", sections: ["equipment", "goals", "availability", "training"] },
+  { id: "settings-modules", name: "Comida y estudio", sections: ["food", "learn"] },
+  { id: "settings-app", name: "La app", sections: ["copies", "credits"] },
+];
+const TITLES: Partial<Record<Section, string>> = { training: "Entrenamiento", food: "Comida", learn: "Aprender", copies: "Copias", credits: "Créditos" };
+const titleOf = (id: Section) => TITLES[id] ?? STEPS.find((s) => s.id === id)?.title;
 
 export function SettingsScreen(props: {
   profile: UserProfile;
   initialSection?: "credits" | "food" | "learn";
   onSaved: (p: UserProfile) => void;
   onOpenImports?: () => void;
+  /** All the data are other ones. */
+  onRestored: () => void;
   onClose: () => void;
 }) {
   const [form, setForm] = useState<ProfileForm>(() => formFromProfile(props.profile));
@@ -28,7 +40,7 @@ export function SettingsScreen(props: {
   const library = useLoad(api.getExerciseLibrary);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
   const step = STEPS.find((s) => s.id === section);
-  const Body = section === "training" || section === "food" || section === "learn" || section === "credits" ? null : STEP_COMPONENTS[section];
+  const Body = section === "training" || section === "food" || section === "learn" || section === "copies" || section === "credits" ? null : STEP_COMPONENTS[section];
 
   async function onSave() {
     setBanner(undefined);
@@ -45,6 +57,12 @@ export function SettingsScreen(props: {
     setBanner({ kind: "error", text: result.message ?? "Revisa los campos marcados." });
   }
 
+  const tab = (id: Section) => (
+    <button key={id} type="button" className="settings-tab" aria-current={section === id ? "page" : undefined} onClick={() => setSection(id)}>
+      {titleOf(id)}
+    </button>
+  );
+
   return (
     <main className="settings">
       <header className="page-head">
@@ -52,44 +70,18 @@ export function SettingsScreen(props: {
       </header>
       <div className="settings-layout">
         <nav className="settings-nav" aria-label="Secciones">
-          {STEPS.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="settings-tab"
-              aria-current={section === s.id ? "page" : undefined}
-              onClick={() => setSection(s.id)}
-            >
-              {s.title}
-            </button>
+          {tab("profile")}
+          {GROUPS.map((g) => (
+            <div key={g.id} className="settings-group" role="group" aria-labelledby={g.id}>
+              <p id={g.id}>{g.name}</p>
+              {g.sections.map(tab)}
+              {g.id === "settings-body" && props.onOpenImports && (
+                <button type="button" className="settings-tab" onClick={props.onOpenImports}>
+                  Importar datos
+                </button>
+              )}
+            </div>
           ))}
-          <button
-            type="button"
-            className="settings-tab"
-            aria-current={section === "training" ? "page" : undefined}
-            onClick={() => setSection("training")}
-          >
-            Entrenamiento
-          </button>
-          <button type="button" className="settings-tab" aria-current={section === "food" ? "page" : undefined} onClick={() => setSection("food")}>
-            Comida
-          </button>
-          <button type="button" className="settings-tab" aria-current={section === "learn" ? "page" : undefined} onClick={() => setSection("learn")}>
-            Aprender
-          </button>
-          <button
-            type="button"
-            className="settings-tab"
-            aria-current={section === "credits" ? "page" : undefined}
-            onClick={() => setSection("credits")}
-          >
-            Créditos
-          </button>
-          {props.onOpenImports && (
-            <button type="button" className="settings-tab" onClick={props.onOpenImports}>
-              Importar datos
-            </button>
-          )}
         </nav>
         {section === "credits" ? (
           <ImageCreditsPanel />
@@ -97,6 +89,8 @@ export function SettingsScreen(props: {
           <FoodSettingsPanel />
         ) : section === "learn" ? (
           <LearnSettingsPanel />
+        ) : section === "copies" ? (
+          <CopiesPanel onRestored={props.onRestored} />
         ) : Body === null ? (
           <div>
             <TrainingSettingsPanel />

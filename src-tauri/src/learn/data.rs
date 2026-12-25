@@ -95,23 +95,23 @@ fn wrong_word(field: &'static str, word: &str) -> AppError {
     ValidationError::new(field, format!("Escribe {word} para confirmarlo.")).into()
 }
 
-impl From<SafetyCopy> for AutomaticCopy {
-    fn from(c: SafetyCopy) -> Self {
-        Self {
-            name: c.name,
-            reason: match c.reason {
-                Reason::Restore => CopyReason::Restore,
-                Reason::Delete => CopyReason::Delete,
-            },
-            created_at: c.created_at,
-        }
-    }
+fn automatic(c: SafetyCopy) -> Option<AutomaticCopy> {
+    Some(AutomaticCopy {
+        reason: match c.reason {
+            Reason::Restore => CopyReason::Restore,
+            Reason::Delete => CopyReason::Delete,
+            // Before an update, all the data go in one copy (`full_copy`).
+            Reason::Update => return None,
+        },
+        name: c.name,
+        created_at: c.created_at,
+    })
 }
 
 fn copies_in(dir: &Path) -> Vec<AutomaticCopy> {
     copies::list(dir, EXTENSION)
         .into_iter()
-        .map(AutomaticCopy::from)
+        .filter_map(automatic)
         .collect()
 }
 

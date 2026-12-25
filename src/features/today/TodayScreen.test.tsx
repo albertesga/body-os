@@ -1,8 +1,9 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { GOAL_CATALOG, lsitSummary } from "../../test/goalsFixtures";
 import { mockBackend, PROFILE } from "../../test/fixtures";
+import { mockLearnState } from "../../test/learnFixtures";
 import { mockPlanState } from "../../test/planFixtures";
 import { ALL_RECS, view as recs } from "../../test/recommendations";
 import { mockWorkoutState } from "../../test/workoutFixtures";
@@ -25,7 +26,7 @@ function setup(o: { today?: string; withPlan?: boolean; active?: boolean; handle
     get_recommendations: () => recs(ALL_RECS),
     ...o.handlers,
   });
-  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onOpenCredits: vi.fn() };
+  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onSetUpFood: vi.fn(), onSetUpLearn: vi.fn(), onOpenCredits: vi.fn() };
   const active = o.active ? (workout.handlers.get_active_workout!({}) as WorkoutView) : null;
   render(<TodayScreen today={today} active={active} {...on} />);
   return { user: userEvent.setup(), backend, plan, on };
@@ -43,6 +44,28 @@ describe("TodayScreen", () => {
     await waitFor(() => expect(on.onStarted).toHaveBeenCalled());
     const entry = plan.state.entries.find((e) => e.date === "2026-12-10")!;
     expect(backend.callsTo("start_workout")[0]!.args.input).toEqual({ type: "calendar_entry", entry_id: entry.id });
+  });
+
+  it("just installed, offers to start with Comida and Aprender too", async () => {
+    const { user, on } = setup({ withPlan: false });
+    expect(await title()).toHaveTextContent("Empieza por tu plan");
+    const more = within(await screen.findByRole("region", { name: "Además de entrenar" }));
+    await user.click(more.getByRole("button", { name: "Empezar con Comida" }));
+    expect(on.onSetUpFood).toHaveBeenCalled();
+    await user.click(more.getByRole("button", { name: "Empezar con Aprender" }));
+    expect(on.onSetUpLearn).toHaveBeenCalled();
+  });
+
+  it("does not insist on the other modules once there is a workout, nor offers one already in use", async () => {
+    setup({ handlers: { list_workout_history: () => ({ items: [], total: 1 }) } });
+    await title();
+    await screen.findByRole("region", { name: "Tu semana" });
+    expect(screen.queryByRole("region", { name: "Además de entrenar" })).not.toBeInTheDocument();
+    cleanup();
+    setup({ handlers: mockLearnState().handlers });
+    const more = within(await screen.findByRole("region", { name: "Además de entrenar" }));
+    expect(more.getByRole("button", { name: "Empezar con Comida" })).toBeInTheDocument();
+    expect(more.queryByRole("button", { name: "Empezar con Aprender" })).not.toBeInTheDocument();
   });
 
   it("shows the clip of the session in the big picture", async () => {

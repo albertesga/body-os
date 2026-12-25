@@ -10,7 +10,7 @@ import { SettingsScreen } from "./SettingsScreen";
 async function setup(handlers: Record<string, (a: Record<string, unknown>) => unknown> = {}) {
   const food = mockFoodState();
   const backend = mockBackend({ profile: PROFILE }, { ...food.handlers, ...handlers });
-  render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onClose={() => {}} />);
+  render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={() => {}} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Comida" }));
   await screen.findByRole("heading", { name: "Tus datos de Comida" });

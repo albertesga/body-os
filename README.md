@@ -29,8 +29,12 @@ npm run tauri dev
 
 Los datos se guardan en tres bases SQLite, una de entrenamiento, otra de comidas y otra de estudio, en la carpeta de
 datos de la app del sistema (en macOS, `~/Library/Application Support/app.bodyos.desktop/`). Tests: `cargo test --all`
-y `npm test`. Antes de restaurar una copia de
-Comida o de Aprender, o de borrar sus datos, la app guarda otra en `food-backups/` o `learn-backups/`, en esa misma carpeta.
+y `npm test`.
+
+En **Ajustes, Copias** se guarda todo Plan OS en un solo fichero `.planosbackup` (sin cifrar) y se vuelve a él, también en
+un ordenador nuevo o si la app no puede abrir sus datos. Antes de restaurar, y antes de que una versión nueva cambie las
+bases, la app guarda sola una copia en `backups/`, en esa misma carpeta. Comida y Aprender tienen además su copia suelta; la
+previa a restaurarla o a borrar sus datos va a `food-backups/` o `learn-backups/`.
 
 ## Cómo se trabaja
 

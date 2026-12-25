@@ -27,7 +27,7 @@ function setup(o: FoodOptions & { at?: [number, number]; hour?: number | null; a
   const week = mockWeekState(plan, hour === null || !entry ? [] : [{ date: TODAY, start_min: hour, duration_min: 60, theme_id: 1, title: null, calendar_entry_id: entry.id }], food);
   const workout = mockWorkoutState({ active: o.active });
   const backend = mockBackend({ profile: PROFILE }, { ...workout.handlers, ...plan.handlers, ...week.handlers, ...food.handlers, list_goals: () => [], get_goal_catalog: () => GOAL_CATALOG, get_recommendations: () => recs([]), ...o.handlers });
-  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onOpenCredits: vi.fn() };
+  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onSetUpFood: vi.fn(), onSetUpLearn: vi.fn(), onOpenCredits: vi.fn() };
   const active = o.active ? (workout.handlers.get_active_workout!({}) as WorkoutView) : null;
   render(<TodayScreen today={TODAY} active={active} now={() => new Date(2026, 11, 10, ...(o.at ?? [13, 20]))} {...on} />);
   return { user: userEvent.setup(), food, plan, backend, on };

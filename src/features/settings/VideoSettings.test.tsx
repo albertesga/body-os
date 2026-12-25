@@ -18,7 +18,7 @@ describe("VideoSettings", () => {
       },
     );
     const user = userEvent.setup();
-    render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onClose={() => {}} />);
+    render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Entrenamiento" }));
     const box = await screen.findByRole("checkbox", { name: "Ofrecer tutoriales y documentales de YouTube" });
     expect(box).toBeChecked();

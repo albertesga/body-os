@@ -193,7 +193,7 @@ fn notices(p: &Prepared, file_name: &str) -> Vec<String> {
     }
     if p.ignored > 0 {
         n.push(format!(
-            "{} registros son de tipos que Body OS no importa y se han omitido.",
+            "{} registros son de tipos que Plan OS no importa y se han omitido.",
             p.ignored
         ));
     }

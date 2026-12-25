@@ -22,8 +22,8 @@ use crate::domain::preferences::substitution::{
     UserAttributes,
 };
 use crate::domain::preferences::{
-    check_level_allowed, evaluate, Availability, DataStatus, ExclusionRule, FoodFacts,
-    PreferenceContext, PreferenceRule, PrepStyle, RuleScope, Verdict, MAX_VALUE_LEN,
+    check_level_allowed, evaluate, resolve_level, Availability, DataStatus, ExclusionRule,
+    FoodFacts, PreferenceContext, PreferenceRule, PrepStyle, RuleScope, Verdict, MAX_VALUE_LEN,
 };
 use crate::domain::recipes::defs_for_source;
 use crate::error::{AppError, AppResult};
@@ -485,7 +485,9 @@ pub fn ensure_allowed(conn: &Connection, food_ids: &[&str]) -> AppResult<()> {
 
 // ── Edición ─────────────────────────────────────────────────────────────────
 
-/// Un gusto nunca levanta una exclusión: la de un alimento se quita en las exclusiones.
+/// Un gusto nunca levanta una exclusión: la de un alimento se quita en las exclusiones. «Me da igual»
+/// quita el gusto del alimento y, si le toca uno más amplio (su tipo, su marca…), se apunta aparte
+/// para que no le afecte.
 pub fn set_taste(conn: &mut Connection, id: &str, level: PreferenceLevel) -> AppResult<()> {
     if level == PreferenceLevel::Exclude {
         return Err(AppError::validation(
@@ -498,17 +500,33 @@ pub fn set_taste(conn: &mut Connection, id: &str, level: PreferenceLevel) -> App
         [id],
         |r| r.get(0),
     )?;
-    if level == PreferenceLevel::Neutral {
-        conn.execute("DELETE FROM food_preference WHERE food_id = ?1", [id])?;
-        return Ok(());
-    }
-    if own_exclusion {
+    if own_exclusion && level != PreferenceLevel::Neutral {
         return Err(AppError::validation(
             "level",
             "Lo tienes excluido: quita antes la exclusión.",
         ));
     }
-    set_food_levels(conn, &[id.to_string()], level)
+    let facts = food_facts(conn, id)?;
+    if level != PreferenceLevel::Neutral {
+        set_food_levels(conn, &[id.to_string()], level)?;
+    }
+    let tx = conn.transaction()?;
+    // Este mismo alimento en su mismo estado: es otra forma de decir lo mismo y mandaría más.
+    tx.execute(
+        "DELETE FROM preference_rule WHERE scope = 'food_preparation' AND scope_value = ?1 AND qualifier = ?2",
+        [id, facts.preparation_state.as_str()],
+    )?;
+    if level == PreferenceLevel::Neutral {
+        tx.execute("DELETE FROM food_preference WHERE food_id = ?1", [id])?;
+        if resolve_level(&facts, &load_context(&tx)?).0 != PreferenceLevel::Neutral {
+            tx.execute(
+                "INSERT INTO food_preference (food_id, level, updated_at) VALUES (?1, 'neutral', ?2)",
+                params![id, now(&tx)?],
+            )?;
+        }
+    }
+    tx.commit()?;
+    Ok(())
 }
 
 /// Nivel para varios alimentos en una operación atómica. «Excluido» crea exclusiones personales.

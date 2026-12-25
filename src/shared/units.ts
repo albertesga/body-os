@@ -60,3 +60,13 @@ export function parseNumber(text: string): number | null | undefined {
 export function bumped(text: string, delta: number): string {
   return formatNumber(Math.max(0, Math.round(((parseNumber(text) ?? 0) + delta) * 100) / 100));
 }
+
+const KB = 1024;
+const rounded = (n: number) => formatNumber(Math.round(n * 10) / 10);
+
+/** Size of a file: "3 KB", "12,5 MB", "1,2 GB". */
+export function formatBytes(bytes: number): string {
+  if (bytes >= KB ** 3) return `${rounded(bytes / KB ** 3)} GB`;
+  if (bytes >= KB ** 2) return `${rounded(bytes / KB ** 2)} MB`;
+  return `${Math.max(1, Math.round(bytes / KB))} KB`;
+}

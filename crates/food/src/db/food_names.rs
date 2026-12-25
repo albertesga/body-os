@@ -42,14 +42,25 @@ pub fn apply(conn: &Connection, jobs: Option<&[i64]>) -> AppResult<usize> {
         ),
         None => String::new(),
     };
-    conn.execute_batch("SAVEPOINT food_names")?;
+    // Lee antes de escribir: fuera de otra transacción pide la escritura al empezar, para esperar a
+    // quien esté escribiendo en vez de fallar.
+    let (begin, end, undo) = if conn.is_autocommit() {
+        ("BEGIN IMMEDIATE", "COMMIT", "ROLLBACK")
+    } else {
+        (
+            "SAVEPOINT food_names",
+            "RELEASE food_names",
+            "ROLLBACK TO food_names; RELEASE food_names",
+        )
+    };
+    conn.execute_batch(begin)?;
     match apply_inner(conn, &scope) {
         Ok(n) => {
-            conn.execute_batch("RELEASE food_names")?;
+            conn.execute_batch(end)?;
             Ok(n)
         }
         Err(e) => {
-            conn.execute_batch("ROLLBACK TO food_names; RELEASE food_names")?;
+            conn.execute_batch(undo)?;
             Err(e)
         }
     }

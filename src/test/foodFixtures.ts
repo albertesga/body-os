@@ -110,6 +110,7 @@ export function mockFoodState(o: FoodOptions = {}) {
     if (!m) throw { kind: "not_found", field: null, message: "Esa comida ya no está en el plan." };
     return m;
   };
+  const removed = new Map<number, PlannedMeal>();
   const pending = (id: unknown) => {
     const m = find(id);
     if (m.status === "completed") throw { kind: "conflict", field: null, message: "Esa comida ya está registrada: deshaz antes el registro." };
@@ -121,7 +122,7 @@ export function mockFoodState(o: FoodOptions = {}) {
     const old = p.replace_id ? pending(p.replace_id) : undefined;
     const meal: PlannedMeal = {
       id: state.nextId++, date: p.date, start_min: p.start_min ?? old?.start_min ?? parseHour(slots()[p.slot]!.time)!, duration_min: 30, slot: p.slot, slot_name: slots()[p.slot]!.name, name: r.name,
-      recipe_id: r.id, photo: photoOf(r.id)?.file ?? null, kind: r.kind, servings: 1, energy_kcal: 0, protein_g: 0, status: "planned", generated, blocked_foods: [], unconfirmed_foods: [],
+      recipe_id: r.id, dish_id: null, photo: photoOf(r.id)?.file ?? null, kind: r.kind, servings: 1, energy_kcal: 0, protein_g: 0, status: "planned", generated, blocked_foods: [], unconfirmed_foods: [],
     };
     setServings(meal, p.servings ?? 1);
     state.meals = [...state.meals.filter((m) => m !== old), meal].sort((a, b) => a.date.localeCompare(b.date) || a.start_min - b.start_min);
@@ -192,8 +193,8 @@ export function mockFoodState(o: FoodOptions = {}) {
     food_plan_dish: (a) => {
       const p = a.meal as PlanDishInput;
       const d = tools.state.dish_options.find((o) => o.dish.id === p.dish_id)!;
-      const m = find(add({ date: p.date, slot: p.slot, recipe_id: "salmon-teriyaki-plate", replace_id: p.replace_id }, false).id);
-      return { ...Object.assign(m, { name: d.dish.name, recipe_id: null, photo: null, energy_kcal: d.energy_kcal }) };
+      const m = find(add({ date: p.date, slot: p.slot, recipe_id: "salmon-teriyaki-plate", replace_id: p.replace_id, start_min: p.start_min, servings: p.servings }, false).id);
+      return { ...Object.assign(m, { name: d.dish.name, recipe_id: null, dish_id: p.dish_id, photo: null, energy_kcal: d.energy_kcal }) };
     },
     get_food_state: () => ({ ...state.food }),
     adopt_food_data: () => (state.food = { ...mockFoodState().state.food }),
@@ -257,7 +258,15 @@ export function mockFoodState(o: FoodOptions = {}) {
     remove_meal: (a) => {
       const m = pending(a.id);
       state.meals = state.meals.filter((x) => x !== m);
+      removed.set(m.id, m);
       return null;
+    },
+    restore_meal: (a) => {
+      const m = removed.get(a.id as number);
+      if (!m) throw { kind: "conflict", field: null, message: "Esa comida ya no se puede recuperar." };
+      removed.delete(m.id);
+      state.meals.push(m);
+      return { ...m };
     },
     log_meal: (a) => ({ ...Object.assign(find(a.id), { status: "completed" }) }),
     undo_meal_log: (a) => ({ ...Object.assign(find(a.id), { status: "planned" }) }),

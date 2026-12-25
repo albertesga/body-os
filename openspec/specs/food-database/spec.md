@@ -52,3 +52,20 @@ en casa) SHALL valer para la corregida, y una exclusión o alergia al original M
 #### Scenario: Corregir algo que no come
 - **WHEN** corrige el salmón, que tiene excluido por salud
 - **THEN** el salmón corregido sigue bloqueado
+
+### Requirement: Orden de los alimentos
+Los alimentos que se llaman como lo buscado SHALL ir antes que los que solo lo llevan, y en cada grupo primero los tuyos
+(propios, que te gustan o que tienes en casa) y después los habituales. Uno creado por el usuario SHALL ir arriba también si
+solo lo lleva. MUST NOT esconder ninguno.
+
+#### Scenario: Lo que se llama así, primero
+- **WHEN** busca "arroz", "leche", "pan" o "sal"
+- **THEN** los primeros son arroces, leches, panes o sal, los corrientes delante, no tortitas, dulces ni comidas de restaurante
+
+#### Scenario: Lo tuyo, primero
+- **WHEN** tiene un "Arroz de casa" propio y busca "arroz"
+- **THEN** es el primero
+
+#### Scenario: Sin buscar nada
+- **WHEN** abre Alimentos sin escribir
+- **THEN** ve primero los suyos y los habituales

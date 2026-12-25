@@ -14,12 +14,12 @@
     "windows": [
       {
         "label": "main",
-        "title": "Body OS",
+        "title": "Plan OS",
         "width": 1440,
         "height": 900,
         "minWidth": 900,
         "minHeight": 640,
-        "backgroundColor": "#0a0c0f"
+        "backgroundColor": "#ffffff"
       }
     ],
     "security": {

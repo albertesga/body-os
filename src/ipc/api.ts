@@ -61,6 +61,10 @@ import type { ExerciseLibrary } from "./bindings/ExerciseLibrary";
 import type { SelectionEntry } from "./bindings/SelectionEntry";
 import type { SelectionPeriod } from "./bindings/SelectionPeriod";
 import type { SelectionUpdate } from "./bindings/SelectionUpdate";
+import type { FullCopies } from "./bindings/FullCopies";
+import type { FullCopyChoice } from "./bindings/FullCopyChoice";
+import type { RestoredCopy } from "./bindings/RestoredCopy";
+import type { SavedCopy } from "./bindings/SavedCopy";
 import type { UserProfile } from "./bindings/UserProfile";
 import type { UserProfileInput } from "./bindings/UserProfileInput";
 import type { DecisionKind } from "./bindings/DecisionKind";
@@ -225,6 +229,8 @@ export const api = {
   updateMeal: (id: number, change: { servings?: number; skipped?: boolean }) =>
     invoke<PlannedMeal>("update_meal", { id, servings: change.servings ?? null, skipped: change.skipped ?? null }),
   removeMeal: (id: number) => invoke<null>("remove_meal", { id }),
+  /** Brings back a meal that was just removed, exactly as it was. */
+  restoreMeal: (id: number) => invoke<PlannedMeal>("restore_meal", { id }),
   logMeal: (id: number) => invoke<PlannedMeal>("log_meal", { id }),
   undoMealLog: (id: number) => invoke<PlannedMeal>("undo_meal_log", { id }),
   getShoppingList: (date: string) => invoke<ShoppingWeek>("get_shopping_list", { date }),
@@ -350,6 +356,13 @@ export const api = {
   syncCalendar: (today: string, force: boolean) => invoke<SyncReport>("sync_calendar", { today, force }),
   resolveCalendarPause: (answer: PauseAnswer, today: string) => invoke<SyncReport>("resolve_calendar_pause", { answer, today }),
   disconnectCalendar: (removeEvents: boolean) => invoke<CalendarSyncState>("disconnect_calendar", { removeEvents }),
+  // A copy of everything. Rust opens the dialogs and never says where the files are.
+  getFullCopies: () => invoke<FullCopies>("get_full_copies"),
+  saveFullCopy: (media: boolean, today: string) => invoke<SavedCopy | null>("save_full_copy", { media, today }),
+  pickFullCopy: () => invoke<FullCopyChoice | null>("pick_full_copy"),
+  openFullCopy: (name: string) => invoke<FullCopyChoice>("open_full_copy", { name }),
+  deleteFullCopy: (name: string) => invoke<FullCopies>("delete_full_copy", { name }),
+  restoreFullCopy: (choice: number, word: string) => invoke<RestoredCopy>("restore_full_copy", { choice, word }),
   // Aprender: study path, sessions, practice, library and documentaries. Every answer is checked
   // and scheduled in Rust.
   getLearnState: () => invoke<LearnState>("learn_get_state"),

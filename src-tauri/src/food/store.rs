@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::thread::JoinHandle;
 
-use body_os_food::db::{self, adopt, foods_repo};
+use body_os_food::db::{self, adopt, backup, foods_repo};
 use body_os_food::error::{AppError as EngineError, AppResult as EngineResult};
 use body_os_food::first_run::{first_run_import, is_complete, retry_failed, FIRST_RUN};
 use body_os_food::rusqlite::Connection;
@@ -15,9 +15,11 @@ use ts_rs::TS;
 
 use super::data::Choices;
 use crate::error::AppError;
+use crate::full_copy::{self, Aside, Closed, NotSaved};
 
 const CANNOT_OPEN: &str =
     "No se han podido abrir los datos de Comida. El resto de Plan OS sigue funcionando.";
+const NOT_COPIED: &str = "Esta versión tiene que actualizar los datos de Comida y no ha podido guardar antes una copia. Comprueba que hay sitio en el disco y vuelve a abrir Plan OS. No se ha cambiado nada.";
 const REPLACING: &str = "Se están copiando tus datos de Food OS.";
 
 /// Foods the recipes are calculated with: they are read from the app the first time it opens.
@@ -40,6 +42,8 @@ pub(crate) struct FoodStore {
     worker: Mutex<Option<JoinHandle<()>>>,
     adopting: Mutex<()>,
     choices: Mutex<Choices>,
+    /// The app chose not to open it.
+    left: Option<Closed>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -62,17 +66,40 @@ impl FoodStore {
     /// screens of this module and leaves the others alone.
     pub(crate) fn open(path: PathBuf, source: Option<PathBuf>) -> Self {
         adopt::clean_staging(&path);
-        let s = Self {
-            db: Mutex::new(open(&path)),
+        let s = Self::new(open(&path), path, source, FoodDataStatus::Failed);
+        s.prepare();
+        s
+    }
+
+    /// Leaves the database as it is, without opening it.
+    pub(crate) fn left_closed(path: PathBuf, source: Option<PathBuf>, why: Closed) -> Self {
+        let message = match why {
+            Closed::NotCopied => NOT_COPIED,
+            _ => CANNOT_OPEN,
+        };
+        let closed = Err(AppError::unavailable(message));
+        Self {
+            left: Some(why),
+            ..Self::new(closed, path, source, FoodDataStatus::Failed)
+        }
+    }
+
+    fn new(
+        db: Result<Connection, AppError>,
+        path: PathBuf,
+        source: Option<PathBuf>,
+        data: FoodDataStatus,
+    ) -> Self {
+        Self {
+            db: Mutex::new(db),
             path,
             source,
-            data: Arc::new(AtomicU8::new(FoodDataStatus::Failed as u8)),
+            data: Arc::new(AtomicU8::new(data as u8)),
             worker: Mutex::new(None),
             adopting: Mutex::new(()),
             choices: Mutex::default(),
-        };
-        s.prepare();
-        s
+            left: None,
+        }
     }
 
     /// Reads the foods in the background with its own connection, if they are not there yet.
@@ -151,6 +178,62 @@ impl FoodStore {
         done
     }
 
+    /// Why it is closed, with the message for the user.
+    pub(crate) fn closed(&self) -> Option<(Closed, String)> {
+        let e = lock(&self.db).as_ref().err()?.message.clone();
+        let latest = db::schema_version();
+        Some((full_copy::why(&self.path, latest, self.left), e))
+    }
+
+    /// How much has been written since it was opened.
+    pub(crate) fn written(&self) -> u64 {
+        lock(&self.db).as_ref().map_or(0, |c| c.total_changes())
+    }
+
+    /// Its part of a copy of everything.
+    pub(crate) fn copy_to(&self, dest: &Path) -> Result<(), NotSaved> {
+        match &*lock(&self.db) {
+            Ok(c) => backup::create(c, dest).map(drop).map_err(|e| match e {
+                EngineError::Db(e) => NotSaved::from(e),
+                other => NotSaved::failed(other),
+            }),
+            Err(_) => Err(NotSaved::Unreadable),
+        }
+    }
+
+    /// Changes all the data for the ones of a copy. A file that cannot be read whole (`broken`)
+    /// stays in the folder with another name.
+    pub(crate) fn install(
+        &self,
+        ready: &backup::Ready,
+        broken: bool,
+        stamp: &str,
+    ) -> Result<Option<Aside>, AppError> {
+        let _one = lock(&self.adopting);
+        self.wait();
+        let done = full_copy::install(
+            &mut lock(&self.db),
+            &self.path,
+            broken,
+            stamp,
+            |c| Ok(ready.replace(c)?),
+            |path| Ok(ready.save_as(path)?),
+            open,
+        );
+        self.choices().forget();
+        self.prepare();
+        done
+    }
+
+    /// Undoes an `install` that took the place of a file that did not open.
+    pub(crate) fn put_back(&self, aside: Aside) {
+        let _one = lock(&self.adopting);
+        self.wait();
+        let mut db = lock(&self.db);
+        *db = Err(AppError::unavailable(CANNOT_OPEN));
+        aside.put_back();
+    }
+
     pub(crate) fn can_adopt(&self) -> bool {
         self.source.as_deref().is_some_and(adopt::is_offered)
     }
@@ -194,29 +277,13 @@ impl FoodStore {
     /// A database with a Food OS one to copy, without reading the foods.
     #[cfg(test)]
     pub(crate) fn with_source(path: PathBuf, source: PathBuf) -> Self {
-        Self {
-            db: Mutex::new(open(&path)),
-            path,
-            source: Some(source),
-            data: Arc::new(AtomicU8::new(FoodDataStatus::Ready as u8)),
-            worker: Mutex::new(None),
-            adopting: Mutex::new(()),
-            choices: Mutex::default(),
-        }
+        Self::new(open(&path), path, Some(source), FoodDataStatus::Ready)
     }
 
     /// A database that is already prepared, for the tests of the use cases.
     #[cfg(test)]
     pub(crate) fn from_connection(c: Connection) -> Self {
-        Self {
-            path: PathBuf::new(),
-            source: None,
-            db: Mutex::new(Ok(c)),
-            data: Arc::new(AtomicU8::new(FoodDataStatus::Ready as u8)),
-            worker: Mutex::new(None),
-            adopting: Mutex::new(()),
-            choices: Mutex::default(),
-        }
+        Self::new(Ok(c), PathBuf::new(), None, FoodDataStatus::Ready)
     }
 }
 

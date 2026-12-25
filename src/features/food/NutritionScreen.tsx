@@ -37,7 +37,7 @@ export function NutritionScreen(props: { state: FoodState; today: string }) {
   const [tab, setTab] = useState<Tab>("week");
   const [day, setDay] = useState<string>();
   const [logging, setLogging] = useState(false);
-  const [logged, setLogged] = useState<string>();
+  const [logged, setLogged] = useState<{ times: number; text: string }>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const week = data?.week_start === monday ? data : undefined;
@@ -75,11 +75,11 @@ export function NutritionScreen(props: { state: FoodState; today: string }) {
       </div>
       {logged && (
         <p className="banner banner-ok" role="status">
-          {logged}
+          {logged.text}
         </p>
       )}
-      {tab === "trends" && <TrendsTab key={logged} today={today} />}
-      {tab === "reports" && <ReportsTab key={logged} today={today} />}
+      {tab === "trends" && <TrendsTab key={logged?.times} today={today} />}
+      {tab === "reports" && <ReportsTab key={logged?.times} today={today} />}
       {tab === "week" && (
         <>
           {(error ?? loadError) && (
@@ -146,7 +146,8 @@ export function NutritionScreen(props: { state: FoodState; today: string }) {
           onClose={() => setLogging(false)}
           onLogged={(l) => {
             setLogging(false);
-            setLogged(`${loggedText(l)} Es del ${dayLabel(l.date)}.`);
+            // The same words twice are still two different things logged.
+            setLogged((was) => ({ times: (was?.times ?? 0) + 1, text: `${loggedText(l)} Es del ${dayLabel(l.date)}.` }));
             reload();
           }}
         />
