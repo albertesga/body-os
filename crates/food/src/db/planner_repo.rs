@@ -348,6 +348,7 @@ pub struct PlanView {
     pub settings: PlannerSettings,
 }
 
+#[derive(Debug, Clone)]
 struct EntryRow {
     id: i64,
     date: String,
@@ -1083,10 +1084,54 @@ pub fn update_entry(conn: &Connection, id: i64, u: UpdateEntryInput) -> AppResul
     Ok(())
 }
 
-pub fn remove_entry(conn: &Connection, id: i64) -> AppResult<()> {
-    let r = entry_row(conn, id)?;
-    require_editable(&r)?;
-    conn.execute("DELETE FROM plan_entry WHERE id = ?1", [id])?;
+/// Una entrada quitada, tal como estaba, para poder devolverla.
+#[derive(Debug, Clone)]
+pub struct RemovedEntry {
+    row: EntryRow,
+    created_at: String,
+}
+
+impl RemovedEntry {
+    pub fn id(&self) -> i64 {
+        self.row.id
+    }
+}
+
+pub fn remove_entry(conn: &Connection, id: i64) -> AppResult<RemovedEntry> {
+    let row = entry_row(conn, id)?;
+    require_editable(&row)?;
+    let created_at = conn.query_row(
+        "DELETE FROM plan_entry WHERE id = ?1 RETURNING created_at",
+        [id],
+        |r| r.get(0),
+    )?;
+    Ok(RemovedEntry { row, created_at })
+}
+
+/// Devuelve al plan una entrada quitada: la misma, con su versión de la comida, sus raciones y su
+/// hora, aunque el plato se haya archivado o corregido desde entonces.
+pub fn restore_entry(conn: &Connection, e: &RemovedEntry) -> AppResult<()> {
+    let r = &e.row;
+    conn.execute(
+        "INSERT INTO plan_entry (id, date, slot_position, sort_order, slot_name, time_hhmm, meal_id,
+           meal_version_id, servings, status, origin, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)",
+        params![
+            r.id,
+            r.date,
+            r.slot_position,
+            r.sort_order,
+            r.slot_name,
+            r.time_hhmm,
+            r.meal_id,
+            r.version_id,
+            r.servings,
+            r.status,
+            r.origin,
+            e.created_at,
+            repo::now(conn)?
+        ],
+    )?;
     Ok(())
 }
 

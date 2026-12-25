@@ -23,7 +23,7 @@ const A_MONDAY = "2026-12-07";
 const NAMES = WEEK.map((i) => weekdayName(addDays(A_MONDAY, i)));
 
 const usedText = (r: UsedTemplate) => {
-  const put = r.created + r.replaced;
+  const put = r.created;
   const kept = r.kept > 0 ? ` ${r.kept === 1 ? "1 ya estaba puesta y se queda" : `${r.kept} ya estaban puestas y se quedan`}.` : "";
   return `${put === 0 ? "No ha quedado ninguna comida nueva." : `${countText(put, "comida puesta", "comidas puestas")}.`}${kept}`;
 };

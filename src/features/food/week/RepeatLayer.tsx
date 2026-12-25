@@ -30,7 +30,7 @@ export function RepeatLayer(props: { meal: PlannedMeal; today: string; onClose: 
       },
     );
   const slot = m.slot_name.toLowerCase();
-  const put = done ? done.created + done.replaced : 0;
+  const put = done?.created ?? 0;
   return (
     <Layer label={`Repetir ${m.name}`} onClose={props.onClose}>
       <div className="layer-form tool-sheet" data-module="food">

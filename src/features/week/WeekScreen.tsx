@@ -2,7 +2,6 @@
 // It only shows and asks; every rule and every saved value comes from Rust.
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { api, errorMessage, isAppError } from "../../ipc/api";
-import { foodApi } from "../../ipc/foodApi";
 import type { AppError } from "../../ipc/bindings/AppError";
 import type { IslandInput } from "../../ipc/bindings/IslandInput";
 import type { PlanIsland } from "../../ipc/bindings/PlanIsland";
@@ -288,22 +287,17 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   };
   const removeMeal = (m: PlannedMeal): void => {
     setQuestion(null);
-    const place = { date: m.date, slot: m.slot, servings: m.servings, start_min: m.start_min, replace_id: null };
-    const { recipe_id, dish_id } = m;
-    const replan = recipe_id !== null ? () => api.planRecipe({ ...place, recipe_id }) : dish_id !== null ? () => foodApi.planDish({ ...place, dish_id }) : undefined;
     void once(`remove-meal-${m.id}`, async () => {
       setError(undefined);
       await change(() => api.removeMeal(m.id));
       if (panel?.kind === "meal" && panel.id === m.id) close();
       const undone: Toast = {
         text: `«${m.name}» quitada`,
-        undo:
-          replan &&
-          (() =>
-            void change(replan).catch((e) => {
-              setError(errorMessage(e));
-              setToast(undone);
-            })),
+        undo: () =>
+          void change(() => api.restoreMeal(m.id)).catch((e) => {
+            setError(errorMessage(e));
+            setToast(undone);
+          }),
       };
       setToast(undone);
     });

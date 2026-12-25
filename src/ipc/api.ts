@@ -225,6 +225,8 @@ export const api = {
   updateMeal: (id: number, change: { servings?: number; skipped?: boolean }) =>
     invoke<PlannedMeal>("update_meal", { id, servings: change.servings ?? null, skipped: change.skipped ?? null }),
   removeMeal: (id: number) => invoke<null>("remove_meal", { id }),
+  /** Brings back a meal that was just removed, exactly as it was. */
+  restoreMeal: (id: number) => invoke<PlannedMeal>("restore_meal", { id }),
   logMeal: (id: number) => invoke<PlannedMeal>("log_meal", { id }),
   undoMealLog: (id: number) => invoke<PlannedMeal>("undo_meal_log", { id }),
   getShoppingList: (date: string) => invoke<ShoppingWeek>("get_shopping_list", { date }),

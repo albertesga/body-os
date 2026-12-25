@@ -131,29 +131,30 @@ describe("Meals in the week", () => {
     await user.keyboard("{Delete}");
     await user.click(await screen.findByRole("button", { name: "Deshacer" }));
     expect(await block(LUNCH)).toBeInTheDocument();
-    expect(food.state.meals.find((m) => m.recipe_id === "salmon-teriyaki-plate")).toMatchObject({ start_min: 840, slot: 1 });
+    expect(food.state.meals.find((m) => m.recipe_id === "salmon-teriyaki-plate")).toMatchObject({ start_min: 840, slot: 1, servings: 1.5 });
   });
 
-  it("brings back a dish of the user too, at its hour and with its servings, or says why not", async () => {
-    let archived = false;
-    const own = { name: "Lentejas de la abuela", recipe_id: null, dish_id: 7, start_min: 855, servings: 1.5 };
-    const { user, backend } = await setup(undefined, (w) => ({ ...w, meals: w.meals.map((m) => (m.slot === 1 ? { ...m, ...own } : m)) }), {
-      food_plan_dish: () => {
-        if (archived) throw { kind: "conflict", field: null, message: "Este plato está archivado: recupéralo para planificarlo." };
-        return null;
+  it("brings back the very same meal, also one of a dish of the user, or says why not", async () => {
+    let fails = true;
+    const { user, food, backend } = await setup(undefined, undefined, {
+      restore_meal: (a) => {
+        if (fails) throw { kind: "unavailable", field: null, message: "No se han podido guardar los datos." };
+        return food.handlers.restore_meal!(a);
       },
     });
-    const lentils = /^Lentejas de la abuela, jueves 10, de 14:15/;
+    const id = food.state.meals[1]!.id;
+    Object.assign(food.state.meals[1]!, { name: "Lentejas de la abuela", recipe_id: null, dish_id: 7, start_min: 855, status: "skipped" });
+    await user.click(screen.getByRole("button", { name: "Semana anterior" }));
+    await user.click(screen.getByRole("button", { name: "Semana siguiente" }));
+    const lentils = /^Lentejas de la abuela, jueves 10, de 14:15.*, saltada$/;
     (await block(lentils)).focus();
     await user.keyboard("{Delete}");
-    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-    archived = true;
     await user.click(await screen.findByRole("button", { name: "Deshacer" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Este plato está archivado");
-    archived = false;
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se han podido guardar los datos.");
+    fails = false;
     await user.click(await screen.findByRole("button", { name: "Deshacer" }));
-    await waitFor(() => expect(backend.callsTo("food_plan_dish")).toHaveLength(2));
-    expect(backend.callsTo("food_plan_dish")[1]!.args.meal).toEqual({ date: "2026-12-10", slot: 1, dish_id: 7, servings: 1.5, start_min: 855, replace_id: null });
+    expect(await block(lentils)).toBeInTheDocument();
+    expect(backend.callsTo("restore_meal").map((c) => c.args)).toEqual([{ id }, { id }]);
   });
 
   it("fills the empty meals from today and leaves the past alone", async () => {
@@ -219,7 +220,7 @@ describe("Meals in the week", () => {
   });
 
   it("repeats a meal on other days, and asks before changing the ones that have something", async () => {
-    const { user, backend } = await setup(undefined, undefined, { food_repeat_meal: (a) => (a.replace ? { created: 0, replaced: 1, kept: [] } : { created: 1, replaced: 0, kept: ["2026-12-12"] }) });
+    const { user, backend } = await setup(undefined, undefined, { food_repeat_meal: (a) => (a.replace ? { created: 1, replaced: 2, kept: [] } : { created: 1, replaced: 0, kept: ["2026-12-12"] }) });
     await user.click(await block(LUNCH));
     await user.click(within(panel()).getByRole("button", { name: "Repetirla otros días" }));
     const layer = await screen.findByRole("dialog", { name: /^Repetir Salmón/ });
@@ -230,6 +231,9 @@ describe("Meals in the week", () => {
     expect(within(layer).getByRole("region", { name: "Días ocupados" })).toHaveTextContent("sábado 12: ya hay algo en comida. Se ha quedado como estaba.");
     await user.click(within(layer).getByRole("button", { name: "Cambiar lo que esté pendiente" }));
     await waitFor(() => expect(backend.callsTo("food_repeat_meal").map((c) => [c.args.dates, c.args.replace])).toEqual([[["2026-12-11", "2026-12-12"], false], [["2026-12-12"], true]]));
+    // The day had two things: it is still one day.
+    expect(await within(layer).findByText("Puesta en 1 día.")).toBeInTheDocument();
+    expect(within(layer).queryByRole("region", { name: "Días ocupados" })).not.toBeInTheDocument();
   });
 
   it("puts a dish of the user in the place of a meal", async () => {
@@ -244,7 +248,7 @@ describe("Meals in the week", () => {
   });
 
   it("uses a template of a week, and says what stayed and what does not fit", async () => {
-    const { user, backend } = await setup(undefined, undefined, { food_use_template: () => ({ created: 6, replaced: 0, kept: 1, warnings: ["Bol de gambas: lleva crustáceos. No se ha puesto."] }) });
+    const { user, backend } = await setup(undefined, undefined, { food_use_template: () => ({ created: 6, replaced: 2, kept: 1, warnings: ["Bol de gambas: lleva crustáceos. No se ha puesto."] }) });
     await user.click(await screen.findByRole("button", { name: "Plantillas" }));
     const layer = await screen.findByRole("dialog", { name: "Plantillas" });
     await user.click(await within(layer).findByRole("button", { name: "Usar Semana normal" }));

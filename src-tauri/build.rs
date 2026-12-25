@@ -137,6 +137,7 @@ const COMMANDS: &[&str] = &[
     "move_meal",
     "update_meal",
     "remove_meal",
+    "restore_meal",
     "log_meal",
     "undo_meal_log",
     "get_shopping_list",

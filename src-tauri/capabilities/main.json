@@ -147,6 +147,7 @@
     "allow-move-meal",
     "allow-update-meal",
     "allow-remove-meal",
+    "allow-restore-meal",
     "allow-log-meal",
     "allow-undo-meal-log",
     "allow-get-shopping-list",

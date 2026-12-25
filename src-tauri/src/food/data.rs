@@ -1,7 +1,7 @@
 //! The data of Comida in files of the user: importing, exporting, copies, bringing a copy back
 //! and deleting everything. Only `food.sqlite3` is ever touched.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, VecDeque};
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -12,6 +12,7 @@ use body_os_food::db::data_import_repo::{
 };
 use body_os_food::db::export_repo::{self, ExportRequest};
 use body_os_food::db::foods_repo::{self, ConflictPolicy, ImportSpec};
+use body_os_food::db::planner_repo::RemovedEntry;
 use body_os_food::domain::export::{Dataset, ExportFormat, SCHEMA};
 use body_os_food::import::{self, ImportFormat};
 use serde::{Deserialize, Serialize};
@@ -177,12 +178,16 @@ struct PendingImport {
     content: Content,
 }
 
-/// The last file chosen of each kind, waiting for an answer.
+/// Meals taken off the plan that can still come back.
+const REMOVED: usize = 20;
+
+/// The last file chosen of each kind, waiting for an answer, and the last meals taken off.
 #[derive(Default)]
 pub(super) struct Choices {
     last: u32,
     import: Option<(u32, PendingImport)>,
     backup: Option<(u32, PathBuf)>,
+    removed: VecDeque<RemovedEntry>,
 }
 
 impl Choices {
@@ -195,6 +200,22 @@ impl Choices {
     pub(super) fn forget(&mut self) {
         self.import = None;
         self.backup = None;
+        self.removed.clear();
+    }
+
+    pub(super) fn keep_removed(&mut self, meal: RemovedEntry) {
+        if self.removed.len() == REMOVED {
+            self.removed.pop_front();
+        }
+        self.removed.push_back(meal);
+    }
+
+    pub(super) fn removed(&self, id: i64) -> Option<RemovedEntry> {
+        self.removed.iter().find(|m| m.id() == id).cloned()
+    }
+
+    pub(super) fn drop_removed(&mut self, id: i64) {
+        self.removed.retain(|m| m.id() != id);
     }
 }
 

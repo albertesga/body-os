@@ -242,6 +242,7 @@ pub fn run() {
             food::move_meal,
             food::update_meal,
             food::remove_meal,
+            food::restore_meal,
             food::log_meal,
             food::undo_meal_log,
             food::get_shopping_list,
