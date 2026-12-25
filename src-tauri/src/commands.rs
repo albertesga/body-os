@@ -48,7 +48,7 @@ impl AppState {
     pub fn new(db: Result<Db, StorageError>) -> Self {
         let db = db.map_err(|e| match e {
             StorageError::FutureSchema { .. } => {
-                format!("{e}. Actualiza Body OS para abrirla; no se ha modificado nada.")
+                format!("{e}. Actualiza Plan OS para abrirla; no se ha modificado nada.")
             }
             other => {
                 eprintln!("[body-os] cannot open database: {other}");
@@ -236,7 +236,7 @@ mod tests {
         }));
         let err = s.get_user_profile().unwrap_err();
         assert_eq!(err.kind, AppErrorKind::Unavailable);
-        assert!(err.message.contains("Actualiza Body OS"));
+        assert!(err.message.contains("Actualiza Plan OS"));
         // The anatomy catalog does not need the database.
         assert_eq!(s.list_muscle_regions().regions.len(), 27);
     }

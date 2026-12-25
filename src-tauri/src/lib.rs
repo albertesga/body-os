@@ -487,5 +487,5 @@ pub fn run() {
             learn::learn_set_block_status,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Body OS");
+        .expect("error while running Plan OS");
 }

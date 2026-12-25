@@ -8,7 +8,7 @@ type Tab = "import" | "batches" | "compare" | "sources";
 
 /**
  * Data from other apps and devices. It lives apart from the manual history: the dashboard,
- * reports and recommendations keep using only what was measured or trained in Body OS.
+ * reports and recommendations keep using only what was measured or trained in Plan OS.
  */
 export function ImportsScreen() {
   const [tab, setTab] = useState<Tab>("import");
@@ -33,7 +33,7 @@ export function ImportsScreen() {
         </div>
       </div>
       <p className="banner banner-warn" role="note">
-        Dato importado de otra app o dispositivo, no medido por ti en Body OS. No diagnostica ni sustituye a un profesional de la salud; ante síntomas, consulta a uno.
+        Dato importado de otra app o dispositivo, no medido por ti en Plan OS. No diagnostica ni sustituye a un profesional de la salud; ante síntomas, consulta a uno.
       </p>
       {tab === "import" ? (
         <ImportWizard onImported={() => setRefresh((r) => r + 1)} />

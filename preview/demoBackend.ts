@@ -177,7 +177,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
       adapter_id: "apple_health_export",
       adapter_label: "Apple Health (exportación)",
       file_name: "export.zip",
-      notices: ["37 registros son de tipos que Body OS no importa y se han omitido."],
+      notices: ["37 registros son de tipos que Plan OS no importa y se han omitido."],
       kinds: [...ANALYSIS.kinds, { kind: "sleep", rows: 30n, records: 30n, daily: false }],
     }),
     check_import_duplicates: () => DUPS_CLEAN,

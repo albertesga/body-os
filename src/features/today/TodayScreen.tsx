@@ -58,6 +58,8 @@ export function TodayScreen(props: {
   onCook: (t: CookTarget) => void;
   onStudy: (t: StudyTarget) => void;
   onOpenNutrition: () => void;
+  onSetUpFood: () => void;
+  onSetUpLearn: () => void;
   onOpenCredits: () => void;
   now?: () => Date;
 }) {
@@ -69,7 +71,7 @@ export function TodayScreen(props: {
     return () => clearInterval(t);
   }, [clock]);
   const food = useFoodDay(today);
-  const learning = useStudyDay();
+  const learning = useStudyDay(today);
   /** Item of the day brought to the top by hand. */
   const [picked, setPicked] = useState<string>();
   const [logging, setLogging] = useState(false);
@@ -272,6 +274,10 @@ export function TodayScreen(props: {
   // Referral notes of the plan: until the first workout is done (Plan always shows them).
   const healthNotes = trained.data && trained.data.total > 0 ? [] : (plan.data?.notes ?? []);
   const first = advice.data?.items[0];
+  // Only until the first workout is done: later, not using them is a choice.
+  const isNew = !active && trained.data?.total === 0;
+  const offerFood = isNew && food.kind === "off";
+  const offerLearn = isNew && learning.kind === "off";
 
   return (
     <main className="page today" ref={main}>
@@ -400,6 +406,24 @@ export function TodayScreen(props: {
       )}
 
       <div className="today-cols">
+        {(offerFood || offerLearn) && (
+          <section aria-label="Además de entrenar">
+            <h2>Además de entrenar</h2>
+            <p>{[offerFood && "Recetas y comidas para tu semana, con su lista de la compra.", offerLearn && "Sesiones cortas para aprender lo que elijas."].filter(Boolean).join(" ")} Empieza cuando quieras.</p>
+            <div className="row">
+              {offerFood && (
+                <button type="button" className="btn" onClick={props.onSetUpFood}>
+                  Empezar con Comida
+                </button>
+              )}
+              {offerLearn && (
+                <button type="button" className="btn" onClick={props.onSetUpLearn}>
+                  Empezar con Aprender
+                </button>
+              )}
+            </div>
+          </section>
+        )}
         {food.kind === "ready" && (
           <section aria-label="Lo que has comido">
             <h2>Lo que has comido</h2>

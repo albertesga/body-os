@@ -32,7 +32,7 @@ describe("OnboardingWizard", () => {
     const onComplete = vi.fn();
     render(<OnboardingWizard today="2026-12-10" onComplete={onComplete} />);
 
-    expect(screen.getByRole("heading", { name: "¿Quién va a entrenar?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "¿Quién eres?" })).toBeInTheDocument();
     await completeAll(user);
     await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
 
@@ -65,7 +65,7 @@ describe("OnboardingWizard", () => {
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
     expect(screen.getByText(/El nombre es obligatorio/)).toBeInTheDocument();
     expect(screen.getByText(/La edad debe estar entre 16 y 100/)).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "¿Quién va a entrenar?" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "¿Quién eres?" })).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText("Edad"));
     await fillProfile(user);
@@ -107,7 +107,7 @@ describe("OnboardingWizard", () => {
     render(<OnboardingWizard today="2026-12-10" onComplete={() => {}} />);
     await completeAll(user);
     await user.click(screen.getByRole("button", { name: "Crear mi plan" }));
-    expect(await screen.findByRole("heading", { name: "¿Quién va a entrenar?" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "¿Quién eres?" })).toBeInTheDocument();
     expect(screen.getByLabelText("Peso")).toHaveAttribute("aria-invalid", "true");
   });
 
