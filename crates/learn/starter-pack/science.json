@@ -2176,7 +2176,7 @@
      "type": "idea",
      "title": "Sistema inmunitario",
      "definition": "Conjunto de células, tejidos y procesos que defienden al cuerpo.",
-     "explanation": "Una parte responde igual a todo y otra aprende y recuerda. A veces se equivoca y ataca al propio cuerpo.",
+     "explanation": "Una parte responde rápido y de forma general; otra aprende y recuerda. A veces se equivoca y ataca al propio cuerpo.",
      "fields": {},
      "examples": [
       {
@@ -2316,7 +2316,7 @@
      "type": "idea",
      "title": "Insulina",
      "definition": "Hormona del páncreas que ayuda a que la glucosa entre en las células.",
-     "explanation": "Baja el azúcar en sangre después de comer. En la diabetes falta o no funciona bien.",
+     "explanation": "Baja el azúcar en sangre después de comer. En la diabetes falta o el cuerpo no responde bien a ella.",
      "fields": {},
      "examples": [
       {
@@ -2350,7 +2350,7 @@
      "uid": "sc-microbiota",
      "type": "idea",
      "title": "Microbiota",
-     "definition": "Conjunto de microorganismos que viven en el cuerpo sin causar enfermedad.",
+     "definition": "Conjunto de microorganismos que viven en el cuerpo, normalmente sin causar enfermedad.",
      "explanation": "Está sobre todo en el intestino y ayuda en la digestión y la defensa. Aún se investiga mucho de lo que hace.",
      "fields": {},
      "examples": [
@@ -2361,7 +2361,7 @@
      "questions": [
       {
        "q": "Explica con tus palabras «Microbiota».",
-       "a": "Conjunto de microorganismos que viven en el cuerpo sin causar enfermedad."
+       "a": "Conjunto de microorganismos que viven en el cuerpo, normalmente sin causar enfermedad."
       },
       {
        "q": "¿Dónde vive la mayor parte?",

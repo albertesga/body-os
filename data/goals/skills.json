@@ -10248,7 +10248,7 @@
     "en": "10 parallel bar dips"
    },
    "level": "intermediate",
-   "demanding": false,
+   "demanding": true,
    "description": "Del apoyo quieto en las barras a diez fondos completos.",
    "art": "parallel-bar-dip",
    "source": null,
@@ -10796,7 +10796,7 @@
    "stages": [
     {
      "name": {
-      "es": "Zancada atrás sin apoyar el pie (por lado)",
+      "es": "Zancada atrás apoyando apenas el pie (por lado)",
       "en": "Reverse lunge, back foot light (per side)"
      },
      "criterion": {
@@ -11276,7 +11276,7 @@
         }
        },
        {
-        "exercise_id": "wrist-extensor-stretch",
+        "exercise_id": "bear-plank",
         "days_per_week": {
          "min": 2,
          "max": 3
@@ -11558,7 +11558,7 @@
     },
     {
      "name": {
-      "es": "Dominada con rodillas al pecho",
+      "es": "Dominada con rodillas recogidas",
       "en": "Tuck pull-up"
      },
      "criterion": {
@@ -11719,7 +11719,7 @@
     "en": "Double-unders"
    },
    "level": "intermediate",
-   "demanding": false,
+   "demanding": true,
    "description": "La comba pasa dos veces en cada salto.",
    "art": "jump-rope",
    "source": null,
@@ -11805,7 +11805,7 @@
        },
        "cues": [
         "Dos saltos bajos y uno alto",
-        "Cuerpo estirado, sin doblar las rodillas"
+        "Cuerpo estirado en el aire; aterriza suave, con las rodillas un poco dobladas"
        ]
       },
       "support": [
@@ -12243,7 +12243,8 @@
        },
        "cues": [
         "Rodillas al pecho y barbilla recogida",
-        "Rueda de la espalda a los hombros y vuelve"
+        "Rueda hasta los hombros, no hasta el cuello, y vuelve",
+        "Si tienes problemas de cuello o te mareas, consulta antes a un profesional sanitario"
        ]
       },
       "support": [
@@ -12516,7 +12517,8 @@
        },
        "cues": [
         "Empuja el suelo",
-        "No arquees la espalda"
+        "No arquees la espalda",
+        "Si tienes tensión alta o glaucoma, consulta antes a un profesional sanitario"
        ]
       },
       "support": [
@@ -12568,7 +12570,8 @@
        "cues": [
         "Pasos cortos con las manos",
         "Guarda fuerzas para bajar",
-        "Para si te mareas o te duele la muñeca"
+        "Para si te mareas o te duele la muñeca",
+        "Si no puedes bajar andando, baja un pie al suelo por un lado"
        ]
       },
       "support": [
@@ -12651,7 +12654,7 @@
    },
    "level": "intermediate",
    "demanding": true,
-   "description": "Invertido con tres apoyos: los antebrazos llevan casi todo el peso.",
+   "description": "Invertido con tres apoyos: empuja con los antebrazos para descargar la cabeza y el cuello.",
    "art": "pike-push-up",
    "source": null,
    "stages": [
@@ -12685,7 +12688,8 @@
        },
        "cues": [
         "Antebrazos en el suelo y cadera alta",
-        "Aleja los hombros de las orejas"
+        "Aleja los hombros de las orejas",
+        "Si tienes problemas de cuello, tensión alta o glaucoma, consulta antes a un profesional sanitario"
        ]
       },
       "support": [
@@ -12736,8 +12740,7 @@
        },
        "cues": [
         "La cabeza solo roza el suelo: empujan los antebrazos",
-        "Camina con los pies hacia ti",
-        "No lo hagas si tienes problemas de cuello, tensión alta o glaucoma sin consultarlo antes"
+        "Camina con los pies hacia ti"
        ]
       },
       "support": [

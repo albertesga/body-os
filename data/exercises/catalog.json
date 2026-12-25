@@ -24956,7 +24956,8 @@
     "Si te mareas con la cabeza baja, usa un banco plano."
    ],
    "requirements": [
-    "Banco declinado con sujeción de pies."
+    "Banco declinado con sujeción de pies.",
+    "Tolerar estar con la cabeza abajo sin mareo. Si tienes glaucoma, problemas de tensión u otra enfermedad, consulta antes a un profesional sanitario."
    ],
    "media": [
     {
@@ -25052,7 +25053,7 @@
     "Empuja hasta estirar los codos y vuelve a engancharla al acabar."
    ],
    "tips": [
-    "Pon los topes de seguridad a la altura del pecho.",
+    "Pon los topes justo por debajo del punto más bajo de la barra y comprueba, sin peso, que no te llega al cuello.",
     "La barra no baja en arco: mueve el banco, no los hombros."
    ],
    "requirements": [
@@ -25252,7 +25253,7 @@
     {
      "muscle_id": "erector-spinae",
      "participation": "secondary",
-     "function": "Mantiene la columna neutra frente a la carga."
+     "function": "Extiende la columna al subir el pecho."
     },
     {
      "muscle_id": "rectus-abdominis",
@@ -25484,7 +25485,7 @@
    ],
    "tips": [
     "Si arqueas la espalda, baja el peso.",
-    "De pie se levanta algo menos que sentado: es normal."
+    "De pie puede que levantes algo menos que sentado."
    ],
    "requirements": [
     "Subir los brazos por encima de la cabeza sin dolor."
@@ -25587,7 +25588,7 @@
    ],
    "tips": [
     "Un agarre más ancho y no subir los codos por encima del hombro suele ser más cómodo.",
-    "Si notas un pinchazo en el hombro, cámbialo por elevaciones laterales."
+    "Si notas un pinchazo en el hombro, para. Si se repite, consulta a un profesional sanitario."
    ],
    "requirements": [
     "Elevar los brazos a los lados sin molestia."
@@ -25779,7 +25780,7 @@
    ],
    "description": "Tumbado boca abajo en un banco, los brazos se abren en cruz.",
    "technique": [
-    "Túmbate boca abajo en el banco con los brazos colgando.",
+    "Túmbate boca abajo en un banco alto o inclinado con los brazos colgando.",
     "Abre los brazos en cruz hasta la altura del banco, juntando los omóplatos.",
     "Aguanta un segundo arriba y baja despacio."
    ],
@@ -25891,7 +25892,7 @@
    ],
    "requirements": [
     "Aguantar 45 s de plancha y hacer flexiones en pica.",
-    "Sin mareos al ponerte boca abajo."
+    "Tolerar estar con la cabeza abajo sin mareo. Si tienes glaucoma, problemas de tensión u otra enfermedad, consulta antes a un profesional sanitario."
    ],
    "media": [
     {
@@ -25996,7 +25997,7 @@
    ],
    "description": "Remo a una mano cogiendo el extremo de una barra anclada en el suelo.",
    "technique": [
-    "Colócate de lado a la barra, con un pie adelantado y el codo apoyado en el muslo.",
+    "Colócate de lado a la barra, con un pie adelantado y el codo del brazo libre apoyado en el muslo.",
     "Coge el extremo de la barra y tira llevando el codo hacia atrás.",
     "Baja hasta estirar el brazo sin girar el tronco."
    ],
@@ -26088,7 +26089,7 @@
     {
      "muscle_id": "deltoid-posterior",
      "participation": "secondary",
-     "function": "Extiende horizontalmente el brazo: lo lleva hacia atrás con el codo separado."
+     "function": "Ayuda a llevar el brazo hacia atrás."
     },
     {
      "muscle_id": "biceps-brachii",
@@ -26426,7 +26427,7 @@
     {
      "muscle_id": "latissimus-dorsi",
      "participation": "secondary",
-     "function": "Extiende el hombro: lleva el brazo hacia abajo y atrás."
+     "function": "Ayuda a bajar los hombros y a mantenerlos abajo."
     },
     {
      "muscle_id": "forearm-flexors",
@@ -26442,7 +26443,7 @@
    ],
    "tips": [
     "Si al principio cuesta, apoya las puntas de los pies.",
-    "Es el primer paso de cualquier dominada."
+    "Sirve de base para la dominada."
    ],
    "requirements": [
     "Colgarse de la barra sin dolor de hombro."
@@ -26718,7 +26719,7 @@
    ],
    "description": "Curl con el pecho apoyado y los brazos colgando por delante del banco.",
    "technique": [
-    "Apoya el pecho en el banco y deja los brazos en vertical.",
+    "Apoya el pecho en el banco inclinado y deja los brazos en vertical.",
     "Dobla los codos sin moverlos hacia delante ni hacia atrás.",
     "Baja despacio hasta casi estirar."
    ],
@@ -27001,7 +27002,7 @@
     {
      "muscle_id": "deltoid-anterior",
      "participation": "stabilizer",
-     "function": "Flexiona el hombro y lo estabiliza durante el empuje."
+     "function": "Mantiene el brazo elevado."
     },
     {
      "muscle_id": "rectus-abdominis",
@@ -27112,7 +27113,7 @@
    ],
    "tips": [
     "Empieza con poco recorrido: las rodillas necesitan adaptarse.",
-    "Si te duele la rodilla, usa la máquina de extensión con poco peso."
+    "Si te duele la rodilla, para. Si el dolor sigue, consulta a un profesional sanitario."
    ],
    "requirements": [
     "Hacer sentadillas y zancadas sin dolor de rodilla."
@@ -27748,7 +27749,7 @@
    "description": "Puente de glúteo en el suelo con la barra sobre la cadera.",
    "technique": [
     "Túmbate con la barra sobre la cadera, con almohadilla, y las rodillas dobladas.",
-    "Sube la cadera apretando los glúteos hasta alinearla con los muslos.",
+    "Sube la cadera apretando los glúteos hasta alinear hombros, cadera y rodillas.",
     "Baja despacio hasta casi tocar el suelo."
    ],
    "tips": [
@@ -27939,7 +27940,7 @@
     {
      "muscle_id": "gluteus-maximus",
      "participation": "secondary",
-     "function": "Extiende la cadera."
+     "function": "Ayuda a abducir y rotar la cadera hacia fuera."
     },
     {
      "muscle_id": "transversus-abdominis",
@@ -28116,7 +28117,7 @@
     {
      "muscle_id": "rectus-abdominis",
      "participation": "primary",
-     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+     "function": "Flexiona la columna: acerca el tórax a la pelvis."
     },
     {
      "muscle_id": "obliques",
@@ -28201,7 +28202,7 @@
     {
      "muscle_id": "rectus-abdominis",
      "participation": "primary",
-     "function": "Flexiona la columna: acerca la pelvis al tórax."
+     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
     },
     {
      "muscle_id": "quadriceps",
@@ -28415,7 +28416,7 @@
     {
      "muscle_id": "obliques",
      "participation": "secondary",
-     "function": "Ayuda a flexionar y rotar el tronco."
+     "function": "Ayuda a mantener la posición del tronco."
     }
    ],
    "description": "Balanceo adelante y atrás sin perder la posición hollow.",
@@ -28528,7 +28529,7 @@
    "description": "Colgado de la barra, las piernas estiradas suben hasta la horizontal.",
    "technique": [
     "Cuélgate con los hombros activos y las piernas juntas.",
-    "Sube las piernas estiradas hasta la horizontal, llevando la pelvis hacia delante.",
+    "Sube las piernas estiradas hasta la horizontal, redondeando la zona lumbar al final.",
     "Baja despacio sin balancearte."
    ],
    "tips": [
@@ -28608,7 +28609,7 @@
     {
      "muscle_id": "rectus-abdominis",
      "participation": "primary",
-     "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
+     "function": "Flexiona la columna: acerca el tórax a la pelvis."
     },
     {
      "muscle_id": "quadriceps",
@@ -28632,7 +28633,8 @@
     "No tires del cuello con las manos."
    ],
    "requirements": [
-    "Hacer crunch sin molestias de espalda."
+    "Hacer crunch sin molestias de espalda.",
+    "Tolerar estar con la cabeza abajo sin mareo. Si tienes glaucoma, problemas de tensión u otra enfermedad, consulta antes a un profesional sanitario."
    ],
    "media": [
     {
@@ -28717,11 +28719,6 @@
      "muscle_id": "obliques",
      "participation": "secondary",
      "function": "Ayuda a flexionar y rotar el tronco."
-    },
-    {
-     "muscle_id": "triceps-brachii",
-     "participation": "stabilizer",
-     "function": "Mantiene el codo extendido."
     }
    ],
    "description": "Con los antebrazos apoyados, las rodillas suben hacia el pecho.",
@@ -28815,7 +28812,7 @@
     {
      "muscle_id": "erector-spinae",
      "participation": "secondary",
-     "function": "Mantiene la columna neutra frente a la carga."
+     "function": "Ayuda a inclinar el tronco y a frenar la bajada."
     },
     {
      "muscle_id": "forearm-flexors",
