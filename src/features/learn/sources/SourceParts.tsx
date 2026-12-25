@@ -8,7 +8,7 @@ import type { SourceSheet } from "../../../ipc/bindings/learn/SourceSheet";
 import type { VideoTimestamp } from "../../../ipc/bindings/learn/VideoTimestamp";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { clock, optionsOf, TEXT_KIND } from "../toolLabels";
 
 export type PartProps = { sheet: SourceSheet; onChanged: (s: SourceSheet) => void };

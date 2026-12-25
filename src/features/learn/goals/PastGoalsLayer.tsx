@@ -3,7 +3,7 @@ import { useCallback } from "react";
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import { isOpen } from "./goals";
 
 export function PastGoalsLayer(props: { onClose: () => void; onOpen: (id: number) => void }) {

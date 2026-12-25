@@ -9,7 +9,7 @@ import type { FocusStartInput } from "../../../ipc/bindings/learn/FocusStartInpu
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { useLoad } from "../../../shared/useLoad";
-import { Picks, Problem, useAct } from "../bits";
+import { Picks, Problem, useAct } from "../../../shared/bits";
 import { chosenDomains } from "../DomainTabs";
 import { domainLook } from "../labels";
 import { Big } from "../session/Frame";

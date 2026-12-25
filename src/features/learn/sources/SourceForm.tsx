@@ -9,7 +9,7 @@ import type { VideoPlace } from "../../../ipc/bindings/learn/VideoPlace";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { Layer } from "../../../shared/Layer";
-import { Picks, Problem, useAct } from "../bits";
+import { Picks, Problem, useAct } from "../../../shared/bits";
 import { optionsOf, SOURCE, VIDEO } from "../toolLabels";
 
 const EMPTY: LearningSourceInput = { kind: "book", title: "", author: "", url: "", publisher: "", publishedOn: "", reliabilityNotes: "", mediaKind: "", summary: "", mainConcepts: [], personalNotes: "" };

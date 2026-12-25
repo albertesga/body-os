@@ -4,7 +4,7 @@ import type { FollowUpResult } from "../../../ipc/bindings/learn/FollowUpResult"
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { Big } from "../session/Frame";
 import { NoteList } from "./VideoClose";
 

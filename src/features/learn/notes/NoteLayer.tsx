@@ -6,7 +6,7 @@ import type { LearnState } from "../../../ipc/bindings/LearnState";
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { domainLook, longDate } from "../labels";
 import { Big } from "../session/Frame";
 import { CAPTURE } from "../toolLabels";

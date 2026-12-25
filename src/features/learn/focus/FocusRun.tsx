@@ -7,7 +7,7 @@ import type { FocusStage } from "../../../ipc/bindings/learn/FocusStage";
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { domainLook } from "../labels";
 import { ExerciseRun } from "../methods/ExerciseRun";
 import { LeaveAsk } from "../methods/LeaveAsk";

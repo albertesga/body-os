@@ -8,8 +8,9 @@ import type { DataFormat } from "../../../ipc/bindings/learn/DataFormat";
 import type { DataStatus } from "../../../ipc/bindings/learn/DataStatus";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
+import { Confirm, moment, Saved } from "../../../shared/dataForms";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { ImportCards } from "./ImportCards";
 
 const status = () => tools.getDataStatus();
@@ -19,8 +20,6 @@ const FORMATS: { id: DataFormat; label: string }[] = [
   { id: "csv", label: "Todo, en tablas para una hoja de cálculo (CSV)" },
   { id: "json", label: "Todo, en un solo fichero (JSON)" },
 ];
-/** "24 de diciembre de 2026, 13:20", in the time of the user. */
-const moment = (iso: string) => new Date(iso).toLocaleString("es-ES", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 export function LearnData({ state, onReplaced }: { state: LearnState; onReplaced: (what: "restored" | "deleted") => void }) {
   const load = useLoad(status);
@@ -46,13 +45,6 @@ export function LearnCopies({ onReplaced }: { onReplaced: (what: "restored") => 
     </div>
   );
 }
-
-const Saved = ({ name }: { name: string | null }) =>
-  name ? (
-    <p className="banner banner-ok" role="status">
-      Guardado como «{name}».
-    </p>
-  ) : null;
 
 function Export() {
   const [format, setFormat] = useState<DataFormat>("cards");
@@ -162,46 +154,5 @@ function Delete({ status: s, onDeleted }: { status: DataStatus; onDeleted: () =>
         </button>
       )}
     </section>
-  );
-}
-
-function Confirm(props: {
-  label: string;
-  text?: string;
-  word: string;
-  action: string;
-  onConfirm: (word: string) => Promise<unknown>;
-  onDone: () => void;
-  onCancel: () => void;
-  children?: React.ReactNode;
-}) {
-  const [word, setWord] = useState("");
-  const { busy, error, act } = useAct();
-  return (
-    <form
-      className="mini-form"
-      aria-label={props.label}
-      noValidate
-      onSubmit={(e) => {
-        e.preventDefault();
-        void act(() => props.onConfirm(word), props.onDone);
-      }}
-    >
-      {props.text && <p>{props.text}</p>}
-      {props.children}
-      <label>
-        Escribe {props.word} para confirmarlo
-        <input autoFocus autoComplete="off" spellCheck={false} value={word} onChange={(e) => setWord(e.target.value)} />
-      </label>
-      <Problem text={error} />
-      <div className="row">
-        <button type="submit" className="btn btn-primary" disabled={busy || word.trim() !== props.word}>
-          {props.action}
-        </button>
-        <button type="button" className="btn-text" onClick={props.onCancel}>
-          Cancelar
-        </button>
-      </div>
-    </form>
   );
 }

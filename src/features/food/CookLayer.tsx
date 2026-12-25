@@ -2,6 +2,7 @@
 // unless "Me lo he comido" is pressed.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
+import { foodApi } from "../../ipc/foodApi";
 import { Layer } from "../../shared/Layer";
 import { useHeadingFocus } from "../../shared/useHeadingFocus";
 import { useLoad } from "../../shared/useLoad";
@@ -11,8 +12,8 @@ import { Ingredients } from "./Ingredients";
 import { servingsText } from "./labels";
 import { useTimers } from "./timers";
 
-/** A planned meal, or a recipe that is not in the week. */
-export type CookTarget = { kind: "meal"; id: number; name: string; eaten: boolean } | { kind: "recipe"; id: string; name: string };
+/** A planned meal, or a recipe or a dish of the user that is not in the week. */
+export type CookTarget = { kind: "meal"; id: number; name: string; eaten: boolean } | { kind: "recipe"; id: string; name: string } | { kind: "dish"; id: number; name: string };
 
 const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
@@ -26,7 +27,7 @@ export function CookLayer(props: { target: CookTarget; today: string; now?: () =
   const { target, today } = props;
   const now = props.now ?? Date.now;
   const { kind, id } = target;
-  const { data: r, error: loadError } = useLoad(useCallback(() => (kind === "meal" ? api.getMealRecipe(id) : api.getRecipe(id, null)), [kind, id]));
+  const { data: r, error: loadError } = useLoad(useCallback(() => (kind === "meal" ? api.getMealRecipe(id) : kind === "dish" ? foodApi.getDishRecipe(id, 1) : api.getRecipe(id, null)), [kind, id]));
   /** 0 is what to take out; from 1 on, the steps. */
   const [step, setStep] = useState(0);
   const [out, setOut] = useState<number[]>([]);
@@ -54,13 +55,14 @@ export function CookLayer(props: { target: CookTarget; today: string; now?: () =
     setError(undefined);
     try {
       let meal = target.kind === "meal" ? target.id : planned.current;
-      if (meal === undefined && target.kind === "recipe") {
+      if (meal === undefined && target.kind !== "meal") {
         const slots = (await api.getFoodState()).settings?.meals ?? [];
         const slot = nearestSlot(
           slots.map((m) => m.time),
           minuteOf(new Date(now())),
         );
-        meal = (await api.planRecipe({ date: today, slot, recipe_id: target.id, servings: r?.servings ?? 1, start_min: null, replace_id: null })).id;
+        const place = { date: today, slot, servings: r?.servings ?? 1, start_min: null, replace_id: null };
+        meal = (await (target.kind === "dish" ? foodApi.planDish({ ...place, dish_id: target.id }) : api.planRecipe({ ...place, recipe_id: target.id }))).id;
         planned.current = meal;
       }
       if (meal !== undefined) await api.logMeal(meal);

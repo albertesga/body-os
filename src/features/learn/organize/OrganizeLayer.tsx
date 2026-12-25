@@ -10,7 +10,7 @@ import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { chosenDomains } from "../DomainTabs";
 import { cardsText } from "../labels";
 import { groupsOf, insideOf, type Group } from "./groups";

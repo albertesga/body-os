@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FocusSessionDetail } from "../../../ipc/bindings/learn/FocusSessionDetail";
 import { tools } from "../../../ipc/learnTools";
-import { Picks, Problem, useAct } from "../bits";
+import { Picks, Problem, useAct } from "../../../shared/bits";
 import { countOf } from "../labels";
 import { Big } from "../session/Frame";
 

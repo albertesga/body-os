@@ -6,7 +6,7 @@ import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import { countOf, domainLook } from "../labels";
 import { Big } from "../session/Frame";
 import { ExerciseRun, usesText } from "./ExerciseRun";

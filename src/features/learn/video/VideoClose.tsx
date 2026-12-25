@@ -7,7 +7,7 @@ import type { VideoNote } from "../../../ipc/bindings/learn/VideoNote";
 import { tools } from "../../../ipc/learnTools";
 import { useLoad } from "../../../shared/useLoad";
 import { Fold } from "../../../shared/Fold";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { countOf, longDate, whenLabel } from "../labels";
 import { Big } from "../session/Frame";
 import { ProposalList } from "../sources/ProposalList";

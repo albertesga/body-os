@@ -4,7 +4,7 @@ import { useContext, useState } from "react";
 import type { LearnState } from "../../ipc/bindings/LearnState";
 import { tools } from "../../ipc/learnTools";
 import { useLoad } from "../../shared/useLoad";
-import { Picks } from "./bits";
+import { Picks } from "../../shared/bits";
 import { CardForm } from "./CardForm";
 import { CardsTab } from "./CardsTab";
 import { FilmsTab } from "./FilmsTab";
