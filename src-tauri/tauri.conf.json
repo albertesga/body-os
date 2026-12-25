@@ -19,6 +19,7 @@
         "height": 900,
         "minWidth": 900,
         "minHeight": 640,
+        "preventOverflow": { "width": 0, "height": 80 },
         "backgroundColor": "#ffffff"
       }
     ],

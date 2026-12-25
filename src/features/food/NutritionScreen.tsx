@@ -174,14 +174,14 @@ function TargetForm(props: { state: FoodState; target: FoodTarget | null; busy: 
       }}
     >
       <TargetFields form={form} target={target} onChange={(p) => setForm((f) => ({ ...f, ...p }))} />
-      <div className="row">
+      <footer className="save-bar">
         <button type="submit" className="btn btn-primary" disabled={props.busy || target.energy === null}>
           Guardar
         </button>
         <button type="button" className="btn-text" onClick={props.onClose}>
           Cancelar
         </button>
-      </div>
+      </footer>
     </form>
   );
 }

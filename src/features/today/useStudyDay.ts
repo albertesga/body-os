@@ -4,12 +4,12 @@ import type { StudyToday } from "../../ipc/bindings/StudyToday";
 import { useLoad } from "../../shared/useLoad";
 
 /** `off` while Aprender is not set up: Today does not mention it. */
-export type StudyDay = { kind: "loading" | "off" | "failed" } | { kind: "ready"; study: StudyToday };
+export type StudyDay = { kind: "loading" | "failed" } | { kind: "off"; adoptable: boolean } | { kind: "ready"; study: StudyToday };
 
 async function read(): Promise<StudyDay> {
-  const { status } = await api.getLearnState();
+  const { status, adoptable } = await api.getLearnState();
   if (status === "unavailable") return { kind: "failed" };
-  return status === "ready" ? { kind: "ready", study: await api.getStudyToday() } : { kind: "off" };
+  return status === "ready" ? { kind: "ready", study: await api.getStudyToday() } : { kind: "off", adoptable };
 }
 
 export function useStudyDay(today: string): StudyDay & { reload: () => void } {

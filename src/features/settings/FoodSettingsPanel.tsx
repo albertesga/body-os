@@ -10,6 +10,7 @@ import { FoodCopies, FoodData, type Replaced } from "../food/data/FoodData";
 import { SharesPanel } from "../food/targets/SharesPanel";
 import { TastesPanel } from "../food/targets/TastesPanel";
 import { useFoodState } from "../food/useFoodState";
+import { Parts } from "./Parts";
 
 export function FoodSettingsPanel() {
   const { data, error, reload } = useFoodState();
@@ -41,12 +42,19 @@ export function FoodSettingsPanel() {
       </div>
     );
   return (
-    <div className="settings-body" key={replaced.times}>
+    <div className="settings-body">
+      <h2>Comida</h2>
       {notice}
-      <FoodSettingsForm state={data} />
-      <TastesPanel />
-      <SharesPanel />
-      <FoodData onReplaced={onReplaced} />
+      <Parts
+        label="Apartados de Comida"
+        version={replaced.times}
+        parts={[
+          { id: "basics", label: "Lo básico", body: <FoodSettingsForm state={data} /> },
+          { id: "tastes", label: "Gustos", body: <TastesPanel /> },
+          { id: "shares", label: "Reparto", body: <SharesPanel /> },
+          { id: "data", label: "Datos", body: <FoodData onReplaced={onReplaced} /> },
+        ]}
+      />
     </div>
   );
 }
@@ -93,19 +101,18 @@ function Answers({ state, settings }: { state: FoodState; settings: FoodSettings
         void save();
       }}
     >
-      <h2>Comida</h2>
       <div className="stack">
         <GoalFields form={form} onChange={change} />
         <TargetFields form={form} target={target} onChange={change} />
         <EatingFields form={form} onChange={change} />
         <CookingFields form={form} onChange={change} schedules={schedules} />
       </div>
-      {banner && (
-        <p className={`banner banner-${banner.kind}`} role={banner.kind === "error" ? "alert" : "status"}>
-          {banner.text}
-        </p>
-      )}
       <footer className="settings-actions">
+        {banner && (
+          <p className={`banner banner-${banner.kind}`} role={banner.kind === "error" ? "alert" : "status"}>
+            {banner.text}
+          </p>
+        )}
         <button type="submit" className="btn btn-primary" disabled={saving}>
           {saving ? "Guardando…" : "Guardar cambios"}
         </button>

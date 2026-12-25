@@ -196,17 +196,17 @@ function Form(props: Props & { types: CardType[]; filled: ItemInput | null }) {
           <GroupFields value={c} domainId={c.domainId} onChange={set} />
         </div>
       </Fold>
-      {error && (
-        <div className="banner banner-error" role="alert">
-          <p>{error.text}</p>
-          {error.stale && props.onReload && (
-            <button type="button" className="btn" onClick={props.onReload}>
-              Ver la tarjeta actual
-            </button>
-          )}
-        </div>
-      )}
       <footer>
+        {error && (
+          <div className="banner banner-error" role="alert">
+            <p>{error.text}</p>
+            {error.stale && props.onReload && (
+              <button type="button" className="btn" onClick={props.onReload}>
+                Ver la tarjeta actual
+              </button>
+            )}
+          </div>
+        )}
         <button type="button" className="btn-text" onClick={props.onClose}>
           Cancelar
         </button>

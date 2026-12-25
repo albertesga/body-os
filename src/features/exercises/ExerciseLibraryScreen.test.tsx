@@ -1,7 +1,10 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
-import { CATALOG, mockBackend } from "../../test/fixtures";
+import { describe, expect, it, vi } from "vitest";
+import type { CustomExerciseInput } from "../../ipc/bindings/CustomExerciseInput";
+import type { Exercise } from "../../ipc/bindings/Exercise";
+import { CATALOG, EXERCISES, mockBackend } from "../../test/fixtures";
+import { CustomExerciseForm } from "./CustomExerciseForm";
 import { ExerciseLibraryScreen } from "./ExerciseLibraryScreen";
 import { useExerciseLibrary } from "./useExerciseLibrary";
 
@@ -135,18 +138,48 @@ describe("ExerciseLibraryScreen", () => {
     const form = await screen.findByRole("form", { name: "Crear ejercicio propio" });
     await user.click(within(form).getByRole("button", { name: "Guardar ejercicio" }));
     expect(await within(form).findByText("Escribe un nombre.")).toBeInTheDocument();
+    // The button is always in view, the field may not be: the focus goes to it.
+    expect(within(form).getByLabelText("Nombre")).toHaveFocus();
     expect(backend.state.custom).toHaveLength(0);
 
     await user.type(within(form).getByLabelText("Nombre"), "Press en máquina del gimnasio X");
     await user.click(within(form).getByRole("button", { name: "Guardar ejercicio" }));
     expect(await within(form).findByText("Elige al menos un músculo principal.")).toBeInTheDocument();
-    await user.selectOptions(within(form).getByLabelText("Participación de Pectoral mayor"), "primary");
+    // One question is enough; the rest of the muscles are folded.
+    await user.selectOptions(within(form).getByLabelText("Músculo principal"), "Pectoral mayor");
     await user.click(within(form).getByRole("button", { name: "Guardar ejercicio" }));
 
     await screen.findByRole("article", { name: /Press en máquina del gimnasio X/ });
+    expect(backend.state.custom[0]!.muscles.map((m) => m.muscle_id)).toEqual(["pectoralis-major"]);
     expect(backend.state.custom[0]!.id).toMatch(/^custom-/);
     await user.click(screen.getByLabelText("Propios"));
     await waitFor(() => expect(names()).toEqual(["Press en máquina del gimnasio Xpropio"]));
+  });
+
+  it("keeps the other muscles of an exercise with two main ones, without unfolding them", async () => {
+    const user = userEvent.setup();
+    const squat: Exercise = {
+      ...EXERCISES.exercises.find((e) => e.id === "barbell-back-squat")!,
+      origin: "custom",
+      muscles: [
+        { muscle_id: "quadriceps", participation: "primary" },
+        { muscle_id: "gluteus-maximus", participation: "primary" },
+        { muscle_id: "hamstrings", participation: "secondary" },
+      ],
+    };
+    const saved = vi.fn<(input: CustomExerciseInput) => Promise<object>>(async () => ({}));
+    render(<CustomExerciseForm initial={squat} editing onSave={saved} onCancel={() => {}} />);
+    const sent = async () => {
+      await user.click(screen.getByRole("button", { name: "Guardar ejercicio" }));
+      return saved.mock.lastCall![0].muscles.map((m) => `${m.muscle_id} ${m.participation}`).sort();
+    };
+    const all = ["gluteus-maximus primary", "hamstrings secondary", "quadriceps primary"];
+    expect(screen.getByText("Otros músculos (2). También principal: Glúteo mayor")).toBeInTheDocument();
+    expect(await sent()).toEqual(all);
+    await user.selectOptions(screen.getByLabelText("Músculo principal"), "Glúteo mayor");
+    expect(await sent()).toEqual(all);
+    await user.selectOptions(screen.getByLabelText("Músculo principal"), "Aductores");
+    expect(await sent()).toEqual(["adductors primary", "hamstrings secondary", "quadriceps primary"]);
   });
 
   it("archives a custom exercise and hides it from the list", async () => {
@@ -154,7 +187,13 @@ describe("ExerciseLibraryScreen", () => {
     await user.click(screen.getByRole("button", { name: "Crear ejercicio propio" }));
     const form = await screen.findByRole("form", { name: "Crear ejercicio propio" });
     await user.type(within(form).getByLabelText("Nombre"), "Mi remo");
-    await user.selectOptions(within(form).getByLabelText("Participación de Dorsal ancho"), "primary");
+    await user.selectOptions(within(form).getByLabelText("Participación de Bíceps braquial"), "secondary");
+    await user.selectOptions(within(form).getByLabelText("Músculo principal"), "Pectoral mayor");
+    await user.selectOptions(within(form).getByLabelText("Músculo principal"), "Dorsal ancho");
+    // Another main one takes the place of the first; the others stay.
+    expect(within(form).getByLabelText("Participación de Pectoral mayor")).toHaveValue("");
+    expect(within(form).getByLabelText("Participación de Dorsal ancho")).toHaveValue("primary");
+    expect(within(form).getByLabelText("Participación de Bíceps braquial")).toHaveValue("secondary");
     await user.click(within(form).getByRole("button", { name: "Guardar ejercicio" }));
     await screen.findByRole("article", { name: /Mi remo/ });
     await user.click(screen.getByRole("button", { name: "Archivar" }));

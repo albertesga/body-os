@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { api } from "../../ipc/api";
 import type { SyncReport } from "../../ipc/bindings/SyncReport";
 import type { UserProfile } from "../../ipc/bindings/UserProfile";
@@ -6,6 +6,7 @@ import { CalendarPanel } from "../calendar/CalendarPanel";
 import { formFromProfile, STEPS, type FieldErrors, type ProfileForm, type StepId } from "../onboarding/form";
 import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
+import { useFirstError } from "../../shared/useFirstError";
 import { useLoad } from "../../shared/useLoad";
 import { CopiesPanel } from "../copies/CopiesPanel";
 import { FoodSettingsPanel } from "./FoodSettingsPanel";
@@ -42,6 +43,8 @@ export function SettingsScreen(props: {
   const [errors, setErrors] = useState<FieldErrors>({});
   const [banner, setBanner] = useState<{ kind: "ok" | "error"; text: string }>();
   const { save, saving } = useSaveProfile();
+  const body = useRef<HTMLFormElement>(null);
+  useFirstError(body, errors);
   const library = useLoad(api.getExerciseLibrary);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
   const step = STEPS.find((s) => s.id === section);
@@ -105,6 +108,7 @@ export function SettingsScreen(props: {
           </div>
         ) : (
           <form
+            ref={body}
             className="settings-body"
             noValidate
             onSubmit={(e) => {
@@ -114,12 +118,12 @@ export function SettingsScreen(props: {
           >
             <h2>{step?.title}</h2>
             <Body form={form} errors={errors} onChange={setForm} byId={byId} />
-            {banner && (
-              <p className={`banner banner-${banner.kind}`} role={banner.kind === "error" ? "alert" : "status"}>
-                {banner.text}
-              </p>
-            )}
             <footer className="settings-actions">
+              {banner && (
+                <p className={`banner banner-${banner.kind}`} role={banner.kind === "error" ? "alert" : "status"}>
+                  {banner.text}
+                </p>
+              )}
               <button type="button" className="btn btn-ghost" onClick={props.onClose} disabled={saving}>
                 Cancelar
               </button>

@@ -1,6 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { api, errorMessage } from "../../ipc/api";
-import type { Direction } from "../../ipc/bindings/Direction";
 import type { DisplayUnit } from "../../ipc/bindings/DisplayUnit";
 import type { GoalCatalog } from "../../ipc/bindings/GoalCatalog";
 import type { GoalCategory } from "../../ipc/bindings/GoalCategory";
@@ -11,6 +10,7 @@ import type { PerformanceTemplate } from "../../ipc/bindings/PerformanceTemplate
 import type { Side } from "../../ipc/bindings/Side";
 import type { SkillCategory } from "../../ipc/bindings/SkillCategory";
 import type { SkillDef } from "../../ipc/bindings/SkillDef";
+import { Fold } from "../../shared/Fold";
 import { parseNumber } from "../../shared/units";
 import { SIDE_LABELS } from "../assessment/labels";
 import { CATEGORY_LABELS, FREE_UNITS, LEVEL_LABELS, NO_SOURCE, PRIORITY_LABELS, criterionText, fromUnit, perfUnit, unitLabel } from "./labels";
@@ -19,6 +19,14 @@ import { StageEditor, newKey, toStageInputs, type EditableStage } from "./StageE
 type Mode = "skill" | "own-skill" | "performance" | "free";
 
 const SKILL_CATS: SkillCategory[] = ["calisthenics", "mobility", "movement"];
+
+/** The kinds of goal, the simplest first, and what each one is for. */
+const MODES: { id: Mode; label: string; hint: string }[] = [
+  { id: "free", label: "Una cifra", hint: "De un número a otro: saltar más, bajar un tiempo, aguantar más segundos. Apuntas tú cómo vas." },
+  { id: "own-skill", label: "Por fases", hint: "Algo que se aprende paso a paso. Escribes tú las etapas." },
+  { id: "performance", label: "Una marca de la app", hint: "Lo que la app ya mide en tus entrenos y en Medirte: el progreso sale solo." },
+  { id: "skill", label: "Un reto con cambios", hint: "Uno de la lista, con sus etapas a tu gusto. Para empezarlo tal cual, elígelo en Objetivos." },
+];
 
 /** Comma or semicolon separated numbers ("3; 5; 8" or "3, 5, 8" when no decimals). */
 function parseList(text: string): number[] | undefined {
@@ -32,21 +40,21 @@ function parseList(text: string): number[] | undefined {
   return out;
 }
 
-function Common(props: {
-  title: string;
-  setTitle: (t: string) => void;
-  priority: GoalPriority;
-  setPriority: (p: GoalPriority) => void;
-  due: string;
-  setDue: (d: string) => void;
-  today: string;
-}) {
+function TitleField(props: { title: string; setTitle: (t: string) => void }) {
   return (
-    <>
-      <label className="field">
-        Título
-        <input value={props.title} maxLength={120} onChange={(e) => props.setTitle(e.target.value)} />
-      </label>
+    <label className="field">
+      Título
+      <input value={props.title} maxLength={120} onChange={(e) => props.setTitle(e.target.value)} />
+    </label>
+  );
+}
+
+const BAD_MILESTONES = "Escribe los hitos como números separados por punto y coma.";
+
+/** What can wait: folded, unless the milestones have to be looked at. */
+function Details(props: { priority: GoalPriority; setPriority: (p: GoalPriority) => void; due: string; setDue: (d: string) => void; today: string; error?: string; children?: ReactNode }) {
+  return (
+    <Fold summary={props.children ? "Fecha, prioridad e hitos (opcional)" : "Fecha y prioridad (opcional)"} openWhen={props.error === BAD_MILESTONES}>
       <div className="row-fields">
         <label className="field">
           Prioridad
@@ -63,7 +71,8 @@ function Common(props: {
           <input type="date" value={props.due} min={props.today} onChange={(e) => props.setDue(e.target.value)} />
         </label>
       </div>
-    </>
+      {props.children}
+    </Fold>
   );
 }
 
@@ -82,7 +91,7 @@ export function NewGoalForm(props: {
   const given = props.initial;
   const skill0 = given && "skill" in given ? given.skill : undefined;
   const template0 = given && "template" in given ? given.template : undefined;
-  const [mode, setMode] = useState<Mode>(template0 ? "performance" : "skill");
+  const [mode, setMode] = useState<Mode>(template0 ? "performance" : skill0 ? "skill" : "free");
   const [skillCat, setSkillCat] = useState<SkillCategory>(skill0?.category ?? "calisthenics");
   const [skill, setSkill] = useState<SkillDef | undefined>(skill0);
   const [stages, setStages] = useState<EditableStage[]>(() => (skill0 ? editable(skill0) : []));
@@ -95,7 +104,6 @@ export function NewGoalForm(props: {
   const [priority, setPriority] = useState<GoalPriority>("medium");
   const [due, setDue] = useState("");
   const [unit, setUnit] = useState<DisplayUnit>("s");
-  const [direction, setDirection] = useState<Direction>("higher-better");
   const [start, setStart] = useState("");
   const [target, setTarget] = useState("");
   const [milestones, setMilestones] = useState("");
@@ -109,6 +117,12 @@ export function NewGoalForm(props: {
     setTemplate(undefined);
     setTitle("");
     setInitial(0);
+    // What the folded part holds would go with the new goal without being seen.
+    setPriority("medium");
+    setDue("");
+    setStart("");
+    setTarget("");
+    setMilestones("");
     setStages(
       m === "own-skill"
         ? [
@@ -143,7 +157,7 @@ export function NewGoalForm(props: {
     setError(undefined);
     const ms = parseList(milestones);
     if (ms === undefined) {
-      setError("Escribe los hitos como números separados por punto y coma.");
+      setError(BAD_MILESTONES);
       return;
     }
     const base: GoalInput = {
@@ -184,11 +198,13 @@ export function NewGoalForm(props: {
     } else {
       const s = parseNumber(start);
       const t = parseNumber(target);
-      if (typeof s !== "number" || typeof t !== "number") return setError("Escribe el valor inicial y el objetivo.");
+      if (typeof s !== "number" || typeof t !== "number") return setError("Escribe de dónde partes y adónde quieres llegar.");
+      if (s === t) return setError("El punto de partida y la meta son iguales.");
       input = {
         ...base,
         kind: "free",
-        free: { unit, direction, start_si: fromUnit(s, unit), target_si: fromUnit(t, unit) },
+        // Going down is the goal when the target is below the start.
+        free: { unit, direction: t < s ? "lower-better" : "higher-better", start_si: fromUnit(s, unit), target_si: fromUnit(t, unit) },
         milestones: ms.map((m) => fromUnit(m, unit)),
       };
     }
@@ -202,7 +218,18 @@ export function NewGoalForm(props: {
     }
   }
 
-  const common = <Common title={title} setTitle={setTitle} priority={priority} setPriority={setPriority} due={due} setDue={setDue} today={props.today} />;
+  const titleField = <TitleField title={title} setTitle={setTitle} />;
+  const details = (more?: ReactNode) => (
+    <Details priority={priority} setPriority={setPriority} due={due} setDue={setDue} today={props.today} error={error}>
+      {more}
+    </Details>
+  );
+  const milestonesField = (
+    <label className="field">
+      Hitos, separados por punto y coma
+      <input value={milestones} placeholder="190; 200; 210" onChange={(e) => setMilestones(e.target.value)} />
+    </label>
+  );
 
   return (
     <form className="goal-form" onSubmit={(e) => void submit(e)} aria-label="Nuevo objetivo">
@@ -213,19 +240,13 @@ export function NewGoalForm(props: {
         </button>
       </div>
       <div className="segmented" role="radiogroup" aria-label="Tipo de objetivo">
-        {(
-          [
-            ["skill", "Habilidad"],
-            ["performance", "Rendimiento"],
-            ["free", "Libre"],
-            ["own-skill", "Habilidad propia"],
-          ] as const
-        ).map(([m, label]) => (
-          <button key={m} type="button" role="radio" aria-checked={mode === m} onClick={() => chooseMode(m)}>
-            {label}
+        {MODES.map((m) => (
+          <button key={m.id} type="button" role="radio" aria-checked={mode === m.id} onClick={() => chooseMode(m.id)}>
+            {m.label}
           </button>
         ))}
       </div>
+      <p className="muted">{MODES.find((m) => m.id === mode)!.hint}</p>
 
       {mode === "skill" && (
         <>
@@ -254,10 +275,11 @@ export function NewGoalForm(props: {
             <section className="skill-preview" aria-label={`Progresión de ${skill.name.es}`}>
               <p className="muted small">{skill.description}</p>
               <p className="source-note small">{skill.source ? `Fuente: ${skill.source}` : NO_SOURCE}</p>
+              {titleField}
               <h3>Etapas (puedes editarlas)</h3>
               <StageEditor stages={stages} onChange={setStages} />
               <InitialSelect stages={stages} initial={initial} setInitial={setInitial} />
-              {common}
+              {details()}
             </section>
           )}
         </>
@@ -265,20 +287,23 @@ export function NewGoalForm(props: {
 
       {mode === "own-skill" && (
         <>
-          <label className="field">
-            Categoría
-            <select value={category} onChange={(e) => setCategory(e.target.value as GoalCategory)}>
-              {(["calisthenics", "mobility", "movement", "other"] as const).map((c) => (
-                <option key={c} value={c}>
-                  {CATEGORY_LABELS[c]}
-                </option>
-              ))}
-            </select>
-          </label>
-          {common}
+          <div className="row-fields">
+            {titleField}
+            <label className="field">
+              Categoría
+              <select value={category} onChange={(e) => setCategory(e.target.value as GoalCategory)}>
+                {(["calisthenics", "mobility", "movement", "other"] as const).map((c) => (
+                  <option key={c} value={c}>
+                    {CATEGORY_LABELS[c]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
           <h3>Etapas</h3>
           <StageEditor stages={stages} onChange={setStages} />
           <InitialSelect stages={stages} initial={initial} setInitial={setInitial} />
+          {details()}
         </>
       )}
 
@@ -316,15 +341,12 @@ export function NewGoalForm(props: {
                   </select>
                 </label>
               )}
-              {common}
+              {titleField}
               <label className="field">
                 Valor objetivo{perfUnit(perfOption.ref_id) ? ` (${unitLabel(perfUnit(perfOption.ref_id)!)})` : ""}
                 <input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Vacío: usar el que ya tengas" />
               </label>
-              <label className="field">
-                Hitos (opcional, separados por punto y coma)
-                <input value={milestones} onChange={(e) => setMilestones(e.target.value)} />
-              </label>
+              {details(milestonesField)}
               <p className="muted small">
                 Es el mismo objetivo que ves en Mi cuerpo. El progreso sale de tus resultados de evaluación{perfOption.target_kind === "exercise-e1rm" ? " o del e1RM de entrenamiento" : ""}.
               </p>
@@ -335,17 +357,15 @@ export function NewGoalForm(props: {
 
       {mode === "free" && (
         <>
-          {common}
+          {titleField}
           <div className="row-fields">
             <label className="field">
-              Categoría
-              <select value={category} onChange={(e) => setCategory(e.target.value as GoalCategory)}>
-                {(["calisthenics", "mobility", "movement", "performance", "other"] as const).map((c) => (
-                  <option key={c} value={c}>
-                    {CATEGORY_LABELS[c]}
-                  </option>
-                ))}
-              </select>
+              De dónde partes
+              <input inputMode="decimal" value={start} onChange={(e) => setStart(e.target.value)} />
+            </label>
+            <label className="field">
+              Adónde quieres llegar
+              <input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} />
             </label>
             <label className="field">
               Unidad
@@ -357,37 +377,31 @@ export function NewGoalForm(props: {
                 ))}
               </select>
             </label>
-            <label className="field">
-              Sentido
-              <select value={direction} onChange={(e) => setDirection(e.target.value as Direction)}>
-                <option value="higher-better">Más es mejor</option>
-                <option value="lower-better">Menos es mejor</option>
-              </select>
-            </label>
           </div>
-          <div className="row-fields">
-            <label className="field">
-              Valor inicial
-              <input inputMode="decimal" value={start} onChange={(e) => setStart(e.target.value)} />
-            </label>
-            <label className="field">
-              Objetivo
-              <input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} />
-            </label>
-          </div>
-          <label className="field">
-            Hitos (opcional, separados por punto y coma)
-            <input value={milestones} onChange={(e) => setMilestones(e.target.value)} />
-          </label>
+          {details(
+            <>
+              {milestonesField}
+              <label className="field">
+                Categoría
+                <select value={category} onChange={(e) => setCategory(e.target.value as GoalCategory)}>
+                  {(["calisthenics", "mobility", "movement", "performance", "other"] as const).map((c) => (
+                    <option key={c} value={c}>
+                      {CATEGORY_LABELS[c]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>,
+          )}
         </>
       )}
 
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
-        </p>
-      )}
       <div className="form-actions">
+        {error && (
+          <p className="field-error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="submit" className="btn btn-primary" disabled={busy}>
           Crear objetivo
         </button>

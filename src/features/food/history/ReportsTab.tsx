@@ -46,6 +46,16 @@ export function ReportsTab({ today }: { today: string }) {
             Siguiente
           </button>
         </div>
+        {data && (
+          <div className="row">
+            <button type="button" className="btn btn-primary" disabled={save.busy} onClick={() => file("pdf")}>
+              Guardar en PDF
+            </button>
+            <button type="button" className="btn" disabled={save.busy} onClick={() => file("csv")}>
+              Guardar en CSV
+            </button>
+          </div>
+        )}
       </div>
       <Problem text={error ?? save.error} />
       <Saved name={name} />
@@ -57,14 +67,6 @@ export function ReportsTab({ today }: { today: string }) {
               <Block key={i} block={b} />
             ))}
           </article>
-          <div className="row">
-            <button type="button" className="btn btn-primary" disabled={save.busy} onClick={() => file("pdf")}>
-              Guardar en PDF
-            </button>
-            <button type="button" className="btn" disabled={save.busy} onClick={() => file("csv")}>
-              Guardar en CSV
-            </button>
-          </div>
           <p className="muted small">El fichero lleva datos de salud sin cifrar. Guárdalo donde solo lo veas tú.</p>
         </>
       )}
