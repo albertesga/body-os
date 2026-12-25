@@ -166,6 +166,8 @@ describe("Mis platos", () => {
     await user.click(button("Ver propuestas"));
     const found = await screen.findByRole("region", { name: "Propuestas" });
     expect(found).toHaveTextContent("No es una receta probada");
+    // They can be below a low window: the focus goes to them.
+    await waitFor(() => expect(within(found).getByRole("heading", { name: "Propuestas" })).toHaveFocus());
     expect(backend.callsTo("food_propose_dishes")).toHaveLength(1);
     await user.click(within(found).getAllByRole("button", { name: /Abrir$/ })[0]!);
     expect(await screen.findByRole("heading", { name: "Nuevo plato" })).toBeInTheDocument();

@@ -153,8 +153,8 @@ export function SourceForm(props: { sheet?: SourceSheet; onSaved: (sheet: Source
             </label>
           </div>
         </Fold>
-        <Problem text={error} />
         <footer>
+          <Problem text={error} />
           <button type="button" className="btn-text" onClick={props.onClose}>
             Cancelar
           </button>
