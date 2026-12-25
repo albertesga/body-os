@@ -77,6 +77,20 @@ describe("HistoryScreen", () => {
     await waitFor(() => expect(screen.getByText(/Ningún entrenamiento coincide con estos filtros/)).toBeInTheDocument());
   });
 
+  it("brings the next page once, however many times it is asked for", async () => {
+    const user = userEvent.setup();
+    const w = withLoggedWorkout();
+    const one = w.state.closed[0]!;
+    w.state.closed.push(...Array.from({ length: 29 }, (_, i) => ({ ...one, id: 100 + i, title: `Sesión número ${i + 1}` })));
+    const list = w.handlers.list_workout_history!;
+    mockBackend({}, { ...w.handlers, list_workout_history: (a) => new Promise((done) => setTimeout(() => done(list(a)), 20)) });
+    render(<HistoryScreen today="2026-12-10" />);
+    await user.dblClick(await screen.findByRole("button", { name: "Cargar más (10)" }));
+    expect(await screen.findByText("Sesión número 29")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Cargar más/ })).not.toBeInTheDocument());
+    expect(screen.getAllByText("Sesión número 25")).toHaveLength(1);
+  });
+
   it("opens the workout given by the calendar", async () => {
     const w = withLoggedWorkout();
     mockBackend({}, w.handlers);

@@ -42,6 +42,23 @@ describe("GoalsScreen", () => {
     expect(backend.calls.find((c) => c.cmd === "get_goal")?.args).toMatchObject({ goalId: 3 });
   });
 
+  it("keeps the others in sight when one cannot be opened", async () => {
+    let fails = true;
+    const { user } = setup({
+      get_goal: () => {
+        if (fails) throw { kind: "storage", message: "No se ha podido leer el objetivo." };
+        return lsitDetail(3);
+      },
+    });
+    const open = await screen.findByRole("button", { name: "Abrir L-sit" });
+    await user.click(open);
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido leer el objetivo.");
+    expect(screen.getByRole("region", { name: "Otros objetivos" })).toBeInTheDocument();
+    fails = false;
+    await user.click(open);
+    expect(await screen.findByRole("article", { name: "L-sit" })).toBeInTheDocument();
+  });
+
   it("puts the main goal first, then the others and the completed ones, without gamification", async () => {
     setup();
     const main = await screen.findByRole("button", { name: "Abrir L-sit" });

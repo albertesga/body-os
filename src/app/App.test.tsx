@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { dashboard } from "../test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../test/fixtures";
 import { mockFoodState } from "../test/foodFixtures";
@@ -41,7 +41,7 @@ const today = () => screen.findByRole("heading", { level: 1, name: /Hoy toca la 
 describe("App", () => {
   it("shows the onboarding when there is no profile", async () => {
     setup({ profile: null, withPlan: false });
-    expect(await screen.findByRole("heading", { name: "¿Quién va a entrenar?" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "¿Quién eres?" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Principal" })).not.toBeInTheDocument();
   });
 
@@ -53,7 +53,7 @@ describe("App", () => {
 
   it("goes from the onboarding to today with the plan already made", async () => {
     const { user, plan } = setup({ profile: null, withPlan: false });
-    await screen.findByRole("heading", { name: "¿Quién va a entrenar?" });
+    await screen.findByRole("heading", { name: "¿Quién eres?" });
     await user.type(screen.getByLabelText("Nombre"), "Alex");
     await user.type(screen.getByLabelText("Edad"), "34");
     await user.type(screen.getByLabelText("Altura"), "178");
@@ -74,11 +74,11 @@ describe("App", () => {
     setup({
       handlers: {
         get_user_profile: () => {
-          throw { kind: "unavailable", field: null, message: "Actualiza Body OS para abrirla; no se ha modificado nada." };
+          throw { kind: "unavailable", field: null, message: "Actualiza Plan OS para abrirla; no se ha modificado nada." };
         },
       },
     });
-    expect(await screen.findByText(/Actualiza Body OS/)).toBeInTheDocument();
+    expect(await screen.findByText(/Actualiza Plan OS/)).toBeInTheDocument();
   });
 
   it("shows what is shared first, then each module, and Settings, and marks the current one", async () => {
@@ -305,6 +305,25 @@ describe("App", () => {
     // What was being done below is as it was.
     expect(week).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Nombre" })).toHaveValue("Guitarra");
+  });
+
+  it("keeps the menu when a screen fails, and lets the user try again or leave", async () => {
+    // React reports the error it catches in the console.
+    const console_ = vi.spyOn(console, "error").mockImplementation(() => {});
+    let broken = true;
+    const { user } = setup({ handlers: { get_dashboard: () => (broken ? {} : dashboard()) } });
+    await today();
+    await user.click(within(nav()).getByRole("button", { name: "Progreso" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Esta pantalla ha fallado" })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/undefined|TypeError/);
+    await user.click(screen.getByRole("button", { name: "Ir a Hoy" }));
+    expect(await today()).toBeInTheDocument();
+    await user.click(within(nav()).getByRole("button", { name: "Progreso" }));
+    await screen.findByRole("heading", { level: 1, name: "Esta pantalla ha fallado" });
+    broken = false;
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Tu progreso" })).toBeInTheDocument();
+    console_.mockRestore();
   });
 
   it("leads from the notice to what is waiting to be ordered", async () => {
