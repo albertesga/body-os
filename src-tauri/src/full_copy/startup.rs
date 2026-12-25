@@ -4,12 +4,12 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use body_os_adopt::{is_damaged, stored_version};
+use body_os_adopt::{is_damage, is_damaged, stored_version, work_dir};
 use body_os_food::rusqlite::{Connection, OpenFlags};
 use body_os_storage::{Db, CURRENT_SCHEMA_VERSION};
 
 use super::archive::{self, CopyPart, EXTENSION};
-use super::{Closed, FullCopy};
+use super::{aside, Closed, FullCopy};
 use crate::commands::{now_utc, AppState};
 use crate::copies::{self, Reason};
 use crate::food::FoodStore;
@@ -68,12 +68,16 @@ fn copy_closed(part: CopyPart, from: &Path, to: &Path) -> Result<(), Box<dyn std
 fn before_update(dir: &Path, now: &str) -> Vec<(CopyPart, Closed)> {
     let old: Vec<CopyPart> = CopyPart::ALL
         .into_iter()
-        .filter(|p| matches!(stored_version(&file(dir, *p)), Ok(Some(v)) if v < latest(*p)))
+        .filter(|p| match stored_version(&file(dir, *p)) {
+            Ok(v) => v.is_some_and(|v| v < latest(*p)),
+            // It may open in a moment, and be of an earlier version.
+            Err(e) => !is_damage(&e),
+        })
         .collect();
     if old.is_empty() {
         return Vec::new();
     }
-    let copied = copy_all(dir, now).unwrap_or_else(|e| {
+    let copied = copy_all(dir, &old, now).unwrap_or_else(|e| {
         eprintln!("[plan-os] no copy before the update: {e}");
         Vec::new()
     });
@@ -90,12 +94,14 @@ fn before_update(dir: &Path, now: &str) -> Vec<(CopyPart, Closed)> {
         .collect()
 }
 
-/// Returns what is in the copy.
-fn copy_all(dir: &Path, now: &str) -> io::Result<Vec<CopyPart>> {
+/// Returns what is in the copy. Without any of the `old` ones there is none: nothing is going to
+/// change, and it would be made again each time the app opens.
+fn copy_all(dir: &Path, old: &[CopyPart], now: &str) -> io::Result<Vec<CopyPart>> {
     let copies = copies_dir(dir);
     let dest = copies::next(&copies, Reason::Update, now, EXTENSION)?;
-    let work = tempfile::tempdir()?;
+    let work = work_dir()?;
     let mut parts = Vec::new();
+    let mut whole = true;
     for part in CopyPart::ALL {
         let (from, to) = (file(dir, part), work.path().join(part.entry()));
         if !from.exists() {
@@ -103,27 +109,47 @@ fn copy_all(dir: &Path, now: &str) -> io::Result<Vec<CopyPart>> {
         }
         match copy_closed(part, &from, &to) {
             Ok(()) => parts.push((part, to)),
-            Err(e) => eprintln!("[plan-os] {part:?} is not in the copy: {e}"),
+            Err(e) => {
+                whole = false;
+                eprintln!("[plan-os] {part:?} is not in the copy: {e}");
+            }
         }
+    }
+    if !parts.iter().any(|(p, _)| old.contains(p)) {
+        return Ok(Vec::new());
     }
     // The update does not touch the photos nor the videos.
     archive::write(&dest, &parts, None, now)?;
-    for old in copies::list(&copies, EXTENSION)
+    // One that lacks something does not take the place of a whole one.
+    if whole {
+        prune(&copies, &dest);
+    }
+    Ok(parts.into_iter().map(|(p, _)| p).collect())
+}
+
+/// Keeps `newest`, whatever the clock says, and the ones before it.
+fn prune(copies: &Path, newest: &Path) {
+    let all = copies::list(copies, EXTENSION);
+    let others = all
         .iter()
         .filter(|c| c.reason == Reason::Update)
-        .skip(KEEP)
-    {
-        if let Err(e) = std::fs::remove_file(copies.join(&old.name)) {
+        .map(|c| copies.join(&c.name))
+        .filter(|p| p != newest);
+    for old in others.skip(KEEP - 1) {
+        if let Err(e) = std::fs::remove_file(old) {
             eprintln!("[plan-os] cannot delete an old copy: {e}");
         }
     }
-    Ok(parts.into_iter().map(|(p, _)| p).collect())
 }
 
 /// Opens everything in `dir`. Never fails: what cannot be opened explains why in its screens.
 pub(crate) fn open_state(dir: &Path) -> io::Result<AppState> {
     let media = dir.join(MEDIA_DIR);
     std::fs::create_dir_all(&media)?;
+    archive::clean(&copies_dir(dir));
+    for part in CopyPart::ALL {
+        let _ = std::fs::remove_file(aside::beside(&file(dir, part)));
+    }
     let other = |[folder, file]: [&str; 2]| dir.parent().map(|p| p.join(folder).join(file));
     let left = before_update(dir, &now_utc());
     let left = |part| left.iter().find(|(p, _)| *p == part).map(|(_, why)| *why);

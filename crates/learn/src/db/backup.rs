@@ -110,7 +110,7 @@ pub fn create_backup(
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let work = tempfile::tempdir().map_err(io_err)?;
+    let work = body_os_adopt::work_dir().map_err(io_err)?;
     let snapshot = work.path().join(DB_NAME);
     conn.execute("VACUUM INTO ?1", [snapshot.to_string_lossy().as_ref()])?;
 
@@ -355,7 +355,7 @@ pub fn prepare_backup(
     live: Option<&Connection>,
 ) -> AppResult<Ready> {
     let manifest = inspect_backup(backup_path, migrations::latest_version() as i64)?;
-    let work = tempfile::tempdir().map_err(io_err)?;
+    let work = body_os_adopt::work_dir().map_err(io_err)?;
     let db = work.path().join(DB_NAME);
     extract(
         &mut open_archive(backup_path)?,
@@ -387,7 +387,7 @@ pub fn restore_backup(
     pre_restore_path: &Path,
 ) -> AppResult<RestoreOutcome> {
     let manifest = inspect_backup(backup_path, schema_version(conn)?)?;
-    let work = tempfile::tempdir().map_err(io_err)?;
+    let work = body_os_adopt::work_dir().map_err(io_err)?;
     let mut zip = open_archive(backup_path)?;
 
     // 1. Everything is extracted and checked away from the live data.

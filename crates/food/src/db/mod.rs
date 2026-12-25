@@ -25,7 +25,7 @@ pub mod shopping_repo;
 pub(crate) mod test_support;
 pub mod tracking_repo;
 
-use rusqlite::Connection;
+use rusqlite::{Connection, TransactionBehavior};
 use std::path::Path;
 
 use crate::error::{AppError, AppResult};
@@ -91,12 +91,12 @@ pub(crate) fn user_version(conn: &Connection) -> AppResult<i64> {
 }
 
 fn configure(conn: &Connection) -> AppResult<()> {
+    // Varias conexiones (UI + importación en segundo plano): espera en vez de fallar si hay bloqueo.
+    conn.busy_timeout(std::time::Duration::from_secs(30))?;
     // recursive_triggers: un INSERT OR REPLACE dispara los triggers de borrado (histórico inmutable).
     conn.execute_batch(
         "PRAGMA foreign_keys = ON; PRAGMA recursive_triggers = ON; PRAGMA journal_mode = WAL;",
     )?;
-    // Varias conexiones (UI + importación en segundo plano): espera en vez de fallar si hay bloqueo.
-    conn.busy_timeout(std::time::Duration::from_secs(30))?;
     Ok(())
 }
 
@@ -132,6 +132,9 @@ pub(crate) fn migrate_to(conn: &mut Connection, last: i64) -> AppResult<()> {
 
 pub fn open(path: &Path) -> AppResult<Connection> {
     let mut conn = Connection::open(path)?;
+    // Una transacción que lee y luego escribe no espera a quien está escribiendo: falla. Pidiendo la
+    // escritura al empezar, sí (https://www.sqlite.org/rescode.html#busy).
+    conn.set_transaction_behavior(TransactionBehavior::Immediate);
     configure(&conn)?;
     migrate(&mut conn)?;
     Ok(conn)
@@ -164,6 +167,28 @@ mod tests {
             .query_row("SELECT step FROM onboarding_state", [], |r| r.get(0))
             .unwrap();
         assert_eq!(step, 3);
+    }
+
+    #[test]
+    fn se_abre_mientras_otra_conexion_escribe() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("f.sqlite3");
+        let first = open(&path).unwrap();
+        first.execute_batch("BEGIN IMMEDIATE").unwrap();
+        std::thread::scope(|s| {
+            let second = s.spawn(|| {
+                let mut c = open(&path)?;
+                let tx = c.transaction()?;
+                user_version(&tx)?;
+                tx.execute("UPDATE onboarding_state SET step = 2 WHERE id = 1", [])?;
+                Ok::<_, AppError>(tx.commit()?)
+            });
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            first
+                .execute_batch("UPDATE onboarding_state SET step = 3 WHERE id = 1; COMMIT")
+                .unwrap();
+            second.join().unwrap().unwrap();
+        });
     }
 
     #[test]

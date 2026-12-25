@@ -89,7 +89,8 @@ pub(crate) fn install<C>(
     broken: bool,
     stamp: &str,
     replace: impl FnOnce(&mut C) -> Result<(), AppError>,
-    create: impl FnOnce(&Path) -> Result<C, AppError>,
+    write: impl FnOnce(&Path) -> Result<(), AppError>,
+    open: impl FnOnce(&Path) -> Result<C, AppError>,
 ) -> Result<Option<Aside>, AppError> {
     match db {
         Ok(c) => {
@@ -100,19 +101,36 @@ pub(crate) fn install<C>(
             Ok(None)
         }
         Err(_) => {
-            let aside = Aside::take(path, stamp).map_err(no_room)?;
-            match create(path) {
-                Ok(c) => {
-                    *db = Ok(c);
-                    Ok(Some(aside))
+            // Written whole before the other one moves: with half a database, or none, the app
+            // would open as if it were new.
+            let new = aside::beside(path);
+            let _ = std::fs::remove_file(&new);
+            let written = write(&new).and_then(|()| synced(&new).map_err(no_room));
+            let done = written.and_then(|()| {
+                let aside = Aside::take(path, stamp).map_err(no_room)?;
+                let opened = std::fs::rename(&new, path).map_err(no_room);
+                match opened.and_then(|()| open(path)) {
+                    Ok(c) => {
+                        *db = Ok(c);
+                        Ok(Some(aside))
+                    }
+                    Err(e) => {
+                        aside.put_back();
+                        Err(e)
+                    }
                 }
-                Err(e) => {
-                    aside.put_back();
-                    Err(e)
-                }
+            });
+            if done.is_err() {
+                let _ = std::fs::remove_file(&new);
             }
+            done
         }
     }
+}
+
+/// Waits until a file is in the disk, not only on its way.
+fn synced(path: &Path) -> std::io::Result<()> {
+    File::options().write(true).open(path)?.sync_all()
 }
 
 /// Folder of the data and what is being done with its copies.
@@ -278,7 +296,8 @@ impl Ready {
 /// were not there disappear.
 struct NewMedia {
     dir: PathBuf,
-    names: Vec<String>,
+    /// The ones already unpacked, with their size.
+    names: Vec<(String, u64)>,
     placed: Vec<String>,
     keep: bool,
 }
@@ -297,11 +316,13 @@ impl NewMedia {
             placed: Vec::new(),
             keep: false,
         };
-        for (name, _) in copy.media() {
+        for (name, bytes) in copy.media() {
             let to = dir.join(part_name(&name));
             let mut out = File::create(&to).map_err(no_room)?;
-            new.names.push(name.clone());
-            if !copy.extract_media(&name, &mut out)? {
+            new.names.push((name.clone(), bytes));
+            if copy.extract_media(&name, &mut out)? {
+                out.sync_all().map_err(no_room)?;
+            } else {
                 eprintln!("[plan-os] a photo or video of the copy is not one: left out");
                 new.names.pop();
                 let _ = std::fs::remove_file(&to);
@@ -310,17 +331,21 @@ impl NewMedia {
         Ok(new)
     }
 
-    /// Names are random: the same name is the same file.
+    /// Names are random: the same name is the same file. With another size, the one that is here
+    /// is not whole, and the one of the copy has just been checked.
     fn place(&mut self) -> Result<(), AppError> {
-        for name in std::mem::take(&mut self.names) {
+        for (name, bytes) in std::mem::take(&mut self.names) {
             let (from, to) = (self.dir.join(part_name(&name)), self.dir.join(&name));
-            if to.exists() {
+            let here = std::fs::metadata(&to).map(|m| m.len()).ok();
+            if here == Some(bytes) {
                 let _ = std::fs::remove_file(from);
-            } else {
-                std::fs::rename(&from, &to).map_err(|e| {
-                    let _ = std::fs::remove_file(&from);
-                    no_room(e)
-                })?;
+                continue;
+            }
+            std::fs::rename(&from, &to).map_err(|e| {
+                let _ = std::fs::remove_file(&from);
+                no_room(e)
+            })?;
+            if here.is_none() {
                 self.placed.push(name);
             }
         }
@@ -330,7 +355,7 @@ impl NewMedia {
 
 impl Drop for NewMedia {
     fn drop(&mut self) {
-        for name in &self.names {
+        for (name, _) in &self.names {
             let _ = std::fs::remove_file(self.dir.join(part_name(name)));
         }
         if !self.keep {
@@ -411,6 +436,15 @@ impl AppState {
         }
     }
 
+    /// How much has been written in each database since it was opened.
+    fn written(&self) -> [u64; 3] {
+        [
+            self.db.as_ref().map_or(0, |db| db.written()),
+            self.food.as_ref().map_or(0, |s| s.written()),
+            self.learn.as_ref().map_or(0, |s| s.written()),
+        ]
+    }
+
     /// Writes a copy of what there is now. Returns what is not in it.
     fn write_copy(
         &self,
@@ -418,7 +452,7 @@ impl AppState {
         media: Option<&Path>,
         now: &str,
     ) -> Result<Vec<CopyPart>, AppError> {
-        let work = tempfile::tempdir().map_err(no_room)?;
+        let work = body_os_adopt::work_dir().map_err(no_room)?;
         let (mut parts, mut missing) = (Vec::new(), Vec::new());
         for part in CopyPart::ALL {
             let to = work.path().join(part.entry());
@@ -486,7 +520,7 @@ impl AppState {
         let full = self.full()?;
         let _one = full.start()?;
         let mut copy = Archive::open(&path)?;
-        let work = tempfile::tempdir().map_err(no_room)?;
+        let work = body_os_adopt::work_dir().map_err(no_room)?;
         // Whole, before asking for the word: what is not good is said now.
         self.check_parts(&mut copy, work.path(), source)?;
         for (name, _) in copy.media() {
@@ -501,14 +535,33 @@ impl AppState {
         })
     }
 
-    /// The same with a copy of the app, by the name `full_copies` gives.
-    pub fn open_full_copy(&self, name: &str) -> Result<FullCopyChoice, AppError> {
+    /// A copy of the app, by the name `full_copies` gives.
+    fn app_copy(&self, name: &str) -> Result<PathBuf, AppError> {
         let dir = self.full()?.copies_dir();
         // Only a name of the list, so it cannot lead out of the folder.
         if !copies_in(&dir).iter().any(|c| c.name == name) {
             return Err(AppError::stale("Esa copia ya no está."));
         }
-        self.check_full_copy(dir.join(name), Source::App)
+        Ok(dir.join(name))
+    }
+
+    /// The same with a copy of the app.
+    pub fn open_full_copy(&self, name: &str) -> Result<FullCopyChoice, AppError> {
+        self.check_full_copy(self.app_copy(name)?, Source::App)
+    }
+
+    /// Deletes a copy of the app. The user asks for it: they can take a lot of room, and they
+    /// keep what was deleted in the modules.
+    pub fn delete_full_copy(&self, name: &str) -> Result<FullCopies, AppError> {
+        let full = self.full()?;
+        {
+            let _one = full.start()?;
+            std::fs::remove_file(self.app_copy(name)?).map_err(|e| {
+                eprintln!("[plan-os] cannot delete a copy: {e}");
+                AppError::unavailable("No se ha podido borrar la copia.")
+            })?;
+        }
+        self.full_copies()
     }
 
     /// Whether the data there are now can be replaced by the ones of a copy.
@@ -551,10 +604,8 @@ impl AppState {
                     broken,
                     stamp,
                     |db| Ok(db.map_or(Ok(()), |db| db.replace_with(copy))?),
-                    |path| {
-                        copy.save_as(path)?;
-                        Ok(None)
-                    },
+                    |path| Ok(copy.save_as(path)?),
+                    |_| Ok(None),
                 )
             }
             Ready::Food(copy) => match &self.food {
@@ -630,8 +681,12 @@ impl AppState {
         if replaced.is_empty() {
             return Ok(());
         }
-        let work = tempfile::tempdir().map_err(no_room)?;
+        let work = body_os_adopt::work_dir().map_err(no_room)?;
         let mut copy = Archive::open(before)?;
+        // One that could not be read whole is not in the copy: there is nothing to go back to.
+        if !replaced.iter().all(|p| copy.parts().contains(p)) {
+            return Err(AppError::internal());
+        }
         for r in self.check_parts(&mut copy, work.path(), Source::App)? {
             if replaced.contains(&r.part()) {
                 self.install(&r, false, stamp)?;
@@ -652,7 +707,7 @@ impl AppState {
         // the file may not be the one that was chosen any more.
         let mut copy = Archive::open(&path)?;
         self.can_replace(&copy.parts())?;
-        let work = tempfile::tempdir().map_err(no_room)?;
+        let work = body_os_adopt::work_dir().map_err(no_room)?;
         let ready = self.check_parts(&mut copy, work.path(), source)?;
         let mut media = match &self.media_dir {
             Some(dir) => Some(NewMedia::unpack(&mut copy, dir)?),
@@ -661,9 +716,18 @@ impl AppState {
         // 2. A copy of what there is, with the photos and videos: the ones the other data do not
         // have are deleted the next time the app opens.
         let now = now_utc();
+        let then = self.written();
         let before =
             copies::next(&full.copies_dir(), Reason::Restore, &now, EXTENSION).map_err(no_room)?;
         let broken = self.write_copy(&before, self.media_dir.as_deref(), &now)?;
+        // With many videos that takes minutes. What was saved meanwhile would be lost: it is not
+        // in that copy.
+        if self.written() != then {
+            let _ = std::fs::remove_file(&before);
+            return Err(AppError::stale(
+                "Algo ha cambiado mientras se preparaba la copia, así que no se ha tocado nada. Vuelve a intentarlo.",
+            ));
+        }
         // 3. The change.
         if let Some(m) = &mut media {
             m.place()?;
@@ -727,6 +791,11 @@ pub fn open_full_copy(
     name: String,
 ) -> Result<FullCopyChoice, AppError> {
     state.open_full_copy(&name)
+}
+
+#[tauri::command(async)]
+pub fn delete_full_copy(state: State<'_, AppState>, name: String) -> Result<FullCopies, AppError> {
+    state.delete_full_copy(&name)
 }
 
 #[tauri::command(async)]

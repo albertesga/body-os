@@ -114,6 +114,11 @@ impl LearnStore {
         Some((full_copy::why(&self.path, latest, self.left), e))
     }
 
+    /// How much has been written since it was opened.
+    pub(crate) fn written(&self) -> u64 {
+        lock(&self.db).as_ref().map_or(0, |c| c.total_changes())
+    }
+
     /// Its part of a copy of everything.
     pub(crate) fn copy_to(&self, dest: &Path) -> Result<(), NotSaved> {
         match &*lock(&self.db) {
@@ -152,10 +157,8 @@ impl LearnStore {
             broken,
             stamp,
             |c| Ok(ready.replace(c)?),
-            |path| {
-                ready.save_as(path)?;
-                open(path)
-            },
+            |path| Ok(ready.save_as(path)?),
+            open,
         );
         self.choices().forget();
         done

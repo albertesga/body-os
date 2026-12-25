@@ -107,6 +107,18 @@ fn immutable_uri(path: &Path) -> Result<String, Failure> {
     Ok(format!("file://{path}?immutable=1"))
 }
 
+/// Folder for a database that is being copied or checked, deleted when dropped. The temporary
+/// folder of the system can be shared with other users, and only this one can look inside.
+pub fn work_dir() -> std::io::Result<tempfile::TempDir> {
+    let mut b = tempfile::Builder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        b.permissions(std::fs::Permissions::from_mode(0o700));
+    }
+    b.tempdir()
+}
+
 /// Temporary file of a copy to `dest`.
 pub fn staging(dest: &Path) -> PathBuf {
     with_suffix(dest, "-adopting")
@@ -140,33 +152,59 @@ pub fn clean_staging(dest: &Path) {
     let _ = remove_db(&staging(dest));
 }
 
-/// What a database has: the columns of each table and the text of each trigger and view. What
-/// SQLite creates on its own does not count.
+/// What a database has: the columns of each table (generated ones too) and the text of each
+/// trigger, view and index. What SQLite creates on its own does not count.
 struct Schema {
-    columns: BTreeSet<(String, String, String, bool, i64)>,
+    columns: BTreeSet<(String, String, String, bool, i64, i64)>,
     code: BTreeSet<(String, String, String)>,
+    indexes: BTreeSet<(String, String, String)>,
+    /// How it is written: the pages of a database cannot go to another that is not the same.
+    format: (String, i64),
 }
 
 fn schema(c: &Connection) -> rusqlite::Result<Schema> {
     let columns = c
         .prepare(
-            "SELECT m.name, x.name, upper(x.type), x.\"notnull\", x.pk
-             FROM sqlite_schema m JOIN pragma_table_info(m.name) x
-             WHERE m.type = 'table' AND m.name NOT LIKE 'sqlite\\_%' ESCAPE '\\'",
+            "SELECT m.name, x.name, upper(x.type), x.\"notnull\", x.pk, x.hidden
+             FROM sqlite_schema m JOIN pragma_table_xinfo(m.name) x
+             WHERE m.type = 'table'
+               AND m.name NOT IN ('sqlite_sequence', 'sqlite_stat1', 'sqlite_stat4')",
         )?
         .query_map([], |r| {
-            Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?))
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get(2)?,
+                r.get(3)?,
+                r.get(4)?,
+                r.get(5)?,
+            ))
         })?
         .collect::<Result<_, _>>()?;
-    let code = c
-        .prepare("SELECT type, name, sql FROM sqlite_schema WHERE type IN ('trigger', 'view')")?
+    let (indexes, code) = c
+        // The indexes of a key have no text.
+        .prepare(
+            "SELECT type, name, sql FROM sqlite_schema WHERE type <> 'table' AND sql IS NOT NULL",
+        )?
         // Built on Windows, the other app may have saved the same text with other line ends.
         .query_map([], |r| {
             let sql: String = r.get(2)?;
             Ok((r.get(0)?, r.get(1)?, sql.replace("\r\n", "\n")))
         })?
-        .collect::<Result<_, _>>()?;
-    Ok(Schema { columns, code })
+        .collect::<Result<BTreeSet<(String, String, String)>, _>>()?
+        .into_iter()
+        .partition(|(kind, _, _)| kind == "index");
+    let format = c.query_row(
+        "SELECT encoding, page_size FROM pragma_encoding, pragma_page_size",
+        [],
+        |r| Ok((r.get(0)?, r.get(1)?)),
+    )?;
+    Ok(Schema {
+        columns,
+        code,
+        indexes,
+        format,
+    })
 }
 
 /// Version of the schema of a database that nobody has opened yet, without writing in it. `None`
@@ -206,23 +244,36 @@ pub fn is_damage(e: &rusqlite::Error) -> bool {
 /// error it may be half migrated. Tables and columns that this app does not know are kept: they
 /// are data of the user and nothing reads them.
 pub fn check(c: &mut Connection, migrate: Migrate, at: At) -> Result<(), Failure> {
-    check_known(c, migrate, at, false)
+    check_known(c, migrate, at, false, COPY_LIMIT)
 }
 
-/// The same, for a database that only this app has written: another table is not of ours either.
+/// The same, for a database that only this app has written: another table or another index is not
+/// of ours either.
 pub fn check_exact(c: &mut Connection, migrate: Migrate, at: At) -> Result<(), Failure> {
-    check_known(c, migrate, at, true)
+    check_known(c, migrate, at, true, COPY_LIMIT)
 }
 
-fn check_known(c: &mut Connection, migrate: Migrate, at: At, exact: bool) -> Result<(), Failure> {
+fn check_known(
+    c: &mut Connection,
+    migrate: Migrate,
+    at: At,
+    exact: bool,
+    limit: Duration,
+) -> Result<(), Failure> {
+    c.pragma_update(None, "trusted_schema", false)?;
+    stop_after(c, limit)?;
+    check_in_time(c, migrate, at, exact)?;
+    // Checked: what is done with it from now on can take as long as it needs.
+    Ok(c.progress_handler(0, None::<fn() -> bool>)?)
+}
+
+fn check_in_time(c: &mut Connection, migrate: Migrate, at: At, exact: bool) -> Result<(), Failure> {
     let new = |build: &dyn Fn(&mut Connection) -> Result<(), Failure>| {
         let mut c = Connection::open_in_memory()?;
         build(&mut c)?;
         Ok::<_, Failure>(schema(&c)?)
     };
     let own = new(&|c| migrate(c))?;
-    c.pragma_update(None, "trusted_schema", false)?;
-    stop_after(c, COPY_LIMIT)?;
     let check: String = c.query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))?;
     if check != "ok" {
         return Err("integrity check failed".into());
@@ -236,15 +287,18 @@ fn check_known(c: &mut Connection, migrate: Migrate, at: At, exact: bool) -> Res
         .code
         .iter()
         .all(|x| own.code.contains(x) || then.code.contains(x))
-        || (exact && before.columns != then.columns)
+        || (exact && (before.columns != then.columns || before.indexes != then.indexes))
     {
-        return Err("unknown tables, triggers or views".into());
+        return Err("unknown tables, indexes, triggers or views".into());
+    }
+    if before.format != own.format {
+        return Err("another encoding or page size".into());
     }
     migrate(c)?;
     let found = schema(c)?;
     if found.code != own.code
         || !own.columns.is_subset(&found.columns)
-        || (exact && own.columns != found.columns)
+        || (exact && (own.columns != found.columns || own.indexes != found.indexes))
     {
         return Err("the schema is not the expected one".into());
     }
@@ -480,6 +534,50 @@ mod tests {
             check(&mut at_version(version, other), latest, two_versions).unwrap();
             assert!(check_exact(&mut at_version(version, other), latest, two_versions).is_err());
         }
+    }
+
+    #[test]
+    fn a_database_written_in_another_way_is_refused() {
+        let latest: Migrate = |c| two_versions(c, 2);
+        for format in ["encoding = 'UTF-16le'", "page_size = 1024"] {
+            let mut c = Connection::open_in_memory().unwrap();
+            c.execute_batch(&format!("PRAGMA {format}")).unwrap();
+            two_versions(&mut c, 1).unwrap();
+            assert!(check(&mut c, latest, two_versions).is_err(), "{format}");
+        }
+    }
+
+    #[test]
+    fn what_would_break_later_is_not_in_an_exact_schema() {
+        let latest: Migrate = |c| two_versions(c, 2);
+        for extra in [
+            "CREATE UNIQUE INDEX one ON mark (x);",
+            "CREATE INDEX all_of_it ON mark (abs(x));",
+            "ALTER TABLE mark ADD COLUMN twice AS (x * 2);",
+        ] {
+            let e = check_exact(&mut at_version(1, extra), latest, two_versions).unwrap_err();
+            assert!(e.to_string().contains("unknown"), "{extra}: {e}");
+        }
+    }
+
+    #[test]
+    fn a_checked_database_has_no_time_limit() {
+        let count = "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n WHERE x < 100000) SELECT count(*) FROM n";
+        let ask = |c: &Connection| c.query_row(count, [], |r| r.get::<_, i64>(0));
+        let (mut c, limit) = (at_version(1, ""), Duration::from_millis(300));
+        check_known(&mut c, |c| two_versions(c, 2), two_versions, true, limit).unwrap();
+        std::thread::sleep(limit);
+        assert_eq!(ask(&c).unwrap(), 100_000);
+        stop_after(&mut c, Duration::ZERO).unwrap();
+        assert!(ask(&c).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn only_the_user_looks_inside_the_folder_of_the_copies() {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = work_dir().unwrap().path().metadata().unwrap().permissions();
+        assert_eq!(mode.mode() & 0o777, 0o700);
     }
 
     #[test]

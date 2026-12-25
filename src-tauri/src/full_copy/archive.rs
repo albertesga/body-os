@@ -27,6 +27,8 @@ const FORMAT: &str = "plan-os.backup";
 const FORMAT_VERSION: u32 = 1;
 const MANIFEST: &str = "manifest.json";
 const MEDIA: &str = "media/";
+/// How the name of a copy that is not complete yet starts.
+const UNFINISHED: &str = ".plan-os-";
 const MAX_MANIFEST_BYTES: u64 = 8 * 1024 * 1024;
 /// What each database can take. Years of data do not reach 100 MB: this only stops a file that
 /// is not what it says.
@@ -123,6 +125,19 @@ pub(super) fn media_files(dir: &Path) -> Vec<(String, u64)> {
     all
 }
 
+/// Removes what an interruption while a copy was being written left in the folder of the app.
+pub(super) fn clean(dir: &Path) {
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let ours = e
+            .file_name()
+            .to_str()
+            .is_some_and(|n| n.starts_with(UNFINISHED));
+        if ours && e.file_type().is_ok_and(|t| t.is_file()) {
+            let _ = std::fs::remove_file(e.path());
+        }
+    }
+}
+
 /// Writes a copy: aside, and with its name only when it is complete.
 pub(super) fn write(
     dest: &Path,
@@ -134,7 +149,9 @@ pub(super) fn write(
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let tmp = tempfile::NamedTempFile::new_in(parent)?;
+    let tmp = tempfile::Builder::new()
+        .prefix(UNFINISHED)
+        .tempfile_in(parent)?;
     let mut zip = ZipWriter::new(tmp.reopen()?);
     let mut files = Vec::new();
     let mut add = |name: String, from: &Path, how: CompressionMethod| -> io::Result<()> {
@@ -200,6 +217,10 @@ impl Archive {
         }
         let file = File::open(path).map_err(|_| invalid("No se ha podido leer el archivo."))?;
         let mut zip = ZipArchive::new(file).map_err(|_| not_a_copy())?;
+        // Many names for the same bytes: a small file that would fill the disk when unpacked.
+        if zip.has_overlapping_files().unwrap_or(true) {
+            return Err(not_a_copy());
+        }
         let mut text = Vec::new();
         zip.by_name(MANIFEST)
             .map_err(|_| not_a_copy())?
@@ -278,7 +299,7 @@ impl Archive {
             .find(|f| f.name == name)
             .ok_or_else(not_a_copy)?;
         let from = self.zip.by_name(name).map_err(|_| not_a_copy())?;
-        // A small file that would fill the disk when unpacked.
+        // The same, by compressing them.
         if name != CopyPart::Body.entry() && from.compression() != CompressionMethod::Stored {
             return Err(not_a_copy());
         }

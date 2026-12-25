@@ -81,10 +81,20 @@ impl Db {
                 )))
             }
         }
-        // The mode of a database is inside it.
-        configure(&live)?;
-        // What was there does not stay in the journal.
-        Ok(live.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?)
+        // From here on the database has changed, so nothing that fails is a reason to say it has
+        // not. Its mode comes inside it, and what was there should not stay in the journal.
+        let tidy = configure(&live).and_then(|()| {
+            Ok(live.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?)
+        });
+        if let Err(e) = tidy {
+            eprintln!("[plan-os] journal of Cuerpo not emptied: {e}");
+        }
+        Ok(())
+    }
+
+    /// How much has been written since it was opened: it says whether something changed.
+    pub fn written(&self) -> u64 {
+        self.conn().total_changes()
     }
 }
 
@@ -176,6 +186,8 @@ mod tests {
             ),
             ("empty", "PRAGMA user_version = 0"),
             ("early", "PRAGMA user_version = 3"),
+            ("index", "CREATE UNIQUE INDEX one ON calendar_entry (kind)"),
+            ("page", "PRAGMA journal_mode = DELETE; PRAGMA page_size = 8192; VACUUM"),
             (
                 "key",
                 "PRAGMA foreign_keys = OFF; INSERT INTO calendar_entry_item (entry_id, position, exercise_id, proposed, sets, reps_min, reps_max, rest_s) VALUES (99, 0, 'x', 0, 3, 8, 12, 90)",

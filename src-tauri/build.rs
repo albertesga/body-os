@@ -363,6 +363,7 @@ const COMMANDS: &[&str] = &[
     "save_full_copy",
     "pick_full_copy",
     "open_full_copy",
+    "delete_full_copy",
     "restore_full_copy",
 ];
 

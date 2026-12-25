@@ -14,6 +14,11 @@ pub(crate) struct Aside {
     moved: Vec<(PathBuf, PathBuf)>,
 }
 
+/// Where a new database is written before it takes the place of another.
+pub(super) fn beside(path: &Path) -> PathBuf {
+    with_suffix(path, "-restoring")
+}
+
 fn with_suffix(p: &Path, suffix: &str) -> PathBuf {
     let mut s = p.as_os_str().to_owned();
     s.push(suffix);

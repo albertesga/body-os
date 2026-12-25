@@ -84,7 +84,7 @@ pub fn create(conn: &Connection, dest: &Path) -> AppResult<Manifest> {
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
-    let work = tempfile::tempdir().map_err(disk)?;
+    let work = body_os_adopt::work_dir().map_err(disk)?;
     let snapshot = work.path().join(DB);
     conn.execute("VACUUM INTO ?1", [snapshot.to_string_lossy().as_ref()])?;
 
@@ -187,10 +187,14 @@ fn replace(from: &Connection, live: &mut Connection) -> AppResult<()> {
         StepResult::Done => {}
         other => return Err(disk(format!("{other:?}"))),
     }
-    // El modo de la base viene dentro de ella.
-    configure(live)?;
-    // Lo que había no se queda en el diario de la base.
-    Ok(live.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?)
+    // Desde aquí la base ya ha cambiado: lo que falte no es motivo para decir que no. El modo de la
+    // base viene dentro de ella, y lo que había no debería quedarse en su diario.
+    let tidy = configure(live)
+        .and_then(|()| Ok(live.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?));
+    if let Err(e) = tidy {
+        eprintln!("[plan-os] food journal not emptied: {e}");
+    }
+    Ok(())
 }
 
 /// Una copia comprobada y puesta al día, lejos de los datos vivos.
@@ -217,7 +221,7 @@ impl Ready {
 /// Comprueba la copia entera y deja su base lista, sin tocar ningún dato.
 pub fn prepare(copy: &Path) -> AppResult<Ready> {
     let (mut zip, m) = open_archive(copy)?;
-    let work = tempfile::tempdir().map_err(disk)?;
+    let work = body_os_adopt::work_dir().map_err(disk)?;
     let db = work.path().join(DB);
     extract(&mut zip, &m, &mut File::create(&db).map_err(disk)?)?;
     Ok(Ready {

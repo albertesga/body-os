@@ -468,6 +468,7 @@ pub fn run() {
             full_copy::save_full_copy,
             full_copy::pick_full_copy,
             full_copy::open_full_copy,
+            full_copy::delete_full_copy,
             full_copy::restore_full_copy,
         ])
         .run(tauri::generate_context!())

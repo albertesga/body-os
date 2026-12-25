@@ -3,6 +3,7 @@
 use std::collections::BTreeMap;
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 
 use body_os_domain::calendar::EntryKind;
 use body_os_domain::goals::{GoalAttemptInput, GoalCategory, GoalInput, GoalKind, GoalPriority};
@@ -382,6 +383,68 @@ fn going_back_undoes_what_changed_and_can_be_undone() {
     s.restore_full_copy(c.choice, "RESTAURAR").unwrap();
     assert_eq!(everything(&s), changed);
     assert!(photo.is_file());
+
+    // The user deletes the one that is not needed, and nothing else of the folder.
+    let last = app_copies(&s);
+    assert_eq!(last.len(), 2);
+    for bad in ["../copia.planosbackup", "copia.planosbackup", ""] {
+        assert!(s.delete_full_copy(bad).is_err(), "{bad}");
+    }
+    assert!(file.is_file());
+    let left = s.delete_full_copy(&copies[0].name).unwrap().copies;
+    assert_eq!(left, last[..1]);
+    assert!(s.open_full_copy(&copies[0].name).is_err());
+}
+
+#[test]
+fn a_photo_that_is_not_whole_comes_back_with_the_copy() {
+    let home = Home::new();
+    let s = home.open();
+    let photo_file = home.data().join("goal-media").join(photo(&s, &home, 7));
+    let file = home.at("copia.planosbackup");
+    s.save_full_copy(&file, true).unwrap();
+    let whole = std::fs::read(&photo_file).unwrap();
+    std::fs::write(&photo_file, &whole[..100]).unwrap();
+    restore(&s, &file).unwrap();
+    assert_eq!(std::fs::read(&photo_file).unwrap(), whole);
+}
+
+#[test]
+fn what_is_saved_while_a_copy_is_restored_is_not_lost() {
+    let home = Home::new();
+    let s = home.open();
+    let file = home.at("copia.planosbackup");
+    s.save_full_copy(&file, true).unwrap();
+    let (stop, saved) = (AtomicBool::new(false), AtomicUsize::new(0));
+    let c = s.check_full_copy(file.clone(), Source::File).unwrap();
+    let done = std::thread::scope(|scope| {
+        scope.spawn(|| {
+            while !stop.load(Relaxed) {
+                learn(&s).with(|c| Ok(c.execute(TITLE, [])?)).unwrap();
+                saved.fetch_add(1, Relaxed);
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+        });
+        while saved.load(Relaxed) == 0 {
+            std::thread::yield_now();
+        }
+        let done = s.restore_full_copy(c.choice, "RESTAURAR");
+        stop.store(true, Relaxed);
+        done
+    });
+    let e = done.unwrap_err();
+    assert!(e.message.contains("Algo ha cambiado"), "{e:?}");
+    let books = || {
+        let count = "SELECT count(*) FROM knowledge_source WHERE title = 'La Regenta'";
+        learn(&s)
+            .with(|c| Ok(c.query_row(count, [], |r| r.get::<_, u32>(0))? as usize))
+            .unwrap()
+    };
+    assert_eq!(books(), saved.load(Relaxed));
+    assert!(app_copies(&s).is_empty());
+    // Quiet again, it goes on with the same choice.
+    s.restore_full_copy(c.choice, "RESTAURAR").unwrap();
+    assert_eq!(books(), 0);
 }
 
 #[test]
@@ -432,6 +495,37 @@ fn a_copy_that_is_not_good_changes_nothing_and_says_why() {
         forge(&good, &bad, "body.sqlite", &body_with(&home, &good, sql));
         refused("no son de Plan OS");
     }
+    // Many photos with the same bytes: a small file that takes the whole disk.
+    rewrite(&good, &bad, |n, b| (n != "manifest.json").then_some(b));
+    let (mut names, mut list) = (Vec::new(), Vec::new());
+    ZipArchive::new(File::open(&good).unwrap())
+        .unwrap()
+        .by_name("manifest.json")
+        .unwrap()
+        .read_to_end(&mut list)
+        .unwrap();
+    let list = in_manifest(&list, |m| {
+        let files = m["files"].as_array_mut().unwrap();
+        let one = files.last().unwrap().clone();
+        assert!(one["name"].as_str().unwrap().starts_with("media/"));
+        for n in 0..50 {
+            let mut other = one.clone();
+            other["name"] = format!("media/{n:032x}.jpg").into();
+            files.push(other);
+        }
+    });
+    names.extend((0..50).map(|n| format!("media/{n:032x}.jpg")));
+    let real = format!("media/{}.jpg", "07".repeat(16));
+    let both = File::options().read(true).write(true).open(&bad).unwrap();
+    let mut zip = ZipWriter::new_append(both).unwrap();
+    for name in &names {
+        zip.shallow_copy_file(real.as_str(), name.as_str()).unwrap();
+    }
+    zip.start_file("manifest.json", SimpleFileOptions::default())
+        .unwrap();
+    zip.write_all(&list).unwrap();
+    zip.finish().unwrap();
+    refused("no es una copia de Plan OS");
     // From a newer version: of the file and of one of its parts.
     rewrite(&good, &bad, |n, b| {
         Some(if n == "manifest.json" {
@@ -614,6 +708,65 @@ fn the_last_three_copies_of_updates_stay() {
     assert!(dir.join("mía.planosbackup").is_file());
 }
 
+/// Fills with something else the first page of a table: the file opens, and fails later.
+fn corrupt(path: &Path, table: &str) -> Vec<u8> {
+    let (root, size): (usize, usize) = Connection::open(path)
+        .unwrap()
+        .query_row(
+            "SELECT rootpage, page_size FROM sqlite_schema, pragma_page_size WHERE name = ?1",
+            [table],
+            |r| Ok((r.get::<_, u32>(0)? as usize, r.get::<_, u32>(1)? as usize)),
+        )
+        .unwrap();
+    let mut bytes = std::fs::read(path).unwrap();
+    bytes[(root - 1) * size..root * size].fill(0xAB);
+    std::fs::write(path, &bytes).unwrap();
+    bytes
+}
+
+#[test]
+fn a_damaged_database_does_not_push_the_good_copies_out() {
+    let home = Home::new();
+    let dir = home.data().join("backups");
+    std::fs::create_dir(&dir).unwrap();
+    let good = ["20260101", "20260201", "20260301"]
+        .map(|day| format!("before-update-{day}T000000Z.planosbackup"));
+    for name in &good {
+        std::fs::write(dir.join(name), "x").unwrap();
+    }
+    // A copy that was half way when the computer was turned off.
+    std::fs::write(dir.join(".plan-os-abc"), "x").unwrap();
+    earlier_body(&home);
+    let bytes = corrupt(&home.file(CopyPart::Body), "calendar_entry");
+    for _ in 0..3 {
+        let s = home.open();
+        let info = s.full_copies().unwrap();
+        let mut left: Vec<_> = info.copies.into_iter().map(|c| c.name).collect();
+        left.reverse();
+        assert_eq!(left, good);
+        assert!(info.can_restore);
+        assert_eq!(info.closed, [CopyPart::Body]);
+    }
+    assert!(!dir.join(".plan-os-abc").exists());
+    assert_eq!(std::fs::read(home.file(CopyPart::Body)).unwrap(), bytes);
+}
+
+#[test]
+fn the_copy_of_this_update_stays_with_a_clock_that_went_back() {
+    let home = Home::new();
+    let dir = home.data().join("backups");
+    std::fs::create_dir(&dir).unwrap();
+    for year in [2097, 2098, 2099] {
+        let name = format!("before-update-{year}0101T000000Z.planosbackup");
+        std::fs::write(dir.join(name), "x").unwrap();
+    }
+    earlier_body(&home);
+    let copies = app_copies(&home.open());
+    assert_eq!(copies.len(), 3);
+    assert!(copies[0].name.contains("2099") && copies[1].name.contains("2098"));
+    assert!(copies[2].bytes > 1);
+}
+
 #[test]
 fn without_a_copy_the_data_are_not_updated() {
     let home = Home::new();
@@ -642,22 +795,33 @@ fn without_a_copy_the_data_are_not_updated() {
 fn each_module_waits_for_its_own_copy() {
     let home = Home::new();
     drop(home.open());
-    // Aprender comes from an earlier version, and there is no room.
-    let learn_file = home.file(CopyPart::Learn);
-    Connection::open(&learn_file)
-        .unwrap()
-        .pragma_update(None, "user_version", 30)
-        .unwrap();
-    std::fs::write(home.data().join("backups"), "").unwrap();
-    let s = home.open();
-    let (why, message) = learn(&s).closed().unwrap();
-    assert_eq!(why, Closed::NotCopied);
-    assert!(message.contains("Aprender") && message.contains("hay sitio"));
-    assert_eq!(
-        body_os_adopt::stored_version(&learn_file).unwrap(),
-        Some(30)
-    );
-    assert!(s.get_user_profile().unwrap().is_some() && food(&s).closed().is_none());
+    // One of the two comes from an earlier version, and there is no room.
+    for (part, version, name) in [
+        (CopyPart::Learn, 30, "Aprender"),
+        (CopyPart::Food, 1, "Comida"),
+    ] {
+        let path = home.file(part);
+        let set = |v: i64| {
+            let c = Connection::open(&path).unwrap();
+            let was = c
+                .query_row("PRAGMA user_version", [], |r| r.get(0))
+                .unwrap();
+            c.pragma_update(None, "user_version", v).unwrap();
+            was
+        };
+        let was: i64 = set(version);
+        std::fs::write(home.data().join("backups"), "").unwrap();
+        let s = home.open();
+        assert_eq!(s.full_copies().unwrap().closed, [part]);
+        let (why, message) = s.closed(part).unwrap();
+        assert_eq!(why, Closed::NotCopied);
+        assert!(message.contains(name) && message.contains("hay sitio"));
+        assert_eq!(body_os_adopt::stored_version(&path).unwrap(), Some(version));
+        assert!(s.get_user_profile().unwrap().is_some());
+        drop(s);
+        set(was);
+        std::fs::remove_file(home.data().join("backups")).unwrap();
+    }
 }
 
 #[test]
@@ -770,19 +934,7 @@ fn data_that_open_but_cannot_be_read_whole_are_replaced_too() {
     let file = home.at("copia.planosbackup");
     s.save_full_copy(&file, true).unwrap();
     drop(s);
-    // The first page of the calendar: the file opens, and fails later.
-    let path = home.file(CopyPart::Body);
-    let (root, size): (usize, usize) = Connection::open(&path)
-        .unwrap()
-        .query_row(
-            "SELECT rootpage, page_size FROM sqlite_schema, pragma_page_size WHERE name = 'calendar_entry'",
-            [],
-            |r| Ok((r.get::<_, u32>(0)? as usize, r.get::<_, u32>(1)? as usize)),
-        )
-        .unwrap();
-    let mut bytes = std::fs::read(&path).unwrap();
-    bytes[(root - 1) * size..root * size].fill(0xAB);
-    std::fs::write(&path, &bytes).unwrap();
+    let bytes = corrupt(&home.file(CopyPart::Body), "calendar_entry");
     let s = home.open();
     assert!(s.db.is_ok() && s.full_copies().unwrap().can_restore);
     let other = home.at("otra.planosbackup");
@@ -791,6 +943,32 @@ fn data_that_open_but_cannot_be_read_whole_are_replaced_too() {
     assert!(!restore(&s, &file).unwrap().restarting);
     food(&s).wait();
     assert_eq!(everything(&s), then);
+    let aside = home.names("body-os-damaged-");
+    assert_eq!(std::fs::read(home.data().join(&aside[0])).unwrap(), bytes);
+}
+
+#[test]
+fn what_cannot_be_undone_is_not_called_the_same_as_before() {
+    let home = Home::new();
+    let s = home.open();
+    live(&s);
+    let file = home.at("copia.planosbackup");
+    s.save_full_copy(&file, true).unwrap();
+    drop(s);
+    let bytes = corrupt(&home.file(CopyPart::Body), "calendar_entry");
+    corrupt(&home.file(CopyPart::Learn), "knowledge_source");
+    let s = home.open();
+    learn(&s)
+        .with(|c| Ok(c.busy_timeout(std::time::Duration::from_millis(10))?))
+        .unwrap();
+    let busy = Connection::open(home.file(CopyPart::Learn)).unwrap();
+    busy.execute_batch("BEGIN IMMEDIATE").unwrap();
+    // Cuerpo changes, Aprender does not, and what there was in Cuerpo is not in any copy.
+    let e = restore(&s, &file).unwrap_err();
+    assert!(
+        e.message.contains("parte de los datos ha cambiado"),
+        "{e:?}"
+    );
     let aside = home.names("body-os-damaged-");
     assert_eq!(std::fs::read(home.data().join(&aside[0])).unwrap(), bytes);
 }
