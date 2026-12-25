@@ -63,7 +63,7 @@ describe("Going back to a copy", () => {
     const { user, backend, onRestored } = await setup();
     await user.click(button("Elegir una copia"));
     await waitFor(() => expect(confirm()).toHaveTextContent("8 de diciembre de 2026"));
-    expect(confirm()).toHaveTextContent("lleva Cuerpo y la Semana, Comida, Aprender y 12 fotos y vídeos de tus intentos");
+    expect(confirm()).toHaveTextContent("lleva Cuerpo y la Semana, Comida, Aprender y 12 fotos y vídeos de tus intentos (398 MB)");
     expect(confirm()).toHaveTextContent("Antes se guarda una copia de lo que hay");
     const go = within(confirm()).getByRole("button", { name: "Restaurar" });
     const word = within(confirm()).getByLabelText("Escribe RESTAURAR para confirmarlo");
@@ -89,9 +89,43 @@ describe("Going back to a copy", () => {
     const { user, backend } = await setup();
     const rows = within(screen.getByRole("list", { name: "Copias que ha guardado la app" })).getAllByRole("listitem");
     expect(rows.map((r) => r.textContent)).toEqual([expect.stringMatching(/^7 de diciembre de 2026.*Antes de restaurar otra · 412 MB/), expect.stringMatching(/^1 de diciembre de 2026.*Antes de actualizar Plan OS · 9,4 MB/)]);
-    await user.click(within(rows[1]!).getByRole("button"));
+    await user.click(within(rows[1]!).getByRole("button", { name: /^Restaurar/ }));
     await waitFor(() => expect(confirm()).toBeInTheDocument());
     expect(backend.callsTo("open_full_copy")[0]!.args).toEqual({ name: COPIES.copies[1]!.name });
+  });
+
+  it("deletes one of the app only after asking", async () => {
+    const { user, backend } = await setup();
+    const rows = () => within(screen.getByRole("list", { name: "Copias que ha guardado la app" })).getAllByRole("listitem");
+    await user.click(within(rows()[0]!).getByRole("button", { name: /^Borrar/ }));
+    expect(rows()[0]).toHaveTextContent("¿Borrarla? No se podrá recuperar.");
+    await user.click(button("No"));
+    expect(backend.callsTo("delete_full_copy")).toHaveLength(0);
+    await user.click(within(rows()[0]!).getByRole("button", { name: /^Borrar/ }));
+    await user.click(button(/^Sí, borrar/));
+    await waitFor(() => expect(rows()).toHaveLength(1));
+    expect(rows()[0]).toHaveTextContent("Antes de actualizar Plan OS");
+    expect(backend.callsTo("delete_full_copy")[0]!.args).toEqual({ name: COPIES.copies[0]!.name });
+  });
+
+  it("lets nothing else be used while it is restored", async () => {
+    let finish = () => {};
+    const { user, onRestored } = await setup(COPIES, {
+      restore_full_copy: () =>
+        new Promise((resolve) => {
+          finish = () => resolve({ restarting: false });
+        }),
+    });
+    await user.click(button("Elegir una copia"));
+    await user.type(await screen.findByLabelText("Escribe RESTAURAR para confirmarlo"), "RESTAURAR{Enter}");
+    const cover = await screen.findByRole("alertdialog", { name: "Restaurando la copia" });
+    expect(cover).toHaveTextContent("No cierres Plan OS");
+    expect(cover).toHaveFocus();
+    await user.tab();
+    expect(cover).toHaveFocus();
+    finish();
+    await waitFor(() => expect(onRestored).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
   });
 
   it("explains why a copy is not good, or why it was not restored", async () => {

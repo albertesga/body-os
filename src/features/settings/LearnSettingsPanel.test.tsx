@@ -181,7 +181,7 @@ describe("Data of Aprender", () => {
     const { user, backend } = await setup();
     await user.click(await screen.findByRole("button", { name: "Borrar los datos…" }));
     await user.click(screen.getByRole("checkbox", { name: "Guardar antes una copia en la app" }));
-    expect(screen.getByText(/También se borrarán las copias que ha hecho la app/)).toBeInTheDocument();
+    expect(screen.getByText(/También se borrarán las copias de Aprender .* Ajustes, Copias/)).toBeInTheDocument();
     await user.type(screen.getByRole("textbox", { name: "Escribe BORRAR TODO para confirmarlo" }), "BORRAR TODO{Enter}");
     await waitFor(() => expect(backend.callsTo("learn_delete_data")[0]?.args).toEqual({ words: "BORRAR TODO", keepCopy: false }));
     expect(screen.queryByText(/^Copias que ha hecho la app/)).not.toBeInTheDocument();

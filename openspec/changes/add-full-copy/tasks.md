@@ -3,7 +3,7 @@
 - [x] 1.1 `crates/storage`: instantánea, comprobación del esquema y reemplazo de la base, con tests de ida y vuelta, fichero ajeno, dañado y versión posterior
 - [x] 1.2 Copia antes de migrar en las tres bases, con las 3 últimas, y tests de base anterior y de disco sin sitio
 - [x] 1.3 `src-tauri`: fichero `.planosbackup` con todo, preparar y comprobar antes de cambiar nada, y volver atrás si falla, con tests de cada escenario
-- [x] 1.4 Comandos (estado, guardar, elegir, abrir una de la app y restaurar), con palabra, permisos y tests
+- [x] 1.4 Comandos (estado, guardar, elegir, abrir o borrar una de la app y restaurar), con palabra, permisos y tests
 
 ## 2. Interfaz
 

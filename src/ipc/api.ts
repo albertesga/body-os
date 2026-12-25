@@ -347,6 +347,7 @@ export const api = {
   saveFullCopy: (media: boolean, today: string) => invoke<SavedCopy | null>("save_full_copy", { media, today }),
   pickFullCopy: () => invoke<FullCopyChoice | null>("pick_full_copy"),
   openFullCopy: (name: string) => invoke<FullCopyChoice>("open_full_copy", { name }),
+  deleteFullCopy: (name: string) => invoke<FullCopies>("delete_full_copy", { name }),
   restoreFullCopy: (choice: number, word: string) => invoke<RestoredCopy>("restore_full_copy", { choice, word }),
   // Aprender: study path, sessions, practice, library and documentaries. Every answer is checked
   // and scheduled in Rust.

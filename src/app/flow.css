@@ -123,6 +123,8 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 /* Full-screen layers: exercise sheet, goal path and guided workout */
 .layer { margin: 0 !important; }
 .layer { position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--bg); }
+.layer.blocking { display: grid; place-content: center; padding: 24px; text-align: center; cursor: progress; }
+.layer.blocking b { display: block; margin-bottom: 8px; font-size: 1.5rem; }
 .layer-close { position: fixed; top: 16px; right: 16px; z-index: 3; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #111111; color: #ffffff; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; }
 .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: 100%; }
 .stage { position: relative; display: grid; place-items: center; min-height: 300px; background: var(--z); color: var(--on); }

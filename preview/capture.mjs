@@ -117,6 +117,8 @@ const SHOTS = [
   ["settings-training", "", [nav("Ajustes"), click("Entrenamiento")]],
   ["settings-copies", "", [nav("Ajustes"), click("Copias")]],
   ["settings-restore", "", [nav("Ajustes"), click("Copias"), click("Elegir una copia")]],
+  ["settings-restoring", "", [nav("Ajustes"), click("Copias"), click("Elegir una copia"), async (page) => page.getByLabel(/^Escribe/).fill("RESTAURAR"), click("Restaurar")]],
+  ["settings-copy-delete", "", [nav("Ajustes"), click("Copias"), async (page) => page.getByRole("button", { name: /^Borrar la del/ }).first().click()]],
   ["broken", "?broken", []],
   ["onboarding-copy", "?onboarding", [click("Tengo una copia de Plan OS")]],
   ["imports", "", [nav("Ajustes"), click("Importar datos")]],

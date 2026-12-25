@@ -28,7 +28,7 @@ Ninguna.
 - **Datos**: ninguna tabla ni migración nueva. Restaurar cambia los datos de las tres bases, siempre con copia previa.
 - **Ficheros**: el que el usuario elige en el diálogo del sistema, y `backups/` en la carpeta de datos de la app. La pantalla
   nunca recibe ni envía rutas.
-- **Permisos**: 5 comandos propios nuevos en `main-window`. Ningún plugin nuevo. CSP sin cambios. Sin red.
+- **Permisos**: 6 comandos propios nuevos en `main-window`. Ningún plugin nuevo. CSP sin cambios. Sin red.
 - **Dependencias**: ninguna nueva; `zip` y `sha2` ya están en el proyecto y pasan a usarse también desde `src-tauri`.
 
 ## Suposiciones

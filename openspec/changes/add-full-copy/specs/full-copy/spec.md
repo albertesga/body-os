@@ -34,7 +34,7 @@ SHALL guardar una copia de lo que había. MUST NOT cambiar nada si alguna parte 
 - **THEN** la app dice por qué no sirve y ni Cuerpo ni Comida cambian
 
 #### Scenario: Fichero ajeno
-- **WHEN** elige un ZIP que no ha hecho Plan OS, o uno con tablas, vistas o disparadores que no son suyos
+- **WHEN** elige un ZIP que no ha hecho Plan OS, o uno con vistas o disparadores ajenos, o con otras tablas en la parte de Cuerpo
 - **THEN** la app no lo acepta y nada cambia
 
 #### Scenario: Versión posterior
@@ -44,6 +44,10 @@ SHALL guardar una copia de lo que había. MUST NOT cambiar nada si alguna parte 
 #### Scenario: Sin la palabra
 - **WHEN** no escribe la palabra pedida
 - **THEN** no se restaura, aunque se llame al comando directamente
+
+#### Scenario: Algo cambia mientras tanto
+- **WHEN** se guarda algo después de la copia previa y antes de cambiar las bases
+- **THEN** no se restaura, lo guardado sigue ahí y la app pide repetirlo
 
 #### Scenario: Ordenador nuevo
 - **WHEN** abre la app sin configurar y dice que tiene una copia
@@ -65,9 +69,21 @@ conservar las 3 últimas. Si no puede guardarla MUST NOT cambiar la base, y lo S
 - **WHEN** no se puede escribir la copia
 - **THEN** la base queda como estaba y la app dice que falta sitio en el disco
 
+#### Scenario: Base antigua dañada
+- **WHEN** abre la app varias veces con una base de una versión anterior que no se puede leer entera
+- **THEN** las copias que ya había siguen ahí
+
 #### Scenario: Ver las copias
 - **WHEN** abre las copias en Ajustes
 - **THEN** ve las que ha guardado la app sola, con su fecha, el motivo y su tamaño, y puede volver a una de ellas
+
+### Requirement: Borrar una copia de la app
+El usuario SHALL poder borrar cada copia que ha guardado la app sola, después de confirmarlo. Al borrar los datos de Comida o
+de Aprender sin copia, la app SHALL decir que las copias de todo Plan OS los conservan y dónde se borran.
+
+#### Scenario: Borrar una
+- **WHEN** pulsa Borrar en una copia y lo confirma
+- **THEN** esa copia desaparece de la carpeta y de la lista, y las demás siguen
 
 ### Requirement: Recuperar cuando la app no abre
 Si la base de Cuerpo no se puede abrir, la pantalla de error SHALL ofrecer restaurar una copia. La base que no se abre se

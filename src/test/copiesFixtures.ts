@@ -30,5 +30,6 @@ export const copiesHandlers = (info: FullCopies = COPIES) => ({
   save_full_copy: (a: Record<string, unknown>): SavedCopy | null => ({ file: `plan-os-${String(a.today)}.planosbackup`, missing: info.closed }),
   pick_full_copy: (): FullCopyChoice | null => CHOICE,
   open_full_copy: (a: Record<string, unknown>): FullCopyChoice => ({ ...CHOICE, name: String(a.name), media: { files: 0, bytes: 0 } }),
+  delete_full_copy: (a: Record<string, unknown>): FullCopies => ({ ...info, copies: info.copies.filter((c) => c.name !== a.name) }),
   restore_full_copy: (): RestoredCopy => ({ restarting: false }),
 });

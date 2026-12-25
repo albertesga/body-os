@@ -150,6 +150,8 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     get_app_preferences: () => ({ online_videos: true }),
     save_app_preferences: (a) => a.input,
     ...copiesHandlers(opts.onboarding ? { ...COPIES, copies: [], media: { files: 0, bytes: 0 } } : opts.broken ? { ...COPIES, closed: ["body"] } : COPIES),
+    // Long enough to see that nothing else can be used meanwhile.
+    restore_full_copy: () => new Promise((done) => setTimeout(() => done({ restarting: Boolean(opts.broken) }), 4000)),
     ...(opts.broken && {
       get_user_profile: () => {
         throw { kind: "unavailable", field: null, message: "No se ha podido abrir la base de datos local." };

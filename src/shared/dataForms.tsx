@@ -19,8 +19,6 @@ export function Confirm(props: {
   text?: string;
   word: string;
   action: string;
-  /** What the button says meanwhile, if it can take a while. */
-  doing?: string;
   onConfirm: (word: string) => Promise<unknown>;
   onDone: () => void;
   onCancel: () => void;
@@ -47,7 +45,7 @@ export function Confirm(props: {
       <Problem text={error} />
       <div className="row">
         <button type="submit" className="btn btn-primary" disabled={busy || word.trim() !== props.word}>
-          {busy ? (props.doing ?? props.action) : props.action}
+          {props.action}
         </button>
         <button type="button" className="btn-text" disabled={busy} onClick={props.onCancel}>
           Cancelar
