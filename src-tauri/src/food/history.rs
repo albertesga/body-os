@@ -9,13 +9,14 @@ use body_os_food::domain::planner::totals::PlanMetric;
 use body_os_food::domain::reports::{averages, month_range, top_ingredients, top_meals};
 use body_os_food::domain::tracking::analytics::{analytics, period_range, Period};
 use body_os_food::domain::tracking::day::{FoodGroup, GroupTracking, IntakeBrief, MacroRow};
-use body_os_food::domain::tracking::intake::{ItemChange, ValueKind};
+use body_os_food::domain::tracking::intake::{ItemChange, ItemFact, ValueKind};
 use body_os_food::error::AppResult as EngineResult;
 use body_os_food::rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use tauri::{State, WebviewWindow};
 use ts_rs::TS;
 
+use super::foods::name_of;
 use super::nutrition::{day_amount, part, DayAmount};
 use super::targets::{nutrients, TrainingExtra};
 use super::{check_today, minutes_of, small, FoodUnit};
@@ -293,7 +294,22 @@ struct Report {
     csv: String,
 }
 
-fn eaten(e: IntakeBrief, notes: Vec<FoodNote>) -> EngineResult<EatenMeal> {
+/// The same names as in the recipes and the shopping list, instead of the ones of the source.
+fn with_short_names<'a>(
+    c: &Connection,
+    items: impl IntoIterator<Item = &'a mut ItemFact>,
+) -> EngineResult<()> {
+    for i in items {
+        i.food_name = name_of(c, &i.food_id, &i.food_name)?;
+        if let (Some(id), Some(name)) = (&i.planned_food_id, &i.planned_food_name) {
+            i.planned_food_name = Some(name_of(c, id, name)?);
+        }
+    }
+    Ok(())
+}
+
+fn eaten(c: &Connection, mut e: IntakeBrief, notes: Vec<FoodNote>) -> EngineResult<EatenMeal> {
+    with_short_names(c, &mut e.items)?;
     let energy_partial = part_missing(&e);
     Ok(EatenMeal {
         log_id: small(e.id)?,
@@ -392,7 +408,7 @@ fn detail(c: &Connection, date: &str) -> EngineResult<FoodDayDetail> {
             .into_iter()
             .map(|e| {
                 let notes = notes_of(Some(e.id));
-                eaten(e, notes)
+                eaten(c, e, notes)
             })
             .collect::<EngineResult<_>>()?,
         notes: notes_of(None),
@@ -404,7 +420,8 @@ fn detail(c: &Connection, date: &str) -> EngineResult<FoodDayDetail> {
 const MAX_DAILY_POINTS: usize = 90;
 
 fn trends(c: &Connection, period: Period, from: &str, to: &str) -> EngineResult<FoodTrends> {
-    let data = tracking_repo::range_data(c, from, to)?;
+    let mut data = tracking_repo::range_data(c, from, to)?;
+    with_short_names(c, data.intake.iter_mut().flat_map(|e| &mut e.items))?;
     let averages = averages(&data.days);
     let times = |v: Vec<(String, u32)>| {
         v.into_iter()
@@ -659,6 +676,8 @@ mod tests {
         assert_eq!(d.eaten.len(), 2);
         let snack = d.eaten.iter().find(|e| e.estimated).unwrap();
         assert_eq!((snack.start_min, snack.foods.len()), (660, 1));
+        // The short name, not the one of the source.
+        assert_eq!(snack.foods[0].name, "Plátano");
         assert_eq!(snack.notes[0].text, "Antes de entrenar");
         assert_eq!(d.notes[0].text, "Día largo");
         let lunch = d.eaten.iter().find(|e| !e.estimated).unwrap();

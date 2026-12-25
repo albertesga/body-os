@@ -477,7 +477,8 @@ fn prepare(conn: &Connection, input: LogInput, replacing_log: Option<i64>) -> Ap
             .as_ref()
             .map(|r| r.label.clone())
             .unwrap_or_default(),
-        IntakeSource::Food => result.ingredients[0].food.name.clone(),
+        IntakeSource::Food => clean_text("label", input.label, MAX_LABEL)?
+            .unwrap_or_else(|| result.ingredients[0].food.name.clone()),
         IntakeSource::Built => {
             clean_text("label", input.label, MAX_LABEL)?.unwrap_or_else(|| BUILT_LABEL.into())
         }
@@ -767,7 +768,9 @@ pub fn correct_intake(conn: &mut Connection, id: i64, input: LogInput) -> AppRes
     if ex.voided {
         return Err(AppError::validation("id", "El registro ya está anulado."));
     }
-    if input.source.as_str() != ex.source {
+    // Un alimento suelto al que se añade otro pasa a ser una comida libre; no cambia de origen.
+    let grown = input.source == IntakeSource::Built && ex.source == IntakeSource::Food.as_str();
+    if input.source.as_str() != ex.source && !grown {
         return Err(AppError::validation(
             "source",
             "La corrección debe mantener el origen del registro.",

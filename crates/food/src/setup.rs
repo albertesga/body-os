@@ -12,7 +12,6 @@ use crate::domain::nutrition::{
     Micronutrient, TargetMethod,
 };
 use crate::domain::nutrition::{AdjustmentKind, Range};
-use crate::domain::preferences::{ExclusionScope, PreferenceContext};
 use crate::domain::profile::{Goal, Goals, Profile, WeightGoal};
 use crate::error::{AppError, AppResult};
 
@@ -261,44 +260,6 @@ pub fn close_intolerances(conn: &mut Connection) -> AppResult<()> {
     preferences_repo::reopen_reviews(&tx, &before, &r.allergies.allergens)?;
     tx.commit()?;
     Ok(())
-}
-
-/// Lo que el usuario tampoco come y estas preguntas no enseñan, porque viene de Food OS. Se aplica
-/// igual: tiene que poder verlo.
-pub fn other_restrictions(conn: &Connection) -> AppResult<Vec<String>> {
-    let PreferenceContext {
-        restrictions,
-        exclusions,
-        today,
-        ..
-    } = preferences_repo::load_context(conn)?;
-    let name = |id: &str| -> AppResult<String> {
-        Ok(preferences_repo::food_facts(conn, id)?.name.to_lowercase())
-    };
-    let mut out = Vec::new();
-    for id in &restrictions.allergies.food_ids {
-        out.push(format!("Alergia a {}", name(id)?));
-    }
-    for i in &restrictions.intolerances {
-        if let Some(id) = &i.food_id {
-            out.push(format!("Intolerancia a {}", name(id)?));
-        } else if let Some(label) = &i.label {
-            out.push(format!(
-                "Intolerancia a «{label}»: es una nota y no se puede comprobar en las recetas"
-            ));
-        }
-    }
-    for e in exclusions.iter().filter(|e| e.active_on(&today)) {
-        out.push(match e.scope {
-            ExclusionScope::Food => format!("Excluido: {}", name(&e.value)?),
-            ExclusionScope::Allergen => format!(
-                "Excluido: {}",
-                Allergen::parse(&e.value).map_or(e.value.as_str(), |a| a.label_es())
-            ),
-            _ => format!("Regla de Food OS: {}", e.value),
-        });
-    }
-    Ok(out)
 }
 
 /// Cambia el objetivo diario: una versión nueva, sin tocar los días anteriores, y el reparto entre

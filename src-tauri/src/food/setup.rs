@@ -71,8 +71,6 @@ pub struct FoodSettings {
     pub activity_level: ActivityLevel,
     pub pattern: DietaryPattern,
     pub allergens: Vec<Allergen>,
-    /// What else is never proposed and came with the data of Food OS, in words.
-    pub also_excluded: Vec<String>,
     pub meals: Vec<MealTime>,
     pub cooking_time: PrepTime,
     pub repeat_meals: bool,
@@ -199,7 +197,6 @@ fn settings(conn: &Connection) -> EngineResult<Option<FoodSettings>> {
         activity_level: profile.activity_level,
         pattern: restrictions.pattern.pattern,
         allergens: restrictions.allergies.allergens,
-        also_excluded: rules::other_restrictions(conn)?,
         meals: times(&repo::get_meal_inputs(conn)?),
         cooking_time: cooking.max_prep_time,
         repeat_meals: cooking.repeat_meals_ok,

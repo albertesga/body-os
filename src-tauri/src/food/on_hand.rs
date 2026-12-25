@@ -133,7 +133,6 @@ pub fn food_set_on_hand(state: State<'_, AppState>, ids: Vec<String>) -> Result<
 #[cfg(test)]
 mod tests {
     use super::super::testing::{food_id, ready};
-    use super::*;
 
     #[test]
     fn the_recipes_that_use_the_most_go_first_and_say_what_is_missing() {

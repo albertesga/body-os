@@ -3,6 +3,7 @@
 
 use body_os_domain::civil_date::CivilDate;
 use body_os_food::db::planner_repo;
+use body_os_food::db::preferences_repo;
 use body_os_food::db::prep_repo::{self as repo, BatchEventKind, BatchInput, BatchView, Storage};
 use body_os_food::db::shopping_repo::PlanScope;
 use body_os_food::domain::planner::EntryStatus;
@@ -14,6 +15,7 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
 
+use super::foods::name_of;
 use super::{check_today, small};
 use crate::commands::AppState;
 use crate::error::AppError;
@@ -168,10 +170,16 @@ pub enum PreparedEnd {
     ThrownAway,
 }
 
-fn task(t: BatchTask) -> EngineResult<CookingTask> {
+fn task(c: &Connection, t: BatchTask) -> EngineResult<CookingTask> {
+    // Without a concept, the engine says the long name of the source.
+    let name = if t.label == preferences_repo::food_facts(c, &t.food_id)?.name {
+        name_of(c, &t.food_id, &t.label)?
+    } else {
+        t.label
+    };
     Ok(CookingTask {
         food_id: t.food_id,
-        name: t.label,
+        name,
         method: t.method,
         cooked_g: t.cooked_g,
         cooked_partial: t.cooked_partial,
@@ -253,7 +261,7 @@ impl AppState {
                 tasks: groups
                     .into_iter()
                     .flat_map(|g| g.tasks)
-                    .map(task)
+                    .map(|t| task(c, t))
                     .collect::<EngineResult<_>>()?,
             })
         })

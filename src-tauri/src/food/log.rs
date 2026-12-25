@@ -361,12 +361,20 @@ fn entry(conn: &Connection, input: FoodLogInput) -> EngineResult<Entry> {
             i
         })
         .collect();
+    if let (IntakeSource::Food, [one]) = (log.source, items.as_slice()) {
+        log.label = Some(short_name(conn, one)?);
+    }
     log.items = Some(items.clone());
     Ok(Entry {
         input: log,
         items,
         date,
     })
+}
+
+fn short_name(conn: &Connection, item: &LogItem) -> EngineResult<String> {
+    let id = &item.ingredient.food_id;
+    name_of(conn, id, &preferences_repo::food_facts(conn, id)?.name)
 }
 
 fn not_future(date: &str, today: CivilDate) -> EngineResult<()> {
@@ -497,11 +505,17 @@ impl AppState {
                 (None, None) => old.items,
             };
             let warnings = warnings(c, &items)?;
+            // One food says its own name; with another next to it, it is a meal without a name.
+            let (source, label) = match (old.source, items.as_slice()) {
+                (IntakeSource::Food, [one]) => (IntakeSource::Food, Some(short_name(c, one)?)),
+                (IntakeSource::Food, _) => (IntakeSource::Built, None),
+                (other, _) => (other, Some(old.label)),
+            };
             repo::correct_intake(
                 c,
                 id,
                 LogInput {
-                    source: old.source,
+                    source,
                     value_kind: if change.estimated {
                         ValueKind::Estimated
                     } else {
@@ -514,7 +528,7 @@ impl AppState {
                     meal_id: old.meal_id,
                     servings,
                     meal_version_id: old.version_id,
-                    label: Some(old.label),
+                    label,
                     items: Some(items),
                     note: change.note,
                     save_as_meal: None,
@@ -651,7 +665,11 @@ mod tests {
         let d = s.get_food_day(MONDAY).unwrap();
         assert!(d.energy_kcal.eaten.unwrap() > 80.0);
         assert_eq!(d.meals[0].status, EntryStatus::Planned);
-        assert_eq!(logs(&s, MONDAY)[0].source, IntakeSource::Food);
+        let log = &logs(&s, MONDAY)[0];
+        assert_eq!(
+            (log.source, log.label.as_str()),
+            (IntakeSource::Food, "Plátano")
+        );
         // Not a day that has not come, nor something without foods.
         assert!(s
             .log_food(
@@ -841,6 +859,25 @@ mod tests {
             .unwrap();
         assert!(logs(&s, MONDAY).is_empty());
         assert_eq!(logs(&s, TUESDAY).len(), 1);
+        // Something that was missing next to it.
+        let moved = logs(&s, TUESDAY)[0].intake_id.unwrap() as u32;
+        let oats = food_id(&s, "rolled-oats");
+        let both = LogChange {
+            items: foods(&[(&banana, 100.0), (&oats, 40.0)]).items,
+            ..change(None)
+        };
+        s.correct_food_log(
+            moved,
+            LogChange {
+                date: Some(TUESDAY.into()),
+                ..both
+            },
+            day(TUESDAY),
+        )
+        .unwrap();
+        let now = logs(&s, TUESDAY);
+        assert_eq!((now.len(), now[0].items.len()), (1, 2));
+        assert_eq!(now[0].source, IntakeSource::Built);
         let note = |text: &str| FoodNoteInput {
             log_id: None,
             date: Some(MONDAY.into()),
