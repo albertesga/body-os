@@ -695,6 +695,82 @@ mod tests {
         assert!(s.list_food_groups().unwrap().len() > 10);
     }
 
+    /// Names of the first foods found, in lowercase.
+    fn first(s: &AppState, text: &str, n: usize) -> Vec<String> {
+        let found = search(s, text, None);
+        found
+            .iter()
+            .take(n)
+            .map(|f| f.name.to_lowercase())
+            .collect()
+    }
+
+    #[test]
+    fn what_is_called_like_the_search_goes_before_what_only_has_it() {
+        let s = ready();
+        for (text, starts, n) in [
+            ("arroz", "arroz", 4),
+            ("leche", "leche", 3),
+            ("pan", "pan,", 3),
+            ("pollo", "pollo", 4),
+            ("queso", "queso", 5),
+            ("huevo", "huevo", 3),
+            ("manzana", "manzanas", 2),
+            ("tomate", "tomate", 3),
+            ("ARROZ", "arroz", 4),
+        ] {
+            let names = first(&s, text, n);
+            assert_eq!(names.len(), n, "{text}");
+            assert!(
+                names.iter().all(|f| f.starts_with(starts)),
+                "{text}: {names:?}"
+            );
+        }
+        // Several words, in any order, and what only has them is still found.
+        assert!(first(&s, "pechuga pollo", 2)
+            .iter()
+            .all(|f| f.starts_with("pollo, ")));
+        let rice = s
+            .search_foods(FoodSearch {
+                text: "arroz".into(),
+                offset: PAGE,
+                ..Default::default()
+            })
+            .unwrap();
+        assert!(!rice.foods.is_empty());
+    }
+
+    #[test]
+    fn what_is_yours_and_the_usual_goes_first() {
+        let s = ready();
+        // Without a search, the usual before the rest of the catalogue in alphabetical order.
+        let usual = search(&s, "", None);
+        assert!(
+            usual.iter().all(|f| !f.name.starts_with("Abadejo")),
+            "{:?}",
+            usual[0]
+        );
+        s.save_own_food(label("Arroz de casa", &[("protein", 7.0)]), None)
+            .unwrap();
+        s.save_own_food(label("Zumo de casa", &[]), None).unwrap();
+        assert_eq!(first(&s, "arroz", 1), ["arroz de casa"]);
+        assert_eq!(first(&s, "", 2), ["arroz de casa", "zumo de casa"]);
+        // One that is liked, although the app does not link it to anything.
+        let puffed = search(&s, "arroz", None)
+            .into_iter()
+            .find(|f| f.name == "Arroz integral, inflado")
+            .expect("in the first page");
+        s.set_food_opinion(
+            &puffed.id,
+            FoodOpinion {
+                level: PreferenceLevel::Like,
+                prep_minutes: None,
+            },
+        )
+        .unwrap();
+        assert!(first(&s, "arroz", 2).contains(&"arroz integral, inflado".to_string()));
+    }
+
     #[test]
     fn a_missing_value_is_said_and_not_a_zero() {
         let s = ready();

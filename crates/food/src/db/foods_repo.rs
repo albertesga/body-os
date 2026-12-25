@@ -1045,6 +1045,35 @@ fn fts_query(text: &str) -> Option<String> {
     })
 }
 
+/// Alimento del usuario: lo creó, le gusta (él o su concepto) o lo tiene en casa.
+const YOURS: &str = "(f.kind = 'custom'
+    OR EXISTS (SELECT 1 FROM food_preference fp WHERE fp.level IN ('love', 'like') AND fp.food_id IN (f.id, f.concept_id))
+    OR EXISTS (SELECT 1 FROM pantry_item pi WHERE pi.food_id IN (f.id, f.concept_id)))";
+
+/// Orden de una búsqueda con texto: cómo se parece el nombre a lo escrito, con los alimentos
+/// conocidos (del usuario o ligados al catálogo propio) por delante. El orden por relevancia solo
+/// pone antes «Aperitivos, tortitas de arroz» que «Arroz». Devuelve también sus parámetros.
+fn text_order(words: &[String]) -> (String, [String; 3]) {
+    let all = |end: &str, start: &str| {
+        words
+            .iter()
+            .enumerate()
+            .map(|(k, w)| format!("{{name}} : {}\"{w}\"{end}", if k == 0 { start } else { "" }))
+            .collect::<Vec<_>>()
+            .join(" AND ")
+    };
+    let is = "f.id IN (SELECT food_id FROM food_fts WHERE food_fts MATCH ?)";
+    let order = format!(
+        "CASE WHEN f.concept_id IS NOT NULL OR {YOURS}
+              THEN CASE WHEN {is} THEN 0 WHEN {is} THEN 1 WHEN {is} THEN 2 ELSE 5 END
+              ELSE CASE WHEN {is} THEN 3 WHEN {is} THEN 4 WHEN {is} THEN 5 ELSE 6 END END,
+         NOT {YOURS}, bm25(food_fts, 0.0, 10.0, 5.0, 2.0), s.priority,
+         length(COALESCE(f.display_name_es, f.name_es))"
+    );
+    // Empieza por la palabra, la lleva entera, empieza por algo que la contiene (un plural).
+    (order, [all("", "^ "), all("", ""), all("*", "^ ")])
+}
+
 pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchPage> {
     let limit = q.limit.unwrap_or(50).clamp(1, 200);
     let mut w: Vec<String> = vec![];
@@ -1056,7 +1085,11 @@ pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchPage> {
             .map(str::to_string)
     });
     let mut from = String::from("food f");
-    let mut order = String::from("s.priority, lower(COALESCE(f.display_name_es, f.name_norm))");
+    let mut order = format!(
+        "CASE WHEN {YOURS} THEN 0 WHEN f.concept_id IS NOT NULL THEN 1 ELSE 2 END,
+         CASE WHEN {YOURS} THEN 0 ELSE s.priority END, lower(COALESCE(f.display_name_es, f.name_norm))"
+    );
+    let mut order_p: Vec<Box<dyn ToSql>> = vec![];
     if let Some(b) = &barcode {
         w.push("f.id IN (SELECT food_id FROM food_barcode WHERE barcode = ?)".into());
         p.push(Box::new(b.clone()));
@@ -1070,7 +1103,15 @@ pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchPage> {
         from = "food_fts JOIN food f ON f.id = food_fts.food_id".into();
         w.push("food_fts MATCH ?".into());
         p.push(Box::new(m));
-        order = "bm25(food_fts, 0.0, 10.0, 5.0, 2.0), s.priority, length(COALESCE(f.display_name_es, f.name_es))".into();
+        let (by_text, matches) = text_order(&text::tokens(t));
+        order = by_text;
+        for _ in 0..2 {
+            order_p.extend(
+                matches
+                    .iter()
+                    .map(|m| Box::new(m.clone()) as Box<dyn ToSql>),
+            );
+        }
     }
     let kinds = if q.kinds.is_empty() {
         vec![FoodKind::Generic, FoodKind::Branded, FoodKind::Custom]
@@ -1130,6 +1171,7 @@ pub fn search(conn: &Connection, q: &SearchQuery) -> AppResult<SearchPage> {
         "SELECT f.id FROM {from} {joins} WHERE {} ORDER BY {order} LIMIT ? OFFSET ?",
         w.join(" AND ")
     );
+    p.append(&mut order_p);
     p.push(Box::new(limit + 1));
     p.push(Box::new(q.offset));
     let mut st = conn.prepare(&sql)?;
