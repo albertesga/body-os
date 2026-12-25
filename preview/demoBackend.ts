@@ -8,6 +8,7 @@ import type { Report } from "../src/ipc/bindings/Report";
 import type { ReportMeta } from "../src/ipc/bindings/ReportMeta";
 import { dashboard, musclePerformance } from "../src/test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../src/test/fixtures";
+import { mockFoodState, NEEDS_SETUP } from "../src/test/foodFixtures";
 import { completedSummary, GOAL_CATALOG, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../src/test/goalsFixtures";
 import { mockPlanState } from "../src/test/planFixtures";
 import { ALL_RECS, SETTINGS, view } from "../src/test/recommendations";
@@ -37,6 +38,17 @@ const meta = (id: number, r: Report): ReportMeta => ({
   id, kind: r.kind, period: r.period, generated_at: r.generated_at, format_version: r.format_version, metric_version: r.metric_version,
 });
 
+/** Breakfast, lunch and dinner of each day of the week. */
+const MEALS = [
+  ["overnight-oats-kiwi", "chicken-tikka-bowl", "salmon-avocado-salad"],
+  ["ricotta-fig-toast", "lentil-tomato-egg-salad", "mussels-tomato"],
+  ["pancakes-buckwheat-berries", "beef-bolognese", "roasted-tomato-soup"],
+  ["overnight-oats-kiwi", "salmon-teriyaki-plate", "chickpea-cod-stew"],
+  ["toast-tuna-avocado", "white-bean-chorizo-stew", "shrimp-mango-bowl"],
+  ["breakfast-burrito", "greek-lamb-bowl", "caprese-farro-salad"],
+  ["pancakes-buckwheat-berries", "tuna-poke-bowl", "mushroom-barley-bowl"],
+];
+
 const byHand = (id: number, exercise_id: string, on: string, load_kg: number | null, reps: number | null, duration_s: number | null) => ({
   id, exercise_id, performed_at: `${on}T11:00:00Z`, performed_on: on, load_kg, reps, duration_s, rir: null,
 });
@@ -51,12 +63,19 @@ const DEMO_MARKS = [
   byHand(3, "front-plank", "2026-12-02", null, null, 90),
 ];
 
-export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean };
+export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; food?: "off" | "adopt" };
 
 export function installDemoBackend(opts: DemoOptions = {}) {
   const plan = mockPlanState({ withPlan: !opts.empty, today: "2026-12-10" });
   const day = (n: number) => `2026-12-${String(7 + n).padStart(2, "0")}`;
-  const meals = [0, 1, 2, 3, 4, 5, 6].map((n) => ({ date: day(n), start_min: 825, duration_min: 45, theme_id: 2, title: n < 5 ? "Comer" : "Comida en familia", done: n < 3 }));
+  const food = mockFoodState(
+    opts.food || opts.empty
+      ? { state: { ...NEEDS_SETUP, adoptable: opts.food === "adopt" } }
+      : {
+          reviews: [],
+          meals: MEALS.flatMap((ids, n) => ids.map((id, slot): [string, number, string, "completed" | "skipped" | "planned"] => [day(n), slot, id, n < 3 || (n === 3 && slot === 0) ? (n === 1 && slot === 2 ? "skipped" : "completed") : "planned"])),
+        },
+  );
   if (!opts.empty)
     plan.handlers.add_calendar_entry!({ entry: { date: day(5), kind: "sport", routine_id: null, title: "Pádel", planned_duration_s: 5400, note: null } });
   const firstSession = plan.state.entries[0]?.id ?? null;
@@ -65,14 +84,15 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     opts.empty
       ? []
       : [
-          ...meals,
           { date: day(0), start_min: 1080, duration_min: 60, theme_id: 1, title: null, calendar_entry_id: firstSession },
           { date: day(1), start_min: 1110, duration_min: 30, title: "Inglés" },
           { date: day(2), start_min: 1200, duration_min: 15, title: "Repasar tarjetas" },
           { date: day(4), start_min: 1110, duration_min: 90, theme_id: 4, title: "Tarde de juegos" },
           { date: day(4), start_min: 1170, duration_min: 60, title: "Historia con vídeo" },
           { date: day(6), start_min: 660, duration_min: 75, theme_id: 2, title: "Cocinar para tres días" },
+          { date: day(3), start_min: 1110, duration_min: 60, theme_id: 1, title: null, calendar_entry_id: plan.state.entries.find((e) => e.date === day(3))?.id ?? null },
         ],
+    food,
   );
   week.state.themes[2]!.weekly_goal_min = 180;
   const workout = mockWorkoutState();
@@ -95,6 +115,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
   const extra: Record<string, Handler> = {
     ...plan.handlers,
     ...week.handlers,
+    ...food.handlers,
     ...h,
     ...mockMarks(opts.empty ? {} : { workouts: DEMO_WORKOUTS, marks: DEMO_MARKS }).handlers,
     get_dashboard: () => {

@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main-window",
-  "description": "Ventana principal: solo los comandos propios de Body OS. Sin fs, shell, http ni sql.",
+  "description": "Ventana principal: solo los comandos propios de Plan OS. Sin fs, shell, http ni sql.",
   "windows": [
     "main"
   ],
@@ -129,6 +129,30 @@
     "allow-get-app-preferences",
     "allow-save-app-preferences",
     "allow-get-tutorial-url",
-    "allow-open-tutorial-in-browser"
+    "allow-open-tutorial-in-browser",
+    "allow-get-food-state",
+    "allow-adopt-food-data",
+    "allow-preview-food-target",
+    "allow-complete-food-setup",
+    "allow-save-food-target",
+    "allow-list-recipes",
+    "allow-get-recipe",
+    "allow-set-recipe-preference",
+    "allow-list-ingredient-reviews",
+    "allow-confirm-ingredient-reviews",
+    "allow-get-food-day",
+    "allow-fill-meal-week",
+    "allow-list-meal-options",
+    "allow-plan-recipe",
+    "allow-move-meal",
+    "allow-update-meal",
+    "allow-remove-meal",
+    "allow-log-meal",
+    "allow-undo-meal-log",
+    "allow-get-shopping-list",
+    "allow-set-shopping-item",
+    "allow-add-shopping-item",
+    "allow-get-shopping-text",
+    "allow-get-nutrition-week"
   ]
 }

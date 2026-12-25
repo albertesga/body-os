@@ -1,0 +1,26 @@
+[package]
+name = "body-os-food"
+description = "Food module engine: nutrition, recipes, meal plan, shopping and its own SQLite (no Tauri, no network)"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+rusqlite.workspace = true
+ts-rs.workspace = true
+csv = "1.4.0"
+quick-xml = "0.42.0"
+zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+# Pure Rust solver: adjusts servings and ingredient amounts to the target of each meal.
+good_lp = { version = "1.16", default-features = false, features = ["microlp"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+# Test helpers used by the app's tests (never in the app build).
+test-util = []

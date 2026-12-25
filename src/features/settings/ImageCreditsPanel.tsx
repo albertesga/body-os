@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { MediaCredit } from "../../ipc/bindings/MediaCredit";
+import { RecipeCredits } from "../food/RecipeCredits";
 
 type SourceGroup = {
   key: string;
@@ -88,7 +89,7 @@ export function ImageCreditsPanel() {
       <p className="muted small">
         Las ilustraciones de ejecución son de terceros con licencia abierta. Se han convertido a trazo de un solo
         color, recortado y redimensionado; las versiones adaptadas se distribuyen con la misma licencia. El resto de
-        figuras (mapa muscular y pictogramas) son propias de Body OS.
+        figuras (mapa muscular y pictogramas) son propias de Plan OS.
       </p>
       {groups.length === 0 && <p className="muted">No hay imágenes de terceros.</p>}
       <Sources groups={groups} />
@@ -99,6 +100,7 @@ export function ImageCreditsPanel() {
           <Sources groups={clips} />
         </>
       )}
+      <RecipeCredits />
     </section>
   );
 }

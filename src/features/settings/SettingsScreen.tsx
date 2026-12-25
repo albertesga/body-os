@@ -5,15 +5,16 @@ import { formFromProfile, STEPS, type FieldErrors, type ProfileForm, type StepId
 import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
 import { useLoad } from "../../shared/useLoad";
+import { FoodSettingsPanel } from "./FoodSettingsPanel";
 import { ImageCreditsPanel } from "./ImageCreditsPanel";
 import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
 import { VideoSettings } from "./VideoSettings";
 
-type Section = StepId | "training" | "credits";
+type Section = StepId | "training" | "food" | "credits";
 
 export function SettingsScreen(props: {
   profile: UserProfile;
-  initialSection?: "credits";
+  initialSection?: "credits" | "food";
   onSaved: (p: UserProfile) => void;
   onOpenImports?: () => void;
   onClose: () => void;
@@ -26,7 +27,7 @@ export function SettingsScreen(props: {
   const library = useLoad(api.getExerciseLibrary);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
   const step = STEPS.find((s) => s.id === section);
-  const Body = section === "training" || section === "credits" ? null : STEP_COMPONENTS[section];
+  const Body = section === "training" || section === "food" || section === "credits" ? null : STEP_COMPONENTS[section];
 
   async function onSave() {
     setBanner(undefined);
@@ -69,6 +70,9 @@ export function SettingsScreen(props: {
           >
             Entrenamiento
           </button>
+          <button type="button" className="settings-tab" aria-current={section === "food" ? "page" : undefined} onClick={() => setSection("food")}>
+            Comida
+          </button>
           <button
             type="button"
             className="settings-tab"
@@ -85,6 +89,8 @@ export function SettingsScreen(props: {
         </nav>
         {section === "credits" ? (
           <ImageCreditsPanel />
+        ) : section === "food" ? (
+          <FoodSettingsPanel />
         ) : Body === null ? (
           <div>
             <TrainingSettingsPanel />

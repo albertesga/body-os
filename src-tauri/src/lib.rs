@@ -4,6 +4,7 @@ mod commands;
 mod dashboard;
 mod error;
 mod exercises;
+mod food;
 mod goal_plans;
 mod goals;
 mod guides;
@@ -24,9 +25,15 @@ use tauri::webview::PermissionResponse;
 use tauri::Manager;
 
 use commands::AppState;
+use food::FoodStore;
 use media::MEDIA_SCHEME;
 
 const DB_FILE: &str = "body-os.sqlite3";
+const FOOD_DB_FILE: &str = "food.sqlite3";
+/// Folder (next to ours) and file of the Food OS app. Only read: until Comida is set up, to know
+/// whether there is something to bring, and once more if the user asks for the copy.
+const FOOD_OS_DIR: &str = "app.foodos.desktop";
+const FOOD_OS_DB_FILE: &str = "food-os.sqlite3";
 const MEDIA_DIR: &str = "goal-media";
 const MAX_MEDIA_REQUESTS: usize = 8;
 static MEDIA_REQUESTS: AtomicUsize = AtomicUsize::new(0);
@@ -48,7 +55,8 @@ pub fn run() {
         // otherwise grant them to a frame: the tutorial player shares this WebView.
         .on_permission_request(|_, _| PermissionResponse::Deny)
         // Read-only media: goal photos and videos (bodyos-media://localhost/<token>/<id>) and
-        // the exercise clips embedded in the binary (/clip/<exercise id>/clip.mp4). The label
+        // the exercise clips and recipe videos embedded in the binary (/clip/<exercise id>/clip.mp4,
+        // /recipe/<video>.mp4). The label
         // does not tell the app from a frame inside it: that is what the token is for.
         .register_asynchronous_uri_scheme_protocol(MEDIA_SCHEME, |ctx, request, responder| {
             // Only the main window may read media (defense in depth).
@@ -96,7 +104,12 @@ pub fn run() {
             std::fs::create_dir_all(&dir)?;
             let media = dir.join(MEDIA_DIR);
             std::fs::create_dir_all(&media)?;
-            let state = AppState::new(Db::open(&dir.join(DB_FILE))).with_media_dir(media);
+            let food_os = dir
+                .parent()
+                .map(|p| p.join(FOOD_OS_DIR).join(FOOD_OS_DB_FILE));
+            let state = AppState::new(Db::open(&dir.join(DB_FILE)))
+                .with_media_dir(media)
+                .with_food(FoodStore::open(dir.join(FOOD_DB_FILE), food_os));
             state.clean_media_dir();
             // Goals created before phase plans existed receive the app's plan once. A
             // failure here only leaves those plans empty; the app still opens.
@@ -224,6 +237,30 @@ pub fn run() {
             tutorials::save_app_preferences,
             tutorials::get_tutorial_url,
             tutorials::open_tutorial_in_browser,
+            food::get_food_state,
+            food::adopt_food_data,
+            food::preview_food_target,
+            food::complete_food_setup,
+            food::save_food_target,
+            food::list_recipes,
+            food::get_recipe,
+            food::set_recipe_preference,
+            food::list_ingredient_reviews,
+            food::confirm_ingredient_reviews,
+            food::get_food_day,
+            food::fill_meal_week,
+            food::list_meal_options,
+            food::plan_recipe,
+            food::move_meal,
+            food::update_meal,
+            food::remove_meal,
+            food::log_meal,
+            food::undo_meal_log,
+            food::get_shopping_list,
+            food::set_shopping_item,
+            food::add_shopping_item,
+            food::get_shopping_text,
+            food::get_nutrition_week,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Body OS");

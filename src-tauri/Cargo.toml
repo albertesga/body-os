@@ -19,6 +19,7 @@ body-os-storage.workspace = true
 body-os-report-pdf.workspace = true
 body-os-import.workspace = true
 body-os-import-service.workspace = true
+body-os-food.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
@@ -33,3 +34,4 @@ open = "5.4.5"
 [dev-dependencies]
 tempfile.workspace = true
 body-os-storage = { workspace = true, features = ["test-util"] }
+body-os-food = { workspace = true, features = ["test-util"] }

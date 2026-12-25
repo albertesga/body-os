@@ -1,5 +1,5 @@
 //! Answers of the read-only `bodyos-media` protocol: byte ranges (WebKit needs them to play a
-//! video) and the exercise clips, which are embedded in the binary.
+//! video) and the exercise clips and recipe videos, which are embedded in the binary.
 
 use body_os_domain::goals::media::{parse_range, ByteRange};
 
@@ -130,15 +130,20 @@ const CLIPS: &[(&str, &[u8])] = clips![
 /// `/clip/<exercise id>/clip.mp4`, or `None` when it is not one of the embedded clips.
 pub fn serve_clip(path: &str, range: Option<&str>) -> Option<MediaResponse> {
     let (_, bytes) = CLIPS.iter().find(|(p, _)| *p == path)?;
-    Some(ranged(
-        "video/mp4",
-        bytes.len() as u64,
-        range,
-        |start, n| {
-            let start = start as usize;
-            bytes.get(start..start + n).map(<[u8]>::to_vec)
-        },
-    ))
+    Some(embedded(bytes, range))
+}
+
+/// `/recipe/<video>.mp4`, or `None` when it is not one of the recipes' videos.
+pub fn serve_recipe_video(path: &str, range: Option<&str>) -> Option<MediaResponse> {
+    let bytes = body_os_food::videos::find(path.strip_prefix("/recipe/")?)?;
+    Some(embedded(bytes, range))
+}
+
+fn embedded(bytes: &[u8], range: Option<&str>) -> MediaResponse {
+    ranged("video/mp4", bytes.len() as u64, range, |start, n| {
+        let start = start as usize;
+        bytes.get(start..start + n).map(<[u8]>::to_vec)
+    })
 }
 
 #[cfg(test)]
@@ -173,6 +178,23 @@ mod tests {
             .contains(&("Content-Range", format!("bytes 0-1/{}", all.body.len()))));
         let past = format!("bytes={}-", all.body.len());
         assert_eq!(serve_clip(path, Some(&past)).unwrap().status, 416);
+    }
+
+    #[test]
+    fn recipe_videos_are_served_by_ranges() {
+        let path = "/recipe/miso-soup.mp4";
+        let all = serve_recipe_video(path, None).unwrap();
+        assert_eq!(&all.body[4..8], b"ftyp");
+        let two = serve_recipe_video(path, Some("bytes=0-1")).unwrap();
+        assert_eq!((two.status, two.body.len()), (206, 2));
+        for p in [
+            "/recipe/",
+            "/recipe/other.mp4",
+            "/recipe/../clip/pull-up/clip.mp4",
+            "/miso-soup.mp4",
+        ] {
+            assert!(serve_recipe_video(p, None).is_none(), "{p}");
+        }
     }
 
     #[test]

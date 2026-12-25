@@ -9,14 +9,16 @@ import type { ThemeInput } from "../ipc/bindings/ThemeInput";
 import type { WeekPlan } from "../ipc/bindings/WeekPlan";
 import type { WeekProposal } from "../ipc/bindings/WeekProposal";
 import { addDays, weekStart } from "../shared/dates";
+import type { FoodBackend } from "./foodFixtures";
 import type { mockPlanState } from "./planFixtures";
 
 type Plan = ReturnType<typeof mockPlanState>;
 const invalid = (field: string, message: string) => ({ kind: "validation", field, message });
 const theme = (id: number, key: PlanTheme["key"], name: string, color: PlanTheme["color"]): PlanTheme => ({ id, key, name, color, weekly_goal_min: null, archived: false });
 
-/** `seed`: islands already in the week. Their defaults are one hour of "Inglés". */
-export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: string; start_min: number })[] = []) {
+/** `seed`: islands already in the week. Their defaults are one hour of "Inglés". `food`: its
+ * planned meals are in the week too. */
+export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: string; start_min: number })[] = [], food?: FoodBackend) {
   const state = {
     themes: [theme(1, "body", "Cuerpo", "red"), theme(2, "food", "Comida", "green"), theme(3, "learn", "Aprender", "blue"), theme(4, "family", "Familia", "yellow")],
     islands: [] as IslandInput[],
@@ -46,6 +48,8 @@ export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: 
     const islands = state.islands.filter((i) => inWeek(i.date)).map(shown);
     const minutes = new Map<number, number>();
     for (const i of islands) if (i.session?.status !== "skipped") minutes.set(i.theme_id, (minutes.get(i.theme_id) ?? 0) + i.duration_min);
+    const meals = food?.state.meals.filter((m) => inWeek(m.date)).map((m) => ({ ...m })) ?? [];
+    for (const m of meals) if (m.status !== "skipped") minutes.set(2, (minutes.get(2) ?? 0) + m.duration_min);
     return {
       week_start: monday,
       themes: state.themes.map((t) => ({ ...t })),
@@ -54,12 +58,14 @@ export function mockWeekState(plan: Plan, seed: (Partial<IslandInput> & { date: 
         .filter((e) => inWeek(e.date) && e.status === "pending" && e.kind !== "rest" && !state.islands.some((i) => i.calendar_entry_id === e.id))
         .map((e) => ({ calendar_entry_id: e.id, date: e.date, kind: e.kind, title: e.title, duration_min: (e.planned_duration_s ?? 3600) / 60, movable: true })),
       minutes: [...minutes].map(([theme_id, m]) => ({ theme_id, minutes: m })),
+      meals,
+      meals_status: food?.state.food.status === "ready" ? "ready" : "off",
     };
   };
   const propose = (monday: string): WeekProposal => {
     const w = week(monday);
     const placed: ProposedSession[] = w.unplaced.map((s) => {
-      const taken = w.islands.filter((i) => i.date === s.date);
+      const taken = [...w.islands, ...w.meals].filter((i) => i.date === s.date);
       const start_min = [1080, 1020, 1140, 960].find((m) => !taken.some((i) => i.start_min < m + s.duration_min && m < i.start_min + i.duration_min)) ?? 480;
       return { calendar_entry_id: s.calendar_entry_id, title: s.title, date: s.date, start_min, duration_min: s.duration_min, changes_day: false };
     });

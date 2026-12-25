@@ -23,9 +23,10 @@ async function setup(seed: Seed = [], opts: { withPlan?: boolean; overrides?: Re
   );
   mockBackend({ profile: PROFILE }, handlers);
   const onStarted = vi.fn();
-  render(<WeekScreen today="2026-12-08" now={() => new Date(2026, 11, 8, 10, 20)} onStarted={onStarted} />);
+  const onCook = vi.fn();
+  render(<WeekScreen today="2026-12-08" now={() => new Date(2026, 11, 8, 10, 20)} onStarted={onStarted} onCook={onCook} />);
   await screen.findByRole("heading", { name: "Tiempo de la semana" });
-  return { user, plan, week, calls, onStarted };
+  return { user, plan, week, calls, onStarted, onCook };
 }
 
 const island = (name: RegExp | string) => screen.getByRole("button", { name });

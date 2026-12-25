@@ -1,7 +1,9 @@
 # Body OS
 
-App de escritorio de entrenamiento y condición física, local-first, construida con Tauri 2.
-Estado: **primer módulo en desarrollo** (onboarding y mapa corporal).
+App de escritorio, local-first, construida con Tauri 2. En la interfaz se llama **Plan OS** (aprobado por
+Tito con la spec de la Semana, 2026-12-24): une entrenamiento (Cuerpo), nutrición (Comida) y, más adelante, estudio (Aprender) en un
+solo Hoy y una sola Semana, con el diseño de Body OS en todas las pantallas.
+Estado: Cuerpo, Semana y Comida en uso; Aprender y Google Calendar, pendientes.
 
 ## Idioma y estilo
 - Conversación y documentación en español. Código, ids, nombres de tablas y commits en inglés.
@@ -19,10 +21,14 @@ Estado: **primer módulo en desarrollo** (onboarding y mapa corporal).
 ```
 src-tauri/          # binario Tauri: comandos, capabilities, setup
 crates/domain/      # modelos y reglas puras (e1RM, volumen, progresión) + tests
-crates/storage/     # SQLite, migraciones, repositorios
+crates/storage/     # SQLite, migraciones, repositorios (`body-os.sqlite3`)
+crates/food/        # motor de Comida, traído de Food OS: recetas, plan de comidas, compra, nutrición y su base propia (`food.sqlite3`)
 src/                # frontend (UI, sin reglas de negocio ni SQL)
 data/exercises/     # catálogo de ejercicios versionado (JSON) y media/ (imágenes CC BY-SA con atribución)
 data/anatomy/       # catálogo anatómico versionado (regiones musculares con ids estables)
+crates/food/resources/recipes/  # recetas y créditos de sus fotos y vídeos (autor, licencia y origen)
+public/recipe-photos/           # fotos de recetas; public/recipe-videos/ son las portadas de los vídeos
+data/recipes/videos/            # vídeos de técnica, compilados en el binario y servidos por un protocolo propio
 ```
 - La WebView solo llama a comandos tipados. Toda validación se repite en Rust.
 - Un comando = un caso de uso. Errores tipados y serializables, sin detalles internos.
@@ -35,6 +41,14 @@ data/anatomy/       # catálogo anatómico versionado (regiones musculares con i
 - Serie registrada: `{ exercise_id, set_index, load_kg, reps, rir?, rpe?, is_warmup, performed_at }`.
 - Esfuerzo: RIR 0–10 (preferido) o RPE 1–10; no convertir uno en otro sin decirlo.
 - Métricas versionadas (`metric_version`) y calculadas en Rust.
+
+## Módulo Comida
+- **Dos bases separadas**: Comida nunca escribe en la base de Cuerpo ni al revés. Si `food.sqlite3` falla, el
+  resto de la app sigue funcionando y solo Comida lo avisa. Lo que une a las dos (Hoy, Semana) se compone en `src-tauri`.
+- Los datos de Food OS se **copian** una vez y solo si el usuario lo acepta; la base original se abre en solo lectura.
+- La energía y los nutrientes salen de los ingredientes, calculados en Rust; `recipe_id` es kebab-case inglés, inmutable.
+- Lo comido es sólido y lo planificado, rayado. Una comida no registrada no se da por comida ni por saltada.
+- Pendiente (change `add-food-tools`): constructor de recetas, despensa, informes y el resto de herramientas de Food OS.
 
 ## Flujo de trabajo: spec-driven automático (OpenSpec 2.3)
 - **Autorización permanente de Tito**: en este repo, una petición de cambio de comportamiento autoriza planificar **e implementar** en el mismo turno. No hace falta que diga propose, apply ni archive.

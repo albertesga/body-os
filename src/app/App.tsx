@@ -2,6 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "../ipc/api";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
 import type { WorkoutView } from "../ipc/bindings/WorkoutView";
+import { CookLayer, type CookTarget } from "../features/food/CookLayer";
+import { FoodGate } from "../features/food/FoodGate";
+import { NutritionScreen } from "../features/food/NutritionScreen";
+import { RecipesScreen } from "../features/food/RecipesScreen";
+import { ShoppingScreen } from "../features/food/ShoppingScreen";
 import { ExerciseLibraryScreen } from "../features/exercises/ExerciseLibraryScreen";
 import { useExerciseLibrary } from "../features/exercises/useExerciseLibrary";
 import { GoalsScreen } from "../features/goals/GoalsScreen";
@@ -40,6 +45,9 @@ export function App(props: { today?: string }) {
   const [route, setRoute] = useState<Route>({ screen: "today" });
   const [active, setActive] = useState<WorkoutView | null>(null);
   const [training, setTraining] = useState(false);
+  const [cooking, setCooking] = useState<CookTarget>();
+  /** Meals recorded from the kitchen: today reads its day again. */
+  const [eaten, setEaten] = useState(0);
   const today = useToday(props.today);
 
   useEffect(() => {
@@ -92,7 +100,11 @@ export function App(props: { today?: string }) {
       />
     );
 
-  const openCredits = () => setRoute({ screen: "settings", section: "credits" });
+  const openCredits = () => {
+    setCooking(undefined);
+    setRoute({ screen: "settings", section: "credits" });
+  };
+  const openWeek = () => setRoute({ screen: "week" });
   return (
     <div className="shell">
       <Sidebar current={route.screen} onNavigate={navigate} />
@@ -106,10 +118,10 @@ export function App(props: { today?: string }) {
           </div>
         )}
         {route.screen === "week" ? (
-          <WeekScreen today={today} onStarted={train} />
+          <WeekScreen today={today} onStarted={train} onCook={setCooking} />
         ) : route.screen === "today" ? (
           <TodayScreen
-            key={active ? `active-${active.session.id}` : "idle"}
+            key={`${active ? `active-${active.session.id}` : "idle"}-${eaten}`}
             today={today}
             active={active}
             onStarted={train}
@@ -118,6 +130,8 @@ export function App(props: { today?: string }) {
             onOpenGoals={(goalId) => setRoute({ screen: "goals", goalId })}
             onOpenProgress={() => setRoute({ screen: "progress", view: "summary" })}
             onOpenAdvice={() => setRoute({ screen: "progress", view: "recommendations" })}
+            onCook={setCooking}
+            onOpenNutrition={() => setRoute({ screen: "nutrition" })}
             onOpenCredits={openCredits}
           />
         ) : route.screen === "plan" ? (
@@ -151,6 +165,18 @@ export function App(props: { today?: string }) {
             onNavigate={(to, id) => setRoute(routeForDestination(to, id))}
             onStartTraining={() => setRoute({ screen: "today" })}
           />
+        ) : route.screen === "recipes" ? (
+          <FoodGate key="recipes" title="Recetas" today={today} onOpenWeek={openWeek}>
+            {(food) => <RecipesScreen state={food} today={today} onCook={setCooking} onOpenWeek={openWeek} onOpenCredits={openCredits} />}
+          </FoodGate>
+        ) : route.screen === "shopping" ? (
+          <FoodGate key="shopping" title="Compra" today={today} onOpenWeek={openWeek}>
+            {() => <ShoppingScreen today={today} />}
+          </FoodGate>
+        ) : route.screen === "nutrition" ? (
+          <FoodGate key="nutrition" title="Nutrición" today={today} onOpenWeek={openWeek}>
+            {(food) => <NutritionScreen state={food} today={today} />}
+          </FoodGate>
         ) : route.section === "imports" ? (
           <>
             <Crumb to="Ajustes" onBack={() => setRoute({ screen: "settings" })} />
@@ -167,6 +193,19 @@ export function App(props: { today?: string }) {
           />
         )}
       </div>
+      {cooking && (
+        <CookLayer
+          target={cooking}
+          today={today}
+          onExit={() => setCooking(undefined)}
+          onEaten={() => {
+            setCooking(undefined);
+            setEaten((n) => n + 1);
+            setRoute({ screen: "today" });
+          }}
+          onOpenCredits={openCredits}
+        />
+      )}
     </div>
   );
 }

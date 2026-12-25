@@ -100,6 +100,24 @@ import type { RecommendationSettings } from "./bindings/RecommendationSettings";
 import type { RecommendationsView } from "./bindings/RecommendationsView";
 import type { VolumeTarget } from "./bindings/VolumeTarget";
 import type { VolumeTargetInput } from "./bindings/VolumeTargetInput";
+import type { ActivityLevel } from "./bindings/ActivityLevel";
+import type { FoodDay } from "./bindings/FoodDay";
+import type { FoodGoal } from "./bindings/FoodGoal";
+import type { FoodSetupInput } from "./bindings/FoodSetupInput";
+import type { FoodState } from "./bindings/FoodState";
+import type { FoodTarget } from "./bindings/FoodTarget";
+import type { FoodTargetPreview } from "./bindings/FoodTargetPreview";
+import type { IngredientReview } from "./bindings/IngredientReview";
+import type { IngredientReviewInput } from "./bindings/IngredientReviewInput";
+import type { MealOption } from "./bindings/MealOption";
+import type { MealWeekResult } from "./bindings/MealWeekResult";
+import type { NutritionWeek } from "./bindings/NutritionWeek";
+import type { PlanMealInput } from "./bindings/PlanMealInput";
+import type { PlannedMeal } from "./bindings/PlannedMeal";
+import type { RecipeCard } from "./bindings/RecipeCard";
+import type { RecipePreference } from "./bindings/RecipePreference";
+import type { RecipeView } from "./bindings/RecipeView";
+import type { ShoppingWeek } from "./bindings/ShoppingWeek";
 
 /** Minutes east of UTC of the user's zone (Rust converts workout instants to local days). */
 export const utcOffsetMin = () => -new Date().getTimezoneOffset();
@@ -146,6 +164,37 @@ export const api = {
   copyWeek: (date: string) => invoke<number>("copy_week", { date }),
   saveTheme: (theme: ThemeInput) => invoke<PlanTheme>("save_theme", { theme }),
   setThemeArchived: (id: number, archived: boolean) => invoke<PlanTheme>("set_theme_archived", { id, archived }),
+  // Food: its own database; every amount is calculated by the engine in Rust.
+  getFoodState: () => invoke<FoodState>("get_food_state"),
+  /** Copies the data of Food OS; the original is only read. */
+  adoptFoodData: () => invoke<FoodState>("adopt_food_data"),
+  previewFoodTarget: (goal: FoodGoal, activityLevel: ActivityLevel, energyKcal: number | null, proteinG: number | null) =>
+    invoke<FoodTargetPreview>("preview_food_target", { goal, activityLevel, energyKcal, proteinG }),
+  completeFoodSetup: (setup: FoodSetupInput) => invoke<FoodState>("complete_food_setup", { setup }),
+  saveFoodTarget: (energyKcal: number, proteinG: number) => invoke<FoodTarget>("save_food_target", { energyKcal, proteinG }),
+  listRecipes: () => invoke<RecipeCard[]>("list_recipes"),
+  getRecipe: (recipeId: string, servings: number | null) => invoke<RecipeView>("get_recipe", { recipeId, mealId: null, servings }),
+  /** The recipe of a planned meal, with its amounts. */
+  getMealRecipe: (mealId: number) => invoke<RecipeView>("get_recipe", { recipeId: null, mealId, servings: null }),
+  setRecipePreference: (recipeId: string, preference: RecipePreference | null) => invoke<null>("set_recipe_preference", { recipeId, preference }),
+  listIngredientReviews: () => invoke<IngredientReview[]>("list_ingredient_reviews"),
+  confirmIngredientReviews: (confirmed: IngredientReviewInput[]) => invoke<IngredientReview[]>("confirm_ingredient_reviews", { confirmed }),
+  getFoodDay: (date: string) => invoke<FoodDay>("get_food_day", { date }),
+  fillMealWeek: (date: string, today: string, replace: boolean) => invoke<MealWeekResult>("fill_meal_week", { date, today, replace }),
+  listMealOptions: (slot: number) => invoke<MealOption[]>("list_meal_options", { slot }),
+  planRecipe: (meal: PlanMealInput) => invoke<PlannedMeal>("plan_recipe", { meal }),
+  moveMeal: (id: number, date: string, startMin: number) => invoke<PlannedMeal>("move_meal", { id, date, startMin }),
+  updateMeal: (id: number, change: { servings?: number; skipped?: boolean }) =>
+    invoke<PlannedMeal>("update_meal", { id, servings: change.servings ?? null, skipped: change.skipped ?? null }),
+  removeMeal: (id: number) => invoke<null>("remove_meal", { id }),
+  logMeal: (id: number) => invoke<PlannedMeal>("log_meal", { id }),
+  undoMealLog: (id: number) => invoke<PlannedMeal>("undo_meal_log", { id }),
+  getShoppingList: (date: string) => invoke<ShoppingWeek>("get_shopping_list", { date }),
+  setShoppingItem: (id: number, change: { checked?: boolean; removed?: boolean }) =>
+    invoke<null>("set_shopping_item", { id, checked: change.checked ?? null, removed: change.removed ?? null }),
+  addShoppingItem: (date: string, name: string) => invoke<ShoppingWeek>("add_shopping_item", { date, name }),
+  getShoppingText: (date: string) => invoke<string>("get_shopping_text", { date }),
+  getNutritionWeek: (date: string) => invoke<NutritionWeek>("get_nutrition_week", { date }),
   getActiveWorkout: () => invoke<WorkoutView | null>("get_active_workout"),
   getWorkout: (id: number) => invoke<WorkoutView>("get_workout", { id }),
   startWorkout: (input: StartWorkout, today: string) => invoke<WorkoutView>("start_workout", { input, today }),

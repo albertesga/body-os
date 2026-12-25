@@ -1,15 +1,27 @@
 // Browser preview of the whole app with a simulated backend: `npm run preview:demo`.
-// Query: ?onboarding, ?empty, ?active (workout in progress).
+// Query: ?onboarding, ?empty, ?active (workout in progress), ?food=off (not set up) or
+// ?food=adopt (there is data of Food OS). The clock says 13:20.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "../src/app/App";
 import "../src/app/styles.css";
 import "../src/app/flow.css";
 import "../src/app/week.css";
+import "../src/app/food.css";
 import { installDemoBackend } from "./demoBackend";
 
 const q = new URLSearchParams(location.search);
-installDemoBackend({ onboarding: q.has("onboarding"), empty: q.has("empty"), activeWorkout: q.has("active") });
+installDemoBackend({ onboarding: q.has("onboarding"), empty: q.has("empty"), activeWorkout: q.has("active"), food: (q.get("food") as "off" | "adopt" | null) ?? undefined });
+// The day of the demo is fixed: its hour too, to show what comes next.
+const RealDate = Date;
+const ahead = new RealDate(2026, 11, 10, 13, 20).getTime() - RealDate.now();
+class DemoDate extends RealDate {
+  constructor(...a: unknown[]) {
+    super(...((a.length > 0 ? a : [DemoDate.now()]) as [number]));
+  }
+  static override now = () => RealDate.now() + ahead;
+}
+globalThis.Date = DemoDate as DateConstructor;
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App today="2026-12-10" />

@@ -67,7 +67,7 @@ function TextField(props: {
   );
 }
 
-function Chip(props: { pressed: boolean; onClick: () => void; children: ReactNode; hint?: string; label?: string }) {
+export function Chip(props: { pressed: boolean; onClick: () => void; children: ReactNode; hint?: string; label?: string }) {
   return (
     <button
       type="button"
@@ -93,7 +93,7 @@ function Pick(props: { pressed: boolean; onClick: () => void; label: string; art
   );
 }
 
-function Group(props: { legend: string; error?: string; children: ReactNode; optional?: boolean; picks?: boolean }) {
+export function Group(props: { legend: string; error?: string; children: ReactNode; optional?: boolean; picks?: boolean }) {
   const id = useId();
   return (
     <fieldset className="group" aria-describedby={props.error ? id : undefined}>

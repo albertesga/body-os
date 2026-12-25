@@ -5,6 +5,7 @@ import { api, errorMessage, isAppError } from "../../ipc/api";
 import type { AppError } from "../../ipc/bindings/AppError";
 import type { IslandInput } from "../../ipc/bindings/IslandInput";
 import type { PlanIsland } from "../../ipc/bindings/PlanIsland";
+import type { PlannedMeal } from "../../ipc/bindings/PlannedMeal";
 import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
 import type { UnplacedSession } from "../../ipc/bindings/UnplacedSession";
 import type { WeekPlan } from "../../ipc/bindings/WeekPlan";
@@ -13,9 +14,13 @@ import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { addDays, weekStart, weekTitle } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
 import { sessionName } from "../../shared/labels";
+import type { CookTarget } from "../food/CookLayer";
+import { dishInText, filledText } from "../food/labels";
+import { MealOptionsLayer } from "../food/MealOptionsLayer";
 import { IslandPanel, sameSlot, type Slot } from "./IslandPanel";
 import { ProposalPanel } from "./ProposalPanel";
 import { clamp, DAY_END, firstMinute, MAX_DURATION, MIN_DURATION, slotAt, snap, STEP } from "./layout";
+import { MealPanel } from "./MealPanel";
 import { COLOR_IDS } from "./palette";
 import { ThemeForm } from "./ThemeForm";
 import { WeekGrid, type GridBlock } from "./WeekGrid";
@@ -29,6 +34,7 @@ const TOAST_MS = 8000;
 type Panel =
   | { kind: "island"; id: number }
   | { kind: "draft"; key: number; island: IslandInput; session?: UnplacedSession }
+  | { kind: "meal"; id: number }
   | { kind: "theme"; id: number | null };
 type Preview = Slot & { block: string };
 type Toast = { text: string; undo?: () => void };
@@ -36,6 +42,7 @@ type Toast = { text: string; undo?: () => void };
 const toError = (e: unknown): AppError => (isAppError(e) ? e : { kind: "internal", field: null, message: errorMessage(e) });
 const islandName = (i: PlanIsland) => (i.session ? sessionName(i.title) : i.title);
 const blockId = (id: number) => `island-${id}`;
+const mealBlock = (id: number) => `meal-${id}`;
 const toInput = (i: PlanIsland): IslandInput => ({
   id: i.id,
   date: i.date,
@@ -49,13 +56,13 @@ const toInput = (i: PlanIsland): IslandInput => ({
 });
 const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
-export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; now?: () => Date }) {
+export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onCook: (t: CookTarget) => void; now?: () => Date }) {
   const { today } = props;
   const [clock] = useState(() => props.now ?? (() => new Date()));
   const [monday, setMonday] = useState(weekStart(today));
   const [data, setData] = useState<WeekPlan>();
-  /** Changes on their way to Rust, shown at once. */
-  const [local, setLocal] = useState<Record<number, Slot>>({});
+  /** Changes on their way to Rust, shown at once, by block. */
+  const [local, setLocal] = useState<Record<string, Slot>>({});
   const [nowMin, setNowMin] = useState(() => minuteOf(clock()));
   const [panel, setPanel] = useState<Panel | null>(null);
   /** Hour typed in the open panel and not saved. */
@@ -71,6 +78,11 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   /** Times each island was moved on the grid: its open panel takes the hour again. */
   const [moves, setMoves] = useState<Record<number, number>>({});
   const [lastTheme, setLastTheme] = useState<number>();
+  /** Meal whose recipe is being changed. */
+  const [changing, setChanging] = useState<PlannedMeal>();
+  /** Last failure of a button of the meal panel. */
+  const [mealError, setMealError] = useState<string>();
+  const [mealBusy, setMealBusy] = useState(false);
   const area = useRef<HTMLDivElement>(null);
   const shown = useRef(monday);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -147,6 +159,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const close = () => {
     setPanel(null);
     setPreview(null);
+    setMealError(undefined);
   };
   const openIsland = (id: number) => {
     setProposal(null);
@@ -186,7 +199,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const moveTo = (i: PlanIsland, s: Slot) => {
     countMove(i.id);
     setPreview((p) => (p?.block === blockId(i.id) ? null : p));
-    setLocal((l) => ({ ...l, [i.id]: s }));
+    setLocal((l) => ({ ...l, [blockId(i.id)]: s }));
     // Moving a block reorders the page, and the browser drops the focus of what it moves.
     setFocus({ id: blockId(i.id) });
     void save({ ...toInput(i), ...s }, false, true).then((e) => e && setError(e.message));
@@ -209,13 +222,77 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       setToast(undone);
     });
 
+  const openMeal = (id: number) => {
+    setProposal(null);
+    if (panel?.kind === "meal" && panel.id === id) return;
+    setPreview(null);
+    setMealError(undefined);
+    setPanel({ kind: "meal", id });
+  };
+  /** Another day or hour for a meal: its recipe and its servings stay. */
+  const moveMeal = async (m: PlannedMeal, s: Slot): Promise<AppError | undefined> => {
+    setError(undefined);
+    setPreview((p) => (p?.block === mealBlock(m.id) ? null : p));
+    setLocal((l) => ({ ...l, [mealBlock(m.id)]: s }));
+    setFocus({ id: mealBlock(m.id) });
+    try {
+      await change(() => api.moveMeal(m.id, s.date, s.start_min));
+      return undefined;
+    } catch (e) {
+      return toError(e);
+    }
+  };
+  /** A button of the meal panel: its error stays beside it. */
+  const onMeal = async (job: () => Promise<unknown>) => {
+    setMealBusy(true);
+    setMealError(undefined);
+    try {
+      await change(job);
+    } catch (e) {
+      setMealError(errorMessage(e));
+    }
+    setMealBusy(false);
+  };
+  const removeMeal = (m: PlannedMeal, confirmed = false): void => {
+    setQuestion(null);
+    const { recipe_id } = m;
+    // A dish of Food OS that is not in the recipes cannot be put back.
+    if (recipe_id === null && !confirmed) return setQuestion({ message: `«${m.name}» no está entre las recetas: si la quitas, no se puede deshacer.`, confirm: () => removeMeal(m, true) });
+    void once(`remove-meal-${m.id}`, async () => {
+      setError(undefined);
+      await change(() => api.removeMeal(m.id));
+      if (panel?.kind === "meal" && panel.id === m.id) close();
+      const undone: Toast = {
+        text: `«${m.name}» quitada`,
+        undo:
+          recipe_id === null
+            ? undefined
+            : () =>
+                void change(() => api.planRecipe({ date: m.date, slot: m.slot, recipe_id, servings: m.servings, start_min: m.start_min, replace_id: null })).catch((e) => {
+                  setError(errorMessage(e));
+                  setToast(undone);
+                }),
+      };
+      setToast(undone);
+    });
+  };
+  const fillMeals = (replace: boolean) =>
+    once("fill-meals", async () => {
+      setError(undefined);
+      setQuestion(null);
+      const r = await change(() => api.fillMealWeek(monday, today, replace));
+      setToast({ text: filledText(r) });
+    });
+
   const plan = data?.week_start === monday ? data : undefined;
-  const islands = (plan?.islands ?? []).map((i) => ({ ...i, ...local[i.id] }));
-  /** Where the grid draws an island: also while it is dragged or edited in the panel. */
-  const slotOf = (i: PlanIsland): Slot => {
-    const { date, start_min, duration_min } = [carrying, preview].find((p) => p?.block === blockId(i.id)) ?? i;
+  const islands = (plan?.islands ?? []).map((i) => ({ ...i, ...local[blockId(i.id)] }));
+  const meals = (plan?.meals ?? []).map((m) => ({ ...m, ...local[mealBlock(m.id)] }));
+  /** Where the grid draws a block: also while it is dragged or edited in the panel. */
+  const drawn = (block: string, saved: Slot): Slot => {
+    const { date, start_min, duration_min } = [carrying, preview].find((p) => p?.block === block) ?? saved;
     return { date, start_min, duration_min };
   };
+  const slotOf = (i: PlanIsland) => drawn(blockId(i.id), i);
   const themes = plan?.themes ?? [];
   const themeOf = (id: number) => themes.find((t) => t.id === id);
   const active = themes.filter((t) => !t.archived);
@@ -311,7 +388,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   };
 
   // A drag never goes above the first hour shown, so the grid does not move under it.
-  const from = firstMinute([...islands, ...[carrying, preview].filter((p) => p !== null), ...(panel?.kind === "draft" ? [panel.island] : [])]);
+  const from = firstMinute([...islands, ...meals, ...[carrying, preview].filter((p) => p !== null), ...(panel?.kind === "draft" ? [panel.island] : [])]);
 
   /** Follows the pointer from the press to the release; `at` turns a point into a slot. */
   const drag = (e: PointerEvent, block: string, at: (x: number, y: number) => Slot | null, drop: (s: Slot) => void) => {
@@ -350,11 +427,13 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     stopDrag.current = stop;
   };
   const point = (x: number, y: number) => (area.current ? slotAt(x, y, area.current.getBoundingClientRect(), from) : null);
-  const dragIsland = (e: PointerEvent, b: GridBlock, kind: "move" | "resize") => {
+  const dragBlock = (e: PointerEvent, b: GridBlock, kind: "move" | "resize") => {
     const i = islands.find((x) => blockId(x.id) === b.id);
+    const m = meals.find((x) => mealBlock(x.id) === b.id);
+    const saved = i ?? m;
     const grab = point(e.clientX, e.clientY);
-    if (!i || !grab) return;
-    const slot = slotOf(i);
+    if (!saved || !grab) return;
+    const slot = drawn(b.id, saved);
     drag(
       e,
       b.id,
@@ -365,7 +444,9 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
         return { ...slot, date: addDays(monday, p.day), start_min: clamp(snap(p.min - (grab.min - slot.start_min)), from, DAY_END - slot.duration_min) };
       },
       (s) => {
-        if (!sameSlot(s, slot)) moveTo(i, s);
+        if (sameSlot(s, slot)) return;
+        if (i) moveTo(i, s);
+        else if (m) void moveMeal(m, s).then((err) => err && setError(err.message));
       },
     );
   };
@@ -387,30 +468,38 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
 
   const onKey = (e: KeyboardEvent, b: GridBlock) => {
     const i = islands.find((x) => blockId(x.id) === b.id);
-    if (!i || e.metaKey || e.ctrlKey || e.altKey) return;
+    const m = meals.find((x) => mealBlock(x.id) === b.id);
+    const saved = i ?? m;
+    if (!saved || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      openIsland(i.id);
+      if (i) openIsland(i.id);
+      else openMeal(saved.id);
       return;
     }
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
-      void remove(i);
+      if (i) void remove(i);
+      else if (m) removeMeal(m);
       return;
     }
     const [days, minutes] = ({ ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] } as Record<string, [number, number]>)[e.key] ?? [0, 0];
     if (!days && !minutes) return;
     e.preventDefault();
     if (!b.movable) return;
-    const was = slotOf(i);
+    const was = drawn(b.id, saved);
     const slot = { ...was };
+    // A meal always takes the same time.
+    if (e.shiftKey && minutes && m) return;
     if (e.shiftKey && minutes) slot.duration_min = clamp(was.duration_min + minutes, MIN_DURATION, Math.min(MAX_DURATION, DAY_END - was.start_min));
     else {
       const to = addDays(was.date, days);
       if (to >= monday && to < addDays(monday, 7)) slot.date = to;
       slot.start_min = clamp(was.start_min + minutes, 0, DAY_END - was.duration_min);
     }
-    if (!sameSlot(slot, was)) moveTo(i, slot);
+    if (sameSlot(slot, was)) return;
+    if (i) moveTo(i, slot);
+    else if (m) void moveMeal(m, slot).then((err) => err && setError(err.message));
   };
 
   const blocks: GridBlock[] = islands.map((i) => {
@@ -426,6 +515,18 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       movable: i.session?.movable ?? true,
     };
   });
+  const foodColor = themes.find((t) => t.key === "food")?.color;
+  for (const m of meals)
+    blocks.push({
+      id: mealBlock(m.id),
+      ...drawn(mealBlock(m.id), m),
+      title: m.name,
+      color: foodColor,
+      kind: "meal",
+      state: m.status === "completed" ? "done" : m.status === "skipped" ? "skipped" : undefined,
+      selected: panel?.kind === "meal" && panel.id === m.id,
+      movable: m.status === "planned",
+    });
   if (panel?.kind === "draft") {
     const at = preview?.block === "draft" ? preview : panel.island;
     blocks.push({
@@ -447,6 +548,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     blocks.push({ id: `proposal-${p.calendar_entry_id}`, date: p.date, start_min: p.start_min, duration_min: p.duration_min, title: sessionName(p.title), color: bodyColor, kind: "proposal", movable: false });
 
   const open = panel?.kind === "island" ? islands.find((i) => i.id === panel.id) : undefined;
+  const openedMeal = panel?.kind === "meal" ? meals.find((m) => m.id === panel.id) : undefined;
   const edited = panel?.kind === "theme" ? themeOf(panel.id ?? -1) : undefined;
   const freeColor = COLOR_IDS.find((c) => !themes.some((t) => t.color === c)) ?? "ink";
 
@@ -517,12 +619,14 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
             if (dragged.current) return;
             const i = islands.find((x) => blockId(x.id) === b.id);
             if (i) openIsland(i.id);
+            const m = meals.find((x) => mealBlock(x.id) === b.id);
+            if (m) openMeal(m.id);
           }}
           onEmpty={(day, min) => {
             if (dragged.current || !plan) return;
             draft({ date: addDays(monday, day), start_min: clamp(Math.floor(min / 30) * 30, 0, DAY_END - NEW_DURATION), duration_min: NEW_DURATION });
           }}
-          onDragStart={dragIsland}
+          onDragStart={dragBlock}
           onKey={onKey}
         />
         <aside className="wk-side" aria-label="Detalle de la semana">
@@ -558,6 +662,26 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               onStart={open.session?.kind === "strength" && open.session.status === "pending" && open.session.movable ? () => void start(open.session?.calendar_entry_id ?? 0) : undefined}
               onStatus={open.session ? (to) => void setStatus(open.session?.calendar_entry_id ?? 0, to) : undefined}
             />
+          ) : openedMeal ? (
+            <MealPanel
+              // Another hour, wherever it was changed, starts the form again.
+              key={`${openedMeal.id}-${openedMeal.date}-${openedMeal.start_min}`}
+              meal={openedMeal}
+              busy={mealBusy}
+              error={mealError}
+              onSlot={(s) => setPreview({ block: mealBlock(openedMeal.id), ...s })}
+              onMove={(s) => void moveMeal(openedMeal, s).then((e) => e && setMealError(e.message))}
+              onServings={(servings) => void onMeal(() => api.updateMeal(openedMeal.id, { servings }))}
+              onCook={() => props.onCook({ kind: "meal", id: openedMeal.id, name: openedMeal.name, eaten: openedMeal.status === "completed" })}
+              onChange={() => setChanging(openedMeal)}
+              onEat={(eaten) => void onMeal(() => (eaten ? api.logMeal(openedMeal.id) : api.undoMealLog(openedMeal.id)))}
+              onSkip={(skipped) => void onMeal(() => api.updateMeal(openedMeal.id, { skipped }))}
+              onRemove={() => removeMeal(openedMeal)}
+              onClose={() => {
+                close();
+                setFocus({ id: mealBlock(openedMeal.id) });
+              }}
+            />
           ) : panel?.kind === "theme" ? (
             <ThemeForm
               key={panel.id ?? "new"}
@@ -574,10 +698,27 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               onDragStart={dragSession}
               onEditTheme={(t) => setPanel({ kind: "theme", id: t?.id ?? null })}
               onRestoreTheme={(t) => void archive(t, false)}
+              canFill={addDays(monday, 6) >= today}
+              onFillMeals={() => void fillMeals(false)}
+              onOtherMeals={() =>
+                setQuestion({ message: "Cambiaré las comidas pendientes que propuso la app. Las que elegiste tú y las ya comidas se quedan.", confirm: () => void fillMeals(true) })
+              }
             />
           )}
         </aside>
       </div>
+      {changing && (
+        <MealOptionsLayer
+          meal={changing}
+          onClose={() => setChanging(undefined)}
+          onChanged={(m) => {
+            setChanging(undefined);
+            setToast({ text: `Ahora toca ${dishInText(m.name)}` });
+            // The meal can come back with another id.
+            void load().then(() => setPanel({ kind: "meal", id: m.id }));
+          }}
+        />
+      )}
       <div className="wk-toast" role="status">
         {toast && (
           <p>

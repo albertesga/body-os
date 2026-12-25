@@ -308,6 +308,14 @@ pub fn overlaps(a_start: u32, a_end: u32, b_start: u32, b_end: u32) -> bool {
     a_start < b_end && b_start < a_end
 }
 
+/// Time taken by something that is not an island, such as a planned meal.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BusyTime {
+    pub date: String,
+    pub start_min: u32,
+    pub end_min: u32,
+}
+
 /// Everything the proposal looks at.
 pub struct ProposalContext<'a> {
     pub week_start: CivilDate,
@@ -315,6 +323,7 @@ pub struct ProposalContext<'a> {
     pub today: CivilDate,
     pub now_min: u32,
     pub islands: &'a [PlanIsland],
+    pub busy: &'a [BusyTime],
     /// Calendar entries of the week, with or without an island.
     pub entries: &'a [CalendarEntry],
     pub max_entries_per_day: u32,
@@ -336,6 +345,11 @@ pub fn propose_week(ctx: &ProposalContext<'_>, sessions: &[UnplacedSession]) -> 
     for i in ctx.islands {
         if let Some(d) = day_index(&i.date) {
             busy[d].push((i.start_min, i.end_min()));
+        }
+    }
+    for b in ctx.busy {
+        if let Some(d) = day_index(&b.date) {
+            busy[d].push((b.start_min, b.end_min));
         }
     }
     let mut kinds: [Vec<(u32, EntryKind)>; 7] = Default::default();
@@ -573,6 +587,7 @@ mod tests {
                 today: d(today),
                 now_min,
                 islands,
+                busy: &[],
                 entries,
                 max_entries_per_day: 10,
             },
@@ -776,12 +791,46 @@ mod tests {
                 today: d(MONDAY),
                 now_min: 0,
                 islands: &busy,
+                busy: &[],
                 entries: &e,
                 max_entries_per_day: 10,
             },
             &[fixed.clone()],
         );
         assert_eq!((p.placed.len(), p.no_room), (0, vec![fixed]));
+    }
+
+    /// Time taken by another module (a meal) is as good as an island.
+    #[test]
+    fn proposal_goes_around_the_time_of_other_modules() {
+        let e = [entry(1, MONDAY, EntryKind::Strength)];
+        let at = |date: &str, start_min, end_min| BusyTime {
+            date: date.into(),
+            start_min,
+            end_min,
+        };
+        let start = |busy: &[BusyTime]| {
+            let p = propose_week(
+                &ProposalContext {
+                    week_start: d(MONDAY),
+                    today: d(MONDAY),
+                    now_min: 0,
+                    islands: &[],
+                    busy,
+                    entries: &e,
+                    max_entries_per_day: 10,
+                },
+                &[session(&e[0])],
+            );
+            (p.placed[0].date.to_string(), p.placed[0].start_min)
+        };
+        let free = start(&[]);
+        let same_day = start(&[at(MONDAY, free.1 + 15, free.1 + 45)]);
+        assert_eq!(same_day.0, free.0);
+        assert_ne!(same_day.1, free.1);
+        // Another day or another week does not matter.
+        assert_eq!(start(&[at("2026-12-08", free.1, free.1 + 30)]), free);
+        assert_eq!(start(&[at("2026-12-21", free.1, free.1 + 30)]), free);
     }
 
     #[test]
@@ -799,6 +848,7 @@ mod tests {
                 today: d("2026-12-12"),
                 now_min: 0,
                 islands: &busy,
+                busy: &[],
                 entries: &e,
                 max_entries_per_day: 1,
             },

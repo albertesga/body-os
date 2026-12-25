@@ -7,6 +7,7 @@ import type { EntryAction } from "../../ipc/bindings/EntryAction";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { RoutineItem } from "../../ipc/bindings/RoutineItem";
 import type { RoutineView } from "../../ipc/bindings/RoutineView";
+import { capitalize } from "../../shared/capitalize";
 import { addDays, addMonths, dayLabel, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
 import { sessionInText, sessionName } from "../../shared/labels";
 import { RoutineBuilder } from "../plan/RoutineBuilder";
@@ -324,8 +325,6 @@ export function CalendarScreen(props: {
     </section>
   );
 }
-
-const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 /** The exercises of one session: changed for its day only, or in the routine for good. */
 function ChangeDay(props: { entry: CalendarEntry; routine?: RoutineView; items?: RoutineItem[]; exercises: Exercise[]; onClose: () => void; onSaved: () => void }) {

@@ -5,6 +5,7 @@ import type { UnplacedSession } from "../../ipc/bindings/UnplacedSession";
 import type { WeekPlan } from "../../ipc/bindings/WeekPlan";
 import { dayLabel, durationText } from "../../shared/dates";
 import { Fold } from "../../shared/Fold";
+import { isFirstClick } from "../../shared/firstClick";
 import { sessionName } from "../../shared/labels";
 import { colorVars } from "./palette";
 
@@ -14,6 +15,10 @@ export function WeekSummary(props: {
   onDragStart: (e: PointerEvent, s: UnplacedSession) => void;
   onEditTheme: (t: PlanTheme | null) => void;
   onRestoreTheme: (t: PlanTheme) => void;
+  /** Part of this week is still to come. */
+  canFill: boolean;
+  onFillMeals: () => void;
+  onOtherMeals: () => void;
 }) {
   const { themes, unplaced, minutes } = props.plan;
   const body = themes.find((t) => t.key === "body");
@@ -44,6 +49,7 @@ export function WeekSummary(props: {
           <p className="muted">Pulsa un hueco de la semana para añadir una isla.</p>
         )}
       </section>
+      <Meals plan={props.plan} canFill={props.canFill} onFill={props.onFillMeals} onOther={props.onOtherMeals} />
       <section aria-labelledby="wk-time">
         <h2 id="wk-time">Tiempo de la semana</h2>
         <ul className="wk-time">
@@ -86,5 +92,48 @@ export function WeekSummary(props: {
         )}
       </section>
     </>
+  );
+}
+
+/** Nothing while the food module is not set up. */
+function Meals(props: { plan: WeekPlan; canFill: boolean; onFill: () => void; onOther: () => void }) {
+  const { meals, meals_status } = props.plan;
+  if (meals_status === "off") return null;
+  const eaten = meals.filter((m) => m.status === "completed").length;
+  const wrong = meals.filter((m) => m.status === "planned" && m.blocked_foods.length > 0).length;
+  return (
+    <section aria-labelledby="wk-meals">
+      <h2 id="wk-meals">Comidas</h2>
+      {meals_status === "failed" ? (
+        <p className="banner banner-warn" role="alert">
+          No se han podido leer tus comidas. El resto de la semana está bien.
+        </p>
+      ) : (
+        <>
+          <p className="muted">
+            {meals.length === 0
+              ? "Esta semana no tiene comidas."
+              : `${meals.length} ${meals.length === 1 ? "planificada" : "planificadas"}${eaten > 0 ? `, ${eaten} ya ${eaten === 1 ? "comida" : "comidas"}` : ""}.`}
+          </p>
+          {wrong > 0 && (
+            <p className="banner banner-warn" role="note">
+              {wrong === 1 ? "Una comida lleva algo que no comes" : `${wrong} comidas llevan algo que no comes`}. Ábrela y cámbiala.
+            </p>
+          )}
+          {props.canFill && (
+            <div className="wk-fill">
+              <button type="button" className={`btn ${meals.length === 0 ? "btn-primary" : "btn-ghost"}`} onClick={(e) => isFirstClick(e) && props.onFill()}>
+                {meals.length === 0 ? "Crear mis comidas" : "Rellenar huecos"}
+              </button>
+              {meals.some((m) => m.generated && m.status === "planned") && (
+                <button type="button" className="btn btn-ghost" onClick={props.onOther}>
+                  Otra propuesta
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
+    </section>
   );
 }
