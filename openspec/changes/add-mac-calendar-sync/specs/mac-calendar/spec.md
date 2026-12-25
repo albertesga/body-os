@@ -43,7 +43,8 @@ crear, cambiar ni borrar eventos de otros calendarios ni los que no creó.
 
 ### Requirement: Traer los cambios de fuera
 Mover o alargar un evento publicado SHALL mover o alargar lo que representa, con las reglas de su módulo. Si una regla lo impide,
-el evento SHALL volver a su hora y la app MUST decirlo. Si cambió en los dos lados, MUST mandar Plan OS y decirlo.
+el evento SHALL volver a su hora y la app MUST decirlo. Si cambió en los dos lados, MUST mandar Plan OS y decirlo,
+también si allí se borró. Cambiar la zona horaria del Mac MUST NOT mover el plan.
 
 #### Scenario: Mover desde el móvil
 - **WHEN** el evento de "Sesión A" pasa en Google del miércoles a las 18:00 al jueves a las 19:00
@@ -56,6 +57,14 @@ el evento SHALL volver a su hora y la app MUST decirlo. Si cambió en los dos la
 #### Scenario: Cambio en los dos lados
 - **WHEN** una isla se movió a las 17:00 en Plan OS y a las 20:00 en Google desde la última sincronización
 - **THEN** queda a las 17:00 en los dos y la app lo dice
+
+#### Scenario: Viaje
+- **WHEN** el Mac pasa de Madrid a Nueva York con una isla a las 10:00
+- **THEN** la isla sigue a las 10:00 y su evento se reescribe a las 10:00 de Nueva York
+
+#### Scenario: Movida aquí y borrada allí
+- **WHEN** una isla se movió en Plan OS y su evento se borró en Google desde la última sincronización
+- **THEN** la isla sigue donde está y su evento se crea de nuevo
 
 ### Requirement: Borrar desde fuera
 Borrar un evento publicado SHALL quitar su isla con opción de deshacer, devolver el entreno a "Por colocar" o dejar el estudio sin hora.
@@ -72,6 +81,10 @@ app MUST NOT quitar nada de la Semana. SHALL pausar la sincronización y pregunt
 #### Scenario: Cuenta desconectada
 - **WHEN** se quita la cuenta de Google del Mac
 - **THEN** la Semana conserva todo y la tarjeta dice que la sincronización está en pausa
+
+#### Scenario: Otro calendario
+- **WHEN** falta el calendario propio y elige otro vacío
+- **THEN** la Semana conserva todo y se publica en el nuevo
 
 ### Requirement: Cuándo se sincroniza
 Mientras su ventana se ve, la app SHALL sincronizar al abrirse, al cambiar algo del plan, cuando macOS avise de cambios y al pulsar "Sincronizar ahora", sin

@@ -192,7 +192,8 @@ pub fn get_imported_comparison(
     Ok(svc::get_comparison(state.db()?, metric)?)
 }
 
-#[tauri::command]
+// Outside the main thread: it asks the calendar for its permission.
+#[tauri::command(async)]
 pub fn list_integrations(state: State<'_, AppState>) -> Result<Vec<IntegrationInfo>, AppError> {
     let mut all = svc::list_integrations(state.db()?, &state.imports.last_errors())?;
     all.insert(0, state.calendar_integration()?);

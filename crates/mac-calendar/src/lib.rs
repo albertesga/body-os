@@ -6,6 +6,8 @@ use body_os_domain::civil_date::CivilDate;
 
 #[cfg(target_os = "macos")]
 mod eventkit;
+#[cfg(any(target_os = "macos", test))]
+mod queue;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Access {
@@ -55,15 +57,16 @@ pub trait CalendarStore: Send + Sync {
     /// Asks the user, if they were not asked before, and waits for the answer.
     fn request_access(&self) -> Result<Access>;
     fn calendars(&self) -> Result<Vec<CalendarInfo>>;
-    /// Events of those calendars that touch `from <= day < to`, by start.
+    /// Events of those calendars that touch `from <= day < to`, by start. Fails with `NoCalendar`
+    /// if none of them is there.
     fn events(
         &self,
         calendar_ids: &[String],
         from: CivilDate,
         to: CivilDate,
     ) -> Result<Vec<CalendarEvent>>;
-    /// The events of a calendar with those ids, wherever they are now.
-    fn find(&self, calendar_id: &str, event_ids: &[String]) -> Result<Vec<CalendarEvent>>;
+    /// The events of a calendar with any of those ids, wherever they are now.
+    fn find(&self, calendar_id: &str, ids: &[EventIds]) -> Result<Vec<CalendarEvent>>;
     fn create(&self, calendar_id: &str, title: &str, slot: &Slot) -> Result<EventIds>;
     /// Fails with `NoEvent` if the event is not in that calendar.
     fn update(
@@ -75,6 +78,8 @@ pub trait CalendarStore: Send + Sync {
     ) -> Result<EventIds>;
     /// Same check as `update`.
     fn delete(&self, calendar_id: &str, event_id: &str) -> Result<()>;
+    /// Time zone the times are read and written in.
+    fn zone(&self) -> Result<String>;
     /// Whether the system said that something changed since the last time this was asked.
     fn take_changed(&self) -> bool;
     /// Asks the system to bring what is new from its accounts. It decides when.
@@ -106,7 +111,7 @@ impl CalendarStore for NoCalendar {
     fn events(&self, _: &[String], _: CivilDate, _: CivilDate) -> Result<Vec<CalendarEvent>> {
         Err(CalendarError::Unsupported)
     }
-    fn find(&self, _: &str, _: &[String]) -> Result<Vec<CalendarEvent>> {
+    fn find(&self, _: &str, _: &[EventIds]) -> Result<Vec<CalendarEvent>> {
         Err(CalendarError::Unsupported)
     }
     fn create(&self, _: &str, _: &str, _: &Slot) -> Result<EventIds> {
@@ -116,6 +121,9 @@ impl CalendarStore for NoCalendar {
         Err(CalendarError::Unsupported)
     }
     fn delete(&self, _: &str, _: &str) -> Result<()> {
+        Err(CalendarError::Unsupported)
+    }
+    fn zone(&self) -> Result<String> {
         Err(CalendarError::Unsupported)
     }
     fn take_changed(&self) -> bool {

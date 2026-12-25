@@ -24,6 +24,9 @@ struct Fake {
     writes: u32,
     changed: bool,
     broken: bool,
+    /// The events with this title cannot be written.
+    refused: Option<String>,
+    zone: &'static str,
 }
 
 type Shared = Arc<Mutex<Fake>>;
@@ -81,15 +84,24 @@ impl CalendarStore for FakeStore {
             .filter(|e| ids.contains(&e.calendar_id) && e.start < end && e.end > start)
             .collect())
     }
-    fn find(&self, calendar: &str, ids: &[String]) -> Result<Vec<CalendarEvent>, CalendarError> {
+    fn find(&self, calendar: &str, ids: &[EventIds]) -> Result<Vec<CalendarEvent>, CalendarError> {
         let all = self.fake().events.clone();
         Ok(all
             .into_iter()
-            .filter(|e| e.calendar_id == calendar && ids.contains(&e.event_id))
+            .filter(|e| {
+                let same = |i: &EventIds| {
+                    i.event_id == e.event_id
+                        || (i.external_id.is_some() && i.external_id == e.external_id)
+                };
+                e.calendar_id == calendar && ids.iter().any(same)
+            })
             .collect())
     }
     fn create(&self, calendar: &str, title: &str, slot: &Slot) -> Result<EventIds, CalendarError> {
         self.write(|f| {
+            if f.refused.as_deref() == Some(title) {
+                return Err(CalendarError::System(1));
+            }
             f.next += 1;
             let ids = EventIds {
                 event_id: format!("e{}", f.next),
@@ -144,6 +156,9 @@ impl CalendarStore for FakeStore {
             })
         })
         .map(|_| ())
+    }
+    fn zone(&self) -> Result<String, CalendarError> {
+        Ok(self.fake().zone.into())
     }
     fn take_changed(&self) -> bool {
         std::mem::take(&mut self.fake().changed)
@@ -703,4 +718,132 @@ fn a_meal_moves_but_keeps_its_length_and_its_place() {
     s.move_meal(m.id, TUESDAY, 1260).unwrap();
     sync();
     assert_eq!(fake.lock().unwrap().events.len(), 1);
+}
+
+#[test]
+fn a_calendar_chosen_again_never_takes_anything_off() {
+    // The old one is gone and the user picks another, as the card says.
+    let (s, fake) = setup();
+    put(&s, "Leer", slot(MONDAY, 600, 60));
+    place_session(&s);
+    sync(&s);
+    {
+        let mut f = fake.lock().unwrap();
+        f.calendars.remove(0);
+        f.events.clear();
+    }
+    assert_eq!(sync(&s).paused, Some(CalendarPause::CalendarMissing));
+    let other = CalendarSyncInput {
+        read_ids: vec![],
+        target_id: Some(WORK.into()),
+        ..settings()
+    };
+    s.save_calendar_settings(other, "t").unwrap();
+    let r = sync(&s);
+    assert_eq!((r.paused, r.notices.len(), islands(&s).len()), (None, 0, 2));
+    assert_eq!(fake.lock().unwrap().events.len(), 2);
+
+    // Disconnected, its events deleted by hand, and connected again.
+    s.disconnect_calendar(false, "t").unwrap();
+    fake.lock().unwrap().events.clear();
+    s.connect_calendar("t").unwrap();
+    sync(&s);
+    assert_eq!(islands(&s).len(), 2);
+    assert_eq!(fake.lock().unwrap().events.len(), 2);
+    // From here on a deletion is a deletion.
+    delete_event(&fake, "Leer");
+    assert_eq!(sync(&s).notices[0].kind, SyncNoticeKind::Removed);
+}
+
+#[test]
+fn a_calendar_that_comes_back_empty_is_filled_again() {
+    let (s, fake) = setup();
+    put(&s, "Leer", slot(MONDAY, 600, 60));
+    sync(&s);
+    let own = fake.lock().unwrap().calendars.remove(0);
+    fake.lock().unwrap().events.clear();
+    sync(&s);
+    fake.lock().unwrap().calendars.insert(0, own);
+    assert_eq!(sync(&s).paused, None);
+    assert_eq!(islands(&s).len(), 1);
+}
+
+#[test]
+fn another_time_zone_moves_no_plan() {
+    let (s, fake) = setup();
+    let i = put(&s, "Leer", slot(MONDAY, 600, 60));
+    sync(&s);
+    fake.lock().unwrap().zone = "America/New_York";
+    move_event(&fake, "Leer", &slot(MONDAY, 240, 60));
+    let r = sync(&s);
+    assert_eq!((r.changed, r.notices.len()), (false, 0));
+    assert_eq!(islands(&s)[0].start_min, i.start_min);
+    assert_eq!(event(&fake, "Leer").slot(), Some(slot(MONDAY, 600, 60)));
+    // And it goes on as always.
+    move_event(&fake, "Leer", &slot(MONDAY, 660, 60));
+    sync(&s);
+    assert_eq!(islands(&s)[0].start_min, 660);
+}
+
+#[test]
+fn one_that_fails_does_not_hold_the_rest() {
+    let (s, fake) = setup();
+    fake.lock().unwrap().refused = Some("Leer".into());
+    put(&s, "Leer", slot(MONDAY, 600, 60));
+    put(&s, "Pintar", slot(MONDAY, 720, 60));
+    assert!(sync(&s).error.is_some());
+    assert_eq!(event(&fake, "Pintar").slot(), Some(slot(MONDAY, 720, 60)));
+}
+
+#[test]
+fn an_event_alike_written_by_hand_is_never_taken() {
+    let (s, fake) = setup();
+    let i = put(&s, "Leer", slot(MONDAY, 600, 60));
+    sync(&s);
+    delete_event(&fake, "Leer");
+    by_hand(&fake, OWN, "Leer", &slot(MONDAY, 600, 60));
+    sync(&s);
+    assert_eq!(islands(&s).len(), 1);
+    s.delete_island(i.id).unwrap();
+    sync(&s);
+    assert_eq!(event(&fake, "Leer").event_id, "hand-Leer");
+}
+
+#[test]
+fn disconnecting_removes_events_with_new_ids_and_says_when_it_cannot() {
+    let (s, fake) = setup();
+    put(&s, "Leer", slot(MONDAY, 600, 60));
+    sync(&s);
+    fake.lock().unwrap().events[0].event_id = "new".into();
+    assert!(!s.disconnect_calendar(true, "t").unwrap().connected);
+    assert!(fake.lock().unwrap().events.is_empty());
+}
+
+#[test]
+fn study_proposals_avoid_the_events_of_others() {
+    let (s, fake) = connected(crate::learn::testing::ready());
+    s.learn_save_study(&StudyBlockInput {
+        id: None,
+        domain_id: Some("english".into()),
+        date: MONDAY.into(),
+        start_min: None,
+        duration_min: 20,
+    })
+    .unwrap();
+    let free = s
+        .learn_study_proposal(MONDAY, MONDAY, 0, None)
+        .unwrap()
+        .placed;
+    let first = free.first().unwrap();
+    let at = slot(&first.date, first.start_min, first.duration_min);
+    by_hand(&fake, WORK, "Reunión", &at);
+    let end = at.start_min + at.duration_min;
+    for p in s
+        .learn_study_proposal(MONDAY, MONDAY, 0, None)
+        .unwrap()
+        .placed
+    {
+        let taken = overlaps(p.start_min, p.start_min + p.duration_min, at.start_min, end);
+        assert!(p.date != at.date || !taken);
+    }
 }

@@ -38,6 +38,8 @@ describe("Sync with the calendar", () => {
   it("tells what was deleted in the calendar and puts it back", async () => {
     const { user, week } = setup([removed]);
     expect(await screen.findByText(/«Inglés» quitada: la borraste del calendario/)).toBeInTheDocument();
+    // The only copy of the island: it waits.
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Deshacer" }));
     await waitFor(() => expect(week.state.islands).toHaveLength(1));
     expect(week.state.islands[0]).toMatchObject({ title: "Inglés", note: "Con Ana", start_min: 600 });

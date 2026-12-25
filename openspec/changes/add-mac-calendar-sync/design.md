@@ -35,9 +35,9 @@ Una organización de Google Workspace puede tener una app interna; no se ha expl
    último sincronizado. Sin reloj ni EventKit: se prueba en cualquier sistema.
 4. **EventKit detrás de un trait** (`CalendarStore`) en el crate `crates/mac-calendar`: adaptador real con `cfg(target_os = "macos")`,
    otro "no disponible" para el resto. El falso en memoria vive con los tests de `src-tauri/src/calendar_sync.rs`, que tiene los comandos.
-5. **Enlace.** `calendar_link` guarda tipo e id del elemento, los identificadores del evento y lo último sincronizado. Los
-   identificadores pueden cambiar tras sincronizar, así que si no aparece se busca por título, inicio y fin dentro
-   del calendario propio y se vuelve a enlazar. No hay clave foránea: el estudio y las comidas viven en otras bases.
+5. **Enlace.** `calendar_link` guarda tipo e id del elemento, los identificadores del evento y lo último sincronizado. El
+   identificador del Mac puede cambiar si la cuenta se vuelve a añadir; el del servidor no, y también sirve para encontrarlo. Nunca se
+   busca por contenido: el usuario puede haber escrito uno igual, y ese no se toca. No hay clave foránea: el estudio y las comidas viven en otras bases.
 6. **Traer un cambio usa las reglas de cada módulo** (`save_island`, mover comida, mover estudio). Si una regla lo impide
    (entreno terminado, menos de dos sesiones de fuerza, fuera de los límites), no se aplica: el evento vuelve a su sitio y la app lo dice.
    Un inicio fuera de los pasos de 15 minutos se conserva tal cual si el módulo lo admite.
@@ -45,11 +45,14 @@ Una organización de Google Workspace puede tener una app interna; no se ha expl
    Comida: no se quita del plan; deja de publicarse hasta que se cambie.
 8. **Freno de seguridad.** Si el calendario propio no aparece, no se puede leer o faltan de golpe más de tres eventos y más de la
    mitad de los publicados, no se quita nada: se pausa y se pregunta. Una cuenta caída no puede vaciar la semana.
+   Tras elegir otro calendario, reconectar o recuperar uno que faltaba (`relinking`), un evento que no está se publica de nuevo y
+   nunca se toma por borrado, hasta completar una sincronización.
 9. **Cuándo.** La interfaz pregunta al abrirse, al volver a la ventana y cada 10 segundos mientras se ve, y Rust solo trabaja si
    cambió el plan, si macOS avisó de cambios (`EKEventStoreChanged`, que llega a decenas: así se agrupan) o si pasaron cinco
    minutos; también con "Sincronizar ahora". No hacen falta eventos de Tauri ni otro permiso. Un solo hilo con el `EKEventStore`; nunca bloquea la interfaz.
 10. **Qué ocupa.** Un evento con hora ocupa salvo que esté marcado como disponible, cancelado o rechazado. Los de todo el día
     se ven arriba y no ocupan. Uno que cruza la medianoche se parte en dos. Las horas se pasan a la zona local.
+    El plan guarda horas civiles: si el Mac cambia de zona (`zone`), los eventos se reescriben a la hora del plan y no al revés.
 11. **Los de fuera no se guardan ni van a informes.** Su título solo está en memoria mientras se ve la semana. En los registros
     de errores nunca aparecen títulos.
 12. **Diseño.** Gris neutro, sin color de tema, con el nombre del calendario en el detalle y un nombre accesible que dice que es de fuera.
@@ -73,6 +76,8 @@ CREATE TABLE calendar_sync (             -- una sola fila
     publish_meals INTEGER NOT NULL DEFAULT 0 CHECK (publish_meals IN (0, 1)),
     paused_reason TEXT NULL,
     last_sync_at TEXT NULL,
+    relinking INTEGER NOT NULL DEFAULT 0 CHECK (relinking IN (0, 1)),
+    zone TEXT NULL,                      -- zona horaria de la última sincronización
     updated_at TEXT NOT NULL
 ) STRICT;
 
@@ -104,4 +109,6 @@ CREATE TABLE calendar_link (
 - macOS puede tardar minutos en traer lo de Google y la app no puede forzarlo → se enseña la hora de la última sincronización y dónde se ajusta
   la frecuencia ([Calendario, Ajustes, Cuentas](https://support.apple.com/guide/calendar/change-accounts-settings-in-calendar-on-mac-icl26669/mac)).
 - Una app sin firma estable puede hacer que macOS vuelva a pedir el permiso tras cada versión → comprobado: con firma ad hoc lo pide en cada compilación; con un certificado estable no se ha probado.
+- Un evento de la app que el usuario convierta en repetido en Google solo se cambia o borra en una de sus repeticiones → sin resolver.
+- Una escritura que tarda más de 20 segundos se da por fallida: si no había empezado no se hace, y si crea el evento tarde se borra.
 - Restaurar una copia de Aprender cambia ids → un enlace que no cuadra se deshace y se publica de nuevo, sin duplicar.

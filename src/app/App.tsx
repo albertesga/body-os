@@ -324,7 +324,7 @@ export function App(props: { today?: string }) {
         )}
         {!jotted && undoError && <Toast text={undoError} onEnd={() => setUndoError(undefined)} />}
         {!jotted && !undoError && notice && (
-          <Toast key={calendar.shown} text={noticeText(notice)} action={notice.island ? { label: "Deshacer", onClick: () => void putBack(notice.island!) } : undefined} onEnd={calendar.dismiss} />
+          <Toast key={calendar.shown} text={noticeText(notice)} stay={notice.island !== null} action={notice.island ? { label: "Deshacer", onClick: () => void putBack(notice.island!) } : undefined} onEnd={calendar.dismiss} />
         )}
       </div>
     </JotContext>

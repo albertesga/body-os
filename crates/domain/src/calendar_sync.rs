@@ -17,6 +17,8 @@ use crate::week::{BusyTime, DAY_MIN};
 pub const PUBLISH_WEEKS: i64 = 8;
 /// Losing more events than this at once, and more than half of them, stops the sync.
 pub const MAX_LOST: usize = 3;
+/// Characters shown of the title of an event of others.
+const MAX_TITLE: usize = 200;
 
 vocabulary!(
     /// What an event of the app stands for.
@@ -131,7 +133,7 @@ pub fn external_days(
         if event.all_day || b > a {
             out.push(ExternalEvent {
                 key: format!("{}@{day}-{a}", event.event_id),
-                title: event.title.clone(),
+                title: clean(&event.title),
                 calendar: calendar.to_string(),
                 date: day.to_string(),
                 start_min: if event.all_day { 0 } else { a },
@@ -143,6 +145,20 @@ pub fn external_days(
         day = day.add_days(1);
     }
     out
+}
+
+/// A title anyone may have written, such as the one of an invitation: one line, without marks that
+/// change the direction of the text, and not endless.
+fn clean(title: &str) -> String {
+    let marks = |c: char| matches!(c, '\u{200E}' | '\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2066}'..='\u{2069}');
+    title
+        .chars()
+        .filter(|c| !marks(*c))
+        .map(|c| if c.is_control() { ' ' } else { c })
+        .take(MAX_TITLE)
+        .collect::<String>()
+        .trim()
+        .to_string()
 }
 
 /// Time the events of others take.
@@ -195,6 +211,8 @@ pub enum Rewrite {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SyncStep {
     Create(PlanItem),
+    /// Its event was deleted, but the item changed in the plan: the plan wins.
+    Recreate(PlanItem),
     Write {
         event_id: String,
         item: PlanItem,
@@ -239,8 +257,21 @@ pub struct SyncInput<'a> {
     pub events: &'a [CalendarEvent],
     /// Kinds that could not be read: nothing of theirs is touched.
     pub unread: &'a [ItemKind],
-    /// The user confirmed that the missing events are to be taken as deleted.
-    pub accept_lost: bool,
+    pub missing: Missing,
+    /// The time zone changed: the events look moved and nobody moved them. They are written again
+    /// at the hours of the plan.
+    pub new_zone: bool,
+}
+
+/// What an event that is not there means.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Missing {
+    /// It was deleted, unless there are too many at once.
+    Ask,
+    /// It was deleted: the user confirmed it.
+    Deleted,
+    /// Nothing can be told from it, as with a calendar just chosen: it is published again.
+    PublishAgain,
 }
 
 /// Ids of the events that belong to `links`, also the ones that changed their id.
@@ -254,7 +285,7 @@ pub fn linked_events(links: &[CalendarLink], events: &[CalendarEvent]) -> HashSe
     taken.into_iter().map(str::to_string).collect()
 }
 
-/// Events whose id a link still has: the search by content must not take them for another one.
+/// Events whose id a link still has: no other link takes them.
 fn known_ids<'a>(links: &[CalendarLink], events: &'a [CalendarEvent]) -> HashSet<&'a str> {
     events
         .iter()
@@ -263,8 +294,8 @@ fn known_ids<'a>(links: &[CalendarLink], events: &'a [CalendarEvent]) -> HashSet
         .collect()
 }
 
-/// Finds the event of a link: by either id or, as both can change after a sync, by the content it
-/// had. An event of another link is never taken.
+/// Finds the event of a link by either id: the one of the Mac can change when the account comes
+/// back, the one of the server stays. Never by its content: the user may have written one alike.
 fn find_event<'a>(
     link: &CalendarLink,
     events: &'a [CalendarEvent],
@@ -276,12 +307,14 @@ fn find_event<'a>(
         .iter()
         .find(|e| e.event_id == link.event_id)
         .or_else(|| events.iter().filter(free).find(|e| external(e)))
-        .or_else(|| {
-            events
-                .iter()
-                .filter(free)
-                .find(|e| e.title == link.title && e.slot().as_ref() == Some(&link.slot))
-        })
+}
+
+/// The event of a link among `events`; none if the item is not published.
+pub fn event_of<'a>(link: &CalendarLink, events: &'a [CalendarEvent]) -> Option<&'a CalendarEvent> {
+    if link.muted {
+        return None;
+    }
+    find_event(link, events, &HashSet::new())
 }
 
 pub fn plan_sync(input: &SyncInput<'_>) -> SyncPlan {
@@ -313,7 +346,28 @@ pub fn plan_sync(input: &SyncInput<'_>) -> SyncPlan {
         }
         published += 1;
         let Some(event) = find_event(link, input.events, &taken) else {
+            if input.missing == Missing::PublishAgain {
+                steps.push(SyncStep::Create((*item).clone()));
+                continue;
+            }
             lost += 1;
+            if plan_moved {
+                steps.push(SyncStep::Recreate((*item).clone()));
+                continue;
+            }
+            // There is one alike that the app did not write: it stays, and so does the item.
+            let alike = |e: &CalendarEvent| {
+                !taken.contains(e.event_id.as_str())
+                    && e.title == link.title
+                    && e.slot().as_ref() == Some(&link.slot)
+            };
+            if input.events.iter().any(alike) {
+                steps.push(SyncStep::Remember(CalendarLink {
+                    muted: true,
+                    ..link.clone()
+                }));
+                continue;
+            }
             steps.push(SyncStep::Lost {
                 item: (*item).clone(),
                 link: link.clone(),
@@ -337,6 +391,7 @@ pub fn plan_sync(input: &SyncInput<'_>) -> SyncPlan {
         // A title changed only in the calendar stays there: the plan keeps its own.
         let renamed = item.title != link.title;
         steps.push(match (event_moved, plan_moved, there) {
+            _ if input.new_zone && !agree => write(Rewrite::PlanChanged),
             (true, false, Some(to)) => SyncStep::Bring {
                 item: (*item).clone(),
                 to,
@@ -377,7 +432,7 @@ pub fn plan_sync(input: &SyncInput<'_>) -> SyncPlan {
             });
         }
     }
-    if !input.accept_lost && lost > MAX_LOST && lost * 2 > published {
+    if input.missing == Missing::Ask && lost > MAX_LOST && lost * 2 > published {
         return SyncPlan::Stop { lost, published };
     }
     SyncPlan::Steps(steps)
@@ -455,7 +510,8 @@ mod tests {
             links,
             events,
             unread: &[],
-            accept_lost: false,
+            missing: Missing::Ask,
+            new_zone: false,
         }
     }
 
@@ -635,19 +691,84 @@ mod tests {
     fn an_event_with_new_ids_is_found_again() {
         let items = [item(1, TUESDAY, 600)];
         let l = [link(1, TUESDAY, 600)];
-        let mut by_server = hour("new", "I1", TUESDAY, 600);
-        by_server.external_id = Some("x-e1".into());
-        let by_content = hour("new", "I1", TUESDAY, 600);
-        for e in [by_server, by_content] {
-            let got = steps(&items, &l, std::slice::from_ref(&e));
-            let [SyncStep::Remember(now)] = &got[..] else {
-                panic!("{got:?}")
-            };
-            assert_eq!(
-                (&now.event_id, &now.external_id),
-                (&e.event_id, &e.external_id)
-            );
+        let mut e = hour("new", "I1", TUESDAY, 600);
+        e.external_id = Some("x-e1".into());
+        let got = steps(&items, &l, std::slice::from_ref(&e));
+        let [SyncStep::Remember(now)] = &got[..] else {
+            panic!("{got:?}")
+        };
+        assert_eq!(now.event_id, "new");
+    }
+
+    #[test]
+    fn an_event_alike_is_not_taken_and_keeps_the_item() {
+        let hand = hour("hand", "I1", TUESDAY, 600);
+        let got = steps(
+            &[item(1, TUESDAY, 600)],
+            &[link(1, TUESDAY, 600)],
+            std::slice::from_ref(&hand),
+        );
+        assert!(matches!(&got[..], [SyncStep::Remember(l)] if l.muted && l.event_id == "e1"));
+        // Taken off the plan later, the one written by hand stays.
+        let later = steps(&[], &got_links(&got), &[hand]);
+        assert!(matches!(
+            &later[..],
+            [SyncStep::Erase { event_id: None, .. }]
+        ));
+    }
+
+    fn got_links(steps: &[SyncStep]) -> Vec<CalendarLink> {
+        let links = steps.iter().filter_map(|s| match s {
+            SyncStep::Remember(l) => Some(l.clone()),
+            _ => None,
+        });
+        links.collect()
+    }
+
+    #[test]
+    fn changed_here_and_deleted_there_keeps_the_plan() {
+        let i = item(1, TUESDAY, 700);
+        let got = steps(std::slice::from_ref(&i), &[link(1, TUESDAY, 600)], &[]);
+        assert_eq!(got, [SyncStep::Recreate(i)]);
+    }
+
+    #[test]
+    fn a_calendar_just_chosen_or_another_zone_never_change_the_plan() {
+        let items: Vec<_> = (1..=5).map(|i| item(i, TUESDAY, 60 * i)).collect();
+        let links: Vec<_> = (1..=5).map(|i| link(i, TUESDAY, 60 * i)).collect();
+        let mut chosen = input(&items, &links, &[]);
+        chosen.missing = Missing::PublishAgain;
+        let SyncPlan::Steps(got) = plan_sync(&chosen) else {
+            panic!()
+        };
+        assert!(got.iter().all(|s| matches!(s, SyncStep::Create(_))));
+        let moved: Vec<_> = (1..=5)
+            .map(|i| hour(&format!("e{i}"), &format!("I{i}"), TUESDAY, 60 * i + 360))
+            .collect();
+        let mut travelling = input(&items, &links, &moved);
+        travelling.new_zone = true;
+        let SyncPlan::Steps(got) = plan_sync(&travelling) else {
+            panic!()
+        };
+        assert_eq!(got.len(), 5);
+        for s in got {
+            assert!(matches!(
+                s,
+                SyncStep::Write {
+                    why: Rewrite::PlanChanged,
+                    ..
+                }
+            ));
         }
+    }
+
+    #[test]
+    fn titles_of_others_are_one_short_line() {
+        let mut e = hour("e1", "", TUESDAY, 600);
+        e.title = format!("A\n\u{202E}B{}", "x".repeat(500));
+        let day = d(TUESDAY);
+        let title = external_days(&e, "", day, day).remove(0).title;
+        assert!(title.starts_with("A Bx") && title.chars().count() == 200);
     }
 
     #[test]
@@ -744,7 +865,7 @@ mod tests {
         );
         assert_eq!(steps(&items, &links, &events[..4]).len(), 3);
         let mut ok = input(&items, &links, &events[..3]);
-        ok.accept_lost = true;
+        ok.missing = Missing::Deleted;
         assert!(matches!(plan_sync(&ok), SyncPlan::Steps(s) if s.len() == 4));
     }
 }

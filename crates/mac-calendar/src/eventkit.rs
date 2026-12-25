@@ -3,8 +3,8 @@
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{channel, Sender};
-use std::sync::{Arc, Mutex};
+use std::sync::mpsc::channel;
+use std::sync::Arc;
 use std::time::Duration;
 
 use block2::RcBlock;
@@ -19,19 +19,18 @@ use objc2_event_kit::{
 };
 use objc2_foundation::{
     NSArray, NSCalendar, NSCalendarIdentifierGregorian, NSCalendarUnit, NSDate, NSDateComponents,
-    NSError, NSNotification, NSNotificationCenter, NSString,
+    NSError, NSNotification, NSNotificationCenter, NSString, NSTimeZone,
 };
 
+use crate::queue::Queue;
 use crate::{Access, CalendarError, CalendarInfo, CalendarStore, EventIds, Result};
 
 const ANSWER: Duration = Duration::from_secs(20);
 /// The user may take a while to answer the question of the system.
 const PERMISSION: Duration = Duration::from_secs(300);
 
-type Job = Box<dyn FnOnce(&Worker) + Send>;
-
 pub struct EventKit {
-    jobs: Mutex<Sender<Job>>,
+    queue: Queue<Worker>,
     changed: Arc<AtomicBool>,
 }
 
@@ -41,48 +40,34 @@ struct Worker {
     calendar: Retained<NSCalendar>,
 }
 
+/// Neither a panic nor an exception of the system gets out of a job.
+fn guard(job: &mut dyn FnMut()) {
+    let _ = catch_unwind(AssertUnwindSafe(|| {
+        autoreleasepool(|_| {
+            if objc2::exception::catch(AssertUnwindSafe(job)).is_err() {
+                eprintln!("[plan-os] calendar: exception of the system");
+            }
+        });
+    }));
+}
+
 impl EventKit {
     /// `None` before macOS 14, which has no full access to ask for.
     pub fn start() -> Option<Self> {
-        let (jobs, inbox) = channel::<Job>();
-        let (ready, started) = channel();
         let changed = Arc::new(AtomicBool::new(false));
         let flag = changed.clone();
-        std::thread::Builder::new()
-            .name("calendar".into())
-            .spawn(move || {
-                let worker = autoreleasepool(|_| Worker::new(flag));
-                let _ = ready.send(worker.is_some());
-                let Some(worker) = worker else { return };
-                for job in inbox {
-                    // A failed job drops its answer, which its caller takes as an error.
-                    let _ = catch_unwind(AssertUnwindSafe(|| {
-                        autoreleasepool(|_| job(&worker));
-                    }));
-                }
-            })
-            .ok()?;
-        let ok = started.recv_timeout(ANSWER).unwrap_or(false);
-        ok.then(|| Self {
-            jobs: Mutex::new(jobs),
-            changed,
-        })
+        let queue = Queue::start(ANSWER, move || Worker::new(flag), guard)?;
+        Some(Self { queue, changed })
     }
 
     fn run<T: Send + 'static>(
         &self,
         job: impl FnOnce(&Worker) -> Result<T> + Send + 'static,
     ) -> Result<T> {
-        let (answer, wait) = channel();
-        self.jobs
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .send(Box::new(move |w| {
-                let _ = answer.send(job(w));
-            }))
-            .map_err(|_| CalendarError::NoAnswer)?;
-        wait.recv_timeout(ANSWER)
-            .map_err(|_| CalendarError::NoAnswer)?
+        self.queue.run(|w| {
+            w.follow_zone();
+            job(w)
+        })
     }
 }
 
@@ -138,12 +123,14 @@ impl CalendarStore for EventKit {
         self.run(move |w| w.events(&ids, from, to))
     }
 
-    fn find(&self, calendar_id: &str, event_ids: &[String]) -> Result<Vec<CalendarEvent>> {
-        let (calendar, ids) = (calendar_id.to_string(), event_ids.to_vec());
+    fn find(&self, calendar_id: &str, ids: &[EventIds]) -> Result<Vec<CalendarEvent>> {
+        let (calendar, ids) = (calendar_id.to_string(), ids.to_vec());
         self.run(move |w| {
+            w.calendar_with(&calendar)
+                .ok_or(CalendarError::NoCalendar)?;
             Ok(ids
                 .iter()
-                .filter_map(|id| w.own_event(&calendar, id).ok())
+                .filter_map(|id| w.own_event_with(&calendar, id))
                 .filter_map(|e| w.read(&e))
                 .collect())
         })
@@ -151,7 +138,9 @@ impl CalendarStore for EventKit {
 
     fn create(&self, calendar_id: &str, title: &str, slot: &Slot) -> Result<EventIds> {
         let (calendar, title, slot) = (calendar_id.to_string(), title.to_string(), slot.clone());
-        self.run(move |w| {
+        let own = calendar.clone();
+        let job = move |w: &Worker| {
+            w.follow_zone();
             let calendar = w
                 .calendar_with(&calendar)
                 .ok_or(CalendarError::NoCalendar)?;
@@ -161,7 +150,17 @@ impl CalendarStore for EventKit {
                 e.setCalendar(Some(&calendar));
                 e
             };
-            w.write(&event, &title, &slot)
+            w.write(&event, &title, &slot).inspect_err(|_| {
+                // Saved but without an id: the app could never recognise it.
+                // SAFETY: the event is of this store; removing one that is not saved only fails.
+                let _ = unsafe {
+                    w.store
+                        .removeEvent_span_commit_error(&event, EKSpan::ThisEvent, true)
+                };
+            })
+        };
+        self.queue.run_or_undo(job, move |w, ids: EventIds| {
+            let _ = w.remove(&own, &ids.event_id);
         })
     }
 
@@ -179,15 +178,11 @@ impl CalendarStore for EventKit {
 
     fn delete(&self, calendar_id: &str, event_id: &str) -> Result<()> {
         let (calendar, id) = (calendar_id.to_string(), event_id.to_string());
-        self.run(move |w| {
-            let event = w.own_event(&calendar, &id)?;
-            // SAFETY: the event is of this store.
-            unsafe {
-                w.store
-                    .removeEvent_span_commit_error(&event, EKSpan::ThisEvent, true)
-            }
-            .map_err(system)
-        })
+        self.run(move |w| w.remove(&calendar, &id))
+    }
+
+    fn zone(&self) -> Result<String> {
+        self.run(|w| Ok(w.calendar.timeZone().name().to_string()))
     }
 
     fn take_changed(&self) -> bool {
@@ -272,7 +267,7 @@ impl Worker {
         let calendars: Vec<_> = ids.iter().filter_map(|id| self.calendar_with(id)).collect();
         // An empty list would mean every calendar.
         if calendars.is_empty() {
-            return Ok(vec![]);
+            return Err(CalendarError::NoCalendar);
         }
         let from = self.instant(from, 0)?;
         let to = self.instant(to, 0)?;
@@ -304,6 +299,38 @@ impl Worker {
                 .is_some_and(|c| unsafe { c.calendarIdentifier() }.to_string() == calendar_id)
         })
         .ok_or(CalendarError::NoEvent)
+    }
+
+    /// The same, also when only the id of its server is still the one it had.
+    fn own_event_with(&self, calendar_id: &str, ids: &EventIds) -> Option<Retained<EKEvent>> {
+        if let Ok(e) = self.own_event(calendar_id, &ids.event_id) {
+            return Some(e);
+        }
+        let external = NSString::from_str(ids.external_id.as_deref()?);
+        // SAFETY: looking up by id and reading properties.
+        unsafe { self.store.calendarItemsWithExternalIdentifier(&external) }
+            .iter()
+            .filter_map(|item| item.downcast::<EKEvent>().ok())
+            .find(|e| {
+                unsafe { e.calendar() }
+                    .is_some_and(|c| unsafe { c.calendarIdentifier() }.to_string() == calendar_id)
+            })
+    }
+
+    fn remove(&self, calendar_id: &str, event_id: &str) -> Result<()> {
+        let event = self.own_event(calendar_id, event_id)?;
+        // SAFETY: the event is of this store.
+        unsafe {
+            self.store
+                .removeEvent_span_commit_error(&event, EKSpan::ThisEvent, true)
+        }
+        .map_err(system)
+    }
+
+    /// The time zone of the Mac as it is now: it can change while the app is open.
+    fn follow_zone(&self) {
+        NSTimeZone::resetSystemTimeZone();
+        self.calendar.setTimeZone(&NSTimeZone::systemTimeZone());
     }
 
     fn read(&self, e: &EKEvent) -> Option<CalendarEvent> {
@@ -368,42 +395,81 @@ impl Worker {
         }
     }
 
-    /// Civil time to instant, in the time zone of the Mac. `min` may be 1440.
     fn instant(&self, date: CivilDate, min: u32) -> Result<Retained<NSDate>> {
-        let date = date.add_days(i64::from(min / 1440));
-        let min = min % 1440;
-        let (y, m, d) = date.ymd();
-        let c = NSDateComponents::new();
-        c.setYear(y as isize);
-        c.setMonth(m as isize);
-        c.setDay(d as isize);
-        c.setHour((min / 60) as isize);
-        c.setMinute((min % 60) as isize);
-        self.calendar
-            .dateFromComponents(&c)
-            .ok_or(CalendarError::NoEvent)
+        instant(&self.calendar, date, min)
     }
 
-    /// Instant to civil time. `up` counts a minute that has begun as a whole one.
     fn local(&self, at: &NSDate, up: bool) -> Option<LocalTime> {
-        let c = self.calendar.components_fromDate(
-            NSCalendarUnit::Year
-                | NSCalendarUnit::Month
-                | NSCalendarUnit::Day
-                | NSCalendarUnit::Hour
-                | NSCalendarUnit::Minute
-                | NSCalendarUnit::Second,
-            at,
-        );
-        let date = CivilDate::from_ymd(
-            i32::try_from(c.year()).ok()?,
-            u32::try_from(c.month()).ok()?,
-            u32::try_from(c.day()).ok()?,
-        )?;
-        let min = u32::try_from(c.hour() * 60 + c.minute()).ok()? + u32::from(up && c.second() > 0);
-        Some(LocalTime {
-            date: date.add_days(i64::from(min / 1440)),
-            min: min % 1440,
-        })
+        local(&self.calendar, at, up)
+    }
+}
+
+/// Civil time to instant, in the time zone of `calendar`. `min` may be 1440.
+fn instant(calendar: &NSCalendar, date: CivilDate, min: u32) -> Result<Retained<NSDate>> {
+    let date = date.add_days(i64::from(min / 1440));
+    let min = min % 1440;
+    let (y, m, d) = date.ymd();
+    let c = NSDateComponents::new();
+    c.setYear(y as isize);
+    c.setMonth(m as isize);
+    c.setDay(d as isize);
+    c.setHour((min / 60) as isize);
+    c.setMinute((min % 60) as isize);
+    calendar
+        .dateFromComponents(&c)
+        .ok_or(CalendarError::NoEvent)
+}
+
+/// Instant to civil time. `up` counts a minute that has begun as a whole one.
+fn local(calendar: &NSCalendar, at: &NSDate, up: bool) -> Option<LocalTime> {
+    let c = calendar.components_fromDate(
+        NSCalendarUnit::Year
+            | NSCalendarUnit::Month
+            | NSCalendarUnit::Day
+            | NSCalendarUnit::Hour
+            | NSCalendarUnit::Minute
+            | NSCalendarUnit::Second,
+        at,
+    );
+    let date = CivilDate::from_ymd(
+        i32::try_from(c.year()).ok()?,
+        u32::try_from(c.month()).ok()?,
+        u32::try_from(c.day()).ok()?,
+    )?;
+    let min = u32::try_from(c.hour() * 60 + c.minute()).ok()? + u32::from(up && c.second() > 0);
+    Some(LocalTime {
+        date: date.add_days(i64::from(min / 1440)),
+        min: min % 1440,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn civil_hours_survive_the_change_of_clocks() {
+        // SAFETY: the identifier is a constant of the system.
+        let c = unsafe { NSCalendar::calendarWithIdentifier(NSCalendarIdentifierGregorian) };
+        let c = c.unwrap();
+        let madrid = NSTimeZone::timeZoneWithName(&NSString::from_str("Europe/Madrid"));
+        c.setTimeZone(&madrid.unwrap());
+        // The clocks go forward on 2027-03-28 and back on 2027-10-31.
+        for day in ["2027-03-27", "2027-03-28", "2027-10-31", "2027-11-01"] {
+            let date = CivilDate::parse(day).unwrap();
+            for min in [0, 60, 600, 1080, 1439] {
+                let at = instant(&c, date, min).unwrap();
+                assert_eq!(local(&c, &at, false), Some(LocalTime { date, min }));
+            }
+        }
+        let hours = |day: &str| {
+            let date = CivilDate::parse(day).unwrap();
+            let start = instant(&c, date, 0).unwrap();
+            instant(&c, date, 1440)
+                .unwrap()
+                .timeIntervalSinceDate(&start)
+                / 3600.0
+        };
+        assert_eq!((hours("2027-03-28"), hours("2027-10-31")), (23.0, 25.0));
     }
 }

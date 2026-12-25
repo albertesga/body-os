@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 
 use body_os_domain::calendar::EntryStatus;
 use body_os_domain::calendar_sync::{
-    external_days, linked_events, plan_sync, CalendarEvent, CalendarLink, ExternalEvent, ItemKind,
-    PlanItem, Rewrite, Slot, SyncInput, SyncPlan, SyncStep, SyncWindow,
+    event_of, external_days, linked_events, plan_sync, CalendarEvent, CalendarLink, ExternalEvent,
+    ItemKind, Missing, PlanItem, Rewrite, Slot, SyncInput, SyncPlan, SyncStep, SyncWindow,
 };
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::week::{IslandInput, PlanIsland};
@@ -34,6 +34,8 @@ use crate::week::MealsStatus;
 const FULL_EVERY: Duration = Duration::from_secs(300);
 /// A step can call for another one (a change that is not accepted goes back): never for ever.
 const MAX_PASSES: usize = 3;
+/// Steps that may fail in a pass before it is left for later.
+const MAX_FAILURES: usize = 3;
 
 const NO_ACCESS: &str = "macOS no deja leer el calendario. Conéctalo otra vez.";
 
@@ -175,13 +177,14 @@ struct Memory {
     /// Items and settings of the last complete sync.
     seen: Option<u64>,
     at: Option<Instant>,
-    error: Option<String>,
 }
 
 pub(crate) struct CalendarSync {
     store: Box<dyn CalendarStore>,
     /// Held during a whole sync or change of settings: one at a time.
     memory: Mutex<Memory>,
+    /// Last failure, apart so that reading it never waits for a sync.
+    error: Mutex<Option<String>>,
 }
 
 impl Default for CalendarSync {
@@ -195,11 +198,16 @@ impl CalendarSync {
         Self {
             store,
             memory: Mutex::default(),
+            error: Mutex::default(),
         }
     }
 
     fn memory(&self) -> MutexGuard<'_, Memory> {
         self.memory.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn error(&self) -> MutexGuard<'_, Option<String>> {
+        self.error.lock().unwrap_or_else(|e| e.into_inner())
     }
 }
 
@@ -228,6 +236,22 @@ fn notice(kind: SyncNoticeKind, title: &str, reason: Option<String>) -> SyncNoti
     }
 }
 
+/// Whether an item is still where it was when the sync was planned.
+fn at(slot: &Slot, date: &str, start_min: u32, duration_min: u32) -> bool {
+    (slot.date.as_str(), slot.start_min, slot.duration_min) == (date, start_min, duration_min)
+}
+
+fn ids_of(links: &[CalendarLink]) -> Vec<EventIds> {
+    links
+        .iter()
+        .filter(|l| !l.muted)
+        .map(|l| EventIds {
+            event_id: l.event_id.clone(),
+            external_id: l.external_id.clone(),
+        })
+        .collect()
+}
+
 fn link_of(item: &PlanItem, ids: EventIds) -> CalendarLink {
     CalendarLink {
         kind: item.kind,
@@ -243,6 +267,8 @@ fn link_of(item: &PlanItem, ids: EventIds) -> CalendarLink {
 /// What came of taking a new time to the plan.
 enum Moved {
     To(Slot),
+    /// It changed in the plan meanwhile: the next pass decides.
+    Later,
     No(String),
 }
 
@@ -254,7 +280,7 @@ impl AppState {
     pub fn calendar_state(&self) -> Result<CalendarSyncState, AppError> {
         let row = self.db()?.calendar_sync()?;
         let access = self.store().access();
-        let mut last_error = self.calendar.memory().error.clone();
+        let mut last_error = self.calendar.error().clone();
         let calendars = if access == Access::Granted {
             self.store().calendars().unwrap_or_else(|e| {
                 last_error = Some(AppError::from(e).message);
@@ -285,11 +311,13 @@ impl AppState {
         })
     }
 
-    /// Asks for the permission of macOS. Nothing is read nor written until the user chooses.
+    /// Asks for the permission of macOS. The first time nothing is read nor written until the user
+    /// chooses; later it goes on with what was chosen.
     pub fn connect_calendar(&self, now: &str) -> Result<CalendarSyncState, AppError> {
         if self.store().request_access()? == Access::Granted {
             let mut memory = self.calendar.memory();
             let mut row = self.db()?.calendar_sync()?;
+            row.relinking |= !row.connected;
             row.connected = true;
             self.db()?.save_calendar_sync(&row, now)?;
             *memory = Memory::default();
@@ -325,7 +353,8 @@ impl AppState {
                 .into());
             }
         }
-        if input.target_id != before.target_calendar_id {
+        let moved = input.target_id != before.target_calendar_id;
+        if moved {
             if let Some(old) = &before.target_calendar_id {
                 // If the old one is gone its links stay: the account may have come back with
                 // another id for the same calendar, with its events.
@@ -348,6 +377,8 @@ impl AppState {
                 publish_meals: input.publish_meals,
                 paused_reason: None,
                 last_sync_at: before.last_sync_at,
+                relinking: before.relinking || moved,
+                zone: before.zone,
             },
             now,
         )?;
@@ -366,9 +397,8 @@ impl AppState {
         let db = self.db()?;
         let mut row = db.calendar_sync()?;
         if let (true, Some(target)) = (remove_events, &row.target_calendar_id) {
-            if self.store().calendars()?.iter().any(|c| c.id == *target) {
-                self.erase_published(target)?;
-            }
+            // Without the calendar it fails: the user can still leave them there.
+            self.erase_published(target)?;
         }
         row.connected = false;
         row.paused_reason = None;
@@ -381,9 +411,11 @@ impl AppState {
     /// Deletes every event the app wrote, and forgets them.
     fn erase_published(&self, target: &str) -> Result<(), AppError> {
         let db = self.db()?;
-        for link in db.calendar_links()? {
-            if !link.muted {
-                match self.store().delete(target, &link.event_id) {
+        let links = db.calendar_links()?;
+        let events = self.store().find(target, &ids_of(&links))?;
+        for link in links {
+            if let Some(e) = event_of(&link, &events) {
+                match self.store().delete(target, &e.event_id) {
                     Ok(()) | Err(CalendarError::NoEvent) => {}
                     Err(e) => return Err(e.into()),
                 }
@@ -485,6 +517,8 @@ impl AppState {
                 Err(_) => unread.push(ItemKind::Meal),
             }
         }
+        // An event of the app stays in its day.
+        items.retain(|i| i.slot.start_min + i.slot.duration_min <= 1440);
         Ok((items, unread))
     }
 
@@ -496,11 +530,12 @@ impl AppState {
         links: &[CalendarLink],
     ) -> Result<Vec<CalendarEvent>, CalendarError> {
         let mut events = self.store().events(&[target.to_string()], w.start, w.end)?;
-        let away: Vec<String> = links
+        let away: Vec<_> = links
             .iter()
-            .filter(|l| !l.muted && !events.iter().any(|e| e.event_id == l.event_id))
-            .map(|l| l.event_id.clone())
+            .filter(|l| event_of(l, &events).is_none())
+            .cloned()
             .collect();
+        let away = ids_of(&away);
         if !away.is_empty() {
             events.extend(self.store().find(target, &away)?);
         }
@@ -535,8 +570,8 @@ impl AppState {
             return Ok(report);
         }
         if self.store().access() != Access::Granted {
-            memory.error = Some(NO_ACCESS.into());
-            report.error = memory.error.clone();
+            report.error = Some(NO_ACCESS.into());
+            *self.calendar.error() = report.error.clone();
             return Ok(report);
         }
         let window = SyncWindow::around(today);
@@ -544,11 +579,14 @@ impl AppState {
         let look = |row: &CalendarSyncRow| -> Result<u64, AppError> {
             let (items, unread) = self.publishable(row, window)?;
             let mut h = DefaultHasher::new();
-            (items, unread.len(), window.start.to_string()).hash(&mut h);
+            let zone = self.store().zone().ok();
+            (items, unread.len(), window.start.to_string(), zone).hash(&mut h);
             Ok(h.finish())
         };
         let recent = memory.at.is_some_and(|t| t.elapsed() < FULL_EVERY);
-        let same = memory.error.is_none() && memory.seen == Some(look(&row)?);
+        // Taken before: what the user changes meanwhile is looked at the next time.
+        let seen = look(&row)?;
+        let same = self.calendar.error().is_none() && memory.seen == Some(seen);
         report.paused = row.paused_reason.as_deref().map(CalendarPause::from_id);
         if !force && !news && recent && same {
             return Ok(report);
@@ -560,18 +598,18 @@ impl AppState {
         report.changed = news && memory.at.is_some();
 
         let done = self.reconcile(&mut row, window, accept_lost, now, &mut report);
-        memory.error = match done {
+        // What was done before a failure is always told.
+        report.error = match done {
             Ok(()) => {
                 row.last_sync_at = Some(now.into());
                 None
             }
-            Err(e) if e.kind == AppErrorKind::Unavailable => Some(e.message),
-            Err(e) => return Err(e),
+            Err(e) => Some(e.message),
         };
+        *self.calendar.error() = report.error.clone();
         db.save_calendar_sync(&row, now)?;
         report.paused = row.paused_reason.as_deref().map(CalendarPause::from_id);
-        report.error = memory.error.clone();
-        memory.seen = Some(look(&row)?);
+        memory.seen = Some(seen);
         memory.at = Some(Instant::now());
         Ok(report)
     }
@@ -591,6 +629,8 @@ impl AppState {
         let stopped = |p: CalendarPause| Some(p.as_id().to_string());
         if !self.store().calendars()?.iter().any(there) {
             row.paused_reason = stopped(CalendarPause::CalendarMissing);
+            // It may come back before its events do.
+            row.relinking = true;
             return Ok(());
         }
         // Back again: it goes on by itself. A mass loss waits for its answer.
@@ -600,17 +640,32 @@ impl AppState {
         if row.paused_reason.is_some() {
             return Ok(());
         }
+        let zone = self.store().zone()?;
+        let missing = if row.relinking {
+            Missing::PublishAgain
+        } else if accept_lost {
+            Missing::Deleted
+        } else {
+            Missing::Ask
+        };
+        let new_zone = row.zone.as_ref().is_some_and(|z| *z != zone);
         for _ in 0..MAX_PASSES {
             let links = self.db()?.calendar_links()?;
             let (items, unread) = self.publishable(row, window)?;
             let events = self.own_events(&target, window, &links)?;
+            if self.store().zone()? != zone {
+                return Err(AppError::unavailable(
+                    "Ha cambiado la zona horaria. Lo intento otra vez enseguida.",
+                ));
+            }
             let plan = plan_sync(&SyncInput {
                 window,
                 items: &items,
                 links: &links,
                 events: &events,
                 unread: &unread,
-                accept_lost,
+                missing,
+                new_zone,
             });
             let steps = match plan {
                 SyncPlan::Steps(s) => s,
@@ -630,10 +685,22 @@ impl AppState {
                 }
                 break;
             }
+            // One that fails does not hold the rest, but a calendar that never answers does.
+            let mut failed = vec![];
             for step in steps {
-                self.run_step(&target, step, now, report)?;
+                if let Err(e) = self.run_step(&target, step, now, report) {
+                    failed.push(e);
+                }
+                if failed.len() == MAX_FAILURES {
+                    break;
+                }
+            }
+            if let Some(e) = failed.into_iter().next() {
+                return Err(e);
             }
         }
+        row.relinking = false;
+        row.zone = Some(zone);
         Ok(())
     }
 
@@ -657,9 +724,12 @@ impl AppState {
             }
         };
         match step {
-            SyncStep::Create(item) => {
-                let ids = self.store().create(target, &item.title, &item.slot)?;
-                db.save_calendar_link(&link_of(&item, ids), now)?;
+            SyncStep::Create(item) => self.publish(target, &item, now)?,
+            SyncStep::Recreate(item) => {
+                self.publish(target, &item, now)?;
+                report
+                    .notices
+                    .push(notice(SyncNoticeKind::Conflict, &item.title, None));
             }
             SyncStep::Remember(link) => db.save_calendar_link(&link, now)?,
             SyncStep::Write {
@@ -692,6 +762,7 @@ impl AppState {
                         write(&link.event_id, &PlanItem { slot, ..item })?;
                     }
                 }
+                Moved::Later => {}
                 Moved::No(reason) => {
                     write(&link.event_id, &item)?;
                     report.notices.push(notice(
@@ -715,10 +786,27 @@ impl AppState {
         Ok(())
     }
 
+    /// Writes a new event. One the app could not remember would be there for ever: it is removed.
+    fn publish(&self, target: &str, item: &PlanItem, now: &str) -> Result<(), AppError> {
+        let ids = self.store().create(target, &item.title, &item.slot)?;
+        let link = link_of(item, ids);
+        if let Err(e) = self
+            .db()
+            .and_then(|db| Ok(db.save_calendar_link(&link, now)?))
+        {
+            let _ = self.store().delete(target, &link.event_id);
+            return Err(e);
+        }
+        Ok(())
+    }
+
     /// Moves an item as the user would in the week.
     fn bring(&self, item: &PlanItem, to: &Slot, now: &str) -> Result<Moved, AppError> {
         let moved = match item.kind {
             ItemKind::Island => self.island_or_err(item.id).and_then(|i| {
+                if !at(&item.slot, &i.date, i.start_min, i.duration_min) {
+                    return Ok(Moved::Later);
+                }
                 let r = self.save_island(
                     IslandInput {
                         id: Some(i.id),
@@ -811,6 +899,15 @@ impl AppState {
         match item.kind {
             ItemKind::Island => {
                 let island = self.island_or_err(item.id)?;
+                // Changed meanwhile: the next pass sees it.
+                if !at(
+                    &item.slot,
+                    &island.date,
+                    island.start_min,
+                    island.duration_min,
+                ) {
+                    return Ok(());
+                }
                 // What was already trained stays where it happened.
                 if island.session.as_ref().is_some_and(|s| !s.movable) {
                     return keep(report);
@@ -830,6 +927,9 @@ impl AppState {
                 let Some(b) = pending else {
                     return keep(report);
                 };
+                if b.start_min != Some(item.slot.start_min) {
+                    return Ok(());
+                }
                 self.learn_save_study(&StudyBlockInput {
                     id: Some(b.id),
                     domain_id: b.domain_id,
@@ -862,27 +962,7 @@ impl AppState {
         if row.paused_reason.as_deref() != Some(CalendarPause::EventsMissing.as_id()) {
             return Err(AppError::stale("La sincronización ya no está en pausa."));
         }
-        if let (PauseAnswer::PublishAgain, Some(target)) = (answer, &row.target_calendar_id) {
-            let window = SyncWindow::around(today);
-            let links = db.calendar_links()?;
-            let (items, unread) = self.publishable(&row, window)?;
-            let events = self.own_events(target, window, &links)?;
-            let plan = plan_sync(&SyncInput {
-                window,
-                items: &items,
-                links: &links,
-                events: &events,
-                unread: &unread,
-                accept_lost: true,
-            });
-            if let SyncPlan::Steps(steps) = plan {
-                for s in steps {
-                    if let SyncStep::Lost { link, .. } = s {
-                        db.delete_calendar_link(link.kind, link.item_id)?;
-                    }
-                }
-            }
-        }
+        row.relinking |= answer == PauseAnswer::PublishAgain;
         row.paused_reason = None;
         db.save_calendar_sync(&row, now)?;
         let accept = answer == PauseAnswer::TakeOff;
@@ -952,7 +1032,7 @@ impl AppState {
                 .then(|| "Solo funciona en un Mac con macOS 14 o posterior.".into()),
             method: IntegrationMethod::System,
             last_import: row.last_sync_at,
-            last_error: self.calendar.memory().error.clone(),
+            last_error: self.calendar.error().clone(),
             sync: if row.connected {
                 SyncState::On
             } else {

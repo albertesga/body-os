@@ -48,6 +48,11 @@ function Choices(props: { state: CalendarSyncState; busy: boolean; onSave: (s: C
           ? `Elige «${OWN_NAME}»: es el único calendario donde la app crea, cambia y borra eventos, y solo toca los suyos.`
           : `Usa uno solo para esto. Créalo en la web de Google Calendar (Otros calendarios, Crear un calendario), llámalo «${OWN_NAME}» y vuelve en unos minutos.`}
       </p>
+      {props.state.target_id && target !== props.state.target_id && (
+        <p className="small">
+          <strong>Al guardar, los eventos de Plan OS se borran del calendario anterior{target ? " y pasan al nuevo" : ""}.</strong> Tu semana no cambia.
+        </p>
+      )}
       <fieldset className="cal-set">
         <legend>Además de tus islas y entrenos, publicar</legend>
         <label className="check">
@@ -150,9 +155,16 @@ export function CalendarCard(props: { today: string; onReport: (r: SyncReport) =
       ) : !state.connected || state.access !== "granted" ? (
         <>
           <p>Tus eventos se ven en la Semana y tu plan aparece en Google Calendar. Si mueves uno allí, se mueve aquí. macOS te pedirá permiso.</p>
-          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void run(api.connectCalendar)}>
-            Conectar
-          </button>
+          <div className="row">
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void run(api.connectCalendar)}>
+              Conectar
+            </button>
+            {state.connected && (
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void disconnect(false)}>
+                Desconectar
+              </button>
+            )}
+          </div>
         </>
       ) : (
         <>

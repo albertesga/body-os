@@ -12,6 +12,11 @@ CREATE TABLE calendar_sync (
     -- Why it is stopped waiting for the user; NULL while it works.
     paused_reason      TEXT NULL,
     last_sync_at       TEXT NULL,
+    -- The calendar was chosen or connected again and not synced since: an event that is not there
+    -- is published again, never taken for deleted.
+    relinking          INTEGER NOT NULL DEFAULT 0 CHECK (relinking IN (0, 1)),
+    -- Time zone of the last sync. The plan keeps civil hours: in another one they are written again.
+    zone               TEXT NULL,
     updated_at         TEXT NOT NULL
 ) STRICT;
 

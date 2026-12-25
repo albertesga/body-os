@@ -25,14 +25,14 @@ export function useCalendarSync(today: string, enabled: boolean, onChanged: () =
   }, []);
   useEffect(() => {
     if (!enabled) return;
-    let live = true;
     let busy = false;
     const sync = async () => {
       if (busy || document.visibilityState === "hidden") return;
       busy = true;
       try {
         const r = await api.syncCalendar(today, false);
-        if (live) take(r);
+        // Also when the day changed meanwhile: what it tells is not told again.
+        take(r);
       } catch {
         // The card of the calendar shows the last failure; the week goes on without it.
       }
@@ -44,7 +44,6 @@ export function useCalendarSync(today: string, enabled: boolean, onChanged: () =
     window.addEventListener("focus", now);
     document.addEventListener("visibilitychange", now);
     return () => {
-      live = false;
       clearInterval(timer);
       window.removeEventListener("focus", now);
       document.removeEventListener("visibilitychange", now);

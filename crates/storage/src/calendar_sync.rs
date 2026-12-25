@@ -15,6 +15,10 @@ pub struct CalendarSyncRow {
     pub publish_meals: bool,
     pub paused_reason: Option<String>,
     pub last_sync_at: Option<String>,
+    /// An event that is not there is published again until a whole sync is done.
+    pub relinking: bool,
+    /// Time zone of the last sync.
+    pub zone: Option<String>,
 }
 
 impl Default for CalendarSyncRow {
@@ -27,6 +31,8 @@ impl Default for CalendarSyncRow {
             publish_meals: false,
             paused_reason: None,
             last_sync_at: None,
+            relinking: false,
+            zone: None,
         }
     }
 }
@@ -37,7 +43,7 @@ impl Db {
         let conn = self.conn();
         let row = conn
             .query_row(
-                "SELECT connected, target_calendar_id, publish_study, publish_meals, paused_reason, last_sync_at
+                "SELECT connected, target_calendar_id, publish_study, publish_meals, paused_reason, last_sync_at, relinking, zone
                  FROM calendar_sync WHERE id = 1",
                 [],
                 |r| {
@@ -49,6 +55,8 @@ impl Db {
                         publish_meals: r.get(3)?,
                         paused_reason: r.get(4)?,
                         last_sync_at: r.get(5)?,
+                        relinking: r.get(6)?,
+                        zone: r.get(7)?,
                     })
                 },
             )
@@ -67,12 +75,13 @@ impl Db {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
         tx.execute(
-            "INSERT INTO calendar_sync (id, connected, target_calendar_id, publish_study, publish_meals, paused_reason, last_sync_at, updated_at)
-             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7)
+            "INSERT INTO calendar_sync (id, connected, target_calendar_id, publish_study, publish_meals, paused_reason, last_sync_at, relinking, zone, updated_at)
+             VALUES (1, ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
              ON CONFLICT (id) DO UPDATE SET connected = excluded.connected, target_calendar_id = excluded.target_calendar_id,
                publish_study = excluded.publish_study, publish_meals = excluded.publish_meals,
-               paused_reason = excluded.paused_reason, last_sync_at = excluded.last_sync_at, updated_at = excluded.updated_at",
-            params![s.connected, s.target_calendar_id, s.publish_study, s.publish_meals, s.paused_reason, s.last_sync_at, now],
+               paused_reason = excluded.paused_reason, last_sync_at = excluded.last_sync_at, relinking = excluded.relinking,
+               zone = excluded.zone, updated_at = excluded.updated_at",
+            params![s.connected, s.target_calendar_id, s.publish_study, s.publish_meals, s.paused_reason, s.last_sync_at, s.relinking, s.zone, now],
         )?;
         tx.execute("DELETE FROM calendar_read", [])?;
         for id in &s.read_calendar_ids {
@@ -180,6 +189,8 @@ mod tests {
         assert_eq!(db.calendar_sync().unwrap(), s);
         s.read_calendar_ids = vec!["b".into()];
         s.paused_reason = Some("missing".into());
+        s.relinking = true;
+        s.zone = Some("Europe/Madrid".into());
         db.save_calendar_sync(&s, "t").unwrap();
         assert_eq!(db.calendar_sync().unwrap(), s);
     }
