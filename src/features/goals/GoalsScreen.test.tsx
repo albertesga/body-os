@@ -240,6 +240,22 @@ describe("GoalsScreen", () => {
     });
   });
 
+  it("asks for the side in every template measured by side, and only in those", async () => {
+    const { user, backend } = setup({ create_goal: () => sprintDetail() });
+    await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
+    await user.click(screen.getByRole("radio", { name: "Una marca de la app" }));
+    for (const t of GOAL_CATALOG.performance_templates) {
+      await user.click(screen.getByRole("button", { name: t.name.es }));
+      expect(!!screen.queryByLabelText("Lado"), t.id).toBe(t.options[0]!.per_side ?? false);
+    }
+    await user.click(screen.getByRole("button", { name: GOAL_CATALOG.performance_templates.find((t) => t.id === "side-plank")!.name.es }));
+    await user.selectOptions(screen.getByLabelText("Lado"), "left");
+    await user.type(screen.getByLabelText(/Valor objetivo/), "60");
+    await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
+    await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
+    expect(backend.callsTo("create_goal")[0]!.args.input).toMatchObject({ target_ref: { ref_id: "side-plank", side: "left" } });
+  });
+
   it("shows the phases, opens the current one and marks a stage", async () => {
     const { user, backend } = setup({ set_stage_reached: () => lsitDetail(4) });
     const art = await openLsit(user);

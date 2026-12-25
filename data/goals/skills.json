@@ -13038,7 +13038,8 @@
     {
      "target_kind": "assessment",
      "ref_id": "grip-strength",
-     "label": "Dinamometría de mano"
+     "label": "Dinamometría de mano",
+     "per_side": true
     }
    ],
    "support": [
@@ -13354,7 +13355,8 @@
     {
      "target_kind": "assessment",
      "ref_id": "side-plank",
-     "label": "Tiempo por lado"
+     "label": "Tiempo por lado",
+     "per_side": true
     }
    ],
    "support": [
@@ -13488,7 +13490,8 @@
     {
      "target_kind": "assessment",
      "ref_id": "knee-to-wall",
-     "label": "Rodilla a la pared, por lado"
+     "label": "Rodilla a la pared, por lado",
+     "per_side": true
     }
    ],
    "support": [
@@ -13525,7 +13528,8 @@
     {
      "target_kind": "assessment",
      "ref_id": "thoracic-rotation",
-     "label": "Rotación por lado"
+     "label": "Rotación por lado",
+     "per_side": true
     }
    ],
    "support": [

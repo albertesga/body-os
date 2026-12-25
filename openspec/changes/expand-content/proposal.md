@@ -5,7 +5,7 @@ española y de otros países), 237 ejercicios (65 sin ningún vídeo), 49 objeti
 
 ## What Changes
 
-- **Recetas (+100, hasta 727)**: cocina española y mediterránea de diario, platos de cuchara, cenas de 20 minutos, comida para
+- **Recetas (+103, hasta 730)**: cocina española y mediterránea de diario, platos de cuchara, cenas de 20 minutos, comida para
   llevar y platos de México, Italia, India, Japón, Corea y Oriente Medio. Todas con foto de licencia libre.
 - **Vídeos**: tutorial para los 65 ejercicios que no tienen ni clip ni tutorial.
 - **Ejercicios (+40, hasta 277)**, cada uno con ilustración y tutorial. Empuje, tirón, brazos, pierna, glúteo y abdomen.
@@ -30,7 +30,7 @@ española y de otros países), 237 ejercicios (65 sin ningún vídeo), 49 objeti
 - **Datos**: solo se añade. Ningún id existente cambia ni desaparece, y nada de lo que el usuario tiene guardado se toca.
 - **Base de Aprender**: al abrirse se añaden los tres dominios si faltan, sin migración ni cambio de versión. Llegan sin
   seleccionar: no aparecen en las sesiones hasta que el usuario los elige.
-- Sin comandos, permisos ni conexiones nuevas. El instalador crece unos 5 MB, sobre todo por las fotos.
+- Sin comandos, permisos ni conexiones nuevas. El instalador crece unos 6 MB, sobre todo por las fotos.
 
 ## Fuera de alcance
 

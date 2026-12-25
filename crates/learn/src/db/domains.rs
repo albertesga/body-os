@@ -7,8 +7,8 @@ use crate::domain::profile::slugify;
 use crate::error::AppResult;
 
 struct Domain {
-    /// Starts with `core-` so that it cannot be the id of a domain created by the user from its
-    /// name, such as "Economics".
+    /// Starts with `core-` to stay away from the ids of the user's domains, which come from their
+    /// names, such as "Economics".
     id: &'static str,
     name: &'static str,
     sort_order: i64,

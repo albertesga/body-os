@@ -52,6 +52,9 @@ pub struct PerformanceOption {
     pub target_kind: TargetKind,
     pub ref_id: String,
     pub label: String,
+    /// The metric is measured on each side, so the target needs one.
+    #[serde(default)]
+    pub per_side: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -184,6 +187,11 @@ impl GoalCatalog {
                 };
                 if !known || o.label.trim().is_empty() {
                     return Err(format!("{}: opción desconocida {}", t.id, o.ref_id));
+                }
+                let per_side = o.target_kind == TargetKind::Assessment
+                    && assessments.metric(&o.ref_id).is_some_and(|m| m.per_side);
+                if o.per_side != per_side {
+                    return Err(format!("{}: lado mal indicado en {}", t.id, o.ref_id));
                 }
             }
             check_support_defs(&t.support).map_err(|e| format!("{}: {e}", t.id))?;
@@ -330,6 +338,22 @@ mod tests {
     fn no_progression_claims_an_unverified_source() {
         // Today none is verified: every skill must say so (source: null).
         assert!(cat().skills.iter().all(|s| s.source.is_none()));
+    }
+
+    #[test]
+    fn a_template_says_when_its_metric_is_measured_by_side() {
+        let mut bad = cat().clone();
+        let option = &mut bad
+            .performance_templates
+            .iter_mut()
+            .find(|t| t.id == "side-plank")
+            .unwrap()
+            .options[0];
+        assert!(option.per_side);
+        option.per_side = false;
+        assert!(bad
+            .check_integrity(AssessmentCatalog::bundled(), ExerciseCatalog::bundled())
+            .is_err());
     }
 
     #[test]

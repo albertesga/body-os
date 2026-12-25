@@ -1,5 +1,5 @@
 ## 1. Comida
-- [x] 1.1 100 recetas nuevas con ingredientes del catálogo, con tests de ids conservados, claves y energía plausible
+- [x] 1.1 103 recetas nuevas con ingredientes del catálogo, con tests de ids conservados, claves y energía plausible
 - [x] 1.2 Foto con licencia, autor y origen para cada una, revisadas en hoja de contacto, con test
 
 ## 2. Cuerpo
@@ -16,5 +16,5 @@
 - [x] 3.5 Objetivos de estudio, vídeos y color de cada dominio, con tests
 
 ## 4. Verificación
-- [ ] 4.1 Capturas de las listas y fichas con el contenido nuevo
-- [ ] 4.2 Checks del proyecto, `fitness-evidence-reviewer` y `spec-verifier`
+- [x] 4.1 Capturas de las listas y fichas con el contenido nuevo
+- [x] 4.2 Checks del proyecto, `fitness-evidence-reviewer` y `spec-verifier`
