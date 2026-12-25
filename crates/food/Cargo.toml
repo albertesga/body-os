@@ -14,7 +14,7 @@ thiserror.workspace = true
 rusqlite.workspace = true
 ts-rs.workspace = true
 csv = "1.4.0"
-quick-xml = "0.42.0"
+quick-xml = "0.43.0"
 zip = { version = "9.9.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 # Pure Rust solver: adjusts servings and ingredient amounts to the target of each meal.
 good_lp = { version = "1.16", default-features = false, features = ["microlp"] }
