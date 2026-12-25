@@ -7,6 +7,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 
 use super::calc_repo;
+use super::foods_repo;
 use super::preferences_repo::today;
 use super::repo::now;
 use crate::domain::composition::{enum_parse, Basis, PreparationState};
@@ -518,16 +519,18 @@ pub fn set_food_pref(conn: &Connection, p: FoodShoppingPref) -> AppResult<()> {
 
 // ── Despensa ────────────────────────────────────────────────────────────────
 
-/// Stock del alimento: el propio registro o, si no está, su concepto del catálogo.
+/// Stock del alimento: el propio registro o, si no está, el que lo corrige o su concepto del
+/// catálogo. Las comidas ya puestas siguen con el registro de antes de corregirlo.
 pub fn pantry_stock(conn: &Connection, food_id: &str) -> AppResult<(PantryStock, Option<String>)> {
+    let now = foods_repo::current(conn, food_id)?;
     let row: Option<(String, Option<f64>)> = conn
         .prepare_cached(
             "SELECT p.food_id, p.quantity_g FROM pantry_item p
-             WHERE p.food_id = ?1
-                OR p.food_id = (SELECT concept_id FROM food WHERE id = ?1)
-             ORDER BY p.food_id = ?1 DESC LIMIT 1",
+             WHERE p.food_id IN (?1, ?2)
+                OR p.food_id IN (SELECT concept_id FROM food WHERE id IN (?1, ?2))
+             ORDER BY p.food_id = ?1 DESC, p.food_id = ?2 DESC LIMIT 1",
         )?
-        .query_row([food_id], |r| Ok((r.get(0)?, r.get(1)?)))
+        .query_row([food_id, &now], |r| Ok((r.get(0)?, r.get(1)?)))
         .optional()?;
     Ok(match row {
         None => (PantryStock::None, None),
@@ -537,7 +540,8 @@ pub fn pantry_stock(conn: &Connection, food_id: &str) -> AppResult<(PantryStock,
 }
 
 /// Cambia el stock en `delta_g` y lo anota en el historial. Nunca baja de 0; sin fila, crea una.
-/// Lo que se acaba deja de estar en casa: sin cantidad significaría que lo tiene.
+/// Lo que se acaba deja de estar en casa: sin cantidad significaría que lo tiene. Y lo que tiene
+/// sin cantidad sigue sin ella: sumarle algo no dice cuánto hay.
 pub fn move_pantry(
     conn: &Connection,
     food_id: &str,
@@ -560,7 +564,10 @@ fn move_pantry_at(
         return Ok(());
     }
     let (stock, row_id) = pantry_stock(conn, food_id)?;
-    let target = row_id.unwrap_or_else(|| food_id.to_string());
+    let target = match row_id {
+        Some(id) => id,
+        None => foods_repo::current(conn, food_id)?,
+    };
     let (old, new) = match stock {
         PantryStock::Quantity(q) => (q, (q + delta_g).max(0.0)),
         // De lo que tiene sin cantidad no se sabe cuánto queda.
@@ -568,7 +575,9 @@ fn move_pantry_at(
         _ => (0.0, delta_g),
     };
     let applied = new - old;
-    if new > 0.0 {
+    if stock == PantryStock::Unknown {
+        // Solo queda en el historial.
+    } else if new > 0.0 {
         conn.execute(
             "INSERT INTO pantry_item (food_id, quantity_g, note, added_at) VALUES (?1, ?2, NULL, ?3)
              ON CONFLICT (food_id) DO UPDATE SET quantity_g = excluded.quantity_g",
@@ -592,14 +601,7 @@ fn move_pantry_at(
 pub fn spend(conn: &Connection, eaten: &MealResult, at: &str) -> AppResult<()> {
     for ing in &eaten.ingredients {
         let info = load_food_info(conn, &ing.food.id)?;
-        let origin = UseOrigin {
-            entry_id: 0,
-            date: String::new(),
-            slot_name: String::new(),
-            meal_name: String::new(),
-            factor: 1.0,
-        };
-        let used = purchase_use(&info, ing, origin);
+        let used = purchase_use(&info, ing, UseOrigin::none());
         if used.measure.pantry_comparable()
             && matches!(pantry_stock(conn, &info.id)?.0, PantryStock::Quantity(_))
         {
@@ -1306,21 +1308,46 @@ pub struct Stored {
 }
 
 /// Pasa a casa lo marcado y lo desmarca: desde entonces lo cubre lo que hay en casa, también si las
-/// comidas cambian. Todo o nada, y repetirlo no suma nada.
+/// comidas cambian. Si eso no puede cubrirlo (en casa hay sin saber cuánto, o la línea solo lleva lo
+/// que puso el usuario), la línea recuerda lo comprado. Todo o nada, y repetirlo no suma nada.
 pub fn store_checked(conn: &mut Connection, list_id: i64) -> AppResult<Stored> {
     let view = get_list(conn, list_id)?;
     let mut out = Stored::default();
     let tx = conn.transaction()?;
-    let open = |i: &&ItemView| i.checked && !i.removed && i.status == ItemStatus::Need;
+    let open = |i: &&ItemView| {
+        i.checked
+            && !i.removed
+            && match i.status {
+                ItemStatus::Need => true,
+                // Comprado antes, y ahora hace falta más.
+                ItemStatus::Purchased => i.remaining.to_buy.is_some_and(|q| q > 0.0),
+                _ => false,
+            }
+    };
     for i in view.items.iter().filter(open) {
         let bought = i.remaining.to_buy.filter(|q| *q > 0.0);
         match (&i.food_id, bought) {
             (Some(food), Some(q)) if i.measure.pantry_comparable() => {
+                let known = i.pantry != PantryStock::Unknown;
                 move_pantry(&tx, food, q, "purchase", Some(i.id))?;
-                tx.execute(
-                    "UPDATE shopping_list_item SET checked = 0, updated_at = ?2 WHERE id = ?1",
-                    params![i.id, now(&tx)?],
-                )?;
+                if known && i.required_qty.is_some() {
+                    // Lo que fijó el usuario era para esta compra; ya está hecha.
+                    tx.execute(
+                        "UPDATE shopping_list_item SET checked = 0, manual_qty = NULL,
+                           updated_at = ?2 WHERE id = ?1",
+                        params![i.id, now(&tx)?],
+                    )?;
+                } else {
+                    let before = match i.status {
+                        ItemStatus::Purchased => i.purchased_qty.unwrap_or(0.0),
+                        _ => 0.0,
+                    };
+                    tx.execute(
+                        "UPDATE shopping_list_item SET checked = 0, status = 'purchased',
+                           purchased_qty = ?2, updated_at = ?3 WHERE id = ?1",
+                        params![i.id, before + q, now(&tx)?],
+                    )?;
+                }
                 out.stored += 1;
             }
             _ => out

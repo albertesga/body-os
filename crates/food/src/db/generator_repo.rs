@@ -8,6 +8,8 @@ use rusqlite::Connection;
 use super::{calc_repo, foods_repo, preferences_repo, recipes_repo, shopping_repo};
 use crate::domain::composition::{enum_str, Basis};
 use crate::domain::engine::food::CalcFood;
+use crate::domain::engine::ingredient::{calculate_ingredient, IngredientInput};
+use crate::domain::engine::quantity::{QuantityInput, QuantityUnit};
 use crate::domain::engine::CulinaryRole;
 use crate::domain::generator::roles::suggest_role;
 use crate::domain::generator::{
@@ -17,23 +19,43 @@ use crate::domain::meals::MealType;
 use crate::domain::planner::recipe_week;
 use crate::domain::preferences::{evaluate, rank_candidates, PreferenceContext};
 use crate::domain::recipes;
-use crate::domain::shopping::cost::PricePer;
+use crate::domain::shopping::cost::cost_of;
+use crate::domain::shopping::{purchase_use, UseOrigin};
 use crate::error::AppResult;
 
 /// Máximo de candidatos que FOOD OS propone cuando el usuario no elige ingredientes.
 pub const AUTO_POOL: usize = 40;
 const AUTO_SCAN: usize = 300;
 
-/// Precio vigente por kilo o litro en la moneda del usuario. Uno en otra moneda no se puede sumar.
+/// Lo que cuesta un kilo (o un litro) del alimento en el plato, en la moneda del usuario y con las
+/// mismas reglas que la compra: un kilo sin piel ni hueso es más de un kilo comprado, y de lo que se
+/// pesa ya cocinado sin saber cuánto era en crudo no se sabe. Un precio en otra moneda no se puede
+/// sumar.
 fn price_of(conn: &Connection, food: &CalcFood) -> AppResult<Option<f64>> {
-    let per = match food.basis {
-        Basis::Per100ml => PricePer::L,
-        Basis::Per100g => PricePer::Kg,
-    };
     let own = shopping_repo::currency(conn)?;
-    Ok(shopping_repo::current_price(conn, &food.id)?
-        .filter(|p| p.per == per && p.currency == own)
-        .map(|p| p.value))
+    let price = shopping_repo::current_price(conn, &food.id)?.filter(|p| p.currency == own);
+    if price.is_none() {
+        return Ok(None);
+    }
+    let quantity = QuantityInput {
+        unit: match food.basis {
+            Basis::Per100ml => QuantityUnit::Ml,
+            Basis::Per100g => QuantityUnit::G,
+        },
+        ..QuantityInput::grams(1000.0)
+    };
+    let input = IngredientInput {
+        food_id: food.id.clone(),
+        quantity,
+        role: None,
+        allocation: vec![],
+    };
+    let used = purchase_use(
+        &shopping_repo::load_food_info(conn, &food.id)?,
+        &calculate_ingredient(food, &input, 0)?,
+        UseOrigin::none(),
+    );
+    Ok(cost_of(used.measure, used.qty, price.as_ref()))
 }
 
 fn candidate(
@@ -406,6 +428,50 @@ mod tests {
         ];
         r.candidates = ids.iter().map(|i| blank(i)).collect();
         r
+    }
+
+    #[test]
+    fn el_precio_de_un_candidato_es_el_de_la_compra() {
+        let mut c = open_in_memory();
+        let id = add(
+            &mut c,
+            "Sintético pescado",
+            "fish_seafood",
+            [120.0, 20.0, 0.0, 4.0, 0.0],
+        );
+        let price = |c: &Connection| {
+            let ctx = preferences_repo::load_context(c).unwrap();
+            candidate(c, &ctx, blank(&id)).unwrap().price_per_kg
+        };
+        assert_eq!(price(&c), None);
+        shopping_repo::add_price(
+            &c,
+            shopping_repo::PriceInput {
+                food_id: id.clone(),
+                price: 10.0,
+                per: crate::domain::shopping::cost::PricePer::Kg,
+                currency: None,
+                source_note: None,
+                recorded_on: None,
+            },
+        )
+        .unwrap();
+        assert_eq!(price(&c), Some(10.0));
+        let set = |c: &Connection, sql: &str| {
+            c.execute(&format!("UPDATE food SET {sql} WHERE id = ?1"), [&id])
+                .unwrap()
+        };
+        c.execute_batch("DROP TRIGGER food_provenance_immutable")
+            .unwrap();
+        // La mitad se tira: el kilo que se come sale por el doble.
+        set(&c, "edible_portion_pct = 50");
+        assert_eq!(price(&c), Some(20.0));
+        // Pesado ya cocinado, sin saber cuánto era en crudo: tampoco en Gastos tiene precio.
+        set(&c, "preparation_state = 'roasted'");
+        assert_eq!(price(&c), None);
+        set(&c, "preparation_state = 'raw'");
+        shopping_repo::set_currency(&c, "$").unwrap();
+        assert_eq!(price(&c), None, "en otra moneda no se suma");
     }
 
     #[test]

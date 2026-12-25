@@ -736,7 +736,7 @@ impl AppState {
             }
             if (wish.max_cost.is_some() || wish.priority == DishPriority::Cheap) && no_prices {
                 reasons.push(
-                    "El gasto no se ha podido tener en cuenta: no hay precios escritos.".into(),
+                    "El gasto no se ha podido tener en cuenta: no hay precios escritos, o son de alimentos que se pesan ya cocinados.".into(),
                 );
             }
             if dishes.is_empty() && reasons.is_empty() {
@@ -943,10 +943,16 @@ mod tests {
         let again = s.propose_dishes(&w).unwrap();
         assert!(!again.dishes.is_empty());
         assert!(again.dishes.iter().all(|d| !names.contains(&d.name)));
-        // With the price of one food only, the limit is not said to be met.
+        // What a kilo costs says nothing of what is weighed already cooked.
         s.add_food_price(&chickpeas, 3.0, PricePer::Kg, None, MONDAY)
             .unwrap();
         w.max_cost = Some(5.0);
+        let r = s.propose_dishes(&w).unwrap();
+        assert!(r.reasons.iter().any(|x| x.contains("ya cocinados")));
+        // With the price of one food only, the limit is not said to be met.
+        let oil = food_id(&s, "olive-oil");
+        s.add_food_price(&oil, 9.0, PricePer::Kg, None, MONDAY)
+            .unwrap();
         let r = s.propose_dishes(&w).unwrap();
         assert!(r.dishes.iter().all(|d| d.cost.is_none()));
         assert!(r.reasons.iter().any(|x| x.contains("no tiene precio")));

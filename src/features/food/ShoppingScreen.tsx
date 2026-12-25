@@ -83,6 +83,8 @@ export function ShoppingScreen(props: { today: string }) {
   const store = () =>
     run(async () => {
       const r = await foodApi.storeShopping(monday);
+      // What was ticked here has been stored: from now on the list says what is left.
+      setLocal({});
       reload();
       const kept = r.stored > 0 ? `${countText(r.stored, "cosa guardada", "cosas guardadas")} en casa.` : r.skipped.length > 0 ? "" : "Ya estaba todo guardado.";
       return `${kept} ${r.skipped.length > 0 ? `Sin guardar ${listText(r.skipped)}: no se sabe cuánto es tal como se compra.` : ""}`.trim();
