@@ -66,6 +66,7 @@ Una organización de Google Workspace puede tener una app interna; no se ha expl
 ```sql
 CREATE TABLE calendar_sync (             -- una sola fila
     id INTEGER PRIMARY KEY CHECK (id = 1),
+    connected INTEGER NOT NULL CHECK (connected IN (0, 1)),
     target_calendar_id TEXT NULL,        -- calendario propio donde se escribe
     publish_study INTEGER NOT NULL DEFAULT 1 CHECK (publish_study IN (0, 1)),
     publish_meals INTEGER NOT NULL DEFAULT 0 CHECK (publish_meals IN (0, 1)),
@@ -81,7 +82,7 @@ CREATE TABLE calendar_read (             -- calendarios que se ven en la Semana
 CREATE TABLE calendar_link (
     id INTEGER PRIMARY KEY,
     kind TEXT NOT NULL CHECK (kind IN ('island', 'study', 'meal')),
-    item_id TEXT NOT NULL,
+    item_id INTEGER NOT NULL,
     event_id TEXT NOT NULL,
     external_id TEXT NULL,
     title TEXT NOT NULL,                 -- lo último sincronizado

@@ -4,10 +4,10 @@
 
 ## 2. Dominio y datos
 
-- [ ] 2.1 `calendar_sync.rs`: eventos de fuera, qué ocupa, medianoche y cambio de hora, con tests
-- [ ] 2.2 Reconciliación a tres bandas: crear, cambiar, borrar, traer, conflicto y reenlace, con tests
-- [ ] 2.3 Freno de seguridad, con tests de calendario ausente y borrado masivo
-- [ ] 2.4 Migración 0018 y repositorio, con tests desde la 17
+- [x] 2.1 `calendar_sync.rs`: eventos de fuera, qué ocupa, medianoche y cambio de hora, con tests
+- [x] 2.2 Reconciliación a tres bandas: crear, cambiar, borrar, traer, conflicto y reenlace, con tests
+- [x] 2.3 Freno de seguridad, con tests de calendario ausente y borrado masivo
+- [x] 2.4 Migración 0018 y repositorio, con tests desde la 17
 
 ## 3. Calendario del Mac
 
