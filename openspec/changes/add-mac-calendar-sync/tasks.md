@@ -1,6 +1,6 @@
 ## 1. Prueba real, antes de construir
 
-- [ ] 1.1 Prueba mínima en un Mac con cuenta de Google: pedir permiso, leer, crear, mover desde el móvil, borrar y anotar si cambian los identificadores y si el permiso sobrevive a otra compilación
+- [x] 1.1 Prueba mínima en un Mac con cuenta de Google: pedir permiso, leer, crear, mover desde el móvil, borrar y anotar si cambian los identificadores y si el permiso sobrevive a otra compilación
 
 ## 2. Dominio y datos
 
@@ -11,20 +11,20 @@
 
 ## 3. Calendario del Mac
 
-- [ ] 3.1 Trait `CalendarStore`, adaptador falso y "no disponible", con tests
-- [ ] 3.2 Adaptador EventKit: permiso, calendarios, lectura, escritura solo en el propio y aviso de cambios
+- [x] 3.1 Trait `CalendarStore`, adaptador falso y "no disponible", con tests
+- [x] 3.2 Adaptador EventKit: permiso, calendarios, lectura, escritura solo en el propio y aviso de cambios
 - [ ] 3.3 `Info.plist`, dependencia solo en macOS y compilación en los tres sistemas
 
 ## 4. Comandos
 
-- [ ] 4.1 `get_calendar_sync`, `connect_calendar`, `save_calendar_sync` y `disconnect_calendar`, con permisos y tests
-- [ ] 4.2 `sync_calendar` y `resolve_calendar_pause`: publicar y traer con las reglas de cada módulo, con tests cruzados
-- [ ] 4.3 `get_week` con eventos de fuera y propuestas que los esquivan (entrenos y estudio), con tests
+- [x] 4.1 `get_calendar_sync`, `connect_calendar`, `save_calendar_sync` y `disconnect_calendar`, con permisos y tests
+- [x] 4.2 `sync_calendar` y `resolve_calendar_pause`: publicar y traer con las reglas de cada módulo, con tests cruzados
+- [x] 4.3 `get_week` con eventos de fuera y propuestas que los esquivan (entrenos y estudio), con tests
 
 ## 5. Interfaz
 
-- [ ] 5.1 Tarjeta "Calendario del Mac" en Fuentes: conectar, elegir, estado, pausa y desconectar, con tests
-- [ ] 5.2 Eventos de fuera y de todo el día en la Semana, detalle y avisos, con tests y capturas a 900 y 1440 px
+- [x] 5.1 Tarjeta "Calendario del Mac" en Fuentes: conectar, elegir, estado, pausa y desconectar, con tests
+- [x] 5.2 Eventos de fuera y de todo el día en la Semana, detalle y avisos, con tests y capturas a 900 y 1440 px
 
 ## 6. Verificación
 

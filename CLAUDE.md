@@ -3,7 +3,8 @@
 App de escritorio, local-first, construida con Tauri 2. En la interfaz se llama **Plan OS** (aprobado por
 Tito con la spec de la Semana, 2026-12-24): une entrenamiento (Cuerpo), nutrición (Comida) y estudio (Aprender) en un
 solo Hoy y una sola Semana, con el diseño de Body OS en todas las pantallas.
-Estado: Cuerpo, Semana, Comida y Aprender en uso; las herramientas avanzadas de Comida y Google Calendar, pendientes.
+Estado: Cuerpo, Semana, Comida y Aprender en uso; las herramientas avanzadas de Comida, pendientes. La Semana se
+sincroniza con Google Calendar a través del Calendario de macOS.
 
 ## Idioma y estilo
 - Conversación y documentación en español. Código, ids, nombres de tablas y commits en inglés.
@@ -25,6 +26,7 @@ crates/domain/      # modelos y reglas puras (e1RM, volumen, progresión) + test
 crates/storage/     # SQLite, migraciones, repositorios (`body-os.sqlite3`)
 crates/food/        # motor de Comida, traído de Food OS: recetas, plan de comidas, compra, nutrición y su base propia (`food.sqlite3`)
 crates/learn/       # motor de Aprender, traído de Learn OS: temas, tarjetas, repaso espaciado, sesiones y su base propia (`learn.sqlite3`)
+crates/mac-calendar/ # Calendario de macOS (EventKit) detrás de un trait; fuera de macOS, "no disponible"
 crates/adopt/       # copia segura de los datos de Food OS y Learn OS, común a los dos motores
 src/                # frontend (UI, sin reglas de negocio ni SQL)
 data/exercises/     # catálogo de ejercicios versionado (JSON) y media/ (imágenes CC BY-SA con atribución)
@@ -72,6 +74,14 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - Las conexiones, las sugerencias y los avances salen de los datos o del usuario; la app no inventa ninguna.
 - Tests del frontend: `src/test/learn/sample.json` y `tools.json` son respuestas reales del motor con historia inventada;
   `src/test/learnBackend.ts` monta el módulo entero.
+
+## Calendario del Mac
+- Va por EventKit, sin red, cuentas ni claves en la app. Permiso solo al pulsar "Conectar"; macOS 14 o posterior.
+- Se escribe en **un solo calendario** elegido por el usuario y solo se tocan los eventos que creó la app. Nunca notas ni datos de salud.
+- Las reglas (`crates/domain/src/calendar_sync.rs`) comparan plan, calendario y lo último sincronizado (`calendar_link`). Si cambian
+  los dos lados manda el plan. Traer un cambio usa las reglas de cada módulo.
+- Si faltan muchos eventos de golpe o falta el calendario, no se quita nada: se pausa y se pregunta.
+- Los eventos de fuera no se guardan, no salen en informes y su título nunca va a los registros.
 
 ## Flujo de trabajo: spec-driven automático (OpenSpec 2.3)
 - **Autorización permanente de Tito**: en este repo, una petición de cambio de comportamiento autoriza planificar **e implementar** en el mismo turno. No hace falta que diga propose, apply ni archive.

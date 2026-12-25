@@ -1,11 +1,11 @@
 import { useState } from "react";
+import type { ImportsTab } from "../../app/routes";
 import { BatchesPanel } from "./BatchesPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ImportWizard } from "./ImportWizard";
 import type { SyncReport } from "../../ipc/bindings/SyncReport";
 import { SourcesPanel } from "./SourcesPanel";
 
-export type ImportsTab = "import" | "batches" | "compare" | "sources";
 
 /**
  * Data from other apps and devices. It lives apart from the manual history: the dashboard,

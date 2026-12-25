@@ -33,8 +33,8 @@ Una organización de Google Workspace puede tener una app interna; no se ha expl
 3. **Reconciliación pura** en `crates/domain/src/calendar_sync.rs`: recibe lo planificado, los enlaces guardados y lo que hay
    en el calendario, y devuelve acciones (crear, cambiar, borrar, traer, avisar). Compara tres estados: plan, calendario y lo
    último sincronizado. Sin reloj ni EventKit: se prueba en cualquier sistema.
-4. **EventKit detrás de un trait** (`CalendarStore`) en `src-tauri/src/mac_calendar/`: adaptador real con `cfg(target_os = "macos")`,
-   otro "no disponible" para el resto y uno falso en memoria para los tests.
+4. **EventKit detrás de un trait** (`CalendarStore`) en el crate `crates/mac-calendar`: adaptador real con `cfg(target_os = "macos")`,
+   otro "no disponible" para el resto. El falso en memoria vive con los tests de `src-tauri/src/calendar_sync.rs`, que tiene los comandos.
 5. **Enlace.** `calendar_link` guarda tipo e id del elemento, los identificadores del evento y lo último sincronizado. Los
    identificadores pueden cambiar tras sincronizar, así que si no aparece se busca por título, inicio y fin dentro
    del calendario propio y se vuelve a enlazar. No hay clave foránea: el estudio y las comidas viven en otras bases.
@@ -45,8 +45,9 @@ Una organización de Google Workspace puede tener una app interna; no se ha expl
    Comida: no se quita del plan; deja de publicarse hasta que se cambie.
 8. **Freno de seguridad.** Si el calendario propio no aparece, no se puede leer o faltan de golpe más de tres eventos y más de la
    mitad de los publicados, no se quita nada: se pausa y se pregunta. Una cuenta caída no puede vaciar la semana.
-9. **Cuándo.** Al abrir la app, al cambiar algo del plan (agrupado, dos segundos), cuando macOS avisa de cambios
-   (`EKEventStoreChanged`) y con "Sincronizar ahora". Un solo hilo con el `EKEventStore`; nunca bloquea la interfaz.
+9. **Cuándo.** La interfaz pregunta al abrirse, al volver a la ventana y cada 10 segundos mientras se ve, y Rust solo trabaja si
+   cambió el plan, si macOS avisó de cambios (`EKEventStoreChanged`, que llega a decenas: así se agrupan) o si pasaron cinco
+   minutos; también con "Sincronizar ahora". No hacen falta eventos de Tauri ni otro permiso. Un solo hilo con el `EKEventStore`; nunca bloquea la interfaz.
 10. **Qué ocupa.** Un evento con hora ocupa salvo que esté marcado como disponible, cancelado o rechazado. Los de todo el día
     se ven arriba y no ocupan. Uno que cruza la medianoche se parte en dos. Las horas se pasan a la zona local.
 11. **Los de fuera no se guardan ni van a informes.** Su título solo está en memoria mientras se ve la semana. En los registros
@@ -97,8 +98,10 @@ CREATE TABLE calendar_link (
 
 ## Risks / Trade-offs
 
-- **Sin probar en un Mac.** La tarea 1 es una prueba real de lectura, escritura e identificadores con una cuenta de Google. Si
-  falla, se para y se vuelve a decidir la vía antes de construir el resto.
-- macOS puede tardar minutos en traer lo de Google y la app no puede forzarlo → se enseña la hora de la última lectura.
-- Una app sin firma estable puede hacer que macOS vuelva a pedir el permiso tras cada versión → se comprueba en la tarea 1.
+- **Probado en un Mac** (macOS 15.7.9, cuenta de Google, 2026-12-25) con un programa mínimo: permiso, leer, crear, mover en Google y
+  borrar. Los identificadores no cambiaron. Lo creado llegó a Google en unos 2 minutos; lo movido en Google tardó 19 minutos en
+  llegar al Mac (una sola medición). Sin probar allí: eventos repetidos, cambios a la vez en los dos lados y la app completa.
+- macOS puede tardar minutos en traer lo de Google y la app no puede forzarlo → se enseña la hora de la última sincronización y dónde se ajusta
+  la frecuencia ([Calendario, Ajustes, Cuentas](https://support.apple.com/guide/calendar/change-accounts-settings-in-calendar-on-mac-icl26669/mac)).
+- Una app sin firma estable puede hacer que macOS vuelva a pedir el permiso tras cada versión → comprobado: con firma ad hoc lo pide en cada compilación; con un certificado estable no se ha probado.
 - Restaurar una copia de Aprender cambia ids → un enlace que no cuadra se deshace y se publica de nuevo, sin duplicar.
