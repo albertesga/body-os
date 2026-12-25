@@ -4,6 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use rusqlite::{Connection, OptionalExtension};
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::knowledge::json;
 use crate::domain::methodology::{
@@ -261,15 +262,17 @@ pub fn load_valid_registry(conn: &Connection) -> AppResult<Registry> {
     Ok(reg)
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ContentTypeLabel {
     pub key: String,
     pub label: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct MethodView {
     #[serde(flatten)]
     pub method: PracticeMethod,
@@ -277,8 +280,9 @@ pub struct MethodView {
 }
 
 /// The registry as seen from one domain.
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DomainRegistry {
     pub domain_id: String,
     pub engine: Engine,

@@ -12,7 +12,8 @@ export function Layer(props: { label: string; closeLabel?: string; onClose: () =
   });
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
-    root.current?.focus({ preventScroll: true });
+    // The field a form starts with, if it has one.
+    (root.current?.querySelector<HTMLElement>("[data-autofocus]") ?? root.current)?.focus({ preventScroll: true });
     return () => before?.focus?.({ preventScroll: true });
   }, []);
   // A button that goes away takes the focus with it: bring it back to the top layer, so

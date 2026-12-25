@@ -4,23 +4,27 @@ import { api, errorMessage } from "../../ipc/api";
 import type { LearnState } from "../../ipc/bindings/LearnState";
 import type { SearchHit } from "../../ipc/bindings/learn/SearchHit";
 import type { SearchQuery } from "../../ipc/bindings/learn/SearchQuery";
+import { tools } from "../../ipc/learnTools";
 import { formatNumber } from "../../shared/units";
 import { useLoad } from "../../shared/useLoad";
 import { cardLang, domainLook, STATUS, STATUS_FILTERS, whenLabel } from "./labels";
+import { groupsOf } from "./organize/groups";
+import { searchOf } from "./search";
+import { useRefresh } from "./useRefresh";
 
 const PAGE = 60;
-const ALL: SearchQuery = {
-  text: null, domainIds: [], cardTypeIds: [], statuses: [], tags: [], topicId: null, collectionId: null, createdFrom: null, createdTo: null, sourceKinds: [],
-  reviewFrom: null, reviewTo: null, overdueBefore: null, favoritesOnly: false, own: null, includeArchived: false, onlyArchived: false, sort: "title", limit: PAGE, offset: 0,
-};
 
-type Filters = { text: string; domain: string; status: string; favorites: boolean; origin: "" | "own" | "app"; archived: boolean };
-const NONE: Filters = { text: "", domain: "", status: "", favorites: false, origin: "", archived: false };
+type Filters = { text: string; domain: string; status: string; /** `topic:3`, `collection:4` or `tag:viaje`. */ group: string; favorites: boolean; origin: "" | "own" | "app"; archived: boolean };
+const NONE: Filters = { text: "", domain: "", status: "", group: "", favorites: false, origin: "", archived: false };
 
 function queryOf(f: Filters, offset: number): SearchQuery {
   const text = f.text.trim();
-  return {
-    ...ALL,
+  const [, kind, name = ""] = /^(topic|collection|tag):(.*)$/s.exec(f.group) ?? [];
+  return searchOf({
+    topicId: kind === "topic" ? Number(name) : null,
+    collectionId: kind === "collection" ? Number(name) : null,
+    tags: kind === "tag" ? [name] : [],
+    limit: PAGE,
     text: text || null,
     domainIds: f.domain ? [f.domain] : [],
     statuses: STATUS_FILTERS.find((s) => s.id === f.status)?.statuses ?? [],
@@ -29,7 +33,7 @@ function queryOf(f: Filters, offset: number): SearchQuery {
     onlyArchived: f.archived,
     sort: text ? "relevance" : "title",
     offset,
-  };
+  });
 }
 
 /** The cards that match, page by page. What is typed waits a moment before it is searched. */
@@ -66,7 +70,7 @@ function useCards(f: Filters, refresh: number) {
   return { found, error, more };
 }
 
-export function CardsTab(props: { state: LearnState; refresh: number; onOpenCard: (id: number) => void; onOpenTopic: (domainId: string, moduleKey: string) => void }) {
+export function CardsTab(props: { state: LearnState; refresh: number; onOrganize: () => void; onOpenCard: (id: number) => void; onOpenTopic: (domainId: string, moduleKey: string) => void }) {
   const [f, setF] = useState<Filters>(NONE);
   const { found, error, more } = useCards(f, props.refresh);
   const change = (patch: Partial<Filters>) => setF((x) => ({ ...x, ...patch }));
@@ -90,7 +94,7 @@ export function CardsTab(props: { state: LearnState; refresh: number; onOpenCard
               Todo
             </button>
             {domains.map((d) => (
-              <button key={d.id} type="button" aria-pressed={f.domain === d.id} onClick={() => change({ domain: d.id })}>
+              <button key={d.id} type="button" aria-pressed={f.domain === d.id} onClick={() => change({ domain: d.id, group: "" })}>
                 {d.name}
               </button>
             ))}
@@ -104,6 +108,7 @@ export function CardsTab(props: { state: LearnState; refresh: number; onOpenCard
             </option>
           ))}
         </select>
+        <GroupFilter value={f.group} domain={f.domain} refresh={props.refresh} onChange={(group) => change({ group })} />
         <select aria-label="De dónde vienen" value={f.origin} onChange={(e) => change({ origin: e.target.value as Filters["origin"] })}>
           <option value="">Tuyas y de la app</option>
           <option value="own">Creadas por ti</option>
@@ -120,9 +125,14 @@ export function CardsTab(props: { state: LearnState; refresh: number; onOpenCard
       {!found && !error && <p className="loading">Cargando…</p>}
       {found && (
         <>
-          <p className="muted" role="status">
-            {found.total === 0 ? "Ninguna tarjeta con esa búsqueda." : `${formatNumber(found.total)} ${found.total === 1 ? "tarjeta" : "tarjetas"}`}
-          </p>
+          <div className="row">
+            <p className="muted" role="status">
+              {found.total === 0 ? "Ninguna tarjeta con esa búsqueda." : `${formatNumber(found.total)} ${found.total === 1 ? "tarjeta" : "tarjetas"}`}
+            </p>
+            <button type="button" className="btn-text" onClick={props.onOrganize}>
+              Ordenar en temas y colecciones
+            </button>
+          </div>
           <ul className="card-list">
             {found.items.map((c) => (
               <li key={c.id}>
@@ -148,7 +158,37 @@ export function CardsTab(props: { state: LearnState; refresh: number; onOpenCard
   );
 }
 
-const archived = () => api.searchCards({ ...ALL, onlyArchived: true, limit: 1 });
+const organization = () => tools.getOrganization();
+
+/** The topics, collections and tags of the cards, in one list. Nothing until there are some. */
+function GroupFilter({ value, domain, refresh, onChange }: { value: string; domain: string; refresh: number; onChange: (v: string) => void }) {
+  const load = useLoad(organization);
+  useRefresh(refresh, load.reload);
+  const o = load.data;
+  if (!o) return null;
+  const parts = [
+    { label: "Temas", options: groupsOf(o.topics.filter((t) => !domain || t.domainId === null || t.domainId === domain)).map((g) => ({ id: `topic:${g.id}`, text: g.option })) },
+    { label: "Colecciones", options: groupsOf(o.collections).map((g) => ({ id: `collection:${g.id}`, text: g.option })) },
+    { label: "Etiquetas", options: o.tags.map((t) => ({ id: `tag:${t.name}`, text: t.name })) },
+  ].filter((p) => p.options.length > 0);
+  if (parts.length === 0) return null;
+  return (
+    <select aria-label="Tema, colección o etiqueta" value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">En cualquier sitio</option>
+      {parts.map((p) => (
+        <optgroup key={p.label} label={p.label}>
+          {p.options.map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.text}
+            </option>
+          ))}
+        </optgroup>
+      ))}
+    </select>
+  );
+}
+
+const archived = () => api.searchCards(searchOf({ onlyArchived: true, limit: 1 }));
 
 function NoCards(props: { onOpenTopic: (domainId: string, moduleKey: string) => void; onArchived: () => void }) {
   const path = useLoad(api.getLearnPath);

@@ -8,6 +8,7 @@ use body_os_learn::db::{self, adopt, lesson, migrations};
 use body_os_learn::error::{AppError as EngineError, AppResult as EngineResult};
 use body_os_learn::rusqlite::Connection;
 
+use super::files::Choices;
 use crate::error::AppError;
 
 const CANNOT_OPEN: &str =
@@ -23,6 +24,8 @@ pub(crate) struct LearnStore {
     /// The message explains why there is no connection.
     db: Mutex<Result<Connection, AppError>>,
     adopting: Mutex<()>,
+    /// Files the user chose and has not used yet.
+    choices: Mutex<Choices>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -59,6 +62,7 @@ impl LearnStore {
             path,
             source,
             adopting: Mutex::new(()),
+            choices: Mutex::default(),
         }
     }
 
@@ -70,6 +74,15 @@ impl LearnStore {
             Ok(c) => Ok(f(c)?),
             Err(e) => Err(e.clone()),
         }
+    }
+
+    pub(super) fn choices(&self) -> MutexGuard<'_, Choices> {
+        lock(&self.choices)
+    }
+
+    /// Folder of the copies made before replacing or deleting the data.
+    pub(super) fn copies_dir(&self) -> PathBuf {
+        self.path.with_file_name("learn-backups")
     }
 
     pub(crate) fn can_adopt(&self) -> bool {
@@ -122,6 +135,7 @@ impl LearnStore {
             source: None,
             db: Mutex::new(Ok(c)),
             adopting: Mutex::new(()),
+            choices: Mutex::default(),
         }
     }
 
@@ -132,6 +146,7 @@ impl LearnStore {
             source: None,
             db: Mutex::new(Err(AppError::unavailable(CANNOT_OPEN))),
             adopting: Mutex::new(()),
+            choices: Mutex::default(),
         }
     }
 }

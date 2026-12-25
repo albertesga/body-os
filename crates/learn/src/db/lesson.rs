@@ -719,7 +719,7 @@ pub fn start(conn: &mut Connection, input: &LessonInput) -> AppResult<LessonRun>
         // Studying nothing is better than showing cards that today's limits leave for tomorrow.
         return Err(AppError::validation(
             if pool.is_empty() && title.is_none() {
-                "Todavía no hay tarjetas en este dominio: captura algo o elige otro"
+                "Todavía no hay tarjetas en este dominio: añade una o elige otro"
             } else if a.new_paused {
                 "Hoy ya hay bastantes repasos de otros temas, y de este no toca ninguno. Cuando bajen volverán sus tarjetas nuevas"
             } else {

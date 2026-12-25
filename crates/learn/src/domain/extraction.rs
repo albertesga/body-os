@@ -2,14 +2,16 @@
 //! what the user wrote in the source (concepts, excerpts, timestamp labels and notes): nothing is
 //! invented.
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::domain::knowledge::normalize;
 
 /// Words of an excerpt used for its candidate title.
 pub const EXCERPT_TITLE_WORDS: usize = 8;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "CandidateOrigin")]
 pub enum OriginKind {
     Concept,
     Excerpt,

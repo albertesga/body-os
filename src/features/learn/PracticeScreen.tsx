@@ -7,11 +7,22 @@ import type { ReviewQueue } from "../../ipc/bindings/learn/ReviewQueue";
 import { useLoad } from "../../shared/useLoad";
 import { FORMATS, FormatDrawing } from "./formats";
 import { countOf, domainLook } from "./labels";
+import type { LearnLayer } from "./LearnLayers";
+import { JotButton } from "./notes/JotButton";
 import type { StudyTarget } from "./session/SessionLayer";
 import { useCanSpeak } from "./session/speech";
 import { useRefresh } from "./useRefresh";
+import { PendingPractice } from "./focus/PendingPractice";
+import { PendingVideos } from "./video/PendingVideos";
 
-export function PracticeScreen(props: { state: LearnState; refresh: number; onStudy: (t: StudyTarget) => void; onOpenTopic: (domainId: string, moduleKey: string) => void }) {
+const MORE = [
+  { kind: "methods", name: "Todos los métodos", about: "Para qué sirve cada uno y qué estudios lo respaldan" },
+  { kind: "plans", name: "Prácticas que se repiten", about: "Hablar, argumentar o contar historias varias veces por semana" },
+  { kind: "works", name: "Lo que has hecho", about: "Tus textos y discursos, con su fecha" },
+  { kind: "sessions", name: "Sesiones anteriores", about: "Cuánto duraron y qué quedó" },
+] as const;
+
+export function PracticeScreen(props: { state: LearnState; refresh: number; onStudy: (t: StudyTarget) => void; onOpenTopic: (domainId: string, moduleKey: string) => void; onOpen: (l: LearnLayer) => void }) {
   const formats = useLoad(api.listFormats);
   const path = useLoad(api.getLearnPath);
   useRefresh(props.refresh, formats.reload);
@@ -28,8 +39,16 @@ export function PracticeScreen(props: { state: LearnState; refresh: number; onSt
     <main className="page page-pad">
       <header className="page-head">
         <h1>Practicar</h1>
+        <div className="row">
+          <button type="button" className="btn" onClick={() => props.onOpen({ kind: "focus" })}>
+            Sesión a medida
+          </button>
+          <JotButton />
+        </div>
       </header>
       <Reviews refresh={props.refresh} onStudy={props.onStudy} />
+      <PendingPractice refresh={props.refresh} onOpen={props.onOpen} />
+      <PendingVideos refresh={props.refresh} onRecall={(f) => props.onOpen({ kind: "follow-up", id: f.id })} onWatch={(sourceId) => props.onOpen({ kind: "video", sourceId })} />
       {domains.length > 1 && (
         <div className="find">
           <div className="picks-row" role="group" aria-label="De qué">
@@ -59,6 +78,18 @@ export function PracticeScreen(props: { state: LearnState; refresh: number; onSt
           «Escucha y elige» y «Dictado» necesitan una voz inglesa instalada en el equipo, para no enviar nada por internet. En el Mac se añade en Ajustes del Sistema, Accesibilidad, Contenido leído, Voz del sistema.
         </p>
       )}
+      <section className="more-ways" aria-label="Más">
+        <ul className="rows">
+          {MORE.map((m) => (
+            <li key={m.kind}>
+              <button type="button" onClick={() => props.onOpen({ kind: m.kind })}>
+                <b>{m.name}</b>
+                <span>{m.about}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }

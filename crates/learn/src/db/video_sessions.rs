@@ -4,6 +4,7 @@
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ts_rs::TS;
 
 use crate::db::transcripts;
 use crate::domain::focus::{iso_seconds, Event, EventKind};
@@ -39,15 +40,17 @@ pub fn now_secs(conn: &Connection) -> AppResult<i64> {
 
 // ---------- catalog ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "SelfCriterion")]
 pub struct Criterion {
     pub key: String,
     pub label: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "PauseActivityType")]
 pub struct ActivityType {
     pub key: String,
     pub domain_id: Option<String>,
@@ -114,8 +117,9 @@ fn get_type(conn: &Connection, key: &str) -> AppResult<ActivityType> {
 
 // ---------- setup ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoSetup")]
 pub struct Setup {
     pub domain_id: String,
     /// Interval of the last session (None = it was continuous), or the default for a first session.
@@ -144,8 +148,9 @@ pub fn get_setup(conn: &Connection, domain_id: &str) -> AppResult<Setup> {
 
 // ---------- DTOs ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoNote")]
 pub struct Note {
     pub id: i64,
     pub session_id: Option<i64>,
@@ -158,8 +163,9 @@ pub struct Note {
     pub archived_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoActivity")]
 pub struct Activity {
     pub id: i64,
     pub session_id: i64,
@@ -173,8 +179,9 @@ pub struct Activity {
     pub created_at: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoSession")]
 pub struct Session {
     pub id: i64,
     pub source_id: i64,
@@ -415,8 +422,9 @@ pub fn get_session(conn: &Connection, id: i64, now: i64) -> AppResult<Session> {
 
 // ---------- start, events, mode ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoStartInput")]
 pub struct StartInput {
     pub source_id: i64,
     pub domain_id: String,
@@ -630,8 +638,9 @@ pub fn set_pause_mode(
 
 // ---------- prompts ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "PausePrompt")]
 pub struct Prompt {
     pub activity: ActivityType,
     pub window_start: u32,
@@ -654,8 +663,9 @@ pub fn next_prompt(conn: &Connection, id: i64, position: u32) -> AppResult<Optio
     }))
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "PauseAction")]
 pub enum PromptAction {
     /// The activity was done (recorded by `record_activity` with `from_prompt`).
     Skip,
@@ -689,8 +699,9 @@ pub fn resolve_prompt(
 
 // ---------- notes ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoNoteInput")]
 pub struct NoteInput {
     /// `h:mm:ss`, `mm:ss` or seconds; empty = no minute.
     #[serde(default)]
@@ -746,8 +757,9 @@ pub fn set_note_archived(
 
 // ---------- activities ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoActivityInput")]
 pub struct ActivityInput {
     pub session_id: i64,
     pub type_key: String,
@@ -762,8 +774,9 @@ pub struct ActivityInput {
     pub from_prompt: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct RevealMark {
     pub seconds: u32,
     pub display: String,
@@ -771,8 +784,9 @@ pub struct RevealMark {
     pub notes: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct RevealSegment {
     pub display: String,
     pub speaker: String,
@@ -781,8 +795,9 @@ pub struct RevealSegment {
 
 /// What the user wrote or the transcript says for the segment, shown only after the recall answer
 /// was saved. Never generated: only the user's own notes and marks and the transcript they supplied.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "PauseReveal")]
 pub struct Reveal {
     pub window_start: u32,
     pub window_end: u32,
@@ -792,8 +807,9 @@ pub struct Reveal {
     pub no_transcript: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoActivityResult")]
 pub struct ActivityResult {
     pub activity: Activity,
     pub reveal: Option<Reveal>,

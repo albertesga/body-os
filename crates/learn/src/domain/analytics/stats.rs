@@ -6,6 +6,7 @@
 //! The minimum number of observations is a configurable product convention, not scientific data.
 
 use serde::Serialize;
+use ts_rs::TS;
 
 /// Two-sided 95 % normal quantile (convention; fixed for now).
 pub const Z_95: f64 = 1.959_963_984_540_054;
@@ -13,7 +14,8 @@ pub const Z_95: f64 = 1.959_963_984_540_054;
 /// Default minimum comparable observations per period (product convention, configurable).
 pub const DEFAULT_MIN_OBSERVATIONS: u32 = 10;
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, TS)]
+#[ts(export, export_to = "learn/")]
 pub struct Interval {
     pub low: f64,
     pub high: f64,
@@ -53,8 +55,9 @@ pub fn newcombe_difference(
     Some(Interval { low, high })
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum Trend {
     /// Not enough comparable observations in one of the periods: no direction is claimed.
     Insufficient,
@@ -64,8 +67,9 @@ pub enum Trend {
     Decline,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ProportionComparison {
     pub current_successes: u32,
     pub current_n: u32,

@@ -243,6 +243,9 @@ fn milestone_validation_and_timeline_filter() {
     let conn = fresh();
     assert!(add_milestone(&conn, "2026-13-40", "x", None, "", None).is_err());
     assert!(add_milestone(&conn, "2026-01-01", "  ", None, "", None).is_err());
+    let long = "a".repeat(TEXT_MAX + 1);
+    assert!(add_milestone(&conn, "2026-01-01", &long, None, "", None).is_err());
+    assert!(add_milestone(&conn, "2026-01-01", "x", None, &long, None).is_err());
     add_milestone(&conn, "2026-01-10", "enero", None, "", None).unwrap();
     add_milestone(&conn, "2026-06-10", "junio", None, "", None).unwrap();
     let t = timeline(&conn, Some("2026-05-01"), Some("2026-12-31")).unwrap();
@@ -265,7 +268,7 @@ fn timeline_mixes_derived_and_manual_events_in_date_order() {
     let t = timeline(&conn, None, None).unwrap();
     assert_eq!(t[0].origin, "manual");
     assert_eq!(t[1].origin, "derived");
-    assert!(t[1].title.contains("Primera tarjeta consolidada"));
+    assert!(t[1].title.contains("al cabo de mucho tiempo"));
 }
 
 #[test]

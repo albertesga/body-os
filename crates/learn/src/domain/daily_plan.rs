@@ -7,6 +7,7 @@
 use std::collections::BTreeSet;
 
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::calendar::split_minutes;
 
@@ -79,8 +80,9 @@ pub struct PlanInput {
     pub light: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "RecommendationReason")]
 pub struct Reason {
     pub rule: String,
     pub text: String,

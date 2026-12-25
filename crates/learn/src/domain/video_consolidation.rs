@@ -28,7 +28,8 @@ pub enum Origin {
     Person,
     Event,
     Concept,
-    Question,
+    /// A note or a question, in the words of the user.
+    Written,
     Mark,
 }
 
@@ -91,7 +92,7 @@ mod tests {
         assert_eq!(suggested_type("history", Origin::Person), "person");
         assert_eq!(suggested_type("history", Origin::Event), "event");
         assert_eq!(suggested_type("history", Origin::Concept), "concept");
-        assert_eq!(suggested_type("rhetoric", Origin::Question), "note");
+        assert_eq!(suggested_type("rhetoric", Origin::Written), "note");
         assert_eq!(suggested_type("english", Origin::Mark), "note");
         assert_eq!(suggested_type("custom", Origin::Concept), "note");
     }

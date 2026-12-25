@@ -21,13 +21,14 @@ pub struct Origin {
     pub supported: i64,
     /// Query that returns whether the user finished its setup.
     pub finished: &'static str,
-    /// Configures a connection and applies the missing migrations; all of them on a new one.
-    pub migrate: fn(&mut Connection) -> Result<(), Failure>,
+    pub migrate: Migrate,
     /// Last changes to a copy with the current schema.
     pub adapt: fn(&mut Connection) -> Result<(), Failure>,
 }
 
 pub type Failure = Box<dyn std::error::Error>;
+/// Configures a connection and applies the missing migrations; all of them on a new one.
+pub type Migrate = fn(&mut Connection) -> Result<(), Failure>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Error {
@@ -165,6 +166,33 @@ fn schema(c: &Connection) -> rusqlite::Result<Schema> {
     Ok(Schema { columns, code })
 }
 
+/// Checks a database that comes from outside and migrates it. `c` is a copy of it: after an
+/// error it may be half migrated. Tables and columns that this app does not know are kept: they
+/// are data of the user and nothing reads them.
+pub fn check(c: &mut Connection, migrate: Migrate) -> Result<(), Failure> {
+    let own = {
+        let mut c = Connection::open_in_memory()?;
+        migrate(&mut c)?;
+        schema(&c)?
+    };
+    c.pragma_update(None, "trusted_schema", false)?;
+    stop_after(c, COPY_LIMIT)?;
+    let check: String = c.query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))?;
+    if check != "ok" {
+        return Err("integrity check failed".into());
+    }
+    // A trigger or a view of someone else would act inside this app.
+    if !schema(c)?.code.is_subset(&own.code) {
+        return Err("unknown triggers or views".into());
+    }
+    migrate(c)?;
+    let found = schema(c)?;
+    if found.code != own.code || !own.columns.is_subset(&found.columns) {
+        return Err("the schema is not the expected one".into());
+    }
+    Ok(())
+}
+
 impl Origin {
     fn refused(&self, message: impl Into<String>) -> Error {
         Error::Refused(message.into())
@@ -253,29 +281,10 @@ impl Origin {
 
     /// Checks and migrates a copy. Returns whether the setup was finished.
     fn check(&self, tmp: &Path) -> Result<bool, Failure> {
-        let own = {
-            let mut c = Connection::open_in_memory()?;
-            (self.migrate)(&mut c)?;
-            schema(&c)?
-        };
-        // Never created here: without the file there is nothing to check.
+        // Never created here: without the file there is nothing to check. Closing the connection
+        // leaves the file without a journal.
         let mut c = Connection::open_with_flags(tmp, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
-        c.pragma_update(None, "trusted_schema", false)?;
-        stop_after(&mut c, COPY_LIMIT)?;
-        let check: String = c.query_row("PRAGMA integrity_check(1)", [], |r| r.get(0))?;
-        if check != "ok" {
-            return Err("integrity check failed".into());
-        }
-        // A trigger or a view of someone else would act inside this app.
-        if !schema(&c)?.code.is_subset(&own.code) {
-            return Err("unknown triggers or views".into());
-        }
-        // Closing the connection leaves the file without a journal.
-        (self.migrate)(&mut c)?;
-        let found = schema(&c)?;
-        if found.code != own.code || !own.columns.is_subset(&found.columns) {
-            return Err("the schema is not the expected one".into());
-        }
+        check(&mut c, self.migrate)?;
         (self.adapt)(&mut c)?;
         Ok(c.query_row(self.finished, [], |r| r.get(0))?)
     }

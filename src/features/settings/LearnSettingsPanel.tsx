@@ -7,6 +7,8 @@ import type { Settings } from "../../ipc/bindings/learn/Settings";
 import type { StudySettings } from "../../ipc/bindings/learn/StudySettings";
 import { useLoad } from "../../shared/useLoad";
 import { ProfileFields, profileErrors } from "../learn/ProfileFields";
+import { LearnCopies, LearnData } from "../learn/data/LearnData";
+import { CardTypes } from "../learn/organize/CardTypes";
 import { useLearnState } from "../learn/useLearnState";
 
 type Banner = { kind: "ok" | "error"; text: string };
@@ -18,20 +20,42 @@ const Note = ({ banner }: { banner?: Banner }) =>
   ) : null;
 
 export function LearnSettingsPanel() {
-  const { data, error } = useLearnState();
+  const { data, error, reload } = useLearnState();
+  /** Restoring or deleting changes everything below, which is read again. */
+  const [replaced, setReplaced] = useState<{ times: number; text: string }>({ times: 0, text: "" });
+  const notice = replaced.text && (
+    <p className="banner banner-ok" role="status">
+      {replaced.text}
+    </p>
+  );
   if (error)
     return (
       <p className="banner banner-error" role="alert">
         {error}
       </p>
     );
+  const onReplaced = (what: "restored" | "deleted") => {
+    setReplaced((r) => ({ times: r.times + 1, text: what === "restored" ? "Copia restaurada. Lo que tenías antes está en las copias de la app." : "Los datos de Aprender se han borrado." }));
+    reload();
+  };
   if (!data) return <p className="loading">Cargando…</p>;
-  if (data.status !== "ready" || !data.settings) return <p className="settings-body">{data.message ?? "Aprender todavía no está configurado. Ábrelo desde Camino."}</p>;
+  if (data.status !== "ready" || !data.settings)
+    return (
+      <div className="settings-body">
+        {notice}
+        <p>{data.message ?? "Aprender todavía no está configurado. Ábrelo desde Camino."}</p>
+        {/* A copy can also be brought back after deleting everything, or on a new computer. */}
+        {data.status === "needs_setup" && <LearnCopies key={replaced.times} onReplaced={onReplaced} />}
+      </div>
+    );
   return (
-    <div className="settings-body">
+    <div className="settings-body" key={replaced.times}>
       <h2>Aprender</h2>
+      {notice}
       <Profile state={data} settings={data.settings} />
       <Limits />
+      <CardTypes state={data} />
+      <LearnData state={data} onReplaced={onReplaced} />
     </div>
   );
 }

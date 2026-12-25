@@ -8,6 +8,7 @@ import type { ModuleStatus } from "../../ipc/bindings/learn/ModuleStatus";
 import { formatNumber } from "../../shared/units";
 import { useLoad } from "../../shared/useLoad";
 import { countOf, domainLook } from "./labels";
+import { JotButton } from "./notes/JotButton";
 import { Seg } from "./Seg";
 import { Sizes } from "./Sizes";
 import type { StudyTarget } from "./session/SessionLayer";
@@ -56,11 +57,14 @@ export function PathScreen(props: Props) {
     <main className="page page-pad" data-domain={d && domainLook(d.domainId)}>
       <header className="page-head">
         <h1>Camino</h1>
-        {pending > 0 && (
-          <button type="button" className="btn" disabled={busy} onClick={() => void addAll()}>
-            {busy ? "Añadiendo…" : "Añadir todos los temas"}
-          </button>
-        )}
+        <div className="row">
+          <JotButton />
+          {pending > 0 && (
+            <button type="button" className="btn" disabled={busy} onClick={() => void addAll()}>
+              {busy ? "Añadiendo…" : "Añadir todos los temas"}
+            </button>
+          )}
+        </div>
       </header>
       {path.error && (
         <p className="banner banner-error" role="alert">

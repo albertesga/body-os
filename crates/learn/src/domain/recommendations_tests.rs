@@ -35,7 +35,8 @@ fn receptive_needs_minimum_cards() {
     assert_eq!(r.items.len(), 1);
     assert_eq!(r.items[0].rule_key, "receptive_only_vocabulary");
     assert_eq!(r.items[0].action.target_ids.len(), 8);
-    assert!(r.items[0].why[0].text.contains("8 tarjetas"));
+    assert!(r.items[0].title.contains("8 expresiones"));
+    assert!(r.items[0].why[0].text.contains("c1, c2, c3, c4 y 4 más"));
 }
 
 #[test]
@@ -170,13 +171,24 @@ fn fixed_order_and_limit() {
     let r = run(&s);
     let keys: Vec<&str> = r.items.iter().map(|x| x.rule_key.as_str()).collect();
     assert_eq!(&keys[..3], ["overdue_review", "skill_stale", "goal_pace"]);
-    assert_eq!(r.items.len(), 7);
-    assert_eq!((r.total, r.more), (13, 6));
+    assert_eq!(r.items.len(), 3);
+    assert_eq!((r.total, r.more), (13, 10));
     let all = recommend(&s, &Thresholds::default(), true);
     assert_eq!(all.items.len(), 13);
     assert_eq!(all.more, 0);
     // Same order in the full list.
-    assert_eq!(all.items[..7], r.items[..]);
+    assert_eq!(all.items[..3], r.items[..]);
+    // Of the pairs to connect, only the first one. When it is dismissed, the next one comes.
+    s.overdue = None;
+    s.stale_skills.clear();
+    s.goals.clear();
+    let r = run(&s);
+    assert_eq!(r.items.len(), 1);
+    assert_eq!(r.items[0].subject_id, "1-101");
+    s.feedback = vec![fb(&r.items[0], "dismissed", None, &r.items[0].fingerprint)];
+    let next = run(&s);
+    assert_eq!(next.items.len(), 1);
+    assert_ne!(next.items[0].subject_id, "1-101");
 }
 
 #[test]
@@ -190,8 +202,9 @@ fn order_is_deterministic() {
             topic: "t".into(),
         })
         .collect();
-    assert_eq!(run(&s), run(&s));
-    let ids: Vec<String> = run(&s).items.iter().map(|x| x.subject_id.clone()).collect();
+    let all = |s: &Snapshot| recommend(s, &Thresholds::default(), true);
+    assert_eq!(all(&s), all(&s));
+    let ids: Vec<String> = all(&s).items.iter().map(|x| x.subject_id.clone()).collect();
     assert_eq!(ids, ["1-51", "2-52", "3-53", "4-54"]);
 }
 

@@ -20,17 +20,17 @@ const idOf = (title: string) => SAMPLE.hits.find((h) => h.title === title)!.id;
 describe("Library", () => {
   const open = async (handlers?: Parameters<typeof mockBackend>[1]) => {
     const b = backendOf(handlers);
-    const on = { onOpenCard: vi.fn(), onOpenFilm: vi.fn(), onOpenTopic: vi.fn() };
-    render(<LibraryScreen state={LEARN_READY} refresh={0} {...on} />);
-    return { ...b, ...on };
+    const onOpen = vi.fn();
+    render(<LibraryScreen state={LEARN_READY} refresh={0} onOpen={onOpen} />);
+    return { ...b, onOpen };
   };
 
   it("searches without accents and filters", async () => {
-    const { user, backend, onOpenCard } = await open();
+    const { user, backend, onOpen } = await open();
     expect(await screen.findByText(`${SAMPLE.hits.length} tarjetas`)).toBeInTheDocument();
     await user.type(screen.getByRole("searchbox", { name: "Buscar una tarjeta" }), "codigo de ham");
     await user.click(await screen.findByRole("button", { name: /Código de Hammurabi/ }));
-    expect(onOpenCard).toHaveBeenCalledWith(idOf("Código de Hammurabi"));
+    expect(onOpen).toHaveBeenCalledWith({ kind: "card", id: idOf("Código de Hammurabi") });
     await waitFor(() => expect(screen.getByText("1 tarjeta")).toBeInTheDocument());
     await user.clear(screen.getByRole("searchbox"));
     await user.click(button("Retórica"));
@@ -65,13 +65,13 @@ describe("Library", () => {
   });
 
   it("empty, it explains what a card is and offers the first topic", async () => {
-    const { user, onOpenTopic } = await open({ learn_search_cards: () => ({ total: 0, items: [] }) });
+    const { user, onOpen } = await open({ learn_search_cards: () => ({ total: 0, items: [] }) });
     await user.click(await screen.findByRole("button", { name: /^Empezar por «Supervivencia/ }));
-    expect(onOpenTopic).toHaveBeenCalledWith("english", "en-01-survival");
+    expect(onOpen).toHaveBeenCalledWith({ kind: "topic", domainId: "english", moduleKey: "en-01-survival" });
   });
 
   it("creates an expression with its meaning and an example, and opens it", async () => {
-    const { user, backend, onOpenCard } = await open();
+    const { user, backend, onOpen } = await open();
     await user.click(button("Nueva tarjeta"));
     const form = await screen.findByRole("dialog", { name: "Nueva tarjeta" });
     await user.type(await within(form).findByLabelText("En inglés"), "to be on the fence");
@@ -79,7 +79,7 @@ describe("Library", () => {
     await user.type(within(form).getByLabelText("Un ejemplo"), "I'm still on the fence.");
     await user.type(within(form).getByLabelText("Su traducción"), "Sigo indeciso.");
     await user.click(within(form).getByRole("button", { name: "Guardar" }));
-    await waitFor(() => expect(onOpenCard).toHaveBeenCalled());
+    await waitFor(() => expect(onOpen).toHaveBeenCalledWith({ kind: "card", id: expect.any(Number) }));
     const { id, content } = backend.callsTo("learn_save_card")[0]!.args.input as SaveCardInput;
     expect(id).toBeNull();
     expect(content).toMatchObject({
@@ -121,7 +121,7 @@ describe("Library", () => {
 describe("Card", () => {
   const open = async (title: string, handlers?: Parameters<typeof mockBackend>[1]) => {
     const b = backendOf(handlers);
-    render(<CardLayer id={idOf(title)} state={LEARN_READY} onClose={vi.fn()} />);
+    render(<CardLayer id={idOf(title)} state={LEARN_READY} onClose={vi.fn()} onOpenCard={vi.fn()} onStudy={vi.fn()} />);
     await screen.findByRole("dialog", { name: title });
     return b;
   };
@@ -224,8 +224,8 @@ describe("Documentaries", () => {
 
   it("lists and filters them without asking for any player", async () => {
     const { user, backend } = backendOf();
-    const onOpenFilm = vi.fn();
-    render(<LibraryScreen state={LEARN_READY} refresh={0} onOpenCard={vi.fn()} onOpenFilm={onOpenFilm} onOpenTopic={vi.fn()} />);
+    const onOpen = vi.fn();
+    render(<LibraryScreen state={LEARN_READY} refresh={0} onOpen={onOpen} />);
     await user.click(button("Documentales"));
     expect(await screen.findByText(`${FILMS.length} títulos`)).toBeInTheDocument();
     await user.click(button("Historia"));
@@ -234,7 +234,7 @@ describe("Documentaries", () => {
     await user.click(button(/^Los neandertales.*42 min, documental/));
     await user.click(button("Todo"));
     expect(button(/^Los neandertales.*Historia, 42 min, documental/)).toBeInTheDocument();
-    expect(onOpenFilm).toHaveBeenCalledWith("neandertales-dw");
+    expect(onOpen).toHaveBeenCalledWith({ kind: "film", key: "neandertales-dw" });
     expect(document.querySelector("iframe, img, video")).toBeNull();
     expect(backend.callsTo("learn_get_documentary_player")).toHaveLength(0);
   });

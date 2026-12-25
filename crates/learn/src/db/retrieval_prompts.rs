@@ -414,8 +414,9 @@ pub fn backfill(conn: &mut Connection) -> AppResult<()> {
 
 // ---------- user prompts ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PromptInput {
     pub knowledge_state: KnowledgeState,
     pub question_type: QuestionType,

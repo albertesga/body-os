@@ -1322,8 +1322,9 @@ pub struct EvidenceInput {
     pub corrects_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ApplicationInput {
     pub item_id: i64,
     pub kind: String,

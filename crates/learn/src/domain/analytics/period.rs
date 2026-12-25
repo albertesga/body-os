@@ -1,12 +1,14 @@
 //! Analysis periods: current window vs the previous window of the same length.
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::domain::review::local_midnight;
 
 const SECS_PER_DAY: i64 = 86_400;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum Period {
     D7,
     D30,
@@ -31,8 +33,9 @@ impl Period {
 }
 
 /// Half-open UTC windows `[start, end)` in seconds.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "PeriodWindows")]
 pub struct Windows {
     pub current_start: i64,
     pub current_end: i64,

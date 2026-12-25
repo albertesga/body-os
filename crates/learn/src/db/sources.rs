@@ -3,6 +3,7 @@
 //! Excerpts, timestamps and attachments are immutable; only their archive mark changes.
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::knowledge::{self as cards, json};
 use crate::domain::knowledge::{CitationInput, SourceInput, SourceKind};
@@ -11,8 +12,9 @@ use crate::error::{AppError, AppResult, Issue};
 
 const NOW: &str = "strftime('%Y-%m-%dT%H:%M:%fZ', 'now')";
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct LearningSource {
     pub id: i64,
     #[serde(flatten)]
@@ -22,8 +24,9 @@ pub struct LearningSource {
     pub archived_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SourceSummary {
     #[serde(flatten)]
     pub source: LearningSource,
@@ -33,8 +36,9 @@ pub struct SourceSummary {
     pub attachment_count: i64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Excerpt {
     pub id: i64,
     pub text: String,
@@ -49,8 +53,9 @@ pub struct Excerpt {
     pub attachment_id: Option<i64>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct VideoTimestamp {
     pub id: i64,
     pub seconds: u32,
@@ -61,8 +66,9 @@ pub struct VideoTimestamp {
     pub archived_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Attachment {
     pub id: i64,
     pub kind: AttachmentKind,
@@ -75,8 +81,9 @@ pub struct Attachment {
 }
 
 /// A card linked to the source (one row per citation, removed ones included as history).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct LinkedItem {
     pub citation_id: i64,
     pub item_id: i64,
@@ -91,8 +98,9 @@ pub struct LinkedItem {
     pub removed_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SourceDetail {
     pub source: LearningSource,
     pub excerpts: Vec<Excerpt>,
@@ -107,8 +115,9 @@ pub struct SourceDetail {
 
 /// `Bundled`: it came with the cards of the learning path and the user has added nothing to it.
 /// `Own`: every other source.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum SourceScope {
     Own,
     Bundled,
@@ -124,8 +133,9 @@ const IS_BUNDLED: &str = "(EXISTS (SELECT 1 FROM knowledge_item_source c JOIN st
         AND NOT EXISTS (SELECT 1 FROM video_timestamp t WHERE t.source_id = s.id AND t.archived_at IS NULL)
         AND NOT EXISTS (SELECT 1 FROM source_attachment a WHERE a.source_id = s.id AND a.archived_at IS NULL))";
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "learn/")]
 pub struct SourceFilter {
     pub query: Option<String>,
     pub kind: Option<SourceKind>,
@@ -135,16 +145,18 @@ pub struct SourceFilter {
     pub offset: Option<u32>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum SourcePart {
     Excerpt,
     Timestamp,
     Attachment,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "SourceLinkInput")]
 pub struct LinkInput {
     pub source_id: i64,
     pub item_id: i64,
@@ -159,8 +171,9 @@ pub struct LinkInput {
 }
 
 /// What `open_source_url` should open, and the hint to show when the platform cannot seek.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct OpenTarget {
     #[serde(skip)]
     pub url: String,

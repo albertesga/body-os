@@ -345,6 +345,13 @@ fn connect_concepts_disappears_once_a_typed_link_exists() {
         .unwrap();
     }
     let r = get_recommendations(&c, true, Some(0)).unwrap();
+    assert!(
+        !r.items.iter().any(|x| x.rule_key == "connect_concepts"),
+        "not yet recalled"
+    );
+    c.execute("UPDATE knowledge_item SET status = 'retrieved'", [])
+        .unwrap();
+    let r = get_recommendations(&c, true, Some(0)).unwrap();
     assert!(r.items.iter().any(|x| x.rule_key == "connect_concepts"));
     c.execute("INSERT INTO graph_link (from_kind, from_id, to_kind, to_id, relation_type) VALUES ('card', ?1, 'card', ?2, 'occurred_before')", params![b, a]).unwrap();
     let r = get_recommendations(&c, true, Some(0)).unwrap();

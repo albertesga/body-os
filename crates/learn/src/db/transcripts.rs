@@ -3,6 +3,7 @@
 //! only from the text the user supplied: gaps are reported, never filled, and nothing is fetched.
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::db::extraction::{self, Candidate};
 use crate::db::sources;
@@ -16,8 +17,9 @@ use crate::domain::transcript::{self as t, Gap, ParsedSegment};
 use crate::domain::video::{chapter_at, Chapter};
 use crate::error::{AppError, AppResult, Issue};
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "TranscriptSegment")]
 pub struct Segment {
     pub id: i64,
     pub ordinal: i64,
@@ -29,8 +31,9 @@ pub struct Segment {
     pub text: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "TranscriptGap")]
 pub struct GapDto {
     pub from_seconds: u32,
     pub to_seconds: u32,
@@ -47,8 +50,9 @@ impl From<Gap> for GapDto {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Transcript {
     pub attachment_id: i64,
     pub title: String,
@@ -59,8 +63,9 @@ pub struct Transcript {
     pub gaps: Vec<GapDto>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct TranscriptInput {
     #[serde(default)]
     pub title: String,
@@ -70,8 +75,9 @@ pub struct TranscriptInput {
     pub origin_url: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ExcerptFromSegments {
     pub excerpt_id: i64,
     pub candidate: Candidate,

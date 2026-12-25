@@ -3,12 +3,14 @@
 //! backs such probabilities for oral fluency, argument building or humor generation). Every factor,
 //! the ladder and the limits are product conventions, configurable by the user.
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::knowledge_status::RetrievalOutcome;
 use super::review::{local_day, local_midnight, SECS_PER_DAY};
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SkillSettings {
     pub max_per_day: u32,
     pub fail_factor: f64,
@@ -84,8 +86,9 @@ pub struct Perf {
 }
 
 /// Why a plan is due when it is: the numbers that produced the date.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "SkillReason")]
 pub struct Reason {
     pub base_days: f64,
     pub factor: f64,
@@ -149,15 +152,17 @@ pub fn next_prompt_due(at_secs: i64, days: u32, offset: i32) -> i64 {
     local_midnight(local_day(at_secs, offset) + i64::from(days), offset)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "SkillDirection")]
 pub enum Direction {
     Up,
     Down,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "SkillSuggestion")]
 pub struct Suggestion {
     pub direction: Direction,
     pub from: i64,

@@ -287,4 +287,43 @@ describe("App", () => {
     expect(await today()).toBeInTheDocument();
     expect(backend.callsTo("learn_complete_setup")).toHaveLength(0);
   });
+
+  it("writes something down from any screen, also while typing, without leaving it", async () => {
+    const learn = mockLearnState();
+    const { user } = setup({ handlers: learn.handlers });
+    await user.click(await screen.findByRole("button", { name: "Semana" }));
+    const week = await screen.findByRole("heading", { level: 1 });
+    await user.click(screen.getByRole("button", { name: "Nueva isla" }));
+    const name = await screen.findByRole("textbox", { name: "Nombre" });
+    await user.type(name, "Guitarra");
+    await user.keyboard("{Control>}j{/Control}");
+    expect(await screen.findByRole("textbox", { name: "Qué quieres recordar" })).toHaveFocus();
+    const before = learn.tools.notes.length;
+    await user.keyboard("break the ice{Control>}{Enter}{/Control}");
+    expect(await screen.findByText("Guardado en Por ordenar")).toBeInTheDocument();
+    expect(learn.tools.notes).toHaveLength(before + 1);
+    // What was being done below is as it was.
+    expect(week).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toHaveValue("Guitarra");
+  });
+
+  it("leads from the notice to what is waiting to be ordered", async () => {
+    const learn = mockLearnState();
+    const { user } = setup({ handlers: learn.handlers });
+    await today();
+    await user.keyboard("{Meta>}j{/Meta}");
+    await screen.findByRole("textbox", { name: "Qué quieres recordar" });
+    await user.keyboard("no worries");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(await screen.findByRole("button", { name: "Ver" }));
+    expect(await screen.findByText("no worries")).toBeInTheDocument();
+    expect(within(nav()).getByRole("button", { name: "Biblioteca" })).toHaveAttribute("aria-current", "page");
+    // It leads there again after moving to another tab.
+    await user.click(screen.getByRole("button", { name: "Tarjetas" }));
+    await user.keyboard("{Meta>}j{/Meta}");
+    await user.type(await screen.findByRole("textbox", { name: "Qué quieres recordar" }), "so far so good");
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await user.click(await screen.findByRole("button", { name: "Ver" }));
+    expect(await screen.findByText("so far so good")).toBeInTheDocument();
+  });
 });

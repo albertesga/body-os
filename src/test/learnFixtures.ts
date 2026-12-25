@@ -30,6 +30,7 @@ import type { Today } from "../ipc/bindings/learn/Today";
 import type { Topic } from "../ipc/bindings/learn/Topic";
 import type { Verdict } from "../ipc/bindings/learn/Verdict";
 import { addDays, parseIso } from "../shared/dates";
+import { mockLearnTools } from "./learnToolsFixtures";
 import sampleJson from "./learn/sample.json";
 
 type Sample = {
@@ -129,7 +130,9 @@ export function mockLearnState(o: LearnOptions = {}) {
         }
       : { ...NO_STUDY, status: state.learn.status === "unavailable" ? "failed" : "off" };
 
-  const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {
+  const tools = mockLearnTools({ today, nextId: () => state.nextId++, card: cardOf, titleOf: (id) => state.hits.find((h) => h.id === id)?.title ?? "" });
+  const types = () => [...SAMPLE.types, ...tools.state.types];
+  const own: Record<string, (a: Record<string, unknown>) => unknown> = {
     learn_get_state: () => ({ ...state.learn }),
     learn_adopt_data: () => save(LEARN_READY.settings!),
     learn_complete_setup: (a) => save(a.input as StudySettings),
@@ -235,17 +238,18 @@ export function mockLearnState(o: LearnOptions = {}) {
       return { total: found.length, items: found.slice(from, from + (q.limit ?? 50)) };
     },
     learn_get_card: (a) => structuredClone(cardOf(a.id as number)),
-    learn_list_card_types: () => SAMPLE.types,
+    learn_list_card_types: () => types(),
     learn_save_card: (a) => {
-      const { id, expectedVersion, content } = a.input as SaveCardInput;
+      const { id, expectedVersion, content, origin } = a.input as SaveCardInput;
       if (!content.title.trim()) throw invalid("title", "Escribe un título.");
       const now = `${today}T10:00:00Z`;
       if (id === null) {
         const base = structuredClone(SAMPLE.cards[0]!);
-        const cardType = SAMPLE.types.find((t) => t.id === content.cardTypeId)!;
+        const cardType = types().find((t) => t.id === content.cardTypeId)!;
         const card = { ...base.card, id: state.nextId++, uid: "own", content, cardType, status: "captured" as const, evidence: [], citations: [], createdAt: now, updatedAt: now, currentVersion: 1 };
         const made: CardDetail = { ...base, card, reviews: 0, nextReviewAt: null, versions: [{ versionNo: 1, changeKind: "create", createdAt: now }], milestones: base.milestones.map((m) => ({ ...m, reached: false })) };
         state.cards.push(made);
+        tools.cardMade(origin, made);
         return sync(made);
       }
       const c = cardOf(id);
@@ -280,6 +284,11 @@ export function mockLearnState(o: LearnOptions = {}) {
     learn_get_documentary_player: () => "about:blank",
     learn_open_documentary_page: () => null,
     learn_get_progress: () => SAMPLE.progress,
+    learn_delete_data: (a) => {
+      const left = tools.handlers.learn_delete_data!(a);
+      state.learn = { ...LEARN_NEEDS_SETUP };
+      return left;
+    },
     learn_propose_week: (a) => {
       const monday = addDays(a.date as string, -((parseIso(a.date as string).getDay() + 6) % 7));
       const from = a.today as string;
@@ -302,6 +311,6 @@ export function mockLearnState(o: LearnOptions = {}) {
     },
     learn_set_block_status: (a) => ({ ...Object.assign(state.blocks.find((b) => b.id === a.id)!, { status: a.status as StudyStatus }) }),
   };
-  return { state, handlers, weekStudy };
+  return { state, tools: tools.state, handlers: { ...tools.handlers, ...own }, weekStudy };
 }
 export type LearnBackend = ReturnType<typeof mockLearnState>;

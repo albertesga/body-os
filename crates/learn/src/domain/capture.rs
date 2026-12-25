@@ -2,6 +2,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::domain::knowledge::{
     normalize, Checker, SourceKind, SHORT_TEXT_MAX, TEXT_MAX, TITLE_MAX,
@@ -11,8 +12,9 @@ use crate::error::Issue;
 
 pub const EXAMPLES_MAX: usize = 50;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum CaptureKind {
     #[default]
     Text,
@@ -29,8 +31,9 @@ pub enum CaptureKind {
     PersonalExperience,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum CaptureStatus {
     Pending,
     Postponed,
@@ -40,8 +43,9 @@ pub enum CaptureStatus {
 }
 
 /// What the user types. Only `content` is required.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "learn/")]
 pub struct CaptureInput {
     pub kind: CaptureKind,
     pub content: String,
@@ -61,7 +65,7 @@ pub struct CaptureInput {
 pub fn validate_capture(c: &CaptureInput) -> Result<Option<u32>, Vec<Issue>> {
     let mut k = Checker::default();
     if c.content.trim().is_empty() {
-        k.err("content", "Escribe el contenido de la captura");
+        k.err("content", "Escribe qué quieres apuntar");
     }
     k.text("content", "Contenido", &c.content, TEXT_MAX);
     k.text("title", "Título", &c.title, TITLE_MAX);
@@ -286,8 +290,9 @@ pub fn card_title(title: &str, content: &str) -> String {
     out
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum Missing {
     Domain,
     Source,

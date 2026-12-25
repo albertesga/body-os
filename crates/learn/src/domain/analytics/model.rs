@@ -1,11 +1,13 @@
 //! Indicator model shared by the analytics queries and the UI. Every indicator declares what kind
 //! of evidence it is (consumption, recall, application or activity); kinds are never mixed.
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::stats::ProportionComparison;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum IndicatorKind {
     /// Exposure: content captured or watched. Not learning by itself.
     Consumption,
@@ -17,12 +19,13 @@ pub enum IndicatorKind {
     Activity,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(
     tag = "type",
     rename_all = "snake_case",
     rename_all_fields = "camelCase"
 )]
+#[ts(export, export_to = "learn/")]
 pub enum IndicatorValue {
     Count {
         current: i64,
@@ -36,8 +39,9 @@ pub enum IndicatorValue {
     NoData,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct Indicator {
     pub key: String,
     pub label: String,
@@ -57,8 +61,9 @@ pub fn count_value(current: i64, previous: Option<i64>) -> IndicatorValue {
 
 /// Ordinal rubric results of one capability dimension. Shown as a distribution and a median;
 /// never averaged into a single score. A personal rubric is not an externally validated measure.
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct RubricDistribution {
     pub dimension_key: String,
     pub dimension_label: String,

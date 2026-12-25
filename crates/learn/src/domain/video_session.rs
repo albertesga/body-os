@@ -2,6 +2,7 @@
 //! recall window. No I/O, no LLM: every activity has fixed instructions, fields and rubrics.
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
+use ts_rs::TS;
 
 use crate::domain::focus::{self, Event, EventKind, RECOVERY_IDLE_SECONDS};
 use crate::error::Issue;
@@ -82,15 +83,17 @@ pub fn check_event(status: &str, kind: EventKind) -> Result<(), String> {
 
 // ---------- activity fields ----------
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "PauseFieldKind")]
 pub enum FieldKind {
     Text,
     LongText,
     Items,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export, export_to = "learn/", rename = "PauseFieldDef")]
 pub struct FieldDef {
     pub key: String,
     pub label: String,
@@ -170,16 +173,18 @@ pub fn validate_response(fields: &[FieldDef], response: &Value) -> Result<Value,
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum RecallLevel {
     Main,
     Partial,
     None,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct SelfCheck {
     /// Rubric criteria the user ticked.
     #[serde(default)]
@@ -228,8 +233,9 @@ pub fn in_window(seconds: Option<u32>, window: (u32, u32)) -> bool {
     seconds.is_some_and(|s| s >= window.0 && s <= window.1)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "VideoNoteKind")]
 pub enum NoteKind {
     Note,
     Question,
@@ -257,8 +263,9 @@ impl NoteKind {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "PredictionOutcome")]
 pub enum Outcome {
     Correct,
     Partial,

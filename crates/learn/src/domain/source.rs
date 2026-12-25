@@ -1,5 +1,6 @@
 //! Pure rules for learning sources: timestamps, web URLs, video deep links and source validation.
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use crate::domain::knowledge::{
     is_web_url, normalize, validate_source, Checker, SourceInput, SourceKind, SHORT_TEXT_MAX,
@@ -10,8 +11,9 @@ use crate::error::Issue;
 /// Longest accepted timestamp (about 277 hours); guards against typos.
 pub const MAX_TIMESTAMP_SECONDS: u32 = 999_999;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum MediaKind {
     #[default]
     #[serde(rename = "")]
@@ -23,8 +25,9 @@ pub enum MediaKind {
     Other,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum AttachmentKind {
     Transcript,
     Notes,
@@ -32,8 +35,9 @@ pub enum AttachmentKind {
     Other,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum AttachmentOrigin {
     UserProvided,
     LawfulSource,
@@ -41,8 +45,9 @@ pub enum AttachmentOrigin {
 }
 
 /// Editable data of a learning source.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct LearningSourceInput {
     #[serde(flatten)]
     pub base: SourceInput,
@@ -56,8 +61,9 @@ pub struct LearningSourceInput {
     pub personal_notes: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ExcerptInput {
     pub text: String,
     #[serde(default)]
@@ -68,8 +74,9 @@ pub struct ExcerptInput {
     pub notes: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct TimestampInput {
     /// `h:mm:ss`, `mm:ss` or plain seconds.
     pub at: String,
@@ -79,8 +86,9 @@ pub struct TimestampInput {
     pub notes: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct AttachmentInput {
     pub kind: AttachmentKind,
     #[serde(default)]
@@ -129,15 +137,15 @@ pub fn format_timestamp(seconds: u32) -> String {
     }
 }
 
-/// Only `http`/`https` URLs with a host are accepted.
+/// Only `http`/`https` URLs with a host are accepted. One with a user before the host
+/// (`https://bank.com@other.example`) looks like another site.
 pub fn validate_web_url(url: &str) -> bool {
     if !is_web_url(url) || url.chars().any(char::is_control) {
         return false;
     }
     let rest = url.split_once("://").map(|(_, r)| r).unwrap_or("");
     let host = rest.split(['/', '?', '#']).next().unwrap_or("");
-    let host = host.rsplit('@').next().unwrap_or("");
-    !host.is_empty() && !host.starts_with(':')
+    !host.is_empty() && !host.starts_with(':') && !host.contains('@')
 }
 
 pub(crate) fn host_and_path(url: &str) -> Option<(String, &str)> {
@@ -324,6 +332,8 @@ mod tests {
         assert!(!validate_web_url("file:///etc/passwd"));
         assert!(!validate_web_url("javascript:alert(1)"));
         assert!(!validate_web_url("https://"));
+        assert!(!validate_web_url("https://bank.com@example.org/"));
+        assert!(validate_web_url("https://example.org/@user?a=b@c"));
         assert!(!validate_web_url("https:///path"));
         assert!(!validate_web_url("https://a.com/\u{0}x"));
         assert!(!validate_web_url("https://a.com/\u{1b}x"));

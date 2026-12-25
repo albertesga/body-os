@@ -120,8 +120,9 @@ pub fn load_cards(
     Ok(out)
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "ExerciseInput")]
 pub struct GenerateInput {
     pub domain_id: String,
     pub method_key: String,
@@ -190,8 +191,9 @@ pub struct AttemptInput {
     pub stage_position: Option<u32>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "ExerciseRevealInput")]
 pub struct RevealInput {
     pub domain_id: String,
     pub method_key: String,
@@ -216,8 +218,9 @@ pub fn reveal_feedback(conn: &Connection, input: &RevealInput) -> AppResult<Feed
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct AttemptRecord {
     pub id: i64,
     pub method_key: String,
@@ -235,8 +238,9 @@ pub struct AttemptRecord {
     pub occurred_at: String,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct AttemptResult {
     pub attempt: AttemptRecord,
     pub feedback: Feedback,
@@ -545,8 +549,9 @@ fn outcome_text(o: RetrievalOutcome) -> &'static str {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct AttemptFilter {
     #[serde(default)]
     pub domain_id: Option<String>,
@@ -575,16 +580,18 @@ pub fn list_attempts(conn: &Connection, f: &AttemptFilter) -> AppResult<Vec<Atte
     Ok(rows)
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct RecallSplit {
     pub total: i64,
     pub success: i64,
 }
 
 /// Attempts of one capability dimension. Separate per dimension; never combined into a score.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DimensionSummary {
     pub key: String,
     pub label: String,
@@ -651,8 +658,13 @@ pub fn capability_summary(conn: &Connection, domain_id: &str) -> AppResult<Vec<D
     Ok(out)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "camelCase", tag = "kind")]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase",
+    tag = "kind"
+)]
+#[ts(export, export_to = "learn/")]
 pub enum PortfolioEntry {
     Card {
         item_id: i64,
@@ -670,16 +682,22 @@ pub enum PortfolioEntry {
     },
 }
 
-/// Creative portfolio: cards of the engine's portfolio types plus what the user produced in the
-/// engine's practice (multi-response, structured and log exercises). Empty for engines without
-/// portfolio types.
+impl PortfolioEntry {
+    fn at(&self) -> &str {
+        match self {
+            Self::Card { created_at, .. } => created_at,
+            Self::Production { occurred_at, .. } => occurred_at,
+        }
+    }
+}
+
+/// What the user made, newest first: their cards of the engine's portfolio types plus what they
+/// wrote, or noted down of what they said, in the engine's practice. The cards that came with the
+/// themes are not theirs.
 pub fn portfolio(conn: &Connection, domain_id: &str) -> AppResult<Vec<PortfolioEntry>> {
     ensure_domain(conn, domain_id)?;
     let reg = load_valid_registry(conn)?;
     let engine = engine_for_domain(&reg, domain_id)?;
-    if engine.portfolio_card_types.is_empty() {
-        return Ok(vec![]);
-    }
     let types = serde_json::to_string(&engine.portfolio_card_types)?;
     let mut out: Vec<PortfolioEntry> = conn
         .prepare(
@@ -687,6 +705,8 @@ pub fn portfolio(conn: &Connection, domain_id: &str) -> AppResult<Vec<PortfolioE
              FROM knowledge_item i JOIN knowledge_card_type t ON t.id = i.card_type_id
              WHERE i.domain_id = ?1 AND i.archived_at IS NULL
                AND t.key IN (SELECT value FROM json_each(?2))
+               AND NOT EXISTS (SELECT 1 FROM starter_pack_item s
+                 WHERE s.item_id = i.id AND s.linked_existing = 0)
              ORDER BY i.created_at DESC, i.id DESC",
         )?
         .query_map(params![domain_id, types], |r| {
@@ -708,7 +728,7 @@ pub fn portfolio(conn: &Connection, domain_id: &str) -> AppResult<Vec<PortfolioE
             m.engine_id == engine.id
                 && matches!(
                     m.interaction,
-                    Interaction::MultiResponse | Interaction::Structured
+                    Interaction::MultiResponse | Interaction::Structured | Interaction::Oral
                 )
         })
         .map(|m| m.key.as_str())
@@ -745,6 +765,10 @@ pub fn portfolio(conn: &Connection, domain_id: &str) -> AppResult<Vec<PortfolioE
                 _ => {}
             }
         }
+        // Of something said aloud only the notes are left.
+        if texts.is_empty() && !a.answer.notes.trim().is_empty() {
+            texts.push(a.answer.notes.trim().to_string());
+        }
         if !texts.is_empty() {
             out.push(PortfolioEntry::Production {
                 attempt_id: a.id,
@@ -755,6 +779,8 @@ pub fn portfolio(conn: &Connection, domain_id: &str) -> AppResult<Vec<PortfolioE
             });
         }
     }
+    // Stable: within the same instant each list keeps its own order.
+    out.sort_by(|a, b| b.at().cmp(a.at()));
     Ok(out)
 }
 

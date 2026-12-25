@@ -3,8 +3,10 @@
 //! A backup is a ZIP with `manifest.json` (format, schema version, SHA-256 of every file),
 //! `db.sqlite` (a consistent `VACUUM INTO` snapshot taken while the app is open) and `audio/…`.
 //! Restoring never merges: the archive is fully verified (names, sizes, hashes, SQLite integrity,
-//! schema version), the current data is saved to a pre-restore backup, and only then the live
-//! database is replaced in a single atomic SQLite backup step.
+//! schema), brought up to date away from the live data, the current data is saved to a
+//! pre-restore backup, and only then the live database is replaced in a single atomic SQLite
+//! backup step. After that step nothing else is written to the database, so nothing can fail.
+use std::collections::BTreeSet;
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -16,7 +18,7 @@ use sha2::{Digest, Sha256};
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-use super::{knowledge_search, migrations, schema_version};
+use super::{lesson, prepare, profile, schema_version};
 use crate::domain::backup::{
     self as bk, FileEntry, Manifest, AUDIO_PREFIX, DB_NAME, FORMAT, FORMAT_VERSION, MANIFEST_NAME,
 };
@@ -200,8 +202,8 @@ pub fn inspect_backup(path: &Path, app_schema: i64) -> AppResult<Manifest> {
         let entry = zip
             .by_name(&f.path)
             .map_err(|_| invalid(format!("Falta el archivo {} en la copia.", f.path)))?;
-        let (sha, bytes) =
-            copy_hashed(&mut entry.take(f.bytes + 1), &mut io::sink()).map_err(io_err)?;
+        let (sha, bytes) = copy_hashed(&mut entry.take(f.bytes.saturating_add(1)), &mut io::sink())
+            .map_err(io_err)?;
         if bytes != f.bytes || sha != f.sha256 {
             return Err(invalid(format!(
                 "El archivo {} está dañado o ha sido modificado.",
@@ -219,7 +221,8 @@ fn extract(zip: &mut ZipArchive<File>, entry: &FileEntry, out: &Path) -> AppResu
     }
     let src = zip.by_name(&entry.path).map_err(io_err)?;
     let mut dst = File::create(out).map_err(io_err)?;
-    let (sha, bytes) = copy_hashed(&mut src.take(entry.bytes + 1), &mut dst).map_err(io_err)?;
+    let (sha, bytes) =
+        copy_hashed(&mut src.take(entry.bytes.saturating_add(1)), &mut dst).map_err(io_err)?;
     if bytes != entry.bytes || sha != entry.sha256 {
         return Err(invalid(format!("El archivo {} está dañado.", entry.path)));
     }
@@ -234,10 +237,79 @@ pub struct RestoreOutcome {
     pub audio_files: usize,
 }
 
+/// Where the backup being restored comes from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Source {
+    /// The app made it by itself, in its own folder.
+    App,
+    /// A file the user chose, which someone else may have made.
+    File,
+}
+
+/// A file from elsewhere cannot make the app read videos that the user never chose: of the paths
+/// that were not here already, only the name is left, and the screen asks for the file again.
+fn forget_foreign_paths(candidate: &Connection, live: &Connection) -> AppResult<()> {
+    let paths = |c: &Connection| -> AppResult<Vec<(i64, String)>> {
+        Ok(
+            c.prepare("SELECT source_id, local_path FROM video_source WHERE location = 'local'")?
+                .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+                .collect::<Result<_, _>>()?,
+        )
+    };
+    let known: BTreeSet<String> = paths(live)?.into_iter().map(|(_, p)| p).collect();
+    for (id, path) in paths(candidate)? {
+        if !known.contains(&path) {
+            let name = Some(super::video::file_name(&path)).filter(|n| !n.is_empty());
+            candidate.execute(
+                "UPDATE video_source SET local_path = ?2 WHERE source_id = ?1",
+                rusqlite::params![id, name.as_deref().unwrap_or("vídeo")],
+            )?;
+        }
+    }
+    Ok(())
+}
+
+/// Opens the database of a verified backup, already apart from the live one, checks that it is
+/// one of Aprender and leaves it as it has to be used.
+fn open_candidate(
+    db: &Path,
+    live: &Connection,
+    source: Source,
+    event: Value,
+) -> AppResult<Connection> {
+    let mut c = Connection::open(db)?;
+    // An older backup is upgraded on the copy, never on the live data.
+    body_os_adopt::check(&mut c, |c| Ok(prepare(c)?)).map_err(|e| {
+        eprintln!("[learn] backup refused: {e}");
+        invalid("La base de datos de la copia está dañada o no es de Aprender.")
+    })?;
+    let broken: i64 = c.query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |r| {
+        r.get(0)
+    })?;
+    if broken > 0 {
+        return Err(invalid(
+            "La base de datos de la copia tiene referencias rotas.",
+        ));
+    }
+    // Without its profile Aprender would not open, not even to restore another copy.
+    profile::load(&c).map_err(|e| {
+        eprintln!("[learn] backup without a profile: {e}");
+        invalid("A la copia le faltan datos de Aprender.")
+    })?;
+    if source == Source::File {
+        forget_foreign_paths(&c, live)?;
+    }
+    // A daily session that was open when the copy was made would stop the next one.
+    lesson::close_abandoned(&mut c)?;
+    log_event(&c, "restore", event)?;
+    Ok(c)
+}
+
 /// Replaces the live database with the one in a verified backup (and the audio folder).
 pub fn restore_backup(
     conn: &mut Connection,
     backup_path: &Path,
+    source: Source,
     audio_dir: Option<&Path>,
     pre_restore_path: &Path,
 ) -> AppResult<RestoreOutcome> {
@@ -253,27 +325,18 @@ pub fn restore_backup(
         .ok_or_else(|| invalid("Falta la base de datos."))?;
     let db_tmp = work.path().join(DB_NAME);
     extract(&mut zip, db_entry, &db_tmp)?;
-    let mut candidate = Connection::open(&db_tmp)?;
-    let integrity: String = candidate.query_row("PRAGMA integrity_check", [], |r| r.get(0))?;
-    if integrity != "ok" {
-        return Err(invalid("La base de datos de la copia está dañada."));
-    }
-    // An older backup is upgraded on the copy, never on the live data.
-    migrations::migrations().to_latest(&mut candidate)?;
-    let fk_problems: i64 =
-        candidate.query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |r| {
-            r.get(0)
-        })?;
-    if fk_problems > 0 {
-        return Err(invalid(
-            "La base de datos de la copia tiene referencias rotas.",
-        ));
-    }
+    // Without a folder for them there is nowhere to put the recordings of a Learn OS backup.
     let audio_entries: Vec<&FileEntry> = manifest
         .files
         .iter()
-        .filter(|f| f.path.starts_with(AUDIO_PREFIX))
+        .filter(|f| audio_dir.is_some() && f.path.starts_with(AUDIO_PREFIX))
         .collect();
+    let candidate = open_candidate(
+        &db_tmp,
+        conn,
+        source,
+        json!({ "backupCreatedAt": manifest.created_at, "schemaVersion": manifest.schema_version, "audioFiles": audio_entries.len() }),
+    )?;
     let audio_tmp = work.path().join("audio");
     for f in &audio_entries {
         extract(&mut zip, f, &work.path().join(&f.path))?;
@@ -294,7 +357,6 @@ pub fn restore_backup(
             }
         }
     }
-    knowledge_search::ensure_index(conn)?;
 
     // 4. Audio folder: the previous one is kept aside (it is also inside the pre-restore backup).
     if let Some(dir) = audio_dir {
@@ -307,11 +369,6 @@ pub fn restore_backup(
             fs::rename(&audio_tmp, dir).map_err(io_err)?;
         }
     }
-    log_event(
-        conn,
-        "restore",
-        json!({ "backupCreatedAt": manifest.created_at, "schemaVersion": manifest.schema_version, "audioFiles": audio_entries.len() }),
-    )?;
     Ok(RestoreOutcome {
         manifest: manifest.clone(),
         pre_restore_file: pre_restore_path
@@ -351,8 +408,18 @@ pub fn reset_all(
     if let Some(p) = safety_copy {
         create_backup(conn, audio_dir, p)?;
     }
+    let recordings = match audio_dir {
+        Some(dir) if dir.is_dir() => Some((dir, list_files(dir)?.len())),
+        _ => None,
+    };
+    // Complete before it takes the place of the data: after that nothing can fail in them.
     let mut fresh = Connection::open_in_memory()?;
-    migrations::migrations().to_latest(&mut fresh)?;
+    prepare(&mut fresh)?;
+    log_event(
+        &fresh,
+        "data_reset",
+        json!({ "audioFiles": recordings.map_or(0, |(_, n)| n), "safetyCopy": safety_copy.is_some() }),
+    )?;
     {
         let b = Backup::new(&fresh, conn)?;
         match b.step(-1)? {
@@ -364,20 +431,9 @@ pub fn reset_all(
             }
         }
     }
-    knowledge_search::ensure_index(conn)?;
-    let removed_audio = match audio_dir {
-        Some(dir) if dir.is_dir() => {
-            let files = list_files(dir)?;
-            fs::remove_dir_all(dir).map_err(io_err)?;
-            files.len()
-        }
-        _ => 0,
-    };
-    log_event(
-        conn,
-        "data_reset",
-        json!({ "audioFiles": removed_audio, "safetyCopy": safety_copy.is_some() }),
-    )?;
+    if let Some((dir, _)) = recordings {
+        fs::remove_dir_all(dir).map_err(io_err)?;
+    }
     Ok(())
 }
 

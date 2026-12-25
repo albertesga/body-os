@@ -2,6 +2,7 @@
 //! Domains and card types are left as text here; the repository resolves them against the database.
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use ts_rs::TS;
 
 use super::historical_date::{DateCertainty, DatePoint, DatePrecision, HistoricalDate};
 use super::knowledge::{
@@ -16,8 +17,9 @@ pub const MAX_CARDS: usize = 5_000;
 pub const EXPORT_FORMAT: &str = "learn-os.knowledge";
 pub const EXPORT_VERSION: u32 = 1;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/")]
 pub enum ImportFormat {
     Markdown,
     Csv,
@@ -78,8 +80,9 @@ pub struct RawCard {
     pub collection_paths: Vec<Vec<String>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "ImportError")]
 pub struct ParseError {
     pub position: String,
     pub message: String,

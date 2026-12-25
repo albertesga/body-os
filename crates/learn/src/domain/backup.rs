@@ -2,6 +2,7 @@
 //! SQLite snapshot (`db.sqlite`) and optional `audio/` files; the manifest lists every other file
 //! with its SHA-256 so a restore can prove the archive is complete and untampered.
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 pub const FORMAT: &str = "learn-os.backup";
 pub const FORMAT_VERSION: u32 = 1;
@@ -9,17 +10,22 @@ pub const MANIFEST_NAME: &str = "manifest.json";
 pub const DB_NAME: &str = "db.sqlite";
 pub const AUDIO_PREFIX: &str = "audio/";
 pub const EXTENSION: &str = "learnosbackup";
+/// What a copy can take once unpacked. The data of years do not reach 100 MB: this only stops a
+/// file that is not what it says.
+pub const MAX_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "BackupFile")]
 pub struct FileEntry {
     pub path: String,
     pub sha256: String,
     pub bytes: u64,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "BackupManifest")]
 pub struct Manifest {
     pub format: String,
     pub format_version: u32,
@@ -41,12 +47,13 @@ pub enum ManifestError {
     UnsafePath(String),
     DuplicatePath(String),
     MissingDatabase,
+    TooBig,
 }
 
 impl ManifestError {
     pub fn message(&self) -> String {
         match self {
-            Self::UnknownFormat => "El archivo no es una copia de seguridad de LEARN OS.".into(),
+            Self::UnknownFormat => "El archivo no es una copia de seguridad de Aprender.".into(),
             Self::UnsupportedVersion(v) => format!("Versión de formato {v} no soportada por esta versión de la app."),
             Self::SchemaTooNew { backup, app } => format!(
                 "La copia viene de una versión más nueva de la app (esquema {backup}; esta app entiende hasta {app}). Actualiza la app para restaurarla."
@@ -54,6 +61,7 @@ impl ManifestError {
             Self::UnsafePath(p) => format!("La copia contiene una ruta no permitida: {p}"),
             Self::DuplicatePath(p) => format!("La copia repite el archivo {p}."),
             Self::MissingDatabase => "La copia no contiene la base de datos.".into(),
+            Self::TooBig => "La copia ocupa demasiado para ser de Aprender.".into(),
         }
     }
 }
@@ -96,6 +104,13 @@ pub fn validate(m: &Manifest, app_schema_version: i64) -> Result<(), ManifestErr
         if !seen.insert(f.path.as_str()) {
             return Err(ManifestError::DuplicatePath(f.path.clone()));
         }
+    }
+    if m.files
+        .iter()
+        .fold(0, |n: u64, f| n.saturating_add(f.bytes))
+        > MAX_BYTES
+    {
+        return Err(ManifestError::TooBig);
     }
     if !m.files.iter().any(|f| f.path == DB_NAME) {
         return Err(ManifestError::MissingDatabase);
@@ -179,6 +194,15 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    #[test]
+    fn rejects_more_than_a_copy_can_take() {
+        let mut m = manifest(&["db.sqlite", "audio/a.wav", "audio/b.wav"]);
+        m.files[1].bytes = MAX_BYTES - 2;
+        assert_eq!(validate(&m, 10), Ok(()));
+        m.files[2].bytes = u64::MAX;
+        assert_eq!(validate(&m, 10), Err(ManifestError::TooBig));
     }
 
     #[test]

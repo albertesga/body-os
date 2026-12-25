@@ -2,16 +2,20 @@
 //! Pure logic: the repository (`db::goals`) supplies the counts. No global score exists: every
 //! goal is measured on its own. Priorities 1-3 and the status order are product conventions.
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
 use super::historical_date::iso_day_number;
-use super::knowledge::KnowledgeStatus;
+use super::knowledge::{KnowledgeStatus, SHORT_TEXT_MAX};
 use crate::error::Issue;
 
 pub const TITLE_MAX: usize = 200;
 pub const TARGET_MAX: i64 = 100_000;
+/// Milestones, cards or skills of a goal.
+pub const LINKS_MAX: usize = 1_000;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "learn/", rename = "GoalMeasureKind")]
 pub enum MeasureKind {
     CardsCreated,
     CardsStatus,
@@ -41,8 +45,9 @@ impl MeasureKind {
 }
 
 /// Scope filters of the measurement. All optional; `linked_cards` restricts to the goal's cards.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase", default)]
+#[ts(export, export_to = "learn/", rename = "GoalMeasure")]
 pub struct Measure {
     pub card_type_key: Option<String>,
     pub topic_id: Option<i64>,
@@ -51,8 +56,9 @@ pub struct Measure {
     pub linked_cards: bool,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GoalMilestoneInput")]
 pub struct MilestoneInput {
     /// Existing milestone to keep (preserves its done mark); `None` creates a new one.
     #[serde(default)]
@@ -61,8 +67,9 @@ pub struct MilestoneInput {
     pub target_value: Option<i64>,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct GoalInput {
     pub domain_id: String,
     pub title: String,
@@ -97,6 +104,27 @@ pub fn validate(i: &GoalInput) -> Vec<Issue> {
             "title",
             "El título es obligatorio (máx. 200 caracteres)",
         ));
+    }
+    if i.start_level.chars().count() > SHORT_TEXT_MAX {
+        v.push(Issue::new(
+            "startLevel",
+            format!("Escribe como mucho {SHORT_TEXT_MAX} caracteres"),
+        ));
+    }
+    if i.unit.chars().count() > TITLE_MAX {
+        v.push(Issue::new(
+            "unit",
+            format!("Escribe como mucho {TITLE_MAX} caracteres"),
+        ));
+    }
+    for (path, len) in [
+        ("milestones", i.milestones.len()),
+        ("cardIds", i.card_ids.len()),
+        ("skillKeys", i.skill_keys.len()),
+    ] {
+        if len > LINKS_MAX {
+            v.push(Issue::new(path, format!("Como mucho {LINKS_MAX}")));
+        }
     }
     if !(1..=TARGET_MAX).contains(&i.target_value) {
         v.push(Issue::new(
@@ -146,7 +174,7 @@ pub fn validate(i: &GoalInput) -> Vec<Issue> {
     {
         v.push(Issue::new(
             "cardIds",
-            "Vincula al menos una tarjeta o desactiva «solo tarjetas vinculadas»",
+            "Elige al menos una tarjeta o cuenta todas",
         ));
     }
     if i.measure_kind == MeasureKind::PracticeSuccesses
@@ -159,10 +187,11 @@ pub fn validate(i: &GoalInput) -> Vec<Issue> {
         ));
     }
     for (n, m) in i.milestones.iter().enumerate() {
-        if m.title.trim().is_empty() {
+        let t = m.title.trim();
+        if t.is_empty() || t.chars().count() > TITLE_MAX {
             v.push(Issue::new(
                 format!("milestones.{n}.title"),
-                "El hito necesita título",
+                format!("El hito necesita título (máx. {TITLE_MAX} caracteres)"),
             ));
         }
         if let Some(t) = m.target_value {
@@ -177,8 +206,9 @@ pub fn validate(i: &GoalInput) -> Vec<Issue> {
     v
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "GoalMeasured")]
 pub struct Progress {
     pub current: i64,
     pub target: i64,
@@ -186,41 +216,42 @@ pub struct Progress {
 }
 
 /// Human-readable account of how the figure was computed (method, scope and start date).
-pub fn explain(kind: MeasureKind, m: &Measure, started_on: &str, linked: usize) -> String {
+/// Where the number of a goal comes from, in the words of the screens.
+pub fn explain(kind: MeasureKind, m: &Measure, linked: usize) -> String {
     let scope = if m.linked_cards {
-        format!("las {linked} tarjetas vinculadas")
+        format!(" de las {linked} que has elegido")
     } else {
-        let mut parts = Vec::new();
-        if let Some(t) = &m.card_type_key {
-            parts.push(format!("tipo «{t}»"));
+        let mut parts = String::new();
+        if m.card_type_key.is_some() {
+            parts.push_str(" de ese tipo");
         }
         if m.topic_id.is_some() {
-            parts.push("del tema elegido".to_string());
+            parts.push_str(" del tema elegido");
         }
-        if parts.is_empty() {
-            "todas las tarjetas del dominio".to_string()
-        } else {
-            parts.join(", ")
-        }
+        parts
     };
     match kind {
-        MeasureKind::CardsCreated => format!("Tarjetas creadas por ti desde {started_on} ({scope}); las que trae la app no cuentan."),
-        MeasureKind::CardsStatus => match m.min_status.as_deref().and_then(KnowledgeStatus::parse) {
-            Some(KnowledgeStatus::Applied) => format!(
-                "Tarjetas con al menos un uso real anotado en su ficha, en «Registrar aplicación» ({scope})."
-            ),
-            s => format!(
-                "Tarjetas con estado «{}» o superior ({scope}).",
-                s.map_or("?", KnowledgeStatus::label)
-            ),
-        },
-        MeasureKind::PracticeSuccesses => format!(
-            "Intentos de práctica con resultado correcto desde {started_on} (método o habilidad vinculada: {}).",
-            m.method_key.as_deref().unwrap_or("habilidades vinculadas")
-        ),
-        MeasureKind::ManualChecks => {
-            format!("Comprobaciones registradas por ti desde {started_on}, sin las anuladas.")
+        MeasureKind::CardsCreated => {
+            format!("Cuenta las tarjetas{scope} que creas tú; las que trae la app no.")
         }
+        MeasureKind::CardsStatus => {
+            let what = match m.min_status.as_deref().and_then(KnowledgeStatus::parse) {
+                Some(KnowledgeStatus::Applied) => {
+                    "que has usado de verdad y has anotado en su ficha"
+                }
+                Some(KnowledgeStatus::Consolidated | KnowledgeStatus::Consolidating) => {
+                    "que recuerdas también al cabo de mucho tiempo"
+                }
+                Some(KnowledgeStatus::Retrieved) => "que has recordado sin mirar",
+                Some(KnowledgeStatus::Practiced) => "que ya reconoces",
+                _ => "que has empezado a estudiar",
+            };
+            format!("Cuenta las tarjetas{scope} {what}.")
+        }
+        MeasureKind::PracticeSuccesses => {
+            "Cuenta las veces que esa práctica te sale bien.".to_string()
+        }
+        MeasureKind::ManualChecks => "Cuenta las veces que lo apuntas tú.".to_string(),
     }
 }
 
@@ -230,12 +261,13 @@ pub fn milestone_reached(target: Option<i64>, done: bool, current: i64) -> bool 
     done || target.is_some_and(|t| current >= t)
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(
     rename_all = "camelCase",
     rename_all_fields = "camelCase",
     tag = "state"
 )]
+#[ts(export, export_to = "learn/", rename = "GoalDeadline")]
 pub enum Deadline {
     None,
     /// Units per week still needed (informative only).
@@ -306,8 +338,27 @@ mod tests {
         i.target_value = 0;
         i.priority = 4;
         i.deadline_on = Some("2026-02-30".into());
+        i.start_level = "a".repeat(SHORT_TEXT_MAX + 1);
+        i.unit = "a".repeat(TITLE_MAX + 1);
+        i.milestones = vec![
+            MilestoneInput {
+                id: None,
+                title: "a".repeat(TITLE_MAX + 1),
+                target_value: None,
+            };
+            LINKS_MAX + 1
+        ];
         let paths: Vec<_> = validate(&i).into_iter().map(|x| x.path).collect();
-        for p in ["title", "targetValue", "priority", "deadlineOn"] {
+        for p in [
+            "title",
+            "targetValue",
+            "priority",
+            "deadlineOn",
+            "startLevel",
+            "unit",
+            "milestones",
+            "milestones.0.title",
+        ] {
             assert!(paths.contains(&p.to_string()), "{p}");
         }
     }
@@ -380,19 +431,17 @@ mod tests {
     #[test]
     fn explanation_states_method_scope_and_start() {
         let i = input();
-        let e = explain(i.measure_kind, &i.measure, "2026-12-01", 0);
-        assert!(e.contains(KnowledgeStatus::Consolidated.label()) && e.contains("expression"));
+        let e = explain(i.measure_kind, &i.measure, 0);
+        assert_eq!(
+            e,
+            "Cuenta las tarjetas de ese tipo que recuerdas también al cabo de mucho tiempo."
+        );
         let used = Measure {
             min_status: Some("applied".into()),
             ..i.measure
         };
-        assert!(explain(i.measure_kind, &used, "2026-12-01", 0).contains("Registrar aplicación"));
-        let e = explain(
-            MeasureKind::CardsCreated,
-            &Measure::default(),
-            "2026-12-01",
-            0,
-        );
-        assert!(e.contains("2026-12-01"));
+        assert!(explain(i.measure_kind, &used, 0).contains("anotado en su ficha"));
+        let e = explain(MeasureKind::CardsCreated, &Measure::default(), 0);
+        assert!(e.contains("creas tú"));
     }
 }

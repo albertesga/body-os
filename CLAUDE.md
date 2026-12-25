@@ -3,7 +3,7 @@
 App de escritorio, local-first, construida con Tauri 2. En la interfaz se llama **Plan OS** (aprobado por
 Tito con la spec de la Semana, 2026-12-24): une entrenamiento (Cuerpo), nutrición (Comida) y estudio (Aprender) en un
 solo Hoy y una sola Semana, con el diseño de Body OS en todas las pantallas.
-Estado: Cuerpo, Semana, Comida y Aprender en uso; las herramientas avanzadas de Comida y Aprender y Google Calendar, pendientes.
+Estado: Cuerpo, Semana, Comida y Aprender en uso; las herramientas avanzadas de Comida y Google Calendar, pendientes.
 
 ## Idioma y estilo
 - Conversación y documentación en español. Código, ids, nombres de tablas y commits en inglés.
@@ -14,6 +14,7 @@ Estado: Cuerpo, Semana, Comida y Aprender en uso; las herramientas avanzadas de 
 - Núcleo: Rust stable. Dominio en crates sin dependencia de Tauri.
 - Frontend: TypeScript + Vite + **React 19** (decidido por Tito, 2026-12-10).
 - SQLite: **`rusqlite` (`bundled`)** con migraciones propias sobre `PRAGMA user_version`; tipos TS generados con **`ts-rs`** en `src/ipc/bindings/` al ejecutar `cargo test`.
+- Mapa de conexiones de Aprender: `cytoscape` (MIT), solo para dibujar y cargado al abrir el mapa.
 - Datos: SQLite local gestionado desde Rust, con migraciones versionadas.
 - Plataformas objetivo: macOS, Windows, Linux (confirmar si alguna sobra).
 
@@ -60,8 +61,17 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - Los días del estudio son los del reloj del usuario: el núcleo recibe su desfase y no usa el día UTC.
 - Una tarjeta añadida, vista o emparejada no cuenta como recordada; en Avance, estudiar, recordar y usar van por separado y sin porcentajes.
 - Documentales: catálogo local. Nada de red hasta pulsar, con el mismo ajuste y la misma página puente que los vídeos de ejercicios.
-- Tests del frontend: `src/test/learn/sample.json` son respuestas reales del motor con historia inventada.
-- Pendiente (change `add-learn-tools`): captura, fuentes, vídeos propios, mapa, objetivos, informes, importar y exportar.
+- Vídeos propios: los del ordenador se eligen en el diálogo del sistema y se sirven por `bodyos-media:` con una clave
+  suelta, nunca con su ruta; los de YouTube, por la página puente. La app no puede saber por dónde va un vídeo de YouTube:
+  lleva su propio reloj.
+- Ficheros (importar, exportar, informes, copias): el diálogo lo abre Rust y la interfaz nunca recibe ni envía rutas.
+- Antes de restaurar una copia o de borrar los datos, la app guarda otra en `learn-backups/`, al lado de la base. Las dos
+  cosas piden una palabra escrita, que Rust vuelve a comprobar, y afectan también a las sesiones de estudio de la Semana.
+- Una copia solo entra si tiene todo el esquema de Aprender y ninguna vista ni disparador ajeno; de un vídeo cuya ruta no estaba ya aquí solo queda
+  el nombre. Exportar no saca rutas ni textos que una hoja de cálculo leería como fórmulas.
+- Las conexiones, las sugerencias y los avances salen de los datos o del usuario; la app no inventa ninguna.
+- Tests del frontend: `src/test/learn/sample.json` y `tools.json` son respuestas reales del motor con historia inventada;
+  `src/test/learnBackend.ts` monta el módulo entero.
 
 ## Flujo de trabajo: spec-driven automático (OpenSpec 2.3)
 - **Autorización permanente de Tito**: en este repo, una petición de cambio de comportamiento autoriza planificar **e implementar** en el mismo turno. No hace falta que diga propose, apply ni archive.

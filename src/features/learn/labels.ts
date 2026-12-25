@@ -58,6 +58,8 @@ export const STATUS_FILTERS: { id: string; label: string; statuses: KnowledgeSta
 export const DOCUMENTARY: Record<DocumentaryKind, string> = { documentary: "documental", lecture: "conferencia", talk: "charla", lesson: "lección" };
 export const LANGUAGES: Record<string, string> = { es: "en español", ca: "en catalán", en: "en inglés" };
 
+/** Inside a sentence, keeping names and initials as they are. */
+export const lowerFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 export const countOf = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 export const cardsText = (n: number) => countOf(n, "tarjeta", "tarjetas");
 

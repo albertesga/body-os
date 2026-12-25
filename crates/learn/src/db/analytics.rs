@@ -2,6 +2,7 @@
 //! figure is recomputed from the source tables on demand, so history is never overwritten.
 use rusqlite::{params, Connection};
 use serde::Serialize;
+use ts_rs::TS;
 
 use super::calendar::{list_kinds, today_string, EntryKind};
 use super::review::db_now;
@@ -31,24 +32,27 @@ pub(crate) fn within(col: &str) -> String {
     format!("{s} >= ?1 AND {s} < ?2", s = secs(col))
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct IndicatorGroup {
     pub kind: IndicatorKind,
     pub title: String,
     pub indicators: Vec<Indicator>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "DimensionAnalytics")]
 pub struct DimensionResult {
     pub dimension_key: String,
     pub label: String,
     pub comparison: ProportionComparison,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DomainAnalytics {
     pub domain_id: String,
     pub domain_name: String,
@@ -219,45 +223,45 @@ pub fn domain_analytics_in(
         )?,
         count_indicator(
             conn, &w, d, "video_minutes", "Vídeo visto", Consumption, "min",
-            "Minutos activos de sesiones de vídeo completadas.",
+            "Minutos de los vídeos terminados, sin las pausas.",
             &format!("SELECT COALESCE(SUM(active_seconds), 0) / 60 FROM video_session WHERE status = 'completed' AND (?3 IS NULL OR domain_id = ?3) AND {}", within("ended_at")),
         )?,
     ];
 
     let recall = vec![
         proportion_indicator(
-            conn, &w, d, "recall_all", "Recuerdo de un día para otro", Recall,
+            conn, &w, d, "recall_all", "Recordado de un día para otro", Recall,
             "Respuestas correctas de memoria en un día posterior al del repaso anterior. Elegir entre opciones y ordenar no cuentan.",
             &review_rate_sql(&format!(
                 "AND {FROM_MEMORY} AND date(julianday(l.reviewed_at) - l.elapsed_days, '{off} minutes') < date(l.reviewed_at, '{off} minutes')"
             )),
         )?,
         proportion_indicator(
-            conn, &w, d, "recall_meaning", "Recuerdo de significado", Recall,
-            "Solo preguntas de recuerdo de significado; se muestra aparte del recuerdo de forma.",
+            conn, &w, d, "recall_meaning", "Qué significa", Recall,
+            "Solo las preguntas por el significado.",
             &review_rate_sql("AND l.knowledge_state = 'meaning_recall'"),
         )?,
         proportion_indicator(
-            conn, &w, d, "recall_form", "Recuerdo de forma", Recall,
-            "Solo preguntas de recuerdo de la forma (cómo se dice o escribe).",
+            conn, &w, d, "recall_form", "Cómo se dice", Recall,
+            "Solo las preguntas por cómo se dice o se escribe.",
             &review_rate_sql("AND l.knowledge_state = 'form_recall'"),
         )?,
         proportion_indicator(
-            conn, &w, d, "recall_long_term", "Recuerdo a largo plazo", Recall,
+            conn, &w, d, "recall_long_term", "Recordado al cabo de un mes o más", Recall,
             &format!("Respuestas de memoria con al menos {LONG_TERM_DAYS} días desde el repaso anterior (convención de la app)."),
             &review_rate_sql(&format!("AND {FROM_MEMORY} AND l.elapsed_days >= {LONG_TERM_DAYS}")),
         )?,
         count_indicator(
-            conn, &w, d, "reviews_done", "Repasos realizados", Recall, "repasos",
-            "Número de repasos registrados.",
+            conn, &w, d, "reviews_done", "Repasos hechos", Recall, "repasos",
+            "Cuántas veces has respondido.",
             &format!("SELECT COUNT(*) FROM review_log l JOIN knowledge_item i ON i.id = l.item_id WHERE {STANDING} AND (?3 IS NULL OR i.domain_id = ?3) AND {}", within("l.reviewed_at")),
         )?,
     ];
 
     let application = vec![
         count_indicator(
-            conn, &w, d, "applications", "Aplicaciones registradas", Application, "aplicaciones",
-            "Usos del conocimiento en escritura, habla o la vida real (sin correcciones duplicadas).",
+            conn, &w, d, "applications", "Usado de verdad", Application, "veces",
+            "Veces que has escrito, dicho o usado algo de una tarjeta.",
             &format!(
                 "SELECT COUNT(*) FROM knowledge_application a JOIN knowledge_item i ON i.id = a.item_id
                  WHERE (?3 IS NULL OR i.domain_id = ?3)
@@ -265,8 +269,8 @@ pub fn domain_analytics_in(
                    AND {}", within("a.occurred_on")),
         )?,
         proportion_indicator(
-            conn, &w, d, "production_success", "Producción evaluada", Application,
-            "Intentos de práctica de producción o aplicación con resultado correcto.",
+            conn, &w, d, "production_success", "Prácticas que han salido bien", Application,
+            "Prácticas de decir, escribir o aplicar algo.",
             &format!(
                 "SELECT COALESCE(SUM(p.outcome = 'success'), 0), COUNT(*) FROM practice_attempt p
                  WHERE p.outcome IS NOT NULL AND p.dimension_key IN (
@@ -278,18 +282,18 @@ pub fn domain_analytics_in(
 
     let activity = vec![
         count_indicator(
-            conn, &w, d, "focus_sessions", "Sesiones de estudio completadas", Activity, "sesiones",
-            "Sesiones de estudio completadas.",
+            conn, &w, d, "focus_sessions", "Sesiones de estudio", Activity, "sesiones",
+            "Las que has terminado.",
             &format!("SELECT COUNT(*) FROM focus_session WHERE status = 'completed' AND (?3 IS NULL OR domain_id = ?3) AND {}", within("ended_at")),
         )?,
         count_indicator(
-            conn, &w, d, "focus_minutes", "Tiempo en sesiones de estudio", Activity, "min",
-            "Minutos activos de sesiones de estudio completadas.",
+            conn, &w, d, "focus_minutes", "Tiempo de estudio", Activity, "min",
+            "Minutos de las sesiones terminadas, sin las pausas.",
             &format!("SELECT COALESCE(SUM(active_seconds), 0) / 60 FROM focus_session WHERE status = 'completed' AND (?3 IS NULL OR domain_id = ?3) AND {}", within("ended_at")),
         )?,
         count_indicator(
             conn, &w, d, "review_days", "Días con repaso", Activity, "días",
-            "Días locales con al menos un repaso (consistencia, no rendimiento).",
+            "Días en los que has respondido algo.",
             &format!(
                 "SELECT COUNT(DISTINCT date(l.reviewed_at, printf('%+d minutes', {off})))
                  FROM review_log l JOIN knowledge_item i ON i.id = l.item_id
@@ -298,21 +302,21 @@ pub fn domain_analytics_in(
     ];
 
     let groups = vec![
-        group(Consumption, "Consumo", consumption),
-        group(Recall, "Recuerdo", recall),
-        group(Application, "Aplicación", application),
-        group(Activity, "Actividad", activity),
+        group(Consumption, "Visto y añadido", consumption),
+        group(Recall, "Recordado", recall),
+        group(Application, "Usado", application),
+        group(Activity, "Tiempo", activity),
     ];
 
     let practice_by_dimension = practice_by_dimension(conn, &w, domain_id)?;
     let rubrics = rubrics(conn, &w, domain_id)?;
     let mut limitations = vec![
-        format!("Una tendencia solo se declara con al menos {MIN_OBSERVATIONS} respuestas en cada periodo y si el intervalo de la diferencia no incluye el cero (convención de la app)."),
-        "Muchos aciertos los valoras tú y varias respuestas pueden ser de la misma tarjeta: el intervalo es orientativo.".into(),
-        "Los repasos se adaptan a ti: cambian los intervalos y la dificultad, así que dos periodos nunca son del todo comparables.".into(),
+        format!("Solo se dice que has cambiado con al menos {MIN_OBSERVATIONS} respuestas en cada periodo y si la diferencia es mayor que la que daría el azar."),
+        "Muchos aciertos los valoras tú y varias respuestas pueden ser de la misma tarjeta: es una orientación.".into(),
+        "Los repasos se adaptan a ti, así que dos periodos nunca son del todo comparables.".into(),
     ];
     if w.previous_start.is_none() {
-        limitations.push("«Todo el tiempo» no tiene periodo previo con el que comparar.".into());
+        limitations.push("Todo el tiempo no tiene un periodo anterior con el que comparar.".into());
     }
     Ok(DomainAnalytics {
         domain_id: domain_id.into(),

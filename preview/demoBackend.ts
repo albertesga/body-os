@@ -10,6 +10,7 @@ import { dashboard, musclePerformance } from "../src/test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../src/test/fixtures";
 import { mockFoodState, NEEDS_SETUP } from "../src/test/foodFixtures";
 import { LEARN_NEEDS_SETUP, mockLearnState } from "../src/test/learnFixtures";
+import { TOOLS } from "../src/test/learnToolsFixtures";
 import { completedSummary, GOAL_CATALOG, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../src/test/goalsFixtures";
 import { mockPlanState } from "../src/test/planFixtures";
 import { ALL_RECS, SETTINGS, view } from "../src/test/recommendations";
@@ -94,6 +95,10 @@ export function installDemoBackend(opts: DemoOptions = {}) {
           ],
         },
   );
+  if (!opts.learn && !opts.empty) {
+    learn.tools.video = { ...TOOLS.video, running: false, positionSeconds: 312 };
+    learn.tools.followUps.push({ ...TOOLS.followUp.followUp, dueOn: "2026-12-10" });
+  }
   const firstSession = plan.state.entries[0]?.id ?? null;
   const week = mockWeekState(
     plan,

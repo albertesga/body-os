@@ -4,6 +4,7 @@
 use rusqlite::{params, Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use ts_rs::TS;
 
 use crate::db::extraction::{self, Candidate};
 use crate::db::video_sessions::{self as vs, Activity, Note, Session};
@@ -22,16 +23,18 @@ fn short(s: &str) -> String {
     one.chars().take(TITLE_MAX).collect()
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct ConceptProposal {
     pub text: String,
     /// Already one of the source's main concepts.
     pub confirmed: bool,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FollowUp {
     pub id: i64,
     pub session_id: i64,
@@ -39,8 +42,9 @@ pub struct FollowUp {
     pub done_at: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoConsolidation")]
 pub struct Consolidation {
     pub session: Session,
     pub main_concepts: Vec<String>,
@@ -240,7 +244,8 @@ pub fn generate_candidates(
                 body: String::new(),
                 origin: Origin::Concept,
             }),
-            NoteKind::Question => drafts.push(Draft {
+            // What is left to check is not known yet, so it is not proposed.
+            NoteKind::Note | NoteKind::Question => drafts.push(Draft {
                 origin_kind: "manual",
                 origin_key: format!("vnote:{}", n.id),
                 timestamp_id: None,
@@ -250,9 +255,9 @@ pub fn generate_candidates(
                 } else {
                     format!("Minuto {}", n.display)
                 },
-                origin: Origin::Question,
+                origin: Origin::Written,
             }),
-            _ => {}
+            NoteKind::Concept | NoteKind::Verify => {}
         }
     }
     for a in &s.activities {
@@ -335,8 +340,9 @@ pub fn verify_note(conn: &mut Connection, note_id: i64) -> AppResult<Note> {
     vs::get_note(conn, note_id)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct PendingVerification {
     pub note: Note,
     pub source_title: String,
@@ -362,8 +368,9 @@ pub fn list_pending_verification(conn: &Connection) -> AppResult<Vec<PendingVeri
 
 // ---------- follow-ups ----------
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FollowUpInput")]
 pub struct ScheduleInput {
     pub session_id: i64,
     /// 1, 3 or 7 days from today (local).
@@ -412,8 +419,9 @@ pub fn schedule_follow_up(
     get_consolidation(conn, input.session_id, now)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct DueFollowUp {
     pub id: i64,
     pub session_id: i64,
@@ -446,8 +454,9 @@ pub fn list_due_follow_ups(conn: &Connection) -> AppResult<Vec<DueFollowUp>> {
         .collect::<Result<Vec<_>, _>>()?)
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FollowUpQuestions {
     pub follow_up: DueFollowUp,
     /// Questions to answer from memory. The notes are only returned after the answers are saved.
@@ -508,23 +517,26 @@ pub fn get_follow_up(conn: &Connection, id: i64, now: i64) -> AppResult<FollowUp
     })
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "FollowUpAnswer")]
 pub struct Answer {
     pub note_id: i64,
     pub answer: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoCardRef")]
 pub struct CardRef {
     pub item_id: i64,
     pub title: String,
     pub domain_id: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
 pub struct FollowUpResult {
     pub follow_up: FollowUp,
     /// The session notes, shown after the answers were saved.
@@ -600,8 +612,9 @@ pub fn complete_follow_up(
 
 // ---------- history ----------
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/", rename = "VideoHistoryRow")]
 pub struct HistoryRow {
     pub id: i64,
     pub source_id: i64,
