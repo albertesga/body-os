@@ -86,3 +86,10 @@ Un plato SHALL poder ponerse en la Semana, elegirse en «Cambiar» y cocinarse c
 #### Scenario: En la semana
 - **WHEN** pone su "Bol de lentejas" el jueves en la comida
 - **THEN** está en la Semana, en Hoy el jueves y en la Compra
+
+### Requirement: Las propuestas se ven al pedirlas
+Al pedir propuestas de un plato, la app SHALL llevar la vista y el foco a las propuestas, o al aviso de que no hay ninguna.
+
+#### Scenario: Ventana baja
+- **WHEN** pulsa «Ver propuestas» y las propuestas quedan por debajo de la ventana
+- **THEN** la capa se desplaza hasta ellas
