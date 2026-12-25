@@ -126,7 +126,7 @@ export function CalendarPanel(props: { today: string; onReport: (r: SyncReport) 
 
   const failure = error ?? loaded.error;
   return (
-    <section className="settings-body cal-panel" aria-label="Calendario" aria-busy={busy}>
+    <section className="cal-panel" aria-label="Calendario" aria-busy={busy}>
       <div className="row">
         <h2>Calendario</h2>
         <span className={`tag ${state?.connected ? "tag-verified" : ""}`}>{state?.connected ? (state.paused ? "En pausa" : "Conectado") : "Sin conectar"}</span>
