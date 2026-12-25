@@ -144,8 +144,8 @@ function Form({ note, state, onSaved, onClose }: Props & { state: LearnState }) 
           </label>
         </div>
       </Fold>
-      <Problem text={error} />
       <footer>
+        <Problem text={error} />
         <button type="button" className="btn-text" onClick={onClose}>
           Cancelar
         </button>

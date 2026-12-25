@@ -3,7 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { GOAL_CATALOG, lsitSummary } from "../../test/goalsFixtures";
 import { mockBackend, PROFILE } from "../../test/fixtures";
-import { mockLearnState } from "../../test/learnFixtures";
+import { mockFoodState, NEEDS_SETUP } from "../../test/foodFixtures";
+import { LEARN_NEEDS_SETUP, mockLearnState } from "../../test/learnFixtures";
 import { mockPlanState } from "../../test/planFixtures";
 import { ALL_RECS, view as recs } from "../../test/recommendations";
 import { mockWorkoutState } from "../../test/workoutFixtures";
@@ -66,6 +67,42 @@ describe("TodayScreen", () => {
     const more = within(await screen.findByRole("region", { name: "Además de entrenar" }));
     expect(more.getByRole("button", { name: "Empezar con Comida" })).toBeInTheDocument();
     expect(more.queryByRole("button", { name: "Empezar con Aprender" })).not.toBeInTheDocument();
+  });
+
+  describe("with data of the other apps on this computer", () => {
+    const trained = { list_workout_history: () => ({ items: [], total: 9 }) };
+    const adoptable = (food: boolean, learn: boolean) => {
+      const [f, l] = [mockFoodState({ state: { ...NEEDS_SETUP, adoptable: food } }), mockLearnState({ state: { ...LEARN_NEEDS_SETUP, adoptable: learn } })];
+      return { ...trained, ...f.handlers, ...l.handlers };
+    };
+
+    it("offers them right after the session, also to who already trains, and brings both at once", async () => {
+      const { user, backend } = setup({ handlers: adoptable(true, true) });
+      const band = await screen.findByRole("region", { name: "Datos de Food OS y Learn OS" });
+      await user.click(within(band).getByRole("button", { name: "Traer mis datos" }));
+      expect(await screen.findByText("Ya tienes aquí tus datos de Food OS y Learn OS.")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Traer mis datos" })).not.toBeInTheDocument();
+      expect(await screen.findByRole("region", { name: "Lo que has comido" })).toBeInTheDocument();
+      expect(await title()).toHaveFocus();
+      expect(backend.callsTo("adopt_food_data")).toHaveLength(1);
+      expect(backend.callsTo("learn_adopt_data")).toHaveLength(1);
+    });
+
+    it("one that is damaged does not keep the other out", async () => {
+      const damaged = { learn_adopt_data: () => { throw { kind: "validation", field: null, message: "El fichero está dañado." }; } };
+      const { user } = setup({ handlers: { ...adoptable(true, true), ...damaged } });
+      await user.click(await screen.findByRole("button", { name: "Traer mis datos" }));
+      expect(await screen.findByText("Ya tienes aquí tus datos de Food OS.")).toBeInTheDocument();
+      const left = await screen.findByRole("region", { name: "Datos de Learn OS" });
+      expect(within(left).getByRole("alert")).toHaveTextContent("Learn OS: El fichero está dañado.");
+      expect(within(left).getByRole("button", { name: "Traer mis datos" })).toBeEnabled();
+    });
+
+    it("says nothing when there is nothing to bring", async () => {
+      setup({ handlers: adoptable(false, false) });
+      await screen.findByRole("region", { name: "Tu semana" });
+      expect(screen.queryByRole("button", { name: "Traer mis datos" })).not.toBeInTheDocument();
+    });
   });
 
   it("shows the clip of the session in the big picture", async () => {

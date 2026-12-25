@@ -1,15 +1,17 @@
 // The answers of the setup of Aprender, to change them, the daily limits and the own domains.
 // Cards and history never change from here.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { LearnState } from "../../ipc/bindings/LearnState";
 import type { Settings } from "../../ipc/bindings/learn/Settings";
 import type { StudySettings } from "../../ipc/bindings/learn/StudySettings";
+import { useFirstError } from "../../shared/useFirstError";
 import { useLoad } from "../../shared/useLoad";
 import { ProfileFields, profileErrors } from "../learn/ProfileFields";
 import { LearnCopies, LearnData } from "../learn/data/LearnData";
 import { CardTypes } from "../learn/organize/CardTypes";
 import { useLearnState } from "../learn/useLearnState";
+import { Parts } from "./Parts";
 
 type Banner = { kind: "ok" | "error"; text: string };
 const Note = ({ banner }: { banner?: Banner }) =>
@@ -49,13 +51,27 @@ export function LearnSettingsPanel() {
       </div>
     );
   return (
-    <div className="settings-body" key={replaced.times}>
+    <div className="settings-body">
       <h2>Aprender</h2>
       {notice}
-      <Profile state={data} settings={data.settings} />
-      <Limits />
-      <CardTypes state={data} />
-      <LearnData state={data} onReplaced={onReplaced} />
+      <Parts
+        label="Apartados de Aprender"
+        version={replaced.times}
+        parts={[
+          { id: "study", label: "Estudio", body: <Profile state={data} settings={data.settings} /> },
+          {
+            id: "cards",
+            label: "Repasos y tarjetas",
+            body: (
+              <>
+                <Limits />
+                <CardTypes state={data} />
+              </>
+            ),
+          },
+          { id: "data", label: "Datos", body: <LearnData state={data} onReplaced={onReplaced} /> },
+        ]}
+      />
     </div>
   );
 }
@@ -64,12 +80,17 @@ function Profile(props: { state: LearnState; settings: StudySettings }) {
   const [domains, setDomains] = useState(props.state.domains);
   const [form, setForm] = useState(props.settings);
   const [banner, setBanner] = useState<Banner>();
-  const [tried, setTried] = useState(false);
+  /** How many times it was saved with something missing. */
+  const [tries, setTries] = useState(0);
+  const body = useRef<HTMLFormElement>(null);
+  useFirstError(body, tries);
   const [busy, setBusy] = useState(false);
   const missing = profileErrors(form);
   const save = async () => {
-    setTried(true);
-    if (missing) return setBanner({ kind: "error", text: "Revisa lo marcado." });
+    if (missing) {
+      setTries((n) => n + 1);
+      return setBanner({ kind: "error", text: "Revisa lo marcado." });
+    }
     setBusy(true);
     try {
       await api.saveLearnProfile(form);
@@ -82,6 +103,7 @@ function Profile(props: { state: LearnState; settings: StudySettings }) {
   return (
     <>
       <form
+        ref={body}
         aria-label="Aprender"
         noValidate
         onSubmit={(e) => {
@@ -93,14 +115,14 @@ function Profile(props: { state: LearnState; settings: StudySettings }) {
           more
           domains={domains}
           value={form}
-          errors={tried ? missing : null}
+          errors={tries > 0 ? missing : null}
           onChange={(next) => {
             setForm(next);
             setBanner(undefined);
           }}
         />
-        <Note banner={banner} />
         <footer className="settings-actions">
+          <Note banner={banner} />
           <button type="submit" className="btn btn-primary" disabled={busy}>
             {busy ? "Guardando…" : "Guardar cambios"}
           </button>
@@ -209,8 +231,8 @@ function LimitsForm({ stored }: { stored: Settings }) {
         {field("Repasos al día, como mucho", reviews, setReviews)}
         {field("Preguntas nuevas al día, como mucho", fresh, setFresh)}
       </div>
-      <Note banner={banner} />
       <footer className="settings-actions">
+        <Note banner={banner} />
         <button type="submit" className="btn" disabled={busy}>
           Guardar límites
         </button>

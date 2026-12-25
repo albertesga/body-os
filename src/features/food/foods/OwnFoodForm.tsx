@@ -151,15 +151,15 @@ export function OwnFoodForm(props: { corrects?: FoodSheet; onSaved: (f: FoodShee
           Nota
           <input value={note} maxLength={500} placeholder="De dónde sale el dato" onChange={(e) => setNote(e.target.value)} />
         </label>
-        <Problem text={error} />
-        <div className="row">
+        <footer className="save-bar">
+          <Problem text={error} />
           <button type="submit" className="btn btn-primary btn-xl" disabled={busy}>
             Guardar alimento
           </button>
           <button type="button" className="btn-text" onClick={props.onClose}>
             Cancelar
           </button>
-        </div>
+        </footer>
       </form>
     </Layer>
   );

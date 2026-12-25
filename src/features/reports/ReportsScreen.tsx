@@ -226,8 +226,6 @@ export function ReportsScreen(props: { today: string }) {
               {current.data_until < current.period_to ? " (periodo en curso)" : ""}, generado {instantText(current.generated_at)}
             </p>
           </header>
-          {/* Another report starts folded again. */}
-          <ReportView key={current.id} report={current} />
           <Fold summary="Guardar en un archivo">
             <div className="row" role="group" aria-label="Exportar">
               {FORMATS.map((f) => (
@@ -242,6 +240,8 @@ export function ReportsScreen(props: { today: string }) {
             {generateForm}
             {saved}
           </Fold>
+          {/* Another report starts folded again. */}
+          <ReportView key={current.id} report={current} />
         </>
       ) : (
         <>

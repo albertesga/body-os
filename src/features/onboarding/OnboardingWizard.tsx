@@ -5,6 +5,7 @@ import type { UserProfile } from "../../ipc/bindings/UserProfile";
 import { ExerciseMotion } from "../../shared/ExerciseMotion";
 import { LoadedBar } from "../../shared/LoadedBar";
 import { pictureOf } from "../../shared/pictures";
+import { useFirstError } from "../../shared/useFirstError";
 import { useHeadingFocus } from "../../shared/useHeadingFocus";
 import { useLoad } from "../../shared/useLoad";
 import type { Zone } from "../../shared/zones";
@@ -56,6 +57,7 @@ export function OnboardingWizard({ today, onComplete, onRestored }: { today: str
   useEffect(() => {
     if (page.current) page.current.scrollTop = 0;
   }, [step.id]);
+  useFirstError(page, errors);
 
   async function next() {
     const stepErrors = validateStep(step.id, form);

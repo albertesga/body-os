@@ -72,8 +72,8 @@ export function CustomMetricForm(props: { existing?: CustomMetric | null; initia
       </div>
       <div className="field"><label htmlFor="c-proto">Protocolo</label><textarea id="c-proto" value={protocol} onChange={(x) => setProtocol(x.target.value)} /></div>
       <div className="field"><label htmlFor="c-notes">Notas</label><textarea id="c-notes" value={notes} onChange={(x) => setNotes(x.target.value)} /></div>
-      {error && <p className="banner banner-error" role="alert">{error}</p>}
       <div className="form-actions">
+        {error && <p className="banner banner-error" role="alert">{error}</p>}
         <button type="button" className="btn btn-ghost" onClick={props.onCancel}>Cancelar</button>
         {e && <button type="button" className="btn" onClick={() => void archive()}>{e.archived ? "Recuperar" : "Archivar"}</button>}
         <button type="button" className="btn btn-primary" onClick={() => void save()}>Guardar</button>

@@ -112,7 +112,7 @@ export function eventText(e: GoalEvent, unit: DisplayUnit | null): string {
     case "details-changed":
       return `Datos cambiados: ${e.label ?? ""}`;
     case "target-changed":
-      return `Target cambiado: ${numberOrValue(e.from, unit)} → ${numberOrValue(e.to, unit)}`;
+      return `Meta cambiada: ${numberOrValue(e.from, unit)} → ${numberOrValue(e.to, unit)}`;
     case "stage-reached":
       return `Etapa lograda: ${e.label ?? ""}`;
     case "stage-unreached":
@@ -159,6 +159,16 @@ const PERF_UNITS: Record<string, DisplayUnit> = {
   "dip-max-reps": "reps",
   "front-plank": "s",
   "waist-circumference": "cm",
+  "side-plank": "s",
+  "sorensen-hold": "s",
+  "standing-broad-jump": "cm",
+  "sprint-20m": "s",
+  "t-test": "s",
+  "cooper-12min": "m",
+  "knee-to-wall": "cm",
+  "thoracic-rotation": "deg",
+  "barbell-front-squat": "kg",
+  "barbell-bent-over-row": "kg",
 };
 
 export const perfUnit = (refId: string): DisplayUnit | null => PERF_UNITS[refId] ?? null;

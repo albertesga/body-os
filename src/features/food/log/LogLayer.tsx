@@ -242,10 +242,12 @@ function LogForm(props: FormProps & { what: LogWhat | LogDraftOf; first: FoodLog
         <input value={note} maxLength={500} onChange={(e) => setNote(e.target.value)} />
       </label>
       {what.kind === "log" && <p className="muted small">El registro anterior se conserva como anulado y deja de contar.</p>}
-      <Problem text={error} />
-      <button type="submit" className="btn btn-primary" disabled={busy || !date}>
-        {what.kind === "log" ? "Guardar el cambio" : "Apuntarlo"}
-      </button>
+      <footer className="save-bar">
+        <Problem text={error} />
+        <button type="submit" className="btn btn-primary btn-xl" disabled={busy || !date}>
+          {what.kind === "log" ? "Guardar el cambio" : "Apuntarlo"}
+        </button>
+      </footer>
     </form>
   );
 }

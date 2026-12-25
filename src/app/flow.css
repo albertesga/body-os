@@ -12,7 +12,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .lead { margin: 0; font-size: 1.2rem; }
 .page { overflow: auto; min-height: 0; }
-.page-pad { padding: clamp(22px, 3vw, 44px); }
+.page-pad { --below: clamp(22px, 3vw, 44px); padding: clamp(22px, 3vw, 44px); }
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 26px; }
 .shell-main .page-head h1 { font-size: clamp(2.1rem, 4.2vw, 3.8rem); }
 
@@ -69,6 +69,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .onboarding-form .loaded-bar .collar { height: 24px; margin-left: 0; }
 .onboarding-form .loaded-bar .plate { width: 24px; }
 .onboarding-actions { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px 24px; padding: 14px 0; border-top: 1px solid var(--line); background: var(--bg); }
+.onboarding-form > .onboarding-actions[data-near] { position: static; flex-wrap: wrap; justify-content: flex-start; margin-top: 6px; padding: 0 0 24px; border: 0; }
 .onboarding-actions p { flex: 1; margin: 0; }
 .onboarding-actions .btn-text { white-space: nowrap; }
 .input-wrap input { min-height: 50px; font-size: 1.1rem; }
@@ -76,6 +77,8 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .onboarding .group legend, .settings .group legend, .onboarding .choice legend, .settings .choice legend { padding: 0; margin-bottom: 8px; font-size: 1rem; color: var(--text); }
 .onboarding .step-grid, .settings .step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
 .onboarding .chips:has(.chip-hint), .settings .chips:has(.chip-hint) { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 3px; }
+/* Four options go two by two, never three and one. */
+.onboarding .chips:has(.chip-hint):has(> :nth-child(4):last-child), .settings .chips:has(.chip-hint):has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .onboarding .chip, .settings .chip { border: 0; border-radius: 0; padding: 12px 14px; background: var(--bg-elev-2); font-weight: 700; text-align: left; }
 .onboarding .chip:not([aria-pressed="true"]):hover, .settings .chip:not([aria-pressed="true"]):hover { background: #dedede; }
 .onboarding .chip-hint, .settings .chip-hint { font-weight: 400; color: inherit; }
@@ -122,7 +125,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 
 /* Full-screen layers: exercise sheet, goal path and guided workout */
 .layer { margin: 0 !important; }
-.layer { position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--bg); }
+.layer { --below: 0px; position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--bg); }
 .layer.blocking { display: grid; place-content: center; padding: 24px; text-align: center; cursor: progress; }
 .layer.blocking b { display: block; margin-bottom: 8px; font-size: 1.5rem; }
 .layer-close { position: fixed; top: 16px; right: 16px; z-index: 3; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #111111; color: #ffffff; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; }
@@ -597,3 +600,18 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
 .guide-sources { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .guide-sources p { margin: 2px 0 0; }
 form > .btn-text { align-self: start; justify-self: start; }
+
+/* The window of a laptop: what matters fits above the fold. */
+@media (max-height: 860px) {
+  .page-pad { --below: 26px; padding-block: 26px; }
+  .page-head { margin-bottom: 18px; }
+  .shell-main .page-head h1 { font-size: clamp(2rem, 3.2vw, 2.9rem); }
+  .hero-text { gap: 18px; padding-block: 26px; }
+  .shell-main .hero h1 { font-size: clamp(1.9rem, 3.1vw, 2.8rem); }
+  .hero-art { min-height: 280px; }
+  .hero .btn-xl { min-height: 58px; padding: 0 32px; font-size: 1.25rem; }
+  .onboarding-form { gap: 16px; padding-top: 22px; }
+  .onboarding-form h1 { font-size: clamp(1.8rem, 2.6vw, 2.3rem); }
+  .onboarding-form .loaded-bar { height: 40px; margin: 10px 0; }
+  .onboarding-form .loaded-bar .collar { height: 18px; }
+}

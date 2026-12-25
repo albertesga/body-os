@@ -134,6 +134,10 @@ textarea.ans { padding: 14px 18px; border-width: 2px; font-size: 1.15rem; line-h
 .bring { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; margin-bottom: 40px; padding: 26px clamp(22px, 3vw, 40px); background: var(--z); color: var(--on); }
 .bring b { display: block; font-size: 1.5rem; font-weight: 800; font-stretch: 112%; }
 .bring p { margin: 4px 0 0; }
+.bring-today { --z: var(--text); --on: #ffffff; }
+.today > .bring-today { margin: 3px 0 0; }
+.bring-today h2 { font-size: 1.5rem; }
+.bring-today .banner { max-width: 60ch; margin-top: 12px; }
 .q { margin: 0 0 34px; border: 0; padding: 0; min-width: 0; }
 .q legend { padding: 0; margin: 0 0 12px; font-size: 1.5rem; font-weight: 800; font-stretch: 112%; letter-spacing: -0.015em; color: var(--text); }
 .settings .q legend { font-size: 1.15rem; }
@@ -148,13 +152,13 @@ textarea.ans { padding: 14px 18px; border-width: 2px; font-size: 1.15rem; line-h
 .picks-row button[aria-pressed="true"] { background: var(--text); color: #ffffff; }
 
 /* Camino */
-.domain-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 3px; }
+.domain-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 3px; }
 .domain-tabs button { min-height: 76px; border: 0; border-top: 8px solid var(--z); border-radius: 0; padding: 12px 16px; background: var(--bg-elev-2); text-align: left; font-size: 1.15rem; font-weight: 800; font-stretch: 112%; overflow-wrap: anywhere; }
 .domain-tabs small { display: block; font-size: 0.88rem; font-weight: 500; font-stretch: 100%; }
 .domain-tabs button[aria-pressed="true"] { background: var(--z); color: var(--on); }
 .next { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 24px; margin: 3px 0 40px; padding: clamp(24px, 3vw, 44px); background: var(--z); color: var(--on); }
 .next p { margin: 0 0 12px; font-weight: 600; }
-.next .big { font-size: clamp(2.1rem, 4.4vw, 4.2rem); }
+.next .big { font-size: clamp(1.9rem, 4vw, 4.2rem); }
 .next .row { justify-content: flex-end; }
 .next .btn-outline { min-height: 66px; }
 .era { margin: 0 0 34px; }
@@ -230,7 +234,9 @@ textarea.ans { padding: 14px 18px; border-width: 2px; font-size: 1.15rem; line-h
 .card-form label { display: grid; gap: 6px; font-weight: 700; }
 .card-form input:not([type="checkbox"]), .card-form textarea, .card-form select { width: 100%; min-height: 48px; border: 1px solid var(--text-faint); border-radius: 4px; padding: 10px 14px; background: var(--bg); color: var(--text); font: inherit; font-weight: 500; }
 .card-form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.card-form footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+.card-form footer { position: sticky; bottom: calc(-1 * var(--below, 0px)); z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 24px; padding: 14px 0; border-top: 1px solid var(--line); background: var(--bg); }
+.card-form footer > .banner { flex: 1 1 240px; margin: 0; }
+.layer:has(.card-form footer) { scroll-padding-bottom: 120px; }
 
 /* Avance */
 .avance { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; margin-bottom: 3px; }
@@ -262,7 +268,8 @@ textarea.ans { padding: 14px 18px; border-width: 2px; font-size: 1.15rem; line-h
 .text-input { min-height: 46px; border: 1px solid var(--text-faint); border-radius: 4px; padding: 0 14px; background: var(--bg); color: var(--text); font: inherit; }
 .learn-limits { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 20px; }
 .learn-limits label { display: grid; gap: 6px; font-weight: 650; }
-.settings-body > form + form { margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
+.settings-part { margin-top: 26px; }
+.settings-body > form + form, .settings-part > * + form, .settings-part > * + section { margin-top: 34px; padding-top: 24px; border-top: 1px solid var(--line); }
 .day-pic .day-word { width: 100%; height: 100%; display: grid; place-items: end start; padding: 12px 14px; font-size: clamp(0.85rem, 1.5vw, 1.35rem); overflow-wrap: anywhere; hyphens: auto; font-weight: 850; font-stretch: 112%; line-height: 1.02; letter-spacing: -0.02em; background: color-mix(in srgb, var(--z) 82%, #000000); overflow: hidden; }
 [data-domain="humor"] .day-word { background: #ffcb3d; }
 .day-item[data-done] .day-word { background: none; }

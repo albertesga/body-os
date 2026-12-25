@@ -1,6 +1,6 @@
 // New dishes worked out from what the user asks for. They are a calculation, not a recipe
 // somebody has cooked, and the screen says so.
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DishPriority } from "../../../ipc/bindings/food/DishPriority";
 import type { DishProposals } from "../../../ipc/bindings/food/DishProposals";
 import type { FoodHit } from "../../../ipc/bindings/food/FoodHit";
@@ -23,6 +23,13 @@ export function ProposeLayer(props: { meals: MealTime[]; onOpen: (d: ProposedDis
   const [round, setRound] = useState(0);
   const [found, setFound] = useState<DishProposals>();
   const { busy, error, act } = useAct();
+  const results = useRef<HTMLHeadingElement>(null);
+  // They come below the form: without this, in a low window nothing seems to happen.
+  useEffect(() => {
+    if (!found) return;
+    results.current?.focus({ preventScroll: true });
+    results.current?.scrollIntoView?.({ block: "start" });
+  }, [found]);
   const ask = (next: number) => {
     setRound(next);
     void act(() => foodApi.proposeDishes({ slot, priority, food_ids: foods.map((f) => f.id), max_minutes: minutes === null ? null : Math.round(minutes), max_cost: cost, round: next }), setFound);
@@ -70,8 +77,10 @@ export function ProposeLayer(props: { meals: MealTime[]; onOpen: (d: ProposedDis
         </form>
         <Problem text={error} />
         {found && (
-          <section aria-label="Propuestas" aria-live="polite">
-            <h2>{found.dishes.length === 0 ? "Ningún plato cumple todo" : "Propuestas"}</h2>
+          <section aria-label="Propuestas">
+            <h2 ref={results} tabIndex={-1}>
+              {found.dishes.length === 0 ? "Ningún plato cumple todo" : "Propuestas"}
+            </h2>
             {found.reasons.map((r) => (
               <p key={r}>{r}</p>
             ))}

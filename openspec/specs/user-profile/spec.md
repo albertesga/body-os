@@ -185,3 +185,10 @@ entrenamiento. Los avisos de la app y el título de la ventana SHALL llamarla Pl
 #### Scenario: Un solo nombre
 - **WHEN** ve un aviso, un informe o el título de la ventana
 - **THEN** pone Plan OS
+
+### Requirement: Primer arranque sin opciones cortadas
+En la ventana de un portátil, 1440 × 760, las opciones de una pregunta del primer arranque MUST NOT quedar cortadas por el pie.
+
+#### Scenario: Cuánto lleva entrenando
+- **WHEN** abre la app por primera vez
+- **THEN** ve las cuatro opciones enteras encima de «Siguiente»

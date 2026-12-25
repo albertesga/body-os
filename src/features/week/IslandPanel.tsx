@@ -7,6 +7,7 @@ import type { IslandSession } from "../../ipc/bindings/IslandSession";
 import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
 import { hourText, parseHour } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
+import { useFirstError } from "../../shared/useFirstError";
 import { Field, FieldError, invalidProps } from "./Field";
 import { MAX_DURATION, MIN_DURATION, MIN_STUDY } from "./layout";
 import { colorVars } from "./palette";
@@ -45,6 +46,8 @@ export function IslandPanel(props: {
   const [subject, setSubject] = useState<{ id: string; name: string } | null>(null);
   const name = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const panel = useRef<HTMLFormElement>(null);
+  useFirstError(panel, error);
 
   // The island was dragged while open: take its new hour, keep the rest of what is typed.
   const [seen, setSeen] = useState({ slot: island as Slot, moves: props.moves });
@@ -75,6 +78,7 @@ export function IslandPanel(props: {
 
   return (
     <form
+      ref={panel}
       className="wk-panel"
       aria-label={isNew ? "Nueva isla" : "Isla"}
       noValidate
@@ -105,11 +109,6 @@ export function IslandPanel(props: {
           Cerrar
         </button>
       </header>
-      {error && !KNOWN.includes(error.field ?? "") && (
-        <p className="banner banner-error" role="alert">
-          {error.message}
-        </p>
-      )}
       {session && props.onStart && (
         <button type="button" className="btn btn-primary wk-start" onClick={props.onStart}>
           Empezar
@@ -191,7 +190,17 @@ export function IslandPanel(props: {
           Hecha
         </label>
       )}
+      {session && props.onStatus && (
+        <button type="button" className="btn-text" onClick={(e) => isFirstClick(e) && props.onStatus?.(session.status === "pending" ? "complete" : "reopen")}>
+          {session.status === "pending" ? "Marcar como hecha" : "Volver a dejarla pendiente"}
+        </button>
+      )}
       <div className="wk-actions">
+        {error && !KNOWN.includes(error.field ?? "") && (
+          <p className="banner banner-error" role="alert">
+            {error.message}
+          </p>
+        )}
         <button type="submit" className="btn btn-primary" disabled={busy}>
           Guardar
         </button>
@@ -201,11 +210,6 @@ export function IslandPanel(props: {
           </button>
         )}
       </div>
-      {session && props.onStatus && (
-        <button type="button" className="btn-text" onClick={(e) => isFirstClick(e) && props.onStatus?.(session.status === "pending" ? "complete" : "reopen")}>
-          {session.status === "pending" ? "Marcar como hecha" : "Volver a dejarla pendiente"}
-        </button>
-      )}
     </form>
   );
 }
