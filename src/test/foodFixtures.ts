@@ -20,9 +20,12 @@ import type { RecipeMedia } from "../ipc/bindings/RecipeMedia";
 import type { RecipePreference } from "../ipc/bindings/RecipePreference";
 import type { RecipeSuitability } from "../ipc/bindings/RecipeSuitability";
 import type { RecipeView } from "../ipc/bindings/RecipeView";
+import type { PlanDishInput } from "../ipc/bindings/food/PlanDishInput";
+import type { ShoppingDetail } from "../ipc/bindings/food/ShoppingDetail";
 import type { ShoppingGroup } from "../ipc/bindings/ShoppingGroup";
 import type { ShoppingItem } from "../ipc/bindings/ShoppingItem";
 import type { ShoppingWeek } from "../ipc/bindings/ShoppingWeek";
+import { mockFoodTools } from "./foodToolsFixtures";
 import { addDays, parseHour, weekStart } from "../shared/dates";
 
 type Recipe = { id: string; name: string; kind: RecipeKind; minutes: number; ingredients: { key: string; grams: number }[]; steps: string[] };
@@ -72,7 +75,7 @@ export function mockFoodState(o: FoodOptions = {}) {
     food: {
       ...NEEDS_SETUP,
       status: "ready",
-      settings: { goal: "weight_maintenance", activity_level: "active_moderate", pattern: "omnivore", allergens: [], also_excluded: [], meals: SCHEDULES[1]!, cooking_time: "from20_to40", repeat_meals: true },
+      settings: { goal: "weight_maintenance", activity_level: "active_moderate", pattern: "omnivore", allergens: [], meals: SCHEDULES[1]!, cooking_time: "from20_to40", repeat_meals: true },
       target: { energy_kcal: 2150, protein_g: 130, carbs_g: 240, fat_g: 72 },
       ...o.state,
     } as FoodState,
@@ -157,7 +160,7 @@ export function mockFoodState(o: FoodOptions = {}) {
     const need = new Map<string, number>();
     for (const m of state.meals.filter((x) => weekStart(x.date) === week_start && x.status === "planned")) for (const i of ALL.get(m.recipe_id!)!.ingredients) need.set(i.key, (need.get(i.key) ?? 0) + i.grams * m.servings);
     const row = (key: string, name: string, rest: Partial<ShoppingItem>): ShoppingItem => ({
-      id: [...INGREDIENTS.keys()].indexOf(key) + 1, name, detail: null, group: "other", quantity: null, unit: "", note: null, done: state.ticked.has(key), at_home: false, own: false, ...rest,
+      id: [...INGREDIENTS.keys()].indexOf(key) + 1, name, detail: null, group: "other", quantity: null, unit: "", note: null, done: state.ticked.has(key), at_home: false, own: false, home_amount: null, fixed: false, ...rest,
     });
     const items = [...need].map(([key, quantity]) => {
       const i = INGREDIENTS.get(key)!;
@@ -165,11 +168,33 @@ export function mockFoodState(o: FoodOptions = {}) {
     });
     const own = state.own.flatMap((x, n) => (x.week === week_start ? [row(x.name, x.name, { id: 9000 + n, own: true })] : []));
     // As in Rust: an emptied list still exists, but there is nothing to buy.
-    return { week_start, has_meals: need.size > 0, items: [...items, ...own].filter((i) => !state.removed.has(keyOf(i.id))) };
+    return { week_start, has_meals: need.size > 0, items: [...items, ...own].filter((i) => !state.removed.has(keyOf(i.id))), removed: [...items, ...own].filter((i) => state.removed.has(keyOf(i.id))).map(({ id, name }) => ({ id, name })) };
   };
   const keyOf = (id: number) => (id >= 9000 ? state.own[id - 9000]!.name : [...INGREDIENTS.keys()][id - 1]!);
 
+  const tools = mockFoodTools();
+  const detail = (id: unknown): ShoppingDetail => {
+    const i = [...new Set(state.meals.map((m) => weekStart(m.date)))].flatMap((w) => shopping(w).items).find((x) => x.id === id) ?? shopping("2026-12-10").items.find((x) => x.id === id)!;
+    const fixed = tools.state.fixed.get(i.id) ?? null;
+    const uses = i.own ? [] : state.meals.filter((m) => m.status === "planned").flatMap((m) => ALL.get(m.recipe_id!)!.ingredients.filter((x) => x.key === keyOf(i.id)).map((x) => ({ date: m.date, slot_name: m.slot_name, meal_name: m.name, amount: x.grams * m.servings })));
+    return { id: i.id, food_id: i.own ? null : keyOf(i.id), name: i.name, detail: i.detail, group: i.group, unit: "g", note: i.note, own: i.own, planned: i.own ? null : i.quantity, fixed, home_amount: null, home_unknown: false, to_buy: fixed ?? i.quantity, uses, price: null, cost: null, currency: "EUR" };
+  };
+
   const handlers: Record<string, (a: Record<string, unknown>) => unknown> = {
+    ...tools.handlers,
+    food_get_shopping_item: (a) => detail(a.id),
+    food_fix_shopping_item: (a) => {
+      if (a.quantity === null) tools.state.fixed.delete(a.id as number);
+      else tools.state.fixed.set(a.id as number, a.quantity as number);
+      return detail(a.id);
+    },
+    food_set_shopping_section: (a) => ({ ...detail(a.id), group: a.group }),
+    food_plan_dish: (a) => {
+      const p = a.meal as PlanDishInput;
+      const d = tools.state.dish_options.find((o) => o.dish.id === p.dish_id)!;
+      const m = find(add({ date: p.date, slot: p.slot, recipe_id: "salmon-teriyaki-plate", replace_id: p.replace_id }, false).id);
+      return { ...Object.assign(m, { name: d.dish.name, recipe_id: null, photo: null, energy_kcal: d.energy_kcal }) };
+    },
     get_food_state: () => ({ ...state.food }),
     adopt_food_data: () => (state.food = { ...mockFoodState().state.food }),
     preview_food_target: (a): FoodTargetPreview => {
@@ -191,7 +216,7 @@ export function mockFoodState(o: FoodOptions = {}) {
         ...state.food,
         status: "ready",
         adoptable: false,
-        settings: { goal: s.goal, activity_level: s.activity_level, pattern: s.pattern, allergens: s.allergens, also_excluded: state.food.settings?.also_excluded ?? [], meals: s.meal_times.map((time, i) => at(names[i]!.name, time)), cooking_time: s.cooking_time, repeat_meals: s.repeat_meals },
+        settings: { goal: s.goal, activity_level: s.activity_level, pattern: s.pattern, allergens: s.allergens, meals: s.meal_times.map((time, i) => at(names[i]!.name, time)), cooking_time: s.cooking_time, repeat_meals: s.repeat_meals },
         target: { energy_kcal: s.energy_kcal, protein_g: s.protein_g, carbs_g: 250, fat_g: 75 },
       };
       return { ...state.food };
@@ -241,7 +266,8 @@ export function mockFoodState(o: FoodOptions = {}) {
       const key = keyOf(a.id as number);
       if (a.checked === true) state.ticked.add(key);
       if (a.checked === false) state.ticked.delete(key);
-      if (a.removed) state.removed.add(key);
+      if (a.removed === true) state.removed.add(key);
+      if (a.removed === false) state.removed.delete(key);
       return null;
     },
     add_shopping_item: (a) => {
@@ -255,9 +281,9 @@ export function mockFoodState(o: FoodOptions = {}) {
         .join("\n"),
     get_nutrition_week: (a): NutritionWeek => {
       const week_start = weekStart(a.date as string);
-      return { week_start, days: Array.from({ length: 7 }, (_, i) => addDays(week_start, i)).map((date) => ({ date, ...amounts(date) })), target: state.food.target, recalculation: null };
+      return { week_start, days: Array.from({ length: 7 }, (_, i) => addDays(week_start, i)).map((date) => ({ date, ...amounts(date), training: null })), target: state.food.target, variety: [], recalculation: null };
     },
   };
-  return { state, handlers };
+  return { state, tools: tools.state, handlers };
 }
 export type FoodBackend = ReturnType<typeof mockFoodState>;

@@ -16,16 +16,16 @@
 
 ## 2. Interfaz
 
-- [ ] 2.1 Pestañas de Recetas y «Con lo que tengo», con tests
-- [ ] 2.2 Mis platos: editor, ajuste y propuestas, con tests
-- [ ] 2.3 Alimentos y su ficha, con tests
-- [ ] 2.4 Cocinar para varios días, con tests
-- [ ] 2.5 Compra: Lista, En casa y Gasto, con tests
-- [ ] 2.6 Semana: repetir, planificar un plato y plantillas, con tests
-- [ ] 2.7 Apuntar algo desde Hoy y Nutrición, y corregir, con tests
-- [ ] 2.8 Nutrición: día, evolución, informes y objetivos, con tests
-- [ ] 2.9 Ajustes: gustos, exclusiones, reparto, variedad y Tus datos, con tests
-- [ ] 2.10 Datos de ejemplo en `preview/` y capturas a 900 y 1440 px
+- [x] 2.1 Pestañas de Recetas y «Con lo que tengo», con tests
+- [x] 2.2 Mis platos: editor, ajuste y propuestas, con tests
+- [x] 2.3 Alimentos y su ficha, con tests
+- [x] 2.4 Cocinar para varios días, con tests
+- [x] 2.5 Compra: Lista, En casa y Gasto, con tests
+- [x] 2.6 Semana: repetir, planificar un plato y plantillas, con tests
+- [x] 2.7 Apuntar algo desde Hoy y Nutrición, y corregir, con tests
+- [x] 2.8 Nutrición: día, evolución, informes y objetivos, con tests
+- [x] 2.9 Ajustes: gustos, exclusiones, reparto, variedad y Tus datos, con tests
+- [x] 2.10 Datos de ejemplo en `preview/` y capturas a 900 y 1440 px
 
 ## 3. Verificación
 
