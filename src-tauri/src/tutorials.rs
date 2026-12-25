@@ -610,9 +610,9 @@ mod tests {
     }
 
     #[test]
-    fn exercises_without_tutorial_are_a_validation_error() {
+    fn unknown_exercises_have_no_tutorial_and_are_a_validation_error() {
         let s = state();
-        for id in ["heel-walk", "nope", "custom-1", squat()] {
+        for id in ["nope", "custom-1", squat()] {
             assert_eq!(
                 s.tutorial_url(id).unwrap_err().kind,
                 AppErrorKind::Validation
