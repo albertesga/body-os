@@ -5,7 +5,7 @@ import type { BatchMeta } from "../../ipc/bindings/BatchMeta";
 import type { ComparisonView } from "../../ipc/bindings/ComparisonView";
 import type { DuplicateReport } from "../../ipc/bindings/DuplicateReport";
 import type { ImportAnalysis } from "../../ipc/bindings/ImportAnalysis";
-import { CALENDAR_SOURCE, mockCalendarState } from "../../test/calendarFixtures";
+import { CALENDAR_SOURCE } from "../../test/calendarFixtures";
 import { mockBackend } from "../../test/fixtures";
 import { ANALYSIS, BATCH, DUPS_CLEAN, INTEGRATIONS, NIGHT, RESULT, SLEEP_BATCH } from "../../test/importsFixtures";
 import { ImportsScreen } from "./ImportsScreen";
@@ -26,8 +26,9 @@ function setup(extra: Record<string, Handler> = {}) {
       ...extra,
     },
   );
-  render(<ImportsScreen today="2026-12-10" onSync={() => {}} />);
-  return { user, backend };
+  const onOpenCalendar = vi.fn();
+  render(<ImportsScreen onOpenCalendar={onOpenCalendar} />);
+  return { user, backend, onOpenCalendar };
 }
 
 const calls = (b: ReturnType<typeof setup>["backend"], cmd: string) => b.calls.filter((c) => c.cmd === cmd);
@@ -222,12 +223,11 @@ describe("ImportsScreen", () => {
     expect(table.textContent).not.toMatch(/puntuaci|score|buen|mal |calidad|insuficiente|recomendad/i);
   });
 
-  it("offers to connect only in the calendar of the Mac", async () => {
-    const { user } = setup({ list_integrations: () => [CALENDAR_SOURCE, ...INTEGRATIONS], ...mockCalendarState().handlers });
+  it("sends to the settings to connect the calendar of the Mac", async () => {
+    const { user, onOpenCalendar } = setup({ list_integrations: () => [CALENDAR_SOURCE, ...INTEGRATIONS] });
     await user.click(screen.getByRole("tab", { name: "Fuentes" }));
-    const connect = await screen.findAllByRole("button", { name: /conectar/i });
-    expect(connect).toHaveLength(1);
-    expect(connect[0]!.closest("li")).toHaveTextContent("Calendario del Mac");
+    await user.click(await screen.findByRole("button", { name: "Abrir Calendario en Ajustes" }));
+    expect(onOpenCalendar).toHaveBeenCalledOnce();
   });
 
   it("explains why the calendar is not there outside a Mac", async () => {
@@ -235,7 +235,7 @@ describe("ImportsScreen", () => {
     const { user } = setup({ list_integrations: () => [off] });
     await user.click(screen.getByRole("tab", { name: "Fuentes" }));
     expect(await screen.findByText(off.status_reason)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /conectar/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Calendario/ })).toBeNull();
   });
 
   it("lists every source in the Fuentes tab with its status, permissions and no connect buttons", async () => {

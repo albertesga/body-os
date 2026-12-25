@@ -9,7 +9,7 @@ describe("SettingsScreen", () => {
     const user = userEvent.setup();
     const backend = mockBackend({ profile: PROFILE });
     const onSaved = vi.fn();
-    render(<SettingsScreen profile={PROFILE} onSaved={onSaved} onClose={() => {}} />);
+    render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={onSaved} onClose={() => {}} />);
 
     expect(screen.getByLabelText("Altura")).toHaveValue("178");
     await user.clear(screen.getByLabelText("Peso"));
@@ -27,7 +27,7 @@ describe("SettingsScreen", () => {
   it("edits every section with the same validation", async () => {
     const user = userEvent.setup();
     mockBackend({ profile: PROFILE });
-    render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onClose={() => {}} />);
+    render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={() => {}} onClose={() => {}} />);
     await user.click(screen.getByRole("button", { name: "Disponibilidad" }));
     for (const d of ["Lunes", "Miércoles", "Viernes"]) await user.click(screen.getByRole("button", { name: d }));
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
@@ -42,7 +42,7 @@ describe("SettingsScreen", () => {
     const user = userEvent.setup();
     const backend = mockBackend({ profile: PROFILE });
     const onClose = vi.fn();
-    render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onClose={onClose} />);
+    render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={() => {}} onClose={onClose} />);
     await user.clear(screen.getByLabelText("Peso"));
     await user.type(screen.getByLabelText("Peso"), "99");
     await user.click(screen.getByRole("button", { name: "Cancelar" }));

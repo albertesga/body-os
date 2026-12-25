@@ -3,8 +3,8 @@
 ### Requirement: Pestaña Fuentes
 La pantalla de importación SHALL tener una pestaña **Fuentes** con una tarjeta por adapter que
 muestre nombre, fuente, tipos de datos, método, estado y su motivo, permisos, configuración,
-última importación, último error y sincronización. Solo la tarjeta "Calendario del Mac" SHALL ofrecer
-conectar y sincronizar; en las demás la sincronización está siempre desactivada.
+última importación, último error y sincronización. La tarjeta "Calendario del Mac"
+SHALL llevar a Ajustes, Calendario, donde se conecta; en las demás la sincronización está siempre desactivada.
 
 #### Scenario: Adapters disponibles y no disponibles
 - **WHEN** se abre Fuentes
@@ -12,4 +12,4 @@ conectar y sincronizar; en las demás la sincronización está siempre desactiva
 
 #### Scenario: Sin sincronización
 - **WHEN** se inspeccionan todas las tarjetas
-- **THEN** ninguna pide credenciales y solo la del calendario del Mac ofrece sincronizar
+- **THEN** ninguna pide credenciales ni ofrece conectar, y la del calendario del Mac abre Ajustes, Calendario

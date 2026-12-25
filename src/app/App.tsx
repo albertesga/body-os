@@ -164,6 +164,7 @@ export function App(props: { today?: string }) {
   };
   const shown = learning.at(-1);
   const { notice } = calendar;
+  const openCalendar = () => setRoute({ screen: "settings", section: "calendar" });
   /** An island deleted in the calendar, back in the week; the next sync publishes it again. */
   const putBack = async (island: PlanIsland) => {
     calendar.dismiss();
@@ -188,16 +189,16 @@ export function App(props: { today?: string }) {
               </button>
             </div>
           )}
-          {calendar.paused && !(route.screen === "settings" && route.section === "imports") && (
+          {calendar.paused && !(route.screen === "settings" && route.section === "calendar") && (
             <div className="banner banner-warn resume" role="status">
               La sincronización con tu calendario está en pausa.
-              <button type="button" className="btn" onClick={() => setRoute({ screen: "settings", section: "imports", tab: "sources" })}>
+              <button type="button" className="btn" onClick={openCalendar}>
                 Ver
               </button>
             </div>
           )}
           {route.screen === "week" ? (
-            <WeekScreen today={today} refresh={changes} onStarted={train} onCook={setCooking} onStudy={study} />
+            <WeekScreen today={today} refresh={changes} onStarted={train} onCook={setCooking} onStudy={study} onOpenCalendar={openCalendar} />
           ) : route.screen === "today" ? (
             <TodayScreen
               key={`${active ? `active-${active.session.id}` : "idle"}-${changes}`}
@@ -276,12 +277,14 @@ export function App(props: { today?: string }) {
           ) : route.section === "imports" ? (
             <>
               <Crumb to="Ajustes" onBack={() => setRoute({ screen: "settings" })} />
-              <ImportsScreen key={route.tab ?? "import"} today={today} initialTab={route.tab} onSync={calendar.take} />
+              <ImportsScreen onOpenCalendar={openCalendar} />
             </>
           ) : (
             <SettingsScreen
               key={route.section ?? "profile"}
               initialSection={route.section}
+              today={today}
+              onSync={calendar.take}
               profile={state.profile}
               onSaved={(profile) => setState({ ...state, profile })}
               onOpenImports={() => setRoute({ screen: "settings", section: "imports" })}

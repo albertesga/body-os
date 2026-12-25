@@ -1,18 +1,17 @@
 import { useState } from "react";
-import type { ImportsTab } from "../../app/routes";
 import { BatchesPanel } from "./BatchesPanel";
 import { ComparePanel } from "./ComparePanel";
 import { ImportWizard } from "./ImportWizard";
-import type { SyncReport } from "../../ipc/bindings/SyncReport";
 import { SourcesPanel } from "./SourcesPanel";
 
+type Tab = "import" | "batches" | "compare" | "sources";
 
 /**
  * Data from other apps and devices. It lives apart from the manual history: the dashboard,
  * reports and recommendations keep using only what was measured or trained in Body OS.
  */
-export function ImportsScreen(props: { today: string; initialTab?: ImportsTab; onSync: (r: SyncReport) => void }) {
-  const [tab, setTab] = useState<ImportsTab>(props.initialTab ?? "import");
+export function ImportsScreen(props: { onOpenCalendar: () => void }) {
+  const [tab, setTab] = useState<Tab>("import");
   const [refresh, setRefresh] = useState(0);
   return (
     <main className="imports">
@@ -41,7 +40,7 @@ export function ImportsScreen(props: { today: string; initialTab?: ImportsTab; o
       ) : tab === "batches" ? (
         <BatchesPanel refreshKey={refresh} />
       ) : tab === "sources" ? (
-        <SourcesPanel refreshKey={refresh} today={props.today} onSync={props.onSync} onImport={() => setTab("import")} />
+        <SourcesPanel refreshKey={refresh} onImport={() => setTab("import")} onOpenCalendar={props.onOpenCalendar} />
       ) : (
         <ComparePanel refreshKey={refresh} />
       )}

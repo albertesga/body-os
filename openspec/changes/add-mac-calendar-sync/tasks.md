@@ -25,6 +25,7 @@
 
 - [x] 5.1 Tarjeta "Calendario del Mac" en Fuentes: conectar, elegir, estado, pausa y desconectar, con tests
 - [x] 5.2 Eventos de fuera y de todo el día en la Semana, detalle y avisos, con tests y capturas a 900 y 1440 px
+- [x] 5.3 Sección propia en Ajustes, acceso desde la Semana y calendario "Plan OS" ya elegido, con tests
 
 ## 6. Verificación
 

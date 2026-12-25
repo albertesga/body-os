@@ -13,7 +13,7 @@ reuniones y lo planificado no se ve en el móvil. El usuario quiere las dos cosa
   comidas también, si se activan. La app nunca escribe en ningún otro calendario.
 - **Vuelta**: mover o alargar en Google un evento de "Plan OS" mueve su isla, entreno, estudio o comida. Borrarlo quita la isla o
   devuelve el entreno a "Por colocar".
-- **Ajustes, Fuentes**: tarjeta "Calendario del Mac" para conectar, elegir calendarios, ver el último resultado y desconectar.
+- **Ajustes, Calendario**: sección propia, con acceso desde la Semana, para conectar, elegir calendarios, ver el último resultado y desconectar.
 
 ## Capabilities
 

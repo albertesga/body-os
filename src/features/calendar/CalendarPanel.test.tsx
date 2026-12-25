@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { CalendarSyncState } from "../../ipc/bindings/CalendarSyncState";
 import { CONNECTED, mockCalendarState } from "../../test/calendarFixtures";
 import { mockBackend } from "../../test/fixtures";
-import { CalendarCard } from "./CalendarCard";
+import { CalendarPanel } from "./CalendarPanel";
 
 type Handlers = Parameters<typeof mockBackend>[1];
 async function setup(init: Partial<CalendarSyncState> = {}, handlers: Handlers = {}) {
@@ -12,9 +12,7 @@ async function setup(init: Partial<CalendarSyncState> = {}, handlers: Handlers =
   const backend = mockBackend({}, { ...calendar.handlers, ...handlers });
   const onReport = vi.fn();
   render(
-    <ul>
-      <CalendarCard today="2026-12-10" onReport={onReport} />
-    </ul>,
+    <CalendarPanel today="2026-12-10" onReport={onReport} />,
   );
   await waitFor(() => expect(screen.queryByText("Cargando…")).not.toBeInTheDocument());
   return { user: userEvent.setup(), backend, calendar, onReport };
@@ -26,14 +24,12 @@ describe("Calendar of the Mac", () => {
     const { user, backend } = await setup();
     await user.click(press("Conectar"));
     const target = await screen.findByLabelText("Calendario donde escribe Plan OS");
-    expect(target).toHaveValue("");
+    // The one made for the app comes chosen, and is not one of those it shows.
+    expect(target).toHaveValue("own");
+    expect(screen.queryByRole("checkbox", { name: "Plan OS (Google)" })).not.toBeInTheDocument();
     // Only the ones that can be written in.
     expect(within(target).getAllByRole("option").map((o) => o.textContent)).toEqual(["Ninguno", "Plan OS (Google)", "Trabajo (Google)"]);
     expect(backend.callsTo("save_calendar_sync")).toHaveLength(0);
-    await user.click(screen.getByRole("checkbox", { name: "Plan OS (Google)" }));
-    await user.selectOptions(target, "own");
-    // The one it writes in is not one of those it shows.
-    expect(screen.queryByRole("checkbox", { name: "Plan OS (Google)" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("checkbox", { name: "Trabajo (Google)" }));
     await user.click(screen.getByRole("checkbox", { name: "Comidas" }));
     await user.click(press("Guardar y sincronizar"));
@@ -52,6 +48,17 @@ describe("Calendar of the Mac", () => {
   it("says how to create the calendar when there is none for the app", async () => {
     await setup({ ...CONNECTED, calendars: [{ id: "work", title: "Trabajo", account: "Google", writable: true }] });
     expect(screen.getByText(/Créalo en la web de Google Calendar/)).toBeInTheDocument();
+  });
+
+  it("keeps the choice of only reading", async () => {
+    await setup({ ...CONNECTED, read_ids: ["work"] });
+    expect(screen.getByLabelText("Calendario donde escribe Plan OS")).toHaveValue("");
+  });
+
+  it("says why it cannot be connected outside a Mac", async () => {
+    await setup({ access: "unsupported" });
+    expect(screen.getByText("Solo funciona en un Mac con macOS 14 o posterior.")).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("asks what to do when many events vanish", async () => {

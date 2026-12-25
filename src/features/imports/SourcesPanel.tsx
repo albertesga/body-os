@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { IntegrationInfo } from "../../ipc/bindings/IntegrationInfo";
-import type { SyncReport } from "../../ipc/bindings/SyncReport";
-import { CalendarCard } from "../calendar/CalendarCard";
 import { instantText } from "../goals/labels";
 
 const METHOD: Record<IntegrationInfo["method"], string> = {
@@ -12,7 +10,7 @@ const METHOD: Record<IntegrationInfo["method"], string> = {
   system: "A través de macOS, sin tu cuenta",
 };
 
-function Card(props: { i: IntegrationInfo; onImport: () => void }) {
+function Card(props: { i: IntegrationInfo; onImport: () => void; onOpenCalendar: () => void }) {
   const { i } = props;
   const ok = i.status === "available";
   return (
@@ -58,12 +56,17 @@ function Card(props: { i: IntegrationInfo; onImport: () => void }) {
           Importar archivo
         </button>
       )}
+      {ok && i.method === "system" && (
+        <button type="button" className="btn btn-ghost small" onClick={props.onOpenCalendar}>
+          Abrir Calendario en Ajustes
+        </button>
+      )}
     </li>
   );
 }
 
 /** Honest registry of sources: what works today (files) and why the rest does not. No accounts, no keys. */
-export function SourcesPanel(props: { refreshKey: number; today: string; onImport: () => void; onSync: (r: SyncReport) => void }) {
+export function SourcesPanel(props: { refreshKey: number; onImport: () => void; onOpenCalendar: () => void }) {
   const [list, setList] = useState<IntegrationInfo[]>();
   const [error, setError] = useState<string>();
   useEffect(() => {
@@ -73,7 +76,7 @@ export function SourcesPanel(props: { refreshKey: number; today: string; onImpor
     <section className="imp-step" aria-label="Fuentes">
       <h2>Fuentes</h2>
       <p className="small muted">
-        Ninguna fuente necesita tu cuenta ni tus claves. De las demás apps solo se lee el archivo que eliges, sin red. El calendario del Mac es el único que se sincroniza, si lo conectas.
+        Ninguna fuente necesita tu cuenta ni tus claves. De las demás apps solo se lee el archivo que eliges, sin red. El calendario del Mac es el único que se sincroniza, si lo conectas en Ajustes, Calendario.
       </p>
       {error && (
         <p className="banner banner-error" role="alert">
@@ -84,13 +87,9 @@ export function SourcesPanel(props: { refreshKey: number; today: string; onImpor
         <p className="loading">Cargando…</p>
       ) : (
         <ul className="imp-sources-grid">
-          {list.map((i) =>
-            i.id === "mac_calendar" && i.status === "available" ? (
-              <CalendarCard key={i.id} today={props.today} onReport={props.onSync} />
-            ) : (
-              <Card key={i.id} i={i} onImport={props.onImport} />
-            ),
-          )}
+          {list.map((i) => (
+            <Card key={i.id} i={i} onImport={props.onImport} onOpenCalendar={props.onOpenCalendar} />
+          ))}
         </ul>
       )}
     </section>

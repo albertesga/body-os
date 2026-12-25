@@ -95,8 +95,8 @@ const SHOTS = [
   ["settings", "", [nav("Ajustes")]],
   ["settings-training", "", [nav("Ajustes"), click("Entrenamiento")]],
   ["week-external", "", [nav("Semana"), async (page) => page.locator('[data-kind="external"]').first().click()]],
-  ["calendar", "", [nav("Ajustes"), click("Importar datos"), async (page) => page.getByRole("tab", { name: "Fuentes" }).click()]],
-  ["calendar-off", "?empty", [nav("Ajustes"), click("Importar datos"), async (page) => page.getByRole("tab", { name: "Fuentes" }).click()]],
+  ["calendar", "", [nav("Ajustes"), click("Calendario")]],
+  ["calendar-off", "?empty", [nav("Ajustes"), click("Calendario")]],
   ["imports", "", [nav("Ajustes"), click("Importar datos")]],
 ];
 mkdirSync(out, { recursive: true });
