@@ -1,8 +1,9 @@
 // The seven columns by hour. Islands are drawn over them; dragging is wired by the screen.
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import type { ExternalEvent } from "../../ipc/bindings/ExternalEvent";
 import type { ThemeColor } from "../../ipc/bindings/ThemeColor";
 import { addDays, dayLabel, durationText, hourText, weekdayName } from "../../shared/dates";
-import { DAY_END, layOut, slotAt, type Block, type Placed } from "./layout";
+import { DAY_END, externalBlock, layOut, slotAt, UNTITLED, type Block, type Placed } from "./layout";
 import { colorVars } from "./palette";
 
 /** Pixels of one hour. */
@@ -14,7 +15,9 @@ export type GridBlock = Block & {
   title: string;
   color?: ThemeColor;
   /** Already saved, a draft being edited or a suggestion waiting for an answer. */
-  kind: "island" | "meal" | "study" | "draft" | "proposal";
+  kind: "island" | "meal" | "study" | "external" | "draft" | "proposal";
+  /** Name of the calendar of an event from outside. */
+  calendar?: string;
   state?: "done" | "skipped";
   selected?: boolean;
   /** `false` for what is already done or recorded. */
@@ -27,7 +30,8 @@ const isSaved = (b: GridBlock): b is GridBlock & { kind: "island" | "meal" | "st
 function blockLabel(b: Placed<GridBlock>): string {
   const what = b.kind === "proposal" ? "Propuesta: " : b.kind === "draft" ? "Sin guardar: " : "";
   const end = hourText(b.start_min + b.duration_min);
-  return `${what}${b.title}, ${dayLabel(b.date)}, de ${hourText(b.start_min)} a ${end}${b.state && isSaved(b) ? STATE_TEXT[b.kind][b.state] : ""}${b.overlaps ? ", se solapa" : ""}`;
+  const source = b.kind === "external" ? `, del calendario ${b.calendar}` : "";
+  return `${what}${b.title}, ${dayLabel(b.date)}, de ${hourText(b.start_min)} a ${end}${source}${b.state && isSaved(b) ? STATE_TEXT[b.kind][b.state] : ""}${b.overlaps ? ", se solapa" : ""}`;
 }
 
 export function WeekGrid(props: {
@@ -39,6 +43,9 @@ export function WeekGrid(props: {
   /** First minute shown. */
   from: number;
   blocks: GridBlock[];
+  /** Events of other calendars that last all day: over the hours. */
+  allDay: ExternalEvent[];
+  onAllDay: (e: ExternalEvent) => void;
   /** Island that takes the focus after a change. */
   focus?: { id: string };
   areaRef: RefObject<HTMLDivElement | null>;
@@ -65,8 +72,12 @@ export function WeekGrid(props: {
     scrolled.current = weekStart;
   }, [ready, weekStart, top]);
   useEffect(() => {
-    if (focus) areaRef.current?.querySelector<HTMLElement>(`[data-block="${focus.id}"]`)?.focus();
-  }, [focus, areaRef]);
+    if (focus) {
+      // The ids of the calendar can hold any character: compared, not put in a selector.
+      const all = scroll.current?.querySelectorAll<HTMLElement>("[data-block]") ?? [];
+      [...all].find((el) => el.dataset.block === focus.id)?.focus();
+    }
+  }, [focus]);
 
   // What was just drafted or proposed may be out of sight.
   const pending = placed.filter((b) => !isSaved(b)).map((b) => b.id)[0];
@@ -100,6 +111,31 @@ export function WeekGrid(props: {
           </div>
         ))}
         </div>
+        {props.allDay.length > 0 && (
+          <>
+            <span className="wk-allday-name">Todo el día</span>
+            <div className="wk-days">
+              {days.map((d) => (
+                <div key={d} className="wk-allday">
+                  {props.allDay
+                    .filter((e) => e.date === d)
+                    .map((e) => (
+                      <button
+                        key={e.key}
+                        type="button"
+                        data-block={externalBlock(e)}
+                        title={e.title || UNTITLED}
+                        aria-label={`${e.title || UNTITLED}, ${dayLabel(d)}, todo el día, del calendario ${e.calendar}`}
+                        onClick={() => props.onAllDay(e)}
+                      >
+                        {e.title || UNTITLED}
+                      </button>
+                    ))}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <div className="wk-body wk-cols" style={{ height: px(DAY_END - from) }}>
         <div className="wk-hours" aria-hidden="true">
@@ -143,7 +179,7 @@ export function WeekGrid(props: {
                 left: `calc(${b.day} * (100% + 3px) / 7 + ${b.lane} * ((100% - 18px) / 7 / ${b.lanes}))`,
                 width: `calc((100% - 18px) / 7 / ${b.lanes} - ${b.lanes > 1 ? 2 : 0}px)`,
               }}
-              {...(isSaved(b)
+              {...(isSaved(b) || b.kind === "external"
                 ? {
                     role: "button",
                     tabIndex: 0,

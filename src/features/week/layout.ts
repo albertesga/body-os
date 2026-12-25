@@ -10,6 +10,10 @@ export const MAX_DURATION = 12 * 60;
 export const MIN_STUDY = 5;
 const DAY_START = 6 * 60;
 
+/** Name of an event of another calendar that has none. */
+export const UNTITLED = "Sin título";
+export const externalBlock = (e: { key: string }) => `external-${e.key}`;
+
 export type Block = { id: string; date: string; start_min: number; duration_min: number };
 export type Placed<T> = T & { day: number; lane: number; lanes: number; overlaps: boolean };
 

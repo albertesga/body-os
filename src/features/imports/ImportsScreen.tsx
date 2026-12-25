@@ -10,7 +10,7 @@ type Tab = "import" | "batches" | "compare" | "sources";
  * Data from other apps and devices. It lives apart from the manual history: the dashboard,
  * reports and recommendations keep using only what was measured or trained in Body OS.
  */
-export function ImportsScreen() {
+export function ImportsScreen(props: { onOpenCalendar: () => void }) {
   const [tab, setTab] = useState<Tab>("import");
   const [refresh, setRefresh] = useState(0);
   return (
@@ -40,7 +40,7 @@ export function ImportsScreen() {
       ) : tab === "batches" ? (
         <BatchesPanel refreshKey={refresh} />
       ) : tab === "sources" ? (
-        <SourcesPanel refreshKey={refresh} onImport={() => setTab("import")} />
+        <SourcesPanel refreshKey={refresh} onImport={() => setTab("import")} onOpenCalendar={props.onOpenCalendar} />
       ) : (
         <ComparePanel refreshKey={refresh} />
       )}

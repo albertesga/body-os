@@ -7,9 +7,10 @@ const METHOD: Record<IntegrationInfo["method"], string> = {
   file: "Archivo que eliges tú",
   api: "Conexión con su servicio (con tu cuenta)",
   companion_app: "App propia en el iPhone",
+  system: "A través de macOS, sin tu cuenta",
 };
 
-function Card(props: { i: IntegrationInfo; onImport: () => void }) {
+function Card(props: { i: IntegrationInfo; onImport: () => void; onOpenCalendar: () => void }) {
   const { i } = props;
   const ok = i.status === "available";
   return (
@@ -35,7 +36,7 @@ function Card(props: { i: IntegrationInfo; onImport: () => void }) {
         </div>
         <div>
           <dt>Sincronización</dt>
-          <dd>Desactivada</dd>
+          <dd>{i.sync === "on" ? "Activada" : "Desactivada"}</dd>
         </div>
         <div>
           <dt>Última importación</dt>
@@ -55,12 +56,17 @@ function Card(props: { i: IntegrationInfo; onImport: () => void }) {
           Importar archivo
         </button>
       )}
+      {ok && i.method === "system" && (
+        <button type="button" className="btn btn-ghost small" onClick={props.onOpenCalendar}>
+          Abrir Calendario en Ajustes
+        </button>
+      )}
     </li>
   );
 }
 
 /** Honest registry of sources: what works today (files) and why the rest does not. No accounts, no keys. */
-export function SourcesPanel(props: { refreshKey: number; onImport: () => void }) {
+export function SourcesPanel(props: { refreshKey: number; onImport: () => void; onOpenCalendar: () => void }) {
   const [list, setList] = useState<IntegrationInfo[]>();
   const [error, setError] = useState<string>();
   useEffect(() => {
@@ -70,7 +76,7 @@ export function SourcesPanel(props: { refreshKey: number; onImport: () => void }
     <section className="imp-step" aria-label="Fuentes">
       <h2>Fuentes</h2>
       <p className="small muted">
-        La sincronización automática está desactivada y ninguna fuente necesita tu cuenta ni tus claves. Solo se lee el archivo que eliges, sin red.
+        Ninguna fuente necesita tu cuenta ni tus claves. De las demás apps solo se lee el archivo que eliges, sin red. El calendario del Mac es el único que se sincroniza, si lo conectas en Ajustes, Calendario.
       </p>
       {error && (
         <p className="banner banner-error" role="alert">
@@ -82,7 +88,7 @@ export function SourcesPanel(props: { refreshKey: number; onImport: () => void }
       ) : (
         <ul className="imp-sources-grid">
           {list.map((i) => (
-            <Card key={i.id} i={i} onImport={props.onImport} />
+            <Card key={i.id} i={i} onImport={props.onImport} onOpenCalendar={props.onOpenCalendar} />
           ))}
         </ul>
       )}

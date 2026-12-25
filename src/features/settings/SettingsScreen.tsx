@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { api } from "../../ipc/api";
+import type { SyncReport } from "../../ipc/bindings/SyncReport";
 import type { UserProfile } from "../../ipc/bindings/UserProfile";
+import { CalendarPanel } from "../calendar/CalendarPanel";
 import { formFromProfile, STEPS, type FieldErrors, type ProfileForm, type StepId } from "../onboarding/form";
 import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
@@ -11,12 +13,15 @@ import { LearnSettingsPanel } from "./LearnSettingsPanel";
 import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
 import { VideoSettings } from "./VideoSettings";
 
-type Section = StepId | "training" | "food" | "learn" | "credits";
+type Section = StepId | "training" | "food" | "learn" | "calendar" | "credits";
 
 export function SettingsScreen(props: {
   profile: UserProfile;
-  initialSection?: "credits" | "food" | "learn";
+  today: string;
+  initialSection?: "calendar" | "credits" | "food" | "learn";
   onSaved: (p: UserProfile) => void;
+  /** What a sync asked for here did. */
+  onSync: (r: SyncReport) => void;
   onOpenImports?: () => void;
   onClose: () => void;
 }) {
@@ -28,7 +33,7 @@ export function SettingsScreen(props: {
   const library = useLoad(api.getExerciseLibrary);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
   const step = STEPS.find((s) => s.id === section);
-  const Body = section === "training" || section === "food" || section === "learn" || section === "credits" ? null : STEP_COMPONENTS[section];
+  const Body = section === "training" || section === "food" || section === "learn" || section === "calendar" || section === "credits" ? null : STEP_COMPONENTS[section];
 
   async function onSave() {
     setBanner(undefined);
@@ -77,6 +82,9 @@ export function SettingsScreen(props: {
           <button type="button" className="settings-tab" aria-current={section === "learn" ? "page" : undefined} onClick={() => setSection("learn")}>
             Aprender
           </button>
+          <button type="button" className="settings-tab" aria-current={section === "calendar" ? "page" : undefined} onClick={() => setSection("calendar")}>
+            Calendario
+          </button>
           <button
             type="button"
             className="settings-tab"
@@ -91,7 +99,9 @@ export function SettingsScreen(props: {
             </button>
           )}
         </nav>
-        {section === "credits" ? (
+        {section === "calendar" ? (
+          <CalendarPanel today={props.today} onReport={props.onSync} />
+        ) : section === "credits" ? (
           <ImageCreditsPanel />
         ) : section === "food" ? (
           <FoodSettingsPanel />

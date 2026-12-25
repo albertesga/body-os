@@ -23,9 +23,12 @@ import { dishInText, filledText } from "../food/labels";
 import { MealOptionsLayer } from "../food/MealOptionsLayer";
 import type { StudyTarget } from "../learn/session/SessionLayer";
 import { useRefresh } from "../learn/useRefresh";
+import { useLoad } from "../../shared/useLoad";
+import { ExternalPanel } from "./ExternalPanel";
+import { toInput } from "./input";
 import { IslandPanel, sameSlot, type Slot } from "./IslandPanel";
 import { ProposalPanel } from "./ProposalPanel";
-import { clamp, DAY_END, firstMinute, MAX_DURATION, MIN_DURATION, MIN_STUDY, slotAt, snap, STEP } from "./layout";
+import { clamp, DAY_END, externalBlock, firstMinute, MAX_DURATION, MIN_DURATION, MIN_STUDY, slotAt, snap, STEP, UNTITLED } from "./layout";
 import { MealPanel } from "./MealPanel";
 import { COLOR_IDS } from "./palette";
 import { StudyPanel } from "./StudyPanel";
@@ -48,6 +51,7 @@ type Panel =
   | { kind: "meal"; id: number }
   /** `offered`: hour for a session that is waiting for one. */
   | { kind: "study"; id: number; offered?: number }
+  | { kind: "external"; key: string }
   | { kind: "theme"; id: number | null };
 type Preview = Slot & { block: string };
 type Toast = { text: string; undo?: () => void };
@@ -58,20 +62,9 @@ const blockId = (id: number) => `island-${id}`;
 const mealBlock = (id: number) => `meal-${id}`;
 const studyBlock = (id: number) => `study-${id}`;
 const hasHour = (b: StudyBlock): b is StudyBlock & { start_min: number } => b.start_min !== null;
-const toInput = (i: PlanIsland): IslandInput => ({
-  id: i.id,
-  date: i.date,
-  start_min: i.start_min,
-  duration_min: i.duration_min,
-  theme_id: i.theme_id,
-  title: i.session ? null : i.title,
-  note: i.note,
-  done: i.done,
-  calendar_entry_id: i.session?.calendar_entry_id ?? null,
-});
 const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
-export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onCook: (t: CookTarget) => void; onStudy: (t: StudyTarget) => void; refresh?: number; now?: () => Date }) {
+export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onCook: (t: CookTarget) => void; onStudy: (t: StudyTarget) => void; onOpenCalendar?: () => void; refresh?: number; now?: () => Date }) {
   const { today } = props;
   const [clock] = useState(() => props.now ?? (() => new Date()));
   const [monday, setMonday] = useState(weekStart(today));
@@ -102,6 +95,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const [studyBusy, setStudyBusy] = useState(false);
   /** Study to share out, before anything is saved. */
   const [sharing, setSharing] = useState<StudyProposal | null>(null);
+  const calendarSync = useLoad(api.getCalendarSync);
   const area = useRef<HTMLDivElement>(null);
   const shown = useRef(monday);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -309,6 +303,11 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       setToast({ text: filledText(r) });
     });
 
+  const openExternal = (key: string) => {
+    dropProposals();
+    setPreview(null);
+    setPanel({ kind: "external", key });
+  };
   const openStudy = (id: number, offered?: number) => {
     dropProposals();
     if (panel?.kind === "study" && panel.id === id) return;
@@ -421,6 +420,8 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const meals = (plan?.meals ?? []).map((m) => ({ ...m, ...local[mealBlock(m.id)] }));
   const allStudy = (plan?.study.blocks ?? []).map((b) => ({ ...b, ...local[studyBlock(b.id)] }));
   const studies = allStudy.filter(hasHour);
+  const external = plan?.external ?? [];
+  const outside = external.filter((e) => !e.all_day);
   const studyMax = plan?.study.session_max_min ?? MIN_STUDY;
   /** Where the grid draws a block: also while it is dragged or edited in the panel. */
   const drawn = (block: string, saved: Slot): Slot => {
@@ -524,7 +525,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   };
 
   // A drag never goes above the first hour shown, so the grid does not move under it.
-  const from = firstMinute([...islands, ...meals, ...studies, ...(sharing?.placed ?? []), ...[carrying, preview].filter((p) => p !== null), ...(panel?.kind === "draft" ? [panel.island] : [])]);
+  const from = firstMinute([...islands, ...meals, ...studies, ...outside, ...(sharing?.placed ?? []), ...[carrying, preview].filter((p) => p !== null), ...(panel?.kind === "draft" ? [panel.island] : [])]);
 
   /** Follows the pointer from the press to the release; `at` turns a point into a slot. */
   const drag = (e: PointerEvent, block: string, at: (x: number, y: number) => Slot | null, drop: (s: Slot) => void) => {
@@ -626,6 +627,11 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     const m = meals.find((x) => mealBlock(x.id) === b.id);
     const s = studies.find((x) => studyBlock(x.id) === b.id);
     const saved = i ?? m ?? s;
+    const ext = outside.find((x) => externalBlock(x) === b.id);
+    if (ext && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      openExternal(ext.key);
+    }
     if (!saved || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
@@ -699,6 +705,18 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
       selected: panel?.kind === "study" && panel.id === b.id,
       movable: b.status === "pending",
     });
+  for (const e of outside)
+    blocks.push({
+      id: externalBlock(e),
+      date: e.date,
+      start_min: e.start_min,
+      duration_min: e.duration_min,
+      title: e.title || UNTITLED,
+      kind: "external",
+      calendar: e.calendar,
+      selected: panel?.kind === "external" && panel.key === e.key,
+      movable: false,
+    });
   // One that waits for an hour, where it would go.
   const openedStudy = panel?.kind === "study" ? allStudy.find((b) => b.id === panel.id) : undefined;
   const waitingStudy = allStudy.find((b) => !hasHour(b) && (carrying?.block === studyBlock(b.id) || b === openedStudy));
@@ -732,6 +750,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
 
   const open = panel?.kind === "island" ? islands.find((i) => i.id === panel.id) : undefined;
   const openedMeal = panel?.kind === "meal" ? meals.find((m) => m.id === panel.id) : undefined;
+  const openedExternal = panel?.kind === "external" ? external.find((e) => e.key === panel.key) : undefined;
   const edited = panel?.kind === "theme" ? themeOf(panel.id ?? -1) : undefined;
   const freeColor = COLOR_IDS.find((c) => !themes.some((t) => t.color === c)) ?? "ink";
 
@@ -758,6 +777,11 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           <button type="button" className="btn btn-ghost" aria-label="Semana siguiente" onClick={() => openWeek(addDays(monday, 7))}>
             ›
           </button>
+          {props.onOpenCalendar && calendarSync.data && !calendarSync.data.connected && calendarSync.data.access !== "unsupported" && (
+            <button type="button" className="btn btn-ghost" onClick={props.onOpenCalendar}>
+              Conectar calendario
+            </button>
+          )}
           <span className="wk-gap" />
           <button type="button" className="btn btn-ghost" disabled={!islands.some((i) => !i.session)} onClick={(e) => isFirstClick(e) && void copy()}>
             Copiar a la próxima
@@ -788,6 +812,11 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           </div>
         </div>
       )}
+      {plan?.external_status === "failed" && (
+        <p className="banner banner-warn" role="status">
+          No se han podido leer los eventos de tu calendario. El resto de la semana está al día.
+        </p>
+      )}
       <div className="wk-main">
         <WeekGrid
           weekStart={monday}
@@ -796,6 +825,8 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           from={from}
           ready={plan !== undefined}
           blocks={blocks}
+          allDay={external.filter((e) => e.all_day)}
+          onAllDay={(e) => openExternal(e.key)}
           focus={focus}
           areaRef={area}
           onSelect={(b) => {
@@ -806,6 +837,8 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
             if (m) openMeal(m.id);
             const s = studies.find((x) => studyBlock(x.id) === b.id);
             if (s) openStudy(s.id);
+            const ext = outside.find((x) => externalBlock(x) === b.id);
+            if (ext) openExternal(ext.key);
           }}
           onEmpty={(day, min) => {
             if (dragged.current || !plan) return;
@@ -896,6 +929,15 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               onClose={() => {
                 close();
                 setFocus({ id: studyBlock(openedStudy.id) });
+              }}
+            />
+          ) : openedExternal ? (
+            <ExternalPanel
+              key={openedExternal.key}
+              event={openedExternal}
+              onClose={() => {
+                close();
+                setFocus({ id: externalBlock(openedExternal) });
               }}
             />
           ) : panel?.kind === "theme" ? (

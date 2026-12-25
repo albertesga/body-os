@@ -16,6 +16,7 @@ import { mockPlanState } from "../src/test/planFixtures";
 import { ALL_RECS, SETTINGS, view } from "../src/test/recommendations";
 import annualJson from "../src/test/reports/annual.json";
 import monthlyJson from "../src/test/reports/monthly.json";
+import { CALENDAR_SOURCE, CONNECTED, externalEvent, mockCalendarState } from "../src/test/calendarFixtures";
 import { ANALYSIS, BATCH, DUPS_CLEAN, INTEGRATIONS, NIGHT, RESULT, SLEEP_BATCH } from "../src/test/importsFixtures";
 import { mockMarks, SAMPLE_WORKOUTS } from "../src/test/marksFixtures";
 import { mockWeekState } from "../src/test/weekFixtures";
@@ -114,6 +115,16 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     learn,
   );
   week.state.themes[2]!.weekly_goal_min = 180;
+  const calendar = mockCalendarState(opts.empty ? {} : { ...CONNECTED, target_id: "own", read_ids: ["work", "days"], last_sync_at: "2026-12-10T12:19:00Z" });
+  if (!opts.empty) {
+    week.state.externalStatus = "ready";
+    week.state.external = [
+      externalEvent({ date: day(1), start_min: 600 }),
+      externalEvent({ date: day(3), start_min: 570, duration_min: 90, title: "Revisión del trimestre" }),
+      externalEvent({ date: day(4), start_min: 1140, duration_min: 45, title: "Dentista", busy: false }),
+      externalEvent({ date: day(1), all_day: true, title: "Inmaculada Concepción", calendar: "Festivos" }),
+    ];
+  }
   const workout = mockWorkoutState();
   const h = workout.handlers;
   if (!opts.empty) {
@@ -134,6 +145,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
   const extra: Record<string, Handler> = {
     ...plan.handlers,
     ...week.handlers,
+    ...calendar.handlers,
     ...food.handlers,
     ...learn.handlers,
     ...h,
@@ -187,7 +199,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     list_imported_sleep: () => [NIGHT],
     get_imported_series: () => ({ kind: "body_mass", unit: "kg", daily: false, points: [] }),
     list_imported_activities: () => [],
-    list_integrations: () => INTEGRATIONS,
+    list_integrations: () => [CALENDAR_SOURCE, ...INTEGRATIONS],
     compare_assessment_months: (a) => ({ month_a: a.monthA, month_b: a.monthB, rows: [] }),
   };
   return mockBackend(

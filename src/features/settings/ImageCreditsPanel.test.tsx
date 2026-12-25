@@ -45,7 +45,7 @@ describe("ImageCreditsPanel", () => {
 
   it("opens on the credits tab when asked", async () => {
     mockBackend({ profile: PROFILE });
-    render(<SettingsScreen profile={PROFILE} initialSection="credits" onSaved={() => {}} onClose={() => {}} />);
+    render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} initialSection="credits" onSaved={() => {}} onClose={() => {}} />);
     expect(screen.getByRole("heading", { level: 1, name: "Ajustes" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Workout Guide" })).toBeInTheDocument();
   });

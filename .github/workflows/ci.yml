@@ -71,6 +71,21 @@ jobs:
       - name: TS bindings are up to date (ts-rs writes them during cargo test)
         run: test -z "$(git status --porcelain -- src/ipc/bindings)" || { git status --porcelain -- src/ipc/bindings; exit 1; }
 
+  mac-calendar:
+    name: Calendar adapter (macOS)
+    needs: detect
+    if: needs.detect.outputs.rust == 'true'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      # EventKit only compiles here. The tests never ask for the calendar of the machine.
+      - run: cargo clippy -p body-os-mac-calendar --all-targets -- -D warnings
+      - run: cargo test -p body-os-mac-calendar
+
   frontend:
     name: Frontend (lint, typecheck, test)
     needs: detect
