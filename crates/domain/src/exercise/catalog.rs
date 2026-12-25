@@ -313,7 +313,7 @@ mod tests {
 
     #[test]
     fn bundled_catalog_is_valid() {
-        assert!(catalog().exercises.len() >= 235);
+        assert!(catalog().exercises.len() >= 277);
     }
 
     #[test]
@@ -499,14 +499,16 @@ mod tests {
         assert!(images <= 5 * 1024 * 1024, "{images} bytes");
     }
 
-    /// Ids of the 156 exercises already published: an id never disappears, because the
+    /// Ids of the 237 exercises already published: an id never disappears, because the
     /// user's history points to it.
     const PUBLISHED_IDS: &str = include_str!("published_ids.txt");
+    /// The first lines of the list are the original catalogue, with looser rules.
+    const ORIGINAL: usize = 156;
 
     #[test]
     fn published_ids_are_kept() {
         let ids: Vec<&str> = PUBLISHED_IDS.lines().collect();
-        assert_eq!(ids.len(), 156);
+        assert_eq!(ids.len(), 237);
         for id in ids {
             assert!(catalog().exercise(id).is_some(), "{id}");
         }
@@ -517,7 +519,7 @@ mod tests {
         let new: Vec<_> = catalog()
             .exercises
             .iter()
-            .filter(|e| !PUBLISHED_IDS.lines().any(|id| id == e.id))
+            .filter(|e| !PUBLISHED_IDS.lines().take(ORIGINAL).any(|id| id == e.id))
             .collect();
         let of = |k| new.iter().filter(|e| e.prescription_kind == k).count();
         assert!(of(PrescriptionKind::Mobility) >= 35);
@@ -531,6 +533,27 @@ mod tests {
                 e.id
             );
             assert!(e.technique.len() >= 3, "{}", e.id);
+        }
+    }
+
+    #[test]
+    fn every_exercise_has_a_clip_or_a_tutorial() {
+        for e in &catalog().exercises {
+            assert!(e.clip.is_some() || e.tutorial.is_some(), "{}", e.id);
+        }
+    }
+
+    #[test]
+    fn exercises_not_yet_published_are_only_added_on_request() {
+        let new: Vec<_> = catalog()
+            .exercises
+            .iter()
+            .filter(|e| !PUBLISHED_IDS.lines().any(|id| id == e.id))
+            .collect();
+        assert_eq!(new.len(), 40);
+        for e in new {
+            assert!(e.is_only_on_request(), "{}", e.id);
+            assert!(e.tips.len() >= 2, "{}: sin consejos", e.id);
         }
     }
 

@@ -5935,6 +5935,643 @@
       "modules": [
         "en-42-british-humour"
       ]
+    },
+    {
+      "key": "ley-de-la-demanda-khan",
+      "domainId": "core-economics",
+      "kind": "lesson",
+      "title": "La ley de la demanda",
+      "minutes": 8,
+      "watch": {
+        "channel": "KhanAcademyEspañol",
+        "url": "https://www.youtube.com/watch?v=RRWKAKCpyw8",
+        "language": "es"
+      },
+      "about": "Clase corta con gráfico: por qué se compra menos cuando el precio sube.",
+      "questions": [
+        "¿Qué relación hay entre precio y cantidad?",
+        "¿Qué se mantiene igual al dibujar la curva?",
+        "¿Qué compras tú menos si sube de precio?"
+      ],
+      "modules": [
+        "ec-02"
+      ]
+    },
+    {
+      "key": "equilibrio-del-mercado-khan",
+      "domainId": "core-economics",
+      "kind": "lesson",
+      "title": "Equilibrio del mercado",
+      "minutes": 10,
+      "watch": {
+        "channel": "KhanAcademyEspañol",
+        "url": "https://www.youtube.com/watch?v=6m4kNID9NjU",
+        "language": "es"
+      },
+      "about": "Clase con gráfico sobre el punto en el que coinciden oferta y demanda.",
+      "questions": [
+        "¿Qué pasa si el precio está por encima del equilibrio?",
+        "¿Y si está por debajo?",
+        "¿Quién mueve el precio en cada caso?"
+      ],
+      "modules": [
+        "ec-02"
+      ]
+    },
+    {
+      "key": "por-que-existen-los-impuestos",
+      "domainId": "core-economics",
+      "kind": "lesson",
+      "title": "¿Por qué existen los impuestos?",
+      "minutes": 10,
+      "watch": {
+        "channel": "CuriosaMente",
+        "url": "https://www.youtube.com/watch?v=QHZWFKnlOQw",
+        "language": "es"
+      },
+      "about": "Para qué sirven los impuestos y de dónde vienen.",
+      "questions": [
+        "¿Para qué se usan?",
+        "¿Qué impuesto pagas al comprar?",
+        "¿Qué es un impuesto progresivo?"
+      ],
+      "modules": [
+        "ec-08"
+      ]
+    },
+    {
+      "key": "capitalismo-o-socialismo",
+      "domainId": "core-economics",
+      "kind": "lesson",
+      "title": "¿Capitalismo o socialismo?",
+      "minutes": 12,
+      "watch": {
+        "channel": "CuriosaMente",
+        "url": "https://www.youtube.com/watch?v=vSsJQ1UsIpE",
+        "language": "es"
+      },
+      "about": "Comparación de dos formas de organizar la economía.",
+      "questions": [
+        "¿Qué defiende cada sistema?",
+        "¿Qué se le critica a cada uno?",
+        "¿Qué mezcla hay en tu país?"
+      ],
+      "modules": [
+        "ec-12"
+      ]
+    },
+    {
+      "key": "wall-street-2008",
+      "domainId": "core-economics",
+      "kind": "documentary",
+      "title": "Wall Street en 2008: la peor crisis financiera desde la Gran Depresión",
+      "minutes": 46,
+      "watch": {
+        "channel": "Free Documentary Español",
+        "url": "https://www.youtube.com/watch?v=LcnCNQwdXuw",
+        "language": "es"
+      },
+      "about": "La crisis financiera que empezó en Wall Street y llegó a todo el mundo.",
+      "questions": [
+        "¿Qué papel tuvieron las hipotecas?",
+        "¿Por qué se extendió a otros países?",
+        "¿Quién pagó las consecuencias?"
+      ],
+      "modules": [
+        "ec-10",
+        "ec-12"
+      ]
+    },
+    {
+      "key": "alemania-pais-de-desigualdad",
+      "domainId": "core-economics",
+      "kind": "documentary",
+      "title": "Alemania: país de desigualdad (1/3)",
+      "minutes": 41,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=7-xTlRsI4NA",
+        "language": "es"
+      },
+      "about": "Primera parte de una serie sobre el reparto de la riqueza en un país rico.",
+      "questions": [
+        "¿En qué se nota la desigualdad?",
+        "¿Qué no se ve mirando solo el PIB?",
+        "¿Qué causas se señalan?"
+      ],
+      "modules": [
+        "ec-07"
+      ]
+    },
+    {
+      "key": "dan-ariely-decisiones",
+      "domainId": "core-economics",
+      "kind": "talk",
+      "title": "Are we in control of our decisions?",
+      "minutes": 17,
+      "watch": {
+        "channel": "TED",
+        "url": "https://www.youtube.com/watch?v=9X68dm92HVI",
+        "language": "en"
+      },
+      "about": "Charla de un economista conductual sobre lo poco que controlamos nuestras decisiones. En inglés.",
+      "questions": [
+        "¿Qué experimento te ha sorprendido más?",
+        "¿Qué papel tiene la opción por defecto?",
+        "¿Dónde te pasa a ti?"
+      ],
+      "modules": [
+        "ec-11"
+      ]
+    },
+    {
+      "key": "latinoamericanos-endeudados",
+      "domainId": "core-economics",
+      "kind": "documentary",
+      "title": "Por qué tantos latinoamericanos viven endeudados",
+      "minutes": 26,
+      "watch": {
+        "channel": "DW Cómo te afecta",
+        "url": "https://www.youtube.com/watch?v=ycFNXtHy1xY",
+        "language": "es"
+      },
+      "about": "Por qué tantas familias de Latinoamérica viven con deudas.",
+      "questions": [
+        "¿Para qué se endeudan?",
+        "¿Cómo crece una deuda con interés compuesto?",
+        "¿Qué ayudaría a salir de ella?"
+      ],
+      "modules": [
+        "ec-10"
+      ]
+    },
+    {
+      "key": "que-tiene-de-especial-la-ciencia",
+      "domainId": "core-science",
+      "kind": "lesson",
+      "title": "¿Qué tiene de especial la ciencia?",
+      "minutes": 5,
+      "watch": {
+        "channel": "CuriosaMente",
+        "url": "https://www.youtube.com/watch?v=vOX-Tj6iIaA",
+        "language": "es"
+      },
+      "about": "Qué distingue a la ciencia de otras formas de conocer.",
+      "questions": [
+        "¿Qué la hace distinta?",
+        "¿Por qué cambia de opinión?",
+        "¿Qué afirmación no se podría comprobar?"
+      ],
+      "modules": [
+        "sc-01"
+      ]
+    },
+    {
+      "key": "la-gravedad-no-es-una-fuerza",
+      "domainId": "core-science",
+      "kind": "lesson",
+      "title": "La gravedad no es una fuerza: el principio de equivalencia",
+      "minutes": 10,
+      "watch": {
+        "channel": "QuantumFracture",
+        "url": "https://www.youtube.com/watch?v=7vhc-hMWclY",
+        "language": "es"
+      },
+      "about": "El principio de equivalencia, la idea con la que Einstein repensó la gravedad.",
+      "questions": [
+        "¿Qué es el principio de equivalencia?",
+        "¿En qué se diferencia de la idea de Newton?",
+        "¿Qué siente quien cae libremente?"
+      ],
+      "modules": [
+        "sc-02",
+        "sc-12"
+      ]
+    },
+    {
+      "key": "fisica-cuantica-en-25-minutos",
+      "domainId": "core-science",
+      "kind": "lesson",
+      "title": "Física cuántica: los conceptos básicos en 25 minutos",
+      "minutes": 26,
+      "watch": {
+        "channel": "QuantumFracture",
+        "url": "https://www.youtube.com/watch?v=bkUjjTwluQI",
+        "language": "es"
+      },
+      "about": "Repaso ordenado de los conceptos básicos de la física cuántica.",
+      "questions": [
+        "¿Qué quiere decir que la energía va en paquetes?",
+        "¿Qué describe la función de onda?",
+        "¿Qué parte te ha costado más?"
+      ],
+      "modules": [
+        "sc-12"
+      ]
+    },
+    {
+      "key": "boson-de-higgs-a-fondo",
+      "domainId": "core-science",
+      "kind": "lesson",
+      "title": "El bosón de Higgs explicado a fondo",
+      "minutes": 21,
+      "watch": {
+        "channel": "QuantumFracture",
+        "url": "https://www.youtube.com/watch?v=wZCWNLLpmZQ",
+        "language": "es"
+      },
+      "about": "Qué es el bosón de Higgs y qué tiene que ver con la masa.",
+      "questions": [
+        "¿Qué es el campo de Higgs?",
+        "¿Cómo se encontró el bosón?",
+        "¿Da masa a todo?"
+      ],
+      "modules": [
+        "sc-12"
+      ]
+    },
+    {
+      "key": "como-surgio-el-ser-humano",
+      "domainId": "core-science",
+      "kind": "documentary",
+      "title": "¿Cómo surgió el ser humano?",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=_MGELqOFzO0",
+        "language": "es"
+      },
+      "about": "El origen de nuestra especie, según los fósiles y la genética.",
+      "questions": [
+        "¿Qué pistas usan los investigadores?",
+        "¿Hubo un único origen?",
+        "¿Qué sigue sin saberse?"
+      ],
+      "modules": [
+        "sc-07"
+      ]
+    },
+    {
+      "key": "pantanos-y-cambio-climatico",
+      "domainId": "core-science",
+      "kind": "documentary",
+      "title": "Pantanos que se derriten: ¿cómo puede la naturaleza frenar el cambio climático?",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=bv8d4up7TTk",
+        "language": "es"
+      },
+      "about": "Los pantanos como almacenes de carbono y lo que pasa cuando se degradan.",
+      "questions": [
+        "¿Cómo guardan carbono los pantanos?",
+        "¿Qué ocurre al deshelarse o secarse?",
+        "¿Qué se puede hacer?"
+      ],
+      "modules": [
+        "sc-10"
+      ]
+    },
+    {
+      "key": "agujeros-negros-james-webb",
+      "domainId": "core-science",
+      "kind": "documentary",
+      "title": "Los misterios de los agujeros negros que el James Webb espera descifrar",
+      "minutes": 6,
+      "watch": {
+        "channel": "DW Español",
+        "url": "https://www.youtube.com/watch?v=yMemICFSSzw",
+        "language": "es"
+      },
+      "about": "Qué espera averiguar el telescopio James Webb sobre los agujeros negros.",
+      "questions": [
+        "¿Qué es un agujero negro?",
+        "¿Cómo se estudia algo que no emite luz?",
+        "¿Qué se quiere averiguar?"
+      ],
+      "modules": [
+        "sc-11"
+      ]
+    },
+    {
+      "key": "el-arte-de-pensar",
+      "domainId": "core-philosophy",
+      "kind": "talk",
+      "title": "El arte de pensar: filosofía para el siglo XXI",
+      "minutes": 75,
+      "watch": {
+        "channel": "AprendemosJuntos",
+        "url": "https://www.youtube.com/watch?v=0R3MeOj49xI",
+        "language": "es"
+      },
+      "about": "Conversación con el filósofo José Carlos Ruiz sobre pensar mejor en el siglo XXI.",
+      "questions": [
+        "¿Qué entiende por pensar bien?",
+        "¿Qué lo dificulta hoy?",
+        "¿Qué costumbre suya probarías?"
+      ],
+      "modules": [
+        "ph-01"
+      ]
+    },
+    {
+      "key": "alegoria-de-la-caverna-ted-ed",
+      "domainId": "core-philosophy",
+      "kind": "lesson",
+      "title": "La alegoría de la caverna de Platón",
+      "minutes": 4,
+      "watch": {
+        "channel": "Sé Curioso — TED-Ed",
+        "url": "https://www.youtube.com/watch?v=h3UJWsIfwsg",
+        "language": "es"
+      },
+      "about": "Animación breve sobre la alegoría de Platón.",
+      "questions": [
+        "¿Qué representan las sombras?",
+        "¿Qué le pasa a quien sale?",
+        "¿Cuál sería una caverna de hoy?"
+      ],
+      "modules": [
+        "ph-03"
+      ]
+    },
+    {
+      "key": "filosofia-del-estoicismo-ted-ed",
+      "domainId": "core-philosophy",
+      "kind": "lesson",
+      "title": "La filosofía del estoicismo",
+      "minutes": 5,
+      "watch": {
+        "channel": "Sé Curioso — TED-Ed",
+        "url": "https://www.youtube.com/watch?v=9ldXznMe1W8",
+        "language": "es"
+      },
+      "about": "Animación breve sobre el origen y las ideas del estoicismo.",
+      "questions": [
+        "¿Quién fundó la escuela?",
+        "¿Qué depende de nosotros?",
+        "¿Cuándo te serviría esta idea?"
+      ],
+      "modules": [
+        "ph-05"
+      ]
+    },
+    {
+      "key": "kant-pensador-revolucionario",
+      "domainId": "core-philosophy",
+      "kind": "documentary",
+      "title": "Un pensador revolucionario: Immanuel Kant",
+      "minutes": 16,
+      "watch": {
+        "channel": "DW Español",
+        "url": "https://www.youtube.com/watch?v=HhyxKG1ScyA",
+        "language": "es"
+      },
+      "about": "Retrato de Immanuel Kant y de por qué sigue siendo importante.",
+      "questions": [
+        "¿Qué pregunta quería responder?",
+        "¿Qué pide el imperativo categórico?",
+        "¿Qué sigue vigente?"
+      ],
+      "modules": [
+        "ph-08"
+      ]
+    },
+    {
+      "key": "nietzsche-dw",
+      "domainId": "core-philosophy",
+      "kind": "documentary",
+      "title": "Friedrich Nietzsche: el filósofo influencer",
+      "minutes": 9,
+      "watch": {
+        "channel": "DW Español",
+        "url": "https://www.youtube.com/watch?v=-Aj71BzFrHI",
+        "language": "es"
+      },
+      "about": "Retrato breve de Friedrich Nietzsche.",
+      "questions": [
+        "¿Qué valores criticaba?",
+        "¿Qué se ha malinterpretado de él?",
+        "¿Qué quería decir con «Dios ha muerto»?"
+      ],
+      "modules": [
+        "ph-11"
+      ]
+    },
+    {
+      "key": "humanos-y-animales",
+      "domainId": "core-philosophy",
+      "kind": "documentary",
+      "title": "¿Qué distingue a los humanos de los animales?",
+      "minutes": 51,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=o3PrRqJwa7k",
+        "language": "es"
+      },
+      "about": "Qué nos distingue de otros animales y qué no.",
+      "questions": [
+        "¿Qué diferencias resisten?",
+        "¿Qué capacidades compartimos?",
+        "¿Cambia eso cómo debemos tratarlos?"
+      ],
+      "modules": [
+        "ph-12",
+        "ph-04"
+      ]
+    },
+    {
+      "key": "hannah-arendt-unboxing",
+      "domainId": "core-philosophy",
+      "kind": "lesson",
+      "title": "Hannah Arendt",
+      "minutes": 7,
+      "watch": {
+        "channel": "Unboxing Philosophy",
+        "url": "https://www.youtube.com/watch?v=_W9hcIlj7aA",
+        "language": "es"
+      },
+      "about": "Introducción breve al pensamiento de Hannah Arendt.",
+      "questions": [
+        "¿Qué es la banalidad del mal?",
+        "¿Qué estudió del totalitarismo?",
+        "¿Dónde ves hoy ese riesgo?"
+      ],
+      "modules": [
+        "ph-10"
+      ]
+    },
+    {
+      "key": "filosofia-para-cuestionar-el-mundo",
+      "domainId": "core-philosophy",
+      "kind": "talk",
+      "title": "Filosofía para cuestionar el mundo que nos rodea",
+      "minutes": 48,
+      "watch": {
+        "channel": "AprendemosJuntos",
+        "url": "https://www.youtube.com/watch?v=u2G5hSsC1UI",
+        "language": "es"
+      },
+      "about": "José Carlos Ruiz responde a preguntas del público sobre la vida diaria.",
+      "questions": [
+        "¿Qué pregunta te ha interesado más?",
+        "¿Qué razones da?",
+        "¿En qué no estás de acuerdo?"
+      ],
+      "modules": [
+        "ph-01",
+        "ph-05"
+      ]
+    },
+    {
+      "key": "que-la-ia-no-piense-por-ti",
+      "domainId": "core-philosophy",
+      "kind": "talk",
+      "title": "No dejes que la IA piense por ti",
+      "minutes": 71,
+      "watch": {
+        "channel": "AprendemosJuntos",
+        "url": "https://www.youtube.com/watch?v=MuhJjRXBWKg",
+        "language": "es"
+      },
+      "about": "Conversación con el filósofo Enric F. Gel sobre pensar por uno mismo.",
+      "questions": [
+        "¿Qué se pierde al dejar de pensar?",
+        "¿Entiende una máquina lo que dice?",
+        "¿Qué uso de la IA te parece bueno?"
+      ],
+      "modules": [
+        "ph-01",
+        "ph-12"
+      ]
+    },
+    {
+      "key": "kant-las-dos-criticas",
+      "domainId": "core-philosophy",
+      "kind": "lesson",
+      "title": "Todo Kant en 25 minutos: las dos Críticas",
+      "minutes": 25,
+      "watch": {
+        "channel": "Adictos a la Filosofía",
+        "url": "https://www.youtube.com/watch?v=CJoVGkWU5Yc",
+        "language": "es"
+      },
+      "about": "Repaso de estudio de las dos primeras Críticas de Kant.",
+      "questions": [
+        "¿Qué podemos conocer?",
+        "¿Qué debemos hacer?",
+        "¿Qué diferencia hay entre fenómeno y noúmeno?"
+      ],
+      "modules": [
+        "ph-08",
+        "ph-09"
+      ]
+    },
+    {
+      "key": "superricos-alemania",
+      "domainId": "core-economics",
+      "kind": "documentary",
+      "title": "Alemania: El discreto mundo de los superricos",
+      "minutes": 42,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=l1k8K8d62qc",
+        "language": "es"
+      },
+      "about": "Quiénes tienen las grandes fortunas de Alemania y cómo las conservan.",
+      "questions": [
+        "¿De dónde vienen sus fortunas?",
+        "¿Por qué son tan discretos?",
+        "¿Qué efecto tiene en la desigualdad?"
+      ],
+      "modules": [
+        "ec-07"
+      ]
+    },
+    {
+      "key": "ricos-mas-ricos-pobres-mas-pobres",
+      "domainId": "core-economics",
+      "kind": "documentary",
+      "title": "¿Por qué los ricos se vuelven más ricos y los pobres más pobres?",
+      "minutes": 28,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=sNjI8SPAD0Y",
+        "language": "es"
+      },
+      "about": "Por qué crece la distancia entre quienes más y menos tienen.",
+      "questions": [
+        "¿Qué causas se dan?",
+        "¿Qué ejemplo te ha parecido más claro?",
+        "¿Qué mediría aquí el índice de Gini?"
+      ],
+      "modules": [
+        "ec-07"
+      ]
+    },
+    {
+      "key": "la-doble-rendija",
+      "domainId": "core-science",
+      "kind": "lesson",
+      "title": "La doble rendija: el experimento que explica la cuántica",
+      "minutes": 9,
+      "watch": {
+        "channel": "QuantumFracture",
+        "url": "https://www.youtube.com/watch?v=Y9ScxCemsPM",
+        "language": "es"
+      },
+      "about": "El experimento que muestra que la materia también se comporta como onda.",
+      "questions": [
+        "¿Qué patrón aparece en la pantalla?",
+        "¿Qué cambia al medir por dónde pasa?",
+        "¿Qué dice esto de los electrones?"
+      ],
+      "modules": [
+        "sc-12"
+      ]
+    },
+    {
+      "key": "el-enigma-abisal",
+      "domainId": "core-science",
+      "kind": "documentary",
+      "title": "El enigma abisal: cinco semanas en el Atlántico",
+      "minutes": 28,
+      "watch": {
+        "channel": "DW Documental",
+        "url": "https://www.youtube.com/watch?v=tecqkYnpHBI",
+        "language": "es"
+      },
+      "about": "Una expedición de cinco semanas para estudiar el fondo del Atlántico.",
+      "questions": [
+        "¿Qué buscan en el fondo del mar?",
+        "¿Cómo trabajan allí?",
+        "¿Qué han encontrado?"
+      ],
+      "modules": [
+        "sc-09",
+        "sc-10"
+      ]
+    },
+    {
+      "key": "no-creas-en-la-ciencia",
+      "domainId": "core-science",
+      "kind": "lesson",
+      "title": "¡No creas en la ciencia!",
+      "minutes": 7,
+      "watch": {
+        "channel": "CuriosaMente",
+        "url": "https://www.youtube.com/watch?v=5lZgCwNX_6Y",
+        "language": "es"
+      },
+      "about": "Por qué la ciencia no pide fe, sino pruebas.",
+      "questions": [
+        "¿Qué diferencia hay entre creer y comprobar?",
+        "¿Quién revisa los resultados?",
+        "¿Cuándo conviene dudar?"
+      ],
+      "modules": [
+        "sc-01"
+      ]
     }
   ]
 }

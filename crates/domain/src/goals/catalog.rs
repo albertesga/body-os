@@ -52,6 +52,9 @@ pub struct PerformanceOption {
     pub target_kind: TargetKind,
     pub ref_id: String,
     pub label: String,
+    /// The metric is measured on each side, so the target needs one.
+    #[serde(default)]
+    pub per_side: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
@@ -185,6 +188,11 @@ impl GoalCatalog {
                 if !known || o.label.trim().is_empty() {
                     return Err(format!("{}: opción desconocida {}", t.id, o.ref_id));
                 }
+                let per_side = o.target_kind == TargetKind::Assessment
+                    && assessments.metric(&o.ref_id).is_some_and(|m| m.per_side);
+                if o.per_side != per_side {
+                    return Err(format!("{}: lado mal indicado en {}", t.id, o.ref_id));
+                }
             }
             check_support_defs(&t.support).map_err(|e| format!("{}: {e}", t.id))?;
             check_support_ids(&t.support, exercises).map_err(|e| format!("{}: {e}", t.id))?;
@@ -205,9 +213,9 @@ mod tests {
     #[test]
     fn bundled_catalog_has_the_prompt_skills() {
         let count = |c| cat().skills.iter().filter(|s| s.category == c).count();
-        assert_eq!(count(SkillCategory::Calisthenics), 18);
+        assert_eq!(count(SkillCategory::Calisthenics), 26);
         assert_eq!(count(SkillCategory::Mobility), 8);
-        assert_eq!(count(SkillCategory::Movement), 8);
+        assert_eq!(count(SkillCategory::Movement), 12);
         for id in [
             "pull-up",
             "ten-pull-ups",
@@ -243,6 +251,18 @@ mod tests {
             "toe-touch",
             "nordic-curl",
             "fifty-burpees",
+            "twenty-push-ups",
+            "ten-dips",
+            "toes-to-bar",
+            "shrimp-squat",
+            "crow-pose",
+            "elbow-lever",
+            "l-sit-pull-up",
+            "double-unders",
+            "hundred-squats",
+            "forward-roll",
+            "wall-walk",
+            "headstand",
         ] {
             assert!(cat().skill(id).is_some(), "{id}");
         }
@@ -321,6 +341,22 @@ mod tests {
     }
 
     #[test]
+    fn a_template_says_when_its_metric_is_measured_by_side() {
+        let mut bad = cat().clone();
+        let option = &mut bad
+            .performance_templates
+            .iter_mut()
+            .find(|t| t.id == "side-plank")
+            .unwrap()
+            .options[0];
+        assert!(option.per_side);
+        option.per_side = false;
+        assert!(bad
+            .check_integrity(AssessmentCatalog::bundled(), ExerciseCatalog::bundled())
+            .is_err());
+    }
+
+    #[test]
     fn performance_templates_point_to_existing_metrics() {
         let ids: Vec<&str> = cat()
             .performance_templates
@@ -344,7 +380,17 @@ mod tests {
                 "hip-thrust",
                 "dips",
                 "front-plank",
-                "waist"
+                "waist",
+                "side-plank",
+                "trunk-endurance",
+                "broad-jump",
+                "sprint-20m",
+                "t-test",
+                "cooper",
+                "ankle-mobility",
+                "thoracic-rotation",
+                "front-squat",
+                "barbell-row"
             ]
         );
     }
@@ -426,7 +472,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(stages, 184);
+        assert_eq!(stages, 236);
         // Unilateral stages say "por lado" and their dose is per side.
         let pistol = cat().skill("pistol-squat").unwrap();
         assert!(pistol.stages[..4]

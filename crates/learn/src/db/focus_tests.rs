@@ -191,7 +191,7 @@ fn grammar_method_is_registered() {
 #[test]
 fn custom_domain_uses_generic_methods() {
     let mut conn = fresh();
-    let d = crate::db::profile::create_custom_domain(&mut conn, "Filosofía").unwrap();
+    let d = crate::db::profile::create_custom_domain(&mut conn, "Jardinería").unwrap();
     let s = get_setup(&conn, &d.id).unwrap();
     for st in &s.stages {
         assert!(

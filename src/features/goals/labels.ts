@@ -159,6 +159,16 @@ const PERF_UNITS: Record<string, DisplayUnit> = {
   "dip-max-reps": "reps",
   "front-plank": "s",
   "waist-circumference": "cm",
+  "side-plank": "s",
+  "sorensen-hold": "s",
+  "standing-broad-jump": "cm",
+  "sprint-20m": "s",
+  "t-test": "s",
+  "cooper-12min": "m",
+  "knee-to-wall": "cm",
+  "thoracic-rotation": "deg",
+  "barbell-front-squat": "kg",
+  "barbell-bent-over-row": "kg",
 };
 
 export const perfUnit = (refId: string): DisplayUnit | null => PERF_UNITS[refId] ?? null;

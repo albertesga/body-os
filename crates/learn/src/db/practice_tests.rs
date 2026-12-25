@@ -450,7 +450,7 @@ fn task_repetition_links_previous_attempt_and_counts_days() {
 #[test]
 fn custom_domain_practices_with_generic_engine() {
     let mut conn = fresh();
-    let d = crate::db::profile::create_custom_domain(&mut conn, "Filosofía").unwrap();
+    let d = crate::db::profile::create_custom_domain(&mut conn, "Jardinería").unwrap();
     let note = conn
         .query_row(
             "SELECT id FROM knowledge_card_type WHERE domain_id IS NULL AND key = 'note'",

@@ -1,0 +1,3575 @@
+{
+ "format": "learn-os.starter-pack",
+ "version": 1,
+ "packId": "core",
+ "packVersion": "2026.12.4",
+ "domainId": "core-science",
+ "title": "Ciencia: ideas para entender el mundo",
+ "notes": "Ideas centrales de física, química, biología, Tierra y espacio. Lo del cuerpo es información general, no consejo médico.",
+ "modules": [
+  {
+   "key": "sc-01",
+   "order": 1,
+   "title": "Cómo trabaja la ciencia",
+   "era": "Cómo se hace",
+   "description": "Preguntar, probar y corregir.",
+   "affinity": [
+    "method"
+   ],
+   "base": true,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "01 · Cómo trabaja la ciencia"
+   ],
+   "cards": [
+    {
+     "uid": "sc-metodo-cientifico",
+     "type": "idea",
+     "title": "Método científico",
+     "definition": "Forma de conocer basada en observar, proponer explicaciones y ponerlas a prueba.",
+     "explanation": "No es una receta fija. Lo esencial es que cualquiera pueda comprobar el resultado y que las ideas se corrijan.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Dudas de si una planta crece más con luz: pones dos iguales, una en sombra, y comparas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Método científico».",
+       "a": "Forma de conocer basada en observar, proponer explicaciones y ponerlas a prueba."
+      },
+      {
+       "q": "¿Qué hace fiable un resultado científico?",
+       "a": "Que otros puedan repetir la prueba y comprobarlo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Método científico",
+       "url": "https://es.wikipedia.org/wiki/Método_científico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-hipotesis",
+     "type": "idea",
+     "title": "Hipótesis",
+     "definition": "Explicación provisional que se puede poner a prueba.",
+     "explanation": "Una buena hipótesis dice qué debería pasar y qué resultado la haría falsa.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Si riego más, la planta crecerá más» se puede comprobar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Hipótesis».",
+       "a": "Explicación provisional que se puede poner a prueba."
+      },
+      {
+       "q": "¿Qué debe permitir una buena hipótesis?",
+       "a": "Comprobarla, y saber qué resultado la haría falsa."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Hipótesis (método científico)",
+       "url": "https://es.wikipedia.org/wiki/Hipótesis_(método_científico)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-teoria-cientifica",
+     "type": "idea",
+     "title": "Teoría científica",
+     "definition": "Explicación amplia y bien probada de un conjunto de hechos.",
+     "explanation": "En la calle «teoría» suena a suposición. En ciencia es lo contrario: ha superado muchas pruebas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La teoría de la evolución explica fósiles, genes y parecidos entre especies."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Teoría científica».",
+       "a": "Explicación amplia y bien probada de un conjunto de hechos."
+      },
+      {
+       "q": "¿«Es solo una teoría» es una buena crítica en ciencia?",
+       "a": "No: una teoría científica es una explicación con muchas pruebas detrás."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Teoría científica",
+       "url": "https://es.wikipedia.org/wiki/Teoría_científica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-falsabilidad",
+     "type": "idea",
+     "title": "Falsabilidad",
+     "definition": "Idea de que una afirmación científica debe poder ser refutada por alguna prueba.",
+     "explanation": "La defendió Karl Popper. Si nada podría demostrar que algo es falso, no dice nada comprobable.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Todos los cisnes son blancos» cae con un solo cisne negro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Falsabilidad».",
+       "a": "Idea de que una afirmación científica debe poder ser refutada por alguna prueba."
+      },
+      {
+       "q": "¿Quién defendió este criterio?",
+       "a": "Karl Popper."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Falsacionismo",
+       "url": "https://es.wikipedia.org/wiki/Falsacionismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-grupo-de-control",
+     "type": "idea",
+     "title": "Grupo de control",
+     "definition": "Grupo que no recibe lo que se prueba y sirve para comparar.",
+     "explanation": "Sin él no se sabe si el cambio se debe al tratamiento o habría ocurrido igual.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un grupo toma el medicamento y otro, uno sin efecto."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Grupo de control».",
+       "a": "Grupo que no recibe lo que se prueba y sirve para comparar."
+      },
+      {
+       "q": "¿Qué no sabrías sin grupo de control?",
+       "a": "Si la mejora se debe al tratamiento o habría llegado de todos modos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Grupo de control",
+       "url": "https://es.wikipedia.org/wiki/Grupo_de_control",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-efecto-placebo",
+     "type": "idea",
+     "title": "Efecto placebo",
+     "definition": "Mejoría que nota alguien tras un tratamiento sin principio activo.",
+     "explanation": "Las expectativas influyen en cómo nos sentimos. Por eso los medicamentos se comparan con un placebo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una pastilla de azúcar alivia el dolor de cabeza de algunas personas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Efecto placebo».",
+       "a": "Mejoría que nota alguien tras un tratamiento sin principio activo."
+      },
+      {
+       "q": "¿Por qué se compara un medicamento con un placebo?",
+       "a": "Para saber si hace algo más que la expectativa de mejorar."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Efecto placebo",
+       "url": "https://es.wikipedia.org/wiki/Efecto_placebo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-revision-por-pares",
+     "type": "idea",
+     "title": "Revisión por pares",
+     "definition": "Examen de un trabajo científico por otros expertos antes de publicarlo.",
+     "explanation": "Filtra errores, pero no garantiza que todo sea correcto: hace falta que otros lo repitan.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una revista envía un estudio a dos especialistas antes de aceptarlo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Revisión por pares».",
+       "a": "Examen de un trabajo científico por otros expertos antes de publicarlo."
+      },
+      {
+       "q": "¿Garantiza que un estudio es cierto?",
+       "a": "No. Ayuda a detectar errores, pero no los elimina todos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Revisión por pares",
+       "url": "https://es.wikipedia.org/wiki/Revisión_por_pares",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-correlacion-y-causalidad",
+     "type": "idea",
+     "title": "Correlación y causalidad",
+     "definition": "Que dos cosas varíen juntas no prueba que una cause la otra.",
+     "explanation": "Puede ser casualidad o haber una tercera causa común.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con el calor suben a la vez los helados vendidos y los ahogamientos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Correlación y causalidad».",
+       "a": "Que dos cosas varíen juntas no prueba que una cause la otra."
+      },
+      {
+       "q": "¿Qué puede explicar que dos cosas suban juntas sin causarse?",
+       "a": "Una tercera causa, como el calor, o la casualidad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Cum hoc ergo propter hoc",
+       "url": "https://es.wikipedia.org/wiki/Cum_hoc_ergo_propter_hoc",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-02",
+   "order": 2,
+   "title": "Movimiento y fuerzas",
+   "era": "Física",
+   "description": "Por qué se mueven y se paran las cosas.",
+   "affinity": [
+    "physics"
+   ],
+   "base": true,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "02 · Movimiento y fuerzas"
+   ],
+   "cards": [
+    {
+     "uid": "sc-leyes-de-newton",
+     "type": "idea",
+     "title": "Leyes de Newton",
+     "definition": "Tres leyes que explican el movimiento a partir de las fuerzas.",
+     "explanation": "Son la inercia, la relación entre fuerza, masa y aceleración, y la acción y reacción. Newton las publicó en 1687.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un cohete sube porque expulsa gas hacia abajo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Leyes de Newton».",
+       "a": "Tres leyes que explican el movimiento a partir de las fuerzas."
+      },
+      {
+       "q": "¿Qué ley explica que un cohete suba al expulsar gas?",
+       "a": "La tercera, acción y reacción."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Leyes de Newton",
+       "url": "https://es.wikipedia.org/wiki/Leyes_de_Newton",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-inercia",
+     "type": "idea",
+     "title": "Inercia",
+     "definition": "Un cuerpo sigue en reposo o en línea recta a la misma velocidad si ninguna fuerza neta lo cambia.",
+     "explanation": "Las cosas se paran en la Tierra por el rozamiento, no porque se les acabe el impulso.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Al frenar el autobús, tu cuerpo sigue hacia delante."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Inercia».",
+       "a": "Un cuerpo sigue en reposo o en línea recta a la misma velocidad si ninguna fuerza neta lo cambia."
+      },
+      {
+       "q": "¿Por qué te vas hacia delante cuando el autobús frena?",
+       "a": "Porque tu cuerpo tiende a seguir a la velocidad que llevaba."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Leyes de Newton",
+       "url": "https://es.wikipedia.org/wiki/Leyes_de_Newton",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-gravedad",
+     "type": "idea",
+     "title": "Gravedad",
+     "definition": "Atracción entre los cuerpos con masa.",
+     "explanation": "Mantiene a la Luna en órbita y te mantiene en el suelo. Se debilita con la distancia.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las mareas se deben sobre todo a la atracción de la Luna."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Gravedad».",
+       "a": "Atracción entre los cuerpos con masa."
+      },
+      {
+       "q": "¿Qué le pasa a la gravedad al aumentar la distancia?",
+       "a": "Que se debilita."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Gravedad",
+       "url": "https://es.wikipedia.org/wiki/Gravedad",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-masa-y-peso",
+     "type": "idea",
+     "title": "Masa y peso",
+     "definition": "La masa es la cantidad de materia; el peso, la fuerza con que la gravedad tira de ella.",
+     "explanation": "La masa no cambia al viajar; el peso, sí.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En la Luna pesarías cerca de una sexta parte, con la misma masa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Masa y peso».",
+       "a": "La masa es la cantidad de materia; el peso, la fuerza con que la gravedad tira de ella."
+      },
+      {
+       "q": "¿Qué cambia en la Luna: tu masa o tu peso?",
+       "a": "El peso, porque la gravedad es menor."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Peso",
+       "url": "https://es.wikipedia.org/wiki/Peso",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-rozamiento",
+     "type": "idea",
+     "title": "Rozamiento",
+     "definition": "Fuerza que se opone al deslizamiento entre dos superficies en contacto.",
+     "explanation": "Frena y calienta, pero también permite caminar y que las ruedas agarren.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Frotarse las manos las calienta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Rozamiento».",
+       "a": "Fuerza que se opone al deslizamiento entre dos superficies en contacto."
+      },
+      {
+       "q": "Di una situación en la que el rozamiento ayuda.",
+       "a": "Por ejemplo, al caminar: sin él, resbalaríamos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Fricción",
+       "url": "https://es.wikipedia.org/wiki/Fricción",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-presion",
+     "type": "idea",
+     "title": "Presión",
+     "definition": "Fuerza repartida en una superficie.",
+     "explanation": "La misma fuerza en menos superficie da más presión. Se mide en pascales.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un cuchillo afilado corta mejor porque concentra la fuerza en muy poca superficie."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Presión».",
+       "a": "Fuerza repartida en una superficie."
+      },
+      {
+       "q": "¿Por qué las raquetas de nieve evitan que te hundas?",
+       "a": "Porque reparten tu peso en más superficie y baja la presión."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Presión",
+       "url": "https://es.wikipedia.org/wiki/Presión",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-principio-de-arquimedes",
+     "type": "idea",
+     "title": "Principio de Arquímedes",
+     "definition": "Un cuerpo sumergido recibe un empuje hacia arriba igual al peso del líquido que desaloja.",
+     "explanation": "Si el empuje iguala el peso, flota. Por eso flota un barco de acero hueco.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Pesas menos dentro de la piscina."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Principio de Arquímedes».",
+       "a": "Un cuerpo sumergido recibe un empuje hacia arriba igual al peso del líquido que desaloja."
+      },
+      {
+       "q": "¿Por qué flota un barco de acero?",
+       "a": "Porque desaloja agua que pesa tanto como él."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Principio de Arquímedes",
+       "url": "https://es.wikipedia.org/wiki/Principio_de_Arquímedes",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-cantidad-de-movimiento",
+     "type": "idea",
+     "title": "Cantidad de movimiento",
+     "definition": "Masa multiplicada por velocidad.",
+     "explanation": "En un sistema aislado se conserva: lo que pierde un cuerpo en un choque lo gana otro.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una bola de billar golpea a otra y se queda casi parada."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Cantidad de movimiento».",
+       "a": "Masa multiplicada por velocidad."
+      },
+      {
+       "q": "¿Qué pasa con la cantidad de movimiento total en un choque aislado?",
+       "a": "Que se conserva."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Cantidad de movimiento",
+       "url": "https://es.wikipedia.org/wiki/Cantidad_de_movimiento",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-03",
+   "order": 3,
+   "title": "Energía y calor",
+   "era": "Física",
+   "description": "De qué se puede sacar trabajo y por qué se pierde.",
+   "affinity": [
+    "physics"
+   ],
+   "base": true,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "03 · Energía y calor"
+   ],
+   "cards": [
+    {
+     "uid": "sc-energia",
+     "type": "idea",
+     "title": "Energía",
+     "definition": "Capacidad de un sistema para realizar trabajo.",
+     "explanation": "Aparece en muchas formas: movimiento, calor, luz, energía química. Se mide en julios.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La comida guarda energía química que el cuerpo usa para moverse."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Energía».",
+       "a": "Capacidad de un sistema para realizar trabajo."
+      },
+      {
+       "q": "Di dos formas de energía.",
+       "a": "Por ejemplo, la cinética y la química."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Energía",
+       "url": "https://es.wikipedia.org/wiki/Energía",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-conservacion-de-la-energia",
+     "type": "idea",
+     "title": "Conservación de la energía",
+     "definition": "La energía no se crea ni se destruye: solo se transforma.",
+     "explanation": "Cuando decimos que se gasta, en realidad pasa a una forma menos útil, casi siempre calor.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una bombilla convierte electricidad en luz y calor."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Conservación de la energía».",
+       "a": "La energía no se crea ni se destruye: solo se transforma."
+      },
+      {
+       "q": "¿Qué ocurre de verdad cuando «gastamos» energía?",
+       "a": "Que se transforma en otra forma, casi siempre calor."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Conservación de la energía",
+       "url": "https://es.wikipedia.org/wiki/Conservación_de_la_energía",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-energia-cinetica",
+     "type": "idea",
+     "title": "Energía cinética",
+     "definition": "Energía que tiene un cuerpo por moverse.",
+     "explanation": "Crece con el cuadrado de la velocidad: al doble de velocidad, cuatro veces más.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un coche a 100 km/h tiene cuatro veces la energía que a 50 km/h."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Energía cinética».",
+       "a": "Energía que tiene un cuerpo por moverse."
+      },
+      {
+       "q": "Si duplicas la velocidad, ¿cuánto crece la energía cinética?",
+       "a": "Cuatro veces."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Energía cinética",
+       "url": "https://es.wikipedia.org/wiki/Energía_cinética",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-temperatura",
+     "type": "idea",
+     "title": "Temperatura",
+     "definition": "Medida relacionada con el movimiento medio de las partículas de un cuerpo.",
+     "explanation": "No es lo mismo que calor: una chispa está muy caliente, pero apenas quema.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El café a 80 °C tiene partículas más agitadas que a 20 °C."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Temperatura».",
+       "a": "Medida relacionada con el movimiento medio de las partículas de un cuerpo."
+      },
+      {
+       "q": "¿Con qué se relaciona la temperatura a pequeña escala?",
+       "a": "Con el movimiento de las partículas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Temperatura",
+       "url": "https://es.wikipedia.org/wiki/Temperatura",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-calor",
+     "type": "idea",
+     "title": "Calor",
+     "definition": "Energía que pasa de un cuerpo más caliente a otro más frío.",
+     "explanation": "Se transmite por conducción, convección o radiación.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Notas frío al tocar metal porque te quita calor deprisa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Calor».",
+       "a": "Energía que pasa de un cuerpo más caliente a otro más frío."
+      },
+      {
+       "q": "¿En qué sentido pasa el calor por sí solo?",
+       "a": "Del cuerpo más caliente al más frío."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Calor",
+       "url": "https://es.wikipedia.org/wiki/Calor",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-segunda-ley-de-la-termodinamica",
+     "type": "idea",
+     "title": "Segunda ley de la termodinámica",
+     "definition": "En un sistema aislado, la entropía nunca disminuye.",
+     "explanation": "Marca una dirección: el calor va del caliente al frío y ninguna máquina aprovecha toda la energía térmica.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una taza caliente se enfría; nunca se calienta sola con el aire de la habitación."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Segunda ley de la termodinámica».",
+       "a": "En un sistema aislado, la entropía nunca disminuye."
+      },
+      {
+       "q": "¿Puede un motor térmico convertir todo el calor en trabajo?",
+       "a": "No, siempre se pierde una parte."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Segundo principio de la termodinámica",
+       "url": "https://es.wikipedia.org/wiki/Segundo_principio_de_la_termodinámica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-entropia",
+     "type": "idea",
+     "title": "Entropía",
+     "definition": "Magnitud que mide, a grandes rasgos, el desorden o el número de estados posibles de un sistema.",
+     "explanation": "Hay muchas más formas de estar mezclado que separado, y por eso las cosas tienden a mezclarse.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una gota de tinta se extiende en el agua y no vuelve a juntarse."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Entropía».",
+       "a": "Magnitud que mide, a grandes rasgos, el desorden o el número de estados posibles de un sistema."
+      },
+      {
+       "q": "¿Por qué la tinta no se vuelve a juntar sola?",
+       "a": "Porque hay muchísimos más estados mezclados que separados."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Entropía",
+       "url": "https://es.wikipedia.org/wiki/Entropía",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-cero-absoluto",
+     "type": "idea",
+     "title": "Cero absoluto",
+     "definition": "La temperatura más baja posible: −273,15 °C.",
+     "explanation": "Es el 0 de la escala Kelvin. Se puede acercar mucho, pero no alcanzar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En laboratorios se llega a millonésimas de grado por encima."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Cero absoluto».",
+       "a": "La temperatura más baja posible: −273,15 °C."
+      },
+      {
+       "q": "¿A cuántos grados Celsius equivale?",
+       "a": "A −273,15 °C."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Cero absoluto",
+       "url": "https://es.wikipedia.org/wiki/Cero_absoluto",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-04",
+   "order": 4,
+   "title": "Luz, sonido y electricidad",
+   "era": "Física",
+   "description": "Ondas y cargas en la vida diaria.",
+   "affinity": [
+    "physics"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "04 · Luz, sonido y electricidad"
+   ],
+   "cards": [
+    {
+     "uid": "sc-espectro-electromagnetico",
+     "type": "idea",
+     "title": "Espectro electromagnético",
+     "definition": "Conjunto de todas las ondas electromagnéticas, de la radio a los rayos gamma.",
+     "explanation": "La luz visible es solo una franja pequeña. Cambia la longitud de onda y, con ella, la energía.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El mando de la tele usa infrarrojos, que no vemos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Espectro electromagnético».",
+       "a": "Conjunto de todas las ondas electromagnéticas, de la radio a los rayos gamma."
+      },
+      {
+       "q": "¿Qué parte del espectro vemos?",
+       "a": "Solo una franja estrecha, la luz visible."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Espectro electromagnético",
+       "url": "https://es.wikipedia.org/wiki/Espectro_electromagnético",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-velocidad-de-la-luz",
+     "type": "idea",
+     "title": "Velocidad de la luz",
+     "definition": "En el vacío, 299.792.458 metros por segundo.",
+     "explanation": "Es un límite: nada con masa puede alcanzarla. La luz del Sol tarda unos ocho minutos en llegar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Vemos el Sol como era hace unos ocho minutos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Velocidad de la luz».",
+       "a": "En el vacío, 299.792.458 metros por segundo."
+      },
+      {
+       "q": "¿Cuánto tarda la luz del Sol en llegar, más o menos?",
+       "a": "Unos ocho minutos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Velocidad de la luz",
+       "url": "https://es.wikipedia.org/wiki/Velocidad_de_la_luz",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-refraccion",
+     "type": "idea",
+     "title": "Refracción",
+     "definition": "Cambio de dirección de una onda al pasar de un medio a otro.",
+     "explanation": "Ocurre porque cambia su velocidad. La usan las gafas y las lentes.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una pajita parece rota dentro de un vaso de agua."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Refracción».",
+       "a": "Cambio de dirección de una onda al pasar de un medio a otro."
+      },
+      {
+       "q": "¿Por qué parece rota la pajita?",
+       "a": "Porque la luz se desvía al pasar del agua al aire."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Refracción",
+       "url": "https://es.wikipedia.org/wiki/Refracción",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-sonido",
+     "type": "idea",
+     "title": "Sonido",
+     "definition": "Vibración que se propaga como onda por un medio, como el aire o el agua.",
+     "explanation": "Necesita un medio, así que en el vacío no hay sonido. En el aire va a unos 340 metros por segundo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Ves el rayo antes de oír el trueno."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Sonido».",
+       "a": "Vibración que se propaga como onda por un medio, como el aire o el agua."
+      },
+      {
+       "q": "¿Se oye algo en el vacío?",
+       "a": "No, porque el sonido necesita un medio."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Sonido",
+       "url": "https://es.wikipedia.org/wiki/Sonido",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-efecto-doppler",
+     "type": "idea",
+     "title": "Efecto Doppler",
+     "definition": "Cambio en la frecuencia de una onda cuando la fuente y quien la recibe se mueven.",
+     "explanation": "Al acercarse suena más aguda; al alejarse, más grave. También sirve para medir cómo se mueven las estrellas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La sirena de una ambulancia cambia de tono al pasar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Efecto Doppler».",
+       "a": "Cambio en la frecuencia de una onda cuando la fuente y quien la recibe se mueven."
+      },
+      {
+       "q": "¿Cómo suena una sirena que se acerca?",
+       "a": "Más aguda que si estuviera quieta."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Efecto Doppler",
+       "url": "https://es.wikipedia.org/wiki/Efecto_Doppler",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-corriente-electrica",
+     "type": "idea",
+     "title": "Corriente eléctrica",
+     "definition": "Flujo de carga eléctrica por un material.",
+     "explanation": "En los cables la llevan los electrones. Su intensidad se mide en amperios.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Al encender la lámpara cierras el circuito y circula corriente."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Corriente eléctrica».",
+       "a": "Flujo de carga eléctrica por un material."
+      },
+      {
+       "q": "¿En qué unidad se mide su intensidad?",
+       "a": "En amperios."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Corriente eléctrica",
+       "url": "https://es.wikipedia.org/wiki/Corriente_eléctrica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-ley-de-ohm",
+     "type": "idea",
+     "title": "Ley de Ohm",
+     "definition": "La corriente es igual al voltaje dividido entre la resistencia.",
+     "explanation": "Más voltaje, más corriente; más resistencia, menos. Vale para muchos materiales, no para todos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con 12 voltios y 6 ohmios circulan 2 amperios."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ley de Ohm».",
+       "a": "La corriente es igual al voltaje dividido entre la resistencia."
+      },
+      {
+       "q": "Con 10 voltios y 5 ohmios, ¿cuánta corriente hay?",
+       "a": "2 amperios."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ley de Ohm",
+       "url": "https://es.wikipedia.org/wiki/Ley_de_Ohm",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-induccion-electromagnetica",
+     "type": "idea",
+     "title": "Inducción electromagnética",
+     "definition": "Aparición de un voltaje en un conductor cuando cambia el campo magnético que lo atraviesa.",
+     "explanation": "La descubrió Michael Faraday y es la base de los generadores eléctricos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un aerogenerador mueve imanes y bobinas para dar electricidad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Inducción electromagnética».",
+       "a": "Aparición de un voltaje en un conductor cuando cambia el campo magnético que lo atraviesa."
+      },
+      {
+       "q": "¿Quién la descubrió?",
+       "a": "Michael Faraday."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Inducción electromagnética",
+       "url": "https://es.wikipedia.org/wiki/Inducción_electromagnética",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-05",
+   "order": 5,
+   "title": "Materia y química",
+   "era": "Química",
+   "description": "De qué está hecho todo.",
+   "affinity": [
+    "chemistry"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "05 · Materia y química"
+   ],
+   "cards": [
+    {
+     "uid": "sc-atomo",
+     "type": "idea",
+     "title": "Átomo",
+     "definition": "La unidad más pequeña de un elemento que conserva sus propiedades.",
+     "explanation": "Tiene un núcleo de protones y neutrones y electrones alrededor. Casi toda su masa está en el núcleo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una gota de agua contiene una cantidad inmensa de átomos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Átomo».",
+       "a": "La unidad más pequeña de un elemento que conserva sus propiedades."
+      },
+      {
+       "q": "¿Dónde está casi toda la masa del átomo?",
+       "a": "En el núcleo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Átomo",
+       "url": "https://es.wikipedia.org/wiki/Átomo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-elemento-quimico",
+     "type": "idea",
+     "title": "Elemento químico",
+     "definition": "Materia formada por átomos con el mismo número de protones.",
+     "explanation": "Ese número lo define: con 6 protones es carbono, sin excepción.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El oro tiene 79 protones."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Elemento químico».",
+       "a": "Materia formada por átomos con el mismo número de protones."
+      },
+      {
+       "q": "¿Qué determina de qué elemento es un átomo?",
+       "a": "Su número de protones."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Elemento químico",
+       "url": "https://es.wikipedia.org/wiki/Elemento_químico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-tabla-periodica",
+     "type": "idea",
+     "title": "Tabla periódica",
+     "definition": "Ordenación de los elementos por número atómico y propiedades.",
+     "explanation": "Los de una misma columna se parecen. Mendeléyev publicó la suya en 1869 y dejó huecos para elementos por descubrir.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El sodio y el potasio están en la misma columna y reaccionan de forma parecida."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tabla periódica».",
+       "a": "Ordenación de los elementos por número atómico y propiedades."
+      },
+      {
+       "q": "¿Quién publicó una tabla en 1869?",
+       "a": "Dmitri Mendeléyev."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Tabla periódica de los elementos",
+       "url": "https://es.wikipedia.org/wiki/Tabla_periódica_de_los_elementos",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-isotopo",
+     "type": "idea",
+     "title": "Isótopo",
+     "definition": "Átomos del mismo elemento con distinto número de neutrones.",
+     "explanation": "Se comportan casi igual en química, pero algunos son radiactivos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El carbono 14 se usa para fechar restos antiguos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Isótopo».",
+       "a": "Átomos del mismo elemento con distinto número de neutrones."
+      },
+      {
+       "q": "¿Qué cambia entre dos isótopos del mismo elemento?",
+       "a": "El número de neutrones."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Isótopo",
+       "url": "https://es.wikipedia.org/wiki/Isótopo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-enlace-quimico",
+     "type": "idea",
+     "title": "Enlace químico",
+     "definition": "Unión entre átomos que forma moléculas y otros compuestos.",
+     "explanation": "En el covalente comparten electrones; en el iónico, uno los cede a otro.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La sal común se mantiene por enlaces iónicos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Enlace químico».",
+       "a": "Unión entre átomos que forma moléculas y otros compuestos."
+      },
+      {
+       "q": "¿Qué diferencia a un enlace covalente de uno iónico?",
+       "a": "En el covalente se comparten electrones; en el iónico se ceden."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Enlace (química)",
+       "url": "https://es.wikipedia.org/wiki/Enlace_(química)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-ph",
+     "type": "idea",
+     "title": "pH",
+     "definition": "Escala que indica lo ácida o básica que es una disolución.",
+     "explanation": "Menos de 7 es ácido, 7 es neutro y más de 7, básico. Cada punto supone diez veces más o menos acidez.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El zumo de limón es ácido y la lejía, básica."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «pH».",
+       "a": "Escala que indica lo ácida o básica que es una disolución."
+      },
+      {
+       "q": "¿Qué indica un pH de 7 en el agua?",
+       "a": "Que es neutra."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): pH",
+       "url": "https://es.wikipedia.org/wiki/pH",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-catalizador",
+     "type": "idea",
+     "title": "Catalizador",
+     "definition": "Sustancia que cambia la velocidad de una reacción sin gastarse en ella.",
+     "explanation": "Suele acelerarla. Permite trabajar con menos energía.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El catalizador del coche transforma gases tóxicos en otros menos dañinos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Catalizador».",
+       "a": "Sustancia que cambia la velocidad de una reacción sin gastarse en ella."
+      },
+      {
+       "q": "¿Se consume el catalizador en la reacción?",
+       "a": "No, queda disponible al terminar."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Catálisis",
+       "url": "https://es.wikipedia.org/wiki/Catálisis",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-estados-de-la-materia",
+     "type": "idea",
+     "title": "Estados de la materia",
+     "definition": "Formas en que se presenta la materia: sólido, líquido, gas y plasma.",
+     "explanation": "Dependen de la temperatura y la presión, que cambian lo unidas que están las partículas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El hielo, el agua y el vapor son la misma sustancia."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Estados de la materia».",
+       "a": "Formas en que se presenta la materia: sólido, líquido, gas y plasma."
+      },
+      {
+       "q": "¿De qué dos factores depende el estado?",
+       "a": "De la temperatura y la presión."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Estado de agregación de la materia",
+       "url": "https://es.wikipedia.org/wiki/Estado_de_agregación_de_la_materia",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-06",
+   "order": 6,
+   "title": "La célula y la vida",
+   "era": "Vida",
+   "description": "La unidad de los seres vivos.",
+   "affinity": [
+    "life"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "06 · La célula y la vida"
+   ],
+   "cards": [
+    {
+     "uid": "sc-celula",
+     "type": "idea",
+     "title": "Célula",
+     "definition": "Unidad básica de todos los seres vivos.",
+     "explanation": "Las procariotas no tienen núcleo; las eucariotas, sí. Hay seres de una sola célula y otros de billones.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una bacteria es una sola célula; tú tienes billones."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Célula».",
+       "a": "Unidad básica de todos los seres vivos."
+      },
+      {
+       "q": "¿Qué tienen las células eucariotas y no las procariotas?",
+       "a": "Un núcleo que guarda el ADN."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Célula",
+       "url": "https://es.wikipedia.org/wiki/Célula",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-mitocondria",
+     "type": "idea",
+     "title": "Mitocondria",
+     "definition": "Orgánulo que produce la mayor parte de la energía de la célula.",
+     "explanation": "Tiene su propio ADN. Se cree que procede de una bacteria que se integró en otra célula.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las células del músculo tienen muchas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Mitocondria».",
+       "a": "Orgánulo que produce la mayor parte de la energía de la célula."
+      },
+      {
+       "q": "¿Qué origen se le atribuye?",
+       "a": "Una bacteria antigua que se integró en otra célula."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Mitocondria",
+       "url": "https://es.wikipedia.org/wiki/Mitocondria",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-fotosintesis",
+     "type": "idea",
+     "title": "Fotosíntesis",
+     "definition": "Proceso con el que plantas, algas y algunas bacterias fabrican materia orgánica con luz.",
+     "explanation": "Usa agua y dióxido de carbono, y en las plantas libera oxígeno. Es la base de casi toda la comida del planeta.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una hoja al sol capta CO₂ y suelta oxígeno."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Fotosíntesis».",
+       "a": "Proceso con el que plantas, algas y algunas bacterias fabrican materia orgánica con luz."
+      },
+      {
+       "q": "¿Qué gas toma una planta y cuál libera?",
+       "a": "Toma dióxido de carbono y libera oxígeno."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Fotosíntesis",
+       "url": "https://es.wikipedia.org/wiki/Fotosíntesis",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-bacteria",
+     "type": "idea",
+     "title": "Bacteria",
+     "definition": "Ser vivo de una sola célula sin núcleo.",
+     "explanation": "La mayoría no causa enfermedades y muchas son útiles. Las que infectan se tratan con antibióticos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El yogur se hace con bacterias."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Bacteria».",
+       "a": "Ser vivo de una sola célula sin núcleo."
+      },
+      {
+       "q": "¿Son malas todas las bacterias?",
+       "a": "No, la mayoría son inofensivas o útiles."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Bacteria",
+       "url": "https://es.wikipedia.org/wiki/Bacteria",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-virus",
+     "type": "idea",
+     "title": "Virus",
+     "definition": "Agente microscópico que solo se multiplica dentro de células vivas.",
+     "explanation": "No tiene células propias. Los antibióticos no le hacen nada.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La gripe la causa un virus."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Virus».",
+       "a": "Agente microscópico que solo se multiplica dentro de células vivas."
+      },
+      {
+       "q": "¿Por qué no sirve un antibiótico contra la gripe?",
+       "a": "Porque la causa un virus, y los antibióticos actúan sobre bacterias."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Virus",
+       "url": "https://es.wikipedia.org/wiki/Virus",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-proteina",
+     "type": "idea",
+     "title": "Proteína",
+     "definition": "Molécula formada por una cadena de aminoácidos.",
+     "explanation": "Su forma decide su función: dar estructura, transportar, defender o acelerar reacciones.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La hemoglobina lleva oxígeno en la sangre."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Proteína».",
+       "a": "Molécula formada por una cadena de aminoácidos."
+      },
+      {
+       "q": "¿De qué está hecha una proteína?",
+       "a": "De aminoácidos encadenados."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Proteína",
+       "url": "https://es.wikipedia.org/wiki/Proteína",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-enzima",
+     "type": "idea",
+     "title": "Enzima",
+     "definition": "Molécula, casi siempre una proteína, que acelera las reacciones de los seres vivos.",
+     "explanation": "Cada una actúa sobre sustancias concretas y no se gasta.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La lactasa rompe la lactosa de la leche."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Enzima».",
+       "a": "Molécula, casi siempre una proteína, que acelera las reacciones de los seres vivos."
+      },
+      {
+       "q": "¿Qué hace la lactasa?",
+       "a": "Descompone la lactosa."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Enzima",
+       "url": "https://es.wikipedia.org/wiki/Enzima",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-mitosis",
+     "type": "idea",
+     "title": "Mitosis",
+     "definition": "División del núcleo que da dos núcleos con la misma información genética.",
+     "explanation": "Permite crecer y reparar tejidos. Los óvulos y espermatozoides se forman con otro proceso, la meiosis.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una herida se cierra con células nuevas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Mitosis».",
+       "a": "División del núcleo que da dos núcleos con la misma información genética."
+      },
+      {
+       "q": "¿Cuántos núcleos salen de una mitosis y cómo son?",
+       "a": "Dos, con la misma información genética."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Mitosis",
+       "url": "https://es.wikipedia.org/wiki/Mitosis",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-07",
+   "order": 7,
+   "title": "Genes y evolución",
+   "era": "Vida",
+   "description": "Cómo se hereda y cambia la vida.",
+   "affinity": [
+    "life"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "07 · Genes y evolución"
+   ],
+   "cards": [
+    {
+     "uid": "sc-adn",
+     "type": "idea",
+     "title": "ADN",
+     "definition": "Molécula que guarda las instrucciones genéticas de los seres vivos.",
+     "explanation": "Tiene forma de doble hélice y cuatro bases: adenina, timina, citosina y guanina.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una muestra de saliva basta para analizarlo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «ADN».",
+       "a": "Molécula que guarda las instrucciones genéticas de los seres vivos."
+      },
+      {
+       "q": "¿Qué forma tiene?",
+       "a": "Doble hélice."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ácido desoxirribonucleico",
+       "url": "https://es.wikipedia.org/wiki/Ácido_desoxirribonucleico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-gen",
+     "type": "idea",
+     "title": "Gen",
+     "definition": "Fragmento de ADN con la información para fabricar una molécula con función, como una proteína.",
+     "explanation": "Es la unidad de la herencia. La mayoría de los rasgos dependen de muchos genes y del ambiente.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Variantes de varios genes influyen en el color de los ojos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Gen».",
+       "a": "Fragmento de ADN con la información para fabricar una molécula con función, como una proteína."
+      },
+      {
+       "q": "¿Depende la estatura de un solo gen?",
+       "a": "No, de muchos genes y también del ambiente."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Gen",
+       "url": "https://es.wikipedia.org/wiki/Gen",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-seleccion-natural",
+     "type": "idea",
+     "title": "Selección natural",
+     "definition": "Proceso por el que los rasgos que ayudan a sobrevivir y reproducirse se hacen más comunes.",
+     "explanation": "No tiene meta ni busca la perfección. La explicaron Charles Darwin y Alfred Russel Wallace.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las bacterias resistentes sobreviven al antibiótico y se multiplican."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Selección natural».",
+       "a": "Proceso por el que los rasgos que ayudan a sobrevivir y reproducirse se hacen más comunes."
+      },
+      {
+       "q": "¿Tiene la selección natural un objetivo?",
+       "a": "No, solo favorece lo que funciona en un ambiente dado."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Selección natural",
+       "url": "https://es.wikipedia.org/wiki/Selección_natural",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-mutacion",
+     "type": "idea",
+     "title": "Mutación",
+     "definition": "Cambio en la información genética.",
+     "explanation": "Puede ser perjudicial, neutra o útil. Es la fuente de la variedad sobre la que actúa la evolución.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una mutación permite a muchos adultos digerir la leche."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Mutación».",
+       "a": "Cambio en la información genética."
+      },
+      {
+       "q": "¿Son siempre malas las mutaciones?",
+       "a": "No, muchas son neutras y algunas, útiles."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Mutación",
+       "url": "https://es.wikipedia.org/wiki/Mutación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-deriva-genetica",
+     "type": "idea",
+     "title": "Deriva genética",
+     "definition": "Cambio al azar en la frecuencia de los genes de una población.",
+     "explanation": "Pesa más en poblaciones pequeñas. Muestra que la evolución no es solo selección.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En una isla con pocos habitantes, un rasgo raro se hace común por azar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Deriva genética».",
+       "a": "Cambio al azar en la frecuencia de los genes de una población."
+      },
+      {
+       "q": "¿Dónde influye más?",
+       "a": "En las poblaciones pequeñas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Deriva genética",
+       "url": "https://es.wikipedia.org/wiki/Deriva_genética",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-especiacion",
+     "type": "idea",
+     "title": "Especiación",
+     "definition": "Formación de una especie nueva a partir de otra.",
+     "explanation": "A menudo empieza cuando dos grupos quedan separados y acumulan diferencias.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los pinzones de las Galápagos se diversificaron en varias especies."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Especiación».",
+       "a": "Formación de una especie nueva a partir de otra."
+      },
+      {
+       "q": "¿Qué suele iniciar la especiación?",
+       "a": "La separación de dos poblaciones."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Especiación",
+       "url": "https://es.wikipedia.org/wiki/Especiación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-ultimo-antepasado-comun",
+     "type": "idea",
+     "title": "Último antepasado común",
+     "definition": "Organismo del que descienden todos los seres vivos actuales.",
+     "explanation": "Se conoce por sus siglas en inglés, LUCA. No fue el primer ser vivo, sino el último que compartimos todos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una persona y un champiñón comparten el código genético."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Último antepasado común».",
+       "a": "Organismo del que descienden todos los seres vivos actuales."
+      },
+      {
+       "q": "¿Fue LUCA el primer ser vivo?",
+       "a": "No, el último antepasado que comparten todos los actuales."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Último antepasado común universal",
+       "url": "https://es.wikipedia.org/wiki/Último_antepasado_común_universal",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-crispr",
+     "type": "idea",
+     "title": "CRISPR",
+     "definition": "Sistema de defensa de las bacterias que se adaptó para editar genes.",
+     "explanation": "Permite cortar el ADN en un punto elegido. Abre tratamientos nuevos y también debates éticos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Se investiga para corregir enfermedades de origen genético."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «CRISPR».",
+       "a": "Sistema de defensa de las bacterias que se adaptó para editar genes."
+      },
+      {
+       "q": "¿De qué seres vivos procede?",
+       "a": "De las bacterias."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): CRISPR",
+       "url": "https://es.wikipedia.org/wiki/CRISPR",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-08",
+   "order": 8,
+   "title": "El cuerpo humano",
+   "era": "Vida",
+   "description": "Cómo funcionan sus sistemas. Información general, no consejo médico.",
+   "affinity": [
+    "body"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "08 · El cuerpo humano"
+   ],
+   "cards": [
+    {
+     "uid": "sc-neurona",
+     "type": "idea",
+     "title": "Neurona",
+     "definition": "Célula del sistema nervioso que recibe y transmite señales.",
+     "explanation": "Se comunican en puntos llamados sinapsis, con señales eléctricas y químicas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Al tocar algo caliente, varias neuronas avisan y retiras la mano."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Neurona».",
+       "a": "Célula del sistema nervioso que recibe y transmite señales."
+      },
+      {
+       "q": "¿Cómo se llama el punto donde se comunican dos neuronas?",
+       "a": "Sinapsis."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Neurona",
+       "url": "https://es.wikipedia.org/wiki/Neurona",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-corazon",
+     "type": "idea",
+     "title": "Corazón",
+     "definition": "Músculo que bombea la sangre por todo el cuerpo.",
+     "explanation": "Tiene cuatro cavidades: dos aurículas y dos ventrículos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Late más deprisa al subir escaleras para llevar más oxígeno."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Corazón».",
+       "a": "Músculo que bombea la sangre por todo el cuerpo."
+      },
+      {
+       "q": "¿Cuántas cavidades tiene?",
+       "a": "Cuatro: dos aurículas y dos ventrículos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Corazón",
+       "url": "https://es.wikipedia.org/wiki/Corazón",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-sistema-inmunitario",
+     "type": "idea",
+     "title": "Sistema inmunitario",
+     "definition": "Conjunto de células, tejidos y procesos que defienden al cuerpo.",
+     "explanation": "Una parte responde rápido y de forma general; otra aprende y recuerda. A veces se equivoca y ataca al propio cuerpo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Tras pasar el sarampión, el cuerpo lo recuerda."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Sistema inmunitario».",
+       "a": "Conjunto de células, tejidos y procesos que defienden al cuerpo."
+      },
+      {
+       "q": "¿Qué puede hacer la parte adaptativa que no hace la innata?",
+       "a": "Recordar un invasor concreto y responder mejor la próxima vez."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Sistema inmunitario",
+       "url": "https://es.wikipedia.org/wiki/Sistema_inmunitario",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-vacuna",
+     "type": "idea",
+     "title": "Vacuna",
+     "definition": "Preparado que entrena a las defensas contra una enfermedad.",
+     "explanation": "Enseña al sistema inmunitario a reconocer un germen sin pasar la enfermedad. La viruela se erradicó gracias a ellas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Edward Jenner probó la suya contra la viruela en 1796."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Vacuna».",
+       "a": "Preparado que entrena a las defensas contra una enfermedad."
+      },
+      {
+       "q": "¿Qué enfermedad humana se erradicó con vacunas?",
+       "a": "La viruela."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Vacuna",
+       "url": "https://es.wikipedia.org/wiki/Vacuna",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-antibiotico",
+     "type": "idea",
+     "title": "Antibiótico",
+     "definition": "Sustancia que mata bacterias o frena su crecimiento.",
+     "explanation": "No actúa sobre virus. Usarlo mal favorece que aparezcan bacterias resistentes.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Alexander Fleming descubrió la penicilina en 1928."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Antibiótico».",
+       "a": "Sustancia que mata bacterias o frena su crecimiento."
+      },
+      {
+       "q": "¿Por qué importa no usarlos sin necesidad?",
+       "a": "Porque favorece las bacterias resistentes."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Antibiótico",
+       "url": "https://es.wikipedia.org/wiki/Antibiótico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-homeostasis",
+     "type": "idea",
+     "title": "Homeostasis",
+     "definition": "Capacidad de un ser vivo de mantener estable su interior.",
+     "explanation": "Regula cosas como la temperatura, el agua o la glucosa mediante ajustes continuos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Sudas para no calentarte demasiado."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Homeostasis».",
+       "a": "Capacidad de un ser vivo de mantener estable su interior."
+      },
+      {
+       "q": "Di un ejemplo de homeostasis.",
+       "a": "Por ejemplo, sudar para mantener la temperatura."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Homeostasis",
+       "url": "https://es.wikipedia.org/wiki/Homeostasis",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-insulina",
+     "type": "idea",
+     "title": "Insulina",
+     "definition": "Hormona del páncreas que ayuda a que la glucosa entre en las células.",
+     "explanation": "Baja el azúcar en sangre después de comer. En la diabetes falta o el cuerpo no responde bien a ella.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Tras comer pan sube la glucosa y se libera insulina."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Insulina».",
+       "a": "Hormona del páncreas que ayuda a que la glucosa entre en las células."
+      },
+      {
+       "q": "¿Qué órgano la produce?",
+       "a": "El páncreas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Insulina",
+       "url": "https://es.wikipedia.org/wiki/Insulina",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-microbiota",
+     "type": "idea",
+     "title": "Microbiota",
+     "definition": "Conjunto de microorganismos que viven en el cuerpo, normalmente sin causar enfermedad.",
+     "explanation": "Está sobre todo en el intestino y ayuda en la digestión y la defensa. Aún se investiga mucho de lo que hace.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las bacterias del colon fermentan parte de la fibra."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Microbiota».",
+       "a": "Conjunto de microorganismos que viven en el cuerpo, normalmente sin causar enfermedad."
+      },
+      {
+       "q": "¿Dónde vive la mayor parte?",
+       "a": "En el intestino."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Microbiota humana",
+       "url": "https://es.wikipedia.org/wiki/Microbiota_humana",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-09",
+   "order": 9,
+   "title": "La Tierra",
+   "era": "Tierra",
+   "description": "Un planeta que se mueve por dentro.",
+   "affinity": [
+    "earth"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "09 · La Tierra"
+   ],
+   "cards": [
+    {
+     "uid": "sc-tectonica-de-placas",
+     "type": "idea",
+     "title": "Tectónica de placas",
+     "definition": "Teoría de que la capa exterior de la Tierra está dividida en placas que se mueven.",
+     "explanation": "Explica montañas, volcanes y terremotos. Se mueven unos centímetros al año.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El Himalaya crece porque India empuja contra Asia."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tectónica de placas».",
+       "a": "Teoría de que la capa exterior de la Tierra está dividida en placas que se mueven."
+      },
+      {
+       "q": "¿A qué ritmo se mueven las placas?",
+       "a": "Unos centímetros al año."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Tectónica de placas",
+       "url": "https://es.wikipedia.org/wiki/Tectónica_de_placas",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-terremoto",
+     "type": "idea",
+     "title": "Terremoto",
+     "definition": "Sacudida del suelo por la liberación repentina de energía en la corteza.",
+     "explanation": "Suele producirse al moverse una falla. El punto de la superficie sobre su origen es el epicentro.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La falla de San Andrés, en California."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Terremoto».",
+       "a": "Sacudida del suelo por la liberación repentina de energía en la corteza."
+      },
+      {
+       "q": "¿Qué es el epicentro?",
+       "a": "El punto de la superficie situado sobre el origen del terremoto."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Terremoto",
+       "url": "https://es.wikipedia.org/wiki/Terremoto",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-volcan",
+     "type": "idea",
+     "title": "Volcán",
+     "definition": "Abertura por la que sale magma del interior de la Tierra.",
+     "explanation": "Cuando el magma llega a la superficie se llama lava. Muchos están en los bordes de las placas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El de La Palma entró en erupción en 2021."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Volcán».",
+       "a": "Abertura por la que sale magma del interior de la Tierra."
+      },
+      {
+       "q": "¿Cuándo se llama lava el magma?",
+       "a": "Cuando sale a la superficie."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Volcán",
+       "url": "https://es.wikipedia.org/wiki/Volcán",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-ciclo-del-agua",
+     "type": "idea",
+     "title": "Ciclo del agua",
+     "definition": "Circulación del agua entre mares, atmósfera y tierra.",
+     "explanation": "Se evapora, se condensa en nubes, cae y vuelve al mar o al subsuelo. Lo mueve la energía del Sol.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un charco desaparece y ese vapor puede acabar en una nube."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ciclo del agua».",
+       "a": "Circulación del agua entre mares, atmósfera y tierra."
+      },
+      {
+       "q": "¿Qué energía lo mueve?",
+       "a": "La del Sol."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ciclo hidrológico",
+       "url": "https://es.wikipedia.org/wiki/Ciclo_hidrológico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-tipos-de-roca",
+     "type": "idea",
+     "title": "Tipos de roca",
+     "definition": "Las rocas se clasifican en ígneas, sedimentarias y metamórficas.",
+     "explanation": "Según nazcan del magma, de sedimentos o de la transformación por presión y calor. Unas se convierten en otras.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El granito es ígneo, la caliza sedimentaria y el mármol metamórfico."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tipos de roca».",
+       "a": "Las rocas se clasifican en ígneas, sedimentarias y metamórficas."
+      },
+      {
+       "q": "¿De qué tipo es el mármol?",
+       "a": "Metamórfica."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Roca",
+       "url": "https://es.wikipedia.org/wiki/Roca",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-interior-de-la-tierra",
+     "type": "idea",
+     "title": "Interior de la Tierra",
+     "definition": "Capas del planeta: corteza, manto y núcleo.",
+     "explanation": "El núcleo externo es líquido y el interno, sólido. Se conoce sobre todo por las ondas de los terremotos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las ondas sísmicas se desvían al cambiar de capa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Interior de la Tierra».",
+       "a": "Capas del planeta: corteza, manto y núcleo."
+      },
+      {
+       "q": "¿Cómo sabemos lo que hay dentro?",
+       "a": "Sobre todo por cómo viajan las ondas de los terremotos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Estructura de la Tierra",
+       "url": "https://es.wikipedia.org/wiki/Estructura_de_la_Tierra",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-tiempo-geologico",
+     "type": "idea",
+     "title": "Tiempo geológico",
+     "definition": "División de la historia de la Tierra en eones, eras y periodos.",
+     "explanation": "La Tierra tiene unos 4.500 millones de años. Los humanos ocupan solo el final.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los dinosaurios dominaron en la era Mesozoica."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tiempo geológico».",
+       "a": "División de la historia de la Tierra en eones, eras y periodos."
+      },
+      {
+       "q": "¿Qué edad tiene la Tierra, más o menos?",
+       "a": "Unos 4.500 millones de años."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Escala temporal geológica",
+       "url": "https://es.wikipedia.org/wiki/Escala_temporal_geológica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-capa-de-ozono",
+     "type": "idea",
+     "title": "Capa de ozono",
+     "definition": "Zona de la estratosfera que absorbe la mayor parte de la radiación ultravioleta dañina.",
+     "explanation": "Los gases CFC la dañaron. El Protocolo de Montreal, de 1987, limitó su uso y se está recuperando.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los antiguos aerosoles y neveras usaban CFC."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Capa de ozono».",
+       "a": "Zona de la estratosfera que absorbe la mayor parte de la radiación ultravioleta dañina."
+      },
+      {
+       "q": "¿Qué acuerdo limitó los CFC?",
+       "a": "El Protocolo de Montreal, de 1987."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Capa de ozono",
+       "url": "https://es.wikipedia.org/wiki/Capa_de_ozono",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-10",
+   "order": 10,
+   "title": "Clima y ecosistemas",
+   "era": "Tierra",
+   "description": "Cómo se relaciona la vida con su entorno.",
+   "affinity": [
+    "earth"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "10 · Clima y ecosistemas"
+   ],
+   "cards": [
+    {
+     "uid": "sc-tiempo-y-clima",
+     "type": "idea",
+     "title": "Tiempo y clima",
+     "definition": "El tiempo es lo que pasa hoy; el clima, el patrón de muchos años.",
+     "explanation": "El clima suele describirse con unos 30 años de datos. Un día frío no dice nada del clima.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Hoy llueve en Almería, pero su clima es seco."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tiempo y clima».",
+       "a": "El tiempo es lo que pasa hoy; el clima, el patrón de muchos años."
+      },
+      {
+       "q": "¿Un invierno frío niega el calentamiento del clima?",
+       "a": "No, el clima se mide en décadas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Clima",
+       "url": "https://es.wikipedia.org/wiki/Clima",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-efecto-invernadero",
+     "type": "idea",
+     "title": "Efecto invernadero",
+     "definition": "Calentamiento del planeta porque algunos gases retienen parte del calor que emite.",
+     "explanation": "Es natural y permite la vida. El problema es reforzarlo al añadir gases.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El vapor de agua y el CO₂ son gases de efecto invernadero."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Efecto invernadero».",
+       "a": "Calentamiento del planeta porque algunos gases retienen parte del calor que emite."
+      },
+      {
+       "q": "¿Es malo en sí mismo?",
+       "a": "No, sin él la Tierra sería mucho más fría."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Efecto invernadero",
+       "url": "https://es.wikipedia.org/wiki/Efecto_invernadero",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-calentamiento-global",
+     "type": "idea",
+     "title": "Calentamiento global",
+     "definition": "Aumento de la temperatura media de la Tierra desde la época preindustrial.",
+     "explanation": "La causa principal son las emisiones humanas, sobre todo por quemar carbón, petróleo y gas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los glaciares retroceden en casi todo el mundo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Calentamiento global».",
+       "a": "Aumento de la temperatura media de la Tierra desde la época preindustrial."
+      },
+      {
+       "q": "¿Cuál es su causa principal?",
+       "a": "Las emisiones humanas de gases de efecto invernadero."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Calentamiento global",
+       "url": "https://es.wikipedia.org/wiki/Calentamiento_global",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-ciclo-del-carbono",
+     "type": "idea",
+     "title": "Ciclo del carbono",
+     "definition": "Paso del carbono entre la atmósfera, los seres vivos, el mar y las rocas.",
+     "explanation": "Quemar combustibles fósiles devuelve al aire en décadas carbono guardado durante millones de años.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un árbol guarda carbono al crecer y lo devuelve al quemarse."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ciclo del carbono».",
+       "a": "Paso del carbono entre la atmósfera, los seres vivos, el mar y las rocas."
+      },
+      {
+       "q": "¿Qué cambia al quemar combustibles fósiles?",
+       "a": "Que vuelve al aire carbono que llevaba millones de años enterrado."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ciclo del carbono",
+       "url": "https://es.wikipedia.org/wiki/Ciclo_del_carbono",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-ecosistema",
+     "type": "idea",
+     "title": "Ecosistema",
+     "definition": "Conjunto de seres vivos y el entorno físico con el que se relacionan.",
+     "explanation": "Puede ser tan grande como un bosque o tan pequeño como una charca.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En una charca conviven algas, insectos, ranas, agua y luz."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ecosistema».",
+       "a": "Conjunto de seres vivos y el entorno físico con el que se relacionan."
+      },
+      {
+       "q": "¿Solo incluye seres vivos?",
+       "a": "No, también el agua, el suelo, la luz y el resto del entorno."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ecosistema",
+       "url": "https://es.wikipedia.org/wiki/Ecosistema",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-cadena-trofica",
+     "type": "idea",
+     "title": "Cadena trófica",
+     "definition": "Paso de energía y alimento de unos seres vivos a otros.",
+     "explanation": "En cada paso se pierde mucha energía. Por eso hay menos depredadores que presas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Hierba, conejo, zorro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Cadena trófica».",
+       "a": "Paso de energía y alimento de unos seres vivos a otros."
+      },
+      {
+       "q": "¿Por qué hay pocos grandes depredadores?",
+       "a": "Porque en cada nivel se pierde energía y llega poca al final."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Cadena trófica",
+       "url": "https://es.wikipedia.org/wiki/Cadena_trófica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-biodiversidad",
+     "type": "idea",
+     "title": "Biodiversidad",
+     "definition": "Variedad de la vida: de genes, de especies y de ecosistemas.",
+     "explanation": "Hace más resistentes a los ecosistemas. Disminuye sobre todo por la pérdida de hábitats.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un bosque mixto suele aguantar mejor una plaga que uno de un solo árbol."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Biodiversidad».",
+       "a": "Variedad de la vida: de genes, de especies y de ecosistemas."
+      },
+      {
+       "q": "¿Se refiere solo a especies?",
+       "a": "No, también a genes y ecosistemas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Biodiversidad",
+       "url": "https://es.wikipedia.org/wiki/Biodiversidad",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-especie-invasora",
+     "type": "idea",
+     "title": "Especie invasora",
+     "definition": "Especie que llega de fuera, se extiende y causa daños.",
+     "explanation": "No toda especie exótica es invasora. A menudo faltan allí sus depredadores.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El mejillón cebra en el Ebro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Especie invasora».",
+       "a": "Especie que llega de fuera, se extiende y causa daños."
+      },
+      {
+       "q": "¿Es invasora toda especie de fuera?",
+       "a": "No, solo la que se extiende y causa daños."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Especie invasora",
+       "url": "https://es.wikipedia.org/wiki/Especie_invasora",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-11",
+   "order": 11,
+   "title": "El universo",
+   "era": "Universo",
+   "description": "De los planetas a lo que no vemos.",
+   "affinity": [
+    "space"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "11 · El universo"
+   ],
+   "cards": [
+    {
+     "uid": "sc-sistema-solar",
+     "type": "idea",
+     "title": "Sistema solar",
+     "definition": "El Sol y todo lo que gira a su alrededor.",
+     "explanation": "Tiene ocho planetas. Se formó hace unos 4.600 millones de años.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Plutón se considera planeta enano desde 2006."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Sistema solar».",
+       "a": "El Sol y todo lo que gira a su alrededor."
+      },
+      {
+       "q": "¿Cuántos planetas tiene?",
+       "a": "Ocho."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Sistema solar",
+       "url": "https://es.wikipedia.org/wiki/Sistema_solar",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-estrella",
+     "type": "idea",
+     "title": "Estrella",
+     "definition": "Esfera de gas muy caliente que brilla por la fusión nuclear de su interior.",
+     "explanation": "Une hidrógeno para formar helio y libera energía. Su masa decide cuánto vive y cómo acaba.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El Sol es una estrella de tamaño medio."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Estrella».",
+       "a": "Esfera de gas muy caliente que brilla por la fusión nuclear de su interior."
+      },
+      {
+       "q": "¿De dónde sale la energía de una estrella?",
+       "a": "De la fusión nuclear."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Estrella",
+       "url": "https://es.wikipedia.org/wiki/Estrella",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-galaxia",
+     "type": "idea",
+     "title": "Galaxia",
+     "definition": "Conjunto enorme de estrellas, gas, polvo y materia oscura unido por la gravedad.",
+     "explanation": "La nuestra es la Vía Láctea y la gran galaxia más cercana, Andrómeda.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La franja blanca del cielo oscuro es la Vía Láctea vista desde dentro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Galaxia».",
+       "a": "Conjunto enorme de estrellas, gas, polvo y materia oscura unido por la gravedad."
+      },
+      {
+       "q": "¿Qué mantiene unida una galaxia?",
+       "a": "La gravedad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Galaxia",
+       "url": "https://es.wikipedia.org/wiki/Galaxia",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-agujero-negro",
+     "type": "idea",
+     "title": "Agujero negro",
+     "definition": "Región con una gravedad tan fuerte que ni la luz puede salir.",
+     "explanation": "Su límite se llama horizonte de sucesos. No aspira todo: de lejos atrae como cualquier otra masa.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La primera imagen de uno se publicó en 2019."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Agujero negro».",
+       "a": "Región con una gravedad tan fuerte que ni la luz puede salir."
+      },
+      {
+       "q": "¿Cómo se llama su límite?",
+       "a": "Horizonte de sucesos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Agujero negro",
+       "url": "https://es.wikipedia.org/wiki/Agujero_negro",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-big-bang",
+     "type": "idea",
+     "title": "Big Bang",
+     "definition": "Modelo según el cual el universo se expande desde un estado muy denso y caliente.",
+     "explanation": "Ocurrió hace unos 13.800 millones de años. No fue una explosión en un lugar: se expandió el propio espacio.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La radiación de fondo de microondas es una de sus pruebas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Big Bang».",
+       "a": "Modelo según el cual el universo se expande desde un estado muy denso y caliente."
+      },
+      {
+       "q": "¿Fue una explosión en un punto del espacio?",
+       "a": "No, fue la expansión del propio espacio."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Big Bang",
+       "url": "https://es.wikipedia.org/wiki/Big_Bang",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-ano-luz",
+     "type": "idea",
+     "title": "Año luz",
+     "definition": "Distancia que recorre la luz en un año, unos 9,46 billones de kilómetros.",
+     "explanation": "Mide distancia, no tiempo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Próxima Centauri está a unos 4,2 años luz."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Año luz».",
+       "a": "Distancia que recorre la luz en un año, unos 9,46 billones de kilómetros."
+      },
+      {
+       "q": "¿Mide tiempo o distancia?",
+       "a": "Distancia."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Año luz",
+       "url": "https://es.wikipedia.org/wiki/Año_luz",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-supernova",
+     "type": "idea",
+     "title": "Supernova",
+     "definition": "Explosión de una estrella, tan brillante que puede superar a una galaxia entera.",
+     "explanation": "Reparte por el espacio muchos de los elementos que forman planetas y seres vivos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La de 1054 dejó la nebulosa del Cangrejo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Supernova».",
+       "a": "Explosión de una estrella, tan brillante que puede superar a una galaxia entera."
+      },
+      {
+       "q": "¿Qué papel tiene en la química del universo?",
+       "a": "Reparte elementos que luego forman planetas y seres vivos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Supernova",
+       "url": "https://es.wikipedia.org/wiki/Supernova",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-materia-oscura",
+     "type": "idea",
+     "title": "Materia oscura",
+     "definition": "Materia que no emite luz y se detecta por su gravedad.",
+     "explanation": "Es más abundante que la materia normal. Todavía no se sabe de qué está hecha.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las galaxias giran más deprisa de lo que explica la materia visible."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Materia oscura».",
+       "a": "Materia que no emite luz y se detecta por su gravedad."
+      },
+      {
+       "q": "¿Cómo se sabe que está ahí?",
+       "a": "Por sus efectos gravitatorios."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Materia oscura",
+       "url": "https://es.wikipedia.org/wiki/Materia_oscura",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "sc-12",
+   "order": 12,
+   "title": "Ideas que cambiaron la física",
+   "era": "Universo",
+   "description": "Relatividad, cuántica y núcleo.",
+   "affinity": [
+    "physics"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Ciencia",
+    "12 · Ideas que cambiaron la física"
+   ],
+   "cards": [
+    {
+     "uid": "sc-relatividad-especial",
+     "type": "idea",
+     "title": "Relatividad especial",
+     "definition": "Teoría de Einstein, de 1905, según la cual el tiempo y el espacio dependen del movimiento.",
+     "explanation": "Parte de que la velocidad de la luz es igual para todos. De ella sale E = mc².",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un reloj en movimiento va más despacio visto desde fuera."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Relatividad especial».",
+       "a": "Teoría de Einstein, de 1905, según la cual el tiempo y el espacio dependen del movimiento."
+      },
+      {
+       "q": "¿Qué velocidad es igual para todos los observadores?",
+       "a": "La de la luz en el vacío."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Teoría de la relatividad especial",
+       "url": "https://es.wikipedia.org/wiki/Teoría_de_la_relatividad_especial",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-relatividad-general",
+     "type": "idea",
+     "title": "Relatividad general",
+     "definition": "Teoría de Einstein que explica la gravedad como curvatura del espacio-tiempo.",
+     "explanation": "La publicó en 1915. Predijo que la luz se desvía cerca de una masa, algo que se midió en el eclipse de 1919.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El GPS necesita correcciones de la relatividad para no fallar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Relatividad general».",
+       "a": "Teoría de Einstein que explica la gravedad como curvatura del espacio-tiempo."
+      },
+      {
+       "q": "¿Cómo explica la gravedad?",
+       "a": "Como una curvatura del espacio-tiempo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Relatividad general",
+       "url": "https://es.wikipedia.org/wiki/Relatividad_general",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-mecanica-cuantica",
+     "type": "idea",
+     "title": "Mecánica cuántica",
+     "definition": "Teoría que describe la materia y la luz a escala de átomos y partículas.",
+     "explanation": "Da probabilidades, no certezas, y la energía va en paquetes. Sin ella no habría láseres ni chips.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los transistores de un móvil funcionan gracias a ella."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Mecánica cuántica».",
+       "a": "Teoría que describe la materia y la luz a escala de átomos y partículas."
+      },
+      {
+       "q": "¿Qué tipo de predicciones hace?",
+       "a": "Probabilidades."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Mecánica cuántica",
+       "url": "https://es.wikipedia.org/wiki/Mecánica_cuántica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-principio-de-incertidumbre",
+     "type": "idea",
+     "title": "Principio de incertidumbre",
+     "definition": "No se pueden conocer a la vez con total precisión la posición y la velocidad de una partícula.",
+     "explanation": "No es un fallo de los aparatos: es propio de la naturaleza. Lo enunció Werner Heisenberg en 1927.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Cuanto mejor se fija dónde está un electrón, menos se sabe a qué velocidad va."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Principio de incertidumbre».",
+       "a": "No se pueden conocer a la vez con total precisión la posición y la velocidad de una partícula."
+      },
+      {
+       "q": "¿Se arreglaría con mejores aparatos?",
+       "a": "No, es un límite de la propia naturaleza."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Relación de indeterminación de Heisenberg",
+       "url": "https://es.wikipedia.org/wiki/Relación_de_indeterminación_de_Heisenberg",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-dualidad-onda-particula",
+     "type": "idea",
+     "title": "Dualidad onda-partícula",
+     "definition": "La luz y la materia se comportan como ondas o como partículas según el experimento.",
+     "explanation": "De Broglie propuso en 1924 que también la materia tiene una onda asociada.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En la doble rendija, los electrones forman un patrón de interferencia."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Dualidad onda-partícula».",
+       "a": "La luz y la materia se comportan como ondas o como partículas según el experimento."
+      },
+      {
+       "q": "¿Solo la luz tiene esta dualidad?",
+       "a": "No, también la materia, como los electrones."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Dualidad onda corpúsculo",
+       "url": "https://es.wikipedia.org/wiki/Dualidad_onda_corpúsculo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-radiactividad",
+     "type": "idea",
+     "title": "Radiactividad",
+     "definition": "Emisión de radiación por núcleos inestables que se transforman en otros.",
+     "explanation": "La descubrió Henri Becquerel en 1896 y la investigaron Marie y Pierre Curie. Se usa en medicina y para fechar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Marie Curie descubrió con su marido el polonio y el radio."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Radiactividad».",
+       "a": "Emisión de radiación por núcleos inestables que se transforman en otros."
+      },
+      {
+       "q": "¿Quién la descubrió?",
+       "a": "Henri Becquerel."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Radiactividad",
+       "url": "https://es.wikipedia.org/wiki/Radiactividad",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-fision-nuclear",
+     "type": "idea",
+     "title": "Fisión nuclear",
+     "definition": "División de un núcleo pesado en otros más ligeros, con gran liberación de energía.",
+     "explanation": "Es lo que usan las centrales nucleares. La fusión hace lo contrario: une núcleos ligeros.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El uranio 235 se divide al absorber un neutrón."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Fisión nuclear».",
+       "a": "División de un núcleo pesado en otros más ligeros, con gran liberación de energía."
+      },
+      {
+       "q": "¿En qué se diferencia de la fusión?",
+       "a": "La fisión divide núcleos; la fusión los une."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Fisión nuclear",
+       "url": "https://es.wikipedia.org/wiki/Fisión_nuclear",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "sc-boson-de-higgs",
+     "type": "idea",
+     "title": "Bosón de Higgs",
+     "definition": "Partícula asociada al campo que da masa a otras partículas elementales.",
+     "explanation": "Se propuso en 1964 y el CERN anunció su descubrimiento en 2012.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Se encontró en el Gran Colisionador de Hadrones."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Bosón de Higgs».",
+       "a": "Partícula asociada al campo que da masa a otras partículas elementales."
+      },
+      {
+       "q": "¿Cuándo se anunció su descubrimiento?",
+       "a": "En 2012."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Bosón de Higgs",
+       "url": "https://es.wikipedia.org/wiki/Bosón_de_Higgs",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "ciencia",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  }
+ ]
+}

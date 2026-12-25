@@ -7,6 +7,22 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/nikonvscanon/412416958"
   },
+  "ajoblanco-grapes": {
+    "file": "ajoblanco-grapes.jpg",
+    "title": "Ajo blanco (7310199262)",
+    "author": "cyclonebill from Copenhagen, Denmark",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ajo_blanco_%287310199262%29.jpg"
+  },
+  "aloo-gobi": {
+    "file": "aloo-gobi.jpg",
+    "title": "Aaloo Gobi (Cauliflower with potato) (887168235)",
+    "author": "rovingI",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aaloo_Gobi_%28Cauliflower_with_potato%29_%28887168235%29.jpg"
+  },
   "apple-celery-walnut-chicken-salad": {
     "file": "apple-celery-walnut-chicken-salad.jpg",
     "title": "Lobster salad with celery root, mustard, apples, potatoes",
@@ -38,6 +54,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/stone-soup/4089329626"
+  },
+  "artichokes-ham": {
+    "file": "artichokes-ham.jpg",
+    "title": "Alcachofas cocinadas",
+    "author": "Juan Emilio Prades Bel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Alcachofas_cocinadas.jpg"
   },
   "asian-chicken-crunch-salad": {
     "file": "asian-chicken-crunch-salad.jpg",
@@ -71,6 +95,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/68147320@N02/14223612889"
   },
+  "baba-ganoush-pita": {
+    "file": "baba-ganoush-pita.jpg",
+    "title": "Baba ganoush and pita",
+    "author": "takaokun",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Baba_ganoush_and_pita.jpg"
+  },
   "baked-apple-oats": {
     "file": "baked-apple-oats.jpg",
     "title": "Apple crisp",
@@ -86,6 +118,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/twohungrydudes/4529630269"
+  },
+  "baked-falafel": {
+    "file": "baked-falafel.jpg",
+    "title": "Falafel beim Isarinselfest München 2",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Falafel_beim_Isarinselfest_M%C3%BCnchen_2.jpg"
   },
   "baked-oats-carrot-walnut": {
     "file": "baked-oats-carrot-walnut.jpg",
@@ -142,6 +182,14 @@
     "license": "CC BY-SA 2.5",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bowl_of_chili.jpg"
+  },
+  "beef-goulash": {
+    "file": "beef-goulash.jpg",
+    "title": "Goulash hungarian",
+    "author": "RitaE",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Goulash_hungarian.jpg"
   },
   "beef-green-beans-mustard": {
     "file": "beef-green-beans-mustard.jpg",
@@ -215,6 +263,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/tiktik/424279659"
   },
+  "bibimbap": {
+    "file": "bibimbap.jpg",
+    "title": "Korean.food-Bibimbap-02",
+    "author": "abex (a flickr user)",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korean.food-Bibimbap-02.jpg"
+  },
   "black-bean-burger": {
     "file": "black-bean-burger.jpg",
     "title": "Seitan-Black Bean Corn Burgers",
@@ -246,6 +302,22 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vegetables_and_Black_Bean_Tacos_(7212559656).jpg"
+  },
+  "borscht": {
+    "file": "borscht.jpg",
+    "title": "Borscht with bread",
+    "author": "Juerg Vollmer from Zürich, Schweiz",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Borscht_with_bread.jpg"
+  },
+  "bread-tomato-ham": {
+    "file": "bread-tomato-ham.jpg",
+    "title": "Jamon Iberico on Passeig de Gracia Barcelona",
+    "author": "Evan from paris, france",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jamon_Iberico_on_Passeig_de_Gracia_Barcelona.jpg"
   },
   "breakfast-burrito": {
     "file": "breakfast-burrito.jpg",
@@ -311,6 +383,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/saragoldsmith/2447987034"
   },
+  "broken-eggs-ham": {
+    "file": "broken-eggs-ham.jpg",
+    "title": "Huevos rotos con jamón",
+    "author": "jlastras",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Huevos_rotos_con_jam%C3%B3n.jpg"
+  },
   "buffalo-chicken-salad": {
     "file": "buffalo-chicken-salad.jpg",
     "title": "141113 Oakland House -Buffalo Chicken Salad 1111",
@@ -318,6 +398,30 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/pmailletblogs/15598943448"
+  },
+  "bulgur-tabbouleh": {
+    "file": "bulgur-tabbouleh.jpg",
+    "title": "Flickr - cyclonebill - Tabbouleh",
+    "author": "cyclonebill",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Tabbouleh.jpg"
+  },
+  "canarian-potatoes-mojo": {
+    "file": "canarian-potatoes-mojo.jpg",
+    "title": "Visita a Haría (09-2021) 06",
+    "author": "MiguelAlanCS",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Visita_a_Har%C3%ADa_%2809-2021%29_06.jpg"
+  },
+  "caponata": {
+    "file": "caponata.jpg",
+    "title": "Caponata",
+    "author": "El Mono Español",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caponata.jpg"
   },
   "caprese-farro-salad": {
     "file": "caprese-farro-salad.jpg",
@@ -334,6 +438,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/jcohen97/6738184447"
+  },
+  "castilian-garlic-soup": {
+    "file": "castilian-garlic-soup.jpg",
+    "title": "Sopa de Ajo 2",
+    "author": "Joy",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sopa_de_Ajo_2.jpg"
   },
   "cauliflower-cream": {
     "file": "cauliflower-cream.jpg",
@@ -367,6 +479,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/beckayork/4229331850"
   },
+  "chana-masala": {
+    "file": "chana-masala.jpg",
+    "title": "Chana masala (5727362126)",
+    "author": "Johan Bichel Lindegaard from Copenhagen, Denmark",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chana_masala_%285727362126%29.jpg"
+  },
   "chia-pudding-mango": {
     "file": "chia-pudding-mango.jpg",
     "title": "Mango Shaved Ice-Dessert First 糖水先",
@@ -374,6 +494,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/phuongkim1981/12654277103"
+  },
+  "chicken-ajiaco": {
+    "file": "chicken-ajiaco.jpg",
+    "title": "Ajiaco",
+    "author": "Mauricio Giraldo from Bogotá, Colombia",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ajiaco.jpg"
   },
   "chicken-asparagus-stir": {
     "file": "chicken-asparagus-stir.jpg",
@@ -391,6 +519,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/twohungrydudes/5573152776"
   },
+  "chicken-biryani": {
+    "file": "chicken-biryani.jpg",
+    "title": "Chicken biryani 02-06-2015 (India)",
+    "author": "Shivani shipra",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_biryani_02-06-2015_%28India%29.jpg"
+  },
   "chicken-broccoli-tray": {
     "file": "chicken-broccoli-tray.jpg",
     "title": "Chicken, Broccoli and Pepper stirfry.",
@@ -407,6 +543,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mi_Pueblito_El_Centro_-_December_2022_-_Sarah_Stierch_05.jpg"
   },
+  "chicken-cacciatore": {
+    "file": "chicken-cacciatore.jpg",
+    "title": "Chicken cacciatore",
+    "author": "Chris Bennett",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_cacciatore.jpg"
+  },
   "chicken-cauliflower-curry": {
     "file": "chicken-cauliflower-curry.jpg",
     "title": "Coconut Chicken Curry",
@@ -414,6 +558,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/mirven/5346910732"
+  },
+  "chicken-chilindron": {
+    "file": "chicken-chilindron.jpg",
+    "title": "Pollo al chilindrón-01",
+    "author": "Josue Mendivil",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pollo_al_chilindr%C3%B3n-01.jpg"
   },
   "chicken-corn-soup": {
     "file": "chicken-corn-soup.jpg",
@@ -423,6 +575,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/shoshanah/7565284920"
   },
+  "chicken-enchiladas": {
+    "file": "chicken-enchiladas.jpg",
+    "title": "Chicken Enchiladas (6737769295)",
+    "author": "Jen Arrr",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_Enchiladas_%286737769295%29.jpg"
+  },
   "chicken-fajitas-plate": {
     "file": "chicken-fajitas-plate.jpg",
     "title": "Chicken fajitas - La Hacienda - Sarah Stierch",
@@ -430,6 +590,22 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_fajitas_-_La_Hacienda_-_Sarah_Stierch.jpg"
+  },
+  "chicken-larb": {
+    "file": "chicken-larb.jpg",
+    "title": "Day 224- Chicken Larb (7947748382)",
+    "author": "Sodanie Chea from Norwalk, Ca, United States",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Day_224-_Chicken_Larb_%287947748382%29.jpg"
+  },
+  "chicken-mafe": {
+    "file": "chicken-mafe.jpg",
+    "title": "African Chicken Peanut Stew (37673757141)",
+    "author": "A Healthier Michigan from Detroit, United States",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:African_Chicken_Peanut_Stew_%2837673757141%29.jpg"
   },
   "chicken-mango-tacos": {
     "file": "chicken-mango-tacos.jpg",
@@ -471,6 +647,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/preppybyday/4390431639"
   },
+  "chicken-paella": {
+    "file": "chicken-paella.jpg",
+    "title": "A Valencian paella with red bell peppers",
+    "author": "Moby-Dick4000",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Valencian_paella_with_red_bell_peppers.jpg"
+  },
   "chicken-pasta-salad": {
     "file": "chicken-pasta-salad.jpg",
     "title": "Pasta Salad",
@@ -503,6 +687,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/rooey/7352855628"
   },
+  "chicken-piccata": {
+    "file": "chicken-piccata.jpg",
+    "title": "Chicken piccata",
+    "author": "Parkerman & Christie from San Diego, USA",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_piccata.jpg"
+  },
   "chicken-plate-veg": {
     "file": "chicken-plate-veg.jpg",
     "title": "Mmm... mojo roast chicken",
@@ -510,6 +702,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/jeffreyww/19174480539"
+  },
+  "chicken-pozole": {
+    "file": "chicken-pozole.jpg",
+    "title": "Pozole",
+    "author": "Meutia Chaerani / Indradi Soemardjan http://www.indrani.net",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pozole.jpg"
   },
   "chicken-quesadilla": {
     "file": "chicken-quesadilla.jpg",
@@ -519,6 +719,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/elsiehui/9575204432"
   },
+  "chicken-ramen": {
+    "file": "chicken-ramen.jpg",
+    "title": "Ramen, sopa de fideus",
+    "author": "Mariaaa05",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ramen,_sopa_de_fideus.jpg"
+  },
   "chicken-shawarma-bowl": {
     "file": "chicken-shawarma-bowl.jpg",
     "title": "Nasi ayam, Emado's Shawarma Embong Malang, Surabaya, 2025 (01)",
@@ -526,6 +734,14 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nasi_ayam,_Emado%27s_Shawarma_Embong_Malang,_Surabaya,_2025_(01).jpg"
+  },
+  "chicken-souvlaki": {
+    "file": "chicken-souvlaki.jpg",
+    "title": "Greek chicken souvlaki merida",
+    "author": "Leeturtle",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Greek_chicken_souvlaki_merida.jpg"
   },
   "chicken-spinach-chickpea": {
     "file": "chicken-spinach-chickpea.jpg",
@@ -558,6 +774,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/jeffreyww/14572930969"
+  },
+  "chicken-yakisoba": {
+    "file": "chicken-yakisoba.jpg",
+    "title": "Kuroishi Yakisoba01",
+    "author": "221.20 (talk)",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kuroishi_Yakisoba01.JPG"
   },
   "chicken-yogurt-cucumber": {
     "file": "chicken-yogurt-cucumber.jpg",
@@ -631,6 +855,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/rossination/5803164162"
   },
+  "chilaquiles-egg": {
+    "file": "chilaquiles-egg.jpg",
+    "title": "Chilaquiles Rojos",
+    "author": "Carlos t",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chilaquiles_Rojos.JPG"
+  },
   "chorizo-chickpea-bowl": {
     "file": "chorizo-chickpea-bowl.jpg",
     "title": "Plato de guiso de garbanzos con chorizo (gourmet)",
@@ -638,6 +870,38 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Plato_de_guiso_de_garbanzos_con_chorizo_%28gourmet%29.jpg"
+  },
+  "clam-chowder": {
+    "file": "clam-chowder.jpg",
+    "title": "Clam chowder",
+    "author": "Jon Sullivan",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Clam_chowder.jpg"
+  },
+  "clams-marinera": {
+    "file": "clams-marinera.jpg",
+    "title": "Almejas a la marinera-2009",
+    "author": "Tamorlan",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Almejas_a_la_marinera-2009.jpg"
+  },
+  "classic-caprese-salad": {
+    "file": "classic-caprese-salad.jpg",
+    "title": "Caprese-1",
+    "author": "Rainer Zenz",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caprese-1.jpg"
+  },
+  "classic-greek-salad": {
+    "file": "classic-greek-salad.jpg",
+    "title": "Flickr - cyclonebill - Græsk salat",
+    "author": "cyclonebill",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Gr%C3%A6sk_salat.jpg"
   },
   "cn-beef-daikon": {
     "file": "cn-beef-daikon.jpg",
@@ -959,6 +1223,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/tedkerwin/4825218228"
   },
+  "cocido-madrileno-light": {
+    "file": "cocido-madrileno-light.jpg",
+    "title": "CocidoMadrileño",
+    "author": "Tnarik",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:CocidoMadrile%C3%B1o.jpg"
+  },
   "cod-leek-potato": {
     "file": "cod-leek-potato.jpg",
     "title": "Cod Baked in Foil with Leeks and Carrots",
@@ -974,6 +1246,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/leeks/5126785547"
+  },
+  "cod-vizcaina": {
+    "file": "cod-vizcaina.jpg",
+    "title": "Bacalao a la vizcaína. Chef Koketo",
+    "author": "Jorgehdezalonso",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bacalao_a_la_vizca%C3%ADna._Chef_Koketo.jpg"
   },
   "cottage-pancakes": {
     "file": "cottage-pancakes.jpg",
@@ -1167,6 +1447,46 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/gloriamunty/9715982183"
   },
+  "empedrat-beans": {
+    "file": "empedrat-beans.jpg",
+    "title": "Colourful bean salad",
+    "author": "Paul Goyette",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Colourful_bean_salad.jpg"
+  },
+  "ensaladilla-rusa": {
+    "file": "ensaladilla-rusa.jpg",
+    "title": "2023 Sałatka jarzynowa (1)",
+    "author": "Jacek Halicki",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Sa%C5%82atka_jarzynowa_%281%29.jpg"
+  },
+  "escalivada": {
+    "file": "escalivada.jpg",
+    "title": "Escalivada, verduras asadas",
+    "author": "Juan Emilio Prades Bel",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Escalivada,_verduras_asadas.jpg"
+  },
+  "esqueixada-cod": {
+    "file": "esqueixada-cod.jpg",
+    "title": "Esqueixada de bacalla",
+    "author": "Azulino",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Esqueixada_de_bacalla.jpg"
+  },
+  "fabada-style-beans": {
+    "file": "fabada-style-beans.jpg",
+    "title": "Fabada con compangu",
+    "author": "Amasuela, Luis Lafuente Agudín",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fabada_con_compangu.jpg"
+  },
   "falafel-hummus-wrap": {
     "file": "falafel-hummus-wrap.jpg",
     "title": "A delicious falafel wrap in Vancouver, BC",
@@ -1183,6 +1503,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Hummus_with_spiced_chickpeas.jpg"
   },
+  "fattoush": {
+    "file": "fattoush.jpg",
+    "title": "Fattoush 1",
+    "author": "Miansari66",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fattoush_1.JPG"
+  },
   "fennel-orange-salad": {
     "file": "fennel-orange-salad.jpg",
     "title": "Salmon with oranges and fennel",
@@ -1190,6 +1518,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/poppacket/4577528809"
+  },
+  "fideua": {
+    "file": "fideua.jpg",
+    "title": "Fideua - xurde",
+    "author": "Jorge Díaz from Madrid, Spain",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fideua_-_xurde.jpg"
   },
   "fig-ham-arugula-salad": {
     "file": "fig-ham-arugula-salad.jpg",
@@ -1199,6 +1535,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/anniemole/2734976600"
   },
+  "fish-moqueca": {
+    "file": "fish-moqueca.jpg",
+    "title": "MarceloMoryan MoquecaCapixaba ES (40992184551)",
+    "author": "MTur Destinos",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:MarceloMoryan_MoquecaCapixaba_ES_%2840992184551%29.jpg"
+  },
   "fish-tacos": {
     "file": "fish-tacos.jpg",
     "title": "Fish Tacos, Zocalos #mexican #food",
@@ -1207,6 +1551,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/raybouk/15737968131"
   },
+  "fish-tacos-cabbage": {
+    "file": "fish-tacos-cabbage.jpg",
+    "title": "Fish taco-1",
+    "author": "Leo Chiou",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fish_taco-1.jpg"
+  },
   "french-toast-pear": {
     "file": "french-toast-pear.jpg",
     "title": "French Toast",
@@ -1214,6 +1566,62 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/ralphandjenny/7712232718"
+  },
+  "ful-medames": {
+    "file": "ful-medames.jpg",
+    "title": "Foul Medamas",
+    "author": "avlxyz",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Foul_Medamas.jpg"
+  },
+  "gado-gado": {
+    "file": "gado-gado.jpg",
+    "title": "Gado gado",
+    "author": "Sakurai Midori",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gado_gado.jpg"
+  },
+  "galician-broth": {
+    "file": "galician-broth.jpg",
+    "title": "Caldo galego, Galiza",
+    "author": "Juan",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caldo_galego,_Galiza.jpg"
+  },
+  "gallo-pinto": {
+    "file": "gallo-pinto.jpg",
+    "title": "Gallo Pinto",
+    "author": "Gmasmcal",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gallo_Pinto.jpg"
+  },
+  "garlic-chicken": {
+    "file": "garlic-chicken.jpg",
+    "title": "Pollo al ajillo",
+    "author": "Juan Emilio Prades Bel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pollo_al_ajillo.jpg"
+  },
+  "garlic-mushrooms": {
+    "file": "garlic-mushrooms.jpg",
+    "title": "Champiñones al ajillo (Madrid)",
+    "author": "Tamorlan",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Champi%C3%B1ones_al_ajillo_%28Madrid%29.jpg"
+  },
+  "garlic-prawns": {
+    "file": "garlic-prawns.jpg",
+    "title": "Gambas al ajillo",
+    "author": "Javier Lastras from España/Spain",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gambas_al_ajillo.jpg"
   },
   "gazpacho": {
     "file": "gazpacho.jpg",
@@ -1279,6 +1687,22 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cobb_salad_from_Silver_Diner.jpg"
   },
+  "gyudon": {
+    "file": "gyudon.jpg",
+    "title": "Gyuu-don 001",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gyuu-don_001.jpg"
+  },
+  "hainanese-chicken-rice": {
+    "file": "hainanese-chicken-rice.jpg",
+    "title": "Hainanese chicken rice",
+    "author": "Misaochan",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice.jpg"
+  },
   "hake-pea-green-sauce": {
     "file": "hake-pea-green-sauce.jpg",
     "title": "pea puree with fish",
@@ -1287,6 +1711,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/stone-soup/15544125581"
   },
+  "harira": {
+    "file": "harira.jpg",
+    "title": "Harira.",
+    "author": "Miansari66",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Harira..JPG"
+  },
   "harvest-chicken-bowl": {
     "file": "harvest-chicken-bowl.jpg",
     "title": "Roast butternut squash, rocket and sugared pecans salad",
@@ -1294,6 +1726,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/beckmann/3256890386"
+  },
+  "huevos-rancheros": {
+    "file": "huevos-rancheros.jpg",
+    "title": "Huevos rancheros",
+    "author": "1000b",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Huevos_rancheros.jpg"
   },
   "hummus-beef-bowl": {
     "file": "hummus-beef-bowl.jpg",
@@ -1310,6 +1750,30 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/apium/4673065525"
+  },
+  "jambalaya": {
+    "file": "jambalaya.jpg",
+    "title": "Chicken jambalaya - 2010",
+    "author": "Craig Murphy",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_jambalaya_-_2010.jpg"
+  },
+  "japchae": {
+    "file": "japchae.jpg",
+    "title": "Korean.food-Chapchae-01",
+    "author": "ayustety (a flickr user)",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korean.food-Chapchae-01.jpg"
+  },
+  "jollof-rice": {
+    "file": "jollof-rice.jpg",
+    "title": "A Nigeria Jollof Rice with chicken",
+    "author": "Ei'eke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Nigeria_Jollof_Rice_with_chicken.jpg"
   },
   "kale-caesar-chicken": {
     "file": "kale-caesar-chicken.jpg",
@@ -1335,6 +1799,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/ralphandjenny/6766518197"
   },
+  "khichdi": {
+    "file": "khichdi.jpg",
+    "title": "Masala Khichadi",
+    "author": "Dkgohil",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Masala_Khichadi.jpg"
+  },
   "kidney-bean-corn-cheese-salad": {
     "file": "kidney-bean-corn-cheese-salad.jpg",
     "title": "Southwestern Corn & (Pinto) Bean Salad",
@@ -1342,6 +1814,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/rooey/7860340522"
+  },
+  "kimchi-tofu-stew": {
+    "file": "kimchi-tofu-stew.jpg",
+    "title": "Korean.cuisine-Kimchi jjigae-01",
+    "author": "by avlxyz",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korean.cuisine-Kimchi_jjigae-01.jpg"
   },
   "lamb-carrot-couscous": {
     "file": "lamb-carrot-couscous.jpg",
@@ -1447,6 +1927,62 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/kurmanphotos/11741023674"
   },
+  "lentils-with-chorizo": {
+    "file": "lentils-with-chorizo.jpg",
+    "title": "Catalan lentil soup",
+    "author": "Xufanc",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Catalan_lentil_soup.JPG"
+  },
+  "light-butter-chicken": {
+    "file": "light-butter-chicken.jpg",
+    "title": "Chicken makhani",
+    "author": "stu_spivack",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chicken_makhani.jpg"
+  },
+  "light-carbonara": {
+    "file": "light-carbonara.jpg",
+    "title": "Classic-spaghetti-carbonara",
+    "author": "Ed Hawco",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Classic-spaghetti-carbonara.jpg"
+  },
+  "light-feijoada": {
+    "file": "light-feijoada.jpg",
+    "title": "Feijoada à brasileira 1",
+    "author": "Melsj",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Feijoada_%C3%A0_brasileira_1.jpg"
+  },
+  "light-moussaka": {
+    "file": "light-moussaka.jpg",
+    "title": "Mousakas",
+    "author": "Fotograf: Dieter Mueller (dino1948) Kamera: de:Nikon 885",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mousakas.jpg"
+  },
+  "light-shepherds-pie": {
+    "file": "light-shepherds-pie.jpg",
+    "title": "Shepherd's pie (22470901009)",
+    "author": "Abhinaba Basu from Redmond, United States",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shepherd%27s_pie_%2822470901009%29.jpg"
+  },
+  "lomo-saltado": {
+    "file": "lomo-saltado.jpg",
+    "title": "Lomo-saltado-perudelights",
+    "author": "WikiHes",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lomo-saltado-perudelights.jpg"
+  },
   "mackerel-potato-salad": {
     "file": "mackerel-potato-salad.jpg",
     "title": "lemon-cured sardines, rye toast, house butter, radishes",
@@ -1487,6 +2023,22 @@
     "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pholiota_microspora_miso_soup_001.jpg"
   },
+  "monkfish-suquet": {
+    "file": "monkfish-suquet.jpg",
+    "title": "Suquet de peix",
+    "author": "Hector Garcia from Barcelona, Catalonia, Spain",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Suquet_de_peix.jpg"
+  },
+  "moroccan-chicken-tagine": {
+    "file": "moroccan-chicken-tagine.jpg",
+    "title": "Moroccan meat tagine with red olives and preserved lemon in earthenware",
+    "author": "الحمازي",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moroccan_meat_tagine_with_red_olives_and_preserved_lemon_in_earthenware.jpg"
+  },
   "mozzarella-tuna-avocado-salad": {
     "file": "mozzarella-tuna-avocado-salad.jpg",
     "title": "Avocado and Tuna Salad",
@@ -1502,6 +2054,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/manoftaste-de/14631458790"
+  },
+  "mujaddara": {
+    "file": "mujaddara.jpg",
+    "title": "Mujaddara",
+    "author": "Bazel",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mujaddara.jpg"
   },
   "mushroom-barley-bowl": {
     "file": "mushroom-barley-bowl.jpg",
@@ -1551,6 +2111,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/peterhess/5827682604"
   },
+  "nasi-goreng": {
+    "file": "nasi-goreng.jpg",
+    "title": "Nasi goreng (336231863)",
+    "author": "pelican from Tokyo, Japan",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nasi_goreng_%28336231863%29.jpg"
+  },
   "nicoise-salad": {
     "file": "nicoise-salad.jpg",
     "title": "Salade nicoise",
@@ -1575,6 +2143,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/68147320@N02/8432421086"
   },
+  "octopus-galician": {
+    "file": "octopus-galician.jpg",
+    "title": "El Pulpo a la gallega, típica tapa española",
+    "author": "Juan Emilio Prades Bel",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:El_Pulpo_a_la_gallega,_t%C3%ADpica_tapa_espa%C3%B1ola.jpg"
+  },
   "octopus-potato-salad": {
     "file": "octopus-potato-salad.jpg",
     "title": "NeptuneOyster Octopus Salad",
@@ -1582,6 +2158,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/bokchoi-snowpea/4557509925"
+  },
+  "okonomiyaki": {
+    "file": "okonomiyaki.jpg",
+    "title": "Okonomiyaki 001",
+    "author": "ume-y",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Okonomiyaki_001.jpg"
   },
   "overnight-oats-apple": {
     "file": "overnight-oats-apple.jpg",
@@ -1606,6 +2190,22 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/lablasco/8272544100"
+  },
+  "oyakodon": {
+    "file": "oyakodon.jpg",
+    "title": "Oyakodon 003",
+    "author": "Ocdp",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oyakodon_003.jpg"
+  },
+  "palak-paneer-style": {
+    "file": "palak-paneer-style.jpg",
+    "title": "Palak Paneer (Cottage cheese in spinach gravy)",
+    "author": "DreamyFlutura11",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Palak_Paneer_%28Cottage_cheese_in_spinach_gravy%29.jpg"
   },
   "pancakes-apple-oat": {
     "file": "pancakes-apple-oat.jpg",
@@ -1647,6 +2247,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/stone-soup/15324846967"
   },
+  "panzanella": {
+    "file": "panzanella.jpg",
+    "title": "Italian Panzanella",
+    "author": "Heather Katsoulis",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Italian_Panzanella.jpg"
+  },
   "pasta-broccoli-anchovy": {
     "file": "pasta-broccoli-anchovy.jpg",
     "title": "pasta with broccoli & pinenuts",
@@ -1654,6 +2262,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/stone-soup/3541480263"
+  },
+  "pasta-e-fagioli": {
+    "file": "pasta-e-fagioli.jpg",
+    "title": "Pasta e fagioli (mezze maniche del soldato)",
+    "author": "Schellenberg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pasta_e_fagioli_%28mezze_maniche_del_soldato%29.jpg"
   },
   "pasta-mozzarella-basil-salad": {
     "file": "pasta-mozzarella-basil-salad.jpg",
@@ -1735,6 +2351,22 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/tuey/332375151"
   },
+  "piquillo-peppers-cod": {
+    "file": "piquillo-peppers-cod.jpg",
+    "title": "Pimientos del piquillo rellenos en cazuela",
+    "author": "Juan Mejuto",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pimientos_del_piquillo_rellenos_en_cazuela.jpg"
+  },
+  "pisto-with-egg": {
+    "file": "pisto-with-egg.jpg",
+    "title": "Pisto",
+    "author": "Boca Dorada",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pisto.jpg"
+  },
   "polenta-mushroom-bowl": {
     "file": "polenta-mushroom-bowl.jpg",
     "title": "Fra'Mani Polenta and Mushroom \"Ragout\"",
@@ -1815,6 +2447,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/kfoodaddict/7723596910"
   },
+  "porrusalda": {
+    "file": "porrusalda.jpg",
+    "title": "Porrusalda",
+    "author": "No machine-readable author provided. Ardo Beltz assumed (based on copyright claims).",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Porrusalda.jpg"
+  },
   "portobello-steak-plate": {
     "file": "portobello-steak-plate.jpg",
     "title": "Portobello with goats' cheese, bacon and thym",
@@ -1831,6 +2471,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/stone-soup/4772449901"
   },
+  "prawn-ceviche": {
+    "file": "prawn-ceviche.jpg",
+    "title": "Ceviche (cóctel de camarones) con cilantro, cebolla y tomate condimentado con limón y salsa picante Tabasco",
+    "author": "Horacio Cambeiro",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ceviche_%28c%C3%B3ctel_de_camarones%29_con_cilantro,_cebolla_y_tomate_condimentado_con_lim%C3%B3n_y_salsa_picante_Tabasco.jpg"
+  },
   "prawn-garlic-rice": {
     "file": "prawn-garlic-rice.jpg",
     "title": "chile garlic shrimp",
@@ -1839,6 +2487,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/scaredykat/2529028087"
   },
+  "prawn-laksa": {
+    "file": "prawn-laksa.jpg",
+    "title": "020170707 Laksa",
+    "author": "Silar",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:020170707_Laksa.jpg"
+  },
   "prawn-noodle-bowl": {
     "file": "prawn-noodle-bowl.jpg",
     "title": "King prawn udon noodles",
@@ -1846,6 +2502,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/bensutherland/6263671408"
+  },
+  "prawn-pad-thai": {
+    "file": "prawn-pad-thai.jpg",
+    "title": "Phat Thai kung Chang Khien street stall",
+    "author": "Takeaway",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phat_Thai_kung_Chang_Khien_street_stall.jpg"
   },
   "prawn-pineapple-tacos": {
     "file": "prawn-pineapple-tacos.jpg",
@@ -1895,6 +2559,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/insatiablemunchies/14719094669"
   },
+  "pumpkin-risotto": {
+    "file": "pumpkin-risotto.jpg",
+    "title": "Risotto Weihnachten 2020 13",
+    "author": "Burkhard Mücke",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Risotto_Weihnachten_2020_13.jpg"
+  },
   "quinoa-beet-feta-salad": {
     "file": "quinoa-beet-feta-salad.jpg",
     "title": "Beautiful beet salad",
@@ -1935,6 +2607,22 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/vaionnoth/7557579908"
   },
+  "rajma": {
+    "file": "rajma.jpg",
+    "title": "Rajmamasala",
+    "author": "Monali.mishra",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rajmamasala.jpg"
+  },
+  "ratatouille": {
+    "file": "ratatouille.jpg",
+    "title": "Ratatouille",
+    "author": "Marcus Guimarães",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ratatouille.jpg"
+  },
   "red-cabbage-apple-turkey-salad": {
     "file": "red-cabbage-apple-turkey-salad.jpg",
     "title": "red cabbage slaw",
@@ -1950,6 +2638,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/rooey/5255877895"
+  },
+  "ribollita": {
+    "file": "ribollita.jpg",
+    "title": "Ribollita toscana",
+    "author": "Ithunn",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ribollita_toscana.JPG"
   },
   "rice-cake-pb-banana": {
     "file": "rice-cake-pb-banana.jpg",
@@ -1982,6 +2678,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/naotakem/21364757922"
+  },
+  "riojan-potatoes": {
+    "file": "riojan-potatoes.jpg",
+    "title": "Patatas a la riojana",
+    "author": "Lorena Suárez",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Patatas_a_la_riojana.jpg"
   },
   "roasted-chickpeas-snack": {
     "file": "roasted-chickpeas-snack.jpg",
@@ -2151,6 +2855,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/stincodiporco/2184258956"
   },
+  "seafood-paella": {
+    "file": "seafood-paella.jpg",
+    "title": "01 Paella",
+    "author": "Sarah Williams",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:01_Paella.jpg"
+  },
   "seafood-soup": {
     "file": "seafood-soup.jpg",
     "title": "Seafood Soup Tierra Mar in Liberia",
@@ -2158,6 +2870,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/tommychheng/16092379368"
+  },
+  "seven-vegetable-couscous": {
+    "file": "seven-vegetable-couscous.jpg",
+    "title": "Moroccan cuscus, from Casablanca, September 2018",
+    "author": "Lmmima",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Moroccan_cuscus,_from_Casablanca,_September_2018.jpg"
   },
   "shakshuka": {
     "file": "shakshuka.jpg",
@@ -2679,6 +3399,22 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/notahipster/4506094453"
   },
+  "spaghetti-clams": {
+    "file": "spaghetti-clams.jpg",
+    "title": "Spaghetti alle vongole à Venise",
+    "author": "Alex Sirac",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Spaghetti_alle_vongole_%C3%A0_Venise.jpg"
+  },
+  "spaghetti-puttanesca": {
+    "file": "spaghetti-puttanesca.jpg",
+    "title": "Pasta Puttanesca",
+    "author": "Popo le Chien",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pasta_Puttanesca.jpg"
+  },
   "spaghetti-squash-turkey": {
     "file": "spaghetti-squash-turkey.jpg",
     "title": "Spaghetti squash",
@@ -2766,6 +3502,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/rossination/10121898424"
+  },
+  "tandoori-chicken": {
+    "file": "tandoori-chicken.jpg",
+    "title": "Authentic tandoori chicken",
+    "author": "Djdanish008",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Authentic_tandoori_chicken.JPG"
   },
   "tempeh-kale-salad": {
     "file": "tempeh-kale-salad.jpg",
@@ -2895,6 +3639,30 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/misbehave/6142483417"
   },
+  "tom-kha-gai": {
+    "file": "tom-kha-gai.jpg",
+    "title": "Tom kha gai2",
+    "author": "lydiajoy1",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tom_kha_gai2.jpg"
+  },
+  "tom-yum-prawn": {
+    "file": "tom-yum-prawn.jpg",
+    "title": "Tom yam kung maenam",
+    "author": "Takeaway",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tom_yam_kung_maenam.jpg"
+  },
+  "tomato-bruschetta": {
+    "file": "tomato-bruschetta.jpg",
+    "title": "Basic bruschetta",
+    "author": "B137",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Basic_bruschetta.jpg"
+  },
   "tomato-lentil-soup": {
     "file": "tomato-lentil-soup.jpg",
     "title": "lentil soup",
@@ -2911,6 +3679,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/artbystevejohnson/4797454450"
   },
+  "tortilla-soup": {
+    "file": "tortilla-soup.jpg",
+    "title": "Tortilla Soup",
+    "author": "Wikiwrimo",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tortilla_Soup.jpg"
+  },
   "trail-mix": {
     "file": "trail-mix.jpg",
     "title": "Posh trail mix",
@@ -2918,6 +3694,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/ruthanddave/2485963047"
+  },
+  "trinxat": {
+    "file": "trinxat.jpg",
+    "title": "Trinxat 1",
+    "author": "daniel.julia",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trinxat_1.jpg"
   },
   "trout-almond-plate": {
     "file": "trout-almond-plate.jpg",
@@ -2942,6 +3726,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/wordridden/1080528765"
+  },
+  "tuna-causa": {
+    "file": "tuna-causa.jpg",
+    "title": "Causa limeña",
+    "author": "No machine-readable author provided. Manuel González Olaechea assumed (based on copyright claims).",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Causa_lime%C3%B1a.JPG"
   },
   "tuna-poke-bowl": {
     "file": "tuna-poke-bowl.jpg",
@@ -3031,6 +3823,14 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/sketch22/3087579567"
   },
+  "turkey-picadillo": {
+    "file": "turkey-picadillo.jpg",
+    "title": "Picadillo and rice",
+    "author": "Cary Bass",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Picadillo_and_rice.jpg"
+  },
   "vegetable-chili": {
     "file": "vegetable-chili.jpg",
     "title": "Spicy Veggie Chili",
@@ -3039,6 +3839,22 @@
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/thrivingveg/8486074459"
   },
+  "vegetable-frittata": {
+    "file": "vegetable-frittata.jpg",
+    "title": "-2019-01-14 Bacon and Mushroom Frittata, Cromer",
+    "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wikimedia project scope. This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license. You are free: to share – to copy, distribute and transmit the work to remix – to adapt the work Under the following conditions: attribution – You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. share alike – If you remix, transform, or build upon the material, you must distribute your contributions under the same or compatible license as the original.https://creativecommons.org/licenses/by-sa/4.0CC BY-SA 4.0 Creative Commons Attribution-Share Alike 4.0 truetrue",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:-2019-01-14_Bacon_and_Mushroom_Frittata,_Cromer.JPG"
+  },
+  "vegetable-paella": {
+    "file": "vegetable-paella.jpg",
+    "title": "Binhui - paella vegetariana",
+    "author": "Francesc Fort",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Binhui_-_paella_vegetariana.jpg"
+  },
   "veggie-omelette": {
     "file": "veggie-omelette.jpg",
     "title": "Spanish omelette",
@@ -3046,6 +3862,14 @@
     "license": "CC BY 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
     "sourceUrl": "https://www.flickr.com/photos/raeallen/16602584388"
+  },
+  "waldorf-salad": {
+    "file": "waldorf-salad.jpg",
+    "title": "Waldorfsalat",
+    "author": "Nillerdk",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Waldorfsalat.jpg"
   },
   "watermelon-feta-salad": {
     "file": "watermelon-feta-salad.jpg",

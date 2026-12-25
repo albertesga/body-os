@@ -337,8 +337,8 @@ fn catalog_is_per_domain_and_custom_domains_get_only_generic_activities() {
             .iter()
             .all(|x| !x.fields.is_empty() && !x.instructions.is_empty()));
     }
-    conn.execute("INSERT INTO learning_domain (id, name, is_builtin, sort_order) VALUES ('filosofia', 'Filosofía', 0, 9)", []).unwrap();
-    let t = list_types(&conn, "filosofia").unwrap();
+    conn.execute("INSERT INTO learning_domain (id, name, is_builtin, sort_order) VALUES ('jardineria', 'Jardinería', 0, 9)", []).unwrap();
+    let t = list_types(&conn, "jardineria").unwrap();
     assert_eq!(t.len(), 8);
     assert!(t.iter().all(|x| x.domain_id.is_none()));
     let setup = get_setup(&conn, "history").unwrap();

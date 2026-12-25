@@ -274,8 +274,8 @@ fn history_activities_suggest_person_event_and_custom_domains_fall_back_to_note(
     assert_eq!(ty("49 a. C. — Rubicón"), "event");
     assert_eq!(c.candidates.len(), 3);
 
-    conn.execute("INSERT INTO learning_domain (id, name, is_builtin, sort_order) VALUES ('filosofia', 'Filosofía', 0, 9)", []).unwrap();
-    let (_, id2) = session(&mut conn, "filosofia");
+    conn.execute("INSERT INTO learning_domain (id, name, is_builtin, sort_order) VALUES ('jardineria', 'Jardinería', 0, 9)", []).unwrap();
+    let (_, id2) = session(&mut conn, "jardineria");
     note(
         &mut conn,
         id2,

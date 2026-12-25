@@ -307,7 +307,7 @@ fn every_template_uses_types_skills_and_methods_that_exist() {
     let all = templates(&conn, None).unwrap();
     assert_eq!(
         all.len(),
-        28,
+        37,
         "no topic templates without cards of the path"
     );
     for t in all {

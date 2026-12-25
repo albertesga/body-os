@@ -325,7 +325,7 @@ fn metadata_only_references_show_no_figures() {
 #[test]
 fn custom_domain_gets_generic_engine() {
     let mut conn = fresh();
-    let d = crate::db::profile::create_custom_domain(&mut conn, "Filosofía").unwrap();
+    let d = crate::db::profile::create_custom_domain(&mut conn, "Jardinería").unwrap();
     let r = registry_for_domain(&conn, &d.id).unwrap();
     assert!(r.is_generic);
     assert!(r.core_methods.is_empty());

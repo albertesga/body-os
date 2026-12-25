@@ -123,7 +123,7 @@ describe("Path", () => {
 
   it("a domain of the user has no path: it leads to the library", async () => {
     const b = mockLearnState();
-    b.state.path.domains = [{ domainId: "filosofia", name: "Filosofía", modules: [], next: null, completed: false }];
+    b.state.path.domains = [{ domainId: "fotografia", name: "Fotografía", modules: [], next: null, completed: false }];
     mockBackend({}, b.handlers);
     const onOpenLibrary = vi.fn();
     render(<PathScreen state={LEARN_READY} refresh={0} onStudy={vi.fn()} onOpenTopic={vi.fn()} onOpenLibrary={onOpenLibrary} />);
