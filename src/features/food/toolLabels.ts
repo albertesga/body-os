@@ -33,7 +33,7 @@ export const METHODS: Record<PrepMethod, string> = {
   grilled: "A la plancha",
   fried: "Freír",
   cooked: "Cocinar",
-  sauce: "Preparar la salsa",
+  sauce: "Para la salsa:",
   unspecified: "Preparar",
 };
 
@@ -88,7 +88,9 @@ export const FROM: Record<FoodOriginKind, string> = { included: "De la app", own
 
 const fine = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 export const fineText = (n: number) => fine.format(n);
-export const moneyText = (n: number, currency: string) => new Intl.NumberFormat("es-ES", { style: "currency", currency }).format(n);
+const cents = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** The currency is what the user wrote or chose: a symbol or a code. */
+export const moneyText = (n: number, currency: string) => `${cents.format(n)} ${currency}`;
 
 /** A sum with foods without the value says that it is higher. */
 export const sumText = (s: FoodSum, unit: string) => (s.value === null ? "sin datos" : `${s.missing.length > 0 ? "al menos " : ""}${roundText(s.value)} ${unit}`);

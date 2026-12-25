@@ -7,14 +7,14 @@ import { foodApi } from "../../../ipc/foodApi";
 import { EmptyState } from "../../../app/EmptyState";
 import { Problem, useAct } from "../../../shared/bits";
 import { dayLabel } from "../../../shared/dates";
+import { capitalize } from "../../../shared/capitalize";
 import { Fold } from "../../../shared/Fold";
 import { useLoad } from "../../../shared/useLoad";
 import { FoodLayer } from "../foods/FoodLayer";
 import { costText, countText, moneyText } from "../toolLabels";
 
-/** The ones of the old data are kept in the list even if they are not here. */
-const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "MXN", "ARS", "CLP", "COP", "PEN"];
-const currencyName = (code: string) => new Intl.DisplayNames("es", { type: "currency" }).of(code) ?? code;
+/** Another one that came from Food OS stays in the list. */
+const CURRENCIES: Record<string, string> = { "€": "Euros", $: "Dólares o pesos", "£": "Libras", CHF: "Francos suizos" };
 
 const known = (c: FoodCost) => c.priced > 0;
 
@@ -55,7 +55,7 @@ export function CostsTab(props: { monday: string; today: string }) {
                 .map((d) => (
                   <li key={d.date}>
                     <div className="row-line">
-                      <b>{dayLabel(d.date)}</b>
+                      <b>{capitalize(dayLabel(d.date))}</b>
                       <em>{costText(d.cost)}</em>
                     </div>
                     <Fold summary={countText(d.meals.length, "comida", "comidas")}>
@@ -105,7 +105,7 @@ export function CostsTab(props: { monday: string; today: string }) {
               <li key={f.id}>
                 <button type="button" onClick={() => setOpen(f.id)}>
                   <b>{f.name}</b>
-                  {f.has_price && <span>Su precio es por kilo comprado y aquí se pesa ya cocinado</span>}
+                  {f.has_price && <span>Tiene precio, pero aquí se pesa ya cocinado o de otra forma</span>}
                   <em>{f.has_price ? "Ver" : "Poner precio"}</em>
                 </button>
               </li>
@@ -123,9 +123,9 @@ export function CostsTab(props: { monday: string; today: string }) {
           <label>
             Los precios nuevos son en
             <select value={w.currency} disabled={currency.busy} onChange={(e) => void currency.act(() => foodApi.setCurrency(e.target.value), reload)}>
-              {[...new Set([...CURRENCIES, w.currency])].map((c) => (
+              {[...new Set([...Object.keys(CURRENCIES), w.currency])].map((c) => (
                 <option key={c} value={c}>
-                  {currencyName(c)} ({c})
+                  {CURRENCIES[c] ? `${CURRENCIES[c]} (${c})` : c}
                 </option>
               ))}
             </select>

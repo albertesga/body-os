@@ -226,7 +226,7 @@ function Guide({ guide: g }: { guide: KeepingGuide }) {
   return (
     <Fold summary="Enfriar, guardar y recalentar">
       <p>
-        Nevera a {g.fridge}. Congelador a {g.freezer}.
+        {g.fridge} {g.freezer}
       </p>
       <ul>
         {g.rules.map((r) => (

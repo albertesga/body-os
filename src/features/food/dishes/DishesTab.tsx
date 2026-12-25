@@ -56,7 +56,7 @@ function List(props: { onOpen: (d: DishStart) => void; onPropose: () => void }) 
             <button type="button" onClick={() => props.onOpen({ kind: "dish", id: d.id })}>
               <b>{d.name}</b>
               <span>
-                {[`${kcalText(d.energy_kcal)} y ${proteinText(d.protein_g)} por ración`, `salen ${servingsText(d.servings)}`, d.adapted_from && `de «${d.adapted_from}»`, d.tags.join(", ")].filter(Boolean).join(". ")}
+                {[`${kcalText(d.energy_kcal)} y ${proteinText(d.protein_g)} por ración`, `salen ${servingsText(d.servings)}`, d.adapted_from && `de «${d.adapted_from}»`, d.tags.join(", ")].filter(Boolean).join(", ")}
               </span>
               {d.favorite && <em>Preferido</em>}
             </button>
