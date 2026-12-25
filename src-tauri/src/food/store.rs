@@ -13,6 +13,7 @@ use body_os_food::rusqlite::Connection;
 use serde::Serialize;
 use ts_rs::TS;
 
+use super::data::Choices;
 use crate::error::AppError;
 
 const CANNOT_OPEN: &str =
@@ -38,6 +39,7 @@ pub(crate) struct FoodStore {
     data: Arc<AtomicU8>,
     worker: Mutex<Option<JoinHandle<()>>>,
     adopting: Mutex<()>,
+    choices: Mutex<Choices>,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -67,6 +69,7 @@ impl FoodStore {
             data: Arc::new(AtomicU8::new(FoodDataStatus::Failed as u8)),
             worker: Mutex::new(None),
             adopting: Mutex::new(()),
+            choices: Mutex::default(),
         };
         s.prepare();
         s
@@ -126,6 +129,28 @@ impl FoodStore {
         }
     }
 
+    pub(super) fn choices(&self) -> MutexGuard<'_, Choices> {
+        lock(&self.choices)
+    }
+
+    /// Folder of the copies made before replacing or deleting the data.
+    pub(super) fn copies_dir(&self) -> PathBuf {
+        self.path.with_file_name("food-backups")
+    }
+
+    /// Changes all the data at once with `f`, with nobody else writing. Afterwards the foods of
+    /// the app are read again if they are not there.
+    pub(super) fn replace(
+        &self,
+        f: impl FnOnce(&mut Connection) -> EngineResult<()>,
+    ) -> Result<(), AppError> {
+        let _one = lock(&self.adopting);
+        self.wait();
+        let done = self.with(f);
+        self.prepare();
+        done
+    }
+
     pub(crate) fn can_adopt(&self) -> bool {
         self.source.as_deref().is_some_and(adopt::is_offered)
     }
@@ -176,6 +201,7 @@ impl FoodStore {
             data: Arc::new(AtomicU8::new(FoodDataStatus::Ready as u8)),
             worker: Mutex::new(None),
             adopting: Mutex::new(()),
+            choices: Mutex::default(),
         }
     }
 
@@ -189,6 +215,7 @@ impl FoodStore {
             data: Arc::new(AtomicU8::new(FoodDataStatus::Ready as u8)),
             worker: Mutex::new(None),
             adopting: Mutex::new(()),
+            choices: Mutex::default(),
         }
     }
 }

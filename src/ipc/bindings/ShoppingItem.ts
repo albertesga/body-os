@@ -18,4 +18,12 @@ at_home: boolean,
 /**
  * Added by the user.
  */
-own: boolean, };
+own: boolean, 
+/**
+ * What has been taken off for being at home, in g or ml.
+ */
+home_amount: number | null, 
+/**
+ * The user fixed the amount.
+ */
+fixed: boolean, };

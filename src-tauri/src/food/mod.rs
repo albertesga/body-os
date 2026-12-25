@@ -2,26 +2,54 @@
 //! `body_os_food`, which keeps its own database next to the main one; here they become use
 //! cases of the app. If that database cannot be opened, only this module stops working.
 
+mod costs;
+mod data;
+mod dishes;
+mod foods;
+mod history;
+mod log;
 mod meals;
 mod nutrition;
+mod pantry;
+mod prep;
+mod proposals;
 mod recipes;
 mod setup;
 mod shopping;
 mod store;
+mod targets;
+mod tastes;
+mod templates;
 #[cfg(test)]
 pub(crate) mod testing;
 
+pub use costs::*;
+pub use data::*;
+pub use dishes::*;
+pub use foods::*;
+pub use history::*;
+pub use log::*;
 pub use meals::*;
 pub use nutrition::*;
+pub use pantry::*;
+pub use prep::*;
+pub use proposals::*;
 pub use recipes::*;
 pub use setup::*;
 pub use shopping::*;
 pub(crate) use store::FoodStore;
+pub use targets::*;
+pub use tastes::*;
+pub use templates::*;
 
+use body_os_domain::civil_date::CivilDate;
+use body_os_food::domain::composition::Basis;
 use body_os_food::error::{AppError as EngineError, AppResult as EngineResult};
 use body_os_food::rusqlite::Connection;
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 
-use crate::commands::AppState;
+use crate::commands::{now_utc, AppState};
 use crate::error::{AppError, AppErrorKind};
 
 const OFF: &str = "Comida no está disponible en este equipo.";
@@ -62,6 +90,11 @@ fn id32(id: i64) -> Result<u32, AppError> {
     u32::try_from(id).map_err(|_| AppError::internal())
 }
 
+/// The same inside a use case of the engine.
+fn small(id: i64) -> EngineResult<u32> {
+    u32::try_from(id).map_err(|_| EngineError::State("id".into()))
+}
+
 /// `HH:MM` of the engine as minutes of the day.
 fn minutes_of(hhmm: &str) -> u32 {
     let part = |r: std::ops::Range<usize>| hhmm.get(r).and_then(|x| x.parse::<u32>().ok());
@@ -70,6 +103,29 @@ fn minutes_of(hhmm: &str) -> u32 {
 
 fn hhmm_of(minutes: u32) -> String {
     format!("{:02}:{:02}", minutes / 60, minutes % 60)
+}
+
+/// The day of the user, close to the clock of the computer.
+fn check_today(today: &str) -> Result<CivilDate, AppError> {
+    Ok(CivilDate::parse_local_today(today, &now_utc())?)
+}
+
+/// What a food is measured in: its values are per 100 of this.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
+pub enum FoodUnit {
+    G,
+    Ml,
+}
+
+impl From<Basis> for FoodUnit {
+    fn from(b: Basis) -> Self {
+        match b {
+            Basis::Per100ml => Self::Ml,
+            Basis::Per100g => Self::G,
+        }
+    }
 }
 
 impl AppState {
