@@ -1,0 +1,43 @@
+## ADDED Requirements
+
+### Requirement: Buscar alimentos
+Alimentos SHALL buscar por nombre sin conexión, en español y sin importar tildes, y filtrar por tipo, por los propios y
+por los que hay en casa. Cada resultado SHALL decir su energía y proteína por 100 g o 100 ml y si está crudo o cocinado.
+MUST NOT llamar a un alimento sano o malo.
+
+#### Scenario: Buscar
+- **WHEN** escribe "platano"
+- **THEN** encuentra "Plátano"
+
+#### Scenario: Crudo y cocinado
+- **WHEN** busca "arroz"
+- **THEN** distingue el crudo del cocido
+
+### Requirement: Ficha de un alimento
+La ficha SHALL reunir sus nutrientes con su fuente, sus raciones, si te gusta, si lo tienes en casa, su precio, sus
+minutos de preparación y sus alérgenos. Un nutriente sin dato MUST decirlo y MUST NOT mostrarse como cero.
+
+#### Scenario: Sin dato
+- **WHEN** abre un alimento sin vitamina D conocida
+- **THEN** lee "sin dato"
+
+### Requirement: Alimentos propios
+SHALL poder crearse un alimento con los datos de su etiqueta, por 100 g, por 100 ml o por ración, con sal o sodio. La
+app SHALL avisar, sin impedir guardarlo, si la energía no cuadra con los macronutrientes. Con alergias declaradas, MUST
+pedir sus alérgenos antes de usarlo.
+
+#### Scenario: Por ración
+- **WHEN** escribe 6 g de proteína en una ración de 30 g
+- **THEN** el alimento tiene 20 g de proteína por 100 g
+
+#### Scenario: No cuadra
+- **WHEN** escribe 100 kcal con 50 g de grasa por 100 g
+- **THEN** ve el aviso y puede corregirlo o guardarlo
+
+### Requirement: Corregir un alimento
+SHALL poder corregirse cualquier alimento. La corrección SHALL usarse desde entonces; el original y lo ya comido MUST
+NOT cambiar.
+
+#### Scenario: Corregir un dato
+- **WHEN** corrige la proteína de un yogur que comió ayer
+- **THEN** los platos nuevos usan el dato corregido y ayer sigue igual
