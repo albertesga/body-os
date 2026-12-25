@@ -100,6 +100,8 @@ pub struct FoodLogDraft {
     /// The plan, the recipe or the dish it is compared with.
     pub planned: Vec<PlannedFood>,
     pub evaluation: DishEvaluation,
+    /// It belongs to a planned meal, so its day does not change.
+    pub from_plan: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -138,6 +140,18 @@ fn scaled(mut items: Vec<LogItem>, factor: f64) -> Vec<LogItem> {
     items
 }
 
+/// The foods of `eaten` servings, for others.
+fn resized(items: Vec<LogItem>, servings: f64, eaten: Option<f64>) -> EngineResult<Vec<LogItem>> {
+    check_servings("servings", servings)?;
+    match eaten.filter(|e| *e > 0.0) {
+        Some(e) => Ok(scaled(items, servings / e)),
+        None => Err(EngineError::validation(
+            "servings",
+            "Lo que comiste no va por raciones. Cambia sus ingredientes.",
+        )),
+    }
+}
+
 /// Foods of `servings` of a recipe.
 fn recipe_items(conn: &Connection, id: &str, servings: f64) -> EngineResult<Vec<LogItem>> {
     check_servings("servings", servings)?;
@@ -165,7 +179,39 @@ fn shown(items: Vec<LogItem>) -> Vec<LogItem> {
         .collect()
 }
 
+/// Servings of what was eaten: a record keeps the ones of the plan and its foods say how much of
+/// them it was. `None` when some food is not as planned, so there is no servings to talk about.
+fn eaten_servings(conn: &Connection, d: &repo::LogDraft) -> EngineResult<Option<f64>> {
+    let Some(planned) = d.servings.filter(|_| d.items.len() == d.planned.len()) else {
+        return Ok(None);
+    };
+    let lines = evaluate(
+        conn,
+        &draft_of(d.items.iter().map(|i| i.ingredient.clone())),
+    )?
+    .lines;
+    let mut ratio: Option<f64> = None;
+    for (item, line) in d.items.iter().zip(&lines) {
+        let Some(p) = item.planned_position.and_then(|p| d.planned.get(p)) else {
+            return Ok(None);
+        };
+        if p.food_id != line.food_id || p.edible <= 0.0 {
+            return Ok(None);
+        }
+        let r = line.amount / p.edible;
+        // A gram up or down is rounding.
+        let same = |x: f64| (x * p.edible - line.amount).abs() <= (0.01 * line.amount).max(1.0);
+        match ratio {
+            Some(x) if !same(x) => return Ok(None),
+            Some(_) => {}
+            None => ratio = Some(r),
+        }
+    }
+    Ok(ratio.map(|r| (planned * r * 100.0).round() / 100.0))
+}
+
 fn view(conn: &Connection, d: repo::LogDraft) -> EngineResult<FoodLogDraft> {
+    let from_plan = d.plan_entry_id.is_some();
     let links = d
         .items
         .iter()
@@ -190,6 +236,7 @@ fn view(conn: &Connection, d: repo::LogDraft) -> EngineResult<FoodLogDraft> {
         draft,
         links,
         planned,
+        from_plan,
     })
 }
 
@@ -385,9 +432,25 @@ impl AppState {
                     planned: vec![],
                     evaluation: evaluate(c, &draft)?,
                     draft,
+                    from_plan: false,
                 })
             }
-            LogDraftOf::Log { log_id } => view(c, repo::get_intake_draft(c, log_id.into())?),
+            LogDraftOf::Log { log_id } => {
+                let d = repo::get_intake_draft(c, log_id.into())?;
+                let eaten = eaten_servings(c, &d)?;
+                let items = match servings {
+                    Some(s) => resized(d.items, s, eaten)?,
+                    None => d.items,
+                };
+                view(
+                    c,
+                    repo::LogDraft {
+                        items,
+                        servings: servings.or(eaten),
+                        ..d
+                    },
+                )
+            }
         })
     }
 
@@ -425,12 +488,11 @@ impl AppState {
             let items = match (change.items, change.servings) {
                 (Some(items), _) => items.into_iter().map(LogItem::from).collect(),
                 (None, Some(s)) => {
-                    check_servings("servings", s)?;
-                    let factor = s / old.servings.unwrap_or(1.0);
+                    let eaten = eaten_servings(c, &old)?;
                     if old.source == IntakeSource::SavedMeal {
                         servings = Some(s);
                     }
-                    scaled(old.items, factor)
+                    resized(old.items, s, eaten)?
                 }
                 (None, None) => old.items,
             };
@@ -719,10 +781,25 @@ mod tests {
         s.correct_food_log(first, change(Some(1.0)), day(TUESDAY))
             .unwrap();
         assert!((eaten(&s) * 2.0 - two).abs() < 0.01 * two);
+        // The servings are the ones eaten, not the ones of the plan, however often it changes.
+        let draft = |servings| {
+            let log_id = last(&s);
+            s.get_food_log_draft(LogDraftOf::Log { log_id }, servings)
+                .unwrap()
+        };
+        assert_eq!(draft(None).servings, Some(1.0));
+        assert!(draft(None).from_plan);
+        let more = draft(Some(3.0)).evaluation.per_serving.energy_kcal.value;
+        assert!((more.unwrap() - 1.5 * two).abs() < 0.02 * two);
+        s.correct_food_log(last(&s), change(Some(2.0)), day(TUESDAY))
+            .unwrap();
+        assert!((eaten(&s) - two).abs() < 0.01 * two);
+        s.correct_food_log(last(&s), change(Some(1.0)), day(TUESDAY))
+            .unwrap();
         let all: u32 = s
             .food(|c| Ok(c.query_row("SELECT COUNT(*) FROM intake_entry", [], |r| r.get(0))?))
             .unwrap();
-        assert_eq!(all, 2);
+        assert_eq!(all, 4);
         assert!(s
             .correct_food_log(first, change(None), day(TUESDAY))
             .is_err());

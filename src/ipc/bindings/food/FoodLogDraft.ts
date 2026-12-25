@@ -18,4 +18,8 @@ links: Array<number | null>,
 /**
  * The plan, the recipe or the dish it is compared with.
  */
-planned: Array<PlannedFood>, evaluation: DishEvaluation, };
+planned: Array<PlannedFood>, evaluation: DishEvaluation, 
+/**
+ * It belongs to a planned meal, so its day does not change.
+ */
+from_plan: boolean, };
