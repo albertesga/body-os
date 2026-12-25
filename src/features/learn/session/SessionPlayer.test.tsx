@@ -45,7 +45,8 @@ describe("Session", () => {
   it("goes from a new card to the summary, saving each answer as it is given", async () => {
     const translate = stepsOf("translate")[0]!;
     const { user, backend, learn, onExit } = await setup([cardStep(), translate], { note: "Hoy sin tarjetas nuevas: con los repasos que tocan ya hay bastante." });
-    expect(screen.getByRole("heading", { level: 1, name: "Tarjeta nueva" })).toHaveFocus();
+    // The focus arrives in an effect, which a busy machine runs after the heading is found.
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "Tarjeta nueva" })).toHaveFocus());
     expect(screen.getByText(/Hoy sin tarjetas nuevas/)).toBeInTheDocument();
     expect(screen.getByText("1 de 2")).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Partes de la sesión" })).getByText("Conoce").closest("li")).toHaveAttribute("aria-current", "step");

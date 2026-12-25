@@ -26,6 +26,7 @@ import { RepeatLayer } from "../food/week/RepeatLayer";
 import { TemplatesLayer } from "../food/week/TemplatesLayer";
 import type { StudyTarget } from "../learn/session/SessionLayer";
 import { useRefresh } from "../learn/useRefresh";
+import { useLoad } from "../../shared/useLoad";
 import { ExternalPanel } from "./ExternalPanel";
 import { toInput } from "./input";
 import { IslandPanel, sameSlot, type Slot } from "./IslandPanel";
@@ -66,7 +67,7 @@ const studyBlock = (id: number) => `study-${id}`;
 const hasHour = (b: StudyBlock): b is StudyBlock & { start_min: number } => b.start_min !== null;
 const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
-export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onCook: (t: CookTarget) => void; onStudy: (t: StudyTarget) => void; refresh?: number; now?: () => Date }) {
+export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onCook: (t: CookTarget) => void; onStudy: (t: StudyTarget) => void; onOpenCalendar?: () => void; refresh?: number; now?: () => Date }) {
   const { today } = props;
   const [clock] = useState(() => props.now ?? (() => new Date()));
   const [monday, setMonday] = useState(weekStart(today));
@@ -101,6 +102,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const [studyBusy, setStudyBusy] = useState(false);
   /** Study to share out, before anything is saved. */
   const [sharing, setSharing] = useState<StudyProposal | null>(null);
+  const calendarSync = useLoad(api.getCalendarSync);
   const area = useRef<HTMLDivElement>(null);
   const shown = useRef(monday);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -776,6 +778,11 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           <button type="button" className="btn btn-ghost" aria-label="Semana siguiente" onClick={() => openWeek(addDays(monday, 7))}>
             ›
           </button>
+          {props.onOpenCalendar && calendarSync.data && !calendarSync.data.connected && calendarSync.data.access !== "unsupported" && (
+            <button type="button" className="btn btn-ghost" onClick={props.onOpenCalendar}>
+              Conectar calendario
+            </button>
+          )}
           <span className="wk-gap" />
           <button type="button" className="btn btn-ghost" disabled={!islands.some((i) => !i.session)} onClick={(e) => isFirstClick(e) && void copy()}>
             Copiar a la próxima

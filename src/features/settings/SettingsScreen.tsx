@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { api } from "../../ipc/api";
+import type { SyncReport } from "../../ipc/bindings/SyncReport";
 import type { UserProfile } from "../../ipc/bindings/UserProfile";
+import { CalendarPanel } from "../calendar/CalendarPanel";
 import { formFromProfile, STEPS, type FieldErrors, type ProfileForm, type StepId } from "../onboarding/form";
 import { STEP_COMPONENTS } from "../onboarding/steps";
 import { useSaveProfile } from "../onboarding/useSaveProfile";
@@ -12,21 +14,24 @@ import { LearnSettingsPanel } from "./LearnSettingsPanel";
 import { TrainingSettingsPanel } from "./TrainingSettingsPanel";
 import { VideoSettings } from "./VideoSettings";
 
-type Section = StepId | "training" | "food" | "learn" | "copies" | "credits";
+type Section = StepId | "training" | "food" | "learn" | "calendar" | "copies" | "credits";
 
 /** The sections, under the same names as the main menu. */
 const GROUPS: { id: string; name: string; sections: Section[] }[] = [
   { id: "settings-body", name: "Cuerpo", sections: ["equipment", "goals", "availability", "training"] },
   { id: "settings-modules", name: "Comida y estudio", sections: ["food", "learn"] },
-  { id: "settings-app", name: "La app", sections: ["copies", "credits"] },
+  { id: "settings-app", name: "La app", sections: ["calendar", "copies", "credits"] },
 ];
-const TITLES: Partial<Record<Section, string>> = { training: "Entrenamiento", food: "Comida", learn: "Aprender", copies: "Copias", credits: "Créditos" };
+const TITLES: Partial<Record<Section, string>> = { training: "Entrenamiento", food: "Comida", learn: "Aprender", calendar: "Calendario", copies: "Copias", credits: "Créditos" };
 const titleOf = (id: Section) => TITLES[id] ?? STEPS.find((s) => s.id === id)?.title;
 
 export function SettingsScreen(props: {
   profile: UserProfile;
-  initialSection?: "credits" | "food" | "learn";
+  today: string;
+  initialSection?: "calendar" | "credits" | "food" | "learn";
   onSaved: (p: UserProfile) => void;
+  /** What a sync asked for here did. */
+  onSync: (r: SyncReport) => void;
   onOpenImports?: () => void;
   /** All the data are other ones. */
   onRestored: () => void;
@@ -40,7 +45,7 @@ export function SettingsScreen(props: {
   const library = useLoad(api.getExerciseLibrary);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
   const step = STEPS.find((s) => s.id === section);
-  const Body = section === "training" || section === "food" || section === "learn" || section === "copies" || section === "credits" ? null : STEP_COMPONENTS[section];
+  const Body = section === "training" || section === "food" || section === "learn" || section === "calendar" || section === "copies" || section === "credits" ? null : STEP_COMPONENTS[section];
 
   async function onSave() {
     setBanner(undefined);
@@ -83,7 +88,9 @@ export function SettingsScreen(props: {
             </div>
           ))}
         </nav>
-        {section === "credits" ? (
+        {section === "calendar" ? (
+          <CalendarPanel today={props.today} onReport={props.onSync} />
+        ) : section === "credits" ? (
           <ImageCreditsPanel />
         ) : section === "food" ? (
           <FoodSettingsPanel />
