@@ -13,4 +13,4 @@
 
 ## 3. Cierre
 
-- [ ] 3.1 Capturas a 900 y 1440 px de lo tocado y verificación con tests, lint y `spec-verifier`
+- [x] 3.1 Capturas a 900 y 1440 px de lo tocado y verificación con tests, lint y `spec-verifier`

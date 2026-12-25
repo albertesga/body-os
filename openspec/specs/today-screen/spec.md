@@ -81,7 +81,7 @@ MUST dejar de ser lo principal, sin darse por hechos ni por saltados.
 
 #### Scenario: Comida sin configurar
 - **WHEN** el usuario no ha configurado Comida
-- **THEN** Hoy muestra lo mismo que antes de existir Comida
+- **THEN** lo principal de Hoy es lo mismo que antes de existir Comida
 
 #### Scenario: Hora de estudiar
 - **WHEN** son las 18:50, hay Inglés a las 19:00 y cena a las 21:00
@@ -127,3 +127,22 @@ duración estimada. Con rutinas creadas, un día sin sesión pero con otra activ
 #### Scenario: Día de pádel
 - **WHEN** hoy hay pádel y ninguna sesión
 - **THEN** Hoy se titula "Hoy, Pádel", con su dibujo, y dice cuál es la próxima sesión
+
+### Requirement: Empezar con los otros módulos
+Hasta el primer entrenamiento registrado, Hoy SHALL ofrecer poner en marcha Comida y Aprender si no lo están, después de lo
+principal. MUST NOT ofrecer un módulo que ya se usa ni insistir después.
+
+#### Scenario: Recién instalada
+- **WHEN** termina el primer arranque y abre Hoy
+- **THEN** además del plan puede empezar con Comida o con Aprender
+
+#### Scenario: Solo quiere entrenar
+- **WHEN** ya ha registrado un entrenamiento y no usa Comida ni Aprender
+- **THEN** Hoy no los menciona
+
+### Requirement: El estudio es el del día
+Con la app abierta al pasar la medianoche, Hoy SHALL mostrar el estudio del día nuevo.
+
+#### Scenario: Pasa la medianoche
+- **WHEN** son las 00:00 y Hoy sigue abierto
+- **THEN** muestra el estudio del día nuevo sin tener que volver a entrar
