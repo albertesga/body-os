@@ -31,6 +31,7 @@ import { sizeText, topicWord } from "../learn/labels";
 import type { StudyTarget } from "../learn/session/SessionLayer";
 import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { detectedText } from "../recommendations/labels";
+import { BringData } from "./BringData";
 import { dayItems, nextUp } from "./day";
 import { DayLine } from "./DayLine";
 import { MealHero } from "./MealHero";
@@ -77,6 +78,8 @@ export function TodayScreen(props: {
   const [logging, setLogging] = useState(false);
   /** What was said about the last thing logged. */
   const [logged, setLogged] = useState<string>();
+  /** Apps whose data have just been brought. */
+  const [brought, setBrought] = useState<string>();
   const main = useRef<HTMLElement>(null);
   const acted = useRef(false);
   const from = weekStart(today);
@@ -159,7 +162,10 @@ export function TodayScreen(props: {
   const studyOnTop = proposed ? {} : top?.kind === "study" ? { block: top.block } : undefined;
   const elsewhere = mealOnTop ?? studyOnTop;
   // What the user pressed goes away with its block: the focus goes to the new title.
-  const view = `${proposed ? PROPOSED : top?.id}-${mealOnTop?.status ?? studyOnTop?.block?.status}`;
+  const bringFood = food.kind === "off" && food.adoptable;
+  const bringLearn = learning.kind === "off" && learning.adoptable;
+  // What is left to bring counts too: once it lands, the title that may have changed takes the focus.
+  const view = `${proposed ? PROPOSED : top?.id}-${mealOnTop?.status ?? studyOnTop?.block?.status}-${bringFood}-${bringLearn}`;
   useEffect(() => {
     if (acted.current) main.current?.querySelector("h1")?.focus();
     acted.current = false;
@@ -276,8 +282,8 @@ export function TodayScreen(props: {
   const first = advice.data?.items[0];
   // Only until the first workout is done: later, not using them is a choice.
   const isNew = !active && trained.data?.total === 0;
-  const offerFood = isNew && food.kind === "off";
-  const offerLearn = isNew && learning.kind === "off";
+  const offerFood = isNew && food.kind === "off" && !bringFood;
+  const offerLearn = isNew && learning.kind === "off" && !bringLearn;
 
   return (
     <main className="page today" ref={main}>
@@ -349,6 +355,26 @@ export function TodayScreen(props: {
         </div>
       ) : (
         <p className="loading">Cargando…</p>
+      )}
+
+      {(bringFood || bringLearn) && (
+        <BringData
+          food={bringFood}
+          learn={bringLearn}
+          onBrought={(apps) => {
+            // Its button goes away: the focus goes to the title, also if another one takes its place.
+            main.current?.querySelector("h1")?.focus();
+            acted.current = true;
+            setBrought(apps);
+            food.reload();
+            learning.reload();
+          }}
+        />
+      )}
+      {brought && (
+        <p className="banner banner-ok page-note" role="status">
+          Ya tienes aquí tus datos de {brought}.
+        </p>
       )}
 
       {elsewhere && loadError && (
