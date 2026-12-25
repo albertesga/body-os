@@ -36,3 +36,11 @@ hacerlas. SHALL poder posponerse o descartarse.
 #### Scenario: Descartar
 - **WHEN** la descarta
 - **THEN** no vuelve mientras el dato no cambie
+
+### Requirement: Objetivos de los dominios nuevos
+Economía, Ciencia y Filosofía SHALL tener al menos tres plantillas de objetivo cada una. Ninguna MUST crearse sin que el usuario la
+elija.
+
+#### Scenario: Objetivo de Economía
+- **WHEN** el usuario elige la plantilla "Recordar 40 ideas de economía"
+- **THEN** el objetivo cuenta las tarjetas recordadas de ese dominio
