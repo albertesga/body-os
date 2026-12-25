@@ -1,6 +1,6 @@
 //! Descriptors of every integration, honest about what works today. Only file import is
-//! available; API connections are listed as not available with the reason, and
-//! synchronization does not exist (always off).
+//! available here; API connections are listed as not available with the reason, and never
+//! synchronize. The calendar of the Mac, the only one that does, is added by the app.
 
 use std::collections::BTreeMap;
 
@@ -26,6 +26,8 @@ pub enum IntegrationMethod {
     File,
     Api,
     CompanionApp,
+    /// What the system already has, with its permission.
+    System,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
@@ -33,6 +35,7 @@ pub enum IntegrationMethod {
 #[serde(rename_all = "snake_case")]
 pub enum SyncState {
     Off,
+    On,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]

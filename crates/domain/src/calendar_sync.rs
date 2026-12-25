@@ -130,7 +130,7 @@ pub fn external_days(
         let b = if day == to.date { to.min } else { DAY_MIN };
         if event.all_day || b > a {
             out.push(ExternalEvent {
-                key: format!("{}@{day}", event.event_id),
+                key: format!("{}@{day}-{a}", event.event_id),
                 title: event.title.clone(),
                 calendar: calendar.to_string(),
                 date: day.to_string(),
@@ -243,6 +243,26 @@ pub struct SyncInput<'a> {
     pub accept_lost: bool,
 }
 
+/// Ids of the events that belong to `links`, also the ones that changed their id.
+pub fn linked_events(links: &[CalendarLink], events: &[CalendarEvent]) -> HashSet<String> {
+    let mut taken = known_ids(links, events);
+    for link in links.iter().filter(|l| !l.muted) {
+        if let Some(e) = find_event(link, events, &taken) {
+            taken.insert(&e.event_id);
+        }
+    }
+    taken.into_iter().map(str::to_string).collect()
+}
+
+/// Events whose id a link still has: the search by content must not take them for another one.
+fn known_ids<'a>(links: &[CalendarLink], events: &'a [CalendarEvent]) -> HashSet<&'a str> {
+    events
+        .iter()
+        .map(|e| e.event_id.as_str())
+        .filter(|id| links.iter().any(|l| l.event_id == *id))
+        .collect()
+}
+
 /// Finds the event of a link: by either id or, as both can change after a sync, by the content it
 /// had. An event of another link is never taken.
 fn find_event<'a>(
@@ -271,14 +291,7 @@ pub fn plan_sync(input: &SyncInput<'_>) -> SyncPlan {
         .iter()
         .filter(|i| read(i.kind) && input.window.contains(&i.slot.date))
         .collect();
-    // Ids still in use by a link: the search by content must not take them for another one.
-    let known: HashSet<&str> = input.links.iter().map(|l| l.event_id.as_str()).collect();
-    let mut taken: HashSet<&str> = input
-        .events
-        .iter()
-        .map(|e| e.event_id.as_str())
-        .filter(|id| known.contains(id))
-        .collect();
+    let mut taken = known_ids(input.links, input.events);
 
     let mut steps = Vec::new();
     let (mut lost, mut published) = (0, 0);

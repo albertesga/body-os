@@ -194,9 +194,8 @@ pub fn get_imported_comparison(
 
 #[tauri::command]
 pub fn list_integrations(state: State<'_, AppState>) -> Result<Vec<IntegrationInfo>, AppError> {
-    Ok(svc::list_integrations(
-        state.db()?,
-        &state.imports.last_errors(),
-    )?)
+    let mut all = svc::list_integrations(state.db()?, &state.imports.last_errors())?;
+    all.insert(0, state.calendar_integration()?);
+    Ok(all)
 }
 // --- tauri commands (end) ---

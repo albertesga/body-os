@@ -84,7 +84,10 @@ impl AppState {
     }
 
     /// Runs `f` on the learning database.
-    fn learn<T>(&self, f: impl FnOnce(&mut Connection) -> EngineResult<T>) -> Result<T, AppError> {
+    pub(crate) fn learn<T>(
+        &self,
+        f: impl FnOnce(&mut Connection) -> EngineResult<T>,
+    ) -> Result<T, AppError> {
         self.learn_store()?.with(f)
     }
 }

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/domain", "crates/adopt", "crates/storage", "crates/report-pdf", "crates/import", "crates/import-service", "crates/food", "crates/learn", "src-tauri"]
+members = ["crates/domain", "crates/adopt", "crates/storage", "crates/report-pdf", "crates/import", "crates/import-service", "crates/food", "crates/learn", "crates/mac-calendar", "src-tauri"]
 
 [workspace.package]
 edition = "2021"
@@ -24,3 +24,4 @@ body-os-import-service = { path = "crates/import-service" }
 body-os-adopt = { path = "crates/adopt" }
 body-os-food = { path = "crates/food" }
 body-os-learn = { path = "crates/learn" }
+body-os-mac-calendar = { path = "crates/mac-calendar" }

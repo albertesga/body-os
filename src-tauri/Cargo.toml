@@ -21,6 +21,7 @@ body-os-import.workspace = true
 body-os-import-service.workspace = true
 body-os-food.workspace = true
 body-os-learn.workspace = true
+body-os-mac-calendar.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
