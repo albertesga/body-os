@@ -811,7 +811,7 @@ impl AppState {
                 let shared = self.shared(today, utc_offset_min, now)?;
                 let m = shared
                     .target(&t)
-                    .ok_or_else(|| ValidationError::new("milestones", "Sin target activo."))?;
+                    .ok_or_else(|| ValidationError::new("milestones", "Sin meta activa."))?;
                 let base = m.baseline_si.ok_or_else(|| {
                     ValidationError::new(
                         "milestones",
@@ -1804,7 +1804,7 @@ mod tests {
             .events
             .iter()
             .any(|e| e.kind == GoalEventKind::DetailsChanged));
-        // Archived without replacement: "Sin target activo".
+        // Archived without replacement: "Sin meta activa".
         let t = s.db().unwrap().active_targets().unwrap()[0].id;
         s.archive_metric_target(t, NOW).unwrap();
         let d = s.get_goal(id, TODAY, 60, NOW).unwrap();

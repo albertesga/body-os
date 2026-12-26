@@ -7,7 +7,7 @@ import type { RetrievalPrompt } from "../../../ipc/bindings/learn/RetrievalPromp
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { ASKS } from "./labels";
 
 /** The ways of asking that can be written by hand. */

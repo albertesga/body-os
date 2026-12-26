@@ -14,7 +14,7 @@ serde_json = "1.0.157"
 thiserror = "2.0.21"
 ts-rs = "12.0.1"
 rusqlite = { version = "0.43.0", features = ["bundled", "hooks"] }
-time = { version = "0.3.55", features = ["formatting", "macros"] }
+time = { version = "0.3.55", features = ["formatting", "macros", "parsing"] }
 tempfile = "3.27.0"
 body-os-domain = { path = "crates/domain" }
 body-os-storage = { path = "crates/storage" }
@@ -24,3 +24,15 @@ body-os-import-service = { path = "crates/import-service" }
 body-os-adopt = { path = "crates/adopt" }
 body-os-food = { path = "crates/food" }
 body-os-learn = { path = "crates/learn" }
+
+# The solver of the dish proposals takes twenty times longer without optimizing.
+[profile.dev.package.microlp]
+opt-level = 3
+
+# Copies are hashed and compressed whole: without optimizing, each one takes half a minute.
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.zlib-rs]
+opt-level = 3
+[profile.dev.package.crc32fast]
+opt-level = 3

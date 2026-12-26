@@ -169,6 +169,9 @@ pub struct CandidateInput {
     /// Bloqueado con esta cantidad (g): aparece siempre y no cambia.
     #[serde(default)]
     pub locked_g: Option<f64>,
+    /// El usuario pide que el plato lo lleve; la cantidad la pone el modelo.
+    #[serde(default)]
+    pub required: bool,
     /// El usuario lo prefiere para esta generación (mejora su puntuación de preferencia).
     #[serde(default)]
     pub preferred: bool,
@@ -492,6 +495,7 @@ mod tests {
             min_g: Some(-1.0),
             max_g: None,
             locked_g: None,
+            required: false,
             preferred: false,
             role: None,
         });

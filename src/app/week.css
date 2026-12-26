@@ -63,7 +63,7 @@
 .wk-island[data-selected], .wk-island:focus-visible { outline: 4px solid var(--text); outline-offset: 1px; z-index: 3; }
 .wk-grip { position: absolute; inset: auto 0 0; height: 8px; cursor: ns-resize; }
 
-.wk-side { overflow: auto; padding: 22px 18px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 32px; }
+.wk-side { --below: 22px; overflow: auto; padding: 22px 18px; border-left: 1px solid var(--line); display: flex; flex-direction: column; gap: 32px; }
 .wk-side h2 { font-size: 1.35rem; outline: none; }
 .wk-side section > p { margin: 10px 0 0; }
 .wk-side ul { list-style: none; margin: 12px 0 0; padding: 0; }
@@ -102,13 +102,15 @@
 .wk-check input { width: 22px; height: 22px; accent-color: var(--accent); }
 .wk-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .wk-actions .btn, .wk-start { min-height: 46px; }
+/* Saving or accepting stays in sight at the foot of the panel. */
+.wk-panel > .wk-actions:last-child { position: sticky; bottom: calc(-1 * var(--below)); z-index: 2; padding: 10px 0; background: var(--bg); }
 .wk-toast { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 6; }
 .wk-toast p { display: flex; align-items: center; gap: 12px; margin: 0; min-height: 50px; padding: 4px 18px; border-radius: var(--radius); background: var(--text); color: #ffffff; font-weight: 650; white-space: nowrap; }
 .wk-toast button { min-height: 40px; border: 0; background: none; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .wk-toast button:focus-visible { outline-color: #ffffff; }
 @media (max-width: 1099px) {
   .wk-main { grid-template-columns: minmax(0, 1fr) 250px; }
-  .wk-side { padding: 18px 14px; }
+  .wk-side { --below: 18px; padding: 18px 14px; }
   .wk-cols { grid-template-columns: 48px minmax(0, 1fr); }
   .wk-day { flex-direction: column; gap: 2px; }
   .wk-head { padding: 18px 18px 14px; }

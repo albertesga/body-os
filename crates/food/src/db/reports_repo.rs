@@ -5,12 +5,15 @@ use rusqlite::Connection;
 
 use super::{planner_repo, repo, tracking_repo};
 use crate::domain::meals::NutrientValues;
+use crate::domain::planner::EntryStatus;
 use crate::domain::reports::{
-    self, MonthlyReport, PlanActualRow, PlanActualSummary, PrepSummary, ReportInput,
-    ShoppingSummary, TargetVersion, WeeklyReport,
+    self, MonthlyReport, PlanActualRow, PlanActualSummary, PlannedOutcome, PlannedRow, PrepSummary,
+    ReportInput, ShoppingSummary, TargetVersion, WeeklyReport,
 };
 use crate::domain::tracking::analytics::adherence;
 use crate::domain::tracking::body::{self, MeasurementKind};
+use crate::domain::tracking::day::IntakeFacts;
+use crate::domain::tracking::intake::ItemChange;
 use crate::error::AppResult;
 
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -146,7 +149,41 @@ fn prep_summary(conn: &Connection, from: &str, to: &str) -> AppResult<PrepSummar
     })
 }
 
-pub fn weekly(conn: &Connection, date: &str) -> AppResult<WeeklyReport> {
+fn planned_rows(
+    conn: &Connection,
+    from: &str,
+    to: &str,
+    today: &str,
+    intake: &[IntakeFacts],
+) -> AppResult<Vec<PlannedRow>> {
+    Ok(tracking_repo::plan_facts(conn, from, to)?
+        .into_iter()
+        .flat_map(|(date, plan)| {
+            plan.into_iter().map(move |p| {
+                let changed = intake
+                    .iter()
+                    .filter(|f| f.plan_entry_id == Some(p.entry_id))
+                    .flat_map(|f| &f.items)
+                    .any(|i| !matches!(i.change, ItemChange::AsPlanned | ItemChange::None));
+                PlannedRow {
+                    outcome: match p.status {
+                        EntryStatus::Completed if changed => PlannedOutcome::Changed,
+                        EntryStatus::Completed => PlannedOutcome::Eaten,
+                        EntryStatus::Skipped => PlannedOutcome::Skipped,
+                        EntryStatus::Planned if date.as_str() < today => PlannedOutcome::NotLogged,
+                        EntryStatus::Planned => PlannedOutcome::Pending,
+                    },
+                    date: date.clone(),
+                    slot_name: p.slot_name,
+                    name: p.meal_name,
+                }
+            })
+        })
+        .collect())
+}
+
+/// `today` separa lo que aún no ha llegado de lo que pasó sin apuntarse.
+pub fn weekly(conn: &Connection, date: &str, today: &str) -> AppResult<WeeklyReport> {
     let (from, to) = reports::week_range(date)?;
     let data = tracking_repo::range_data(conn, &from, &to)?;
     let tolerance = planner_repo::get_settings(conn)?.tolerance_pct;
@@ -166,8 +203,10 @@ pub fn weekly(conn: &Connection, date: &str) -> AppResult<WeeklyReport> {
         generated_at: &now,
         app_version: APP_VERSION,
     };
+    let planned = planned_rows(conn, &from, &to, today, &data.intake)?;
     Ok(reports::weekly(
         input,
+        planned,
         shopping_summary(conn, &from, &to)?,
         prep_summary(conn, &from, &to)?,
     ))
@@ -186,7 +225,7 @@ mod tests {
         assert_eq!(m.summary.days_logged, 0);
         assert!(m.weight.is_none());
         assert!(m.averages.iter().all(|a| a.value.is_none()));
-        let w = weekly(&c, "2027-02-10").unwrap();
+        let w = weekly(&c, "2027-02-10", "2027-02-10").unwrap();
         assert_eq!(
             (w.from.as_str(), w.to.as_str()),
             ("2027-02-08", "2027-02-14")

@@ -41,7 +41,13 @@ pub(crate) fn migrate(conn: &mut Connection) -> Result<()> {
             supported: CURRENT_SCHEMA_VERSION,
         });
     }
-    if found == CURRENT_SCHEMA_VERSION {
+    migrate_to(conn, CURRENT_SCHEMA_VERSION)
+}
+
+/// Applies the ones missing up to `last`, included.
+pub(crate) fn migrate_to(conn: &mut Connection, last: u32) -> Result<()> {
+    let found = user_version(conn)?;
+    if found >= last {
         return Ok(());
     }
     // Table rebuilds (SQLite cannot alter a CHECK) need foreign keys off, and the
@@ -49,7 +55,12 @@ pub(crate) fn migrate(conn: &mut Connection) -> Result<()> {
     let fk_was_on: bool = conn.pragma_query_value(None, "foreign_keys", |r| r.get(0))?;
     conn.pragma_update(None, "foreign_keys", false)?;
     let result = (|| -> Result<()> {
-        for (index, sql) in MIGRATIONS.iter().enumerate().skip(found as usize) {
+        for (index, sql) in MIGRATIONS
+            .iter()
+            .enumerate()
+            .take(last as usize)
+            .skip(found as usize)
+        {
             let tx = conn.transaction()?;
             tx.execute_batch(sql)?;
             let broken: Option<String> = tx

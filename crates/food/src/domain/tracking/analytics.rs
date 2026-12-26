@@ -11,8 +11,9 @@ use crate::domain::planner::dates;
 use crate::domain::planner::totals::PlanMetric;
 use crate::error::AppResult;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum Period {
     Days7,
     Days30,

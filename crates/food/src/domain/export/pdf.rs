@@ -4,6 +4,9 @@
 //! Anchos de glifo: métricas AFM Core 14 de Adobe (Helvetica.afm, Helvetica-Bold.afm), códigos
 //! 32–255 en WinAnsi. Caracteres fuera de WinAnsi se sustituyen por «?».
 
+use serde::Serialize;
+use ts_rs::TS;
+
 const PAGE_W: f32 = 595.28;
 const PAGE_H: f32 = 841.89;
 const MARGIN: f32 = 50.0;
@@ -47,7 +50,9 @@ const HELVETICA_BOLD: [u16; 224] = [
 ];
 
 /// Bloque de contenido.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[serde(rename_all = "snake_case", tag = "kind", content = "content")]
+#[ts(export, export_to = "food/", rename = "ReportBlock")]
 pub enum Block {
     Title(String),
     Heading(String),
@@ -58,7 +63,8 @@ pub enum Block {
     Spacer,
 }
 
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, TS)]
+#[ts(export, export_to = "food/", rename = "ReportTable")]
 pub struct Table {
     pub headers: Vec<String>,
     pub rows: Vec<Vec<String>>,
@@ -338,7 +344,7 @@ fn assemble(pages: &[Vec<u8>], title: &str, created: &str) -> Vec<u8> {
     info.extend(pdf_string(title));
     info.extend(
         format!(
-            " /Producer (FOOD OS) /CreationDate ({}) >>",
+            " /Producer (Plan OS) /CreationDate ({}) >>",
             pdf_date(created)
         )
         .into_bytes(),

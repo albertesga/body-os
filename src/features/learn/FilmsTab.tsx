@@ -77,7 +77,7 @@ export function FilmsTab(props: { state: LearnState; onOpenFilm: (key: string) =
         {found.map((f) => (
           <li key={f.key}>
             <button type="button" data-domain={domainLook(f.domainId)} onClick={() => props.onOpenFilm(f.key)}>
-              <span className="plate">
+              <span className="film-plate">
                 <span className="big">{f.title}</span>
               </span>
               <small>{[!domain && domains.find((d) => d.id === f.domainId)?.name, lengthText(f), f.watch ? `${DOCUMENTARY[f.kind]} en ${f.watch.channel}` : DOCUMENTARY[f.kind], f.watch && f.watch.language !== "es" && LANGUAGES[f.watch.language]].filter(Boolean).join(", ")}</small>

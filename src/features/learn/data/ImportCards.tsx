@@ -5,7 +5,7 @@ import type { ImportSummary } from "../../../ipc/bindings/learn/ImportSummary";
 import type { PreviewCard } from "../../../ipc/bindings/learn/PreviewCard";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { cardsText, countOf } from "../labels";
 
 const MARKDOWN = `# Break the ice
@@ -93,7 +93,7 @@ function Preview(props: { choice: ImportChoice; domains: { id: string; name: str
       props.onDone,
     );
   return (
-    <div className="preview" role="group" aria-label={`Lo que hay en ${fileName}`}>
+    <div className="file-preview" role="group" aria-label={`Lo que hay en ${fileName}`}>
       <p>
         <b>{fileName}</b>: {cards.length === 0 ? "ninguna tarjeta que se pueda añadir" : `${cardsText(cards.length)} que se pueden añadir`}
         {errors.length > 0 && ` y ${countOf(errors.length, "con un problema", "con problemas")}`}.

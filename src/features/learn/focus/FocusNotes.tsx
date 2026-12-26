@@ -3,7 +3,7 @@ import { errorMessage } from "../../../ipc/api";
 import type { FocusSessionDetail } from "../../../ipc/bindings/learn/FocusSessionDetail";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 
 /** Notes of the session: they save themselves, also when going to another part. */
 export function FocusNotes({ session: s }: { session: FocusSessionDetail }) {

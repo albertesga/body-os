@@ -614,7 +614,7 @@ export function ReportView(props: { report: Report }) {
         ))}
       </div>
       <p className="muted small">
-        Sin nota global: cada métrica se compara solo consigo misma, con la misma fuente, lado y método. Body OS no diagnostica ni sustituye a un
+        Sin nota global: cada métrica se compara solo consigo misma, con la misma fuente, lado y método. Plan OS no diagnostica ni sustituye a un
         profesional de la salud.
       </p>
     </div>

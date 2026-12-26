@@ -8,8 +8,9 @@ use crate::domain::engine::meal::MealResult;
 use crate::domain::engine::totals::{find, Total, TotalStatus};
 use crate::error::{AppError, AppResult};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum TargetMetric {
     EnergyKcal,
     ProteinG,
@@ -32,16 +33,18 @@ impl TargetMetric {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum TargetPriority {
     Mandatory,
     #[default]
     Preference,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "food/")]
 pub struct MealTarget {
     pub metric: TargetMetric,
     /// Por ración, en la unidad de la métrica.

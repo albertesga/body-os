@@ -6,8 +6,9 @@ use super::food::CalcFood;
 use crate::domain::composition::{Basis, PreparationState};
 use crate::error::{AppError, AppResult};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum QuantityUnit {
     G,
     Kg,
@@ -18,8 +19,9 @@ pub enum QuantityUnit {
     Portion,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum MeasuredAs {
     /// Porción comestible (sin piel, hueso, etc.).
     #[default]
@@ -30,8 +32,9 @@ pub enum MeasuredAs {
     NetWithLiquid,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "food/")]
 pub struct QuantityInput {
     pub amount: f64,
     pub unit: QuantityUnit,

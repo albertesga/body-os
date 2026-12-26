@@ -5,7 +5,7 @@ import type { AttachmentOrigin } from "../../../ipc/bindings/learn/AttachmentOri
 import type { Transcript } from "../../../ipc/bindings/learn/Transcript";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { AddPart, OriginFields, type PartProps } from "./SourceParts";
 
 const EMPTY = { title: "", body: "", origin: "user_provided" as AttachmentOrigin, originUrl: "" };

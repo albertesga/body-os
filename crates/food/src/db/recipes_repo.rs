@@ -185,6 +185,7 @@ fn facts(
         name: d.name_es.clone(),
         concept_id: None,
         related: d.related_concept_ids.clone(),
+        corrects: vec![],
         category: None,
         food_group_id: None,
         brand: None,

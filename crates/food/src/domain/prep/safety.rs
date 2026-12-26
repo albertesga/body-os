@@ -115,18 +115,17 @@ mod tests {
     }
 
     #[test]
-    fn arroz_y_legumbres_sin_plazo_universal() {
-        for c in [
-            "cereals_grains",
-            "legumes",
-            "vegetables",
-            "sauces_condiments",
-            "fish_seafood",
-        ] {
+    fn el_arroz_sin_dias_y_el_resto_con_la_regla_de_las_sobras() {
+        let rice = guidance_for(Some("cereals_grains"), PrepMethod::Boiled).unwrap();
+        assert!(rice.fridge.is_none() && rice.freezer.is_none());
+        for c in ["legumes", "vegetables", "fish_seafood"] {
             let e = guidance_for(Some(c), PrepMethod::Boiled).unwrap();
-            assert!(e.fridge.is_none() && e.freezer.is_none(), "{c}");
+            assert!(e.fridge.as_deref().unwrap().starts_with("3–4 días"), "{c}");
+            assert_eq!(e.source_id, "usda-fsis-leftovers");
         }
         assert!(guidance_for(None, PrepMethod::Boiled).is_none());
+        // La miel o la salsa de soja no son sobras: sin ficha.
+        assert!(guidance_for(Some("sauces_condiments"), PrepMethod::Boiled).is_none());
         assert!(guidance_for(Some("eggs"), PrepMethod::Fried).is_none());
         assert_eq!(
             guidance_for(Some("eggs"), PrepMethod::Boiled).unwrap().id,

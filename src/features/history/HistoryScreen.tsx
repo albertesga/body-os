@@ -13,6 +13,7 @@ import { ExerciseArt } from "../../shared/ExerciseArt";
 import { Fold } from "../../shared/Fold";
 import { sessionName } from "../../shared/labels";
 import { formatDelta, formatDuration, formatLoad, toDisplay } from "../../shared/units";
+import { useLatest } from "../../shared/useLatest";
 import { zoneOf } from "../../shared/zones";
 import { ExerciseCard } from "../workout/ExerciseCard";
 import { E1RM_EXCLUSION_LABELS, ESTIMATE_NOTE, localDateTime, localDayStartUtc, PAIN_ADVICE, SAME_EXERCISE_NOTE, setsText, WITHOUT_RIR_NOTE, WORKOUT_STATUS_LABELS } from "../workout/labels";
@@ -216,35 +217,53 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
   const [p1, setP1] = useState({ from: addDays(props.today, -55), to: addDays(props.today, -27) });
   const [p2, setP2] = useState({ from: addDays(props.today, -27), to: addDays(props.today, 1) });
 
+  // What was compared goes away when the exercise or a date changes, also if it is still coming.
+  const ask = useLatest();
+  const forget = () => {
+    ask();
+    setCmp(undefined);
+  };
+  const change = (set: typeof setP1, period: typeof p1) => {
+    set(period);
+    forget();
+  };
   const selectExercise = (id: string) => {
     setExerciseId(id);
-    setCmp(undefined);
+    forget();
     if (!id) setProgress(undefined);
   };
 
   useEffect(() => {
     if (!exerciseId) return;
+    let live = true;
     api.getExerciseProgress(exerciseId, null).then(
       (p) => {
+        if (!live) return;
         setProgress(p);
         setError(undefined);
       },
-      (e) => setError(errorMessage(e)),
+      (e) => {
+        if (live) setError(errorMessage(e));
+      },
     );
+    return () => {
+      live = false;
+    };
   }, [exerciseId]);
 
   const compare = async () => {
+    const wanted = ask();
     try {
-      setCmp(
-        await api.compareExercisePeriods(
-          exerciseId,
-          { from: localDayStartUtc(p1.from), to: localDayStartUtc(p1.to) },
-          { from: localDayStartUtc(p2.from), to: localDayStartUtc(p2.to) },
-        ),
+      const result = await api.compareExercisePeriods(
+        exerciseId,
+        { from: localDayStartUtc(p1.from), to: localDayStartUtc(p1.to) },
+        { from: localDayStartUtc(p2.from), to: localDayStartUtc(p2.to) },
       );
+      if (!wanted()) return;
+      setCmp(result);
       setError(undefined);
     } catch (e) {
-      setError(errorMessage(e));
+      if (wanted()) setError(errorMessage(e));
     }
   };
 
@@ -319,22 +338,22 @@ function ProgressPanel(props: { exercises: Exercise[]; unit: WeightUnit; initial
               <legend>Periodo 1</legend>
               <label>
                 Desde
-                <input type="date" value={p1.from} onChange={(e) => setP1({ ...p1, from: e.target.value })} />
+                <input type="date" value={p1.from} onChange={(e) => change(setP1, { ...p1, from: e.target.value })} />
               </label>
               <label>
                 Hasta (sin incluir)
-                <input type="date" value={p1.to} onChange={(e) => setP1({ ...p1, to: e.target.value })} />
+                <input type="date" value={p1.to} onChange={(e) => change(setP1, { ...p1, to: e.target.value })} />
               </label>
             </fieldset>
             <fieldset>
               <legend>Periodo 2</legend>
               <label>
                 Desde
-                <input type="date" value={p2.from} onChange={(e) => setP2({ ...p2, from: e.target.value })} />
+                <input type="date" value={p2.from} onChange={(e) => change(setP2, { ...p2, from: e.target.value })} />
               </label>
               <label>
                 Hasta (sin incluir)
-                <input type="date" value={p2.to} onChange={(e) => setP2({ ...p2, to: e.target.value })} />
+                <input type="date" value={p2.to} onChange={(e) => change(setP2, { ...p2, to: e.target.value })} />
               </label>
             </fieldset>
             <button type="submit" className="btn">
@@ -383,8 +402,10 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
   const names = useMemo(() => byName(exercises), [exercises]);
   const filtered = filter.from !== "" || filter.to !== "" || filter.exercise !== "";
 
+  const ask = useLatest();
   const load = useCallback(
     (offset: number) => {
+      const wanted = ask();
       api
         .listWorkoutHistory({
           from: filter.from ? localDayStartUtc(filter.from) : null,
@@ -395,13 +416,16 @@ export function HistoryScreen(props: { today?: string; initialTab?: "records" | 
         })
         .then(
           (p) => {
+            if (!wanted()) return;
             setPage((prev) => (offset === 0 || !prev ? p : { total: p.total, items: [...prev.items, ...p.items] }));
             setError(undefined);
           },
-          (e) => setError(errorMessage(e)),
+          (e) => {
+            if (wanted()) setError(errorMessage(e));
+          },
         );
     },
-    [filter],
+    [ask, filter],
   );
   useEffect(() => load(0), [load]);
   const open = useCallback(async (id: number) => {

@@ -9,8 +9,9 @@ use crate::domain::engine::quantity::QuantityInput;
 use crate::error::{AppError, AppResult};
 
 /// Estructura de presentación del plato. No cambia el cálculo.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "snake_case")]
+#[ts(export, export_to = "food/")]
 pub enum PlateFormat {
     Salad,
     #[default]
@@ -30,8 +31,9 @@ impl PlateFormat {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "food/")]
 pub struct BuilderIngredient {
     pub food_id: String,
     pub quantity: QuantityInput,
@@ -56,8 +58,9 @@ fn default_margin() -> f64 {
     DEFAULT_MARGIN_PCT
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "food/")]
 pub struct MealDraft {
     #[serde(default)]
     pub format: PlateFormat,

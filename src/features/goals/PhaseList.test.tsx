@@ -121,18 +121,21 @@ describe("Goal phases", () => {
     const view = { session: { id: 9, title: "L-sit", exercises: [] } } as unknown as WorkoutView;
     const { user, backend } = setup({ start_workout: () => view }, started);
     const art = await openLsit(user);
+    // The current phase, from the top or from the phase itself: the same workout.
     await user.click(within(phaseItems(art)[3]!).getByRole("button", { name: "Entrenar esta fase" }));
     await waitFor(() => expect(started).toHaveBeenCalledWith(view));
-    expect(backend.callsTo("start_workout")[0]!.args).toMatchObject({ input: { type: "goal_phase", goal_id: 1, phase: { type: "stage", stage_id: 103 } }, today: TODAY });
+    await user.click(within(art).getByRole("button", { name: "Entrenar la fase 4" }));
+    await waitFor(() => expect(started).toHaveBeenCalledTimes(2));
+    for (const call of backend.callsTo("start_workout")) expect(call.args).toMatchObject({ input: { type: "goal_phase", goal_id: 1, phase: { type: "stage", stage_id: 103 } }, today: TODAY });
   });
 
   it("highlights training, leaves the attempt second and editing in 'Más opciones'", async () => {
     const { user } = setup();
     const art = await openLsit(user);
     const current = phaseItems(art)[3]!;
-    expect(art.querySelectorAll(".btn-primary")).toHaveLength(1);
+    expect(art.querySelectorAll(".btn-primary, .btn-on")).toHaveLength(1);
+    expect(within(art).getByRole("button", { name: "Entrenar la fase 4" })).toHaveClass("btn-on");
     const train = within(current).getByRole("button", { name: "Entrenar esta fase" });
-    expect(train).toHaveClass("btn-primary");
     expect(train.nextElementSibling).toBe(within(current).getByRole("button", { name: "Registrar intento de esta fase" }));
     const edit = within(current).getByRole("button", { name: "Editar plan" });
     expect(edit).not.toBeVisible();
@@ -149,7 +152,7 @@ describe("Goal phases", () => {
     await user.click(screen.getByRole("button", { name: "‹ Objetivos" }));
     d.phases[1]!.can_train = true;
     await user.click(await screen.findByRole("button", { name: /Abrir 10 m/ }));
-    expect(await screen.findByRole("button", { name: "Entrenar esta fase" })).toHaveClass("btn-primary");
+    expect(await screen.findByRole("button", { name: "Entrenar la fase 2" })).toHaveClass("btn-on");
     expect(screen.getByRole("button", { name: "Registrar resultado" })).not.toHaveClass("btn-primary");
   });
 

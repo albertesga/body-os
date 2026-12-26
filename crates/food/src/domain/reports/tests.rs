@@ -163,7 +163,12 @@ fn desviaciones_y_faltantes() {
         generated_at: "2027-04-12T08:00:00Z",
         app_version: "0.1.0",
     };
-    let w = weekly(input, ShoppingSummary::default(), PrepSummary::default());
+    let w = weekly(
+        input,
+        vec![],
+        ShoppingSummary::default(),
+        PrepSummary::default(),
+    );
     let wd = &w.days[0];
     assert!(wd.provisional);
     assert_eq!(wd.missing_slots, vec!["Cena".to_string()]);

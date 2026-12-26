@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../../ipc/api";
+import { api, errorMessage } from "../../ipc/api";
+import type { FullCopies } from "../../ipc/bindings/FullCopies";
 import type { UserProfile } from "../../ipc/bindings/UserProfile";
 import { ExerciseMotion } from "../../shared/ExerciseMotion";
 import { LoadedBar } from "../../shared/LoadedBar";
 import { pictureOf } from "../../shared/pictures";
+import { useFirstError } from "../../shared/useFirstError";
 import { useHeadingFocus } from "../../shared/useHeadingFocus";
 import { useLoad } from "../../shared/useLoad";
 import type { Zone } from "../../shared/zones";
+import { RestorePage } from "../copies/RestorePage";
 import { emptyForm, STEPS, validateStep, type FieldErrors, type ProfileForm, type StepId } from "./form";
 import { STEP_COMPONENTS } from "./steps";
 import { useSaveProfile } from "./useSaveProfile";
@@ -30,7 +33,7 @@ async function createFirstPlan(today: string): Promise<void> {
   }
 }
 
-export function OnboardingWizard({ today, onComplete }: { today: string; onComplete: (p: UserProfile) => void }) {
+export function OnboardingWizard({ today, onComplete, onRestored }: { today: string; onComplete: (p: UserProfile) => void; onRestored?: () => void }) {
   const [form, setForm] = useState<ProfileForm>(emptyForm);
   const [index, setIndex] = useState(0);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -38,6 +41,7 @@ export function OnboardingWizard({ today, onComplete }: { today: string; onCompl
   const { save, saving } = useSaveProfile();
   const [planning, setPlanning] = useState(false);
   const busy = saving || planning;
+  const [copies, setCopies] = useState<FullCopies>();
   const library = useLoad(api.getExerciseLibrary);
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
 
@@ -53,6 +57,7 @@ export function OnboardingWizard({ today, onComplete }: { today: string; onCompl
   useEffect(() => {
     if (page.current) page.current.scrollTop = 0;
   }, [step.id]);
+  useFirstError(page, errors);
 
   async function next() {
     const stepErrors = validateStep(step.id, form);
@@ -79,6 +84,16 @@ export function OnboardingWizard({ today, onComplete }: { today: string; onCompl
     setIndex(Math.max(0, index - 1));
   }
 
+  if (copies && onRestored)
+    return (
+      <RestorePage
+        title="Volver a una copia"
+        intro={<p>Si ya usabas Plan OS, elige el fichero de tu copia: tendrás aquí tus entrenos, tu semana, tus comidas y lo que has estudiado.</p>}
+        info={copies}
+        onRestored={onRestored}
+        onBack={() => setCopies(undefined)}
+      />
+    );
   return (
     <main ref={page} className="onboarding split" data-zone={stage.zone}>
       <div className="stage">{shown && <ExerciseMotion key={shown.id} exercise={shown} />}</div>
@@ -106,7 +121,16 @@ export function OnboardingWizard({ today, onComplete }: { today: string; onCompl
           </p>
         )}
         <footer className="onboarding-actions">
-          {index === 0 && <p className="muted small">Tus datos se guardan solo en este equipo.</p>}
+          {index === 0 && (
+            <p className="muted small">
+              Tus datos se guardan solo en este equipo.{" "}
+              {onRestored && (
+                <button type="button" className="btn-text" onClick={() => api.getFullCopies().then(setCopies, (e) => setBanner(errorMessage(e)))}>
+                  Tengo una copia de Plan OS
+                </button>
+              )}
+            </p>
+          )}
           {index > 0 && (
             <button type="button" className="btn-text" onClick={back} disabled={busy}>
               Atrás

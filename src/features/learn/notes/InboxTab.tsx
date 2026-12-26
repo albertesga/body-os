@@ -9,7 +9,7 @@ import type { LearnState } from "../../../ipc/bindings/LearnState";
 import { tools } from "../../../ipc/learnTools";
 import { addDays, todayIso } from "../../../shared/dates";
 import { useLoad } from "../../../shared/useLoad";
-import { Picks, Problem, useAct } from "../bits";
+import { Picks, Problem, useAct } from "../../../shared/bits";
 import { CardForm } from "../CardForm";
 import { domainLook, longDate, whenLabel } from "../labels";
 import { CAPTURE } from "../toolLabels";

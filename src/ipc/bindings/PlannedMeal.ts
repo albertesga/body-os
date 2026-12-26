@@ -16,6 +16,10 @@ start_min: number, duration_min: number,
  */
 slot: number, slot_name: string, name: string, recipe_id: string | null, 
 /**
+ * The user's own dish, when it is not one of the recipes.
+ */
+dish_id: number | null, 
+/**
  * File in `/recipe-photos/`.
  */
 photo: string | null, kind: RecipeKind | null, servings: number, energy_kcal: number | null, protein_g: number | null, status: MealStatus, 

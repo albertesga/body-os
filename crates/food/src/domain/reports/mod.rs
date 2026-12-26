@@ -22,7 +22,7 @@ pub const NOTICE_ADEQUACY: &str =
 pub const NOTICE_WEIGHT: &str =
     "La ingesta de un día no explica directamente una fluctuación concreta del peso.";
 pub const NOTICE_AVERAGES: &str =
-    "Las medias se calculan solo con los días que tienen registros; «≥» indica que algún alimento no tenía dato.";
+    "Las medias se calculan solo con los días que tienen registros; «al menos» indica que algún alimento no tenía dato.";
 
 pub const TOP_MEALS: usize = 10;
 pub const TOP_INGREDIENTS: usize = 15;
@@ -185,6 +185,8 @@ pub struct TargetSection {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MonthlyReport {
+    /// Días con algo registrado y alguna comida sin registrar ni omitir.
+    pub incomplete_days: Vec<String>,
     pub month: String,
     pub from: String,
     pub to: String,
@@ -238,6 +240,27 @@ pub struct WeeklyDay {
     pub missing_slots: Vec<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PlannedOutcome {
+    Eaten,
+    /// Comida, con otras cantidades o alimentos.
+    Changed,
+    Skipped,
+    /// Su día ya pasó. No se da por comida ni por saltada.
+    NotLogged,
+    Pending,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlannedRow {
+    pub date: String,
+    pub slot_name: String,
+    pub name: String,
+    pub outcome: PlannedOutcome,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ShoppingSummary {
@@ -257,6 +280,8 @@ pub struct PrepSummary {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WeeklyReport {
+    /// Cada comida del plan y qué pasó con ella.
+    pub planned: Vec<PlannedRow>,
     pub week_start: String,
     pub from: String,
     pub to: String,
@@ -616,6 +641,12 @@ pub fn monthly(
         notices.push(NOTICE_WEIGHT.into());
     }
     MonthlyReport {
+        incomplete_days: input
+            .days
+            .iter()
+            .filter(|d| d.has_log && !d.complete)
+            .map(|d| d.date.clone())
+            .collect(),
         month: month.into(),
         from: input.from.into(),
         to: input.to.into(),
@@ -636,7 +667,12 @@ pub fn monthly(
     }
 }
 
-pub fn weekly(input: ReportInput, shopping: ShoppingSummary, prep: PrepSummary) -> WeeklyReport {
+pub fn weekly(
+    input: ReportInput,
+    planned: Vec<PlannedRow>,
+    shopping: ShoppingSummary,
+    prep: PrepSummary,
+) -> WeeklyReport {
     let days = input
         .days
         .iter()
@@ -651,6 +687,7 @@ pub fn weekly(input: ReportInput, shopping: ShoppingSummary, prep: PrepSummary) 
         })
         .collect();
     WeeklyReport {
+        planned,
         week_start: input.from.into(),
         from: input.from.into(),
         to: input.to.into(),

@@ -12,7 +12,7 @@ export type StepId = "profile" | "equipment" | "goals" | "availability";
 
 /** `title` names the section in Settings; `question` is what the setup asks. */
 export const STEPS: { id: StepId; title: string; question: string; subtitle: string }[] = [
-  { id: "profile", title: "Perfil", question: "¿Quién va a entrenar?", subtitle: "Lo básico para empezar. Podrás cambiarlo en Ajustes." },
+  { id: "profile", title: "Perfil", question: "¿Quién eres?", subtitle: "Plan OS reúne tu entrenamiento, tus comidas y lo que estudias. Empezamos por lo básico y por tu plan de entrenamiento; Comida y Aprender los pones en marcha después, cuando quieras." },
   { id: "equipment", title: "Equipamiento", question: "¿Con qué puedes entrenar?", subtitle: "Marca todo lo que tienes a mano." },
   { id: "goals", title: "Objetivos", question: "¿Qué quieres conseguir?", subtitle: "Elige uno o varios." },
   { id: "availability", title: "Disponibilidad", question: "¿Qué días puedes entrenar?", subtitle: "Repartiremos tus sesiones entre ellos." },

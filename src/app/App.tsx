@@ -31,6 +31,8 @@ import { Toast } from "../shared/Toast";
 import { useToday } from "../shared/useToday";
 import { useLoad } from "../shared/useLoad";
 import { Crumb } from "./Crumb";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { Fatal } from "./Fatal";
 import { routeForDestination, routeOf, type Route, type Screen } from "./routes";
 import { Sidebar } from "./Sidebar";
 
@@ -50,7 +52,26 @@ function LibraryRoute(props: { muscle?: string | null; onShowOnMap: (id: string)
   return <ExerciseLibraryScreen lib={lib} catalog={catalog.data} initialMuscle={props.muscle} onShowOnMap={props.onShowOnMap} onOpenCredits={props.onOpenCredits} />;
 }
 
+/** Going back to a copy changes everything at once: the app starts again with it. */
 export function App(props: { today?: string }) {
+  const [restored, setRestored] = useState(0);
+  const [told, setTold] = useState(true);
+  return (
+    <>
+      <PlanOs
+        key={restored}
+        today={props.today}
+        onRestored={() => {
+          setRestored((n) => n + 1);
+          setTold(false);
+        }}
+      />
+      {!told && <Toast text="Copia restaurada. Lo que tenías antes está en Ajustes, Copias." onEnd={() => setTold(true)} />}
+    </>
+  );
+}
+
+function PlanOs(props: { today?: string; onRestored: () => void }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [route, setRoute] = useState<Route>({ screen: "today" });
   const [active, setActive] = useState<WorkoutView | null>(null);
@@ -91,14 +112,8 @@ export function App(props: { today?: string }) {
   }, [ready, jot]);
 
   if (state.kind === "loading") return <p className="loading">Cargando…</p>;
-  if (state.kind === "error")
-    return (
-      <main className="fatal" role="alert">
-        <h1>No se puede abrir Plan OS</h1>
-        <p>{state.message}</p>
-      </main>
-    );
-  if (state.kind === "onboarding") return <OnboardingWizard today={today} onComplete={(profile) => setState({ kind: "ready", profile })} />;
+  if (state.kind === "error") return <Fatal message={state.message} onRestored={props.onRestored} />;
+  if (state.kind === "onboarding") return <OnboardingWizard today={today} onComplete={(profile) => setState({ kind: "ready", profile })} onRestored={props.onRestored} />;
 
   const train = (w: WorkoutView) => {
     setActive(w);
@@ -114,31 +129,36 @@ export function App(props: { today?: string }) {
       setActive(null);
     }
   };
+  const leave = () => {
+    setTraining(false);
+    setRoute({ screen: "today" });
+    api.getActiveWorkout().then(setActive, () => setActive(null));
+  };
   const jotLayer = jotting && (
-    <JotLayer
-      onClose={() => setJotting(false)}
-      onSaved={() => {
-        setJotting(false);
-        setJotted(true);
-        setChanges((n) => n + 1);
-      }}
-    />
+    <ErrorBoundary layer exit={{ label: "Cerrar", onClick: () => setJotting(false) }}>
+      <JotLayer
+        onClose={() => setJotting(false)}
+        onSaved={() => {
+          setJotting(false);
+          setJotted(true);
+          setChanges((n) => n + 1);
+        }}
+      />
+    </ErrorBoundary>
   );
   if (training && active)
     return (
       <>
-        <GuidedWorkout
-          initial={active}
-          onExit={() => {
-            setTraining(false);
-            setRoute({ screen: "today" });
-            api.getActiveWorkout().then(setActive, () => setActive(null));
-          }}
-          onOpenCredits={() => {
-            setTraining(false);
-            setRoute({ screen: "settings", section: "credits" });
-          }}
-        />
+        <ErrorBoundary exit={{ label: "Salir del entrenamiento", onClick: leave }}>
+          <GuidedWorkout
+            initial={active}
+            onExit={leave}
+            onOpenCredits={() => {
+              setTraining(false);
+              setRoute({ screen: "settings", section: "credits" });
+            }}
+          />
+        </ErrorBoundary>
         {jotLayer}
         {jotted && <Toast text="Guardado en Por ordenar" onEnd={() => setJotted(false)} />}
       </>
@@ -170,113 +190,124 @@ export function App(props: { today?: string }) {
               </button>
             </div>
           )}
-          {route.screen === "week" ? (
-            <WeekScreen today={today} refresh={changes} onStarted={train} onCook={setCooking} onStudy={study} />
-          ) : route.screen === "today" ? (
-            <TodayScreen
-              key={`${active ? `active-${active.session.id}` : "idle"}-${changes}`}
-              today={today}
-              active={active}
-              onStarted={train}
-              onContinue={() => void resume()}
-              onOpenPlan={() => setRoute({ screen: "plan" })}
-              onOpenGoals={(goalId) => setRoute({ screen: "goals", goalId })}
-              onOpenProgress={() => setRoute({ screen: "progress", view: "summary" })}
-              onOpenAdvice={() => setRoute({ screen: "progress", view: "recommendations" })}
-              onCook={setCooking}
-              onStudy={study}
-              onOpenNutrition={() => setRoute({ screen: "nutrition" })}
-              onOpenCredits={openCredits}
-            />
-          ) : route.screen === "plan" ? (
-            <PlanScreen
-              today={today}
-              onStarted={train}
-              onOpenWorkout={(workoutId) => setRoute({ screen: "progress", view: "history", workoutId })}
-              onOpenCredits={openCredits}
-            />
-          ) : route.screen === "exercises" ? (
-            <LibraryRoute
-              key={route.muscle ?? "all"}
-              muscle={route.muscle}
-              onShowOnMap={(highlightId) => setRoute({ screen: "progress", view: "body", highlightId })}
-              onOpenCredits={openCredits}
-            />
-          ) : route.screen === "goals" ? (
-            <GoalsScreen
-              key={route.goalId ?? "goals"}
-              today={today}
-              initialGoalId={route.goalId}
-              onWorkoutStarted={train}
-              onRecordResult={(t) => setRoute(t.kind === "assessment" ? { screen: "progress", view: "assessment", metricId: t.ref_id } : { screen: "today" })}
-            />
-          ) : route.screen === "progress" ? (
-            <ProgressScreen
-              today={today}
-              route={route}
-              onOpen={(view, workoutId) => setRoute({ screen: "progress", view, workoutId })}
-              onOpenLibrary={(muscle) => setRoute({ screen: "exercises", muscle })}
-              onNavigate={(to, id) => setRoute(routeForDestination(to, id))}
-              onStartTraining={() => setRoute({ screen: "today" })}
-            />
-          ) : route.screen === "recipes" ? (
-            <FoodGate key="recipes" title="Recetas" today={today} onOpenWeek={openWeek}>
-              {(food) => <RecipesScreen state={food} today={today} onCook={setCooking} onOpenWeek={openWeek} onOpenCredits={openCredits} />}
-            </FoodGate>
-          ) : route.screen === "shopping" ? (
-            <FoodGate key="shopping" title="Compra" today={today} onOpenWeek={openWeek}>
-              {() => <ShoppingScreen today={today} />}
-            </FoodGate>
-          ) : route.screen === "nutrition" ? (
-            <FoodGate key="nutrition" title="Nutrición" today={today} onOpenWeek={openWeek}>
-              {(food) => <NutritionScreen state={food} today={today} />}
-            </FoodGate>
-          ) : route.screen === "path" ? (
-            <LearnGate key="path" title="Camino" onStudy={study}>
-              {(learn) => <PathScreen state={learn} refresh={changes} onStudy={study} onOpenTopic={openTopic} onOpenLibrary={() => setRoute({ screen: "cards" })} />}
-            </LearnGate>
-          ) : route.screen === "practice" ? (
-            <LearnGate key="practice" title="Practicar" onStudy={study}>
-              {(learn) => <PracticeScreen state={learn} refresh={changes} onStudy={study} onOpenTopic={openTopic} onOpen={openLearn} />}
-            </LearnGate>
-          ) : route.screen === "cards" ? (
-            <LearnGate key="cards" title="Biblioteca" onStudy={study}>
-              {(learn) => <LibraryScreen key={`${route.tab ?? "cards"}-${visits}`} state={learn} refresh={changes} tab={route.tab} onOpen={openLearn} />}
-            </LearnGate>
-          ) : route.screen === "learning" ? (
-            <LearnGate key="learning" title="Avance" onStudy={study}>
-              {() => <LearnProgressScreen refresh={changes} onOpen={openLearn} />}
-            </LearnGate>
-          ) : route.section === "imports" ? (
-            <>
-              <Crumb to="Ajustes" onBack={() => setRoute({ screen: "settings" })} />
-              <ImportsScreen />
-            </>
-          ) : (
-            <SettingsScreen
-              key={route.section ?? "profile"}
-              initialSection={route.section}
-              profile={state.profile}
-              onSaved={(profile) => setState({ ...state, profile })}
-              onOpenImports={() => setRoute({ screen: "settings", section: "imports" })}
-              onClose={() => setRoute({ screen: "today" })}
-            />
-          )}
+          <ErrorBoundary resetKey={route} exit={{ label: "Ir a Hoy", onClick: () => setRoute({ screen: "today" }) }}>
+            {route.screen === "week" ? (
+              <WeekScreen today={today} refresh={changes} onStarted={train} onCook={setCooking} onStudy={study} />
+            ) : route.screen === "today" ? (
+              <TodayScreen
+                key={`${active ? `active-${active.session.id}` : "idle"}-${changes}`}
+                today={today}
+                active={active}
+                onStarted={train}
+                onContinue={() => void resume()}
+                onOpenPlan={() => setRoute({ screen: "plan" })}
+                onOpenGoals={(goalId) => setRoute({ screen: "goals", goalId })}
+                onOpenProgress={() => setRoute({ screen: "progress", view: "summary" })}
+                onOpenAdvice={() => setRoute({ screen: "progress", view: "recommendations" })}
+                onCook={setCooking}
+                onStudy={study}
+                onOpenNutrition={() => setRoute({ screen: "nutrition" })}
+                onSetUpFood={() => setRoute({ screen: "recipes" })}
+                onSetUpLearn={() => setRoute({ screen: "path" })}
+                onOpenCredits={openCredits}
+              />
+            ) : route.screen === "plan" ? (
+              <PlanScreen
+                today={today}
+                onStarted={train}
+                onOpenWorkout={(workoutId) => setRoute({ screen: "progress", view: "history", workoutId })}
+                onOpenCredits={openCredits}
+              />
+            ) : route.screen === "exercises" ? (
+              <LibraryRoute
+                key={route.muscle ?? "all"}
+                muscle={route.muscle}
+                onShowOnMap={(highlightId) => setRoute({ screen: "progress", view: "body", highlightId })}
+                onOpenCredits={openCredits}
+              />
+            ) : route.screen === "goals" ? (
+              <GoalsScreen
+                key={route.goalId ?? "goals"}
+                today={today}
+                initialGoalId={route.goalId}
+                onWorkoutStarted={train}
+                onRecordResult={(t) => setRoute(t.kind === "assessment" ? { screen: "progress", view: "assessment", metricId: t.ref_id } : { screen: "today" })}
+              />
+            ) : route.screen === "progress" ? (
+              <ProgressScreen
+                today={today}
+                route={route}
+                onOpen={(view, workoutId) => setRoute({ screen: "progress", view, workoutId })}
+                onOpenLibrary={(muscle) => setRoute({ screen: "exercises", muscle })}
+                onNavigate={(to, id) => setRoute(routeForDestination(to, id))}
+                onStartTraining={() => setRoute({ screen: "today" })}
+              />
+            ) : route.screen === "recipes" ? (
+              <FoodGate key="recipes" title="Recetas" today={today} onOpenWeek={openWeek}>
+                {(food) => <RecipesScreen state={food} today={today} onCook={setCooking} onOpenWeek={openWeek} onOpenCredits={openCredits} />}
+              </FoodGate>
+            ) : route.screen === "shopping" ? (
+              <FoodGate key="shopping" title="Compra" today={today} onOpenWeek={openWeek}>
+                {() => <ShoppingScreen today={today} />}
+              </FoodGate>
+            ) : route.screen === "nutrition" ? (
+              <FoodGate key="nutrition" title="Nutrición" today={today} onOpenWeek={openWeek}>
+                {(food) => <NutritionScreen state={food} today={today} />}
+              </FoodGate>
+            ) : route.screen === "path" ? (
+              <LearnGate key="path" title="Camino" onStudy={study}>
+                {(learn) => <PathScreen state={learn} refresh={changes} onStudy={study} onOpenTopic={openTopic} onOpenLibrary={() => setRoute({ screen: "cards" })} />}
+              </LearnGate>
+            ) : route.screen === "practice" ? (
+              <LearnGate key="practice" title="Practicar" onStudy={study}>
+                {(learn) => <PracticeScreen state={learn} refresh={changes} onStudy={study} onOpenTopic={openTopic} onOpen={openLearn} />}
+              </LearnGate>
+            ) : route.screen === "cards" ? (
+              <LearnGate key="cards" title="Biblioteca" onStudy={study}>
+                {(learn) => <LibraryScreen key={`${route.tab ?? "cards"}-${visits}`} state={learn} refresh={changes} tab={route.tab} onOpen={openLearn} />}
+              </LearnGate>
+            ) : route.screen === "learning" ? (
+              <LearnGate key="learning" title="Avance" onStudy={study}>
+                {() => <LearnProgressScreen refresh={changes} onOpen={openLearn} />}
+              </LearnGate>
+            ) : route.section === "imports" ? (
+              <>
+                <Crumb to="Ajustes" onBack={() => setRoute({ screen: "settings" })} />
+                <ImportsScreen />
+              </>
+            ) : (
+              <SettingsScreen
+                key={route.section ?? "profile"}
+                initialSection={route.section}
+                profile={state.profile}
+                onSaved={(profile) => setState({ ...state, profile })}
+                onRestored={props.onRestored}
+                onOpenImports={() => setRoute({ screen: "settings", section: "imports" })}
+                onClose={() => setRoute({ screen: "today" })}
+              />
+            )}
+          </ErrorBoundary>
         </div>
         {cooking && (
-          <CookLayer
-            target={cooking}
-            today={today}
-            onExit={() => setCooking(undefined)}
-            onEaten={() => {
-              setCooking(undefined);
-              setChanges((n) => n + 1);
-              setRoute({ screen: "today" });
-            }}
-            onOpenCredits={openCredits}
-          />
+          <ErrorBoundary layer exit={{ label: "Cerrar", onClick: () => setCooking(undefined) }}>
+            <CookLayer
+              target={cooking}
+              today={today}
+              onExit={() => setCooking(undefined)}
+              onEaten={() => {
+                setCooking(undefined);
+                setChanges((n) => n + 1);
+                setRoute({ screen: "today" });
+              }}
+              onOpenCredits={openCredits}
+            />
+          </ErrorBoundary>
         )}
-        {shown && <LearnLayers key={learning.length} layer={shown} onOpen={openLearn} onClose={() => closeLearn(false)} onStudied={() => closeLearn(true)} />}
+        {shown && (
+          <ErrorBoundary key={learning.length} layer exit={{ label: "Cerrar", onClick: () => closeLearn(false) }}>
+            <LearnLayers layer={shown} onOpen={openLearn} onClose={() => closeLearn(false)} onStudied={() => closeLearn(true)} />
+          </ErrorBoundary>
+        )}
         {jotLayer}
         {jotted && (
           <Toast

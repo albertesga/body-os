@@ -9,7 +9,7 @@ import { addMonths, monthLabel, todayIso } from "../../../shared/dates";
 import { Fold } from "../../../shared/Fold";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { cardsText, countOf, domainLook, longDate, STATUS } from "../labels";
 import type { KnowledgeStatus } from "../../../ipc/bindings/learn/KnowledgeStatus";
 import { DomainFigures } from "./figures";

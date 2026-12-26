@@ -10,7 +10,7 @@ import type { MethodView } from "../../../ipc/bindings/learn/MethodView";
 import type { RetrievalOutcome } from "../../../ipc/bindings/learn/RetrievalOutcome";
 import { tools } from "../../../ipc/learnTools";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { countOf, lowerFirst } from "../labels";
 import { Big, Frame, useStepKeys } from "../session/Frame";
 import { SelfGrade } from "../session/SelfGrade";

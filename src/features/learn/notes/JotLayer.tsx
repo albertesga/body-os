@@ -10,7 +10,7 @@ import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { CAPTURE, optionsOf } from "../toolLabels";
 import { useLearnState } from "../useLearnState";
 
@@ -144,8 +144,8 @@ function Form({ note, state, onSaved, onClose }: Props & { state: LearnState }) 
           </label>
         </div>
       </Fold>
-      <Problem text={error} />
       <footer>
+        <Problem text={error} />
         <button type="button" className="btn-text" onClick={onClose}>
           Cancelar
         </button>

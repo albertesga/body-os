@@ -6,7 +6,7 @@ import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Picks, Problem } from "../bits";
+import { Picks, Problem } from "../../../shared/bits";
 import { DomainTabs } from "../DomainTabs";
 import { domainLook } from "../labels";
 import { DomainFigures } from "./figures";

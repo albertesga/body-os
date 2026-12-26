@@ -173,3 +173,22 @@ Comida. Al traer datos de Food OS MUST mantenerse el perfil que ya había en Pla
 #### Scenario: Perfiles distintos
 - **WHEN** Food OS tenía 80 kg y Plan OS tiene 82 kg
 - **THEN** tras la copia el perfil dice 82 kg y el objetivo diario copiado no cambia
+
+### Requirement: Presentación de Plan OS
+El primer paso del onboarding SHALL decir que la app reúne entrenamiento, comida y estudio, y que se empieza por el
+entrenamiento. Los avisos de la app y el título de la ventana SHALL llamarla Plan OS.
+
+#### Scenario: Primer arranque
+- **WHEN** abre la app por primera vez
+- **THEN** lee qué reúne Plan OS y que Comida y Aprender se ponen en marcha después
+
+#### Scenario: Un solo nombre
+- **WHEN** ve un aviso, un informe o el título de la ventana
+- **THEN** pone Plan OS
+
+### Requirement: Primer arranque sin opciones cortadas
+En la ventana de un portátil, 1440 × 760, las opciones de una pregunta del primer arranque MUST NOT quedar cortadas por el pie.
+
+#### Scenario: Cuánto lleva entrenando
+- **WHEN** abre la app por primera vez
+- **THEN** ve las cuatro opciones enteras encima de «Siguiente»

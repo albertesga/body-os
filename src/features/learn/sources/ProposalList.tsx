@@ -5,7 +5,7 @@ import type { Candidate } from "../../../ipc/bindings/learn/Candidate";
 import type { LearnState } from "../../../ipc/bindings/LearnState";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { CardForm } from "../CardForm";
 
 export function ProposalList(props: { proposals: Candidate[]; state: LearnState; onChanged: () => void }) {

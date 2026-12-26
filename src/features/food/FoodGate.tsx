@@ -89,14 +89,15 @@ function FirstMeals(props: { today: string; onOpenWeek: () => void; onLater: () 
             ? "Solo usamos ingredientes que hayas comprobado tú. Es una lista; si algún día añades una alergia, te volveremos a preguntar por los que dependen de la marca."
             : "Ponemos una receta en cada comida, con las cantidades para tu objetivo. Luego puedes cambiar lo que quieras."
         }
+        near
         onSubmit={() => (pending > 0 ? setReviewing(true) : void create())}
         footer={
           <>
-            <button type="button" className="btn-text" disabled={busy} onClick={props.onLater}>
-              Ahora no
-            </button>
             <button type="submit" className="btn btn-primary btn-xl" disabled={busy}>
               {pending > 0 ? "Revisar ingredientes" : busy ? "Creando…" : "Crear mis comidas"}
+            </button>
+            <button type="button" className="btn-text" disabled={busy} onClick={props.onLater}>
+              Ahora no
             </button>
           </>
         }

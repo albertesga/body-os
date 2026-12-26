@@ -48,6 +48,6 @@ Los identificadores son los que citan los comentarios de `crates/food`. Comproba
 - **V** OMS. Bajo peso en adultos: IMC < 18,5 kg/m². https://apps.who.int/nutrition/landscape/help.aspx?helpid=392
 - **V** Reglamento (UE) 1169/2011: anexo II, los 14 alérgenos (https://www.legislation.gov.uk/eur/2011/1169/annex/II). Los factores 4, 4 y 9 kcal/g (`EU1169-XIV`) son del anexo XIV.
 - **C** `JAG2017` Jäger R, et al. ISSN Position Stand: protein and exercise. *J Int Soc Sports Nutr*. 2017;14:20.
-- **C** `WHO2026` OMS. Healthy diet (nota descriptiva).
+- **V** `WHO2026` OMS. Healthy diet (nota descriptiva, 26-1-2026). https://www.who.int/news-room/fact-sheets/detail/healthy-diet
 
 Criterios propios de la app, sin cita: déficit del 10 % y superávit del 5 %, mínimo de 800 kcal y nunca proponer menos que el basal.

@@ -6,7 +6,8 @@ import type { DataKind } from "../../ipc/bindings/DataKind";
 import type { SeriesView } from "../../ipc/bindings/SeriesView";
 import type { SleepNightView } from "../../ipc/bindings/SleepNightView";
 import { formatDay } from "../assessment/labels";
-import { instantText, sizeText } from "../goals/labels";
+import { formatBytes } from "../../shared/units";
+import { instantText } from "../goals/labels";
 import { durationText, KIND_LABEL, SLEEP_NOTE, valueText } from "./labels";
 
 const FORMAT: Record<string, string> = { csv: "CSV", json: "JSON", gpx: "GPX", tcx: "TCX", fit: "FIT", apple_health_export: "Apple Health" };
@@ -154,7 +155,7 @@ function Row(props: { b: BatchMeta; onDeleted: () => void; onError: (m: string) 
       <div className="imp-batch-head">
         <strong>{b.file_name}</strong>
         <span className="muted small">
-          {FORMAT[b.adapter_id] ?? b.adapter_id} · {sizeText(b.size_bytes)} · origen «{b.source_name}» · importado {instantText(b.imported_at)}
+          {FORMAT[b.adapter_id] ?? b.adapter_id} · {formatBytes(b.size_bytes)} · origen «{b.source_name}» · importado {instantText(b.imported_at)}
         </span>
         <span className="small">
           {b.consent.map((k) => KIND_LABEL[k]).join(", ")} ·{" "}

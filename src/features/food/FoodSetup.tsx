@@ -16,8 +16,9 @@ const STEPS = [
 /** Step of each field that Rust can reject. */
 const STEP_OF: Record<string, number> = { energy_kcal: 0, protein_g: 0, meal_times: 2 };
 
-/** One question per screen, with a dish on the left. */
-export function SetupPage(props: { step: string; title: string; photo: string; lead?: string; footer: ReactNode; children?: ReactNode; onSubmit?: () => void }) {
+/** One question per screen, with a dish on the left. With nothing to fill in, `near` puts the
+ * buttons right after the text and not at the foot of the window. */
+export function SetupPage(props: { step: string; title: string; photo: string; lead?: string; footer: ReactNode; near?: boolean; children?: ReactNode; onSubmit?: () => void }) {
   const title = useHeadingFocus(props.step);
   const page = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -43,7 +44,9 @@ export function SetupPage(props: { step: string; title: string; photo: string; l
           {props.lead && <p>{props.lead}</p>}
         </header>
         {props.children}
-        <footer className="onboarding-actions">{props.footer}</footer>
+        <footer className="onboarding-actions" data-near={props.near || undefined}>
+          {props.footer}
+        </footer>
       </form>
     </main>
   );
@@ -107,14 +110,15 @@ export function FoodSetup(props: { state: FoodState; onDone: (adopted: boolean) 
         title="¿Traemos lo que tienes en Food OS?"
         photo="greek-salad-chickpeas.jpg"
         lead="Copiamos tu objetivo, tus preferencias, tus comidas y tus registros. Food OS se queda como está."
+        near
         onSubmit={() => void adopt()}
         footer={
           <>
-            <button type="button" className="btn-text" disabled={busy} onClick={() => (setError(undefined), setAsking(true))}>
-              Empezar de cero
-            </button>
             <button type="submit" className="btn btn-primary btn-xl" disabled={busy}>
               {busy ? "Copiando…" : "Traer mis datos de Food OS"}
+            </button>
+            <button type="button" className="btn-text" disabled={busy} onClick={() => (setError(undefined), setAsking(true))}>
+              Empezar de cero
             </button>
           </>
         }

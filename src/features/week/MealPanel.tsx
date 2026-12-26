@@ -26,6 +26,9 @@ export function MealPanel(props: {
   onCook: () => void;
   onChange: () => void;
   onEat: (eaten: boolean) => void;
+  /** Not eaten as planned, or logged wrong. */
+  onAdjust: () => void;
+  onRepeat: () => void;
   onSkip: (skipped: boolean) => void;
   onRemove: () => void;
   onClose: () => void;
@@ -130,6 +133,12 @@ export function MealPanel(props: {
             )}
           </form>
           <div className="row">
+            <button type="button" className="btn-text" disabled={props.busy} onClick={props.onAdjust}>
+              No la comí tal cual
+            </button>
+            <button type="button" className="btn-text" disabled={props.busy} onClick={props.onRepeat}>
+              Repetirla otros días
+            </button>
             <button type="button" className="btn-text" disabled={props.busy} onClick={(e) => isFirstClick(e) && props.onSkip(true)}>
               Hoy me la salto
             </button>
@@ -145,6 +154,16 @@ export function MealPanel(props: {
           <button type="button" className="btn" disabled={props.busy} onClick={(e) => isFirstClick(e) && (meal.status === "completed" ? props.onEat(false) : props.onSkip(false))}>
             {meal.status === "completed" ? "Deshacer" : "Volver a dejarla pendiente"}
           </button>
+          <div className="row">
+            {meal.status === "completed" && (
+              <button type="button" className="btn-text" disabled={props.busy} onClick={props.onAdjust}>
+                Corregir lo apuntado
+              </button>
+            )}
+            <button type="button" className="btn-text" disabled={props.busy} onClick={props.onRepeat}>
+              Repetirla otros días
+            </button>
+          </div>
         </>
       )}
     </section>

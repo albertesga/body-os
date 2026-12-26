@@ -5,7 +5,7 @@ import type { CardDetail } from "../../../ipc/bindings/learn/CardDetail";
 import { tools } from "../../../ipc/learnTools";
 import { todayIso } from "../../../shared/dates";
 import { Fold } from "../../../shared/Fold";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { longDate } from "../labels";
 import { USE } from "./labels";
 

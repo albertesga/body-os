@@ -2,7 +2,8 @@
 //! ingredients to confirm when there are allergies or a way of eating.
 
 use body_os_food::db::{
-    meals_repo, planner_repo, preferences_repo, recipe_week_repo, recipes_repo, shopping_repo,
+    meals_repo::{self, MealDetail},
+    planner_repo, preferences_repo, recipe_week_repo, recipes_repo,
 };
 use body_os_food::domain::composition::Basis;
 use body_os_food::domain::engine::totals::find;
@@ -18,6 +19,7 @@ use serde::{Deserialize, Serialize};
 use tauri::State;
 use ts_rs::TS;
 
+use super::foods::name_of;
 use crate::commands::AppState;
 use crate::error::AppError;
 
@@ -62,6 +64,8 @@ pub struct RecipeCard {
     pub has_video: bool,
     pub ingredients: Vec<String>,
     pub preference: Option<RecipePreference>,
+    /// 1 when it has something they like, -1 when it has something they do not, 0 otherwise.
+    pub taste: i32,
     pub suitability: RecipeSuitability,
 }
 
@@ -73,6 +77,11 @@ impl From<recipes_repo::RecipeSummary> for RecipeCard {
             protein_g: n.and_then(|n| n.protein_g),
             photo: r.photo.map(|p| p.file),
             has_video: r.video.is_some(),
+            taste: match (r.fit.raises.is_empty(), r.fit.lowers.is_empty()) {
+                (_, false) => -1,
+                (false, true) => 1,
+                _ => 0,
+            },
             suitability: (&r.fit).into(),
             id: r.id,
             name: r.name,
@@ -240,22 +249,28 @@ fn from_plan(conn: &Connection, meal: u32) -> EngineResult<RecipeView> {
         [entry.version_id],
         |r| r.get(0),
     )?;
-    let m = meals_repo::get_meal(conn, entry.meal_id, Some(version_no))?;
-    let base = match &m.recipe_id {
-        Some(id) => Some(from_catalog(conn, id, entry.servings)),
-        None => None,
-    }
+    from_meal(
+        conn,
+        meals_repo::get_meal(conn, entry.meal_id, Some(version_no))?,
+        entry.servings,
+    )
+}
+
+/// A saved meal, in the version it was read, for some servings.
+pub(super) fn from_meal(
+    conn: &Connection,
+    m: MealDetail,
+    servings: f64,
+) -> EngineResult<RecipeView> {
     // A recipe that left the catalog still has its planned copy.
-    .and_then(Result::ok);
+    let base = (m.recipe_id.as_ref()).and_then(|id| from_catalog(conn, id, servings).ok());
     let result = &m.version.snapshot.result;
-    let factor = entry.servings / result.servings;
+    let factor = servings / result.servings;
     let total = |code: &str| Some(find(&result.total, code)?.value? * factor);
     let mut ingredients = Vec::with_capacity(result.ingredients.len());
     for i in &result.ingredients {
         ingredients.push(RecipeLine {
-            name: shopping_repo::short_name(conn, &i.food.id)?
-                .0
-                .unwrap_or_else(|| i.food.name.clone()),
+            name: name_of(conn, &i.food.id, &i.food.name)?,
             amount: i.edible_as_weighed * factor,
             unit: match i.food.basis {
                 Basis::Per100ml => "ml",
@@ -264,11 +279,11 @@ fn from_plan(conn: &Connection, meal: u32) -> EngineResult<RecipeView> {
             .into(),
         });
     }
-    let issues = planner_repo::version_issues(conn, entry.version_id)?;
+    let issues = planner_repo::version_issues(conn, m.version.id)?;
     let steps = steps_of(parse_instructions(m.instructions.as_deref().unwrap_or("")));
     Ok(RecipeView {
         name: m.name,
-        servings: entry.servings,
+        servings,
         energy_kcal: total("energy_kcal"),
         protein_g: total("protein"),
         carbs_g: result.energy.carbohydrate.grams.value.map(|v| v * factor),

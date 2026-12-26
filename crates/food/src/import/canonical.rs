@@ -12,6 +12,7 @@ use super::{json_stream, Row, Sink};
 use crate::domain::composition::{
     enum_parse, nutrients, prep, Basis, FoodDraft, Portion, RawNutrient, ValueStatus,
 };
+use crate::domain::shopping::export::csv_plain;
 use crate::error::AppResult;
 
 const META: [&str; 14] = [
@@ -237,7 +238,7 @@ pub fn read_csv(reader: impl Read, sink: &mut Sink) -> AppResult<()> {
                         .iter()
                         .position(|h| h.eq_ignore_ascii_case(k))
                         .and_then(|p| rec.get(p))
-                        .map(str::to_string)
+                        .map(|v| v.split('|').map(csv_plain).collect::<Vec<_>>().join("|"))
                 };
                 let cells = headers
                     .iter()

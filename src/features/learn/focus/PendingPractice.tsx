@@ -1,7 +1,7 @@
 // In Practicar: the session left halfway and the skills that are due today, if any.
 import { tools } from "../../../ipc/learnTools";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import type { LearnLayer } from "../LearnLayers";
 import { DueSkills } from "../methods/DueSkills";
 import { useRefresh } from "../useRefresh";

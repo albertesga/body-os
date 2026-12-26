@@ -3,7 +3,7 @@
 App de escritorio, local-first, construida con Tauri 2. En la interfaz se llama **Plan OS** (aprobado por
 Tito con la spec de la Semana, 2026-12-24): une entrenamiento (Cuerpo), nutrición (Comida) y estudio (Aprender) en un
 solo Hoy y una sola Semana, con el diseño de Body OS en todas las pantallas.
-Estado: Cuerpo, Semana, Comida y Aprender en uso; las herramientas avanzadas de Comida y Google Calendar, pendientes.
+Estado: Cuerpo, Semana, Comida y Aprender en uso, con sus herramientas avanzadas; Google Calendar, pendiente.
 
 ## Idioma y estilo
 - Conversación y documentación en español. Código, ids, nombres de tablas y commits en inglés.
@@ -25,7 +25,7 @@ crates/domain/      # modelos y reglas puras (e1RM, volumen, progresión) + test
 crates/storage/     # SQLite, migraciones, repositorios (`body-os.sqlite3`)
 crates/food/        # motor de Comida, traído de Food OS: recetas, plan de comidas, compra, nutrición y su base propia (`food.sqlite3`)
 crates/learn/       # motor de Aprender, traído de Learn OS: temas, tarjetas, repaso espaciado, sesiones y su base propia (`learn.sqlite3`)
-crates/adopt/       # copia segura de los datos de Food OS y Learn OS, común a los dos motores
+crates/adopt/       # comprobación de una base que viene de fuera (Food OS, Learn OS o una copia), común a los motores
 src/                # frontend (UI, sin reglas de negocio ni SQL)
 data/exercises/     # catálogo de ejercicios versionado (JSON) y media/ (imágenes CC BY-SA con atribución)
 data/anatomy/       # catálogo anatómico versionado (regiones musculares con ids estables)
@@ -46,13 +46,31 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - Esfuerzo: RIR 0–10 (preferido) o RPE 1–10; no convertir uno en otro sin decirlo.
 - Métricas versionadas (`metric_version`) y calculadas en Rust.
 
+## Copia de todo Plan OS (`src-tauri/src/full_copy/`)
+- Un `.planosbackup` es un ZIP con un manifiesto (formato, versión, fecha, SHA-256) y las tres bases, con o sin fotos y vídeos
+  de los intentos. Cada parte la crea y la comprueba su propio motor; `src-tauri` solo las junta.
+- Al restaurar se preparan y comprueban **todas** las partes antes de cambiar nada, se guarda una copia previa y, si algo falla,
+  se vuelve atrás. Una base que no se abre se aparta con otro nombre: la app nunca borra datos del usuario que no entiende.
+- Los errores posteriores al cambio de una base no se devuelven: «Todo sigue como estaba» tiene que ser siempre verdad.
+- Al arrancar, si alguna base es de una versión anterior, primero se guarda una copia en `backups/`; sin copia no se migra.
+- Una migración nueva no necesita tocar nada de esto, pero una base nueva sí: tiene que entrar en la copia.
+
 ## Módulo Comida
 - **Dos bases separadas**: Comida nunca escribe en la base de Cuerpo ni al revés. Si `food.sqlite3` falla, el
   resto de la app sigue funcionando y solo Comida lo avisa. Lo que une a las dos (Hoy, Semana) se compone en `src-tauri`.
 - Los datos de Food OS se **copian** una vez y solo si el usuario lo acepta; la base original se abre en solo lectura.
 - La energía y los nutrientes salen de los ingredientes, calculados en Rust; `recipe_id` es kebab-case inglés, inmutable.
 - Lo comido es sólido y lo planificado, rayado. Una comida no registrada no se da por comida ni por saltada.
-- Pendiente (change `add-food-tools`): constructor de recetas, despensa, informes y el resto de herramientas de Food OS.
+- Un dato que falta se dice («sin dato», «al menos»), nunca cuenta como cero. Los precios los escribe el usuario; un gasto sin
+  todos sus precios es un mínimo y dice cuántos faltan.
+- Lo que propone la app (cantidades, platos, gustos) no cambia nada hasta que el usuario lo acepta, y ningún objetivo opcional
+  viene puesto. Los días de entreno suman solo si el usuario lo activa: `src-tauri` lee las sesiones al calcular y Comida no guarda nada de ellas.
+- La conservación sale solo de las fichas oficiales de `crates/food`, con su fuente. Si la ficha no da un plazo, se dice.
+- Ficheros y copias: las mismas reglas que Aprender (diálogos en Rust, sin rutas en la interfaz, palabra escrita y copia previa
+  en `food-backups/`). Restaurar o borrar también cambia las comidas de la Semana, y nada más.
+- Fuera de Plan OS, de lo que tiene Food OS: peso y medidas, Apple Health, varias listas de compra y precios de tiendas.
+- Tests del frontend: `src/test/food/tools.json` son respuestas reales del motor con historia inventada; las sirve
+  `src/test/foodToolsFixtures.ts`.
 
 ## Módulo Aprender
 - **Base propia** (`learn.sqlite3`), con las mismas reglas que Comida: no se cruza con las otras, si falla solo Aprender lo

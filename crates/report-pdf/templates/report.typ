@@ -1,4 +1,4 @@
-// Body OS report template. All texts and numbers come pre-formatted from Rust
+// Plan OS report template. All texts and numbers come pre-formatted from Rust
 // (`view.rs`); this file only lays them out. It reads nothing but /data.json and the
 // SVG figures the renderer provides.
 #let d = json("/data.json")
@@ -32,7 +32,7 @@
   )
 }
 
-#set document(title: d.kind + " · " + d.period, author: "Body OS")
+#set document(title: d.kind + " · " + d.period, author: "Plan OS")
 #set text(font: "Inter", size: 9pt, fill: ink, lang: "es")
 #set par(justify: false, leading: 0.6em)
 #set heading(numbering: "1.")
@@ -55,7 +55,7 @@
   header: context {
     if counter(page).get().first() > 1 {
       set text(size: 7.5pt, fill: muted)
-      grid(columns: (1fr, auto), [*Body OS* · #d.kind · #d.period], [Generado el #d.generated])
+      grid(columns: (1fr, auto), [*Plan OS* · #d.kind · #d.period], [Generado el #d.generated])
       v(-6pt)
       line(length: 100%, stroke: 0.4pt + line-c)
     }
@@ -66,7 +66,7 @@
     v(-6pt)
     grid(
       columns: (1fr, auto),
-      [Reglas de métricas v#d.metric_version · formato v#d.format_version · Body OS no diagnostica ni sustituye a un profesional de la salud.],
+      [Reglas de métricas v#d.metric_version · formato v#d.format_version · Plan OS no diagnostica ni sustituye a un profesional de la salud.],
       [#counter(page).display() / #counter(page).final().first()],
     )
   },
@@ -75,7 +75,7 @@
 // ---------- Cover ----------
 #block(width: 100%, inset: (x: 0pt, y: 0pt), {
   v(1.2cm)
-  text(size: 10pt, weight: "semibold", fill: accent, tracking: 1pt, upper("Body OS"))
+  text(size: 10pt, weight: "semibold", fill: accent, tracking: 1pt, upper("Plan OS"))
   v(2pt)
   text(size: 28pt, weight: "bold", d.kind)
   v(-8pt)

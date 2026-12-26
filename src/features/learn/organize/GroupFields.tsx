@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { tools } from "../../../ipc/learnTools";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import { groupsOf, type Group } from "./groups";
 
 type Value = { topicIds: number[]; collectionIds: number[]; tags: string[] };

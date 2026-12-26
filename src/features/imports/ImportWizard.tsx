@@ -5,8 +5,8 @@ import type { DuplicateReport } from "../../ipc/bindings/DuplicateReport";
 import type { ImportAnalysis } from "../../ipc/bindings/ImportAnalysis";
 import type { ImportResult } from "../../ipc/bindings/ImportResult";
 import type { Mapping } from "../../ipc/bindings/Mapping";
-import { formatNumber } from "../../shared/units";
-import { instantText, sizeText } from "../goals/labels";
+import { formatBytes, formatNumber } from "../../shared/units";
+import { instantText } from "../goals/labels";
 import { MappingEditor } from "./MappingEditor";
 import { durationText, KIND_LABEL, REJECT_TEXT, SLEEP_NOTE, valueText } from "./labels";
 
@@ -188,7 +188,7 @@ export function ImportWizard(props: { onImported: () => void }) {
         </div>
         <div>
           <dt>Tamaño</dt>
-          <dd>{sizeText(a.size_bytes)}</dd>
+          <dd>{formatBytes(a.size_bytes)}</dd>
         </div>
         <div>
           <dt>Origen</dt>

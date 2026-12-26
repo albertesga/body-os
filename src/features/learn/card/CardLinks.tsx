@@ -4,7 +4,7 @@ import type { GraphEdge } from "../../../ipc/bindings/learn/GraphEdge";
 import type { RelationType } from "../../../ipc/bindings/learn/RelationType";
 import { tools } from "../../../ipc/learnTools";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { CardPicker } from "../CardPicker";
 import { aroundCard, linksOf, type CardLink } from "../map/graph";
 import { RELATION, RELATIONS } from "./labels";

@@ -5,7 +5,7 @@ use std::path::Path;
 pub use body_os_adopt::{clean_staging, Staged};
 use body_os_adopt::{Error, Origin};
 
-use super::{configure, migrate, schema_version};
+use super::{configure, migrate, migrate_to, schema_version};
 use crate::error::{AppError, AppResult};
 
 const FOOD_OS: Origin = Origin {
@@ -17,6 +17,7 @@ const FOOD_OS: Origin = Origin {
         configure(c)?;
         Ok(migrate(c)?)
     },
+    at: |c, version| Ok(migrate_to(c, version)?),
     adapt: |c| Ok(crate::setup::close_intolerances(c)?),
 };
 
@@ -154,10 +155,6 @@ mod tests {
                 .allowed,
             "la intolerancia a un alimento bloquea"
         );
-        // Lo que las preguntas del alta no enseñan se dice con palabras.
-        let other = crate::setup::other_restrictions(&c).unwrap();
-        assert_eq!(other[0], "Intolerancia a cebolla");
-        assert!(other[1].contains("fructosa") && other[1].contains("no se puede comprobar"));
     }
 
     #[test]

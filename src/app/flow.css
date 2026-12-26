@@ -12,7 +12,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .lead { margin: 0; font-size: 1.2rem; }
 .page { overflow: auto; min-height: 0; }
-.page-pad { padding: clamp(22px, 3vw, 44px); }
+.page-pad { --below: clamp(22px, 3vw, 44px); padding: clamp(22px, 3vw, 44px); }
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 26px; }
 .shell-main .page-head h1 { font-size: clamp(2.1rem, 4.2vw, 3.8rem); }
 
@@ -69,12 +69,16 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .onboarding-form .loaded-bar .collar { height: 24px; margin-left: 0; }
 .onboarding-form .loaded-bar .plate { width: 24px; }
 .onboarding-actions { position: sticky; bottom: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px 24px; padding: 14px 0; border-top: 1px solid var(--line); background: var(--bg); }
+.onboarding-form > .onboarding-actions[data-near] { position: static; flex-wrap: wrap; justify-content: flex-start; margin-top: 6px; padding: 0 0 24px; border: 0; }
 .onboarding-actions p { flex: 1; margin: 0; }
+.onboarding-actions .btn-text { white-space: nowrap; }
 .input-wrap input { min-height: 50px; font-size: 1.1rem; }
 .onboarding .group, .settings .group { gap: 0; border: 0; padding: 0; }
 .onboarding .group legend, .settings .group legend, .onboarding .choice legend, .settings .choice legend { padding: 0; margin-bottom: 8px; font-size: 1rem; color: var(--text); }
 .onboarding .step-grid, .settings .step-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; }
 .onboarding .chips:has(.chip-hint), .settings .chips:has(.chip-hint) { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 3px; }
+/* Four options go two by two, never three and one. */
+.onboarding .chips:has(.chip-hint):has(> :nth-child(4):last-child), .settings .chips:has(.chip-hint):has(> :nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .onboarding .chip, .settings .chip { border: 0; border-radius: 0; padding: 12px 14px; background: var(--bg-elev-2); font-weight: 700; text-align: left; }
 .onboarding .chip:not([aria-pressed="true"]):hover, .settings .chip:not([aria-pressed="true"]):hover { background: #dedede; }
 .onboarding .chip-hint, .settings .chip-hint { font-weight: 400; color: inherit; }
@@ -96,6 +100,7 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); background: var(--z); color: var(--on); }
 .hero-text { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; padding: clamp(24px, 3vw, 48px); }
 .hero-text p { margin: 0; }
+.hero h1 { outline: none; }
 .shell-main .hero h1 { font-size: clamp(2.1rem, 3.9vw, 3.6rem); }
 .hero-art { display: grid; place-items: center; min-height: 320px; }
 .hero-art .art { width: min(78%, 440px); }
@@ -120,7 +125,9 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 
 /* Full-screen layers: exercise sheet, goal path and guided workout */
 .layer { margin: 0 !important; }
-.layer { position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--bg); }
+.layer { --below: 0px; position: fixed; inset: 0; z-index: 20; overflow: auto; background: var(--bg); }
+.layer.blocking { display: grid; place-content: center; padding: 24px; text-align: center; cursor: progress; }
+.layer.blocking b { display: block; margin-bottom: 8px; font-size: 1.5rem; }
 .layer-close { position: fixed; top: 16px; right: 16px; z-index: 3; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #111111; color: #ffffff; display: grid; place-items: center; font-size: 1.6rem; line-height: 1; }
 .split { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); min-height: 100%; }
 .stage { position: relative; display: grid; place-items: center; min-height: 300px; background: var(--z); color: var(--on); }
@@ -136,9 +143,14 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .split > .stage { position: sticky; top: 0; height: 100vh; }
 .split-info { display: flex; flex-direction: column; gap: 24px; padding: clamp(24px, 3vw, 48px); padding-top: 72px; }
 .split-info > * { margin: 0; }
+.split-info > .row { gap: 10px 14px; }
+.split-info > .btn, .split-info > .btn-text { align-self: flex-start; }
+.split-info > section > .btn { margin-top: 12px; }
+.split-info section > h2 { font-size: 1.5rem; margin-bottom: 10px; }
 .layer h1, .layer h2.display { font-size: clamp(1.9rem, 3.3vw, 3.1rem); }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
 .pills > * { padding: 5px 12px; background: var(--bg-elev-2); border-radius: 3px; font-weight: 600; font-size: 0.95rem; }
+.pills button { width: 28px; height: 28px; margin: -4px -8px -4px 2px; border: 0; padding: 0; background: none; font-size: 1.2rem; line-height: 1; }
 .steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 12px; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; font-size: 1.06rem; }
 .steps li::before { content: counter(s); font-weight: 800; font-stretch: 118%; font-size: 1.25rem; line-height: 1.2; }
@@ -587,3 +599,19 @@ button.as-link { align-self: flex-start; border: 0; background: none; padding: 6
 .guide-item strong { font-size: 1.08rem; }
 .guide-sources { margin: 0 0 12px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; }
 .guide-sources p { margin: 2px 0 0; }
+form > .btn-text { align-self: start; justify-self: start; }
+
+/* The window of a laptop: what matters fits above the fold. */
+@media (max-height: 860px) {
+  .page-pad { --below: 26px; padding-block: 26px; }
+  .page-head { margin-bottom: 18px; }
+  .shell-main .page-head h1 { font-size: clamp(2rem, 3.2vw, 2.9rem); }
+  .hero-text { gap: 18px; padding-block: 26px; }
+  .shell-main .hero h1 { font-size: clamp(1.9rem, 3.1vw, 2.8rem); }
+  .hero-art { min-height: 280px; }
+  .hero .btn-xl { min-height: 58px; padding: 0 32px; font-size: 1.25rem; }
+  .onboarding-form { gap: 16px; padding-top: 22px; }
+  .onboarding-form h1 { font-size: clamp(1.8rem, 2.6vw, 2.3rem); }
+  .onboarding-form .loaded-bar { height: 40px; margin: 10px 0; }
+  .onboarding-form .loaded-bar .collar { height: 18px; }
+}

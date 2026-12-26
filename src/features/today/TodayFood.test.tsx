@@ -2,9 +2,11 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { CalendarEntry } from "../../ipc/bindings/CalendarEntry";
+import type { FoodLogInput } from "../../ipc/bindings/food/FoodLogInput";
 import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { mockBackend, PROFILE } from "../../test/fixtures";
 import { mockFoodState, NEEDS_SETUP, type FoodOptions } from "../../test/foodFixtures";
+import { FOOD } from "../../test/foodToolsFixtures";
 import { GOAL_CATALOG } from "../../test/goalsFixtures";
 import { mockPlanState } from "../../test/planFixtures";
 import { view as recs } from "../../test/recommendations";
@@ -25,7 +27,7 @@ function setup(o: FoodOptions & { at?: [number, number]; hour?: number | null; a
   const week = mockWeekState(plan, hour === null || !entry ? [] : [{ date: TODAY, start_min: hour, duration_min: 60, theme_id: 1, title: null, calendar_entry_id: entry.id }], food);
   const workout = mockWorkoutState({ active: o.active });
   const backend = mockBackend({ profile: PROFILE }, { ...workout.handlers, ...plan.handlers, ...week.handlers, ...food.handlers, list_goals: () => [], get_goal_catalog: () => GOAL_CATALOG, get_recommendations: () => recs([]), ...o.handlers });
-  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onOpenCredits: vi.fn() };
+  const on = { onStarted: vi.fn(), onContinue: vi.fn(), onOpenPlan: vi.fn(), onOpenGoals: vi.fn(), onOpenProgress: vi.fn(), onOpenAdvice: vi.fn(), onCook: vi.fn(), onStudy: vi.fn(), onOpenNutrition: vi.fn(), onSetUpFood: vi.fn(), onSetUpLearn: vi.fn(), onOpenCredits: vi.fn() };
   const active = o.active ? (workout.handlers.get_active_workout!({}) as WorkoutView) : null;
   render(<TodayScreen today={TODAY} active={active} now={() => new Date(2026, 11, 10, ...(o.at ?? [13, 20]))} {...on} />);
   return { user: userEvent.setup(), food, plan, backend, on };
@@ -162,5 +164,54 @@ describe("Today with meals", () => {
     expect(await title()).toHaveTextContent(/^A las 14:00/);
     await user.click(within(screen.getByRole("region", { name: "Tu plan" })).getByRole("button", { name: "Ver el plan" }));
     expect(on.onOpenPlan).toHaveBeenCalled();
+  });
+
+  it("logs a food that was not planned, by eye, and leaves the plan alone", async () => {
+    const { user, backend, food } = setup();
+    await user.click(await screen.findByRole("button", { name: "Apuntar algo" }));
+    const layer = await screen.findByRole("dialog", { name: "Apuntar algo" });
+    await user.click(within(layer).getByRole("button", { name: "Apuntarlo" }));
+    expect(await within(layer).findByRole("alert")).toHaveTextContent("Añade al menos un alimento.");
+    await user.type(within(layer).getByLabelText("Añadir un ingrediente"), "plátano");
+    await user.click(await within(layer).findByRole("button", { name: /^Plátanos, maduro/ }));
+    await user.click(within(layer).getByRole("button", { name: "A ojo" }));
+    await user.click(within(layer).getByRole("button", { name: "Apuntarlo" }));
+    expect(await screen.findByText("Apuntado.")).toBeInTheDocument();
+    const log = backend.callsTo("food_log")[0]!.args.log as FoodLogInput;
+    expect(log).toMatchObject({ what: { kind: "foods" }, date: TODAY, estimated: true });
+    expect(log.items!.map((i) => i.ingredient.foodId)).toEqual([FOOD.ids.banana]);
+    expect(food.state.meals[1]!.status).toBe("planned");
+  });
+
+  it("warns about what the user does not eat, and lets them log it", async () => {
+    const draft = structuredClone(FOOD.draft_recipe);
+    Object.assign(draft.evaluation.lines[0]!, { name: "Yogur", blocked: "Lleva leche" });
+    const { user } = setup({ handlers: { food_get_log_draft: () => draft, food_log: () => ({ date: TODAY, warnings: ["Yogur: lleva leche."] }) } });
+    await user.click(await screen.findByRole("button", { name: "Apuntar algo" }));
+    const layer = await screen.findByRole("dialog", { name: "Apuntar algo" });
+    await user.click(within(layer).getByRole("button", { name: "Una receta" }));
+    await user.click((await within(layer).findByRole("list", { name: "Para apuntar" })).querySelector("button")!);
+    expect(await within(layer).findByRole("note")).toHaveTextContent("Yogur: lleva leche. Puedes apuntarlo igual.");
+    await user.click(within(layer).getByRole("button", { name: "Apuntarlo" }));
+    expect(await screen.findByText("Apuntado. Yogur: lleva leche.")).toBeInTheDocument();
+  });
+
+  it("changes what was eaten of a planned meal, compared with the plan", async () => {
+    const { user, backend, food } = setup();
+    await user.click(await screen.findByRole("button", { name: "No la comí tal cual" }));
+    const layer = await screen.findByRole("dialog", { name: "Lo que has comido" });
+    await user.click(await within(layer).findByRole("button", { name: "Cambiar ingredientes" }));
+    const beans = within(layer).getByLabelText("Cantidad de Judía mungo cocida");
+    await user.clear(beans);
+    await user.type(beans, "150");
+    expect(await within(layer).findByText("Eran 260 g")).toBeInTheDocument();
+    await user.click(within(layer).getByRole("button", { name: "Quitar Huevo" }));
+    expect(within(layer).getByLabelText("Día")).toBeDisabled();
+    await user.click(within(layer).getByRole("button", { name: "Apuntarlo" }));
+    await waitFor(() => expect(backend.callsTo("food_log")).toHaveLength(1));
+    const log = backend.callsTo("food_log")[0]!.args.log as FoodLogInput;
+    expect(log.what).toEqual({ kind: "planned", meal_id: food.state.meals[1]!.id });
+    // Each one keeps the ingredient of the plan it stands for.
+    expect(log.items!.map((i) => [i.ingredient.quantity.amount, i.planned])).toEqual([[150, 0], [80, 2], [24, 3], [10, 4]]);
   });
 });

@@ -171,7 +171,13 @@ export function GoalsScreen(props: {
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
 
   const load = useCallback(() => {
-    api.listGoals(props.today).then(setGoals, (e) => setError(errorMessage(e)));
+    api.listGoals(props.today).then(
+      (all) => {
+        setGoals(all);
+        setError(undefined);
+      },
+      (e) => setError(errorMessage(e)),
+    );
   }, [props.today]);
   useEffect(() => {
     load();
@@ -179,6 +185,7 @@ export function GoalsScreen(props: {
   }, [load]);
 
   async function open(id: number) {
+    setError(undefined);
     try {
       setView({ kind: "detail", detail: await api.getGoal(id, props.today) });
     } catch (e) {
@@ -192,8 +199,19 @@ export function GoalsScreen(props: {
     api.getGoal(initialGoalId, props.today).then((detail) => setView({ kind: "detail", detail }), (e) => setError(errorMessage(e)));
   }, [initialGoalId, props.today]);
 
-  if (error) return <p className="banner banner-error" role="alert">{error}</p>;
-  if (!goals || !catalog) return <p className="loading">Cargando…</p>;
+  const failed = error && (
+    <p className="banner banner-error" role="alert">
+      {error}
+    </p>
+  );
+  if (!goals || !catalog)
+    return (
+      failed && (
+        <main className="page page-pad">
+          <h1>Objetivos</h1>
+          {failed}
+        </main>
+      )) || <p className="loading">Cargando…</p>;
 
   if (view.kind === "new")
     return (
@@ -247,6 +265,7 @@ export function GoalsScreen(props: {
           Crear uno a mi medida
         </button>
       </header>
+      {failed}
       {openGoals.length === 0 && <p className="lead">Aún no tienes objetivos. Elige un reto y te guiamos fase a fase.</p>}
       {main && <GoalHero s={main} look={goalVisual(main.goal, catalog, byId)} onOpen={() => void open(main.goal.id)} />}
       {others.length > 0 && (

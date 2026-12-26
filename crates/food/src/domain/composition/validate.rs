@@ -18,6 +18,20 @@ fn issue(field: &str, message: impl Into<String>) -> Issue {
     }
 }
 
+/// Límites de los textos: caben los de las bases oficiales y no los de un fichero hecho para romper.
+const MAX_SHORT: usize = 120;
+const MAX_LONG: usize = 1000;
+const MAX_ALIASES: usize = 50;
+
+fn cut(s: &str, max: usize) -> String {
+    s.chars().take(max).collect()
+}
+
+/// Lo que se repite del fichero en un aviso.
+fn quoted(s: &str) -> String {
+    cut(s, 40)
+}
+
 /// Resultado: registro canónico + avisos, o errores que impiden guardarlo.
 pub type Normalized = Result<(CanonicalFood, Vec<Issue>), Vec<Issue>>;
 
@@ -43,7 +57,7 @@ pub fn normalize(draft: FoodDraft, defaults: &Defaults) -> Normalized {
         let Some(def) = find(&raw.code) else {
             errors.push(issue(
                 &raw.code,
-                format!("Nutriente desconocido: {}.", raw.code),
+                format!("Nutriente desconocido: {}.", quoted(&raw.code)),
             ));
             continue;
         };
@@ -76,7 +90,10 @@ pub fn normalize(draft: FoodDraft, defaults: &Defaults) -> Normalized {
                     Some(u) => match Unit::parse(u) {
                         Some(u) => u,
                         None => {
-                            errors.push(issue(&raw.code, format!("Unidad no admitida: {u}.")));
+                            errors.push(issue(
+                                &raw.code,
+                                format!("Unidad no admitida: {}.", quoted(u)),
+                            ));
                             continue;
                         }
                     },
@@ -123,7 +140,10 @@ pub fn normalize(draft: FoodDraft, defaults: &Defaults) -> Normalized {
         if !gtin::is_valid(&b) {
             errors.push(issue(
                 "barcode",
-                format!("Código de barras no válido (GTIN, dígito de control GS1): {b}."),
+                format!(
+                    "Código de barras no válido (GTIN, dígito de control GS1): {}.",
+                    quoted(&b)
+                ),
             ));
         } else if !barcodes.contains(&b) {
             barcodes.push(b);
@@ -142,7 +162,7 @@ pub fn normalize(draft: FoodDraft, defaults: &Defaults) -> Normalized {
     for p in draft.portions {
         if p.gram_weight.is_finite() && p.gram_weight > 0.0 && !p.label.trim().is_empty() {
             portions.push(Portion {
-                label: text::clean(&p.label),
+                label: cut(&text::clean(&p.label), MAX_SHORT),
                 ..p
             });
         } else {
@@ -155,7 +175,10 @@ pub fn normalize(draft: FoodDraft, defaults: &Defaults) -> Normalized {
     let category = draft.category.filter(|c| !c.trim().is_empty());
     if let Some(c) = &category {
         if !CATEGORIES.contains(&c.as_str()) {
-            errors.push(issue("category", format!("Categoría desconocida: {c}.")));
+            errors.push(issue(
+                "category",
+                format!("Categoría desconocida: {}.", quoted(c)),
+            ));
         }
     }
     if !errors.is_empty() {
@@ -168,7 +191,7 @@ pub fn normalize(draft: FoodDraft, defaults: &Defaults) -> Normalized {
             .unwrap_or_else(|| defaults.source_id.clone()),
         source_food_id: draft
             .source_food_id
-            .map(|s| s.trim().to_string())
+            .map(|s| cut(s.trim(), MAX_SHORT))
             .filter(|s| !s.is_empty()),
         name_norm: text::normalize(&name),
         name,
@@ -180,26 +203,27 @@ pub fn normalize(draft: FoodDraft, defaults: &Defaults) -> Normalized {
         basis,
         brand: draft
             .brand
-            .map(|b| text::clean(&b))
+            .map(|b| cut(&text::clean(&b), MAX_SHORT))
             .filter(|b| !b.is_empty()),
         scientific_name: draft.scientific_name.filter(|s| !s.trim().is_empty()),
         barcodes,
         category,
         food_group: draft
             .food_group
-            .map(|g| text::clean(&g))
+            .map(|g| cut(&text::clean(&g), MAX_SHORT))
             .filter(|g| !g.is_empty()),
         aliases: draft
             .aliases
             .iter()
-            .map(|a| text::clean(a))
+            .map(|a| cut(&text::clean(a), 300))
             .filter(|a| !a.is_empty())
+            .take(MAX_ALIASES)
             .collect(),
         nutrients,
         portions,
         source_updated_at: draft.source_updated_at,
         edible_portion_pct: draft.edible_portion_pct,
-        notes: draft.notes,
+        notes: draft.notes.map(|n| cut(&n, MAX_LONG)),
     };
     derive_salt_sodium(&mut food.nutrients);
     warnings.extend(coherence(&food));

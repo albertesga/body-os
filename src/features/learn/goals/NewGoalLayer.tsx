@@ -7,7 +7,7 @@ import type { GoalTemplate } from "../../../ipc/bindings/learn/GoalTemplate";
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { chosenDomains, DomainTabs } from "../DomainTabs";
 import { domainLook } from "../labels";
 import { GoalForm } from "./GoalForm";

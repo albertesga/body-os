@@ -1,10 +1,13 @@
 mod assessment;
 mod calendar;
 mod commands;
+mod copies;
 mod dashboard;
 mod error;
 mod exercises;
+mod files;
 mod food;
+mod full_copy;
 mod goal_plans;
 mod goals;
 mod guides;
@@ -19,28 +22,14 @@ mod tutorials;
 mod week;
 mod workout;
 
-use body_os_storage::Db;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use tauri::webview::PermissionResponse;
 use tauri::Manager;
 
 use commands::AppState;
-use food::FoodStore;
-use learn::LearnStore;
 use media::MEDIA_SCHEME;
 
-const DB_FILE: &str = "body-os.sqlite3";
-const FOOD_DB_FILE: &str = "food.sqlite3";
-/// Folder (next to ours) and file of the Food OS app. Only read: until Comida is set up, to know
-/// whether there is something to bring, and once more if the user asks for the copy.
-const FOOD_OS_DIR: &str = "app.foodos.desktop";
-const FOOD_OS_DB_FILE: &str = "food-os.sqlite3";
-const LEARN_DB_FILE: &str = "learn.sqlite3";
-/// The same with Learn OS and Aprender.
-const LEARN_OS_DIR: &str = "com.learnos.app";
-const LEARN_OS_DB_FILE: &str = "learn-os.db";
-const MEDIA_DIR: &str = "goal-media";
 const MAX_MEDIA_REQUESTS: usize = 8;
 static MEDIA_REQUESTS: AtomicUsize = AtomicUsize::new(0);
 
@@ -108,15 +97,7 @@ pub fn run() {
             // the WebView.
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            let media = dir.join(MEDIA_DIR);
-            std::fs::create_dir_all(&media)?;
-            let other = |folder: &str, file: &str| dir.parent().map(|p| p.join(folder).join(file));
-            let food_os = other(FOOD_OS_DIR, FOOD_OS_DB_FILE);
-            let learn_os = other(LEARN_OS_DIR, LEARN_OS_DB_FILE);
-            let state = AppState::new(Db::open(&dir.join(DB_FILE)))
-                .with_media_dir(media)
-                .with_food(FoodStore::open(dir.join(FOOD_DB_FILE), food_os))
-                .with_learn(LearnStore::open(dir.join(LEARN_DB_FILE), learn_os));
+            let state = full_copy::open_state(&dir)?;
             state.clean_media_dir();
             // Goals created before phase plans existed receive the app's plan once. A
             // failure here only leaves those plans empty; the app still opens.
@@ -261,6 +242,7 @@ pub fn run() {
             food::move_meal,
             food::update_meal,
             food::remove_meal,
+            food::restore_meal,
             food::log_meal,
             food::undo_meal_log,
             food::get_shopping_list,
@@ -268,6 +250,80 @@ pub fn run() {
             food::add_shopping_item,
             food::get_shopping_text,
             food::get_nutrition_week,
+            food::food_add_exclusions,
+            food::food_add_note,
+            food::food_add_price,
+            food::food_adjust_dish,
+            food::food_check_label,
+            food::food_commit_import,
+            food::food_confirm_allergens,
+            food::food_correct_log,
+            food::food_create_backup,
+            food::food_decide_suggestion,
+            food::food_delete_data,
+            food::food_delete_template,
+            food::food_duplicate_dish,
+            food::food_duplicate_food,
+            food::food_evaluate_dish,
+            food::food_export_data,
+            food::food_finish_prepared,
+            food::food_fix_shopping_item,
+            food::food_get_cooking_plan,
+            food::food_get_costs,
+            food::food_get_data_files,
+            food::food_get_day_detail,
+            food::food_get_dish,
+            food::food_get_dish_recipe,
+            food::food_get_food,
+            food::food_get_keeping_guide,
+            food::food_get_log_draft,
+            food::food_get_on_hand,
+            food::food_get_pantry,
+            food::food_get_report,
+            food::food_get_shopping_item,
+            food::food_get_targets,
+            food::food_get_tastes,
+            food::food_get_trends,
+            food::food_list_dish_options,
+            food::food_list_dish_swaps,
+            food::food_list_dishes,
+            food::food_list_food_groups,
+            food::food_list_prices,
+            food::food_list_templates,
+            food::food_log,
+            food::food_mark_dish,
+            food::food_open_copy,
+            food::food_open_keeping_source,
+            food::food_pick_backup,
+            food::food_pick_import,
+            food::food_plan_dish,
+            food::food_propose_dishes,
+            food::food_remove_exclusion,
+            food::food_remove_pantry,
+            food::food_remove_restriction,
+            food::food_repeat_meal,
+            food::food_restore_backup,
+            food::food_save_dish,
+            food::food_save_extra_targets,
+            food::food_save_meal_shares,
+            food::food_save_own_food,
+            food::food_save_prepared,
+            food::food_save_report,
+            food::food_save_rules,
+            food::food_save_shopping_list,
+            food::food_save_template,
+            food::food_search_foods,
+            food::food_set_currency,
+            food::food_set_learning,
+            food::food_set_on_hand,
+            food::food_set_opinion,
+            food::food_set_pantry,
+            food::food_set_shopping_section,
+            food::food_set_taste,
+            food::food_store_shopping,
+            food::food_update_dish_meals,
+            food::food_use_template,
+            food::food_void_log,
             learn::learn_get_state,
             learn::learn_adopt_data,
             learn::learn_complete_setup,
@@ -409,7 +465,13 @@ pub fn run() {
             learn::learn_propose_week,
             learn::learn_save_block,
             learn::learn_set_block_status,
+            full_copy::get_full_copies,
+            full_copy::save_full_copy,
+            full_copy::pick_full_copy,
+            full_copy::open_full_copy,
+            full_copy::delete_full_copy,
+            full_copy::restore_full_copy,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Body OS");
+        .expect("error while running Plan OS");
 }

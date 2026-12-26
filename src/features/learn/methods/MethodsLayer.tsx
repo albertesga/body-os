@@ -5,7 +5,7 @@ import type { MethodView } from "../../../ipc/bindings/learn/MethodView";
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import { chosenDomains, DomainTabs } from "../DomainTabs";
 import { domainLook } from "../labels";
 import { SUPPORT } from "./labels";

@@ -6,7 +6,7 @@ import type { FocusSessionDetail } from "../../../ipc/bindings/learn/FocusSessio
 import { tools } from "../../../ipc/learnTools";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem } from "../bits";
+import { Problem } from "../../../shared/bits";
 import { FocusRun } from "./FocusRun";
 import { FocusSetupForm, type FocusStart } from "./FocusSetupForm";
 import { FocusSummary } from "./FocusSummary";

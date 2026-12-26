@@ -6,7 +6,7 @@ import type { PauseReveal } from "../../../ipc/bindings/learn/PauseReveal";
 import type { RecallLevel } from "../../../ipc/bindings/learn/RecallLevel";
 import type { VideoActivityResult } from "../../../ipc/bindings/learn/VideoActivityResult";
 import { tools } from "../../../ipc/learnTools";
-import { Picks, Problem, useAct } from "../bits";
+import { Picks, Problem, useAct } from "../../../shared/bits";
 import { clock } from "../toolLabels";
 
 const RECALL: { id: RecallLevel; label: string }[] = [

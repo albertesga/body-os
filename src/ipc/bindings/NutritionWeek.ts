@@ -7,4 +7,8 @@ export type NutritionWeek = {
 /**
  * Monday, `YYYY-MM-DD`.
  */
-week_start: string, days: Array<NutritionDay>, target: FoodTarget | null, recalculation: TargetRecalculation | null, };
+week_start: string, days: Array<NutritionDay>, target: FoodTarget | null, 
+/**
+ * What does not follow the variety the user asked for. Nothing changes because of it.
+ */
+variety: Array<string>, recalculation: TargetRecalculation | null, };

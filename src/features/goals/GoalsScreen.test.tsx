@@ -42,6 +42,23 @@ describe("GoalsScreen", () => {
     expect(backend.calls.find((c) => c.cmd === "get_goal")?.args).toMatchObject({ goalId: 3 });
   });
 
+  it("keeps the others in sight when one cannot be opened", async () => {
+    let fails = true;
+    const { user } = setup({
+      get_goal: () => {
+        if (fails) throw { kind: "storage", message: "No se ha podido leer el objetivo." };
+        return lsitDetail(3);
+      },
+    });
+    const open = await screen.findByRole("button", { name: "Abrir L-sit" });
+    await user.click(open);
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se ha podido leer el objetivo.");
+    expect(screen.getByRole("region", { name: "Otros objetivos" })).toBeInTheDocument();
+    fails = false;
+    await user.click(open);
+    expect(await screen.findByRole("article", { name: "L-sit" })).toBeInTheDocument();
+  });
+
   it("puts the main goal first, then the others and the completed ones, without gamification", async () => {
     setup();
     const main = await screen.findByRole("button", { name: "Abrir L-sit" });
@@ -142,6 +159,7 @@ describe("GoalsScreen", () => {
   it("creates a skill goal from the catalog with an edited progression and an unverified-source label", async () => {
     const { user, backend } = setup({ create_goal: () => lsitDetail(0) });
     await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
+    await user.click(screen.getByRole("radio", { name: "Un reto con cambios" }));
     const list = screen.getByRole("list", { name: "Habilidades de Calistenia" });
     expect(within(list).getAllByRole("button")).toHaveLength(GOAL_CATALOG.skills.filter((s) => s.category === "calisthenics").length);
     await user.click(within(list).getByRole("button", { name: /^L-sit/ }));
@@ -161,11 +179,13 @@ describe("GoalsScreen", () => {
   it("creates a free goal with numeric milestones in SI", async () => {
     const { user, backend } = setup({ create_goal: () => lsitDetail(0) });
     await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
-    await user.click(screen.getByRole("radio", { name: "Libre" }));
+    // It starts by the simplest one, not by the list of challenges.
+    expect(screen.getByRole("radio", { name: "Una cifra" })).toBeChecked();
+    expect(screen.queryByRole("list", { name: /^Habilidades de/ })).not.toBeInTheDocument();
     await user.type(screen.getByLabelText("Título"), "Salto de longitud");
     await user.selectOptions(screen.getByLabelText("Unidad"), "cm");
-    await user.type(screen.getByLabelText("Valor inicial"), "180");
-    await user.type(screen.getByLabelText("Objetivo"), "220");
+    await user.type(screen.getByLabelText("De dónde partes"), "180");
+    await user.type(screen.getByLabelText("Adónde quieres llegar"), "220");
     await user.type(screen.getByLabelText(/Hitos/), "190; 200; 210");
     await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
     await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
@@ -174,10 +194,38 @@ describe("GoalsScreen", () => {
     expect(input.milestones).toEqual([1.9, 2, 2.1]);
   });
 
+  it("a target below the start means that less is better", async () => {
+    const { user, backend } = setup({ create_goal: () => lsitDetail(0) });
+    await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
+    await user.type(screen.getByLabelText("Título"), "5 km");
+    await user.type(screen.getByLabelText("De dónde partes"), "1800");
+    await user.type(screen.getByLabelText("Adónde quieres llegar"), "1800");
+    await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("El punto de partida y la meta son iguales.");
+    await user.clear(screen.getByLabelText("Adónde quieres llegar"));
+    await user.type(screen.getByLabelText("Adónde quieres llegar"), "1500");
+    await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
+    await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
+    expect(backend.callsTo("create_goal")[0]!.args.input).toMatchObject({ free: { direction: "lower-better", start_si: 1800, target_si: 1500 } });
+  });
+
+  it("leaves nothing folded from a kind of goal that was not chosen in the end", async () => {
+    const { user, backend } = setup({ create_goal: () => sprintDetail() });
+    await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
+    await user.click(screen.getByText("Fecha, prioridad e hitos (opcional)"));
+    await user.type(screen.getByLabelText(/^Hitos/), "10; 20");
+    await user.click(screen.getByRole("radio", { name: "Una marca de la app" }));
+    await user.click(screen.getByRole("button", { name: "Objetivo de fuerza de prensión" }));
+    await user.type(screen.getByLabelText(/Valor objetivo/), "50");
+    await user.click(screen.getByRole("button", { name: "Crear objetivo" }));
+    await waitFor(() => expect(backend.callsTo("create_goal")).toHaveLength(1));
+    expect(backend.callsTo("create_goal")[0]!.args.input).toMatchObject({ milestones: [], due_date: null });
+  });
+
   it("performance templates share the dashboard target and grip asks for the side", async () => {
     const { user, backend } = setup({ create_goal: () => sprintDetail() });
     await user.click(await screen.findByRole("button", { name: "Crear uno a mi medida" }));
-    await user.click(screen.getByRole("radio", { name: "Rendimiento" }));
+    await user.click(screen.getByRole("radio", { name: "Una marca de la app" }));
     expect(within(screen.getByRole("list", { name: "Plantillas de rendimiento" })).getAllByRole("button")).toHaveLength(GOAL_CATALOG.performance_templates.length);
     await user.click(screen.getByRole("button", { name: "Objetivo de fuerza de prensión" }));
     await user.selectOptions(screen.getByLabelText("Lado"), "left");
@@ -263,7 +311,7 @@ describe("GoalsScreen", () => {
     const art = await screen.findByRole("article", { name: "10 m en 1,80 s" });
     expect(within(art).getByText("Resultado actual").nextSibling).toHaveTextContent("1,86 s");
     const history = within(art).getByRole("region", { name: "Historial" });
-    expect(history).toHaveTextContent("Target cambiado: 1,85 s → 1,8 s");
+    expect(history).toHaveTextContent("Meta cambiada: 1,85 s → 1,8 s");
     expect(history).toHaveTextContent("Hito alcanzado: 1,9 s");
     await user.click(within(art).getByRole("button", { name: "Registrar intento" }));
     expect(screen.getByText(/Práctica, no cuenta para el objetivo/)).toBeInTheDocument();

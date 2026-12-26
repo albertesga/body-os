@@ -11,7 +11,7 @@ import { roundText } from "./labels";
 
 export type BarDay = { date: string; amount: DayAmount };
 
-export function WeekBars(props: { title: string; unit: string; days: BarDay[]; today: string }) {
+export function WeekBars(props: { title: string; unit: string; days: BarDay[]; today: string; /** Everything about the day read below. */ onOpen?: (date: string) => void }) {
   const { title, unit, days, today } = props;
   const id = useId();
   const [picked, setPicked] = useState<string>();
@@ -68,6 +68,11 @@ export function WeekBars(props: { title: string; unit: string; days: BarDay[]; t
           </strong>
           {difference && `, ${difference}`}. Comido: {eatenText(day.amount, unit)}. Planificado: {plannedText(day.amount, unit)}.
         </p>
+      )}
+      {day && props.onOpen && (
+        <button type="button" className="btn week-day" onClick={() => props.onOpen!(day.date)}>
+          Ver {day.date === today ? "hoy" : `el ${dayLabel(day.date)}`} entero
+        </button>
       )}
       {days.some((d) => d.amount.eaten_partial || d.amount.planned_partial) && <p className="muted small">* Suma parcial: falta el dato de algún alimento, así que el valor real es mayor.</p>}
       <Fold summary="Ver los números">

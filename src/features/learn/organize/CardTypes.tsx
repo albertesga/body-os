@@ -7,7 +7,7 @@ import type { FieldDef } from "../../../ipc/bindings/learn/FieldDef";
 import type { FieldKind } from "../../../ipc/bindings/learn/FieldKind";
 import { tools } from "../../../ipc/learnTools";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { chosenDomains } from "../DomainTabs";
 
 const KIND: Record<FieldKind, string> = { text: "Una línea", long_text: "Un texto", list: "Una lista", url: "Un enlace", historical_date: "Una fecha histórica", rating: "Una nota de 1 a 5", choice: "Una opción entre varias" };

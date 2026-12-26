@@ -148,6 +148,9 @@ button:disabled { cursor: default; opacity: 0.4; }
 .nav-btn[aria-current="page"] svg { color: var(--accent); }
 .sidebar-foot { display: flex; flex-direction: column; gap: var(--space-2); border-top: 1px solid var(--line); padding-top: var(--space-3); }
 .fatal { padding: 48px; max-width: 620px; }
+.fatal h2 { margin-top: 32px; }
+.app-copies { margin-top: 28px; }
+.save-copy .wk-check { margin-bottom: 14px; }
 @media (max-width: 1099px) {
   .shell { grid-template-columns: 64px minmax(0, 1fr); }
   .sidebar { padding: var(--space-4) var(--space-2); align-items: center; }
@@ -228,9 +231,22 @@ button:disabled { cursor: default; opacity: 0.4; }
 .settings { overflow: auto; padding: 28px 36px; }
 .settings-layout { display: grid; grid-template-columns: 200px minmax(0, 720px); gap: 32px; }
 .settings-nav { display: flex; flex-direction: column; gap: 4px; }
+.settings-group { display: flex; flex-direction: column; gap: 4px; }
+.settings-group > p { margin: 14px 12px 4px; font-size: 0.88rem; font-weight: 700; color: var(--text-dim); }
 .settings-tab { text-align: left; border: 0; background: transparent; padding: 9px 12px; border-radius: 4px; color: var(--text-dim); }
 .settings-tab[aria-current="page"] { background: var(--bg-elev-2); color: var(--text); }
-.settings-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
+.settings-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 26px; padding: 14px 0; border-top: 1px solid var(--line); }
+
+/* What ends a form stays in sight while the form is taller than the window. A sticky box stops
+   at the padding of what scrolls: `--below` is that padding, so that it reaches the edge. */
+.save-bar, .settings-actions, .form-actions { position: sticky; bottom: calc(-1 * var(--below, 0px)); z-index: 2; background: var(--bg); }
+/* What went wrong, or right, goes beside the button, in the part that is always in view. */
+:is(.save-bar, .settings-actions, .form-actions) > :is(.banner, .field-error) { flex: 1 1 240px; margin: 0; }
+.save-bar > .banner { order: 1; }
+.wk-actions > .banner { grid-column: 1 / -1; margin: 0; }
+/* The field that takes the focus stops above the bar, not behind it. */
+.settings, :is(.page, .layer, .wk-side, .goals, .library-side):has(.save-bar, .settings-actions, .form-actions, .wk-actions) { scroll-padding-bottom: 120px; }
+.save-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 14px 0; border-top: 1px solid var(--line); }
 
 /* Exercise participation on the map: primary = solid fill, secondary = hatched with a dashed
    outline, so the two never depend on colour alone. */
@@ -257,12 +273,13 @@ button:disabled { cursor: default; opacity: 0.4; }
 .library-main { overflow: auto; padding: var(--space-5) var(--space-6) var(--space-7); }
 .library-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 14px; }
 .library-head h1 { margin: 0 0 4px; }
-.library-side { border-left: 1px solid var(--line); background: var(--bg-elev); overflow: auto; padding: 22px 22px 32px; }
+.library-side { --below: 32px; border-left: 1px solid var(--line); background: var(--bg-elev); overflow: auto; padding: 22px 22px 32px; }
+.library-side .form-actions { background: var(--bg-elev); }
 
 /* Exercise library */
 .small { font-size: 0.82rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.link-text { border: 0; background: none; padding: 0; color: var(--accent); text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.link-text { border: 0; padding: 0; background: none; color: inherit; text-align: left; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .link-text[aria-pressed="true"] { color: var(--text); font-weight: 600; }
 .filters { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-elev); }
 .filters .field { display: flex; flex-direction: column; gap: 4px; min-width: 140px; }
@@ -313,6 +330,7 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .group { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0; }
 .group legend { font-size: 0.85rem; color: var(--text-dim); padding: 0 6px; }
 .check-grid, .muscle-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px 14px; }
+.muscle-grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 6px 28px; }
 .muscle-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.84rem; color: var(--text); }
 @media (max-width: 1180px) {
   .library[data-panel] { grid-template-columns: minmax(0, 1fr); }
@@ -329,7 +347,10 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
   .step-grid { grid-template-columns: minmax(0, 1fr); }
   .span-2 { grid-column: auto; }
   .settings-layout { grid-template-columns: minmax(0, 1fr); }
-  .settings-nav { flex-direction: row; flex-wrap: wrap; }
+  .settings-nav { gap: 2px; }
+  .settings-nav > .settings-tab { align-self: flex-start; }
+  .settings-group { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 0; }
+  .settings-group > p { width: 150px; margin: 0; padding-left: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -535,7 +556,7 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .attempts { display: flex; flex-direction: column; gap: 6px; }
 .attempt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .attempt-row input:not([type="checkbox"]) { width: 90px; }
-.form-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding: 10px 0; }
 .conditions summary { cursor: pointer; color: var(--text-dim); font-size: 0.88rem; }
 .history-item.superseded { opacity: 0.55; }
 .side-value { display: block; font-size: 0.86rem; }
@@ -638,9 +659,11 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .dose-fields label { display: flex; flex-direction: column; gap: 2px; }
 .source-note { color: var(--part-secondary); margin: 0; }
 .goal-form, .attempt-form { display: flex; flex-direction: column; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-elev); }
+.goal-form .form-actions, .attempt-form .form-actions { background: var(--bg-elev); }
 .goal-form input, .goal-form select, .attempt-form input, .attempt-form select, .attempt-form textarea, .stage-editor input, .stage-editor select, .goal-detail input { background: var(--bg); border: 1px solid var(--line-strong); color: var(--text); border-radius: var(--radius-sm); padding: 7px 10px; font: inherit; }
 .row-fields { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
 .row-fields .field { min-width: 160px; }
+.row-fields :is(select, input:not([type="checkbox"])) { min-height: 40px; }
 .skill-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .skill-preview { display: flex; flex-direction: column; gap: 10px; }
 .stage-editor ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
@@ -765,7 +788,7 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .imp-map > .btn { align-self: flex-start; }
 @media (max-width: 900px) { .imports { padding: 14px 12px 32px; } .imp-table { display: block; overflow-x: auto; } }
 /* Common page structure: same padding, title scale and reading width on every screen. */
-.settings, .plan, .calendar, .workout, .history-screen, .goals, .recs, .dashboard { padding: var(--space-5) var(--space-6) var(--space-7); }
+.settings, .plan, .calendar, .workout, .history-screen, .goals, .recs, .dashboard { --below: var(--space-7); padding: var(--space-5) var(--space-6) var(--space-7); }
 .plan, .calendar, .workout, .history-screen, .goals, .settings { width: 100%; max-width: 1240px; margin-inline: auto; }
 .recs { width: 100%; max-width: 1100px; margin-inline: auto; }
 .shell-main h1 { font-size: var(--fs-2xl); line-height: 1.2; }
@@ -801,6 +824,8 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--a
 .demo-frame figcaption { margin-top: 6px; text-align: center; font-size: 0.82rem; color: var(--text-dim); }
 .demo-credit { margin-top: 6px; }
 
+.credits h2 { margin-top: 36px; }
+.credits h2:first-child { margin-top: 0; }
 .credits .credit-source { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
 .credits .credit-source h3 { margin: 0 0 8px; }
 .credits dd { overflow-wrap: anywhere; }

@@ -1,5 +1,5 @@
 // Browser preview of the whole app with a simulated backend: `npm run preview:demo`.
-// Query: ?onboarding, ?empty, ?active (workout in progress), ?food=off (not set up) or
+// Query: ?onboarding, ?empty, ?broken (the data do not open), ?active (workout in progress), ?food=off (not set up) or
 // ?food=adopt (there is data of Food OS); ?learn= the same for Aprender. The clock says 13:20.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -12,7 +12,7 @@ import "../src/app/learn.css";
 import { installDemoBackend } from "./demoBackend";
 
 const q = new URLSearchParams(location.search);
-installDemoBackend({ onboarding: q.has("onboarding"), empty: q.has("empty"), activeWorkout: q.has("active"), food: (q.get("food") as "off" | "adopt" | null) ?? undefined, learn: (q.get("learn") as "off" | "adopt" | null) ?? undefined });
+installDemoBackend({ onboarding: q.has("onboarding"), empty: q.has("empty"), activeWorkout: q.has("active"), broken: q.has("broken"), food: (q.get("food") as "off" | "adopt" | null) ?? undefined, learn: (q.get("learn") as "off" | "adopt" | null) ?? undefined });
 // The day of the demo is fixed: its hour too, to show what comes next.
 const RealDate = Date;
 const ahead = new RealDate(2026, 11, 10, 13, 20).getTime() - RealDate.now();

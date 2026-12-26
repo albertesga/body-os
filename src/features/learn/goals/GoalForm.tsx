@@ -7,7 +7,7 @@ import { api } from "../../../ipc/api";
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { chosenDomains } from "../DomainTabs";
 import { COUNTED, countedOf, countsCards, measureOf, type Counted } from "./goals";
 

@@ -6,7 +6,7 @@ import type { FocusSessionDetail } from "../../../ipc/bindings/learn/FocusSessio
 import { tools } from "../../../ipc/learnTools";
 import { Fold } from "../../../shared/Fold";
 import { useLoad } from "../../../shared/useLoad";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { CardForm } from "../CardForm";
 import { cardsText } from "../labels";
 import { Big } from "../session/Frame";

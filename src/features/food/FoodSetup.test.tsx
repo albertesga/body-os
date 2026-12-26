@@ -177,15 +177,22 @@ describe("Food settings", () => {
     await press(user, "Guardar cambios");
     await waitFor(() => expect(backend.callsTo("complete_food_setup")).toHaveLength(1));
     expect(backend.callsTo("complete_food_setup")[0]!.args.setup).toMatchObject({ pattern: "vegetarian", energy_kcal: 2150.4, protein_g: 130.2, meal_times: ["08:30", "14:00", "17:30", "21:00"] });
+    // Next to the button, which is the part that is always in view.
     expect(await screen.findByText("Cambios guardados.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Guardar cambios" }).parentElement).toHaveTextContent("Cambios guardados.");
   });
 
-  it("shows what else came from Food OS and is never proposed", async () => {
-    const food = mockFoodState();
-    food.state.food.settings!.also_excluded = ["Alergia a gambas"];
-    mockBackend({ profile: PROFILE }, food.handlers);
+  it("keeps the energy that was being written while another part is looked at", async () => {
+    mockBackend({ profile: PROFILE }, mockFoodState().handlers);
+    const user = userEvent.setup();
     render(<FoodSettingsPanel />);
-    expect(within(await screen.findByRole("region", { name: "También de Food OS" })).getByRole("listitem")).toHaveTextContent("Alergia a gambas");
+    const energy = await screen.findByLabelText("kcal al día");
+    await user.clear(energy);
+    await user.type(energy, "2300");
+    await press(user, "Gustos");
+    expect(screen.getByRole("heading", { name: "Gustos y lo que no comes" })).toBeInTheDocument();
+    await press(user, "Lo básico");
+    expect(screen.getByLabelText("kcal al día")).toHaveValue("2300");
   });
 
   it("sends to Recetas while it is not set up", async () => {

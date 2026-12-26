@@ -1,7 +1,7 @@
-// Small pieces every tool of Aprender repeats: a choice among a few, an error, and an action
+// Small pieces the tools of the app repeat: a choice among a few, an error, and an action
 // that saves something.
 import { useCallback, useState } from "react";
-import { errorMessage } from "../../ipc/api";
+import { errorMessage } from "../ipc/api";
 
 export const Problem = ({ text }: { text?: string }) =>
   text ? (

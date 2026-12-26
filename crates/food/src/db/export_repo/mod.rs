@@ -10,6 +10,7 @@ use super::{repo, reports_repo::APP_VERSION};
 use crate::domain::composition::nutrients::NUTRIENTS;
 use crate::domain::export::{json_head, Dataset, ExportFormat, JSON_TAIL};
 use crate::domain::planner::dates;
+use crate::domain::shopping::export::csv_text;
 use crate::error::{AppError, AppResult};
 
 /// Máximo de días en planes y registros por exportación (la copia completa no tiene límite).
@@ -478,12 +479,14 @@ pub fn for_each(
 fn cell(v: &Value) -> String {
     match v {
         Value::Null => String::new(),
-        Value::String(s) => s.clone(),
+        // Un texto del usuario nunca se lee como fórmula en una hoja de cálculo.
+        Value::String(s) => csv_text(s),
         Value::Bool(b) => b.to_string(),
         Value::Number(n) => n.to_string(),
         Value::Array(a) if a.iter().all(|x| x.is_string()) => a
             .iter()
             .filter_map(|x| x.as_str())
+            .map(csv_text)
             .collect::<Vec<_>>()
             .join("|"),
         other => other.to_string(),

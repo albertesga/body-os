@@ -12,6 +12,7 @@ const LEARN_OS: Origin = Origin {
     supported: migrations::latest_version() as i64,
     finished: "SELECT onboarding_completed_at IS NOT NULL FROM user_profile WHERE id = 1",
     migrate: |c| Ok(prepare(c)?),
+    at: |c, version| Ok(migrations::to_version(c, version)?),
     // Plan OS has no screen to go on with a session configured by hand, and an open one does not
     // let another start: it ends here, with its time.
     adapt: |c| Ok(crate::db::lesson::close_open(c)?),

@@ -10,7 +10,7 @@ import { todayIso } from "../../../shared/dates";
 import { Layer } from "../../../shared/Layer";
 import { useLoad } from "../../../shared/useLoad";
 import { Bar } from "../Bar";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import { domainLook, longDate } from "../labels";
 import { GoalForm } from "./GoalForm";
 import { dateText, inputOf, isOpen, isReached } from "./goals";

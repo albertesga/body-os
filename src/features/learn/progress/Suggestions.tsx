@@ -3,7 +3,7 @@ import type { Recommendation } from "../../../ipc/bindings/learn/Recommendation"
 import type { Recommendations } from "../../../ipc/bindings/learn/Recommendations";
 import { tools } from "../../../ipc/learnTools";
 import { addDays, todayIso } from "../../../shared/dates";
-import { Problem, useAct } from "../bits";
+import { Problem, useAct } from "../../../shared/bits";
 import type { LearnLayer } from "../LearnLayers";
 
 /** Where each rule sends the user. */

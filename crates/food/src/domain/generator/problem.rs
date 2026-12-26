@@ -394,7 +394,7 @@ impl Problem {
             .collect();
         for (lim, terms, kind, unit) in [
             (&self.max_prep, prep_terms, "max_prep", "min"),
-            (&self.max_cost, cost_terms, "max_cost", "€"),
+            (&self.max_cost, cost_terms, "max_cost", ""),
         ] {
             let Some(l) = lim else { continue };
             if terms.is_empty() {
@@ -654,7 +654,10 @@ impl Problem {
                         .unwrap_or("el rol pedido")
                 ),
                 "max_prep" => format!("Haría falta superar el tiempo máximo en {v:.0} min."),
-                "max_cost" => format!("Haría falta superar el coste máximo en {v:.2} €."),
+                "max_cost" => format!(
+                    "Haría falta superar el coste máximo en {}.",
+                    format!("{v:.2}").replace('.', ",")
+                ),
                 _ => format!("Restricción en conflicto ({v:.2})."),
             };
             conflicts.push(Conflict {

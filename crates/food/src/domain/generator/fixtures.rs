@@ -184,6 +184,7 @@ pub fn input(id: &str) -> CandidateInput {
         min_g: None,
         max_g: None,
         locked_g: None,
+        required: false,
         preferred: false,
         role: None,
     }

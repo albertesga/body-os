@@ -1123,7 +1123,7 @@ mod tests {
             .generate_monthly_report("2026-11", TODAY, 60, NOW)
             .unwrap();
         let (name, json) = s.export_bytes(meta.id, ExportFormat::Json).unwrap();
-        assert_eq!(name, "body-os-informe-2026-11.json");
+        assert_eq!(name, "plan-os-informe-2026-11.json");
         let back: Report = serde_json::from_slice(&json).unwrap();
         assert_eq!(back, s.get_report(meta.id).unwrap());
         let (_, csv) = s.export_bytes(meta.id, ExportFormat::Csv).unwrap();

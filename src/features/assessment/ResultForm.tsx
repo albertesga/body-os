@@ -250,8 +250,8 @@ export function ResultForm(props: {
           </div>
         </div>
       </details>
-      {error && <p className="banner banner-error" role="alert">{error}</p>}
       <div className="form-actions">
+        {error && <p className="banner banner-error" role="alert">{error}</p>}
         <button type="button" className="btn btn-ghost" onClick={props.onCancel}>Cancelar</button>
         <button type="submit" className="btn btn-primary" disabled={busy}>
           {props.supersedes ? "Guardar corrección" : "Guardar resultado"}

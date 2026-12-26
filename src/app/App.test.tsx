@@ -1,6 +1,8 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import type { FullCopies } from "../ipc/bindings/FullCopies";
+import { COPIES, copiesHandlers } from "../test/copiesFixtures";
 import { dashboard } from "../test/dashboardFixtures";
 import { mockBackend, PROFILE } from "../test/fixtures";
 import { mockFoodState } from "../test/foodFixtures";
@@ -41,7 +43,7 @@ const today = () => screen.findByRole("heading", { level: 1, name: /Hoy toca la 
 describe("App", () => {
   it("shows the onboarding when there is no profile", async () => {
     setup({ profile: null, withPlan: false });
-    expect(await screen.findByRole("heading", { name: "¿Quién va a entrenar?" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "¿Quién eres?" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Principal" })).not.toBeInTheDocument();
   });
 
@@ -53,7 +55,7 @@ describe("App", () => {
 
   it("goes from the onboarding to today with the plan already made", async () => {
     const { user, plan } = setup({ profile: null, withPlan: false });
-    await screen.findByRole("heading", { name: "¿Quién va a entrenar?" });
+    await screen.findByRole("heading", { name: "¿Quién eres?" });
     await user.type(screen.getByLabelText("Nombre"), "Alex");
     await user.type(screen.getByLabelText("Edad"), "34");
     await user.type(screen.getByLabelText("Altura"), "178");
@@ -70,15 +72,68 @@ describe("App", () => {
     expect(plan.state.routines).toHaveLength(2);
   });
 
-  it("explains when local storage is unavailable", async () => {
-    setup({
+  describe("when it cannot open its data", () => {
+    const broken = (message: string, info: FullCopies) => ({
+      ...copiesHandlers(info),
+      get_user_profile: () => {
+        throw { kind: "unavailable", field: null, message };
+      },
+    });
+
+    it("explains it, and offers nothing that would not help", async () => {
+      setup({ handlers: broken("Actualiza Plan OS para abrirla; no se ha modificado nada.", { ...COPIES, can_restore: false }) });
+      expect(await screen.findByRole("heading", { name: "No se puede abrir Plan OS" })).toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent("Actualiza Plan OS");
+      await act(async () => {});
+      expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    });
+
+    it("goes back to a copy, and the app closes and opens again", async () => {
+      const { user, backend } = setup({ handlers: { ...broken("No se ha podido abrir la base de datos local.", { ...COPIES, closed: ["body"] }), restore_full_copy: () => ({ restarting: true }) } });
+      expect(await screen.findByText(/no se borran: se quedan en la carpeta de la app con otro nombre/)).toBeInTheDocument();
+      await user.click(screen.getAllByRole("button", { name: /^Restaurar la del/ })[0]!);
+      await user.type(await screen.findByLabelText("Escribe RESTAURAR para confirmarlo"), "RESTAURAR");
+      await user.click(screen.getByRole("button", { name: "Restaurar" }));
+      expect(await screen.findByText(/se cierra y se vuelve a abrir solo/)).toBeInTheDocument();
+      expect(backend.callsTo("restore_full_copy")).toHaveLength(1);
+    });
+  });
+
+  it("starts again with the data of a copy", async () => {
+    const { user, backend } = setup({ handlers: copiesHandlers() });
+    await today();
+    await user.click(screen.getByRole("button", { name: "Ajustes" }));
+    await user.click(await screen.findByRole("button", { name: "Copias" }));
+    await user.click(await screen.findByRole("button", { name: "Elegir una copia" }));
+    await user.type(await screen.findByLabelText("Escribe RESTAURAR para confirmarlo"), "RESTAURAR");
+    const before = backend.callsTo("get_user_profile").length;
+    await user.click(screen.getByRole("button", { name: "Restaurar" }));
+    expect(await today()).toBeInTheDocument();
+    expect(backend.callsTo("get_user_profile").length).toBeGreaterThan(before);
+    expect(screen.getByText(/^Copia restaurada\./)).toBeInTheDocument();
+  });
+
+  it("brings a copy to a new computer without going through the setup", async () => {
+    let restored = false;
+    const { user } = setup({
+      profile: null,
       handlers: {
-        get_user_profile: () => {
-          throw { kind: "unavailable", field: null, message: "Actualiza Body OS para abrirla; no se ha modificado nada." };
+        ...copiesHandlers({ ...COPIES, copies: [], media: { files: 0, bytes: 0 } }),
+        get_user_profile: () => (restored ? PROFILE : null),
+        restore_full_copy: () => {
+          restored = true;
+          return { restarting: false };
         },
       },
     });
-    expect(await screen.findByText(/Actualiza Body OS/)).toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Tengo una copia de Plan OS" }));
+    await user.click(await screen.findByRole("button", { name: "Atrás" }));
+    expect(await screen.findByRole("heading", { name: "¿Quién eres?" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Tengo una copia de Plan OS" }));
+    await user.click(await screen.findByRole("button", { name: "Elegir una copia" }));
+    await user.type(await screen.findByLabelText("Escribe RESTAURAR para confirmarlo"), "RESTAURAR");
+    await user.click(screen.getByRole("button", { name: "Restaurar" }));
+    expect(await today()).toBeInTheDocument();
   });
 
   it("shows what is shared first, then each module, and Settings, and marks the current one", async () => {
@@ -305,6 +360,35 @@ describe("App", () => {
     // What was being done below is as it was.
     expect(week).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Nombre" })).toHaveValue("Guitarra");
+  });
+
+  it("just installed, leads from Today to setting up Comida and Aprender", async () => {
+    const { user } = setup({ withPlan: false });
+    await user.click(await screen.findByRole("button", { name: "Empezar con Comida" }));
+    expect(within(nav()).getByRole("button", { name: "Recetas" })).toHaveAttribute("aria-current", "page");
+    await user.click(within(nav()).getByRole("button", { name: "Hoy" }));
+    await user.click(await screen.findByRole("button", { name: "Empezar con Aprender" }));
+    expect(within(nav()).getByRole("button", { name: "Camino" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("keeps the menu when a screen fails, and lets the user try again or leave", async () => {
+    // React reports the error it catches in the console.
+    const console_ = vi.spyOn(console, "error").mockImplementation(() => {});
+    let broken = true;
+    const { user } = setup({ handlers: { get_dashboard: () => (broken ? {} : dashboard()) } });
+    await today();
+    await user.click(within(nav()).getByRole("button", { name: "Progreso" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Esta pantalla ha fallado" })).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/undefined|TypeError/);
+    expect(within(nav()).getByRole("button", { name: "Progreso" })).toHaveAttribute("aria-current", "page");
+    await user.click(screen.getByRole("button", { name: "Ir a Hoy" }));
+    expect(await today()).toBeInTheDocument();
+    await user.click(within(nav()).getByRole("button", { name: "Progreso" }));
+    await screen.findByRole("heading", { level: 1, name: "Esta pantalla ha fallado" });
+    broken = false;
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Tu progreso" })).toBeInTheDocument();
+    console_.mockRestore();
   });
 
   it("leads from the notice to what is waiting to be ordered", async () => {

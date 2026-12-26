@@ -36,6 +36,28 @@ describe("CalendarScreen", () => {
     expect(within(day("martes 8")).getByText("Libre")).toBeInTheDocument();
   });
 
+  it("stays on the last week asked for when an earlier answer arrives late", async () => {
+    const user = userEvent.setup();
+    const plan = mockPlanState({ withPlan: true, today: "2026-12-08" });
+    const waiting = new Map<string, () => void>();
+    const answer = plan.handlers.get_calendar!;
+    mockBackend({ profile: PROFILE }, {
+      ...plan.handlers,
+      get_calendar: (a) => (a.from === "2026-12-07" ? answer(a) : new Promise((done) => waiting.set(a.from as string, () => done(answer(a))))),
+    });
+    render(<CalendarScreen today="2026-12-08" byId={BY_ID} />);
+    await screen.findByText(/La próxima es/);
+    const next = screen.getByRole("button", { name: /siguiente/i });
+    await user.click(next);
+    await user.click(next);
+    await waitFor(() => expect(waiting.size).toBe(2));
+    waiting.get("2026-12-21")!();
+    expect(await within(await screen.findByRole("region", { name: "lunes 21" })).findByText("Sesión A")).toBeInTheDocument();
+    waiting.get("2026-12-14")!();
+    await new Promise((r) => setTimeout(r, 20));
+    expect(within(day("lunes 21")).getByText("Sesión A")).toBeInTheDocument();
+  });
+
   it("adds padel to a day with two taps, and removes it with one", async () => {
     const { user, plan } = await setup();
     await user.click(screen.getByRole("button", { name: "Añadir al miércoles 9" }));

@@ -31,9 +31,12 @@ import { sizeText, topicWord } from "../learn/labels";
 import type { StudyTarget } from "../learn/session/SessionLayer";
 import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { detectedText } from "../recommendations/labels";
+import { BringData } from "./BringData";
 import { dayItems, nextUp } from "./day";
 import { DayLine } from "./DayLine";
 import { MealHero } from "./MealHero";
+import { LogLayer } from "../food/log/LogLayer";
+import { loggedText } from "../food/log/MealLogLayer";
 import { doseText, itemsZone, sessionItems, todayState, weekSessions, whenText } from "./session";
 import { StudyHero, studyDomain } from "./StudyHero";
 import { useFoodDay } from "./useFoodDay";
@@ -56,6 +59,8 @@ export function TodayScreen(props: {
   onCook: (t: CookTarget) => void;
   onStudy: (t: StudyTarget) => void;
   onOpenNutrition: () => void;
+  onSetUpFood: () => void;
+  onSetUpLearn: () => void;
   onOpenCredits: () => void;
   now?: () => Date;
 }) {
@@ -67,9 +72,14 @@ export function TodayScreen(props: {
     return () => clearInterval(t);
   }, [clock]);
   const food = useFoodDay(today);
-  const learning = useStudyDay();
+  const learning = useStudyDay(today);
   /** Item of the day brought to the top by hand. */
   const [picked, setPicked] = useState<string>();
+  const [logging, setLogging] = useState(false);
+  /** What was said about the last thing logged. */
+  const [logged, setLogged] = useState<string>();
+  /** Apps whose data have just been brought. */
+  const [brought, setBrought] = useState<string>();
   const main = useRef<HTMLElement>(null);
   const acted = useRef(false);
   const from = weekStart(today);
@@ -152,7 +162,10 @@ export function TodayScreen(props: {
   const studyOnTop = proposed ? {} : top?.kind === "study" ? { block: top.block } : undefined;
   const elsewhere = mealOnTop ?? studyOnTop;
   // What the user pressed goes away with its block: the focus goes to the new title.
-  const view = `${proposed ? PROPOSED : top?.id}-${mealOnTop?.status ?? studyOnTop?.block?.status}`;
+  const bringFood = food.kind === "off" && food.adoptable;
+  const bringLearn = learning.kind === "off" && learning.adoptable;
+  // What is left to bring counts too: once it lands, the title that may have changed takes the focus.
+  const view = `${proposed ? PROPOSED : top?.id}-${mealOnTop?.status ?? studyOnTop?.block?.status}-${bringFood}-${bringLearn}`;
   useEffect(() => {
     if (acted.current) main.current?.querySelector("h1")?.focus();
     acted.current = false;
@@ -267,6 +280,10 @@ export function TodayScreen(props: {
   // Referral notes of the plan: until the first workout is done (Plan always shows them).
   const healthNotes = trained.data && trained.data.total > 0 ? [] : (plan.data?.notes ?? []);
   const first = advice.data?.items[0];
+  // Only until the first workout is done: later, not using them is a choice.
+  const isNew = !active && trained.data?.total === 0;
+  const offerFood = isNew && food.kind === "off" && !bringFood;
+  const offerLearn = isNew && learning.kind === "off" && !bringLearn;
 
   return (
     <main className="page today" ref={main}>
@@ -288,7 +305,14 @@ export function TodayScreen(props: {
           meal={mealOnTop}
           day={capitalize(dayLabel(today))}
           onCook={props.onCook}
+          today={today}
           onChanged={mealChanged}
+          onLogged={(l) => {
+            acted.current = true;
+            setPicked(undefined);
+            setLogged(loggedText(l));
+            food.reload();
+          }}
         />
       ) : h ? (
         <section className={`hero${quiet ? " hero-idle" : ""}`} data-zone={quiet ? undefined : (activity?.zone ?? zone ?? "push")} aria-label="Sesión de hoy">
@@ -331,6 +355,26 @@ export function TodayScreen(props: {
         </div>
       ) : (
         <p className="loading">Cargando…</p>
+      )}
+
+      {(bringFood || bringLearn) && (
+        <BringData
+          food={bringFood}
+          learn={bringLearn}
+          onBrought={(apps) => {
+            // Its button goes away: the focus goes to the title, also if another one takes its place.
+            main.current?.querySelector("h1")?.focus();
+            acted.current = true;
+            setBrought(apps);
+            food.reload();
+            learning.reload();
+          }}
+        />
+      )}
+      {brought && (
+        <p className="banner banner-ok page-note" role="status">
+          Ya tienes aquí tus datos de {brought}.
+        </p>
       )}
 
       {elsewhere && loadError && (
@@ -388,19 +432,42 @@ export function TodayScreen(props: {
       )}
 
       <div className="today-cols">
+        {(offerFood || offerLearn) && (
+          <section aria-label="Además de entrenar">
+            <h2>Además de entrenar</h2>
+            <p>{[offerFood && "Recetas y comidas para tu semana, con su lista de la compra.", offerLearn && "Sesiones cortas para aprender lo que elijas."].filter(Boolean).join(" ")} Empieza cuando quieras.</p>
+            <div className="row">
+              {offerFood && (
+                <button type="button" className="btn" onClick={props.onSetUpFood}>
+                  Empezar con Comida
+                </button>
+              )}
+              {offerLearn && (
+                <button type="button" className="btn" onClick={props.onSetUpLearn}>
+                  Empezar con Aprender
+                </button>
+              )}
+            </div>
+          </section>
+        )}
         {food.kind === "ready" && (
           <section aria-label="Lo que has comido">
             <h2>Lo que has comido</h2>
-            {meals.length > 0 ? (
-              <>
-                <DayBars energy={food.day.energy_kcal} protein={food.day.protein_g} />
-                <button type="button" className="btn" onClick={props.onOpenNutrition}>
-                  Ver nutrición
-                </button>
-              </>
-            ) : (
-              <NoMeals today={today} onCreated={food.reload} />
+            {(meals.length > 0 || (food.day.energy_kcal.eaten ?? 0) > 0) && <DayBars energy={food.day.energy_kcal} protein={food.day.protein_g} />}
+            {meals.length === 0 && <NoMeals today={today} onCreated={food.reload} />}
+            {logged && (
+              <p className="banner banner-ok" role="status">
+                {logged}
+              </p>
             )}
+            <div className="row">
+              <button type="button" className="btn" onClick={() => setLogging(true)}>
+                Apuntar algo
+              </button>
+              <button type="button" className="btn-text" onClick={props.onOpenNutrition}>
+                Ver nutrición
+              </button>
+            </div>
           </section>
         )}
         {elsewhere && state?.kind === "no-plan" && (
@@ -450,6 +517,18 @@ export function TodayScreen(props: {
           </section>
         )}
       </div>
+      {logging && (
+        <LogLayer
+          start={{ kind: "pick" }}
+          today={today}
+          onClose={() => setLogging(false)}
+          onLogged={(l) => {
+            setLogging(false);
+            setLogged(l.date === today ? loggedText(l) : `${loggedText(l)} Es del ${dayLabel(l.date)}.`);
+            food.reload();
+          }}
+        />
+      )}
       {sheet && <ExerciseLayer exerciseId={sheet} onClose={() => setSheet(undefined)} onOpenCredits={props.onOpenCredits} />}
     </main>
   );

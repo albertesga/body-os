@@ -8,7 +8,7 @@ import { tools } from "../../ipc/learnTools";
 import { durationText } from "../../shared/dates";
 import { useLoad } from "../../shared/useLoad";
 import { Bar } from "./Bar";
-import { Problem } from "./bits";
+import { Problem } from "../../shared/bits";
 import { GoalsBlock } from "./goals/GoalsBlock";
 import { countOf, domainLook } from "./labels";
 import type { LearnLayer } from "./LearnLayers";

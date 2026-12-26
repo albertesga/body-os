@@ -65,7 +65,7 @@ pub fn effective_goal(goal: GoalId, age_years: u8) -> (GoalId, Vec<String>) {
         );
     }
     if intense {
-        notes.push("Antes de usar cargas altas, si tienes síntomas, una enfermedad o una lesión, consulta a un profesional sanitario. Body OS no diagnostica.".to_string());
+        notes.push("Antes de usar cargas altas, si tienes síntomas, una enfermedad o una lesión, consulta a un profesional sanitario. Plan OS no diagnostica.".to_string());
     }
     (goal, notes)
 }

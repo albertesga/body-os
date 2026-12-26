@@ -192,7 +192,7 @@ pub fn build_items(
             max,
             user_min: c.input.min_g.is_some(),
             user_max: c.input.max_g.is_some(),
-            force: false,
+            force: c.input.required,
             pref,
             avail: availability_score(&c.verdict),
             price_per_unit: c.price_per_kg.map(|p| p / 1000.0),
