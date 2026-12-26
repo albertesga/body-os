@@ -17,10 +17,10 @@ async function openGuide(name: string, handlers: Record<string, (a: Record<strin
 }
 
 describe("Training guides", () => {
-  it("offers the four purposes in Plan", async () => {
+  it("offers the five purposes in Plan", async () => {
     const { guide } = await openGuide("Mejorar en el pádel");
     expect(guide).toBeInTheDocument();
-    for (const name of [/^Ganar músculo/, /^Ganar fuerza/, /^Longevidad/]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    for (const name of [/^Ganar músculo/, /^Ganar fuerza/, /^Longevidad/, /^Ganar flexibilidad/]) expect(screen.getByRole("button", { name })).toBeInTheDocument();
   });
 
   it("says what to do, what for and how much, with the warnings before the routines", async () => {
@@ -73,6 +73,22 @@ describe("Training guides", () => {
     expect(note).toHaveTextContent("Antes de usar cargas altas");
     const squat = within(guide).getByRole("button", { name: /^Sentadilla trasera con barra.*3 × 3–6 · ≥80 % 1RM/ });
     expect(note.compareDocumentPosition(squat) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("keeps strength and stretching in the flexibility guide, with their own amounts", async () => {
+    const { user, guide } = await openGuide("Ganar flexibilidad");
+    expect(within(guide).getByRole("note", { name: "Antes de empezar" })).toHaveTextContent(/hormigueo.*Ve a urgencias.*Consulta antes a un profesional sanitario.*hernia, ciática/);
+    const idea = (title: string) => within(guide).getByText(title).closest("li")!;
+    expect(idea("Fuerza con todo el recorrido")).toHaveTextContent(/no se ve una diferencia clara.*Alizadeh 2023/);
+    expect(idea("Espalda baja y giro: muy pocas")).toHaveTextContent(/muy pocos ensayos.*Criterio práctico/);
+
+    const routine = (name: string) => within(guide).getByRole("article", { name });
+    expect(within(routine("Flexibilidad: fuerza")).getByRole("button", { name: /^Peso muerto rumano con mancuernas.*3 × 8 · deja 3 en reserva/ })).toBeInTheDocument();
+    expect(routine("Flexibilidad: fuerza")).not.toHaveTextContent("Jefferson");
+    await user.click(within(guide).getByRole("button", { name: "Estiramientos" }));
+    expect(within(routine("Flexibilidad: estiramientos")).getByRole("button", { name: /^Estiramiento de isquios con pie elevado.*3 × 45–60 s/ })).toBeInTheDocument();
+    await user.click(within(guide).getByRole("button", { name: "Giro y espalda" }));
+    expect(within(routine("Flexibilidad: giro y espalda")).getByRole("button", { name: /^Libro abierto.*2 × 8/ })).toBeInTheDocument();
   });
 
   it("says inside the guide when it cannot be read again after adding", async () => {

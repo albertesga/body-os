@@ -11,6 +11,8 @@ export const NO_FILTERS: ExerciseFilters = {
   level: null,
   favorites_only: false,
   custom_only: false,
+  flexibility_only: false,
+  flexibility_zone: null,
   my_equipment_only: false,
 };
 

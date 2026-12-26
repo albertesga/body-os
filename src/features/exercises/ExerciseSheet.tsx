@@ -12,6 +12,7 @@ import { ExerciseEvolution } from "../marks/ExerciseEvolution";
 import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseFigure } from "./ExerciseFigure";
 import { ExerciseStage } from "./ExerciseStage";
+import { FlexibilityBlock } from "./FlexibilityBlock";
 import {
   EQUIPMENT_KIND_LABELS,
   formatRange,
@@ -141,6 +142,8 @@ export function ExerciseSheet(props: {
         {(e.technique.length > 0 || e.requirements.length > 0 || (e.media?.length ?? 0) > 0 || e.clip) && (
           <ExerciseDemo exercise={e} onOpenCredits={props.onOpenCredits} />
         )}
+
+        <FlexibilityBlock exercise={e} doses={library.flexibility_doses} />
 
         <section aria-labelledby="sheet-mark">
           <h3 id="sheet-mark">Tu marca</h3>

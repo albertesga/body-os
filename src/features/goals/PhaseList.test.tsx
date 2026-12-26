@@ -8,7 +8,7 @@ import type { WorkoutView } from "../../ipc/bindings/WorkoutView";
 import { GoalsScreen } from "./GoalsScreen";
 
 const TODAY = "2026-12-10";
-const EMPTY_LIBRARY = { catalog_version: 1, sources: {}, exercises: [], favorites: [], selection: [], coverage: [], prescriptions: [], primary_goal: null };
+const EMPTY_LIBRARY = { catalog_version: 1, sources: {}, exercises: [], favorites: [], selection: [], coverage: [], prescriptions: [], flexibility_doses: [], primary_goal: null };
 
 function setup(extra: Record<string, (a: Record<string, unknown>) => unknown> = {}, onWorkoutStarted?: (w: WorkoutView) => void) {
   const user = userEvent.setup();
