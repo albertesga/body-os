@@ -55,6 +55,9 @@ pub fn check_copy(file: &Path) -> Result<Candidate> {
     if broken {
         return Err(not_ours("broken foreign keys".into()));
     }
+    // The calendar went on without these data: an event that is not there was not deleted by
+    // anyone, so the next sync publishes it again.
+    c.execute("UPDATE calendar_sync SET relinking = 1", [])?;
     Ok(Candidate(c))
 }
 
@@ -116,6 +119,23 @@ mod tests {
             Err(e) => e.to_string(),
             Ok(_) => panic!("accepted"),
         }
+    }
+
+    #[test]
+    fn going_back_does_not_take_what_the_calendar_lacks_for_deleted() {
+        let dir = tempfile::tempdir().unwrap();
+        let at = |n: &str| dir.path().join(n);
+        let db = Db::open(&at("live.sqlite3")).unwrap();
+        let connected = crate::CalendarSyncRow {
+            connected: true,
+            target_calendar_id: Some("own".into()),
+            ..Default::default()
+        };
+        db.save_calendar_sync(&connected, "t").unwrap();
+        db.copy_to(&at("copy")).unwrap();
+        db.replace_with(&check_copy(&at("copy")).unwrap()).unwrap();
+        let back = db.calendar_sync().unwrap();
+        assert!(back.connected && back.relinking);
     }
 
     #[test]

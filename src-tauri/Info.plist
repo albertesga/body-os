@@ -8,5 +8,7 @@
     <key>NSAllowsLocalNetworking</key>
     <true/>
   </dict>
+  <key>NSCalendarsFullAccessUsageDescription</key>
+  <string>Plan OS enseña en tu Semana los calendarios que elijas y escribe tu plan solo en el calendario que le indiques.</string>
 </dict>
 </plist>

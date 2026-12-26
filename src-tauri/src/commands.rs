@@ -5,11 +5,13 @@ use std::path::PathBuf;
 
 use body_os_domain::anatomy::AnatomyCatalog;
 use body_os_domain::profile::{UserProfile, UserProfileInput};
+use body_os_mac_calendar::CalendarStore;
 use body_os_storage::{Db, StorageError};
 use tauri::State;
 use time::format_description::well_known::Rfc3339;
 use time::OffsetDateTime;
 
+use crate::calendar_sync::CalendarSync;
 use crate::error::AppError;
 use crate::food::FoodStore;
 use crate::full_copy::{Closed, FullCopy};
@@ -35,6 +37,8 @@ pub struct AppState {
     pub(crate) food: Option<FoodStore>,
     /// The learn module, with its own database.
     pub(crate) learn: Option<LearnStore>,
+    /// The calendar of the Mac and what is known of its last sync.
+    pub(crate) calendar: CalendarSync,
     /// The copies of everything.
     pub(crate) full: Option<FullCopy>,
 }
@@ -82,6 +86,7 @@ impl AppState {
             tutorials: Bridge::default(),
             food: None,
             learn: None,
+            calendar: CalendarSync::default(),
             full: None,
         }
     }
@@ -98,6 +103,11 @@ impl AppState {
 
     pub(crate) fn with_learn(mut self, learn: LearnStore) -> Self {
         self.learn = Some(learn);
+        self
+    }
+
+    pub(crate) fn with_calendar(mut self, store: Box<dyn CalendarStore>) -> Self {
+        self.calendar = CalendarSync::new(store);
         self
     }
 

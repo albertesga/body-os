@@ -4,6 +4,7 @@
 
 mod assessment;
 mod calendar;
+mod calendar_sync;
 pub mod copy;
 mod dashboard;
 mod exercises;
@@ -26,6 +27,7 @@ use std::sync::{Mutex, MutexGuard};
 
 use rusqlite::Connection;
 
+pub use calendar_sync::CalendarSyncRow;
 pub use dashboard::SessionExerciseSets;
 pub use goals::{DetailsUpdate, MediaFile, NewEvent, NewGoal};
 pub use imports::{

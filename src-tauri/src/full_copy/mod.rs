@@ -716,6 +716,8 @@ impl AppState {
         // 2. A copy of what there is, with the photos and videos: the ones the other data do not
         // have are deleted the next time the app opens.
         let now = now_utc();
+        // No sync while the data change: it would write in them, or mix the old with the new.
+        let mut synced = self.calendar.memory();
         let then = self.written();
         let before =
             copies::next(&full.copies_dir(), Reason::Restore, &now, EXTENSION).map_err(no_room)?;
@@ -739,6 +741,7 @@ impl AppState {
         }
         lock(&full.choice).copy = None;
         // What was being done with the previous data makes no sense with these.
+        *synced = Default::default();
         self.imports.cancel();
         if self.db.is_ok() {
             let _ = self.seed_goal_plans(&now);

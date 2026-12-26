@@ -5,6 +5,7 @@
 //! works.
 
 use body_os_domain::calendar::{EntryKind, EntryStatus};
+use body_os_domain::calendar_sync::{external_busy, ExternalEvent};
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::week::{
     copies_for_next_week, is_placeable, minutes_by_theme, overlaps, propose_week as propose,
@@ -60,6 +61,9 @@ pub struct WeekPlan {
     pub meals: Vec<PlannedMeal>,
     pub meals_status: MealsStatus,
     pub study: WeekStudy,
+    /// Events of the calendars of the Mac that the user chose to see.
+    pub external: Vec<ExternalEvent>,
+    pub external_status: MealsStatus,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -81,7 +85,16 @@ const CHANGED: &str = "Una de esas sesiones ha cambiado. Pide otra propuesta.";
 impl AppState {
     /// Islands of a week, with the current name of pending strength sessions.
     fn week_islands(&self, start: CivilDate) -> Result<Vec<PlanIsland>, AppError> {
-        let mut islands = self.db()?.plan_islands(start, start.add_days(7))?;
+        self.islands_between(start, start.add_days(7))
+    }
+
+    /// The same for `from <= date < to`.
+    pub(crate) fn islands_between(
+        &self,
+        from: CivilDate,
+        to: CivilDate,
+    ) -> Result<Vec<PlanIsland>, AppError> {
+        let mut islands = self.db()?.plan_islands(from, to)?;
         for i in &mut islands {
             self.refresh_title(i)?;
         }
@@ -101,7 +114,7 @@ impl AppState {
         Ok(())
     }
 
-    fn island_or_err(&self, id: u32) -> Result<PlanIsland, AppError> {
+    pub(crate) fn island_or_err(&self, id: u32) -> Result<PlanIsland, AppError> {
         let mut island = self
             .db()?
             .plan_island(id)?
@@ -192,7 +205,7 @@ impl AppState {
         out
     }
 
-    /// Time the meals and the study of the week take, for what looks for a free slot.
+    /// Time the meals, the study and the events of other calendars take, for what looks for a free slot.
     fn module_times(&self, start: CivilDate) -> Vec<BusyTime> {
         let meals = self.week_meals(start).0;
         let meals = meals.iter().filter(|m| m.takes_time()).map(|m| BusyTime {
@@ -208,7 +221,10 @@ impl AppState {
                 end_min,
             })
         });
-        meals.chain(study).collect()
+        meals
+            .chain(study)
+            .chain(external_busy(&self.week_external(start).0))
+            .collect()
     }
 
     /// Everything that already has an hour that week.
@@ -227,6 +243,7 @@ impl AppState {
         let themes = self.db()?.plan_themes()?;
         let (meals, meals_status) = self.week_meals(start);
         let study = self.week_study(start);
+        let (external, external_status) = self.week_external(start);
         let mut minutes = minutes_by_theme(&islands);
         let eating: u32 = meals
             .iter()
@@ -262,6 +279,8 @@ impl AppState {
             meals,
             meals_status,
             study,
+            external,
+            external_status,
         })
     }
 

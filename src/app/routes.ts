@@ -6,7 +6,7 @@ import type { Destination } from "../ipc/bindings/Destination";
 
 export type Screen = "week" | "today" | "plan" | "exercises" | "goals" | "progress" | "recipes" | "shopping" | "nutrition" | "path" | "practice" | "cards" | "learning" | "settings";
 export type ProgressView = "summary" | "body" | "history" | "assessment" | "reports" | "recommendations";
-export type SettingsSection = "credits" | "imports" | "food" | "learn";
+export type SettingsSection = "calendar" | "credits" | "imports" | "food" | "learn";
 
 export type Route =
   | { screen: "week" }

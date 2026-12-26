@@ -9,7 +9,7 @@ import { SettingsScreen } from "./SettingsScreen";
 async function setup(o: LearnOptions = {}, handlers: Handlers = {}, part?: string) {
   const learn = mockLearnState(o);
   const backend = mockBackend({ profile: PROFILE }, { ...learn.handlers, ...handlers });
-  render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={() => {}} />);
+  render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={() => {}} onRestored={() => {}} onClose={() => {}} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Aprender" }));
   if (part) await user.click(within(await screen.findByRole("group", { name: "Apartados de Aprender" })).getByRole("button", { name: part }));

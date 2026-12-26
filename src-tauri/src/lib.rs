@@ -1,5 +1,6 @@
 mod assessment;
 mod calendar;
+mod calendar_sync;
 mod commands;
 mod copies;
 mod dashboard;
@@ -97,7 +98,8 @@ pub fn run() {
             // the WebView.
             let dir = app.path().app_data_dir()?;
             std::fs::create_dir_all(&dir)?;
-            let state = full_copy::open_state(&dir)?;
+            let state =
+                full_copy::open_state(&dir)?.with_calendar(body_os_mac_calendar::system_store());
             state.clean_media_dir();
             // Goals created before phase plans existed receive the app's plan once. A
             // failure here only leaves those plans empty; the app still opens.
@@ -142,6 +144,12 @@ pub fn run() {
             week::copy_week,
             week::save_theme,
             week::set_theme_archived,
+            calendar_sync::get_calendar_sync,
+            calendar_sync::connect_calendar,
+            calendar_sync::save_calendar_sync,
+            calendar_sync::sync_calendar,
+            calendar_sync::resolve_calendar_pause,
+            calendar_sync::disconnect_calendar,
             workout::get_active_workout,
             workout::get_workout,
             workout::start_workout,

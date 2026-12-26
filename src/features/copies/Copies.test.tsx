@@ -10,7 +10,7 @@ import { SettingsScreen } from "../settings/SettingsScreen";
 async function setup(info: FullCopies = COPIES, handlers: Record<string, (a: Record<string, unknown>) => unknown> = {}) {
   const backend = mockBackend({ profile: PROFILE }, { ...copiesHandlers(info), ...handlers });
   const onRestored = vi.fn();
-  render(<SettingsScreen profile={PROFILE} onSaved={() => {}} onRestored={onRestored} onClose={() => {}} />);
+  render(<SettingsScreen today="2026-12-10" onSync={() => {}} profile={PROFILE} onSaved={() => {}} onRestored={onRestored} onClose={() => {}} />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Copias" }));
   await screen.findByRole("heading", { name: "Guardar una copia de todo" });

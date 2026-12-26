@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "../ipc/api";
+import type { PlanIsland } from "../ipc/bindings/PlanIsland";
 import type { UserProfile } from "../ipc/bindings/UserProfile";
 import type { WorkoutView } from "../ipc/bindings/WorkoutView";
+import { noticeText } from "../features/calendar/labels";
+import { useCalendarSync } from "../features/calendar/useCalendarSync";
 import { CookLayer, type CookTarget } from "../features/food/CookLayer";
 import { FoodGate } from "../features/food/FoodGate";
 import { NutritionScreen } from "../features/food/NutritionScreen";
@@ -25,6 +28,7 @@ import { PlanScreen } from "../features/plan/PlanScreen";
 import { ProgressScreen } from "../features/progress/ProgressScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { TodayScreen } from "../features/today/TodayScreen";
+import { toInput } from "../features/week/input";
 import { WeekScreen } from "../features/week/WeekScreen";
 import { GuidedWorkout } from "../features/workout/GuidedWorkout";
 import { Toast } from "../shared/Toast";
@@ -99,6 +103,8 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
   const navigate = useCallback((screen: Screen) => setRoute(routeOf(screen)), []);
   const jot = useCallback(() => setJotting(true), []);
   const ready = state.kind === "ready";
+  const calendar = useCalendarSync(today, ready, () => setChanges((n) => n + 1));
+  const [undoError, setUndoError] = useState<string>();
   useEffect(() => {
     if (!ready) return;
     // Also while something is being written: what comes to mind does not wait.
@@ -177,6 +183,19 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
     setChanges((n) => n + 1);
   };
   const shown = learning.at(-1);
+  const { notice } = calendar;
+  const openCalendar = () => setRoute({ screen: "settings", section: "calendar" });
+  /** An island deleted in the calendar, back in the week; the next sync publishes it again. */
+  const putBack = async (island: PlanIsland) => {
+    calendar.dismiss();
+    try {
+      const r = await api.saveIsland({ ...toInput(island), id: null }, false);
+      if (r.needs_confirmation) setUndoError(r.message ?? "No se ha podido deshacer.");
+      setChanges((n) => n + 1);
+    } catch (e) {
+      setUndoError(errorMessage(e));
+    }
+  };
   return (
     <JotContext value={jot}>
       <div className="shell">
@@ -190,9 +209,17 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
               </button>
             </div>
           )}
+          {calendar.paused && !(route.screen === "settings" && route.section === "calendar") && (
+            <div className="banner banner-warn resume" role="status">
+              La sincronización con tu calendario está en pausa.
+              <button type="button" className="btn" onClick={openCalendar}>
+                Ver
+              </button>
+            </div>
+          )}
           <ErrorBoundary resetKey={route} exit={{ label: "Ir a Hoy", onClick: () => setRoute({ screen: "today" }) }}>
             {route.screen === "week" ? (
-              <WeekScreen today={today} refresh={changes} onStarted={train} onCook={setCooking} onStudy={study} />
+              <WeekScreen today={today} refresh={changes} onStarted={train} onCook={setCooking} onStudy={study} onOpenCalendar={openCalendar} />
             ) : route.screen === "today" ? (
               <TodayScreen
                 key={`${active ? `active-${active.session.id}` : "idle"}-${changes}`}
@@ -273,12 +300,14 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
             ) : route.section === "imports" ? (
               <>
                 <Crumb to="Ajustes" onBack={() => setRoute({ screen: "settings" })} />
-                <ImportsScreen />
+                <ImportsScreen onOpenCalendar={openCalendar} />
               </>
             ) : (
               <SettingsScreen
                 key={route.section ?? "profile"}
                 initialSection={route.section}
+                today={today}
+                onSync={calendar.take}
                 profile={state.profile}
                 onSaved={(profile) => setState({ ...state, profile })}
                 onRestored={props.onRestored}
@@ -326,6 +355,10 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
             }
             onEnd={() => setJotted(false)}
           />
+        )}
+        {!jotted && undoError && <Toast text={undoError} onEnd={() => setUndoError(undefined)} />}
+        {!jotted && !undoError && notice && (
+          <Toast key={calendar.shown} text={noticeText(notice)} stay={notice.island !== null} action={notice.island ? { label: "Deshacer", onClick: () => void putBack(notice.island!) } : undefined} onEnd={calendar.dismiss} />
         )}
       </div>
     </JotContext>

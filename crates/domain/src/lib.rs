@@ -12,6 +12,7 @@ mod vocab;
 pub mod anatomy;
 pub mod assessment;
 pub mod calendar;
+pub mod calendar_sync;
 pub mod civil_date;
 pub mod dashboard;
 pub mod error;
