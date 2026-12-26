@@ -15,12 +15,11 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::exercise::{
-    available_with, flexibility_dose, loadable_with, Exercise, ExerciseCatalog, ExerciseLookup,
-    FlexibilityRole, Library, TrackingField,
+    available_with, loadable_with, Exercise, ExerciseCatalog, ExerciseLookup, Library,
 };
 use crate::plan::{
-    effective_goal, estimated_duration_s, item_prescription, max_level, role_without_slot,
-    RoutineItem, SlotRole, ADULT_AGE, MAX_ITEMS, NAME_MAX_CHARS, WORK_PER_SET_S,
+    effective_goal, flexibility_item, item_prescription, max_level, role_without_slot,
+    session_duration_s, RoutineItem, SlotRole, ADULT_AGE, MAX_ITEMS, NAME_MAX_CHARS,
 };
 use crate::profile::{EquipmentId, GoalId, TrainingExperience};
 
@@ -167,26 +166,6 @@ pub struct GuideContext<'a> {
     pub routine_names: &'a [String],
 }
 
-/// How the strength exercises of a flexibility routine are done; the UI shows the reserve.
-const FLEXIBILITY_LOAD: &str = "Baja en 3 segundos, con todo el recorrido que controles";
-
-/// One exercise with the dose to gain flexibility, if it is marked for it.
-fn flexibility_item(e: &Exercise) -> Option<RoutineItem> {
-    let role = e.flexibility.as_ref()?.role;
-    let dose = flexibility_dose(role);
-    Some(RoutineItem {
-        exercise_id: e.id.clone(),
-        slot: None,
-        proposed: false,
-        sets: dose.sets.min,
-        reps: dose.reps,
-        duration_s: dose.duration_s,
-        rir_target: dose.rir.filter(|_| e.is_strength()).map(|r| r.max),
-        rest_s: dose.rest_s,
-        load_intent: (role == FlexibilityRole::Strength).then(|| FLEXIBILITY_LOAD.to_string()),
-    })
-}
-
 impl GuideContext<'_> {
     fn fits_level(&self, e: &Exercise) -> bool {
         !e.is_hidden() && e.level <= max_level(self.experience)
@@ -205,7 +184,6 @@ impl GuideContext<'_> {
         let mut items = Vec::new();
         let mut missing = Vec::new();
         let mut light = false;
-        let mut other_side_s = 0;
         for d in &def.items {
             let mut options = d
                 .options
@@ -238,10 +216,6 @@ impl GuideContext<'_> {
             });
             item.sets = d.sets.map_or(item.sets, |s| s.min(item.sets));
             item.rest_s = d.rest_s.map_or(item.rest_s, |s| s.min(item.rest_s));
-            // Held stretches and slow repetitions take twice as long when done on each side.
-            if def.flexibility && e.tracking.contains(&TrackingField::Side) {
-                other_side_s += item.sets * item.duration_s.map_or(WORK_PER_SET_S, |d| d.max);
-            }
             items.push(GuideItem {
                 item,
                 why: d.why.clone(),
@@ -254,7 +228,7 @@ impl GuideContext<'_> {
             summary: def.summary.clone(),
             when: def.when.clone(),
             goal,
-            duration_s: estimated_duration_s(&plain) + other_side_s,
+            duration_s: session_duration_s(&plain, self.library),
             items,
             light,
             missing,

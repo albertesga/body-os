@@ -222,6 +222,7 @@ export function ExerciseSheet(props: {
           </dl>
 
           {rx && <PrescriptionBlock p={rx} timed={isTimed(e)} />}
+          {rx && e.flexibility && <p className="small">Esta es la dosis general. Para ganar flexibilidad, usa la del recuadro «Para ganar flexibilidad».</p>}
           <p className="muted small" role="note">
             {HEALTH_NOTICE}
           </p>

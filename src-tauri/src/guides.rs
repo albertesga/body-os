@@ -135,6 +135,24 @@ mod tests {
         assert!(routine(&s, "strength-a").added);
     }
 
+    /// Neither the general bases nor another duration show up once it is in "Mis rutinas".
+    #[test]
+    fn an_added_flexibility_routine_keeps_its_bases_and_duration() {
+        let s = state(34);
+        let shown = routine(&s, "flexibility-stretch");
+        let plan = s
+            .add_guide_routine("flexibility", "flexibility-stretch", "t1")
+            .unwrap();
+        let saved = plan.routines.last().unwrap();
+        assert_eq!(saved.estimated_duration_s, shown.duration_s);
+        assert_eq!(saved.suggestions.len(), shown.items.len());
+        for (p, i) in saved.suggestions.iter().zip(&shown.items) {
+            assert_eq!(p.duration_s, i.item.duration_s);
+            let cited = |name: &str| p.bases.iter().any(|b| b.text.contains(name));
+            assert!(cited("Ingram") && !cited("ACSM"), "{}", i.item.exercise_id);
+        }
+    }
+
     #[test]
     fn it_is_not_added_twice_unless_it_was_removed() {
         let s = state(34);

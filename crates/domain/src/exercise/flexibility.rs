@@ -94,7 +94,7 @@ pub fn flexibility_dose(role: FlexibilityRole) -> FlexibilityDose {
         },
         FlexibilityRole::Stretch => FlexibilityDose {
             role,
-            sets: r(3, 4),
+            sets: r(3, 3),
             reps: None,
             duration_s: Some(r(45, 60)),
             days_per_week: r(3, 3),

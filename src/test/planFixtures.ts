@@ -229,7 +229,9 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
           return { why: d.why, item: { ...base, ...general, ...heavy, ...(d.sets ? { sets: d.sets } : {}), rest_s: d.rest_s ?? base.rest_s } };
         });
         const added = overview().routines.some((v) => v.routine.current.name === r.name);
-        return { ...r, goal: r.goal as RoutineVersion["goal"], items, duration_s: estimate(items.map((i) => i.item)), light: false, missing: [], added };
+        const sided = (id: string) => EXERCISES.exercises.find((e) => e.id === id)!.tracking.includes("side");
+        const otherSide = "flexibility" in r ? items.filter((i) => sided(i.item.exercise_id)).reduce((n, { item: i }) => n + i.sets * (i.duration_s?.max ?? 40), 0) : 0;
+        return { ...r, goal: r.goal as RoutineVersion["goal"], items, duration_s: estimate(items.map((i) => i.item)) + otherSide, light: false, missing: [], added };
       }),
     })),
   });

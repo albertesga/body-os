@@ -105,10 +105,13 @@ describe("ExerciseLibraryScreen", () => {
     expect(block).toHaveTextContent("3 × 8 · 2–3 días por semana · deja 2–3 en reserva");
     expect(block).toHaveTextContent("Baja en unos 3 segundos");
     expect(block.closest("details")).toBeNull();
+    expect(within(block).getByText("De dónde sale esta dosis").closest("details")).toHaveTextContent(/ensayo con 6 personas por grupo.*sin referencia verificada/);
+    expect(within(rdl).getByText(/^Esta es la dosis general\./)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cerrar ficha" }));
 
     const bench = await open("press de banca con barra", "Press de banca con barra");
     expect(within(bench).queryByRole("region", { name: "Para ganar flexibilidad" })).toBeNull();
+    expect(within(bench).queryByText(/^Esta es la dosis general\./)).toBeNull();
     await user.click(screen.getByRole("button", { name: "Cerrar ficha" }));
 
     const curl = await open("jefferson", "Jefferson curl");

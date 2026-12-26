@@ -39,7 +39,7 @@ export const FLEXIBILITY_DOSES: FlexibilityDose[] = [
   },
   {
     role: "stretch",
-    sets: { min: 3, max: 4 },
+    sets: { min: 3, max: 3 },
     reps: null,
     duration_s: { min: 45, max: 60 },
     days_per_week: { min: 3, max: 3 },

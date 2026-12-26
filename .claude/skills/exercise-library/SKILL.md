@@ -56,7 +56,7 @@ usa ese prefijo y actualizarlo no toca datos del usuario.
 - `flexibility`: `{ zones, role, how }`, solo si sirve para ganar flexibilidad. `zones`, una o más de `hamstrings`, `hips`,
   `lower-back` y `trunk-rotation`, la principal primero. `role`: `stretch` si se mantiene (se mide en segundos), `strength` o
   `mobility` si se repite. `how`, una o dos frases con lo que cambia para ese fin, sin repetir la dosis, que vive en Rust
-  (`crates/domain/src/exercise/flexibility.rs`). Un ejercicio que carga el recorrido con muy poco peso es `mobility`, para que
+  (`crates/domain/src/exercise/flexibility.rs`). Un ejercicio que carga el recorrido con muy poco peso lleva `prescription_kind: mobility`, para que
   ningún objetivo le pida cargas altas.
 - Todo `plyometric` lleva `clip`: las posiciones en `scripts/exercise-media/motions.py` y
   `python3 scripts/exercise-media/animate.py --only <id>` (`--sheet --out <dir>` para revisarlo).
