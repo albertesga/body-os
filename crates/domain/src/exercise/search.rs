@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::{
-    EquipmentKind, Exercise, ExerciseLevel, ExerciseOrigin, Library, MovementPattern,
-    Participation, TrackingField,
+    EquipmentKind, Exercise, ExerciseLevel, ExerciseOrigin, FlexibilityZone, Library,
+    MovementPattern, Participation, TrackingField,
 };
 use crate::profile::EquipmentId;
 
@@ -23,6 +23,9 @@ pub struct ExerciseFilters {
     pub level: Option<ExerciseLevel>,
     pub favorites_only: bool,
     pub custom_only: bool,
+    /// Only exercises that help to gain flexibility, in any area or in this one.
+    pub flexibility_only: bool,
+    pub flexibility_zone: Option<FlexibilityZone>,
     /// Only exercises doable with the profile's equipment.
     pub my_equipment_only: bool,
 }
@@ -139,6 +142,10 @@ pub fn search(
         .filter(|e| filters.level.is_none_or(|l| e.level == l))
         .filter(|e| !filters.favorites_only || favorites.contains(e.id.as_str()))
         .filter(|e| !filters.custom_only || e.origin == ExerciseOrigin::Custom)
+        .filter(|e| match (&e.flexibility, filters.flexibility_zone) {
+            (None, zone) => zone.is_none() && !filters.flexibility_only,
+            (Some(m), zone) => zone.is_none_or(|z| m.zones.contains(&z)),
+        })
         .filter(|e| !filters.my_equipment_only || available(e, &owned, full_gym))
         .map(|e| (e, normalize(&e.name.es)))
         .collect();
@@ -186,6 +193,30 @@ mod tests {
             &[],
         );
         assert_eq!(es, vec!["bulgarian-split-squat".to_string()]);
+    }
+
+    #[test]
+    fn flexibility_filters() {
+        let all = run(
+            ExerciseFilters {
+                flexibility_only: true,
+                ..Default::default()
+            },
+            &[],
+        );
+        assert_eq!(all.len(), 44);
+        let hamstrings = run(
+            ExerciseFilters {
+                flexibility_zone: Some(FlexibilityZone::Hamstrings),
+                ..Default::default()
+            },
+            &[],
+        );
+        for id in ["dumbbell-romanian-deadlift", "seated-forward-fold"] {
+            assert!(hamstrings.contains(&id.to_string()), "{id}");
+        }
+        assert!(!hamstrings.contains(&"cat-cow".to_string()));
+        assert!(!all.contains(&"barbell-bench-press".to_string()));
     }
 
     #[test]

@@ -8,6 +8,7 @@ import type { EquipmentKind } from "../../ipc/bindings/EquipmentKind";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { ExerciseFilters } from "../../ipc/bindings/ExerciseFilters";
 import type { ExerciseLevel } from "../../ipc/bindings/ExerciseLevel";
+import type { FlexibilityZone } from "../../ipc/bindings/FlexibilityZone";
 import type { MovementPattern } from "../../ipc/bindings/MovementPattern";
 import type { Participation } from "../../ipc/bindings/Participation";
 import { ExerciseArt } from "../../shared/ExerciseArt";
@@ -15,7 +16,7 @@ import { Layer } from "../../shared/Layer";
 import { ZONE_LABELS, zoneOf, zoneOfMuscle, type Zone } from "../../shared/zones";
 import { CustomExerciseForm } from "./CustomExerciseForm";
 import { ExerciseSheet } from "./ExerciseSheet";
-import { EQUIPMENT_KIND_LABELS, LEVEL_LABELS, muscleLabel, MUSCLE_LABELS, PARTICIPATION_LABELS, PATTERN_LABELS, ROLE_LABELS } from "./labels";
+import { EQUIPMENT_KIND_LABELS, FLEXIBILITY_ROLE_LABELS, FLEXIBILITY_ZONE_LABELS, LEVEL_LABELS, muscleLabel, MUSCLE_LABELS, PARTICIPATION_LABELS, PATTERN_LABELS, ROLE_LABELS } from "./labels";
 import { MuscleFilterMap } from "./MuscleFilterMap";
 import { MuscleSelectionEditor } from "./MuscleSelectionEditor";
 import { addEntry, removeEntry } from "./selectionEdit";
@@ -107,7 +108,7 @@ export function ExerciseLibraryScreen(props: {
             {e.origin === "custom" && <span className="tag">propio</span>}
             {role && <span className="tag tag-role">{ROLE_LABELS[role]}</span>}
           </span>
-          <span className="tile-note">{ZONE_LABELS[zoneOf(e)]}</span>
+          <span className="tile-note">{filters.flexibility_only && e.flexibility ? FLEXIBILITY_ROLE_LABELS[e.flexibility.role] : ZONE_LABELS[zoneOf(e)]}</span>
           {favorites.has(id) && (
             <span className="badge" aria-label="Favorito">
               ★
@@ -149,12 +150,24 @@ export function ExerciseLibraryScreen(props: {
           <label className="check">
             <input type="checkbox" checked={filters.favorites_only} onChange={(e) => set({ favorites_only: e.target.checked })} /> Favoritos
           </label>
+          <label className="check">
+            <input type="checkbox" checked={filters.flexibility_only} onChange={(e) => set({ flexibility_only: e.target.checked, flexibility_zone: null })} /> Para ganar flexibilidad
+          </label>
           {dirty && (
             <button type="button" className="btn-text" onClick={clear}>
               Quitar filtros
             </button>
           )}
         </div>
+        {filters.flexibility_only && (
+          <div className="segmented flex-zones" role="group" aria-label="Zona de flexibilidad">
+            {[null, ...(Object.keys(FLEXIBILITY_ZONE_LABELS) as FlexibilityZone[])].map((z) => (
+              <button key={z ?? "all"} type="button" aria-pressed={filters.flexibility_zone === z} onClick={() => set({ flexibility_zone: z })}>
+                {z ? FLEXIBILITY_ZONE_LABELS[z] : "Todas"}
+              </button>
+            ))}
+          </div>
+        )}
         <details className="fold">
           <summary>Más filtros{extra > 0 ? ` (${extra})` : ""}</summary>
           <div className="filters">

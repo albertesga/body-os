@@ -12,6 +12,7 @@ import { ExerciseEvolution } from "../marks/ExerciseEvolution";
 import { ExerciseDemo } from "./ExerciseDemo";
 import { ExerciseFigure } from "./ExerciseFigure";
 import { ExerciseStage } from "./ExerciseStage";
+import { FlexibilityBlock } from "./FlexibilityBlock";
 import {
   EQUIPMENT_KIND_LABELS,
   formatRange,
@@ -142,6 +143,8 @@ export function ExerciseSheet(props: {
           <ExerciseDemo exercise={e} onOpenCredits={props.onOpenCredits} />
         )}
 
+        <FlexibilityBlock exercise={e} doses={library.flexibility_doses} />
+
         <section aria-labelledby="sheet-mark">
           <h3 id="sheet-mark">Tu marca</h3>
           <ExerciseEvolution key={e.id} exercise={e} byId={props.byId} today={props.today ?? todayIso()} />
@@ -219,6 +222,7 @@ export function ExerciseSheet(props: {
           </dl>
 
           {rx && <PrescriptionBlock p={rx} timed={isTimed(e)} />}
+          {rx && e.flexibility && <p className="small">Esta es la dosis general. Para ganar flexibilidad, usa la del recuadro «Para ganar flexibilidad».</p>}
           <p className="muted small" role="note">
             {HEALTH_NOTICE}
           </p>

@@ -5,9 +5,9 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use body_os_domain::exercise::{
-    coverage, prescriptions_for, search, ActiveSelection, CustomExerciseInput,
-    CustomExerciseRecord, Exercise, ExerciseCatalog, ExerciseFilters, Library, MuscleCoverage,
-    Prescription, SelectionEntry, SelectionPeriod, CUSTOM_PREFIX,
+    coverage, flexibility_doses, prescriptions_for, search, ActiveSelection, CustomExerciseInput,
+    CustomExerciseRecord, Exercise, ExerciseCatalog, ExerciseFilters, FlexibilityDose, Library,
+    MuscleCoverage, Prescription, SelectionEntry, SelectionPeriod, CUSTOM_PREFIX,
 };
 use body_os_domain::profile::GoalId;
 use body_os_domain::ValidationError;
@@ -32,6 +32,8 @@ pub struct ExerciseLibrary {
     pub coverage: Vec<MuscleCoverage>,
     /// One per exercise type for the profile's primary goal.
     pub prescriptions: Vec<Prescription>,
+    /// One per kind of flexibility exercise, the same for every goal.
+    pub flexibility_doses: Vec<FlexibilityDose>,
     pub primary_goal: Option<GoalId>,
 }
 
@@ -112,6 +114,7 @@ impl AppState {
             selection,
             coverage,
             prescriptions: prescriptions_for(primary_goal),
+            flexibility_doses: flexibility_doses(),
             primary_goal,
         })
     }

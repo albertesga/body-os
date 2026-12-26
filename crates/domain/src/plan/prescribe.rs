@@ -22,7 +22,7 @@ use crate::exercise::{
 use crate::profile::GoalId;
 
 const ACSM: &str = "ACSM 2026 (Currier et al., Med Sci Sports Exerc 2026;58(4):851–872)";
-const HEURISTIC: &str = "Heurística de práctica profesional, sin referencia verificada";
+pub(super) const HEURISTIC: &str = "Heurística de práctica profesional, sin referencia verificada";
 
 pub const REST_MAIN_S: u32 = 150;
 pub const REST_ACCESSORY_S: u32 = 90;
@@ -70,7 +70,7 @@ pub fn effective_goal(goal: GoalId, age_years: u8) -> (GoalId, Vec<String>) {
     (goal, notes)
 }
 
-fn basis(field: &str, text: impl Into<String>, verified: bool) -> PrescriptionBasis {
+pub(super) fn basis(field: &str, text: impl Into<String>, verified: bool) -> PrescriptionBasis {
     PrescriptionBasis {
         field: field.into(),
         text: text.into(),

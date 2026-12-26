@@ -8,6 +8,7 @@ import type { Exercise } from "../ipc/bindings/Exercise";
 import type { ExerciseCatalog } from "../ipc/bindings/ExerciseCatalog";
 import type { ExerciseFilters } from "../ipc/bindings/ExerciseFilters";
 import type { ExerciseLibrary } from "../ipc/bindings/ExerciseLibrary";
+import type { FlexibilityDose } from "../ipc/bindings/FlexibilityDose";
 import type { MuscleCoverage } from "../ipc/bindings/MuscleCoverage";
 import type { SelectionEntry } from "../ipc/bindings/SelectionEntry";
 import type { SelectionPeriod } from "../ipc/bindings/SelectionPeriod";
@@ -19,6 +20,46 @@ import { mockMarks } from "./marksFixtures";
 export const CATALOG = catalogJson as unknown as AnatomyCatalog;
 
 export const EXERCISES = exercisesJson as unknown as ExerciseCatalog;
+
+/** Same amounts as `flexibility_doses` in Rust; the texts are shortened. */
+export const FLEXIBILITY_DOSES: FlexibilityDose[] = [
+  {
+    role: "strength",
+    sets: { min: 3, max: 3 },
+    reps: { min: 8, max: 8 },
+    duration_s: null,
+    days_per_week: { min: 2, max: 3 },
+    rest_s: 90,
+    rir: { min: 2, max: 3 },
+    notes: ["Baja en unos 3 segundos y llega hasta donde controles, sin dolor.", "Gana primero recorrido y después peso."],
+    bases: [
+      { field: "reps", text: "8 repeticiones, como en un ensayo con 6 personas por grupo", verified: true },
+      { field: "rir", text: "Punto de partida de la app, sin referencia verificada", verified: false },
+    ],
+  },
+  {
+    role: "stretch",
+    sets: { min: 3, max: 3 },
+    reps: null,
+    duration_s: { min: 45, max: 60 },
+    days_per_week: { min: 3, max: 3 },
+    rest_s: 15,
+    rir: null,
+    notes: ["Tensión clara, nunca dolor: no hace falta apretar más para ganar."],
+    bases: [{ field: "duration_s", text: "Con las semanas, no se ve una mejora clara mayor a partir de unos 10 minutos por músculo a la semana", verified: true }],
+  },
+  {
+    role: "mobility",
+    sets: { min: 2, max: 2 },
+    reps: { min: 8, max: 8 },
+    duration_s: null,
+    days_per_week: { min: 2, max: 3 },
+    rest_s: 15,
+    rir: null,
+    notes: ["Lento y con una pausa de 2 segundos al final de cada repetición."],
+    bases: [{ field: "sets", text: "Punto de partida de la app, sin referencia verificada", verified: false }],
+  },
+];
 
 export const PROFILE: UserProfile = {
   display_name: "Alex",
@@ -90,6 +131,7 @@ export function mockBackend(
         { field: "reps", text: "Heurística de práctica profesional", verified: false },
       ],
     })),
+    flexibility_doses: FLEXIBILITY_DOSES,
     primary_goal: "hypertrophy",
   });
   const norm = (t: string) => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -129,6 +171,7 @@ export function mockBackend(
           .filter((e) => !f.level || e.level === f.level)
           .filter((e) => !f.favorites_only || state.favorites.includes(e.id))
           .filter((e) => !f.custom_only || e.origin === "custom")
+          .filter((e) => (!f.flexibility_only && !f.flexibility_zone) || (e.flexibility && (!f.flexibility_zone || e.flexibility.zones.includes(f.flexibility_zone))))
           .sort((x, y) => x.name.es.localeCompare(y.name.es, "es"))
           .map((e) => e.id);
       }

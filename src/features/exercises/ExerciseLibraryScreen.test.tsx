@@ -69,6 +69,58 @@ describe("ExerciseLibraryScreen", () => {
     expect(names().some((n) => n.startsWith("Prensa"))).toBe(false);
   });
 
+  it("filters the exercises that help to gain flexibility, by area and with their type", async () => {
+    const { user } = await setup();
+    const everything = items().length;
+    expect(screen.queryByRole("group", { name: "Zona de flexibilidad" })).toBeNull();
+    await user.click(screen.getByLabelText("Para ganar flexibilidad"));
+    await waitFor(() => expect(items().length).toBeLessThan(everything));
+    expect(items()).toHaveLength(EXERCISES.exercises.filter((e) => e.flexibility).length);
+
+    const zones = screen.getByRole("group", { name: "Zona de flexibilidad" });
+    expect(within(zones).getByRole("button", { name: "Todas" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(within(zones).getByRole("button", { name: "Isquios" }));
+    await waitFor(() => expect(names()).not.toContain("Libro abierto"));
+    expect(names()).toEqual(expect.arrayContaining(["Peso muerto rumano con mancuernas", "Pinza sentado"]));
+    const note = (name: string) => [...items()].find((li) => li.querySelector(".ex-name")?.textContent === name)!;
+    expect(note("Peso muerto rumano con mancuernas")).toHaveTextContent("Fuerza");
+    expect(note("Pinza sentado")).toHaveTextContent("Estiramiento");
+
+    await user.click(screen.getByLabelText("Para ganar flexibilidad"));
+    await waitFor(() => expect(items()).toHaveLength(everything));
+  });
+
+  it("says in the sheet how to do a marked exercise to gain flexibility, and nothing in the rest", async () => {
+    const { user } = await setup();
+    const open = async (search: string, name: string) => {
+      await user.clear(screen.getByLabelText("Buscar"));
+      await user.type(screen.getByLabelText("Buscar"), search);
+      await waitFor(() => expect(names()).toContain(name));
+      await user.click(screen.getAllByText(name)[0]!.closest("button")!);
+      return screen.findByRole("article", { name });
+    };
+    const rdl = await open("rumano con mancuernas", "Peso muerto rumano con mancuernas");
+    const block = within(rdl).getByRole("region", { name: "Para ganar flexibilidad" });
+    expect(block).toHaveTextContent(/Isquios.*Fuerza/);
+    expect(block).toHaveTextContent("3 × 8 · 2–3 días por semana · deja 2–3 en reserva");
+    expect(block).toHaveTextContent("Baja en unos 3 segundos");
+    expect(block.closest("details")).toBeNull();
+    expect(within(block).getByText("De dónde sale esta dosis").closest("details")).toHaveTextContent(/ensayo con 6 personas por grupo.*sin referencia verificada/);
+    expect(within(rdl).getByText(/^Esta es la dosis general\./)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cerrar ficha" }));
+
+    const bench = await open("press de banca con barra", "Press de banca con barra");
+    expect(within(bench).queryByRole("region", { name: "Para ganar flexibilidad" })).toBeNull();
+    expect(within(bench).queryByText(/^Esta es la dosis general\./)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Cerrar ficha" }));
+
+    const curl = await open("jefferson", "Jefferson curl");
+    expect(within(curl).getByRole("region", { name: "Para ganar flexibilidad" })).not.toHaveTextContent("en reserva");
+    for (const text of [/Empieza con 5 kg o menos/, /hernia, ciática u osteoporosis, consulta antes/]) {
+      expect(within(curl).getByText(text).closest("details")).toBeNull();
+    }
+  });
+
   it("shows an empty state that can clear the filters or create an exercise", async () => {
     const { user } = await setup();
     await user.type(screen.getByLabelText("Buscar"), "zzzzzz");

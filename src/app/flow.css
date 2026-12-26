@@ -163,6 +163,8 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .coaching dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); }
 .coaching dt { font-weight: 700; }
 .coaching dd { margin: 0; }
+.flex-block { padding: 18px 20px; border-left: 6px solid #6b3fb5; background: var(--bg-elev-2); }
+.flex-block .pills li { background: #ffffff; }
 .more-info > summary { cursor: pointer; font-weight: 700; padding: 12px 0; border-top: 1px solid var(--line); }
 .exercise-sheet .split-info section > :first-child { margin-top: 0; }
 .exercise-sheet .split-info p { margin: 0 0 10px; }
@@ -263,6 +265,8 @@ h3 { font-size: 1.06rem; font-weight: 700; line-height: 1.25; color: inherit; }
 .search-field { flex: 0 1 380px; }
 .search-field input { width: 100%; min-height: 48px; font-size: 1.05rem; }
 .library-page .filter-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; min-height: 44px; margin: 0; }
+.library-page .flex-zones { flex-wrap: wrap; margin: 4px 0 12px; }
+.library-page .flex-zones button[aria-pressed="true"] { background: var(--text); color: #ffffff; }
 .library-page .ex-list { list-style: none; margin: 8px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 3px; }
 .library-page .ex-list li { position: relative; display: flex; flex-direction: column; border: 0; border-radius: 0; background: var(--z); padding: 0; gap: 0; }
 .library-page .ex-main { flex: 1; padding: 14px; border-radius: 0; background: var(--z); }

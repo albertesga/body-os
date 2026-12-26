@@ -10,7 +10,7 @@ use body_os_domain::calendar::{
 };
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::exercise::ExerciseLookup;
-use body_os_domain::plan::{estimated_duration_s, validate_items, RoutineItem};
+use body_os_domain::plan::{session_duration_s, validate_items, RoutineItem};
 use body_os_domain::ValidationError;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -329,12 +329,15 @@ impl AppState {
             .filter(|(id, _)| {
                 next.as_ref().is_some_and(|n| n.id == *id) || all.iter().any(|e| e.id == *id)
             })
-            .map(|(entry_id, items)| EntryRoutine {
-                entry_id,
-                estimated_duration_s: estimated_duration_s(&items),
-                items,
+            .map(|(entry_id, items)| {
+                Ok(EntryRoutine {
+                    entry_id,
+                    estimated_duration_s: self
+                        .with_library(|lib| Ok(session_duration_s(&items, lib)))?,
+                    items,
+                })
             })
-            .collect();
+            .collect::<Result<_, AppError>>()?;
         let pattern = db.weekly_pattern()?;
         let routines = self.strength_routines()?;
         let counts = |s: &&PatternSlot| {

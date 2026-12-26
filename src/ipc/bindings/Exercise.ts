@@ -6,6 +6,7 @@ import type { ExerciseLevel } from "./ExerciseLevel";
 import type { ExerciseMedia } from "./ExerciseMedia";
 import type { ExerciseMuscle } from "./ExerciseMuscle";
 import type { ExerciseOrigin } from "./ExerciseOrigin";
+import type { FlexibilityMark } from "./FlexibilityMark";
 import type { Laterality } from "./Laterality";
 import type { LoadType } from "./LoadType";
 import type { LocalizedName } from "./LocalizedName";
@@ -32,6 +33,10 @@ tips?: Array<string>, requirements: Array<string>,
  * Usual mistakes and when to progress (catalog only).
  */
 coaching?: Coaching, 
+/**
+ * Whether it helps to gain flexibility, and how to do it for that (catalog only).
+ */
+flexibility?: FlexibilityMark, 
 /**
  * Execution images (catalog only). Empty when there is no licensed illustration.
  */

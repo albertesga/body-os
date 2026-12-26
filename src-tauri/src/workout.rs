@@ -6,7 +6,7 @@
 use body_os_domain::calendar::{EntryKind, EntryStatus};
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::exercise::{EquipmentKind, Exercise, ExerciseLookup, Library};
-use body_os_domain::plan::{effective_goal, estimated_duration_s, item_prescription, SlotRole};
+use body_os_domain::plan::{effective_goal, item_prescription, session_duration_s, SlotRole};
 use body_os_domain::profile::GoalId;
 use body_os_domain::units::{to_kg, WeightUnit};
 use body_os_domain::workout::marks::{with_marks, ExerciseMark};
@@ -493,7 +493,7 @@ impl AppState {
                 |r| r.current.name.clone(),
             ),
             planned_duration_s: match &own {
-                Some(items) => Some(estimated_duration_s(items)),
+                Some(items) => Some(self.with_library(|lib| Ok(session_duration_s(items, lib)))?),
                 None => routine.as_ref().map(|r| r.current.target_duration_s),
             },
             started_at: now.to_string(),

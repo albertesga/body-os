@@ -15,7 +15,7 @@ import type { WeeklyVolume } from "../ipc/bindings/WeeklyVolume";
 import { addDays, weekStart } from "../shared/dates";
 import guidesJson from "../../data/guides/guides.json";
 import type { TrainingGuides } from "../ipc/bindings/TrainingGuides";
-import { CATALOG, EXERCISES } from "./fixtures";
+import { CATALOG, EXERCISES, FLEXIBILITY_DOSES } from "./fixtures";
 
 const item = (exercise_id: string, slot: RoutineItem["slot"], extra: Partial<RoutineItem> = {}): RoutineItem => ({
   exercise_id,
@@ -221,10 +221,17 @@ export function mockPlanState(opts: { withPlan?: boolean; maxSessionS?: number; 
           const base = suggested(d.options.find((id) => level(id) !== "advanced")!);
           const general = base.rir_target !== null && r.goal !== "strength" && r.goal !== "hypertrophy" ? { sets: 2, reps: { min: 8, max: 15 }, rir_target: 3 } : {};
           const heavy = r.goal === "strength" && base.reps ? { reps: { min: 3, max: 6 }, load_intent: "≥80 % 1RM" } : {};
+          if ("flexibility" in r && r.flexibility) {
+            const dose = FLEXIBILITY_DOSES.find((x) => x.role === EXERCISES.exercises.find((e) => e.id === base.exercise_id)?.flexibility?.role)!;
+            const load = dose.role === "strength" ? "Baja en 3 segundos, con todo el recorrido que controles" : null;
+            return { why: d.why, item: { ...base, sets: d.sets ?? dose.sets.min, reps: dose.reps, duration_s: dose.duration_s, rir_target: dose.rir?.max ?? null, rest_s: dose.rest_s, load_intent: load } };
+          }
           return { why: d.why, item: { ...base, ...general, ...heavy, ...(d.sets ? { sets: d.sets } : {}), rest_s: d.rest_s ?? base.rest_s } };
         });
         const added = overview().routines.some((v) => v.routine.current.name === r.name);
-        return { ...r, goal: r.goal as RoutineVersion["goal"], items, duration_s: estimate(items.map((i) => i.item)), light: false, missing: [], added };
+        const sided = (id: string) => EXERCISES.exercises.find((e) => e.id === id)!.tracking.includes("side");
+        const otherSide = "flexibility" in r ? items.filter((i) => sided(i.item.exercise_id)).reduce((n, { item: i }) => n + i.sets * (i.duration_s?.max ?? 40), 0) : 0;
+        return { ...r, goal: r.goal as RoutineVersion["goal"], items, duration_s: estimate(items.map((i) => i.item)) + otherSide, light: false, missing: [], added };
       }),
     })),
   });
