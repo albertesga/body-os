@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "sources": [
     {
       "id": "acsm-2026",
@@ -84,6 +84,41 @@
       "citation": "Sherrington et al., Cochrane Database Syst Rev 2019;1:CD012424",
       "doi": "10.1002/14651858.CD012424.pub2",
       "limits": "108 ensayos con personas de 60 años o más que viven en su casa. No dice qué pasa en adultos jóvenes."
+    },
+    {
+      "id": "alizadeh-2023",
+      "label": "Alizadeh 2023",
+      "citation": "Alizadeh et al., Sports Med 2023;53(3):707–722",
+      "doi": "10.1007/s40279-022-01804-x",
+      "limits": "55 estudios muy distintos entre sí, de 4 a 24 semanas. Con solo el peso del cuerpo no se vio una mejora clara, con muy pocos datos."
+    },
+    {
+      "id": "rosenfeldt-2024",
+      "label": "Rosenfeldt 2024",
+      "citation": "Rosenfeldt et al., BMC Sports Sci Med Rehabil 2024;16:142",
+      "doi": "10.1186/s13102-024-00934-1",
+      "limits": "18 adultos jóvenes y activos, 6 por grupo, durante 8 semanas. La mayor parte fue sin supervisión, y se estiraba con una molestia de 8 sobre 10, más de lo que pide esta guía."
+    },
+    {
+      "id": "henderson-2025",
+      "label": "Henderson 2025",
+      "citation": "Henderson et al., Int J Exerc Sci 2025;18(8):263–274",
+      "doi": "10.70252/MRDG6392",
+      "limits": "44 personas jóvenes con los isquios rígidos, 6 semanas. Estiraban poco: 1 minuto por pierna, 2 días por semana."
+    },
+    {
+      "id": "ehresman-2025",
+      "label": "Ehresman 2025",
+      "citation": "Ehresman et al., Int J Sports Phys Ther 2025;20(6):814–823",
+      "doi": "10.26603/001c.137692",
+      "limits": "23 personas jóvenes con la cadera rígida. No se controló qué más hacía el grupo que no estiraba."
+    },
+    {
+      "id": "ingram-2025",
+      "label": "Ingram 2025",
+      "citation": "Ingram et al., Sports Med 2025;55(3):597–617",
+      "doi": "10.1007/s40279-024-02143-9",
+      "limits": "189 estudios, 8 de cada 10 de isquios o gemelos. Ese tope puede deberse a que hay pocos estudios con más tiempo."
     }
   ],
   "guides": [
@@ -392,6 +427,98 @@
             { "why": "Cadera sin rigidez", "options": ["hip-controlled-circles"] },
             { "why": "Girar la espalda", "options": ["side-lying-open-book"] },
             { "why": "Subir los brazos", "options": ["wall-slide"] }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flexibility",
+      "title": "Ganar flexibilidad",
+      "summary": "Fuerza con todo el recorrido y estiramientos, para isquios, caderas y espalda.",
+      "art": "worlds-greatest-stretch",
+      "warnings": [
+        "Busca tensión, nunca dolor. Para si notas dolor en la espalda o en una articulación, u hormigueo o falta de fuerza en una pierna. Si no se te pasa, consulta a un profesional sanitario.",
+        "Ve a urgencias si se te duerme la zona de los genitales o del ano, si no controlas el pis o las heces, o si pierdes fuerza en las dos piernas.",
+        "Consulta antes a un profesional sanitario si tienes o has tenido una hernia, ciática, osteoporosis o una fractura vertebral, si llevas una prótesis de cadera, te han operado hace poco, estás embarazada, tienes las articulaciones muy laxas o un dolor de espalda que no se va.",
+        "El Jefferson curl no está en estas rutinas. Si quieres añadirlo, domina antes el resto y empieza con 5 kg o menos."
+      ],
+      "ideas": [
+        {
+          "title": "Fuerza con todo el recorrido",
+          "text": "Entrenar con peso mejora el recorrido, y además ganas fuerza. En los pocos estudios que lo comparan con estirar no se ve una diferencia clara. Baja hasta donde controles.",
+          "sources": ["alizadeh-2023", "rosenfeldt-2024"]
+        },
+        {
+          "title": "Mantén también los estiramientos",
+          "text": "Funcionan. No se ve una mejora clara mayor a partir de unos 10 minutos por músculo a la semana; en una sesión, el efecto inmediato se frena hacia los 4. No hace falta llegar al dolor.",
+          "sources": ["ingram-2025"]
+        },
+        {
+          "title": "Isquios: donde hay más pruebas",
+          "text": "En dos ensayos pequeños, la fuerza mejoró la flexibilidad de forma parecida a estirar: uno con peso muerto de piernas rígidas y Jefferson curl, y otro con curl nórdico.",
+          "sources": ["rosenfeldt-2024", "henderson-2025"]
+        },
+        {
+          "title": "Caderas: algo menos",
+          "text": "Estirar en zancada dos minutos y medio por pierna cada día, durante seis semanas, mejoró la extensión unos 3 grados más que no hacerlo. De la sentadilla cosaca no conocemos ensayos.",
+          "sources": ["ehresman-2025"]
+        },
+        {
+          "title": "Espalda baja y giro: muy pocas",
+          "text": "En personas sanas hay muy pocos ensayos, cortos y pequeños, y casi nada sobre la espalda baja. Hazlos sin prisa y mide si a ti te funcionan.",
+          "sources": []
+        },
+        {
+          "title": "Mide en frío y no lo dejes",
+          "text": "Cada dos semanas, sin calentar, apunta a qué distancia del suelo quedan tus dedos y hasta dónde giras sentado. No hay pruebas de que lo ganado dure para siempre.",
+          "sources": []
+        }
+      ],
+      "routines": [
+        {
+          "id": "flexibility-strength",
+          "name": "Flexibilidad: fuerza",
+          "summary": "Pesos moderados, bajando en 3 segundos y con todo el recorrido que controles.",
+          "when": "2 días por semana, con un día en medio",
+          "goal": "mobility",
+          "flexibility": true,
+          "items": [
+            { "why": "Isquios", "options": ["dumbbell-romanian-deadlift", "barbell-romanian-deadlift", "single-leg-kettlebell-romanian-deadlift", "back-extension"] },
+            { "why": "Cara interna del muslo", "options": ["cossack-squat", "lateral-lunge"] },
+            { "why": "Parte delantera de la cadera", "options": ["bulgarian-split-squat", "split-squat"] },
+            { "why": "Girar el tronco", "options": ["cable-woodchop", "russian-twist", "quadruped-thoracic-rotation"], "sets": 2 },
+            { "why": "Mover la espalda baja", "options": ["cat-cow"] }
+          ]
+        },
+        {
+          "id": "flexibility-stretch",
+          "name": "Flexibilidad: estiramientos",
+          "summary": "Quieto y con tensión clara, sin dolor. Mejor después de entrenar o en otro momento.",
+          "when": "3 días por semana",
+          "goal": "mobility",
+          "flexibility": true,
+          "items": [
+            { "why": "Isquios", "options": ["elevated-hamstring-stretch", "seated-forward-fold"] },
+            { "why": "Parte delantera de la cadera", "options": ["half-kneeling-hip-flexor-stretch"], "sets": 2 },
+            { "why": "Glúteo", "options": ["figure-four-stretch"], "sets": 2 },
+            { "why": "Cara interna del muslo", "options": ["butterfly-stretch"], "sets": 2 },
+            { "why": "Espalda baja", "options": ["childs-pose", "double-knee-to-chest"], "sets": 2 }
+          ]
+        },
+        {
+          "id": "flexibility-rotation",
+          "name": "Flexibilidad: giro y espalda",
+          "summary": "Girar mejor el tronco y soltar la zona lumbar, lento y sin material.",
+          "when": "2 o 3 días por semana, también en días de descanso",
+          "goal": "mobility",
+          "flexibility": true,
+          "items": [
+            { "why": "Mover la espalda entera antes de girar", "options": ["cat-cow"] },
+            { "why": "Abrir el pecho girando", "options": ["side-lying-open-book"] },
+            { "why": "Girar la parte alta de la espalda", "options": ["quadruped-thoracic-rotation"] },
+            { "why": "Girar sin ayuda de la cadera", "options": ["seated-trunk-rotation"] },
+            { "why": "Girar la zona lumbar con suavidad", "options": ["supine-trunk-rotation"] },
+            { "why": "Redondear la zona lumbar", "options": ["double-knee-to-chest"], "sets": 2 }
           ]
         }
       ]

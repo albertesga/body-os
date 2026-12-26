@@ -1,4 +1,4 @@
-//! Training guides (padel, muscle, strength, longevity) fitted to the profile, and their
+//! Training guides (padel, muscle, strength, longevity, flexibility) fitted to the profile, and their
 //! routines saved as the user's own. Content and rules live in `body_os_domain::guides`.
 
 use body_os_domain::guides::{GuideCatalog, GuideContext, TrainingGuides};
