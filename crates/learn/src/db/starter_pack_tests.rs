@@ -93,7 +93,10 @@ fn core_pack_covers_the_module_map() {
             ("english".to_string(), 82, 820),
             ("history".into(), 78, 402),
             ("rhetoric".into(), 24, 192),
-            ("humor".into(), 21, 159)
+            ("humor".into(), 21, 159),
+            ("core-economics".into(), 12, 96),
+            ("core-science".into(), 12, 96),
+            ("core-philosophy".into(), 12, 96)
         ]
     );
     let history = packs().iter().find(|p| p.domain_id == "history").unwrap();
@@ -176,7 +179,7 @@ fn first_use_recommends_module_one_everywhere() {
     let conn = fresh();
     let path = get_path(&conn).unwrap();
     assert!(path.library_empty);
-    assert_eq!(path.domains.len(), 4);
+    assert_eq!(path.domains.len(), 7);
     for d in &path.domains {
         let next = d.next.as_ref().unwrap();
         assert_eq!(next.key, d.modules[0].key, "{}", d.domain_id);

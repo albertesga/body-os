@@ -66,7 +66,7 @@ fn csv_with_errors_previews_valid_rows_and_commits_them() {
 #[test]
 fn csv_type_fields_and_unknown_domain_or_type() {
     let mut conn = fresh();
-    let csv = "title,domain,type,field:spanish_meaning\nbreak the ice,english,idiom,romper el hielo\nx,filosofia,note,\ny,english,nope,\n";
+    let csv = "title,domain,type,field:spanish_meaning\nbreak the ice,english,idiom,romper el hielo\nx,jardineria,note,\ny,english,nope,\n";
     let p = prepare(&conn, ImportFormat::Csv, "x.csv", csv.into()).unwrap();
     assert_eq!(p.cards.len(), 1);
     assert_eq!(p.errors.len(), 2);

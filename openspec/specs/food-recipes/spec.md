@@ -82,3 +82,15 @@ cuáles faltan. SHALL poder partir de lo que hay en casa. La elección SHALL rec
 #### Scenario: Sin elegir
 - **WHEN** no elige ninguno
 - **THEN** la galería es la de siempre
+
+### Requirement: Recetario ampliado
+El recetario SHALL tener al menos 727 recetas y conservar todos los ids publicados. Toda receta añadida en esta ampliación MUST
+tener foto con autor, licencia y origen, y sus nutrientes MUST salir de sus ingredientes.
+
+#### Scenario: Plato español
+- **WHEN** el usuario busca "fabada"
+- **THEN** encuentra la receta con su foto, sus pasos y sus nutrientes
+
+#### Scenario: Receta ya planificada
+- **WHEN** el usuario tenía planificada una receta anterior y actualiza la app
+- **THEN** sigue en su semana sin cambios

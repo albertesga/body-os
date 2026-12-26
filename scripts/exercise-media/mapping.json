@@ -2761,5 +2761,589 @@
  "heel-walk": {
   "source": "body-os",
   "match": "exact"
+ },
+ "decline-dumbbell-press": {
+  "source": "workout-guide",
+  "source_id": "decline-dumbbell-press",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "smith-bench-press": {
+  "source": "workout-guide",
+  "source_id": "smith-machine-bench-press",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "wide-push-up": {
+  "source": "workout-guide",
+  "source_id": "wide-push-up",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "hindu-push-up": {
+  "source": "workout-guide",
+  "source_id": "hindu-push-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "weighted-push-up": {
+  "source": "workout-guide",
+  "source_id": "weighted-push-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "standing-dumbbell-press": {
+  "source": "workout-guide",
+  "source_id": "standing-dumbbell-press",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-upright-row": {
+  "source": "workout-guide",
+  "source_id": "upright-row",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "cable-front-raise": {
+  "source": "workout-guide",
+  "source_id": "cable-front-raise",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "prone-t-raise": {
+  "source": "workout-guide",
+  "source_id": "prone-t-raise",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "wall-walk": {
+  "source": "workout-guide",
+  "source_id": "wall-walk",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "meadows-row": {
+  "source": "workout-guide",
+  "source_id": "meadows-row",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-bent-over-row": {
+  "source": "workout-guide",
+  "source_id": "dumbbell-bent-over-row",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "close-grip-lat-pulldown": {
+  "source": "workout-guide",
+  "source_id": "close-grip-lat-pulldown",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "machine-assisted-pull-up": {
+  "source": "workout-guide",
+  "source_id": "assisted-pull-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "active-hang": {
+  "source": "workout-guide",
+  "source_id": "active-hang",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "reverse-snow-angel": {
+  "source": "workout-guide",
+  "source_id": "reverse-snow-angel",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-shrug": {
+  "source": "workout-guide",
+  "source_id": "dumbbell-shrug",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "spider-curl": {
+  "source": "workout-guide",
+  "source_id": "spider-curl",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "rope-hammer-curl": {
+  "source": "workout-guide",
+  "source_id": "rope-hammer-curl",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-triceps-kickback": {
+  "source": "workout-guide",
+  "source_id": "tricep-kickback",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "single-arm-dumbbell-triceps-extension": {
+  "source": "workout-guide",
+  "source_id": "single-arm-dumbbell-tricep-extension",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "sissy-squat": {
+  "source": "workout-guide",
+  "source_id": "sissy-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "assisted-shrimp-squat": {
+  "source": "workout-guide",
+  "source_id": "shrimp-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "curtsy-lunge": {
+  "source": "workout-guide",
+  "source_id": "curtsy-lunge",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "heel-elevated-goblet-squat": {
+  "source": "workout-guide",
+  "source_id": "heel-elevated-goblet-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-sumo-squat": {
+  "source": "workout-guide",
+  "source_id": "dumbbell-sumo-squat",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "smith-hip-thrust": {
+  "source": "workout-guide",
+  "source_id": "smith-machine-hip-thrust",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "barbell-glute-bridge": {
+  "source": "workout-guide",
+  "source_id": "barbell-glute-bridge",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "glute-bridge-march": {
+  "source": "workout-guide",
+  "source_id": "glute-bridge-march",
+  "frames": [
+   [
+    "start",
+    2
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "fire-hydrant": {
+  "source": "workout-guide",
+  "source_id": "fire-hydrant",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    2
+   ]
+  ],
+  "match": "exact"
+ },
+ "banded-monster-walk": {
+  "source": "workout-guide",
+  "source_id": "banded-monster-walk",
+  "frames": [
+   [
+    "single",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "bicycle-crunch": {
+  "source": "workout-guide",
+  "source_id": "bicycle-crunch",
+  "frames": [
+   [
+    "single",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "lying-leg-raise": {
+  "source": "workout-guide",
+  "source_id": "lying-leg-raise",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "flutter-kick": {
+  "source": "workout-guide",
+  "source_id": "flutter-kick",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "hollow-rock": {
+  "source": "workout-guide",
+  "source_id": "hollow-rock",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "hanging-leg-raise": {
+  "source": "workout-guide",
+  "source_id": "hanging-leg-raise",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "decline-sit-up": {
+  "source": "workout-guide",
+  "source_id": "decline-sit-up",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "captains-chair-knee-raise": {
+  "source": "workout-guide",
+  "source_id": "captains-chair-knee-raise",
+  "frames": [
+   [
+    "start",
+    3
+   ],
+   [
+    "end",
+    1
+   ]
+  ],
+  "match": "exact"
+ },
+ "dumbbell-side-bend": {
+  "source": "workout-guide",
+  "source_id": "dumbbell-side-bend",
+  "frames": [
+   [
+    "start",
+    1
+   ],
+   [
+    "end",
+    3
+   ]
+  ],
+  "match": "exact"
+ },
+ "bear-plank": {
+  "source": "workout-guide",
+  "source_id": "bear-plank",
+  "frames": [
+   [
+    "single",
+    2
+   ]
+  ],
+  "match": "exact"
  }
 }

@@ -167,7 +167,7 @@ function NewDomain(props: { onCreated: (next: LearnState) => void }) {
       <h3>Añade un tema tuyo</h3>
       <p>Sin camino hecho: lo llenas con tus tarjetas.</p>
       <div className="row">
-        <input className="text-input" aria-label="Nombre del tema" value={name} maxLength={60} placeholder="Filosofía" onChange={(e) => setName(e.target.value)} />
+        <input className="text-input" aria-label="Nombre del tema" value={name} maxLength={60} placeholder="Fotografía" onChange={(e) => setName(e.target.value)} />
         <button type="submit" className="btn" disabled={busy || !name.trim()}>
           Añadir
         </button>

@@ -426,6 +426,28 @@ mod tests {
         assert!(count(&|r| r.tags.iter().any(|t| t == "súper-chino")) >= 60);
     }
 
+    /// Las recetas guardadas en la semana del usuario se buscan por su id: ninguno publicado puede
+    /// desaparecer. Las que llegaron después traen foto, y su energía es la de un plato real.
+    #[test]
+    fn recetas_nuevas_completas_y_publicadas_conservadas() {
+        let c = catalog().unwrap();
+        assert!(c.recipes.len() >= 727, "{}", c.recipes.len());
+        let ids: HashSet<&str> = c.recipes.iter().map(|r| r.id.as_str()).collect();
+        let published: HashSet<&str> = include_str!("published_ids.txt").lines().collect();
+        assert_eq!(published.len(), 627);
+        let gone: Vec<_> = published.difference(&ids).collect();
+        assert!(gone.is_empty(), "han desaparecido: {gone:?}");
+        for r in c
+            .recipes
+            .iter()
+            .filter(|r| !published.contains(r.id.as_str()))
+        {
+            assert!(c.photos.contains_key(&r.id), "{} sin foto", r.id);
+            assert!(r.steps.len() >= 3, "{} con pocos pasos", r.id);
+        }
+        assert!(c.recipes.iter().any(|r| r.name.contains("Fabada")));
+    }
+
     /// Los elaborados cuya composición depende de la marca se dejan sin datos a propósito: los
     /// rellena el usuario. El resto lleva concepto del catálogo o datos propios, nunca ambos.
     #[test]

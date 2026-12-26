@@ -42,13 +42,13 @@ describe("Settings of Aprender", () => {
   it("adds a domain of the user, chosen and without a path", async () => {
     const { user, learn } = await setup();
     const form = await screen.findByRole("form", { name: "Tema propio" });
-    await user.type(within(form).getByLabelText("Nombre del tema"), "Filosofía");
+    await user.type(within(form).getByLabelText("Nombre del tema"), "Fotografía");
     await user.click(within(form).getByRole("button", { name: "Añadir" }));
-    expect(await screen.findByRole("button", { name: "Filosofía, preferencia 5" })).toHaveAttribute("aria-pressed", "true");
+    expect(await screen.findByRole("button", { name: "Fotografía, preferencia 5" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
     expect(await screen.findByText("Cambios guardados.")).toBeInTheDocument();
-    expect(learn.state.learn.settings!.domains).toContain("filosofia");
-    await user.type(within(form).getByLabelText("Nombre del tema"), "filosofia");
+    expect(learn.state.learn.settings!.domains).toContain("fotografia");
+    await user.type(within(form).getByLabelText("Nombre del tema"), "fotografia");
     await user.click(within(form).getByRole("button", { name: "Añadir" }));
     expect(await within(form).findByRole("alert")).toHaveTextContent("Ya hay un tema con ese nombre.");
   });

@@ -328,6 +328,18 @@ fn older_backup_is_upgraded_on_the_copy_and_keeps_its_data() {
         .query_row("SELECT title FROM knowledge_item", [], |r| r.get(0))
         .unwrap();
     assert_eq!(title, "old card");
+    // The domains that joined later arrive too, unselected.
+    let added: i64 = live
+        .query_row(
+            "SELECT COUNT(*) FROM learning_domain d
+             JOIN user_domain_config c ON c.domain_id = d.id
+             WHERE d.id IN ('core-economics', 'core-science', 'core-philosophy')
+               AND c.is_selected = 0",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(added, 3);
 }
 
 #[test]

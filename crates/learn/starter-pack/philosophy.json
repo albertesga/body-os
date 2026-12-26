@@ -1,0 +1,3575 @@
+{
+ "format": "learn-os.starter-pack",
+ "version": 1,
+ "packId": "core",
+ "packVersion": "2026.12.4",
+ "domainId": "core-philosophy",
+ "title": "Filosofía: pensar mejor",
+ "notes": "Grandes preguntas y quienes las pensaron, de Grecia al siglo XX. Selección introductoria, sobre todo occidental.",
+ "modules": [
+  {
+   "key": "ph-01",
+   "order": 1,
+   "title": "Pensar con orden",
+   "era": "Herramientas",
+   "description": "Herramientas para razonar y discutir mejor.",
+   "affinity": [
+    "reasoning"
+   ],
+   "base": true,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "01 · Pensar con orden"
+   ],
+   "cards": [
+    {
+     "uid": "ph-filosofia",
+     "type": "idea",
+     "title": "Filosofía",
+     "definition": "Actividad de pensar con razones sobre preguntas básicas: qué existe, qué sabemos y cómo vivir.",
+     "explanation": "La palabra viene del griego y significa amor a la sabiduría.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«¿Qué es justo?» no se resuelve con un experimento, sino razonando."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Filosofía».",
+       "a": "Actividad de pensar con razones sobre preguntas básicas: qué existe, qué sabemos y cómo vivir."
+      },
+      {
+       "q": "¿Qué significa la palabra «filosofía»?",
+       "a": "Amor a la sabiduría."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Filosofía",
+       "url": "https://es.wikipedia.org/wiki/Filosofía",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-argumento",
+     "type": "idea",
+     "title": "Argumento",
+     "definition": "Conjunto de razones, llamadas premisas, que apoyan una conclusión.",
+     "explanation": "No es lo mismo que una discusión ni que una opinión: hay que decir por qué.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Llueve, así que la calle estará mojada» tiene una premisa y una conclusión."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Argumento».",
+       "a": "Conjunto de razones, llamadas premisas, que apoyan una conclusión."
+      },
+      {
+       "q": "¿De qué partes consta?",
+       "a": "De premisas y una conclusión."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Argumento",
+       "url": "https://es.wikipedia.org/wiki/Argumento",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-deduccion",
+     "type": "idea",
+     "title": "Deducción",
+     "definition": "Razonamiento en el que, si las premisas son verdaderas, la conclusión también lo es.",
+     "explanation": "La conclusión ya está contenida en las premisas: no añade información nueva, pero da seguridad.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Todos los humanos mueren; Sócrates es humano; Sócrates morirá."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Deducción».",
+       "a": "Razonamiento en el que, si las premisas son verdaderas, la conclusión también lo es."
+      },
+      {
+       "q": "¿Qué garantiza una deducción válida?",
+       "a": "Que si las premisas son ciertas, la conclusión también."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Razonamiento deductivo",
+       "url": "https://es.wikipedia.org/wiki/Razonamiento_deductivo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-induccion",
+     "type": "idea",
+     "title": "Inducción",
+     "definition": "Razonamiento que saca una conclusión probable a partir de casos observados.",
+     "explanation": "No da certeza: un caso nuevo puede desmentirla. La usamos a diario.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El bus ha llegado tarde diez días; hoy llegará tarde."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Inducción».",
+       "a": "Razonamiento que saca una conclusión probable a partir de casos observados."
+      },
+      {
+       "q": "¿Da certeza una inducción?",
+       "a": "No, solo probabilidad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Razonamiento inductivo",
+       "url": "https://es.wikipedia.org/wiki/Razonamiento_inductivo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-falacia-ad-hominem",
+     "type": "idea",
+     "title": "Falacia ad hominem",
+     "definition": "Atacar a quien habla en lugar de responder a lo que dice.",
+     "explanation": "Que alguien caiga mal o sea incoherente no hace falso su argumento.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«No le hagas caso sobre el tráfico, si no sabe ni aparcar»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Falacia ad hominem».",
+       "a": "Atacar a quien habla en lugar de responder a lo que dice."
+      },
+      {
+       "q": "¿Por qué es un error?",
+       "a": "Porque la verdad de un argumento no depende de quién lo dice."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Argumento ad hominem",
+       "url": "https://es.wikipedia.org/wiki/Argumento_ad_hominem",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-hombre-de-paja",
+     "type": "idea",
+     "title": "Hombre de paja",
+     "definition": "Deformar la postura del otro para rebatirla con más facilidad.",
+     "explanation": "Se evita repitiendo la idea del otro hasta que diga «sí, eso es».",
+     "fields": {},
+     "examples": [
+      {
+       "text": "—Habría que reducir las bolsas de plástico. —¿Así que quieres cerrar las tiendas?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Hombre de paja».",
+       "a": "Deformar la postura del otro para rebatirla con más facilidad."
+      },
+      {
+       "q": "¿Cómo se evita?",
+       "a": "Resumiendo antes la postura del otro de forma que la reconozca."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Falacia del hombre de paja",
+       "url": "https://es.wikipedia.org/wiki/Falacia_del_hombre_de_paja",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-navaja-de-ockham",
+     "type": "idea",
+     "title": "Navaja de Ockham",
+     "definition": "Entre dos explicaciones igual de buenas, conviene la más sencilla.",
+     "explanation": "Es una guía, no una prueba: lo sencillo puede ser falso. Se atribuye a Guillermo de Ockham.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Falta un calcetín: antes la lavadora que un ladrón de calcetines."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Navaja de Ockham».",
+       "a": "Entre dos explicaciones igual de buenas, conviene la más sencilla."
+      },
+      {
+       "q": "¿Demuestra que lo más simple es verdad?",
+       "a": "No, solo orienta por dónde empezar."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Navaja de Ockham",
+       "url": "https://es.wikipedia.org/wiki/Navaja_de_Ockham",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-mayeutica",
+     "type": "idea",
+     "title": "Mayéutica",
+     "definition": "Método de Sócrates: preguntar para que el otro descubra la respuesta por sí mismo.",
+     "explanation": "La comparaba con el oficio de su madre, que era partera: ayudar a dar a luz ideas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un profesor responde a una pregunta con otra que ayuda a pensar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Mayéutica».",
+       "a": "Método de Sócrates: preguntar para que el otro descubra la respuesta por sí mismo."
+      },
+      {
+       "q": "¿Con qué oficio la comparaba Sócrates?",
+       "a": "Con el de partera."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Mayéutica",
+       "url": "https://es.wikipedia.org/wiki/Mayéutica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-02",
+   "order": 2,
+   "title": "Primeros filósofos",
+   "era": "Antigüedad",
+   "description": "Explicar el mundo sin mitos.",
+   "affinity": [
+    "ancient"
+   ],
+   "base": true,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "02 · Primeros filósofos"
+   ],
+   "cards": [
+    {
+     "uid": "ph-presocraticos",
+     "type": "idea",
+     "title": "Presocráticos",
+     "definition": "Primeros filósofos griegos, anteriores a Sócrates o de su época.",
+     "explanation": "Buscaron explicar la naturaleza con razones y no con mitos. De casi todos solo quedan fragmentos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Se preguntaban de qué está hecho todo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Presocráticos».",
+       "a": "Primeros filósofos griegos, anteriores a Sócrates o de su época."
+      },
+      {
+       "q": "¿Qué buscaban explicar sobre todo?",
+       "a": "La naturaleza y su origen."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Filosofía presocrática",
+       "url": "https://es.wikipedia.org/wiki/Filosofía_presocrática",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-tales-de-mileto",
+     "type": "idea",
+     "title": "Tales de Mileto",
+     "definition": "Considerado a menudo el primer filósofo griego.",
+     "explanation": "Propuso que el agua es el origen de todas las cosas. Lo nuevo fue buscar una causa natural.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una tradición dice que predijo un eclipse."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Tales de Mileto?",
+       "a": "Considerado a menudo el primer filósofo griego."
+      },
+      {
+       "q": "¿Cuál era para Tales el origen de todo?",
+       "a": "El agua."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Tales de Mileto",
+       "url": "https://es.wikipedia.org/wiki/Tales_de_Mileto",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-heraclito",
+     "type": "idea",
+     "title": "Heráclito",
+     "definition": "Filósofo de Éfeso que veía la realidad en cambio constante.",
+     "explanation": "Hablaba de un orden que lo rige, el logos, y de la tensión entre contrarios.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "No te bañas dos veces en el mismo río: el agua ya es otra."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Heráclito?",
+       "a": "Filósofo de Éfeso que veía la realidad en cambio constante."
+      },
+      {
+       "q": "¿Qué quiere decir la imagen del río?",
+       "a": "Que todo cambia sin parar."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Heráclito",
+       "url": "https://es.wikipedia.org/wiki/Heráclito",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-parmenides",
+     "type": "idea",
+     "title": "Parménides",
+     "definition": "Filósofo que defendió que lo que es no cambia y que el cambio es apariencia.",
+     "explanation": "Confió en la razón por encima de los sentidos. Es el polo opuesto de Heráclito.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los ojos ven moverse las cosas; la razón, según él, dice otra cosa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Parménides?",
+       "a": "Filósofo que defendió que lo que es no cambia y que el cambio es apariencia."
+      },
+      {
+       "q": "¿En qué se opone a Heráclito?",
+       "a": "En que niega que el cambio sea real."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Parménides de Elea",
+       "url": "https://es.wikipedia.org/wiki/Parménides_de_Elea",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-paradojas-de-zenon",
+     "type": "idea",
+     "title": "Paradojas de Zenón",
+     "definition": "Argumentos que parecen demostrar que el movimiento es imposible.",
+     "explanation": "Zenón de Elea defendía así a su maestro Parménides. Obligaron a pensar mejor el infinito.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Aquiles nunca alcanza a la tortuga si antes debe llegar a donde ella estaba."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Paradojas de Zenón».",
+       "a": "Argumentos que parecen demostrar que el movimiento es imposible."
+      },
+      {
+       "q": "¿A quién defendía Zenón con ellas?",
+       "a": "A Parménides."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Paradojas de Zenón",
+       "url": "https://es.wikipedia.org/wiki/Paradojas_de_Zenón",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-democrito",
+     "type": "idea",
+     "title": "Demócrito",
+     "definition": "Filósofo que sostuvo que todo está hecho de átomos y vacío.",
+     "explanation": "Lo pensó junto a su maestro Leucipo, sin experimentos. Átomo significa «que no se puede dividir».",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Imaginaba átomos de distintas formas que chocan y se unen."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Demócrito?",
+       "a": "Filósofo que sostuvo que todo está hecho de átomos y vacío."
+      },
+      {
+       "q": "¿De qué está hecho todo según él?",
+       "a": "De átomos y vacío."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Demócrito",
+       "url": "https://es.wikipedia.org/wiki/Demócrito",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-sofistas",
+     "type": "idea",
+     "title": "Sofistas",
+     "definition": "Maestros que enseñaban a hablar y argumentar a cambio de dinero en la Grecia clásica.",
+     "explanation": "Platón los criticó, pero ayudaron a pensar el lenguaje y las normas. Protágoras fue el más conocido.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«El hombre es la medida de todas las cosas», decía Protágoras."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Sofistas».",
+       "a": "Maestros que enseñaban a hablar y argumentar a cambio de dinero en la Grecia clásica."
+      },
+      {
+       "q": "¿Qué enseñaban?",
+       "a": "A hablar en público y a argumentar."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Sofista",
+       "url": "https://es.wikipedia.org/wiki/Sofista",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-pitagoras",
+     "type": "idea",
+     "title": "Pitágoras",
+     "definition": "Filósofo y matemático griego que fundó una comunidad en Crotona.",
+     "explanation": "Los pitagóricos creían que los números explican el orden del mundo. Es difícil separar su vida de la leyenda.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Relacionaron la longitud de las cuerdas con las notas musicales."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Pitágoras?",
+       "a": "Filósofo y matemático griego que fundó una comunidad en Crotona."
+      },
+      {
+       "q": "¿Qué explicaba el orden del mundo para los pitagóricos?",
+       "a": "Los números."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Pitágoras",
+       "url": "https://es.wikipedia.org/wiki/Pitágoras",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-03",
+   "order": 3,
+   "title": "Sócrates y Platón",
+   "era": "Antigüedad",
+   "description": "Preguntar por la verdad y la justicia.",
+   "affinity": [
+    "ancient"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "03 · Sócrates y Platón"
+   ],
+   "cards": [
+    {
+     "uid": "ph-socrates",
+     "type": "idea",
+     "title": "Sócrates",
+     "definition": "Filósofo ateniense que enseñaba conversando y no dejó nada escrito.",
+     "explanation": "Lo conocemos por otros, sobre todo por Platón. Fue condenado a muerte en 399 a. C.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Paraba a la gente en la plaza y le preguntaba qué es la valentía."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Sócrates?",
+       "a": "Filósofo ateniense que enseñaba conversando y no dejó nada escrito."
+      },
+      {
+       "q": "¿Cómo conocemos sus ideas si no escribió?",
+       "a": "Por otros autores, sobre todo Platón."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Sócrates",
+       "url": "https://es.wikipedia.org/wiki/Sócrates",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-apologia-de-socrates",
+     "type": "idea",
+     "title": "Apología de Sócrates",
+     "definition": "Obra de Platón con la defensa de Sócrates en su juicio.",
+     "explanation": "Lo acusaban de corromper a los jóvenes y de no creer en los dioses de la ciudad.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Allí dice que una vida sin examen no merece ser vivida."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Apología de Sócrates».",
+       "a": "Obra de Platón con la defensa de Sócrates en su juicio."
+      },
+      {
+       "q": "¿De qué lo acusaban?",
+       "a": "De corromper a los jóvenes y de impiedad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Apología de Sócrates",
+       "url": "https://es.wikipedia.org/wiki/Apología_de_Sócrates",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-platon",
+     "type": "idea",
+     "title": "Platón",
+     "definition": "Filósofo ateniense, discípulo de Sócrates y maestro de Aristóteles.",
+     "explanation": "Escribió en forma de diálogos y fundó la Academia.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En sus diálogos, el protagonista suele ser Sócrates."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Platón?",
+       "a": "Filósofo ateniense, discípulo de Sócrates y maestro de Aristóteles."
+      },
+      {
+       "q": "¿Quién fue su maestro y quién su discípulo?",
+       "a": "Sócrates fue su maestro y Aristóteles, su discípulo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Platón",
+       "url": "https://es.wikipedia.org/wiki/Platón",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-alegoria-de-la-caverna",
+     "type": "idea",
+     "title": "Alegoría de la caverna",
+     "definition": "Relato de Platón sobre presos que toman sombras por la realidad.",
+     "explanation": "Representa el paso de la apariencia al conocimiento y lo que cuesta volver a explicarlo. Está en La República.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Quien solo se informa por titulares ve sombras."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Alegoría de la caverna».",
+       "a": "Relato de Platón sobre presos que toman sombras por la realidad."
+      },
+      {
+       "q": "¿Qué representan las sombras?",
+       "a": "Las apariencias que tomamos por la realidad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Alegoría de la caverna",
+       "url": "https://es.wikipedia.org/wiki/Alegoría_de_la_caverna",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-teoria-de-las-ideas",
+     "type": "idea",
+     "title": "Teoría de las Ideas",
+     "definition": "Tesis de Platón: las cosas que vemos copian Ideas perfectas y eternas.",
+     "explanation": "Las cosas cambian; las Ideas, no. Conocer de verdad es conocer las Ideas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Ningún círculo dibujado es perfecto, pero entiendes qué es un círculo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Teoría de las Ideas».",
+       "a": "Tesis de Platón: las cosas que vemos copian Ideas perfectas y eternas."
+      },
+      {
+       "q": "¿Qué relación hay entre las cosas y las Ideas?",
+       "a": "Las cosas son copias imperfectas de las Ideas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Teoría de las formas",
+       "url": "https://es.wikipedia.org/wiki/Teoría_de_las_formas",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-la-republica",
+     "type": "idea",
+     "title": "La República",
+     "definition": "Diálogo de Platón sobre la justicia y la ciudad ideal.",
+     "explanation": "Propone que gobiernen los filósofos y divide la ciudad en gobernantes, guardianes y productores.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Compara la justicia en la ciudad con la justicia en el alma."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «La República».",
+       "a": "Diálogo de Platón sobre la justicia y la ciudad ideal."
+      },
+      {
+       "q": "¿Quién debería gobernar según Platón?",
+       "a": "Los filósofos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): República (Platón)",
+       "url": "https://es.wikipedia.org/wiki/República_(Platón)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-academia-de-atenas",
+     "type": "idea",
+     "title": "Academia de Atenas",
+     "definition": "Escuela que fundó Platón en Atenas.",
+     "explanation": "Allí se estudiaban filosofía y matemáticas. De su nombre viene la palabra «academia».",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Aristóteles pasó en ella unos veinte años."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Academia de Atenas».",
+       "a": "Escuela que fundó Platón en Atenas."
+      },
+      {
+       "q": "¿Qué filósofo famoso estudió allí?",
+       "a": "Aristóteles."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Academia de Atenas",
+       "url": "https://es.wikipedia.org/wiki/Academia_de_Atenas",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-dilema-de-eutifron",
+     "type": "idea",
+     "title": "Dilema de Eutifrón",
+     "definition": "Pregunta de Platón: ¿algo es bueno porque lo quieren los dioses, o lo quieren porque es bueno?",
+     "explanation": "Si es lo primero, el bien parece un capricho; si es lo segundo, no depende de ellos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Vale también para la ley: ¿es justo porque lo dice la ley, o la ley lo dice porque es justo?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Dilema de Eutifrón».",
+       "a": "Pregunta de Platón: ¿algo es bueno porque lo quieren los dioses, o lo quieren porque es bueno?"
+      },
+      {
+       "q": "¿Qué problema tiene decir que es bueno porque los dioses lo quieren?",
+       "a": "Que el bien se vuelve arbitrario: podrían querer cualquier cosa."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Dilema de Eutifrón",
+       "url": "https://es.wikipedia.org/wiki/Dilema_de_Eutifrón",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-04",
+   "order": 4,
+   "title": "Aristóteles",
+   "era": "Antigüedad",
+   "description": "Observar, clasificar y buscar el equilibrio.",
+   "affinity": [
+    "ancient"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "04 · Aristóteles"
+   ],
+   "cards": [
+    {
+     "uid": "ph-aristoteles",
+     "type": "idea",
+     "title": "Aristóteles",
+     "definition": "Filósofo griego, discípulo de Platón y maestro de Alejandro Magno.",
+     "explanation": "Escribió de lógica, biología, ética y política. Fundó el Liceo en Atenas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Clasificó cientos de animales a partir de la observación."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Aristóteles?",
+       "a": "Filósofo griego, discípulo de Platón y maestro de Alejandro Magno."
+      },
+      {
+       "q": "¿Qué escuela fundó?",
+       "a": "El Liceo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Aristóteles",
+       "url": "https://es.wikipedia.org/wiki/Aristóteles",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-silogismo",
+     "type": "idea",
+     "title": "Silogismo",
+     "definition": "Razonamiento con dos premisas y una conclusión que se sigue de ellas.",
+     "explanation": "Aristóteles fue el primero en estudiarlo de forma sistemática. La forma puede ser válida aunque una premisa sea falsa.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Todos los mamíferos respiran; la ballena es un mamífero; la ballena respira."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Silogismo».",
+       "a": "Razonamiento con dos premisas y una conclusión que se sigue de ellas."
+      },
+      {
+       "q": "¿Cuántas premisas tiene un silogismo clásico?",
+       "a": "Dos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Silogismo",
+       "url": "https://es.wikipedia.org/wiki/Silogismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-cuatro-causas",
+     "type": "idea",
+     "title": "Cuatro causas",
+     "definition": "Cuatro formas de explicar algo: materia, forma, agente y fin.",
+     "explanation": "Para Aristóteles, entender algo es responder a las cuatro.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una mesa: madera, diseño, carpintero y servir para comer."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Cuatro causas».",
+       "a": "Cuatro formas de explicar algo: materia, forma, agente y fin."
+      },
+      {
+       "q": "En una mesa, ¿cuál es la causa final?",
+       "a": "Para qué sirve, como comer o escribir."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Las cuatro causas de Aristóteles",
+       "url": "https://es.wikipedia.org/wiki/Las_cuatro_causas_de_Aristóteles",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-potencia-y-acto",
+     "type": "idea",
+     "title": "Potencia y acto",
+     "definition": "Lo que algo puede llegar a ser y lo que ya es.",
+     "explanation": "Con esta distinción explica el cambio: pasar de la potencia al acto.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una semilla es un árbol en potencia."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Potencia y acto».",
+       "a": "Lo que algo puede llegar a ser y lo que ya es."
+      },
+      {
+       "q": "¿Cómo explica Aristóteles el cambio?",
+       "a": "Como el paso de la potencia al acto."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Acto y potencia",
+       "url": "https://es.wikipedia.org/wiki/Acto_y_potencia",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-eudaimonia",
+     "type": "idea",
+     "title": "Eudaimonía",
+     "definition": "La vida plena o felicidad, entendida como florecer y no como un rato agradable.",
+     "explanation": "Para Aristóteles se alcanza viviendo de acuerdo con la virtud, durante toda una vida.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Se parece más a una vida bien vivida que a un buen día."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Eudaimonía».",
+       "a": "La vida plena o felicidad, entendida como florecer y no como un rato agradable."
+      },
+      {
+       "q": "¿Es un estado de ánimo?",
+       "a": "No, es una forma de vivir bien a lo largo del tiempo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Eudaimonia",
+       "url": "https://es.wikipedia.org/wiki/Eudaimonia",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-justo-medio",
+     "type": "idea",
+     "title": "Justo medio",
+     "definition": "La virtud como punto intermedio entre un exceso y un defecto.",
+     "explanation": "No es la mitad exacta: depende de la persona y de la situación.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La valentía está entre la cobardía y la temeridad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Justo medio».",
+       "a": "La virtud como punto intermedio entre un exceso y un defecto."
+      },
+      {
+       "q": "¿Entre qué extremos está la valentía?",
+       "a": "Entre la cobardía y la temeridad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Aurea mediocritas",
+       "url": "https://es.wikipedia.org/wiki/Aurea_mediocritas",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-etica-a-nicomaco",
+     "type": "idea",
+     "title": "Ética a Nicómaco",
+     "definition": "Obra de Aristóteles sobre cómo vivir bien.",
+     "explanation": "Sostiene que la virtud se adquiere con la práctica: nos hacemos justos haciendo actos justos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Como tocar un instrumento: se aprende tocando."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ética a Nicómaco».",
+       "a": "Obra de Aristóteles sobre cómo vivir bien."
+      },
+      {
+       "q": "¿Cómo se adquiere la virtud según esta obra?",
+       "a": "Con la práctica y el hábito."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ética nicomáquea",
+       "url": "https://es.wikipedia.org/wiki/Ética_nicomáquea",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-animal-politico",
+     "type": "idea",
+     "title": "Animal político",
+     "definition": "Idea de Aristóteles de que el ser humano vive en comunidad por naturaleza.",
+     "explanation": "Lo que nos distingue es la palabra, que permite hablar de lo justo y lo injusto.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Incluso quien vive solo usa una lengua que aprendió de otros."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Animal político».",
+       "a": "Idea de Aristóteles de que el ser humano vive en comunidad por naturaleza."
+      },
+      {
+       "q": "¿Qué nos distingue de otros animales sociales, según él?",
+       "a": "La palabra, con la que discutimos lo justo y lo injusto."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Zoon politikón",
+       "url": "https://es.wikipedia.org/wiki/Zoon_politikón",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-05",
+   "order": 5,
+   "title": "Vivir bien, según los antiguos",
+   "era": "Antigüedad",
+   "description": "Escuelas que enseñaban a vivir con calma.",
+   "affinity": [
+    "living"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "05 · Vivir bien, según los antiguos"
+   ],
+   "cards": [
+    {
+     "uid": "ph-estoicismo",
+     "type": "idea",
+     "title": "Estoicismo",
+     "definition": "Escuela fundada por Zenón de Citio que propone vivir según la razón y la naturaleza.",
+     "explanation": "Distingue lo que depende de ti de lo que no, y pone el bien en la virtud.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Pierdes el tren: no controlas el horario, sí cómo reaccionas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Estoicismo».",
+       "a": "Escuela fundada por Zenón de Citio que propone vivir según la razón y la naturaleza."
+      },
+      {
+       "q": "¿Qué distinción práctica es central?",
+       "a": "Lo que depende de nosotros y lo que no."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Estoicismo",
+       "url": "https://es.wikipedia.org/wiki/Estoicismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-epicteto",
+     "type": "idea",
+     "title": "Epicteto",
+     "definition": "Filósofo estoico que fue esclavo en Roma.",
+     "explanation": "Enseñaba que no nos alteran las cosas, sino lo que pensamos de ellas. Su discípulo Arriano recogió sus lecciones.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una crítica duele según lo que decides creer de ella."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Epicteto?",
+       "a": "Filósofo estoico que fue esclavo en Roma."
+      },
+      {
+       "q": "¿Qué nos altera, según él?",
+       "a": "No las cosas, sino nuestros juicios sobre ellas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Epicteto",
+       "url": "https://es.wikipedia.org/wiki/Epicteto",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-marco-aurelio",
+     "type": "idea",
+     "title": "Marco Aurelio",
+     "definition": "Emperador romano y filósofo estoico, autor de las Meditaciones.",
+     "explanation": "Las escribió para sí mismo, como recordatorios para actuar bien.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Empezaba el día previendo que trataría con gente difícil."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Marco Aurelio?",
+       "a": "Emperador romano y filósofo estoico, autor de las Meditaciones."
+      },
+      {
+       "q": "¿Para quién escribió las Meditaciones?",
+       "a": "Para sí mismo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Marco Aurelio",
+       "url": "https://es.wikipedia.org/wiki/Marco_Aurelio",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-epicureismo",
+     "type": "idea",
+     "title": "Epicureísmo",
+     "definition": "Escuela de Epicuro que busca una vida placentera y tranquila.",
+     "explanation": "El placer que propone es sencillo: amistad, calma y ausencia de dolor, no excesos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Pan, agua y una buena conversación."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Epicureísmo».",
+       "a": "Escuela de Epicuro que busca una vida placentera y tranquila."
+      },
+      {
+       "q": "¿Defendía Epicuro una vida de excesos?",
+       "a": "No, placeres sencillos y tranquilidad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Epicureísmo",
+       "url": "https://es.wikipedia.org/wiki/Epicureísmo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-ataraxia",
+     "type": "idea",
+     "title": "Ataraxia",
+     "definition": "Tranquilidad del ánimo, libre de perturbación.",
+     "explanation": "La buscaban epicúreos, estoicos y escépticos por caminos distintos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Esperar un resultado sin que te robe el sueño."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ataraxia».",
+       "a": "Tranquilidad del ánimo, libre de perturbación."
+      },
+      {
+       "q": "¿Qué escuelas la buscaban?",
+       "a": "Epicúreos, estoicos y escépticos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ataraxia",
+       "url": "https://es.wikipedia.org/wiki/Ataraxia",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-cinismo",
+     "type": "idea",
+     "title": "Cinismo",
+     "definition": "Escuela griega que defendía una vida simple y libre de convenciones.",
+     "explanation": "Diógenes de Sinope es el más famoso. No tiene que ver con el sentido actual de «cínico».",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Se cuenta que Diógenes vivía en una tinaja."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Cinismo».",
+       "a": "Escuela griega que defendía una vida simple y libre de convenciones."
+      },
+      {
+       "q": "¿Quién es el cínico más famoso?",
+       "a": "Diógenes de Sinope."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Escuela cínica",
+       "url": "https://es.wikipedia.org/wiki/Escuela_cínica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-escepticismo",
+     "type": "idea",
+     "title": "Escepticismo",
+     "definition": "Corriente que duda de que podamos alcanzar un conocimiento seguro.",
+     "explanation": "Pirrón proponía suspender el juicio. Una duda moderada ayuda a no creer cualquier cosa.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Ante una noticia dudosa, esperas a tener más datos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Escepticismo».",
+       "a": "Corriente que duda de que podamos alcanzar un conocimiento seguro."
+      },
+      {
+       "q": "¿Qué proponía Pirrón ante la duda?",
+       "a": "Suspender el juicio."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Escepticismo",
+       "url": "https://es.wikipedia.org/wiki/Escepticismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-seneca",
+     "type": "idea",
+     "title": "Séneca",
+     "definition": "Filósofo estoico nacido en Córdoba, escritor y consejero de Nerón.",
+     "explanation": "Escribió sobre la ira, el tiempo y la brevedad de la vida.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Decía que no tenemos poco tiempo, sino que perdemos mucho."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Séneca?",
+       "a": "Filósofo estoico nacido en Córdoba, escritor y consejero de Nerón."
+      },
+      {
+       "q": "¿De qué emperador fue consejero?",
+       "a": "De Nerón."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Séneca",
+       "url": "https://es.wikipedia.org/wiki/Séneca",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-06",
+   "order": 6,
+   "title": "Fe y razón",
+   "era": "Edad Media",
+   "description": "La filosofía medieval de tres religiones.",
+   "affinity": [
+    "medieval"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "06 · Fe y razón"
+   ],
+   "cards": [
+    {
+     "uid": "ph-agustin-de-hipona",
+     "type": "idea",
+     "title": "Agustín de Hipona",
+     "definition": "Filósofo y teólogo cristiano que unió ideas de Platón con el cristianismo.",
+     "explanation": "En las Confesiones contó su vida interior. También pensó sobre el tiempo y el mal.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Decía saber qué es el tiempo hasta que se lo preguntaban."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Agustín de Hipona?",
+       "a": "Filósofo y teólogo cristiano que unió ideas de Platón con el cristianismo."
+      },
+      {
+       "q": "¿En qué obra contó su vida interior?",
+       "a": "En las Confesiones."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Agustín de Hipona",
+       "url": "https://es.wikipedia.org/wiki/Agustín_de_Hipona",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-avicena",
+     "type": "idea",
+     "title": "Avicena",
+     "definition": "Médico y filósofo persa que desarrolló a Aristóteles.",
+     "explanation": "Su Canon de medicina se usó durante siglos en Europa y en el mundo islámico.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Imaginó a un hombre flotando sin sentir nada que aun así sabría que existe."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Avicena?",
+       "a": "Médico y filósofo persa que desarrolló a Aristóteles."
+      },
+      {
+       "q": "¿Qué obra médica escribió?",
+       "a": "El Canon de medicina."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Avicena",
+       "url": "https://es.wikipedia.org/wiki/Avicena",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-averroes",
+     "type": "idea",
+     "title": "Averroes",
+     "definition": "Filósofo y médico de Córdoba, gran comentarista de Aristóteles.",
+     "explanation": "Defendió que la filosofía y la religión no se contradicen.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En la Edad Media europea lo llamaban «el Comentador»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Averroes?",
+       "a": "Filósofo y médico de Córdoba, gran comentarista de Aristóteles."
+      },
+      {
+       "q": "¿A quién comentó?",
+       "a": "A Aristóteles."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Averroes",
+       "url": "https://es.wikipedia.org/wiki/Averroes",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-maimonides",
+     "type": "idea",
+     "title": "Maimónides",
+     "definition": "Filósofo, médico y rabino nacido en Córdoba.",
+     "explanation": "En la Guía de perplejos intentó conciliar la razón con la tradición judía.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Se dirigía a quienes dudaban entre la filosofía y la fe."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Maimónides».",
+       "a": "Filósofo, médico y rabino nacido en Córdoba."
+      },
+      {
+       "q": "¿A quién se dirigía su Guía de perplejos?",
+       "a": "A quienes dudaban entre la razón y la fe."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Maimónides",
+       "url": "https://es.wikipedia.org/wiki/Maimónides",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-argumento-ontologico",
+     "type": "idea",
+     "title": "Argumento ontológico",
+     "definition": "Intento de probar que Dios existe a partir solo de su definición.",
+     "explanation": "Lo formuló Anselmo de Canterbury: el ser más grande pensable debe existir. Kant lo criticó.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Gaunilo respondió que así se probaría también una isla perfecta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Argumento ontológico».",
+       "a": "Intento de probar que Dios existe a partir solo de su definición."
+      },
+      {
+       "q": "¿Quién lo formuló?",
+       "a": "Anselmo de Canterbury."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Argumento ontológico",
+       "url": "https://es.wikipedia.org/wiki/Argumento_ontológico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-tomas-de-aquino",
+     "type": "idea",
+     "title": "Tomás de Aquino",
+     "definition": "Teólogo y filósofo que unió el pensamiento de Aristóteles con el cristianismo.",
+     "explanation": "Su obra principal es la Suma teológica. Propuso cinco vías para llegar a Dios por la razón.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una de sus vías parte de que todo lo que se mueve es movido por otro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Tomás de Aquino?",
+       "a": "Teólogo y filósofo que unió el pensamiento de Aristóteles con el cristianismo."
+      },
+      {
+       "q": "¿Cuál es su obra principal?",
+       "a": "La Suma teológica."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Tomás de Aquino",
+       "url": "https://es.wikipedia.org/wiki/Tomás_de_Aquino",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-problema-del-mal",
+     "type": "idea",
+     "title": "Problema del mal",
+     "definition": "Dificultad de explicar que haya mal si existe un Dios bueno y todopoderoso.",
+     "explanation": "Una respuesta clásica apela a la libertad humana, pero no explica del todo los desastres naturales.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "¿Por qué sufre un niño inocente?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Problema del mal».",
+       "a": "Dificultad de explicar que haya mal si existe un Dios bueno y todopoderoso."
+      },
+      {
+       "q": "¿Qué respuesta clásica se suele dar?",
+       "a": "Que el mal nace de la libertad humana."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Problema del mal",
+       "url": "https://es.wikipedia.org/wiki/Problema_del_mal",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-problema-de-los-universales",
+     "type": "idea",
+     "title": "Problema de los universales",
+     "definition": "Pregunta de si las ideas generales existen o son solo nombres.",
+     "explanation": "El realismo dice que existen; el nominalismo, que solo hay cosas concretas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Ves perros, pero ¿existe «el perro» en general?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Problema de los universales».",
+       "a": "Pregunta de si las ideas generales existen o son solo nombres."
+      },
+      {
+       "q": "¿Qué dice el nominalismo?",
+       "a": "Que solo existen cosas concretas y lo general es un nombre."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Problema de los universales",
+       "url": "https://es.wikipedia.org/wiki/Problema_de_los_universales",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-07",
+   "order": 7,
+   "title": "Qué podemos saber",
+   "era": "Edad Moderna",
+   "description": "Razón, experiencia y duda.",
+   "affinity": [
+    "knowledge"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "07 · Qué podemos saber"
+   ],
+   "cards": [
+    {
+     "uid": "ph-epistemologia",
+     "type": "idea",
+     "title": "Epistemología",
+     "definition": "Parte de la filosofía que estudia el conocimiento.",
+     "explanation": "Pregunta qué es saber, cómo se justifica una creencia y qué límites tiene.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "¿Sé que mañana saldrá el sol o solo lo creo con buenas razones?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Epistemología».",
+       "a": "Parte de la filosofía que estudia el conocimiento."
+      },
+      {
+       "q": "¿Qué estudia?",
+       "a": "El conocimiento, su justificación y sus límites."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Epistemología",
+       "url": "https://es.wikipedia.org/wiki/Epistemología",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-rene-descartes",
+     "type": "idea",
+     "title": "René Descartes",
+     "definition": "Filósofo y matemático francés, considerado padre de la filosofía moderna.",
+     "explanation": "Propuso dudar de todo para encontrar algo seguro. Publicó el Discurso del método en 1637.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las coordenadas cartesianas llevan su nombre."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue René Descartes?",
+       "a": "Filósofo y matemático francés, considerado padre de la filosofía moderna."
+      },
+      {
+       "q": "¿Qué método propuso para llegar a algo seguro?",
+       "a": "Dudar de todo lo que se pueda dudar."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): René Descartes",
+       "url": "https://es.wikipedia.org/wiki/René_Descartes",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-pienso-luego-existo",
+     "type": "idea",
+     "title": "Pienso, luego existo",
+     "definition": "Primera certeza de Descartes tras dudar de todo.",
+     "explanation": "Puedo dudar de lo que veo, pero no de que estoy dudando, y para dudar tengo que existir.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Aunque todo fuera un sueño, alguien lo estaría soñando."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Pienso, luego existo».",
+       "a": "Primera certeza de Descartes tras dudar de todo."
+      },
+      {
+       "q": "¿Por qué resiste a la duda?",
+       "a": "Porque dudar ya es pensar, y quien piensa existe."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Cogito ergo sum",
+       "url": "https://es.wikipedia.org/wiki/Cogito_ergo_sum",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-racionalismo",
+     "type": "idea",
+     "title": "Racionalismo",
+     "definition": "Corriente que ve en la razón la fuente principal del conocimiento.",
+     "explanation": "Descartes, Spinoza y Leibniz son sus grandes nombres. Su modelo eran las matemáticas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Sabemos cuánto suman los ángulos de un triángulo sin medir todos los triángulos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Racionalismo».",
+       "a": "Corriente que ve en la razón la fuente principal del conocimiento."
+      },
+      {
+       "q": "Di dos racionalistas.",
+       "a": "Por ejemplo, Descartes y Spinoza."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Racionalismo",
+       "url": "https://es.wikipedia.org/wiki/Racionalismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-empirismo",
+     "type": "idea",
+     "title": "Empirismo",
+     "definition": "Corriente que ve en la experiencia el origen del conocimiento.",
+     "explanation": "Locke, Berkeley y Hume la desarrollaron. Se opone a que nazcamos con ideas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "No puedes imaginar el sabor de una fruta que nunca has probado."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Empirismo».",
+       "a": "Corriente que ve en la experiencia el origen del conocimiento."
+      },
+      {
+       "q": "¿De dónde viene el conocimiento según el empirismo?",
+       "a": "De la experiencia."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Empirismo",
+       "url": "https://es.wikipedia.org/wiki/Empirismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-john-locke",
+     "type": "idea",
+     "title": "John Locke",
+     "definition": "Filósofo inglés, figura del empirismo y del liberalismo.",
+     "explanation": "Comparó la mente al nacer con una hoja en blanco. En política defendió derechos naturales.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Vida, libertad y propiedad eran para él derechos anteriores al Estado."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue John Locke?",
+       "a": "Filósofo inglés, figura del empirismo y del liberalismo."
+      },
+      {
+       "q": "¿Con qué comparó la mente al nacer?",
+       "a": "Con una hoja en blanco."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): John Locke",
+       "url": "https://es.wikipedia.org/wiki/John_Locke",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-david-hume",
+     "type": "idea",
+     "title": "David Hume",
+     "definition": "Filósofo escocés, empirista y escéptico.",
+     "explanation": "Sostuvo que no vemos la causa, solo que una cosa sigue a otra. Creer en causas es costumbre.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una bola golpea a otra: ves dos movimientos, no la «causa»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue David Hume?",
+       "a": "Filósofo escocés, empirista y escéptico."
+      },
+      {
+       "q": "¿De dónde sale nuestra idea de causa, según él?",
+       "a": "De la costumbre de ver unas cosas seguidas de otras."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): David Hume",
+       "url": "https://es.wikipedia.org/wiki/David_Hume",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-problema-de-la-induccion",
+     "type": "idea",
+     "title": "Problema de la inducción",
+     "definition": "Dificultad de justificar que el futuro se parecerá al pasado.",
+     "explanation": "Decir que siempre ha funcionado ya da por hecho lo que se quiere probar. Lo planteó Hume.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El pavo al que alimentan cada día no espera lo que pasa en Navidad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Problema de la inducción».",
+       "a": "Dificultad de justificar que el futuro se parecerá al pasado."
+      },
+      {
+       "q": "¿Por qué no vale decir «siempre ha funcionado»?",
+       "a": "Porque usa la inducción para justificar la inducción."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Problema de la inducción",
+       "url": "https://es.wikipedia.org/wiki/Problema_de_la_inducción",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-08",
+   "order": 8,
+   "title": "Kant y después",
+   "era": "Edad Moderna",
+   "description": "La razón se examina a sí misma.",
+   "affinity": [
+    "knowledge"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "08 · Kant y después"
+   ],
+   "cards": [
+    {
+     "uid": "ph-immanuel-kant",
+     "type": "idea",
+     "title": "Immanuel Kant",
+     "definition": "Filósofo de Königsberg que buscó los límites y las condiciones de la razón.",
+     "explanation": "Unió ideas del racionalismo y del empirismo. Es una figura central de la Ilustración.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Decía que Hume lo despertó de su «sueño dogmático»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Immanuel Kant?",
+       "a": "Filósofo de Königsberg que buscó los límites y las condiciones de la razón."
+      },
+      {
+       "q": "¿Qué dos corrientes intentó unir?",
+       "a": "El racionalismo y el empirismo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Immanuel Kant",
+       "url": "https://es.wikipedia.org/wiki/Immanuel_Kant",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-critica-de-la-razon-pura",
+     "type": "idea",
+     "title": "Crítica de la razón pura",
+     "definition": "Obra de Kant, de 1781, sobre qué podemos conocer.",
+     "explanation": "Sostiene que la mente ordena la experiencia con formas propias, como el espacio y el tiempo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Como unas gafas que no te puedes quitar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Crítica de la razón pura».",
+       "a": "Obra de Kant, de 1781, sobre qué podemos conocer."
+      },
+      {
+       "q": "¿Qué aporta la mente, según Kant?",
+       "a": "Formas como el espacio y el tiempo, que ordenan la experiencia."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Crítica de la razón pura",
+       "url": "https://es.wikipedia.org/wiki/Crítica_de_la_razón_pura",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-imperativo-categorico",
+     "type": "idea",
+     "title": "Imperativo categórico",
+     "definition": "Regla moral de Kant: actúa solo según normas que querrías que siguiera todo el mundo.",
+     "explanation": "También pide tratar a las personas como fines y nunca solo como medios.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Si todos mintieran al prometer, prometer no serviría de nada."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Imperativo categórico».",
+       "a": "Regla moral de Kant: actúa solo según normas que querrías que siguiera todo el mundo."
+      },
+      {
+       "q": "¿Cómo se comprueba una norma según Kant?",
+       "a": "Viendo si querrías que todos la siguieran."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Imperativo categórico",
+       "url": "https://es.wikipedia.org/wiki/Imperativo_categórico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-fenomeno-y-noumeno",
+     "type": "idea",
+     "title": "Fenómeno y noúmeno",
+     "definition": "El fenómeno es la cosa como la percibimos; el noúmeno, la cosa en sí misma.",
+     "explanation": "Para Kant solo conocemos fenómenos. La cosa en sí queda fuera de nuestro alcance.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Vemos los colores que permite nuestro ojo, no todo lo que hay."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Fenómeno y noúmeno».",
+       "a": "El fenómeno es la cosa como la percibimos; el noúmeno, la cosa en sí misma."
+      },
+      {
+       "q": "¿Cuál de los dos podemos conocer, según Kant?",
+       "a": "El fenómeno."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Fenómeno",
+       "url": "https://es.wikipedia.org/wiki/Fenómeno",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-hegel",
+     "type": "idea",
+     "title": "Hegel",
+     "definition": "Filósofo alemán que entendió la historia como un proceso racional.",
+     "explanation": "Las ideas avanzan por tensiones que se superan, lo que llamó dialéctica. Influyó mucho en Marx.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una norma genera protestas y acaba en otra norma que recoge parte de ellas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Hegel?",
+       "a": "Filósofo alemán que entendió la historia como un proceso racional."
+      },
+      {
+       "q": "¿Cómo llamó a ese avance por tensiones?",
+       "a": "Dialéctica."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Georg Wilhelm Friedrich Hegel",
+       "url": "https://es.wikipedia.org/wiki/Georg_Wilhelm_Friedrich_Hegel",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-arthur-schopenhauer",
+     "type": "idea",
+     "title": "Arthur Schopenhauer",
+     "definition": "Filósofo alemán que vio en la voluntad ciega el fondo de la realidad.",
+     "explanation": "Desear siempre trae sufrimiento. Encontraba alivio en el arte y en la compasión.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Consigues lo que querías y al poco quieres otra cosa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Arthur Schopenhauer?",
+       "a": "Filósofo alemán que vio en la voluntad ciega el fondo de la realidad."
+      },
+      {
+       "q": "¿Dónde veía un alivio?",
+       "a": "En el arte y la compasión."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Arthur Schopenhauer",
+       "url": "https://es.wikipedia.org/wiki/Arthur_Schopenhauer",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-ilustracion",
+     "type": "idea",
+     "title": "Ilustración",
+     "definition": "Movimiento europeo del siglo XVIII que confió en la razón, la ciencia y la educación.",
+     "explanation": "Criticó la superstición y el poder absoluto. La Enciclopedia fue su gran obra colectiva.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Atrévete a saber», la resumió Kant."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ilustración».",
+       "a": "Movimiento europeo del siglo XVIII que confió en la razón, la ciencia y la educación."
+      },
+      {
+       "q": "¿Cómo la resumió Kant?",
+       "a": "Con la frase «atrévete a saber»."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ilustración",
+       "url": "https://es.wikipedia.org/wiki/Ilustración",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-voltaire",
+     "type": "idea",
+     "title": "Voltaire",
+     "definition": "Escritor y filósofo francés de la Ilustración.",
+     "explanation": "Defendió la tolerancia y atacó el fanatismo. Se burló del optimismo ingenuo en Cándido.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Escribió su Tratado sobre la tolerancia por un hombre ejecutado injustamente."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Voltaire?",
+       "a": "Escritor y filósofo francés de la Ilustración."
+      },
+      {
+       "q": "¿Qué obra suya se burla del optimismo?",
+       "a": "Cándido."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Voltaire",
+       "url": "https://es.wikipedia.org/wiki/Voltaire",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-09",
+   "order": 9,
+   "title": "Qué está bien",
+   "era": "Preguntas de hoy",
+   "description": "Formas de decidir qué debemos hacer.",
+   "affinity": [
+    "ethics"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "09 · Qué está bien"
+   ],
+   "cards": [
+    {
+     "uid": "ph-etica",
+     "type": "idea",
+     "title": "Ética",
+     "definition": "Parte de la filosofía que estudia la moral: qué está bien y por qué.",
+     "explanation": "La moral son las normas que seguimos; la ética las examina.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Mentir está mal» es una norma moral; preguntar si siempre lo está es ética."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ética».",
+       "a": "Parte de la filosofía que estudia la moral: qué está bien y por qué."
+      },
+      {
+       "q": "¿En qué se diferencia de la moral?",
+       "a": "La moral son las normas; la ética reflexiona sobre ellas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ética",
+       "url": "https://es.wikipedia.org/wiki/Ética",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-utilitarismo",
+     "type": "idea",
+     "title": "Utilitarismo",
+     "definition": "Una acción es buena si produce el mayor bienestar para el mayor número.",
+     "explanation": "Lo desarrollaron Jeremy Bentham y John Stuart Mill. Mira las consecuencias, no la intención.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Vacunar primero a quienes más riesgo tienen salva más vidas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Utilitarismo».",
+       "a": "Una acción es buena si produce el mayor bienestar para el mayor número."
+      },
+      {
+       "q": "¿Qué mira para juzgar una acción?",
+       "a": "Sus consecuencias."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Utilitarismo",
+       "url": "https://es.wikipedia.org/wiki/Utilitarismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-deontologia",
+     "type": "idea",
+     "title": "Deontología",
+     "definition": "Ética centrada en los deberes: hay cosas que no se deben hacer aunque salgan bien.",
+     "explanation": "Kant es su gran referente. Protege a la persona frente al cálculo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "No condenar a un inocente aunque calmara a la ciudad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Deontología».",
+       "a": "Ética centrada en los deberes: hay cosas que no se deben hacer aunque salgan bien."
+      },
+      {
+       "q": "¿Qué la distingue del utilitarismo?",
+       "a": "Que se fija en el deber y no en las consecuencias."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Deontología (ética)",
+       "url": "https://es.wikipedia.org/wiki/Deontología_(ética)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-etica-de-la-virtud",
+     "type": "idea",
+     "title": "Ética de la virtud",
+     "definition": "Ética que pregunta qué tipo de persona ser, más que qué regla seguir.",
+     "explanation": "Viene de Aristóteles. Lo importante es el carácter que se forma con la práctica.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En vez de «¿qué norma se aplica?», «¿qué haría alguien honesto?»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ética de la virtud».",
+       "a": "Ética que pregunta qué tipo de persona ser, más que qué regla seguir."
+      },
+      {
+       "q": "¿Qué pregunta plantea?",
+       "a": "Qué tipo de persona quiero ser."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ética de las virtudes",
+       "url": "https://es.wikipedia.org/wiki/Ética_de_las_virtudes",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-dilema-del-tranvia",
+     "type": "idea",
+     "title": "Dilema del tranvía",
+     "definition": "Caso imaginario: ¿desviar un tranvía para que mate a una persona en vez de a cinco?",
+     "explanation": "Lo planteó Philippa Foot. Muestra el choque entre contar consecuencias y respetar deberes.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Casi todos desviarían el tranvía, pero pocos empujarían a alguien a la vía."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Dilema del tranvía».",
+       "a": "Caso imaginario: ¿desviar un tranvía para que mate a una persona en vez de a cinco?"
+      },
+      {
+       "q": "¿Quién lo planteó?",
+       "a": "Philippa Foot."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Dilema del tranvía",
+       "url": "https://es.wikipedia.org/wiki/Dilema_del_tranvía",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-ser-y-deber-ser",
+     "type": "idea",
+     "title": "Ser y deber ser",
+     "definition": "De cómo son las cosas no se sigue sin más cómo deberían ser.",
+     "explanation": "Lo señaló Hume. Hace falta añadir un valor para llegar a una norma.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Siempre se ha hecho así» no prueba que esté bien."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ser y deber ser».",
+       "a": "De cómo son las cosas no se sigue sin más cómo deberían ser."
+      },
+      {
+       "q": "¿Qué falta para pasar de un hecho a una norma?",
+       "a": "Un valor o principio moral."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Problema del ser y el deber ser",
+       "url": "https://es.wikipedia.org/wiki/Problema_del_ser_y_el_deber_ser",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-relativismo-moral",
+     "type": "idea",
+     "title": "Relativismo moral",
+     "definition": "Idea de que lo correcto depende de cada cultura o persona.",
+     "explanation": "Ayuda a no juzgar deprisa, pero hace difícil criticar injusticias de otras épocas o lugares.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Si todo depende de la cultura, ¿se puede condenar la esclavitud de Roma?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Relativismo moral».",
+       "a": "Idea de que lo correcto depende de cada cultura o persona."
+      },
+      {
+       "q": "¿Qué dificultad tiene?",
+       "a": "Que deja sin base para criticar prácticas de otras culturas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Relativismo moral",
+       "url": "https://es.wikipedia.org/wiki/Relativismo_moral",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-jeremy-bentham",
+     "type": "idea",
+     "title": "Jeremy Bentham",
+     "definition": "Filósofo inglés que fundó el utilitarismo moderno.",
+     "explanation": "Propuso medir placer y dolor para decidir. También diseñó el panóptico, una cárcel de vigilancia total.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Preguntaba de los animales no si razonan, sino si sufren."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Jeremy Bentham?",
+       "a": "Filósofo inglés que fundó el utilitarismo moderno."
+      },
+      {
+       "q": "¿Qué edificio diseñó?",
+       "a": "El panóptico."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Jeremy Bentham",
+       "url": "https://es.wikipedia.org/wiki/Jeremy_Bentham",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-10",
+   "order": 10,
+   "title": "Sociedad y poder",
+   "era": "Preguntas de hoy",
+   "description": "Por qué obedecemos y qué es justo.",
+   "affinity": [
+    "politics"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "10 · Sociedad y poder"
+   ],
+   "cards": [
+    {
+     "uid": "ph-contrato-social",
+     "type": "idea",
+     "title": "Contrato social",
+     "definition": "Idea de que el poder se justifica por un acuerdo entre las personas.",
+     "explanation": "Hobbes, Locke y Rousseau lo imaginaron de formas distintas. No tiene por qué haber ocurrido de verdad.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Aceptas normas de tráfico porque a todos os va mejor con ellas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Contrato social».",
+       "a": "Idea de que el poder se justifica por un acuerdo entre las personas."
+      },
+      {
+       "q": "Di dos filósofos del contrato social.",
+       "a": "Por ejemplo, Hobbes y Rousseau."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Contrato social",
+       "url": "https://es.wikipedia.org/wiki/Contrato_social",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-leviatan",
+     "type": "idea",
+     "title": "Leviatán",
+     "definition": "Obra de Thomas Hobbes, de 1651, que defiende un poder fuerte para evitar la guerra de todos contra todos.",
+     "explanation": "Sin Estado, dice, la vida sería breve y brutal. Por seguridad se cede el poder.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un apagón largo en el que nadie hace cumplir la ley."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Leviatán».",
+       "a": "Obra de Thomas Hobbes, de 1651, que defiende un poder fuerte para evitar la guerra de todos contra todos."
+      },
+      {
+       "q": "¿Para qué se cede el poder, según Hobbes?",
+       "a": "Para vivir con seguridad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Leviatán (Thomas Hobbes)",
+       "url": "https://es.wikipedia.org/wiki/Leviatán_(Thomas_Hobbes)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-rousseau",
+     "type": "idea",
+     "title": "Rousseau",
+     "definition": "Filósofo ginebrino que defendió que el poder legítimo nace de la voluntad general.",
+     "explanation": "Pensaba que la sociedad corrompe una bondad natural. Escribió El contrato social y Emilio.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«El hombre ha nacido libre y por todas partes está encadenado»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Rousseau?",
+       "a": "Filósofo ginebrino que defendió que el poder legítimo nace de la voluntad general."
+      },
+      {
+       "q": "¿De dónde nace el poder legítimo, según él?",
+       "a": "De la voluntad general."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Jean-Jacques Rousseau",
+       "url": "https://es.wikipedia.org/wiki/Jean-Jacques_Rousseau",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-liberalismo",
+     "type": "idea",
+     "title": "Liberalismo",
+     "definition": "Corriente que pone en el centro la libertad de la persona y limita el poder.",
+     "explanation": "Defiende derechos individuales, igualdad ante la ley y separación de poderes. Tiene ramas muy distintas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Que el gobierno no pueda cerrar un periódico por criticarlo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Liberalismo».",
+       "a": "Corriente que pone en el centro la libertad de la persona y limita el poder."
+      },
+      {
+       "q": "¿Qué busca limitar?",
+       "a": "El poder del Estado sobre las personas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Liberalismo",
+       "url": "https://es.wikipedia.org/wiki/Liberalismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-sobre-la-libertad",
+     "type": "idea",
+     "title": "Sobre la libertad",
+     "definition": "Ensayo de John Stuart Mill, de 1859, sobre los límites del poder sobre cada persona.",
+     "explanation": "Su principio: solo se puede limitar la libertad para evitar un daño a otros.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Se puede prohibir conducir bebido, no comer mal."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Sobre la libertad».",
+       "a": "Ensayo de John Stuart Mill, de 1859, sobre los límites del poder sobre cada persona."
+      },
+      {
+       "q": "¿Cuándo se puede limitar la libertad, según Mill?",
+       "a": "Cuando hay que evitar un daño a otros."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Sobre la libertad",
+       "url": "https://es.wikipedia.org/wiki/Sobre_la_libertad",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-john-rawls",
+     "type": "idea",
+     "title": "John Rawls",
+     "definition": "Filósofo estadounidense, autor de Teoría de la justicia (1971).",
+     "explanation": "Acepta desigualdades solo si benefician a quienes están peor.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un médico puede cobrar más si eso mejora la atención a todos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue John Rawls?",
+       "a": "Filósofo estadounidense, autor de Teoría de la justicia (1971)."
+      },
+      {
+       "q": "¿Cuándo acepta Rawls una desigualdad?",
+       "a": "Cuando beneficia a los menos favorecidos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): John Rawls",
+       "url": "https://es.wikipedia.org/wiki/John_Rawls",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-velo-de-ignorancia",
+     "type": "idea",
+     "title": "Velo de ignorancia",
+     "definition": "Experimento de Rawls: elige las normas sin saber qué lugar te tocará en la sociedad.",
+     "explanation": "Así las eliges justas, por si te toca la peor parte.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Quien corta la tarta sin saber qué trozo le tocará la corta en partes iguales."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Velo de ignorancia».",
+       "a": "Experimento de Rawls: elige las normas sin saber qué lugar te tocará en la sociedad."
+      },
+      {
+       "q": "¿Qué ignoras tras el velo?",
+       "a": "Qué lugar ocuparás en la sociedad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Posición original",
+       "url": "https://es.wikipedia.org/wiki/Posición_original",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-hannah-arendt",
+     "type": "idea",
+     "title": "Hannah Arendt",
+     "definition": "Pensadora política alemana, de origen judío, que huyó del nazismo.",
+     "explanation": "Estudió el totalitarismo. Habló de la «banalidad del mal» tras seguir el juicio a Eichmann.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un funcionario cumple órdenes atroces sin pensar en ellas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Hannah Arendt?",
+       "a": "Pensadora política alemana, de origen judío, que huyó del nazismo."
+      },
+      {
+       "q": "¿A qué llamó «banalidad del mal»?",
+       "a": "Al mal que hace gente corriente que no piensa en lo que hace."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Hannah Arendt",
+       "url": "https://es.wikipedia.org/wiki/Hannah_Arendt",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-11",
+   "order": 11,
+   "title": "Existencia y sentido",
+   "era": "Preguntas de hoy",
+   "description": "Libertad, angustia y sentido.",
+   "affinity": [
+    "living"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "11 · Existencia y sentido"
+   ],
+   "cards": [
+    {
+     "uid": "ph-friedrich-nietzsche",
+     "type": "idea",
+     "title": "Friedrich Nietzsche",
+     "definition": "Filósofo alemán que criticó la moral cristiana y los valores de su época.",
+     "explanation": "Con «Dios ha muerto» señala que esos valores ya no sostienen a la sociedad. Pedía crear otros nuevos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Así habló Zaratustra es una de sus obras más conocidas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Friedrich Nietzsche?",
+       "a": "Filósofo alemán que criticó la moral cristiana y los valores de su época."
+      },
+      {
+       "q": "¿Qué quería decir con «Dios ha muerto»?",
+       "a": "Que los valores tradicionales habían perdido su base."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Friedrich Nietzsche",
+       "url": "https://es.wikipedia.org/wiki/Friedrich_Nietzsche",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-nihilismo",
+     "type": "idea",
+     "title": "Nihilismo",
+     "definition": "Postura que niega que la vida o los valores tengan sentido.",
+     "explanation": "Nietzsche lo vio como un peligro de su época que había que superar, no como una meta.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«¿Para qué, si todo da igual?»"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Nihilismo».",
+       "a": "Postura que niega que la vida o los valores tengan sentido."
+      },
+      {
+       "q": "¿Nietzsche lo proponía como meta?",
+       "a": "No, como algo que había que superar."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Nihilismo",
+       "url": "https://es.wikipedia.org/wiki/Nihilismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-sren-kierkegaard",
+     "type": "idea",
+     "title": "Søren Kierkegaard",
+     "definition": "Filósofo danés, considerado precursor del existencialismo.",
+     "explanation": "Le interesaba la persona concreta que elige, con su angustia. Veía la fe como un salto.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Ante una decisión enorme, ninguna lista de pros y contras elige por ti."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Søren Kierkegaard?",
+       "a": "Filósofo danés, considerado precursor del existencialismo."
+      },
+      {
+       "q": "¿De qué corriente es precursor?",
+       "a": "Del existencialismo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Søren Kierkegaard",
+       "url": "https://es.wikipedia.org/wiki/Søren_Kierkegaard",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-existencialismo",
+     "type": "idea",
+     "title": "Existencialismo",
+     "definition": "Corriente que parte de la existencia concreta, la libertad y la responsabilidad.",
+     "explanation": "Sartre lo resumió así: la existencia precede a la esencia. Primero existes y luego te haces.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Nadie nace cobarde: se hace con sus actos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Existencialismo».",
+       "a": "Corriente que parte de la existencia concreta, la libertad y la responsabilidad."
+      },
+      {
+       "q": "¿Qué quiere decir «la existencia precede a la esencia»?",
+       "a": "Que no hay una naturaleza fijada: nos hacemos al elegir."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Existencialismo",
+       "url": "https://es.wikipedia.org/wiki/Existencialismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-jean-paul-sartre",
+     "type": "idea",
+     "title": "Jean-Paul Sartre",
+     "definition": "Filósofo y escritor francés, figura del existencialismo.",
+     "explanation": "Decía que estamos condenados a ser libres. Rechazó el Nobel de Literatura en 1964.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "No elegir también es una elección."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Jean-Paul Sartre?",
+       "a": "Filósofo y escritor francés, figura del existencialismo."
+      },
+      {
+       "q": "¿Qué premio rechazó?",
+       "a": "El Nobel de Literatura."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Jean-Paul Sartre",
+       "url": "https://es.wikipedia.org/wiki/Jean-Paul_Sartre",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-simone-de-beauvoir",
+     "type": "idea",
+     "title": "Simone de Beauvoir",
+     "definition": "Filósofa y escritora francesa, autora de El segundo sexo (1949).",
+     "explanation": "«No se nace mujer: se llega a serlo»: gran parte de lo que se espera de una mujer es social.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los juguetes que se regalan según el sexo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Simone de Beauvoir?",
+       "a": "Filósofa y escritora francesa, autora de El segundo sexo (1949)."
+      },
+      {
+       "q": "¿Qué obra publicó en 1949?",
+       "a": "El segundo sexo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Simone de Beauvoir",
+       "url": "https://es.wikipedia.org/wiki/Simone_de_Beauvoir",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-el-mito-de-sisifo",
+     "type": "idea",
+     "title": "El mito de Sísifo",
+     "definition": "Ensayo de Albert Camus, de 1942, sobre vivir en un mundo sin sentido dado.",
+     "explanation": "Sísifo sube una piedra que siempre cae. Camus propone reconocer el absurdo y vivir con plenitud.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Hay que imaginarse a Sísifo dichoso»."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «El mito de Sísifo».",
+       "a": "Ensayo de Albert Camus, de 1942, sobre vivir en un mundo sin sentido dado."
+      },
+      {
+       "q": "¿Quién lo escribió?",
+       "a": "Albert Camus."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): El mito de Sísifo",
+       "url": "https://es.wikipedia.org/wiki/El_mito_de_Sísifo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-jose-ortega-y-gasset",
+     "type": "idea",
+     "title": "José Ortega y Gasset",
+     "definition": "Filósofo español, autor de La rebelión de las masas.",
+     "explanation": "«Yo soy yo y mi circunstancia»: no se entiende a nadie sin su mundo y su momento.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Para entender a tu abuela hay que conocer la época en que creció."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue José Ortega y Gasset?",
+       "a": "Filósofo español, autor de La rebelión de las masas."
+      },
+      {
+       "q": "¿Qué quiere decir con «circunstancia»?",
+       "a": "El mundo y la situación en que vive cada persona."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): José Ortega y Gasset",
+       "url": "https://es.wikipedia.org/wiki/José_Ortega_y_Gasset",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ph-12",
+   "order": 12,
+   "title": "Mente, lenguaje y ciencia",
+   "era": "Preguntas de hoy",
+   "description": "Preguntas que siguen abiertas.",
+   "affinity": [
+    "mind"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Filosofía",
+    "12 · Mente, lenguaje y ciencia"
+   ],
+   "cards": [
+    {
+     "uid": "ph-problema-mente-cuerpo",
+     "type": "idea",
+     "title": "Problema mente-cuerpo",
+     "definition": "Pregunta de cómo se relacionan la mente y el cuerpo.",
+     "explanation": "El dualismo los separa; el materialismo dice que la mente es algo del cerebro.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un dolor se puede ver en una máquina, pero ¿eso es sentirlo?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Problema mente-cuerpo».",
+       "a": "Pregunta de cómo se relacionan la mente y el cuerpo."
+      },
+      {
+       "q": "¿Qué dice el materialismo?",
+       "a": "Que la mente depende del cerebro o es una actividad suya."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Problema mente-cuerpo",
+       "url": "https://es.wikipedia.org/wiki/Problema_mente-cuerpo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-dualismo",
+     "type": "idea",
+     "title": "Dualismo",
+     "definition": "Idea de que mente y cuerpo son cosas de distinto tipo.",
+     "explanation": "Descartes es su defensor más famoso. Le cuesta explicar cómo se influyen.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Decides levantar el brazo y el brazo se levanta: ¿cómo pasa de una cosa a la otra?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Dualismo».",
+       "a": "Idea de que mente y cuerpo son cosas de distinto tipo."
+      },
+      {
+       "q": "¿Qué dificultad tiene?",
+       "a": "Explicar cómo se influyen la mente y el cuerpo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Dualismo",
+       "url": "https://es.wikipedia.org/wiki/Dualismo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-habitacion-china",
+     "type": "idea",
+     "title": "Habitación china",
+     "definition": "Experimento mental de John Searle contra la idea de que un programa entiende.",
+     "explanation": "Alguien sigue reglas para responder en chino sin saber chino: desde fuera parece que entiende.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un programa puede contestar bien sin que quede claro si comprende algo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Habitación china».",
+       "a": "Experimento mental de John Searle contra la idea de que un programa entiende."
+      },
+      {
+       "q": "¿Qué quiere mostrar?",
+       "a": "Que manejar símbolos no es lo mismo que entenderlos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Habitación china",
+       "url": "https://es.wikipedia.org/wiki/Habitación_china",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-prueba-de-turing",
+     "type": "idea",
+     "title": "Prueba de Turing",
+     "definition": "Prueba de Alan Turing: ¿puede una máquina pasar por persona en una conversación?",
+     "explanation": "La propuso en 1950. Mide la conducta, no si la máquina entiende o siente.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Hablas por escrito con dos y tienes que adivinar cuál es la máquina."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Prueba de Turing».",
+       "a": "Prueba de Alan Turing: ¿puede una máquina pasar por persona en una conversación?"
+      },
+      {
+       "q": "¿Qué mide en realidad?",
+       "a": "Si la conducta de la máquina se distingue de la humana."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Prueba de Turing",
+       "url": "https://es.wikipedia.org/wiki/Prueba_de_Turing",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-libre-albedrio",
+     "type": "idea",
+     "title": "Libre albedrío",
+     "definition": "Capacidad de elegir por uno mismo.",
+     "explanation": "El determinismo la pone en duda. El compatibilismo sostiene que ambas cosas pueden ser ciertas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "¿Pudiste pedir otra cosa para cenar anoche?"
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Libre albedrío».",
+       "a": "Capacidad de elegir por uno mismo."
+      },
+      {
+       "q": "¿Qué sostiene el compatibilismo?",
+       "a": "Que la libertad y el determinismo son compatibles."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Libre albedrío",
+       "url": "https://es.wikipedia.org/wiki/Libre_albedrío",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-ludwig-wittgenstein",
+     "type": "idea",
+     "title": "Ludwig Wittgenstein",
+     "definition": "Filósofo austriaco que pensó los límites y los usos del lenguaje.",
+     "explanation": "En el Tractatus buscó sus límites; después defendió que el significado está en el uso.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "«Agua» puede ser una petición, un aviso o una respuesta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Ludwig Wittgenstein?",
+       "a": "Filósofo austriaco que pensó los límites y los usos del lenguaje."
+      },
+      {
+       "q": "¿Dónde está el significado, según su segunda etapa?",
+       "a": "En el uso."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ludwig Wittgenstein",
+       "url": "https://es.wikipedia.org/wiki/Ludwig_Wittgenstein",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-karl-popper",
+     "type": "idea",
+     "title": "Karl Popper",
+     "definition": "Filósofo austriaco que propuso la falsabilidad como marca de la ciencia.",
+     "explanation": "También defendió la sociedad abierta frente a los totalitarismos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una predicción que nunca puede fallar no es científica."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Karl Popper?",
+       "a": "Filósofo austriaco que propuso la falsabilidad como marca de la ciencia."
+      },
+      {
+       "q": "¿Qué defendió en política?",
+       "a": "La sociedad abierta."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Karl Popper",
+       "url": "https://es.wikipedia.org/wiki/Karl_Popper",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ph-thomas-kuhn",
+     "type": "idea",
+     "title": "Thomas Kuhn",
+     "definition": "Historiador y filósofo de la ciencia que habló de paradigmas y revoluciones científicas.",
+     "explanation": "En La estructura de las revoluciones científicas (1962) explicó que la ciencia a veces cambia de marco entero.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El paso de creer que el Sol gira a la Tierra a lo contrario."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Thomas Kuhn?",
+       "a": "Historiador y filósofo de la ciencia que habló de paradigmas y revoluciones científicas."
+      },
+      {
+       "q": "¿A qué llamó cambio de paradigma?",
+       "a": "Al cambio del marco con el que trabaja una ciencia."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Thomas Kuhn",
+       "url": "https://es.wikipedia.org/wiki/Thomas_Kuhn",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "filosofía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -4,6 +4,9 @@
 [data-domain="history"] { --z: #9a4a00; --on: #ffffff; }
 [data-domain="rhetoric"] { --z: var(--push); --on: #ffffff; }
 [data-domain="humor"] { --z: var(--legs); --on: #111111; }
+[data-domain="core-economics"] { --z: var(--core); --on: #ffffff; }
+[data-domain="core-science"] { --z: #00707a; --on: #ffffff; }
+[data-domain="core-philosophy"] { --z: #a3195b; --on: #ffffff; }
 [data-domain="own"] { --z: var(--mobility); --on: #ffffff; }
 
 .big { margin: 0; font-weight: 850; font-stretch: 118%; letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; overflow-wrap: anywhere; }
@@ -177,6 +180,7 @@ textarea.ans { padding: 14px 18px; border-width: 2px; font-size: 1.15rem; line-h
 .rows b { font-size: 1.1rem; }
 .rows span { color: var(--text-dim); }
 .rows button > :not(em) { grid-column: 1; }
+.rows .row-line > b + span { grid-column: 1; }
 .card-form > .btn-text { justify-self: start; }
 .rows em { grid-area: 1 / 2 / 3; align-self: center; font-style: normal; font-weight: 650; }
 .sizes { display: flex; flex-wrap: wrap; gap: 3px; }

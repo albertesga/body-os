@@ -503,8 +503,8 @@ mod tests {
         }
     }
 
-    /// The first thing a guide says is how to do each exercise: with a gym, all of them but
-    /// one can be watched.
+    /// The first thing a guide says is how to do each exercise: with a gym, all of them can
+    /// be watched.
     #[test]
     fn a_gym_routine_can_be_watched() {
         for level in [TrainingExperience::Beginner, TrainingExperience::Advanced] {
@@ -519,7 +519,7 @@ mod tests {
                     e.tutorial.is_none() && e.clip.is_none()
                 })
                 .collect();
-            assert_eq!(without, ["wall-tibialis-raise"]);
+            assert!(without.is_empty(), "{without:?}");
         }
     }
 

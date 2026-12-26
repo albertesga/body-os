@@ -1,0 +1,3575 @@
+{
+ "format": "learn-os.starter-pack",
+ "version": 1,
+ "packId": "core",
+ "packVersion": "2026.12.4",
+ "domainId": "core-economics",
+ "title": "Economía: entender el dinero y las decisiones",
+ "notes": "Conceptos básicos explicados con ejemplos. No da consejos de inversión.",
+ "modules": [
+  {
+   "key": "ec-01",
+   "order": 1,
+   "title": "Ideas básicas",
+   "era": "Lo básico",
+   "description": "Elegir con recursos limitados.",
+   "affinity": [
+    "everyday"
+   ],
+   "base": true,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "01 · Ideas básicas"
+   ],
+   "cards": [
+    {
+     "uid": "ec-economia",
+     "type": "idea",
+     "title": "Economía",
+     "definition": "Estudio de cómo se producen, reparten y consumen los bienes y servicios.",
+     "explanation": "No trata solo de dinero: trata de cómo personas, empresas y países deciden con recursos limitados.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Decidir si una ciudad gasta en un parque o en autobuses es una cuestión económica."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Economía».",
+       "a": "Estudio de cómo se producen, reparten y consumen los bienes y servicios."
+      },
+      {
+       "q": "¿Por qué no es lo mismo economía que dinero?",
+       "a": "Porque estudia decisiones con recursos limitados, y el dinero es solo una de las herramientas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Economía",
+       "url": "https://es.wikipedia.org/wiki/Economía",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-escasez",
+     "type": "idea",
+     "title": "Escasez",
+     "definition": "Falta de recursos suficientes para cubrir todas las necesidades y deseos.",
+     "explanation": "Como no hay de todo para todos, hay que elegir. De ahí nacen los precios, el comercio y los presupuestos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El tiempo también es escaso: una tarde solo se puede usar una vez."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Escasez».",
+       "a": "Falta de recursos suficientes para cubrir todas las necesidades y deseos."
+      },
+      {
+       "q": "¿Qué obliga a hacer la escasez?",
+       "a": "Elegir entre usos distintos de los mismos recursos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Escasez",
+       "url": "https://es.wikipedia.org/wiki/Escasez",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-coste-de-oportunidad",
+     "type": "idea",
+     "title": "Coste de oportunidad",
+     "definition": "El valor de la mejor alternativa a la que renuncias al elegir.",
+     "explanation": "Toda elección tiene un coste aunque no se pague dinero. El término lo acuñó Friedrich von Wieser.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Si dejas una tarde de trabajo pagada para ir al cine, el coste es la entrada más lo que no ganaste."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Coste de oportunidad».",
+       "a": "El valor de la mejor alternativa a la que renuncias al elegir."
+      },
+      {
+       "q": "Tienes tres planes y eliges uno. ¿Cuál es el coste de oportunidad?",
+       "a": "El valor del mejor de los otros dos, no la suma de ambos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Coste de oportunidad",
+       "url": "https://es.wikipedia.org/wiki/Coste_de_oportunidad",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-utilidad-marginal",
+     "type": "idea",
+     "title": "Utilidad marginal",
+     "definition": "La satisfacción que añade una unidad más de algo.",
+     "explanation": "Suele bajar con cada unidad: la primera vale más que la quinta. Ayuda a entender por qué cosas muy útiles pueden ser baratas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El primer vaso de agua con sed vale mucho; el quinto, casi nada."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Utilidad marginal».",
+       "a": "La satisfacción que añade una unidad más de algo."
+      },
+      {
+       "q": "¿Qué suele pasar con la utilidad marginal al consumir más?",
+       "a": "Que disminuye: cada unidad extra aporta menos que la anterior."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Utilidad marginal",
+       "url": "https://es.wikipedia.org/wiki/Utilidad_marginal",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-incentivo",
+     "type": "idea",
+     "title": "Incentivo",
+     "definition": "Algo que induce a una persona a actuar de una manera, como un premio o un castigo.",
+     "explanation": "La gente responde a ellos, a veces de formas que nadie esperaba. Por eso conviene pensar qué premia de verdad una norma.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Cobrar por las bolsas de plástico anima a llevar la propia de casa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Incentivo».",
+       "a": "Algo que induce a una persona a actuar de una manera, como un premio o un castigo."
+      },
+      {
+       "q": "¿Qué conviene preguntar antes de aprobar una norma?",
+       "a": "Qué conducta premia o castiga en la práctica."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Incentivo",
+       "url": "https://es.wikipedia.org/wiki/Incentivo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-division-del-trabajo",
+     "type": "idea",
+     "title": "División del trabajo",
+     "definition": "Reparto de una tarea en partes que hacen personas distintas.",
+     "explanation": "Permite especializarse y producir más, aunque también puede volver el trabajo repetitivo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En una cocina, una persona corta, otra cocina y otra emplata."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «División del trabajo».",
+       "a": "Reparto de una tarea en partes que hacen personas distintas."
+      },
+      {
+       "q": "Di una ventaja y un inconveniente de dividir el trabajo.",
+       "a": "Ventaja: se produce más. Inconveniente: las tareas pueden ser monótonas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): División del trabajo",
+       "url": "https://es.wikipedia.org/wiki/División_del_trabajo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-ventaja-comparativa",
+     "type": "idea",
+     "title": "Ventaja comparativa",
+     "definition": "Capacidad de producir algo con un coste relativo menor que otros.",
+     "explanation": "Explica por qué a un país le puede convenir comerciar incluso si es peor en todo: gana al dedicarse a lo que hace relativamente mejor.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una abogada que teclea más rápido que su ayudante gana delegando el tecleo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ventaja comparativa».",
+       "a": "Capacidad de producir algo con un coste relativo menor que otros."
+      },
+      {
+       "q": "¿Puede convenir comerciar a quien es peor en todo?",
+       "a": "Sí, porque lo que cuenta es el coste relativo, no ser el mejor en términos absolutos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ventaja comparativa",
+       "url": "https://es.wikipedia.org/wiki/Ventaja_comparativa",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-bien-economico",
+     "type": "idea",
+     "title": "Bien económico",
+     "definition": "Bien que existe en cantidad limitada frente a las necesidades y por eso tiene precio.",
+     "explanation": "Se opone al bien libre, que abunda tanto que nadie paga por él.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El agua embotellada es un bien económico; el aire de la calle, un bien libre."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Bien económico».",
+       "a": "Bien que existe en cantidad limitada frente a las necesidades y por eso tiene precio."
+      },
+      {
+       "q": "¿Qué diferencia a un bien económico de uno libre?",
+       "a": "El económico es escaso y tiene precio; el libre está disponible sin límite práctico."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Bien económico",
+       "url": "https://es.wikipedia.org/wiki/Bien_económico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-02",
+   "order": 2,
+   "title": "Oferta y demanda",
+   "era": "Lo básico",
+   "description": "Cómo se forman los precios.",
+   "affinity": [
+    "markets"
+   ],
+   "base": true,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "02 · Oferta y demanda"
+   ],
+   "cards": [
+    {
+     "uid": "ec-ley-de-la-oferta-y-la-demanda",
+     "type": "idea",
+     "title": "Ley de la oferta y la demanda",
+     "definition": "Modelo que explica cómo se forman los precios en un mercado.",
+     "explanation": "Si se quiere comprar más de lo que se vende, el precio tiende a subir; si sobra producto, tiende a bajar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los paraguas se encarecen a la puerta del metro cuando llueve."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ley de la oferta y la demanda».",
+       "a": "Modelo que explica cómo se forman los precios en un mercado."
+      },
+      {
+       "q": "¿Qué tiende a pasar con el precio si sobra producto?",
+       "a": "Que baja, hasta que alguien quiera comprar lo que sobra."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Oferta y demanda",
+       "url": "https://es.wikipedia.org/wiki/Oferta_y_demanda",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-demanda",
+     "type": "idea",
+     "title": "Demanda",
+     "definition": "Cantidad que los consumidores quieren y pueden comprar a cada precio en un periodo.",
+     "explanation": "Querer no basta: hay que poder pagarlo. Normalmente se compra menos cuando el precio sube.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un coche deportivo gusta a muchos, pero lo demandan pocos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Demanda».",
+       "a": "Cantidad que los consumidores quieren y pueden comprar a cada precio en un periodo."
+      },
+      {
+       "q": "¿Por qué desear algo no es lo mismo que demandarlo?",
+       "a": "Porque la demanda exige también poder pagarlo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Demanda (economía)",
+       "url": "https://es.wikipedia.org/wiki/Demanda_(economía)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-oferta",
+     "type": "idea",
+     "title": "Oferta",
+     "definition": "Cantidad que los productores están dispuestos a vender a cada precio en un periodo.",
+     "explanation": "Un precio más alto suele animar a producir más. También influyen los costes y la tecnología.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Si sube el precio del aceite, más agricultores querrán vender aceitunas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Oferta».",
+       "a": "Cantidad que los productores están dispuestos a vender a cada precio en un periodo."
+      },
+      {
+       "q": "¿Qué efecto suele tener un precio más alto sobre la oferta?",
+       "a": "Aumenta la cantidad que los productores quieren vender."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Oferta",
+       "url": "https://es.wikipedia.org/wiki/Oferta",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-elasticidad-precio",
+     "type": "idea",
+     "title": "Elasticidad precio",
+     "definition": "Medida de cuánto cambia la cantidad comprada cuando cambia el precio.",
+     "explanation": "Si apenas cambia, la demanda es inelástica, como en muchos medicamentos. Si cambia mucho, es elástica.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Si sube la insulina, quien la necesita la sigue comprando."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Elasticidad precio».",
+       "a": "Medida de cuánto cambia la cantidad comprada cuando cambia el precio."
+      },
+      {
+       "q": "¿Cómo es la demanda de un producto que se compra igual aunque suba de precio?",
+       "a": "Inelástica."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Elasticidad precio de la demanda",
+       "url": "https://es.wikipedia.org/wiki/Elasticidad_precio_de_la_demanda",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-bienes-sustitutivos",
+     "type": "idea",
+     "title": "Bienes sustitutivos",
+     "definition": "Bienes que se pueden usar uno en lugar de otro.",
+     "explanation": "Si uno se encarece, sube la demanda del otro. Tener sustitutos limita cuánto puede subir un precio.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La margarina y la mantequilla."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Bienes sustitutivos».",
+       "a": "Bienes que se pueden usar uno en lugar de otro."
+      },
+      {
+       "q": "Si sube la mantequilla, ¿qué pasa con la demanda de margarina?",
+       "a": "Tiende a subir, porque es un sustituto."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Bien sustitutivo",
+       "url": "https://es.wikipedia.org/wiki/Bien_sustitutivo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-bien-inferior",
+     "type": "idea",
+     "title": "Bien inferior",
+     "definition": "Bien del que se compra menos cuando aumenta la renta.",
+     "explanation": "No significa que sea malo: solo que la gente lo cambia por otra cosa cuando puede.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Al ganar más, alguien cambia el autobús nocturno por el taxi."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Bien inferior».",
+       "a": "Bien del que se compra menos cuando aumenta la renta."
+      },
+      {
+       "q": "¿«Inferior» quiere decir de mala calidad?",
+       "a": "No. Quiere decir que su demanda baja cuando sube la renta."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Bien inferior",
+       "url": "https://es.wikipedia.org/wiki/Bien_inferior",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-control-de-precios",
+     "type": "idea",
+     "title": "Control de precios",
+     "definition": "Límite legal al precio de un producto, máximo o mínimo.",
+     "explanation": "Un máximo por debajo del precio de mercado abarata, pero puede provocar escasez. Sus efectos dependen de cada caso y se discuten.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un tope al precio de las mascarillas durante una emergencia."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Control de precios».",
+       "a": "Límite legal al precio de un producto, máximo o mínimo."
+      },
+      {
+       "q": "¿Qué riesgo tiene un precio máximo muy bajo?",
+       "a": "Que se ofrezca menos de lo que se quiere comprar y falte producto."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Control de precios",
+       "url": "https://es.wikipedia.org/wiki/Control_de_precios",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-equilibrio-de-mercado",
+     "type": "idea",
+     "title": "Equilibrio de mercado",
+     "definition": "Situación en la que la cantidad ofrecida y la demandada coinciden.",
+     "explanation": "A ese precio nadie se queda sin comprar o sin vender por falta de la otra parte. Es un modelo: los mercados reales se mueven sin parar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un puesto vende justo todo el pan que hace a 1,20 €."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Equilibrio de mercado».",
+       "a": "Situación en la que la cantidad ofrecida y la demandada coinciden."
+      },
+      {
+       "q": "¿Qué coincide en el equilibrio de mercado?",
+       "a": "La cantidad que se ofrece y la que se demanda."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Equilibrio económico",
+       "url": "https://es.wikipedia.org/wiki/Equilibrio_económico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-03",
+   "order": 3,
+   "title": "Empresas y competencia",
+   "era": "Mercados",
+   "description": "Cuántos venden y cuánto poder tienen.",
+   "affinity": [
+    "markets"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "03 · Empresas y competencia"
+   ],
+   "cards": [
+    {
+     "uid": "ec-competencia-perfecta",
+     "type": "idea",
+     "title": "Competencia perfecta",
+     "definition": "Mercado ideal en el que ninguna empresa puede fijar el precio por su cuenta.",
+     "explanation": "Exige muchos compradores y vendedores y un producto igual. Casi no existe, pero sirve para comparar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un mercado de trigo se le acerca: nadie paga más por el trigo de un agricultor concreto."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Competencia perfecta».",
+       "a": "Mercado ideal en el que ninguna empresa puede fijar el precio por su cuenta."
+      },
+      {
+       "q": "¿Por qué se estudia si casi no existe?",
+       "a": "Porque sirve de referencia para comparar los mercados reales."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Competencia perfecta",
+       "url": "https://es.wikipedia.org/wiki/Competencia_perfecta",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-monopolio",
+     "type": "idea",
+     "title": "Monopolio",
+     "definition": "Mercado con un único vendedor de un producto sin sustitutos cercanos.",
+     "explanation": "Puede vender menos y más caro. A veces nace de una ley o de una red que no tiene sentido duplicar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La red de tuberías de agua de una ciudad."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Monopolio».",
+       "a": "Mercado con un único vendedor de un producto sin sustitutos cercanos."
+      },
+      {
+       "q": "¿Por qué puede cobrar más un monopolio?",
+       "a": "Porque el comprador no tiene otro vendedor ni un sustituto cercano."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Monopolio",
+       "url": "https://es.wikipedia.org/wiki/Monopolio",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-oligopolio",
+     "type": "idea",
+     "title": "Oligopolio",
+     "definition": "Mercado dominado por pocos vendedores grandes.",
+     "explanation": "Cada uno vigila lo que hacen los demás, porque una bajada de precio de uno afecta a todos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La telefonía móvil en muchos países."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Oligopolio».",
+       "a": "Mercado dominado por pocos vendedores grandes."
+      },
+      {
+       "q": "¿Qué distingue a un oligopolio de un mercado con muchos vendedores?",
+       "a": "Que cada empresa decide pensando en la reacción de sus pocos rivales."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Oligopolio",
+       "url": "https://es.wikipedia.org/wiki/Oligopolio",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-cartel",
+     "type": "idea",
+     "title": "Cártel",
+     "definition": "Acuerdo entre empresas del mismo sector para no competir entre ellas.",
+     "explanation": "Pactan precios, cantidades o zonas. Perjudica a los compradores y la ley lo prohíbe en muchos países.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Varias constructoras pactan quién ganará cada concurso público."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Cártel».",
+       "a": "Acuerdo entre empresas del mismo sector para no competir entre ellas."
+      },
+      {
+       "q": "¿A quién perjudica un cártel?",
+       "a": "A los compradores, que pagan más por la falta de competencia."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Cartel (economía)",
+       "url": "https://es.wikipedia.org/wiki/Cartel_(economía)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-economia-de-escala",
+     "type": "idea",
+     "title": "Economía de escala",
+     "definition": "Bajada del coste por unidad al producir más cantidad.",
+     "explanation": "Los costes fijos se reparten entre más unidades. Favorece a las empresas grandes en algunos sectores.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Imprimir 1.000 folletos cuesta mucho menos por folleto que imprimir 10."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Economía de escala».",
+       "a": "Bajada del coste por unidad al producir más cantidad."
+      },
+      {
+       "q": "¿Por qué baja el coste por unidad al producir más?",
+       "a": "Porque los costes fijos se reparten entre más unidades."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Economía de escala",
+       "url": "https://es.wikipedia.org/wiki/Economía_de_escala",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-barrera-de-entrada",
+     "type": "idea",
+     "title": "Barrera de entrada",
+     "definition": "Obstáculo que dificulta a una empresa nueva entrar en un mercado.",
+     "explanation": "Puede ser una gran inversión, una patente o una licencia. Cuanto más altas, menos competencia.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Fabricar microprocesadores exige una inversión enorme."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Barrera de entrada».",
+       "a": "Obstáculo que dificulta a una empresa nueva entrar en un mercado."
+      },
+      {
+       "q": "¿Qué efecto tienen las barreras altas sobre la competencia?",
+       "a": "La reducen, porque protegen a las empresas que ya están."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Barrera de entrada",
+       "url": "https://es.wikipedia.org/wiki/Barrera_de_entrada",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-discriminacion-de-precios",
+     "type": "idea",
+     "title": "Discriminación de precios",
+     "definition": "Vender el mismo producto a precios distintos según el comprador.",
+     "explanation": "Funciona si se puede separar a los compradores y no pueden revenderse el producto.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La entrada de cine con descuento para estudiantes."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Discriminación de precios».",
+       "a": "Vender el mismo producto a precios distintos según el comprador."
+      },
+      {
+       "q": "¿Qué hace falta para que funcione?",
+       "a": "Poder separar grupos de compradores y evitar la reventa entre ellos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Discriminación de precios",
+       "url": "https://es.wikipedia.org/wiki/Discriminación_de_precios",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-costes-fijos-y-variables",
+     "type": "idea",
+     "title": "Costes fijos y variables",
+     "definition": "Los fijos no cambian con lo que se produce; los variables, sí.",
+     "explanation": "Una empresa con muchos costes fijos necesita vender bastante antes de ganar dinero.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En una panadería, el alquiler es fijo y la harina, variable."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Costes fijos y variables».",
+       "a": "Los fijos no cambian con lo que se produce; los variables, sí."
+      },
+      {
+       "q": "El alquiler de un local, ¿es fijo o variable?",
+       "a": "Fijo: se paga igual se venda mucho o poco."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Coste fijo",
+       "url": "https://es.wikipedia.org/wiki/Coste_fijo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-04",
+   "order": 4,
+   "title": "Cuando el mercado falla",
+   "era": "Mercados",
+   "description": "Situaciones en las que el mercado solo no basta.",
+   "affinity": [
+    "markets"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "04 · Cuando el mercado falla"
+   ],
+   "cards": [
+    {
+     "uid": "ec-fallo-de-mercado",
+     "type": "idea",
+     "title": "Fallo de mercado",
+     "definition": "Situación en la que el mercado, por sí solo, no reparte los recursos de forma eficiente.",
+     "explanation": "Suele venir de externalidades, bienes públicos, poder de mercado o falta de información.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Nadie paga por el humo que una fábrica echa al barrio."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Fallo de mercado».",
+       "a": "Situación en la que el mercado, por sí solo, no reparte los recursos de forma eficiente."
+      },
+      {
+       "q": "Di dos causas de fallo de mercado.",
+       "a": "Por ejemplo, las externalidades y la información asimétrica."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Fallo de mercado",
+       "url": "https://es.wikipedia.org/wiki/Fallo_de_mercado",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-externalidad",
+     "type": "idea",
+     "title": "Externalidad",
+     "definition": "Efecto de una actividad sobre otros que no se refleja en su precio.",
+     "explanation": "Puede ser negativa, como la contaminación, o positiva, como vacunarse, que también protege a otros.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las colmenas de un apicultor polinizan los frutales del vecino."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Externalidad».",
+       "a": "Efecto de una actividad sobre otros que no se refleja en su precio."
+      },
+      {
+       "q": "¿Puede ser positiva una externalidad?",
+       "a": "Sí. Por ejemplo, las abejas de un apicultor que ayudan a los cultivos cercanos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Externalidad",
+       "url": "https://es.wikipedia.org/wiki/Externalidad",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-bien-publico",
+     "type": "idea",
+     "title": "Bien público",
+     "definition": "Bien disponible para todos y que no se gasta porque otro lo use.",
+     "explanation": "Como es difícil cobrar por él, el mercado suele ofrecer poco. Muchos se pagan con impuestos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El alumbrado de una calle."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Bien público».",
+       "a": "Bien disponible para todos y que no se gasta porque otro lo use."
+      },
+      {
+       "q": "¿Por qué el alumbrado de una calle es un bien público?",
+       "a": "Porque todos lo aprovechan y que uno lo use no se lo quita a otro."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Bien público",
+       "url": "https://es.wikipedia.org/wiki/Bien_público",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-problema-del-polizon",
+     "type": "idea",
+     "title": "Problema del polizón",
+     "definition": "Situación en la que alguien se beneficia de algo común sin pagar su parte.",
+     "explanation": "Si muchos hacen lo mismo, lo común se queda sin fondos. Por eso existen cuotas e impuestos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un vecino usa el ascensor nuevo, pero no quiso pagarlo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Problema del polizón».",
+       "a": "Situación en la que alguien se beneficia de algo común sin pagar su parte."
+      },
+      {
+       "q": "¿Qué ocurre si casi todos actúan como polizones?",
+       "a": "Que lo común deja de poder pagarse."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Problema del polizón",
+       "url": "https://es.wikipedia.org/wiki/Problema_del_polizón",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-tragedia-de-los-comunes",
+     "type": "idea",
+     "title": "Tragedia de los comunes",
+     "definition": "Agotamiento de un recurso compartido cuando cada uno busca solo su interés.",
+     "explanation": "La popularizó Garrett Hardin en 1968. No es inevitable: muchas comunidades acuerdan normas y lo evitan.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Demasiados barcos pescan en el mismo caladero hasta vaciarlo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tragedia de los comunes».",
+       "a": "Agotamiento de un recurso compartido cuando cada uno busca solo su interés."
+      },
+      {
+       "q": "¿Es inevitable la tragedia de los comunes?",
+       "a": "No. Las normas acordadas por los usuarios pueden evitarla."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Tragedia de los bienes comunales",
+       "url": "https://es.wikipedia.org/wiki/Tragedia_de_los_bienes_comunales",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-informacion-asimetrica",
+     "type": "idea",
+     "title": "Información asimétrica",
+     "definition": "Situación en la que una parte sabe más que la otra sobre lo que se compra o vende.",
+     "explanation": "Genera desconfianza y puede hundir un mercado. Las garantías y las inspecciones la reducen.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Quien vende un coche usado conoce sus averías; quien lo compra, no."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Información asimétrica».",
+       "a": "Situación en la que una parte sabe más que la otra sobre lo que se compra o vende."
+      },
+      {
+       "q": "¿Cómo se puede reducir en la venta de coches usados?",
+       "a": "Con garantías, revisiones independientes o historial del vehículo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Información asimétrica",
+       "url": "https://es.wikipedia.org/wiki/Información_asimétrica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-seleccion-adversa",
+     "type": "idea",
+     "title": "Selección adversa",
+     "definition": "Antes de firmar, quien sabe menos acaba atrayendo las peores opciones.",
+     "explanation": "Ocurre porque no puede distinguir la calidad y ofrece un precio medio que espanta a los buenos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "A un seguro caro y sin preguntas se apuntan sobre todo quienes esperan usarlo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Selección adversa».",
+       "a": "Antes de firmar, quien sabe menos acaba atrayendo las peores opciones."
+      },
+      {
+       "q": "¿Ocurre antes o después de firmar el contrato?",
+       "a": "Antes: la falta de información atrae a las peores opciones."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Selección adversa",
+       "url": "https://es.wikipedia.org/wiki/Selección_adversa",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-riesgo-moral",
+     "type": "idea",
+     "title": "Riesgo moral",
+     "definition": "Tendencia a arriesgar más cuando las consecuencias las paga otro.",
+     "explanation": "Aparece después del acuerdo. Las franquicias de los seguros buscan reducirlo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con seguro a todo riesgo, alguien aparca con menos cuidado."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Riesgo moral».",
+       "a": "Tendencia a arriesgar más cuando las consecuencias las paga otro."
+      },
+      {
+       "q": "¿En qué se diferencia de la selección adversa?",
+       "a": "El riesgo moral aparece después del acuerdo; la selección adversa, antes."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Riesgo moral",
+       "url": "https://es.wikipedia.org/wiki/Riesgo_moral",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-05",
+   "order": 5,
+   "title": "Dinero y bancos",
+   "era": "Dinero y precios",
+   "description": "Qué es el dinero y quién lo sostiene.",
+   "affinity": [
+    "money"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "05 · Dinero y bancos"
+   ],
+   "cards": [
+    {
+     "uid": "ec-funciones-del-dinero",
+     "type": "idea",
+     "title": "Funciones del dinero",
+     "definition": "El dinero sirve de medio de pago, de unidad de cuenta y de depósito de valor.",
+     "explanation": "Cualquier cosa aceptada por todos puede cumplirlas, aunque unas lo hacen mejor que otras.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un precio en euros usa la unidad de cuenta; ahorrar usa el depósito de valor."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Funciones del dinero».",
+       "a": "El dinero sirve de medio de pago, de unidad de cuenta y de depósito de valor."
+      },
+      {
+       "q": "Di las tres funciones del dinero.",
+       "a": "Medio de pago, unidad de cuenta y depósito de valor."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Dinero",
+       "url": "https://es.wikipedia.org/wiki/Dinero",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-trueque",
+     "type": "idea",
+     "title": "Trueque",
+     "definition": "Intercambio directo de bienes o servicios sin dinero.",
+     "explanation": "Exige que cada uno quiera justo lo que ofrece el otro. El dinero evita esa coincidencia.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Cambiar huevos por una reparación."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Trueque».",
+       "a": "Intercambio directo de bienes o servicios sin dinero."
+      },
+      {
+       "q": "¿Qué problema del trueque resuelve el dinero?",
+       "a": "Que las dos partes tengan que querer a la vez lo que ofrece la otra."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Trueque",
+       "url": "https://es.wikipedia.org/wiki/Trueque",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-banco-central",
+     "type": "idea",
+     "title": "Banco central",
+     "definition": "Institución que dirige la política monetaria y suele emitir el dinero legal.",
+     "explanation": "Influye en los tipos de interés y vigila la inflación. En muchos países es independiente del gobierno.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El Banco Central Europeo en la zona del euro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Banco central».",
+       "a": "Institución que dirige la política monetaria y suele emitir el dinero legal."
+      },
+      {
+       "q": "¿Qué política dirige un banco central?",
+       "a": "La política monetaria."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Banco central",
+       "url": "https://es.wikipedia.org/wiki/Banco_central",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-patron-oro",
+     "type": "idea",
+     "title": "Patrón oro",
+     "definition": "Sistema que fija el valor de una moneda en una cantidad de oro.",
+     "explanation": "Se extendió en el siglo XIX. Da estabilidad, pero deja poco margen para actuar en una crisis.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un billete se podía cambiar por oro en el banco emisor."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Patrón oro».",
+       "a": "Sistema que fija el valor de una moneda en una cantidad de oro."
+      },
+      {
+       "q": "¿Qué garantizaba el emisor de un billete con patrón oro?",
+       "a": "Que se podía cambiar por la cantidad de oro indicada."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Patrón oro",
+       "url": "https://es.wikipedia.org/wiki/Patrón_oro",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-coeficiente-de-caja",
+     "type": "idea",
+     "title": "Coeficiente de caja",
+     "definition": "Parte de los depósitos que un banco debe guardar en reservas.",
+     "explanation": "El resto lo puede prestar. Por eso un banco no tiene a mano todo el dinero de sus clientes.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con un coeficiente del 10 %, de cada 100 € depositados se reservan 10."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Coeficiente de caja».",
+       "a": "Parte de los depósitos que un banco debe guardar en reservas."
+      },
+      {
+       "q": "¿Por qué un banco no tiene en caja todo lo depositado?",
+       "a": "Porque guarda una parte en reservas y presta o invierte el resto."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Coeficiente de caja",
+       "url": "https://es.wikipedia.org/wiki/Coeficiente_de_caja",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-panico-bancario",
+     "type": "idea",
+     "title": "Pánico bancario",
+     "definition": "Retirada masiva de depósitos por miedo a que el banco no pueda pagar.",
+     "explanation": "El miedo puede provocar justo lo que se teme, porque el banco no tiene todo en efectivo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Colas en la puerta de un banco tras un rumor."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Pánico bancario».",
+       "a": "Retirada masiva de depósitos por miedo a que el banco no pueda pagar."
+      },
+      {
+       "q": "¿Por qué el miedo puede hacerse realidad?",
+       "a": "Porque si todos retiran a la vez, el banco no tiene efectivo para todos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Pánico bancario",
+       "url": "https://es.wikipedia.org/wiki/Pánico_bancario",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-garantia-de-depositos",
+     "type": "idea",
+     "title": "Garantía de depósitos",
+     "definition": "Fondo que devuelve el dinero a los clientes si un banco quiebra, hasta un límite.",
+     "explanation": "En España cubre hasta 100.000 euros por titular y entidad. Reduce el riesgo de pánico.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Quiebra un banco y un cliente con 20.000 € los recupera."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Garantía de depósitos».",
+       "a": "Fondo que devuelve el dinero a los clientes si un banco quiebra, hasta un límite."
+      },
+      {
+       "q": "¿Qué límite cubre en España por titular y entidad?",
+       "a": "100.000 euros."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Fondo de Garantía de Depósitos de Entidades de Crédito",
+       "url": "https://es.wikipedia.org/wiki/Fondo_de_Garantía_de_Depósitos_de_Entidades_de_Crédito",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-dinero-fiduciario",
+     "type": "idea",
+     "title": "Dinero fiduciario",
+     "definition": "Dinero sin valor propio ni respaldo en bienes, basado en la confianza en quien lo emite.",
+     "explanation": "Los billetes de hoy lo son: valen porque todos los aceptan y la ley los reconoce.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un billete de 50 € cuesta céntimos de fabricar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Dinero fiduciario».",
+       "a": "Dinero sin valor propio ni respaldo en bienes, basado en la confianza en quien lo emite."
+      },
+      {
+       "q": "¿En qué se apoya el valor del dinero fiduciario?",
+       "a": "En la confianza en la entidad que lo emite."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Dinero fiduciario",
+       "url": "https://es.wikipedia.org/wiki/Dinero_fiduciario",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-06",
+   "order": 6,
+   "title": "Precios e inflación",
+   "era": "Dinero y precios",
+   "description": "Por qué cambia lo que compra el dinero.",
+   "affinity": [
+    "money"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "06 · Precios e inflación"
+   ],
+   "cards": [
+    {
+     "uid": "ec-inflacion",
+     "type": "idea",
+     "title": "Inflación",
+     "definition": "Subida general y sostenida de los precios.",
+     "explanation": "El mismo dinero compra menos. Que suba solo un producto no es inflación.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con 50 € llenabas el carro y ahora no llega."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Inflación».",
+       "a": "Subida general y sostenida de los precios."
+      },
+      {
+       "q": "¿Es inflación que suba solo el precio del café?",
+       "a": "No. La inflación es una subida general y sostenida."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Inflación",
+       "url": "https://es.wikipedia.org/wiki/Inflación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-ipc",
+     "type": "idea",
+     "title": "IPC",
+     "definition": "Índice que sigue el precio de una cesta de productos de consumo.",
+     "explanation": "La cesta se elige según lo que gastan los hogares. Tu inflación personal puede ser distinta.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Si no tienes coche, la subida de la gasolina te afecta menos que al IPC."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «IPC».",
+       "a": "Índice que sigue el precio de una cesta de productos de consumo."
+      },
+      {
+       "q": "¿Por qué tu inflación puede no coincidir con el IPC?",
+       "a": "Porque el IPC usa una cesta media, no la tuya."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Índice de precios al consumidor",
+       "url": "https://es.wikipedia.org/wiki/Índice_de_precios_al_consumidor",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-deflacion",
+     "type": "idea",
+     "title": "Deflación",
+     "definition": "Bajada general y sostenida de los precios.",
+     "explanation": "Suele ir unida a una demanda débil. Puede frenar compras, porque la gente espera a que baje más.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Aplazas comprar la lavadora porque cada mes está más barata."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Deflación».",
+       "a": "Bajada general y sostenida de los precios."
+      },
+      {
+       "q": "¿Por qué puede ser un problema que bajen todos los precios?",
+       "a": "Porque se aplazan compras y la actividad se debilita más."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Deflación",
+       "url": "https://es.wikipedia.org/wiki/Deflación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-hiperinflacion",
+     "type": "idea",
+     "title": "Hiperinflación",
+     "definition": "Inflación altísima y fuera de control.",
+     "explanation": "La moneda pierde valor tan deprisa que la gente la gasta enseguida o usa otra.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "En la Alemania de 1923 los precios subían en cuestión de horas."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Hiperinflación».",
+       "a": "Inflación altísima y fuera de control."
+      },
+      {
+       "q": "¿Qué hace la gente con su dinero en una hiperinflación?",
+       "a": "Gastarlo cuanto antes o cambiarlo por algo que conserve valor."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Hiperinflación",
+       "url": "https://es.wikipedia.org/wiki/Hiperinflación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-tipo-de-interes-real",
+     "type": "idea",
+     "title": "Tipo de interés real",
+     "definition": "Interés que queda después de descontar la inflación.",
+     "explanation": "De forma aproximada, es el interés nominal menos la inflación. Si es negativo, tus ahorros compran menos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un depósito al 2 % con inflación del 3 % da cerca de un −1 % real."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tipo de interés real».",
+       "a": "Interés que queda después de descontar la inflación."
+      },
+      {
+       "q": "Depósito al 3 % e inflación del 2 %: ¿qué interés real sale, más o menos?",
+       "a": "Cerca del 1 %."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Tipo de interés real",
+       "url": "https://es.wikipedia.org/wiki/Tipo_de_interés_real",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-estanflacion",
+     "type": "idea",
+     "title": "Estanflación",
+     "definition": "Inflación alta con economía estancada y mucho paro a la vez.",
+     "explanation": "Pone en un aprieto a los gobiernos: lo que ayuda a una cosa puede empeorar la otra.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Los años setenta, tras las crisis del petróleo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Estanflación».",
+       "a": "Inflación alta con economía estancada y mucho paro a la vez."
+      },
+      {
+       "q": "¿Qué tres cosas coinciden en la estanflación?",
+       "a": "Inflación alta, estancamiento y desempleo elevado."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Estanflación",
+       "url": "https://es.wikipedia.org/wiki/Estanflación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-curva-de-phillips",
+     "type": "idea",
+     "title": "Curva de Phillips",
+     "definition": "Relación inversa entre inflación y desempleo observada en algunos datos.",
+     "explanation": "Sugería que se podía elegir entre una y otro. La estanflación mostró que no siempre se cumple.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Años de poco paro con precios que suben más deprisa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Curva de Phillips».",
+       "a": "Relación inversa entre inflación y desempleo observada en algunos datos."
+      },
+      {
+       "q": "¿Qué fenómeno puso en duda la curva de Phillips?",
+       "a": "La estanflación: inflación y paro altos a la vez."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Curva de Phillips",
+       "url": "https://es.wikipedia.org/wiki/Curva_de_Phillips",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-ilusion-monetaria",
+     "type": "idea",
+     "title": "Ilusión monetaria",
+     "definition": "Tendencia a fijarse en la cantidad de dinero y no en lo que compra.",
+     "explanation": "Hace que una subida de sueldo menor que la inflación parezca una mejora.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Te suben el sueldo un 2 % y los precios suben un 4 %: puedes comprar menos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ilusión monetaria».",
+       "a": "Tendencia a fijarse en la cantidad de dinero y no en lo que compra."
+      },
+      {
+       "q": "Te suben el sueldo un 3 % y la inflación es del 5 %. ¿Ganas poder de compra?",
+       "a": "No, lo pierdes: los precios suben más que tu sueldo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ilusión monetaria",
+       "url": "https://es.wikipedia.org/wiki/Ilusión_monetaria",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-07",
+   "order": 7,
+   "title": "Medir un país",
+   "era": "Países",
+   "description": "Qué dicen las cifras y qué callan.",
+   "affinity": [
+    "countries"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "07 · Medir un país"
+   ],
+   "cards": [
+    {
+     "uid": "ec-pib",
+     "type": "idea",
+     "title": "PIB",
+     "definition": "Valor de los bienes y servicios finales producidos en un territorio en un periodo.",
+     "explanation": "Mide producción, no bienestar: no cuenta el trabajo doméstico no pagado ni cómo se reparte.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Pagar a un cocinero suma al PIB; cocinar en casa, no."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «PIB».",
+       "a": "Valor de los bienes y servicios finales producidos en un territorio en un periodo."
+      },
+      {
+       "q": "Di algo importante que el PIB no mide.",
+       "a": "Por ejemplo, el reparto de la renta o el trabajo doméstico no pagado."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Producto interno bruto",
+       "url": "https://es.wikipedia.org/wiki/Producto_interno_bruto",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-pib-per-capita",
+     "type": "idea",
+     "title": "PIB per cápita",
+     "definition": "PIB de un país dividido entre su población.",
+     "explanation": "Permite comparar países de distinto tamaño, pero es una media y esconde la desigualdad.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un país puede tener un PIB enorme y uno per cápita modesto si tiene mucha población."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «PIB per cápita».",
+       "a": "PIB de un país dividido entre su población."
+      },
+      {
+       "q": "¿Qué esconde el PIB per cápita?",
+       "a": "El reparto: dos países con la misma media pueden ser muy distintos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Renta per cápita",
+       "url": "https://es.wikipedia.org/wiki/Renta_per_cápita",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-paridad-de-poder-adquisitivo",
+     "type": "idea",
+     "title": "Paridad de poder adquisitivo",
+     "definition": "Forma de comparar países según lo que cuesta la misma cesta en cada uno.",
+     "explanation": "Corrige que con el mismo dinero se compra más en unos sitios que en otros.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El índice Big Mac compara el precio de una misma hamburguesa en varios países."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Paridad de poder adquisitivo».",
+       "a": "Forma de comparar países según lo que cuesta la misma cesta en cada uno."
+      },
+      {
+       "q": "¿Qué corrige frente al tipo de cambio?",
+       "a": "Las diferencias de precios entre países."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Paridad de poder adquisitivo",
+       "url": "https://es.wikipedia.org/wiki/Paridad_de_poder_adquisitivo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-indice-de-desarrollo-humano",
+     "type": "idea",
+     "title": "Índice de desarrollo humano",
+     "definition": "Indicador de la ONU que combina salud, educación e ingresos.",
+     "explanation": "Se creó para no juzgar a un país solo por su renta. Lo elabora el PNUD.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Dos países con la misma renta pueden tener distinta esperanza de vida."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Índice de desarrollo humano».",
+       "a": "Indicador de la ONU que combina salud, educación e ingresos."
+      },
+      {
+       "q": "¿Qué tres dimensiones combina?",
+       "a": "Esperanza de vida, educación e ingresos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Índice de desarrollo humano",
+       "url": "https://es.wikipedia.org/wiki/Índice_de_desarrollo_humano",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-coeficiente-de-gini",
+     "type": "idea",
+     "title": "Coeficiente de Gini",
+     "definition": "Medida de desigualdad entre 0 y 1.",
+     "explanation": "El 0 es igualdad total y el 1, que una sola persona lo tiene todo. Lo ideó Corrado Gini.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un país con 0,25 reparte sus ingresos de forma más igualada que uno con 0,50."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Coeficiente de Gini».",
+       "a": "Medida de desigualdad entre 0 y 1."
+      },
+      {
+       "q": "¿Qué significa un Gini de 0?",
+       "a": "Igualdad perfecta: todos tienen lo mismo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Coeficiente de Gini",
+       "url": "https://es.wikipedia.org/wiki/Coeficiente_de_Gini",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-productividad",
+     "type": "idea",
+     "title": "Productividad",
+     "definition": "Relación entre lo que se produce y los recursos usados para ello.",
+     "explanation": "Subirla permite producir más sin trabajar más horas. Depende de herramientas, formación y organización.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con un programa nuevo, un equipo tramita el doble de pedidos en el mismo tiempo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Productividad».",
+       "a": "Relación entre lo que se produce y los recursos usados para ello."
+      },
+      {
+       "q": "¿Trabajar más horas aumenta por sí solo la productividad?",
+       "a": "No. Aumenta la producción; la productividad es lo producido por recurso usado."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Productividad",
+       "url": "https://es.wikipedia.org/wiki/Productividad",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-recesion",
+     "type": "idea",
+     "title": "Recesión",
+     "definition": "Caída generalizada de la actividad económica durante un tiempo.",
+     "explanation": "Una regla muy citada habla de dos trimestres seguidos de caída del PIB, pero no es la única definición.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Bajan las ventas, se invierte menos y sube el paro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Recesión».",
+       "a": "Caída generalizada de la actividad económica durante un tiempo."
+      },
+      {
+       "q": "¿Qué regla práctica se cita a menudo?",
+       "a": "Dos trimestres consecutivos de caída del PIB."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Recesión",
+       "url": "https://es.wikipedia.org/wiki/Recesión",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-ciclo-economico",
+     "type": "idea",
+     "title": "Ciclo económico",
+     "definition": "Alternancia de fases de expansión y de contracción de la economía.",
+     "explanation": "Se repite, pero sin una duración fija, así que predecir cuándo cambia es difícil.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Varios años de crecimiento seguidos de una crisis y una recuperación."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ciclo económico».",
+       "a": "Alternancia de fases de expansión y de contracción de la economía."
+      },
+      {
+       "q": "¿Se puede saber cuándo cambiará de fase?",
+       "a": "No con seguridad: los ciclos no tienen duración fija."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ciclo económico",
+       "url": "https://es.wikipedia.org/wiki/Ciclo_económico",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-08",
+   "order": 8,
+   "title": "Trabajo y Estado",
+   "era": "Países",
+   "description": "Empleo, impuestos y cuentas públicas.",
+   "affinity": [
+    "countries"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "08 · Trabajo y Estado"
+   ],
+   "cards": [
+    {
+     "uid": "ec-tasa-de-paro",
+     "type": "idea",
+     "title": "Tasa de paro",
+     "definition": "Parte de la población activa que quiere trabajar y no encuentra empleo.",
+     "explanation": "No cuenta a quien no busca trabajo. Por eso puede bajar porque la gente deja de buscar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con 100 personas activas y 12 en paro, la tasa es del 12 %."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tasa de paro».",
+       "a": "Parte de la población activa que quiere trabajar y no encuentra empleo."
+      },
+      {
+       "q": "¿Por qué puede bajar el paro sin crear empleo?",
+       "a": "Porque algunas personas dejan de buscar y ya no cuentan."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Desempleo",
+       "url": "https://es.wikipedia.org/wiki/Desempleo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-poblacion-activa",
+     "type": "idea",
+     "title": "Población activa",
+     "definition": "Personas en edad de trabajar que tienen empleo o lo buscan.",
+     "explanation": "Es la suma de ocupados y parados. Estudiantes o jubilados que no buscan empleo quedan fuera.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una estudiante que no busca trabajo no es población activa."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Población activa».",
+       "a": "Personas en edad de trabajar que tienen empleo o lo buscan."
+      },
+      {
+       "q": "¿Un jubilado que no busca empleo es población activa?",
+       "a": "No: ni trabaja ni busca trabajo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Población activa",
+       "url": "https://es.wikipedia.org/wiki/Población_activa",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-desempleo-friccional",
+     "type": "idea",
+     "title": "Desempleo friccional",
+     "definition": "Paro de quien está entre un trabajo y el siguiente.",
+     "explanation": "Existe aunque la economía vaya bien, porque encontrar un buen encaje lleva tiempo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Alguien deja su empleo y tarda un mes en empezar en otro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Desempleo friccional».",
+       "a": "Paro de quien está entre un trabajo y el siguiente."
+      },
+      {
+       "q": "¿Puede haber paro cuando la economía va bien?",
+       "a": "Sí, el friccional: el tiempo que se tarda en pasar de un empleo a otro."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Desempleo friccional",
+       "url": "https://es.wikipedia.org/wiki/Desempleo_friccional",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-salario-minimo",
+     "type": "idea",
+     "title": "Salario mínimo",
+     "definition": "Sueldo más bajo que la ley permite pagar.",
+     "explanation": "Existe en más del 90 % de los países de la OIT. Su efecto sobre el empleo se discute y depende de su nivel.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un contrato no puede fijar un sueldo menor, aunque ambas partes acepten."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Salario mínimo».",
+       "a": "Sueldo más bajo que la ley permite pagar."
+      },
+      {
+       "q": "¿Puede un acuerdo individual fijar un sueldo por debajo?",
+       "a": "No, la ley no lo permite."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Salario mínimo",
+       "url": "https://es.wikipedia.org/wiki/Salario_mínimo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-impuesto-progresivo",
+     "type": "idea",
+     "title": "Impuesto progresivo",
+     "definition": "Impuesto cuyo tipo medio sube con la capacidad económica.",
+     "explanation": "En los que van por tramos, el tipo alto solo se aplica a la parte que supera el límite, no a todo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El impuesto sobre la renta en España."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Impuesto progresivo».",
+       "a": "Impuesto cuyo tipo medio sube con la capacidad económica."
+      },
+      {
+       "q": "Si pasas a un tramo más alto, ¿se aplica ese tipo a todo tu sueldo?",
+       "a": "No, solo a la parte que supera el límite del tramo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Progresividad",
+       "url": "https://es.wikipedia.org/wiki/Progresividad",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-iva",
+     "type": "idea",
+     "title": "IVA",
+     "definition": "Impuesto sobre el consumo que paga el comprador final.",
+     "explanation": "Las empresas lo cobran y lo entregan a Hacienda. Todos pagan el mismo tipo, sea cual sea su renta.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El tique de la compra desglosa el IVA."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «IVA».",
+       "a": "Impuesto sobre el consumo que paga el comprador final."
+      },
+      {
+       "q": "¿Quién soporta al final el IVA?",
+       "a": "El consumidor final."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Impuesto al valor agregado",
+       "url": "https://es.wikipedia.org/wiki/Impuesto_al_valor_agregado",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-deuda-publica",
+     "type": "idea",
+     "title": "Deuda pública",
+     "definition": "Lo que debe el Estado por el dinero que ha pedido prestado.",
+     "explanation": "Suele emitirse en bonos o letras. Para valorarla se compara con el PIB del país.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El Tesoro vende letras y las devuelve con intereses."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Deuda pública».",
+       "a": "Lo que debe el Estado por el dinero que ha pedido prestado."
+      },
+      {
+       "q": "¿Con qué se suele comparar la deuda para valorarla?",
+       "a": "Con el PIB del país."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Deuda pública",
+       "url": "https://es.wikipedia.org/wiki/Deuda_pública",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-deficit-publico",
+     "type": "idea",
+     "title": "Déficit público",
+     "definition": "Diferencia cuando el Estado gasta más de lo que ingresa en un periodo.",
+     "explanation": "El déficit es de un año; la deuda es lo acumulado. Un déficit suele aumentar la deuda.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Ingresa 100, gasta 105: el déficit es 5."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Déficit público».",
+       "a": "Diferencia cuando el Estado gasta más de lo que ingresa en un periodo."
+      },
+      {
+       "q": "¿En qué se diferencian déficit y deuda?",
+       "a": "El déficit es la diferencia de un periodo; la deuda, lo acumulado."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Déficit presupuestario",
+       "url": "https://es.wikipedia.org/wiki/Déficit_presupuestario",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-09",
+   "order": 9,
+   "title": "Comercio entre países",
+   "era": "Países",
+   "description": "Monedas, fronteras e instituciones.",
+   "affinity": [
+    "countries"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "09 · Comercio entre países"
+   ],
+   "cards": [
+    {
+     "uid": "ec-arancel",
+     "type": "idea",
+     "title": "Arancel",
+     "definition": "Impuesto que se aplica a los productos que cruzan una frontera, sobre todo a las importaciones.",
+     "explanation": "Protege a productores del país y recauda, pero encarece el producto para quien lo compra.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un arancel al acero importado encarece los coches que lo usan."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Arancel».",
+       "a": "Impuesto que se aplica a los productos que cruzan una frontera, sobre todo a las importaciones."
+      },
+      {
+       "q": "¿Quién gana y quién pierde con un arancel?",
+       "a": "Gana el productor del país; pierde quien compra más caro."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Arancel",
+       "url": "https://es.wikipedia.org/wiki/Arancel",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-balanza-de-pagos",
+     "type": "idea",
+     "title": "Balanza de pagos",
+     "definition": "Registro de todas las operaciones económicas de un país con el resto del mundo.",
+     "explanation": "Incluye comercio, rentas e inversiones, no solo mercancías.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las compras de turistas extranjeros aparecen en ella."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Balanza de pagos».",
+       "a": "Registro de todas las operaciones económicas de un país con el resto del mundo."
+      },
+      {
+       "q": "¿Solo registra mercancías?",
+       "a": "No, también servicios, rentas e inversiones."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Balanza de pagos",
+       "url": "https://es.wikipedia.org/wiki/Balanza_de_pagos",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-tipo-de-cambio",
+     "type": "idea",
+     "title": "Tipo de cambio",
+     "definition": "Precio de una moneda expresado en otra.",
+     "explanation": "Puede flotar según el mercado o estar fijado. Afecta a los viajes, las importaciones y las exportaciones.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Si 1 € vale 1,10 $, un libro de 11 $ cuesta 10 €."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Tipo de cambio».",
+       "a": "Precio de una moneda expresado en otra."
+      },
+      {
+       "q": "Si el euro se fortalece, ¿qué pasa con un viaje a un país de fuera del euro?",
+       "a": "Que suele salir más barato para quien paga en euros."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Tasa de cambio",
+       "url": "https://es.wikipedia.org/wiki/Tasa_de_cambio",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-devaluacion",
+     "type": "idea",
+     "title": "Devaluación",
+     "definition": "Bajada del valor oficial de una moneda frente a otras.",
+     "explanation": "Abarata las exportaciones y encarece lo que se importa.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un país devalúa y sus hoteles salen más baratos a los extranjeros."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Devaluación».",
+       "a": "Bajada del valor oficial de una moneda frente a otras."
+      },
+      {
+       "q": "¿Qué encarece una devaluación?",
+       "a": "Los productos importados."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Devaluación",
+       "url": "https://es.wikipedia.org/wiki/Devaluación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-globalizacion",
+     "type": "idea",
+     "title": "Globalización",
+     "definition": "Proceso de creciente conexión económica, social y cultural entre países.",
+     "explanation": "Ha ampliado el comercio y la circulación de ideas. Sus beneficios y costes se reparten de forma desigual.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un móvil diseñado en un país se fabrica con piezas de muchos otros."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Globalización».",
+       "a": "Proceso de creciente conexión económica, social y cultural entre países."
+      },
+      {
+       "q": "¿Es solo un proceso económico?",
+       "a": "No, también es social, cultural y tecnológico."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Globalización",
+       "url": "https://es.wikipedia.org/wiki/Globalización",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-organizacion-mundial-del-comercio",
+     "type": "idea",
+     "title": "Organización Mundial del Comercio",
+     "definition": "Organismo que se ocupa de las normas del comercio entre países.",
+     "explanation": "Empezó a funcionar en 1995 y tiene su sede en Ginebra. También trata las disputas entre miembros.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un país reclama ante la OMC por un arancel de otro."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Organización Mundial del Comercio».",
+       "a": "Organismo que se ocupa de las normas del comercio entre países."
+      },
+      {
+       "q": "¿Dónde tiene su sede?",
+       "a": "En Ginebra."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Organización Mundial del Comercio",
+       "url": "https://es.wikipedia.org/wiki/Organización_Mundial_del_Comercio",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-fondo-monetario-internacional",
+     "type": "idea",
+     "title": "Fondo Monetario Internacional",
+     "definition": "Organismo que busca la estabilidad monetaria y presta a países con problemas de pagos.",
+     "explanation": "Nació de los acuerdos de Bretton Woods, en 1944. Sus préstamos suelen llevar condiciones, a menudo discutidas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un país sin divisas para pagar importaciones pide un préstamo al FMI."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Fondo Monetario Internacional».",
+       "a": "Organismo que busca la estabilidad monetaria y presta a países con problemas de pagos."
+      },
+      {
+       "q": "¿De qué acuerdos nació?",
+       "a": "De los acuerdos de Bretton Woods."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Fondo Monetario Internacional",
+       "url": "https://es.wikipedia.org/wiki/Fondo_Monetario_Internacional",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-balanza-comercial",
+     "type": "idea",
+     "title": "Balanza comercial",
+     "definition": "Diferencia entre lo que un país exporta y lo que importa.",
+     "explanation": "Si exporta más, hay superávit; si importa más, déficit. Un déficit no es siempre malo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Vende por 90 y compra por 100: déficit de 10."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Balanza comercial».",
+       "a": "Diferencia entre lo que un país exporta y lo que importa."
+      },
+      {
+       "q": "¿Cómo se llama exportar más de lo que se importa?",
+       "a": "Superávit comercial."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Balanza comercial",
+       "url": "https://es.wikipedia.org/wiki/Balanza_comercial",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-10",
+   "order": 10,
+   "title": "Ahorro y finanzas",
+   "era": "Personas",
+   "description": "Conceptos para entenderlas, sin consejos de inversión.",
+   "affinity": [
+    "finance"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "10 · Ahorro y finanzas"
+   ],
+   "cards": [
+    {
+     "uid": "ec-interes-compuesto",
+     "type": "idea",
+     "title": "Interés compuesto",
+     "definition": "Interés que se calcula también sobre los intereses ya acumulados.",
+     "explanation": "Con el tiempo el crecimiento se acelera. Vale para ahorros y también para deudas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "100 € al 10 % son 110 € el primer año y 121 € el segundo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Interés compuesto».",
+       "a": "Interés que se calcula también sobre los intereses ya acumulados."
+      },
+      {
+       "q": "100 € al 10 % compuesto: ¿cuánto hay a los dos años?",
+       "a": "121 €: el segundo año se gana también sobre los primeros 10 €."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Interés compuesto",
+       "url": "https://es.wikipedia.org/wiki/Interés_compuesto",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-accion",
+     "type": "idea",
+     "title": "Acción",
+     "definition": "Parte de la propiedad de una empresa.",
+     "explanation": "Quien la tiene participa en sus resultados y puede ganar o perder. No hay ganancia garantizada.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una empresa dividida en 1.000 acciones: con 10 tienes el 1 %."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Acción».",
+       "a": "Parte de la propiedad de una empresa."
+      },
+      {
+       "q": "¿Garantiza una acción alguna ganancia?",
+       "a": "No, su valor puede subir o bajar."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Acción (finanzas)",
+       "url": "https://es.wikipedia.org/wiki/Acción_(finanzas)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-bono",
+     "type": "idea",
+     "title": "Bono",
+     "definition": "Título de deuda: prestas dinero y te lo devuelven con intereses.",
+     "explanation": "Lo emiten empresas y Estados. El riesgo es que quien lo emite no pague.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un bono del Estado a diez años."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Bono».",
+       "a": "Título de deuda: prestas dinero y te lo devuelven con intereses."
+      },
+      {
+       "q": "¿En qué se diferencia de una acción?",
+       "a": "El bono es un préstamo; la acción, una parte de la propiedad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Bono (finanzas)",
+       "url": "https://es.wikipedia.org/wiki/Bono_(finanzas)",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-diversificacion",
+     "type": "idea",
+     "title": "Diversificación",
+     "definition": "Reparto del dinero entre opciones distintas para no depender de una sola.",
+     "explanation": "Reduce el golpe si una sale mal, pero no elimina el riesgo de que caigan todas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "No guardar todos los huevos en la misma cesta."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Diversificación».",
+       "a": "Reparto del dinero entre opciones distintas para no depender de una sola."
+      },
+      {
+       "q": "¿Elimina todo el riesgo?",
+       "a": "No, solo reduce el que depende de una única opción."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Diversificación",
+       "url": "https://es.wikipedia.org/wiki/Diversificación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-liquidez",
+     "type": "idea",
+     "title": "Liquidez",
+     "definition": "Facilidad para convertir algo en dinero rápido y sin perder valor.",
+     "explanation": "El efectivo es lo más líquido; una casa, mucho menos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con una casa valiosa y nada en la cuenta, puede costar pagar una urgencia."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Liquidez».",
+       "a": "Facilidad para convertir algo en dinero rápido y sin perder valor."
+      },
+      {
+       "q": "Ordena de más a menos líquido: una casa, efectivo.",
+       "a": "Efectivo y después la casa."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Liquidez",
+       "url": "https://es.wikipedia.org/wiki/Liquidez",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-fondo-de-inversion",
+     "type": "idea",
+     "title": "Fondo de inversión",
+     "definition": "Conjunto de dinero de muchas personas que invierte una gestora.",
+     "explanation": "Facilita repartir entre muchos valores. Tiene comisiones y puede perder valor.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Con poco dinero se participa en decenas de empresas a la vez."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Fondo de inversión».",
+       "a": "Conjunto de dinero de muchas personas que invierte una gestora."
+      },
+      {
+       "q": "Di una ventaja y una desventaja.",
+       "a": "Ventaja: reparte el dinero entre muchos valores. Desventaja: cobra comisiones y puede perder."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Fondo de inversión",
+       "url": "https://es.wikipedia.org/wiki/Fondo_de_inversión",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-riesgo-financiero",
+     "type": "idea",
+     "title": "Riesgo financiero",
+     "definition": "Posibilidad de que una operación dé un resultado peor de lo esperado, incluso pérdidas.",
+     "explanation": "Suele ir unido a la rentabilidad: si alguien promete mucha sin riesgo, conviene desconfiar.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una empresa que te debe dinero quiebra y no te paga."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Riesgo financiero».",
+       "a": "Posibilidad de que una operación dé un resultado peor de lo esperado, incluso pérdidas."
+      },
+      {
+       "q": "¿Qué sugiere una promesa de mucha ganancia sin riesgo?",
+       "a": "Desconfiar: rentabilidad y riesgo suelen ir juntos."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Riesgo financiero",
+       "url": "https://es.wikipedia.org/wiki/Riesgo_financiero",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-burbuja-economica",
+     "type": "idea",
+     "title": "Burbuja económica",
+     "definition": "Subida de precios muy por encima del valor de algo, alimentada por la especulación.",
+     "explanation": "Se compra para vender más caro. Cuando faltan compradores, el precio se desploma.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La fiebre de los tulipanes en la Holanda del siglo XVII."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Burbuja económica».",
+       "a": "Subida de precios muy por encima del valor de algo, alimentada por la especulación."
+      },
+      {
+       "q": "¿Cuándo estalla una burbuja?",
+       "a": "Cuando dejan de aparecer compradores dispuestos a pagar más."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Burbuja económica",
+       "url": "https://es.wikipedia.org/wiki/Burbuja_económica",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-11",
+   "order": 11,
+   "title": "Decisiones de las personas",
+   "era": "Personas",
+   "description": "Cómo decidimos de verdad.",
+   "affinity": [
+    "decisions"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "11 · Decisiones de las personas"
+   ],
+   "cards": [
+    {
+     "uid": "ec-economia-conductual",
+     "type": "idea",
+     "title": "Economía conductual",
+     "definition": "Rama que usa la psicología para explicar decisiones económicas.",
+     "explanation": "Muestra que a menudo no decidimos como prevén los modelos clásicos.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Más gente ahorra si la opción viene marcada por defecto."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Economía conductual».",
+       "a": "Rama que usa la psicología para explicar decisiones económicas."
+      },
+      {
+       "q": "¿Qué disciplina une a la economía?",
+       "a": "La psicología."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Economía conductual",
+       "url": "https://es.wikipedia.org/wiki/Economía_conductual",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-aversion-a-la-perdida",
+     "type": "idea",
+     "title": "Aversión a la pérdida",
+     "definition": "Tendencia a que perder duela más de lo que alegra ganar lo mismo.",
+     "explanation": "La describieron Daniel Kahneman y Amos Tversky. Puede llevar a mantener malas decisiones.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Perder 20 € molesta más de lo que alegra encontrarlos."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Aversión a la pérdida».",
+       "a": "Tendencia a que perder duela más de lo que alegra ganar lo mismo."
+      },
+      {
+       "q": "¿Quiénes la describieron?",
+       "a": "Daniel Kahneman y Amos Tversky."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Aversión a la pérdida",
+       "url": "https://es.wikipedia.org/wiki/Aversión_a_la_pérdida",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-coste-hundido",
+     "type": "idea",
+     "title": "Coste hundido",
+     "definition": "Gasto ya hecho que no se puede recuperar.",
+     "explanation": "No debería influir en lo que decidas ahora, aunque cuesta ignorarlo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Seguir viendo una película mala porque ya pagaste la entrada."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Coste hundido».",
+       "a": "Gasto ya hecho que no se puede recuperar."
+      },
+      {
+       "q": "¿Debería influir en la próxima decisión?",
+       "a": "No: ya está gastado, decidas lo que decidas."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Costo hundido",
+       "url": "https://es.wikipedia.org/wiki/Costo_hundido",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-efecto-ancla",
+     "type": "idea",
+     "title": "Efecto ancla",
+     "definition": "Tendencia a apoyarse demasiado en el primer dato que se recibe.",
+     "explanation": "El primer número marca las estimaciones siguientes, aunque no venga a cuento.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un precio tachado de 100 € hace que 60 € parezcan poco."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Efecto ancla».",
+       "a": "Tendencia a apoyarse demasiado en el primer dato que se recibe."
+      },
+      {
+       "q": "¿Cómo te influye un precio tachado?",
+       "a": "Actúa de ancla y hace que el nuevo parezca barato."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Efecto de anclaje",
+       "url": "https://es.wikipedia.org/wiki/Efecto_de_anclaje",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-racionalidad-limitada",
+     "type": "idea",
+     "title": "Racionalidad limitada",
+     "definition": "Idea de que decidimos con información, tiempo y capacidad limitados.",
+     "explanation": "La propuso Herbert Simon. Buscamos una opción suficiente, no la mejor posible.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Eliges un restaurante que parece bien sin comparar los 200 que hay."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Racionalidad limitada».",
+       "a": "Idea de que decidimos con información, tiempo y capacidad limitados."
+      },
+      {
+       "q": "Según esta idea, ¿buscamos la mejor opción?",
+       "a": "Normalmente no: una que sea suficientemente buena."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Racionalidad limitada",
+       "url": "https://es.wikipedia.org/wiki/Racionalidad_limitada",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-teoria-de-juegos",
+     "type": "idea",
+     "title": "Teoría de juegos",
+     "definition": "Estudio de decisiones en las que el resultado depende también de lo que hagan otros.",
+     "explanation": "Sirve para analizar negociaciones, subastas o la competencia entre empresas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Dos tiendas deciden si bajar precios pensando en lo que hará la otra."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Teoría de juegos».",
+       "a": "Estudio de decisiones en las que el resultado depende también de lo que hagan otros."
+      },
+      {
+       "q": "¿Qué tiene de especial una decisión «de juego»?",
+       "a": "Que su resultado depende también de las decisiones de otros."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Teoría de juegos",
+       "url": "https://es.wikipedia.org/wiki/Teoría_de_juegos",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-dilema-del-prisionero",
+     "type": "idea",
+     "title": "Dilema del prisionero",
+     "definition": "Juego en el que a cada uno le conviene no cooperar, aunque a los dos les iría mejor cooperando.",
+     "explanation": "Ayuda a entender por qué es difícil mantener acuerdos. Repetir el juego favorece la cooperación.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Dos países se arman por miedo al otro, aunque ambos preferirían no gastar."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Dilema del prisionero».",
+       "a": "Juego en el que a cada uno le conviene no cooperar, aunque a los dos les iría mejor cooperando."
+      },
+      {
+       "q": "¿Por qué acaban peor los dos?",
+       "a": "Porque cada uno sigue su interés y ninguno coopera."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Dilema del prisionero",
+       "url": "https://es.wikipedia.org/wiki/Dilema_del_prisionero",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-efecto-dotacion",
+     "type": "idea",
+     "title": "Efecto dotación",
+     "definition": "Tendencia a valorar más algo por el hecho de tenerlo.",
+     "explanation": "Quien vende suele pedir más de lo que él mismo pagaría.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Pides 50 € por una bici por la que no pagarías 30."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Efecto dotación».",
+       "a": "Tendencia a valorar más algo por el hecho de tenerlo."
+      },
+      {
+       "q": "¿Por qué se atascan algunas ventas de segunda mano?",
+       "a": "Porque quien vende valora de más lo que ya es suyo."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Efecto dotación",
+       "url": "https://es.wikipedia.org/wiki/Efecto_dotación",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "ec-12",
+   "order": 12,
+   "title": "Economistas y crisis",
+   "era": "Personas",
+   "description": "Personas y momentos que cambiaron las ideas.",
+   "affinity": [
+    "history"
+   ],
+   "base": false,
+   "topicPath": [
+    "Ruta de inicio · Economía",
+    "12 · Economistas y crisis"
+   ],
+   "cards": [
+    {
+     "uid": "ec-adam-smith",
+     "type": "idea",
+     "title": "Adam Smith",
+     "definition": "Filósofo y economista escocés, autor de La riqueza de las naciones (1776).",
+     "explanation": "Analizó la división del trabajo y el mercado. También escribió sobre moral, en La teoría de los sentimientos morales.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Su ejemplo de la fábrica de alfileres explica la división del trabajo."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Adam Smith?",
+       "a": "Filósofo y economista escocés, autor de La riqueza de las naciones (1776)."
+      },
+      {
+       "q": "¿Qué obra publicó en 1776?",
+       "a": "La riqueza de las naciones."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Adam Smith",
+       "url": "https://es.wikipedia.org/wiki/Adam_Smith",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-david-ricardo",
+     "type": "idea",
+     "title": "David Ricardo",
+     "definition": "Economista inglés que explicó el comercio con la ventaja comparativa.",
+     "explanation": "También estudió la renta de la tierra y el reparto entre salarios, beneficios y rentas.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Su ejemplo usaba el vino de Portugal y el paño de Inglaterra."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue David Ricardo?",
+       "a": "Economista inglés que explicó el comercio con la ventaja comparativa."
+      },
+      {
+       "q": "¿Qué idea sobre el comercio se asocia a Ricardo?",
+       "a": "La ventaja comparativa."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): David Ricardo",
+       "url": "https://es.wikipedia.org/wiki/David_Ricardo",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-karl-marx",
+     "type": "idea",
+     "title": "Karl Marx",
+     "definition": "Filósofo y economista alemán, autor de El capital.",
+     "explanation": "Analizó el capitalismo como una relación entre clases con intereses opuestos. Su influencia política fue enorme.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El Manifiesto comunista lo escribió con Friedrich Engels."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Karl Marx?",
+       "a": "Filósofo y economista alemán, autor de El capital."
+      },
+      {
+       "q": "¿Con quién escribió el Manifiesto comunista?",
+       "a": "Con Friedrich Engels."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Karl Marx",
+       "url": "https://es.wikipedia.org/wiki/Karl_Marx",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-john-maynard-keynes",
+     "type": "idea",
+     "title": "John Maynard Keynes",
+     "definition": "Economista británico que defendió que el Estado actúe en las crisis.",
+     "explanation": "Sostuvo que la demanda puede quedarse corta y mantener el paro. Su obra clave es la Teoría general, de 1936.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Un gobierno aumenta la obra pública en plena recesión."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue John Maynard Keynes?",
+       "a": "Economista británico que defendió que el Estado actúe en las crisis."
+      },
+      {
+       "q": "¿Qué proponía ante una crisis de demanda?",
+       "a": "Que el Estado gastara más para sostener la actividad."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): John Maynard Keynes",
+       "url": "https://es.wikipedia.org/wiki/John_Maynard_Keynes",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-milton-friedman",
+     "type": "idea",
+     "title": "Milton Friedman",
+     "definition": "Economista estadounidense, figura del monetarismo y del libre mercado.",
+     "explanation": "Dio mucha importancia a la cantidad de dinero para explicar la inflación. Recibió el Nobel de Economía en 1976.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Defendía que la inflación es siempre un fenómeno monetario."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Milton Friedman?",
+       "a": "Economista estadounidense, figura del monetarismo y del libre mercado."
+      },
+      {
+       "q": "¿A qué daba más peso para explicar la inflación?",
+       "a": "A la cantidad de dinero."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Milton Friedman",
+       "url": "https://es.wikipedia.org/wiki/Milton_Friedman",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-elinor-ostrom",
+     "type": "idea",
+     "title": "Elinor Ostrom",
+     "definition": "Politóloga estadounidense, primera mujer con el Nobel de Economía (2009).",
+     "explanation": "Mostró que muchas comunidades cuidan bien sus recursos comunes con normas propias.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Las huertas valencianas y su reparto del agua."
+      }
+     ],
+     "questions": [
+      {
+       "q": "¿Quién fue Elinor Ostrom?",
+       "a": "Politóloga estadounidense, primera mujer con el Nobel de Economía (2009)."
+      },
+      {
+       "q": "¿Qué mostró sobre los recursos comunes?",
+       "a": "Que las comunidades pueden gestionarlos bien con normas propias."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Elinor Ostrom",
+       "url": "https://es.wikipedia.org/wiki/Elinor_Ostrom",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-gran-depresion",
+     "type": "idea",
+     "title": "Gran Depresión",
+     "definition": "Gran crisis económica mundial iniciada en 1929.",
+     "explanation": "Empezó en Estados Unidos con la caída de la bolsa y duró buena parte de los años treinta.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "El desempleo llegó a cifras enormes en muchos países."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Gran Depresión».",
+       "a": "Gran crisis económica mundial iniciada en 1929."
+      },
+      {
+       "q": "¿Qué suceso suele marcar su inicio?",
+       "a": "La caída de la bolsa de 1929."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Gran Depresión",
+       "url": "https://es.wikipedia.org/wiki/Gran_Depresión",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    },
+    {
+     "uid": "ec-crisis-financiera-de-2008",
+     "type": "idea",
+     "title": "Crisis financiera de 2008",
+     "definition": "Crisis mundial que estalló tras el colapso de la burbuja inmobiliaria de Estados Unidos.",
+     "explanation": "Las hipotecas de alto riesgo habían pasado a productos financieros de todo el mundo.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "La quiebra de Lehman Brothers, en septiembre de 2008."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Crisis financiera de 2008».",
+       "a": "Crisis mundial que estalló tras el colapso de la burbuja inmobiliaria de Estados Unidos."
+      },
+      {
+       "q": "¿Qué banco quebró en septiembre de 2008?",
+       "a": "Lehman Brothers."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Crisis financiera de 2007-2008",
+       "url": "https://es.wikipedia.org/wiki/Crisis_financiera_de_2007-2008",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "economía",
+      "ruta de inicio"
+     ]
+    }
+   ]
+  }
+ ]
+}

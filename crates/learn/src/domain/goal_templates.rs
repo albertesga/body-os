@@ -273,6 +273,78 @@ const TEMPLATES: &[Row] = &[
         20,
         By::Created(None),
     ),
+    (
+        "ec_40_ideas",
+        "core-economics",
+        "Recordar 40 ideas de economía",
+        "ideas",
+        40,
+        By::Status(None, "retrieved"),
+    ),
+    (
+        "ec_15_applied",
+        "core-economics",
+        "Usar 15 ideas de economía",
+        "ideas",
+        15,
+        By::Status(None, "applied"),
+    ),
+    (
+        "ec_explain",
+        "core-economics",
+        "Explicar 5 noticias de economía con tus palabras",
+        "noticias",
+        5,
+        By::Checks,
+    ),
+    (
+        "sc_40_ideas",
+        "core-science",
+        "Recordar 40 ideas de ciencia",
+        "ideas",
+        40,
+        By::Status(None, "retrieved"),
+    ),
+    (
+        "sc_15_applied",
+        "core-science",
+        "Usar 15 ideas de ciencia",
+        "ideas",
+        15,
+        By::Status(None, "applied"),
+    ),
+    (
+        "sc_explain",
+        "core-science",
+        "Explicar 5 fenómenos de la vida diaria",
+        "fenómenos",
+        5,
+        By::Checks,
+    ),
+    (
+        "ph_40_ideas",
+        "core-philosophy",
+        "Recordar 40 ideas de filosofía",
+        "ideas",
+        40,
+        By::Status(None, "retrieved"),
+    ),
+    (
+        "ph_15_applied",
+        "core-philosophy",
+        "Usar 15 ideas de filosofía",
+        "ideas",
+        15,
+        By::Status(None, "applied"),
+    ),
+    (
+        "ph_explain",
+        "core-philosophy",
+        "Defender por escrito 5 posturas filosóficas",
+        "textos",
+        5,
+        By::Checks,
+    ),
 ];
 
 pub fn templates(domain_id: Option<&str>) -> Vec<Template> {
@@ -364,11 +436,14 @@ mod tests {
             assert!(templates(Some(d)).len() >= 6, "{d}");
             assert!(templates(Some(d)).iter().all(|t| t.domain_id == d));
         }
+        for d in ["core-economics", "core-science", "core-philosophy"] {
+            assert_eq!(templates(Some(d)).len(), 3, "{d}");
+        }
         let all = templates(None);
-        assert_eq!(all.len(), 28);
+        assert_eq!(all.len(), 37);
         let keys: BTreeSet<_> = all.iter().map(|t| &t.key).collect();
         let titles: BTreeSet<_> = all.iter().map(|t| &t.title).collect();
-        assert_eq!((keys.len(), titles.len()), (28, 28));
+        assert_eq!((keys.len(), titles.len()), (37, 37));
     }
 
     #[test]

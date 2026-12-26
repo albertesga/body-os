@@ -267,7 +267,7 @@ describe("ExerciseLibraryScreen", () => {
   it("draws the goblet squat with quadriceps and gluteus as primary and adductors as secondary", async () => {
     const { user } = await setup();
     await user.type(screen.getByLabelText("Buscar"), "goblet");
-    await waitFor(() => expect(names()).toHaveLength(1));
+    await waitFor(() => expect(names()[0]).toBe("Sentadilla goblet"));
     await user.click(items()[0]!.querySelector("button.ex-main")!);
     const fig = await screen.findByRole("figure", { name: /^Imagen de/ });
     const parts = (p: string) => fig.querySelectorAll(`.mini-region[data-part="${p}"]`).length;

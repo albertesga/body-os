@@ -263,7 +263,7 @@ fn multiple_choice_with_three_peers() {
 fn custom_domain_uses_generic_prompts() {
     let mut conn = fresh();
     conn.execute(
-        "INSERT INTO learning_domain (id, name, is_builtin, sort_order) VALUES ('filosofia', 'Filosofía', 0, 9)",
+        "INSERT INTO learning_domain (id, name, is_builtin, sort_order) VALUES ('jardineria', 'Jardinería', 0, 9)",
         [],
     )
     .unwrap();
@@ -276,7 +276,7 @@ fn custom_domain_uses_generic_prompts() {
         .unwrap();
     let i = ItemInput {
         title: "Dasein".into(),
-        domain_id: "filosofia".into(),
+        domain_id: "jardineria".into(),
         card_type_id: note,
         short_definition: "Ser-ahí".into(),
         ..Default::default()

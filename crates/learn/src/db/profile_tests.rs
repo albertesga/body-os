@@ -47,7 +47,18 @@ fn seeds_builtin_domains_options_and_defaults() {
     let conn = fresh();
     let catalog = load_catalog(&conn).unwrap();
     let ids: Vec<_> = catalog.iter().map(|d| d.id.as_str()).collect();
-    assert_eq!(ids, ["english", "history", "rhetoric", "humor"]);
+    assert_eq!(
+        ids,
+        [
+            "english",
+            "history",
+            "rhetoric",
+            "humor",
+            "core-economics",
+            "core-science",
+            "core-philosophy"
+        ]
+    );
     let n = |id: &str| catalog.iter().find(|d| d.id == id).unwrap().options.len();
     let labels = |id: &str| -> Vec<String> {
         catalog
@@ -71,7 +82,7 @@ fn seeds_builtin_domains_options_and_defaults() {
     assert_eq!(p.onboarding_step, 0);
     assert_eq!(p.data.sessions.len(), 3);
     assert_eq!(p.data.availability.len(), 7);
-    assert_eq!(p.data.domain_configs.len(), 4);
+    assert_eq!(p.data.domain_configs.len(), 7);
 }
 
 #[test]
@@ -80,7 +91,7 @@ fn reopening_does_not_duplicate_seeds() {
     let path = dir.path().join(DB_FILE_NAME);
     drop(db::open(&path).unwrap());
     let conn = db::open(&path).unwrap();
-    assert_eq!(count(&conn, "SELECT count(*) FROM learning_domain"), 4);
+    assert_eq!(count(&conn, "SELECT count(*) FROM learning_domain"), 7);
     assert_eq!(count(&conn, "SELECT count(*) FROM session_preference"), 3);
 }
 
@@ -234,24 +245,24 @@ fn onboarding_step_only_moves_forward() {
 #[test]
 fn custom_domain_is_created_configurable_and_unique() {
     let mut conn = fresh();
-    let dom = create_custom_domain(&mut conn, "  Filosofía ").unwrap();
+    let dom = create_custom_domain(&mut conn, "  Jardinería ").unwrap();
     assert_eq!(
         (dom.id.as_str(), dom.name.as_str()),
-        ("filosofia", "Filosofía")
+        ("jardineria", "Jardinería")
     );
     for dup in ["INGLÉS", "ingles", "english", "English"] {
         let err = create_custom_domain(&mut conn, dup).unwrap_err();
         assert_eq!(err.kind(), "validation", "{dup}");
     }
     assert!(create_custom_domain(&mut conn, "Fi\u{202E}lo").is_err());
-    assert!(create_custom_domain(&mut conn, "filosofía").is_err());
+    assert!(create_custom_domain(&mut conn, "jardinería").is_err());
     assert!(create_custom_domain(&mut conn, "   ").is_err());
 
     let mut d = filled(&conn);
     let c = d
         .domain_configs
         .iter_mut()
-        .find(|c| c.domain_id == "filosofia")
+        .find(|c| c.domain_id == "jardineria")
         .unwrap();
     c.is_selected = true;
     c.priority_rank = Some(3);
@@ -261,12 +272,12 @@ fn custom_domain_is_created_configurable_and_unique() {
     assert!(p
         .catalog
         .iter()
-        .any(|d| d.id == "filosofia" && !d.is_builtin));
+        .any(|d| d.id == "jardineria" && !d.is_builtin));
     let c = p
         .data
         .domain_configs
         .iter()
-        .find(|c| c.domain_id == "filosofia")
+        .find(|c| c.domain_id == "jardineria")
         .unwrap();
     assert_eq!(c.priority_rank, Some(3));
 }

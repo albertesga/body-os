@@ -4,7 +4,7 @@ import type { KnowledgeStatus } from "../../ipc/bindings/learn/KnowledgeStatus";
 import { durationText } from "../../shared/dates";
 
 /** Domains that come with the app, each with its colour. */
-const BUILTIN = ["english", "history", "rhetoric", "humor"];
+const BUILTIN = ["english", "history", "rhetoric", "humor", "core-economics", "core-science", "core-philosophy"];
 /** Value of `data-domain`: the user's own domains share one colour. */
 export const domainLook = (id: string | null) => (id && BUILTIN.includes(id) ? id : id ? "own" : "study");
 

@@ -139,7 +139,15 @@ mod tests {
     use super::super::testing::ready;
     use super::*;
 
-    const DOMAINS: [&str; 4] = ["english", "history", "rhetoric", "humor"];
+    const DOMAINS: [&str; 7] = [
+        "english",
+        "history",
+        "rhetoric",
+        "humor",
+        "core-economics",
+        "core-science",
+        "core-philosophy",
+    ];
 
     #[test]
     fn every_method_says_what_supports_it() {

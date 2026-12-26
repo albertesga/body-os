@@ -77,6 +77,8 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 ## Módulo Aprender
 - **Base propia** (`learn.sqlite3`), con las mismas reglas que Comida: no se cruza con las otras, si falla solo Aprender lo
   avisa y los datos de Learn OS se copian una vez, con el original en solo lectura.
+- Los dominios que llegan con la app después de los cuatro primeros (`core-*`) se añaden al preparar la conexión (`db/domains.rs`), sin
+  migración, para que también los tengan las copias antiguas y los datos de Learn OS. Llegan sin elegir.
 - El motor compone las sesiones, decide qué se repasa y corrige lo escrito; la interfaz solo pinta pasos y guarda respuestas.
 - Los días del estudio son los del reloj del usuario: el núcleo recibe su desfase y no usa el día UTC.
 - Una tarjeta añadida, vista o emparejada no cuenta como recordada; en Avance, estudiar, recordar y usar van por separado y sin porcentajes.

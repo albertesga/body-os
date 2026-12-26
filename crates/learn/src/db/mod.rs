@@ -3,6 +3,7 @@ pub mod analytics;
 pub mod backup;
 pub mod calendar;
 pub mod capture;
+pub mod domains;
 pub mod export;
 pub mod extraction;
 pub mod focus;
@@ -88,6 +89,7 @@ pub fn open(path: &Path) -> AppResult<Connection> {
 fn prepare(conn: &mut Connection) -> AppResult<()> {
     configure(conn)?;
     migrations::migrations().to_latest(conn)?;
+    domains::ensure(conn)?;
     knowledge_search::ensure_index(conn)?;
     retrieval_prompts::backfill(conn)?;
     Ok(())

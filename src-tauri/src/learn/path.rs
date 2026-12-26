@@ -150,13 +150,21 @@ mod tests {
     #[test]
     fn everything_can_be_added_and_none_counts_as_known() {
         let s = ready();
-        let four = ["english", "history", "rhetoric", "humor"];
+        let all = [
+            "english",
+            "history",
+            "rhetoric",
+            "humor",
+            "core-economics",
+            "core-science",
+            "core-philosophy",
+        ];
         let settings = StudySettings {
-            domains: four.map(String::from).to_vec(),
+            domains: all.map(String::from).to_vec(),
             ..answers()
         };
         s.learn_save_settings(&settings, false).unwrap();
-        assert_eq!(s.learn(add_all_modules).unwrap().created, 1573);
+        assert_eq!(s.learn(add_all_modules).unwrap().created, 1861);
         let p = s.learn(|c| sp::get_path(c)).unwrap();
         assert!(p
             .domains

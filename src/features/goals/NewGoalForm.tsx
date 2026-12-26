@@ -98,7 +98,7 @@ export function NewGoalForm(props: {
   const [initial, setInitial] = useState(0);
   const [template, setTemplate] = useState<PerformanceTemplate | undefined>(template0);
   const [option, setOption] = useState(0);
-  const [side, setSide] = useState<Side>(template0?.id === "grip-strength" ? "right" : "none");
+  const [side, setSide] = useState<Side>("right");
   const [title, setTitle] = useState(skill0?.name.es ?? template0?.name.es ?? "");
   const [category, setCategory] = useState<GoalCategory>("other");
   const [priority, setPriority] = useState<GoalPriority>("medium");
@@ -146,11 +146,11 @@ export function NewGoalForm(props: {
     setTemplate(t);
     setOption(0);
     setTitle(t.name.es);
-    setSide(t.id === "grip-strength" ? "right" : "none");
+    setSide("right");
   }
 
   const perfOption = template?.options[option];
-  const perSide = perfOption?.ref_id === "grip-strength";
+  const perSide = perfOption?.per_side ?? false;
 
   async function submit(e: FormEvent) {
     e.preventDefault();
