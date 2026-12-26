@@ -11,4 +11,4 @@
 - [x] 3.1 Guía «Ganar flexibilidad» con tres rutinas y fuentes verificadas, autores incluidos, con tests
 
 ## 4. Verificación
-- [ ] 4.1 Checks del proyecto, capturas, `fitness-evidence-reviewer` y `spec-verifier`
+- [x] 4.1 Checks del proyecto, capturas, `fitness-evidence-reviewer` y `spec-verifier`

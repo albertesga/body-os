@@ -13,6 +13,11 @@ hay menos pruebas para la rotación y la espalda baja, y cuándo parar.
 - **WHEN** se calcula la rutina de estiramientos
 - **THEN** ningún músculo pasa de 4 minutos por sesión
 
+#### Scenario: Rutina añadida
+- **WHEN** el usuario abre en Mis rutinas la dosis de un estiramiento añadido desde la guía
+- **THEN** ve la fuente de la tabla de flexibilidad, no la de la dosis general
+- **AND** la duración es la misma que decía la guía
+
 #### Scenario: Jefferson curl no entra solo
 - **WHEN** el usuario añade cualquiera de las tres rutinas
 - **THEN** ninguna incluye el Jefferson curl

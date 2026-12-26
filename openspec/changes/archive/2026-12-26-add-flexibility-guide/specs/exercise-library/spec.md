@@ -34,3 +34,23 @@ hernia, ciática u osteoporosis.
 #### Scenario: Jefferson curl
 - **WHEN** el usuario abre su ficha
 - **THEN** ve el aviso sin desplegar nada
+
+## MODIFIED Requirements
+
+### Requirement: Dosis de movilidad y pliometría
+La prescripción orientativa SHALL tener tabla propia para movilidad y pliometría, sin RIR y en segundos
+o repeticiones según cómo se registre el ejercicio. En pliometría, repeticiones por series MUST NOT
+pasar de 24 por defecto y la nota MUST decir que se para al saltar menos. Cada valor MUST llevar su base. En un ejercicio
+marcado para ganar flexibilidad, la ficha SHALL decir que esta es la dosis general y que para ese fin hay otra.
+
+#### Scenario: Estiramiento por tiempo
+- **WHEN** el usuario mira la dosis general de un estiramiento que se mide en segundos
+- **THEN** ve series y segundos, con un máximo de 60 s en total por ejercicio, y no ve RIR ni repeticiones
+
+#### Scenario: Salto por repeticiones
+- **WHEN** se calcula la dosis de un salto medido en repeticiones
+- **THEN** el máximo de repeticiones por el número de series no pasa de 24
+
+#### Scenario: Añadir un salto o un estiramiento a una rutina
+- **WHEN** el usuario añade a una rutina un salto o un estiramiento
+- **THEN** entra con la dosis de su tipo, no con la de un ejercicio de fuerza

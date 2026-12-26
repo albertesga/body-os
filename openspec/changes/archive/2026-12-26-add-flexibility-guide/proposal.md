@@ -9,7 +9,7 @@ app ya tiene ejercicios para ello, pero no dice cuáles son ni cómo cambiar la 
 - **Filtro «Flexibilidad»** en Ejercicios, con las cuatro zonas.
 - **Bloque «Para ganar flexibilidad»** en la ficha, a la vista, con la indicación y la dosis propia.
 - **Quinta guía en Plan, «Ganar flexibilidad»**, con tres rutinas: fuerza, estiramientos, y giro y espalda.
-- **8 ejercicios nuevos**, con ilustración y tutorial, si Tito los aprueba.
+- **8 ejercicios nuevos**, con ilustración y tutorial, aprobados por Tito (2026-12-26).
 
 ## Capabilities
 
