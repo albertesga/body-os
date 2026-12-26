@@ -42,7 +42,7 @@ pub struct ValueRange {
     pub max: u32,
 }
 
-const fn r(min: u32, max: u32) -> ValueRange {
+pub(super) const fn r(min: u32, max: u32) -> ValueRange {
     ValueRange { min, max }
 }
 
@@ -74,7 +74,7 @@ pub struct Prescription {
 
 const ACSM: &str = "ACSM 2026 (Currier et al., Med Sci Sports Exerc 2026;58(4):851–872)";
 const REFALO: &str = "Refalo et al., Sports Med 2023;53(3):649–665";
-const HEURISTIC: &str = "Heurística de práctica profesional, sin referencia verificada";
+pub(super) const HEURISTIC: &str = "Heurística de práctica profesional, sin referencia verificada";
 
 const GARBER: &str = "ACSM 2011 (Garber et al., Med Sci Sports Exerc 2011;43(7):1334–1359)";
 const CHAABENE: &str = "Chaabene et al., Front Physiol 2019;10:1468";
@@ -85,7 +85,7 @@ pub const PRE_EFFORT_STRETCH_MAX_S: u32 = 60;
 /// Ceiling of repetitions × sets for one plyometric exercise.
 pub const PLYOMETRIC_MAX_CONTACTS: u32 = 24;
 
-fn basis(field: &str, text: impl Into<String>, verified: bool) -> PrescriptionBasis {
+pub(super) fn basis(field: &str, text: impl Into<String>, verified: bool) -> PrescriptionBasis {
     PrescriptionBasis {
         field: field.into(),
         text: text.into(),

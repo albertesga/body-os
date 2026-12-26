@@ -11,6 +11,7 @@
 mod catalog;
 mod coverage;
 mod custom;
+mod flexibility;
 mod prescription;
 mod search;
 mod selection;
@@ -25,8 +26,13 @@ pub use coverage::{coverage, Coverage, MuscleCoverage};
 pub use custom::{
     CustomExerciseInput, CustomExerciseMuscleInput, CustomExerciseRecord, ValidCustomExercise,
 };
+pub use flexibility::{
+    flexibility_dose, flexibility_doses, FlexibilityDose, FlexibilityMark, FlexibilityRole,
+    FlexibilityZone, STRETCH_SESSION_MAX_S,
+};
 pub use prescription::{
     prescription, prescriptions_for, Prescription, PrescriptionBasis, PrescriptionGoal, ValueRange,
+    PRE_EFFORT_STRETCH_MAX_S,
 };
 pub use search::{available_with, loadable_with, normalize, search, ExerciseFilters};
 pub use selection::{
@@ -296,6 +302,10 @@ pub struct Exercise {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub coaching: Option<Coaching>,
+    /// Whether it helps to gain flexibility, and how to do it for that (catalog only).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub flexibility: Option<FlexibilityMark>,
     /// Execution images (catalog only). Empty when there is no licensed illustration.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     #[ts(as = "Option<Vec<ExerciseMedia>>", optional)]

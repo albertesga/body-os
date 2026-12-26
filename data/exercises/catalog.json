@@ -6360,6 +6360,13 @@
     "channel": "Your House Fitness",
     "lang": "es",
     "reviewed_on": "2026-12-25"
+   },
+   "flexibility": {
+    "zones": [
+     "trunk-rotation"
+    ],
+    "role": "strength",
+    "how": "Gira el pecho, no solo los brazos. Lento."
    }
   },
   {
@@ -7069,6 +7076,13 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-12-21"
+   },
+   "flexibility": {
+    "zones": [
+     "trunk-rotation"
+    ],
+    "role": "strength",
+    "how": "Poco peso. Gira el pecho todo lo que puedas y vuelve en 3 s."
    }
   },
   {
@@ -7164,6 +7178,13 @@
     "channel": "Pro Club Panama",
     "lang": "es",
     "reviewed_on": "2026-12-25"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Rodillas rectas, dobla desde la cadera y baja despacio hasta notar tensión detrás del muslo."
    }
   },
   {
@@ -8682,6 +8703,13 @@
     "channel": "Your House Fitness",
     "lang": "es",
     "reviewed_on": "2026-10-12"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "strength",
+    "how": "Baja en 3 segundos y aprieta el glúteo de la pierna de atrás: así se abre la parte delantera de esa cadera."
    }
   },
   {
@@ -9188,6 +9216,13 @@
     "channel": "Fit Generation",
     "lang": "es",
     "reviewed_on": "2026-10-12"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Rodillas casi rectas y cadera atrás. Si los discos tocan el suelo antes de notar tensión y la espalda sigue recta, súbete a un escalón estable."
    }
   },
   {
@@ -9304,6 +9339,13 @@
     "channel": "Your House Fitness",
     "lang": "es",
     "reviewed_on": "2026-10-04"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Rodillas casi rectas y fijas, cadera atrás. Baja en 3 s hasta notar tensión clara detrás del muslo y sube sin doblar más las rodillas."
    }
   },
   {
@@ -9540,6 +9582,13 @@
     "channel": "Sergio Tejeda",
     "lang": "es",
     "reviewed_on": "2026-12-25"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Rodillas más rectas que en el rumano, así que con menos peso. Baja en 3 s con la espalda larga."
    }
   },
   {
@@ -9634,6 +9683,13 @@
     "channel": "Doble GYM",
     "lang": "es",
     "reviewed_on": "2026-12-25"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Poco peso y bajada de 3 s. Solo si ya dominas el rumano."
    }
   },
   {
@@ -9721,6 +9777,13 @@
     "channel": "RUTINZA",
     "lang": "es",
     "reviewed_on": "2026-10-29"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Tronco algo inclinado hacia delante y vuelta en 3 s hasta estirar la rodilla."
    }
   },
   {
@@ -9904,6 +9967,13 @@
     "channel": "DrVíctorLópez",
     "lang": "es",
     "reviewed_on": "2026-10-06"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Solo frena la caída, lo más lento que puedas. Si es nuevo para ti, empieza con 1 serie de 6, no con 3 de 8, y llega a 3 en seis semanas."
    }
   },
   {
@@ -10107,6 +10177,13 @@
     "channel": "Men's Health España",
     "lang": "es",
     "reviewed_on": "2026-12-25"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Pelvis nivelada. Apóyate con la mano libre si pierdes el equilibrio: aquí importa el recorrido."
    }
   },
   {
@@ -13902,6 +13979,13 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-10-14"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "strength",
+    "how": "Paso amplio y pausa abajo con la otra pierna estirada, para estirar la cara interna de ese muslo."
    }
   },
   {
@@ -14001,6 +14085,13 @@
     "channel": "PhysioWods - Ana Galeote",
     "lang": "es",
     "reviewed_on": "2026-11-16"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "strength",
+    "how": "Baja en 3 segundos y para 1 o 2 abajo, para estirar la cara interna del muslo. Sujétate a algo si te falta recorrido."
    }
   },
   {
@@ -15683,6 +15774,13 @@
     "channel": "Coach Antonio Expósito",
     "lang": "es",
     "reviewed_on": "2026-10-06"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "mobility",
+    "how": "Lento. Cuando salga, sin apoyar las manos."
    }
   },
   {
@@ -15774,6 +15872,13 @@
     "channel": "Lu Strength & Therapy",
     "lang": "en",
     "reviewed_on": "2026-10-14"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "mobility",
+    "how": "Lento, sin despegar la pelvis."
    }
   },
   {
@@ -15873,6 +15978,13 @@
     "channel": "Nicolás Huertas",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "mobility",
+    "how": "El círculo más grande que puedas sin mover el tronco."
    }
   },
   {
@@ -16089,6 +16201,13 @@
     "channel": "Tom Houpt",
     "lang": "en",
     "reviewed_on": "2026-11-20"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "mobility",
+    "how": "Con apoyo. Lo que gira es la pelvis."
    }
   },
   {
@@ -16181,6 +16300,13 @@
     "channel": "Forum Sport",
     "lang": "es",
     "reviewed_on": "2026-10-19"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "mobility",
+    "how": "Entra y sal despacio, y quédate unos segundos atrás en cada repetición."
    }
   },
   {
@@ -16291,6 +16417,13 @@
     "channel": "federico gonzalez vargas",
     "lang": "es",
     "reviewed_on": "2026-10-14"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "mobility",
+    "how": "Lleva la cadera atrás hasta justo antes de redondear la espalda."
    }
   },
   {
@@ -16379,6 +16512,13 @@
     "channel": "SE-ER rutinasencasa",
     "lang": "es",
     "reviewed_on": "2026-10-01"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "stretch",
+    "how": "Espalda larga. Deja caer las rodillas, sin rebotar."
    }
   },
   {
@@ -16478,6 +16618,13 @@
     "channel": "AskDoctorJo",
     "lang": "en",
     "reviewed_on": "2026-10-09"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "stretch",
+    "how": "Cojín bajo la cadera. Si molesta la rodilla, usa la figura de 4."
    }
   },
   {
@@ -16565,6 +16712,13 @@
     "channel": "Trainer Alex León",
     "lang": "es",
     "reviewed_on": "2026-11-23"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "stretch",
+    "how": "Acerca el muslo al pecho sin levantar la pelvis."
    }
   },
   {
@@ -16675,6 +16829,13 @@
     "channel": "Diego Suazo Trainer",
     "lang": "es",
     "reviewed_on": "2026-12-03"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "stretch",
+    "how": "Aprieta el glúteo y mete la pelvis antes de avanzar. Sin arquear la espalda."
    }
   },
   {
@@ -16769,6 +16930,13 @@
     "channel": "Seriously Strong Training",
     "lang": "en",
     "reviewed_on": "2026-12-06"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "stretch",
+    "how": "Aprieta el glúteo y mete la pelvis antes de subir el tronco. Si tira demasiado, aleja la rodilla de la pared."
    }
   },
   {
@@ -16959,6 +17127,13 @@
     "channel": "OSI Araba ESI",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "stretch",
+    "how": "Inclina la pelvis, no la espalda. Rodilla casi recta."
    }
   },
   {
@@ -17047,6 +17222,13 @@
     "channel": "Lucia Liencres Yoga",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "stretch",
+    "how": "Sentado sobre un cojín si se te redondea la zona lumbar. Lleva el ombligo hacia los muslos."
    }
   },
   {
@@ -17151,6 +17333,13 @@
     "channel": "Javi Aceitón",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "stretch",
+    "how": "Agárrate a algo y usa los codos para abrir las rodillas."
    }
   },
   {
@@ -17275,6 +17464,14 @@
     "channel": "Raquel Gcía Tarrazo Fisioterapia",
     "lang": "es",
     "reviewed_on": "2026-10-09"
+   },
+   "flexibility": {
+    "zones": [
+     "trunk-rotation",
+     "hips"
+    ],
+    "role": "mobility",
+    "how": "Pausa de 2 s con el brazo arriba."
    }
   },
   {
@@ -17650,6 +17847,13 @@
     "channel": "Coach Juanky",
     "lang": "es",
     "reviewed_on": "2026-11-07"
+   },
+   "flexibility": {
+    "zones": [
+     "lower-back"
+    ],
+    "role": "mobility",
+    "how": "Vértebra a vértebra, con más tiempo en la parte redondeada."
    }
   },
   {
@@ -17742,6 +17946,13 @@
     "channel": "Zai . Yoga Teacher",
     "lang": "es",
     "reviewed_on": "2026-09-30"
+   },
+   "flexibility": {
+    "zones": [
+     "lower-back"
+    ],
+    "role": "stretch",
+    "how": "Cadera a los talones y respira hacia la zona lumbar."
    }
   },
   {
@@ -17834,6 +18045,13 @@
     "channel": "Chantal",
     "lang": "es",
     "reviewed_on": "2026-10-09"
+   },
+   "flexibility": {
+    "zones": [
+     "lower-back"
+    ],
+    "role": "mobility",
+    "how": "Es la extensión. Sube solo hasta donde no moleste, con el glúteo suelto, y vuelve despacio."
    }
   },
   {
@@ -18036,6 +18254,13 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-10-28"
+   },
+   "flexibility": {
+    "zones": [
+     "trunk-rotation"
+    ],
+    "role": "mobility",
+    "how": "Siéntate sobre los talones para que gire la parte alta. Pausa de 2 s arriba."
    }
   },
   {
@@ -18131,6 +18356,13 @@
     "channel": "Petroski Physio",
     "lang": "en",
     "reviewed_on": "2026-11-04"
+   },
+   "flexibility": {
+    "zones": [
+     "trunk-rotation"
+    ],
+    "role": "mobility",
+    "how": "Rodillas juntas. Suelta el aire y espera 2 o 3 s abierto."
    }
   },
   {
@@ -18235,6 +18467,13 @@
     "channel": "Proet Ejercicio Terapéutico",
     "lang": "es",
     "reviewed_on": "2026-11-01"
+   },
+   "flexibility": {
+    "zones": [
+     "trunk-rotation"
+    ],
+    "role": "mobility",
+    "how": "Empuja el suelo con la mano de apoyo para ganar giro."
    }
   },
   {
@@ -18339,6 +18578,13 @@
     "channel": "Bright Yoga",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "stretch",
+    "how": "Primero cadera arriba con rodillas dobladas y luego estira las piernas poco a poco."
    }
   },
   {
@@ -23859,6 +24105,13 @@
     "channel": "Grizzly Performance Programming",
     "lang": "es",
     "reviewed_on": "2026-12-24"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "strength",
+    "how": "Paso largo, tronco recto y pausa abajo apretando el glúteo de la pierna de atrás. Es más fácil que la búlgara."
    }
   },
   {
@@ -28966,6 +29219,874 @@
     "channel": "Miguel Serrano Morote",
     "lang": "es",
     "reviewed_on": "2026-12-25"
+   }
+  },
+  {
+   "id": "jefferson-curl",
+   "name": {
+    "es": "Jefferson curl",
+    "en": "Jefferson curl"
+   },
+   "pattern": "mobility",
+   "equipment": [
+    [
+     "dumbbell"
+    ],
+    [
+     "kettlebell"
+    ],
+    [
+     "barbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps"
+   ],
+   "prescription_kind": "mobility",
+   "muscles": [
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "primary",
+     "function": "Se estira al redondear la espalda y la endereza al subir."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Se estira con las rodillas rectas y ayuda a subir la cadera."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Extiende la cadera al subir."
+    }
+   ],
+   "description": "De pie y con muy poco peso, te enrollas hacia el suelo vértebra a vértebra y vuelves a subir igual.",
+   "technique": [
+    "De pie, con las piernas rectas y un peso muy ligero colgando de las manos.",
+    "Mete la barbilla y enrolla la espalda poco a poco, desde el cuello hasta la zona lumbar.",
+    "Baja con los brazos sueltos hasta donde notes tensión detrás del muslo y espera 2 segundos.",
+    "Aprieta glúteos e isquios y desenróllate de abajo arriba; la cabeza sube la última."
+   ],
+   "tips": [
+    "Empieza con 5 kg o menos y sube de peso muy poco a poco, solo si lo controlas entero.",
+    "Si tienes o has tenido dolor de espalda, hernia, ciática u osteoporosis, consulta antes a un profesional sanitario.",
+    "Para si notas dolor en la espalda u hormigueo en la pierna."
+   ],
+   "requirements": [
+    "Tocarte las espinillas sin peso y sin dolor de espalda.",
+    "Un escalón ancho y estable, solo cuando las manos ya pasen de los pies."
+   ],
+   "media": [
+    {
+     "file": "jefferson-curl/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    },
+    {
+     "file": "jefferson-curl/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "cat-cow",
+    "seated-forward-fold"
+   ],
+   "variants": [
+    "stiff-leg-deadlift"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "m_y9NO9SLN8",
+    "title": "Jefferson Curl",
+    "channel": "PhysioWods - Ana Galeote",
+    "lang": "es",
+    "reviewed_on": "2026-12-26"
+   },
+   "flexibility": {
+    "zones": [
+     "lower-back",
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Baja en 3 segundos o más y sin doblar las rodillas. Suma recorrido antes que peso: si tienes que tirar de golpe para subir, pesa demasiado."
+   }
+  },
+  {
+   "id": "seated-straddle-good-morning",
+   "name": {
+    "es": "Buenos días sentado con piernas abiertas",
+    "en": "Seated straddle good morning"
+   },
+   "pattern": "mobility",
+   "equipment": [
+    [
+     "bodyweight"
+    ],
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps"
+   ],
+   "prescription_kind": "mobility",
+   "muscles": [
+    {
+     "muscle_id": "adductors",
+     "participation": "primary",
+     "function": "Se estiran con las piernas abiertas y ayudan a volver arriba."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Se estiran al inclinar la pelvis con las rodillas rectas."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "stabilizer",
+     "function": "Mantiene la espalda larga."
+    }
+   ],
+   "description": "Sentado con las piernas abiertas, inclinas el tronco desde la cadera y vuelves a subir.",
+   "technique": [
+    "Siéntate con las piernas abiertas y estiradas, con rodillas y pies mirando al techo.",
+    "Cruza los brazos sobre el pecho o abraza un peso ligero.",
+    "Inclina la pelvis y lleva el pecho hacia delante con la espalda larga.",
+    "Espera 1 o 2 segundos abajo y sube empujando el suelo con los talones."
+   ],
+   "tips": [
+    "Siéntate sobre un cojín firme si la pelvis se te va hacia atrás.",
+    "Abre las piernas hasta notar tensión suave, no hasta el tope.",
+    "Con hernia, ciática u osteoporosis, consulta antes a un profesional sanitario."
+   ],
+   "requirements": [
+    "Sentarte con las piernas abiertas y la espalda recta."
+   ],
+   "media": [
+    {
+     "file": "seated-straddle-good-morning/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    },
+    {
+     "file": "seated-straddle-good-morning/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "butterfly-stretch",
+    "adductor-rock-back"
+   ],
+   "variants": [
+    "good-morning"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "pCryw3GCaeE",
+    "title": "Pancake Stretch Tutorial: Try the Seated Good Morning!",
+    "channel": "The Flexibility Guy - Coach Elia",
+    "lang": "en",
+    "reviewed_on": "2026-12-26"
+   },
+   "flexibility": {
+    "zones": [
+     "hips",
+     "hamstrings"
+    ],
+    "role": "strength",
+    "how": "Baja en 3 segundos desde la cadera y para antes de redondear la espalda. Empieza sin peso."
+   }
+  },
+  {
+   "id": "atg-split-squat",
+   "name": {
+    "es": "Zancada profunda con rodilla adelantada",
+    "en": "ATG split squat"
+   },
+   "pattern": "lunge",
+   "equipment": [
+    [
+     "bodyweight"
+    ],
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "intermediate",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "rir",
+    "side"
+   ],
+   "prescription_kind": "compound",
+   "muscles": [
+    {
+     "muscle_id": "quadriceps",
+     "participation": "primary",
+     "function": "Extiende la rodilla de delante. En la pierna de atrás se estira sobre todo el psoas ilíaco, que el mapa no dibuja."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "primary",
+     "function": "Extiende la cadera de delante."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "secondary",
+     "function": "Ayudan a extender la cadera desde abajo."
+    },
+    {
+     "muscle_id": "soleus",
+     "participation": "secondary",
+     "function": "Controla el tobillo cuando la rodilla avanza."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "stabilizer",
+     "function": "Mantiene la pelvis nivelada."
+    }
+   ],
+   "description": "Zancada larga en la que la rodilla de delante pasa de la punta del pie y la pierna de atrás se queda casi recta.",
+   "technique": [
+    "Da un paso largo, con el pie de delante entero en el suelo o sobre un escalón bajo.",
+    "Lleva la rodilla hacia delante, por encima de los dedos, con el tronco recto.",
+    "Baja hasta acercar el muslo a la pantorrilla, con la pierna de atrás casi estirada.",
+    "Empuja con el pie de delante para volver."
+   ],
+   "tips": [
+    "Pon el pie de delante sobre un escalón: cuanto más alto, más fácil.",
+    "Sujétate a algo para aprender el recorrido. Si duele la rodilla, sube el escalón o baja menos."
+   ],
+   "requirements": [
+    "Hacer la sentadilla en zancada sin dolor de rodilla."
+   ],
+   "media": [
+    {
+     "file": "atg-split-squat/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    },
+    {
+     "file": "atg-split-squat/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "split-squat"
+   ],
+   "variants": [
+    "bulgarian-split-squat"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "wg5jNk5L_OI",
+    "title": "How to Do the ATG Split Squat for Hip Mobility and Leg Strength",
+    "channel": "Your House Fitness",
+    "lang": "en",
+    "reviewed_on": "2026-12-26"
+   },
+   "flexibility": {
+    "zones": [
+     "hips"
+    ],
+    "role": "strength",
+    "how": "Baja en 3 segundos con el tronco recto y aprieta el glúteo de la pierna de atrás: ahí se abre la cadera. Pausa de 1 o 2 segundos abajo."
+   }
+  },
+  {
+   "id": "contract-relax-hamstring-stretch",
+   "name": {
+    "es": "Estiramiento de isquios con contracción",
+    "en": "Contract-relax hamstring stretch"
+   },
+   "pattern": "mobility",
+   "equipment": [
+    [
+     "bodyweight"
+    ],
+    [
+     "band"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s",
+    "side"
+   ],
+   "prescription_kind": "mobility",
+   "muscles": [
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Se contrae contra la cinta y después se estira."
+    },
+    {
+     "muscle_id": "gastrocnemius",
+     "participation": "secondary",
+     "function": "Se estira si la cinta tira de la punta del pie."
+    },
+    {
+     "muscle_id": "quadriceps",
+     "participation": "stabilizer",
+     "function": "Mantiene la rodilla casi recta."
+    }
+   ],
+   "description": "Tumbado y con una cinta en el pie, empujas unos segundos contra ella, sueltas y ganas un poco más de recorrido.",
+   "technique": [
+    "Túmbate boca arriba, con una cinta o toalla larga en la planta de un pie y la otra pierna estirada.",
+    "Sube la pierna con la rodilla casi recta hasta notar tensión.",
+    "Empuja el talón contra la cinta, como si quisieras bajar la pierna, unos 5 segundos, a media fuerza y sin que se mueva.",
+    "Suelta el aire, relaja y acerca la pierna un poco más. Repite hasta acabar el tiempo."
+   ],
+   "tips": [
+    "Empuja a media fuerza: no hace falta más.",
+    "La otra pierna puede ir doblada si te molesta la zona lumbar.",
+    "Si notas hormigueo o calambre, baja la pierna: eso no es tensión del músculo."
+   ],
+   "requirements": [
+    "Una cinta o una toalla larga; si usas una banda, que casi no ceda."
+   ],
+   "media": [
+    {
+     "file": "contract-relax-hamstring-stretch/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    },
+    {
+     "file": "contract-relax-hamstring-stretch/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "elevated-hamstring-stretch"
+   ],
+   "variants": [
+    "seated-forward-fold"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "VBLWcb7ate8",
+    "title": "Hamstring PNF Stretch with a Strap or Band | Dr. Natalie Lopez, Oakville Chiropractor",
+    "channel": "Dr. Natalie Lopez",
+    "lang": "en",
+    "reviewed_on": "2026-12-26"
+   },
+   "flexibility": {
+    "zones": [
+     "hamstrings"
+    ],
+    "role": "stretch",
+    "how": "Alterna 5 segundos de empuje con unos 15 de estiramiento sin parar el reloj. Cada vez que sueltes, busca un poco más, sin tirones."
+   }
+  },
+  {
+   "id": "double-knee-to-chest",
+   "name": {
+    "es": "Rodillas al pecho tumbado",
+    "en": "Double knee to chest"
+   },
+   "pattern": "mobility",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "bilateral",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "duration_s"
+   ],
+   "prescription_kind": "mobility",
+   "muscles": [
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "primary",
+     "function": "Se estira al redondear la zona lumbar."
+    },
+    {
+     "muscle_id": "gluteus-maximus",
+     "participation": "secondary",
+     "function": "Se estira al flexionar la cadera."
+    }
+   ],
+   "description": "Tumbado boca arriba, abrazas las dos rodillas para redondear la zona lumbar con suavidad.",
+   "technique": [
+    "Túmbate boca arriba con las rodillas dobladas y los pies en el suelo.",
+    "Sube una rodilla y después la otra, y abraza las espinillas, justo por debajo de las rodillas.",
+    "Acércalas al pecho hasta que la zona lumbar se apoye y la pelvis se despegue un poco.",
+    "Respira tranquilo y baja las piernas de una en una."
+   ],
+   "tips": [
+    "Agárrate por detrás de los muslos si te molestan las rodillas.",
+    "Los hombros y la cabeza se quedan apoyados.",
+    "Redondea la espalda a tope: con osteoporosis, una fractura vertebral o una hernia, consulta antes a un profesional sanitario."
+   ],
+   "requirements": [
+    "Espacio para tumbarte boca arriba."
+   ],
+   "media": [
+    {
+     "file": "double-knee-to-chest/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    },
+    {
+     "file": "double-knee-to-chest/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "childs-pose"
+   ],
+   "regressions": [],
+   "variants": [
+    "cat-cow"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "NQF4ToFKJXo",
+    "title": "Double Knee To Chest Stretch",
+    "channel": "PremierPTJax",
+    "lang": "en",
+    "reviewed_on": "2026-12-26"
+   },
+   "flexibility": {
+    "zones": [
+     "lower-back"
+    ],
+    "role": "stretch",
+    "how": "Acerca las rodillas al pecho sin abrirlas y deja que la pelvis se despegue al soltar el aire."
+   }
+  },
+  {
+   "id": "supine-trunk-rotation",
+   "name": {
+    "es": "Giro de tronco tumbado",
+    "en": "Supine lower trunk rotation"
+   },
+   "pattern": "mobility",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps"
+   ],
+   "prescription_kind": "mobility",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Giran la pelvis y se estiran en el lado contrario."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Acompaña el giro de la zona lumbar."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Se estira en la pierna que queda arriba."
+    }
+   ],
+   "description": "Tumbado con las rodillas juntas, las dejas caer a un lado y a otro sin despegar los hombros.",
+   "technique": [
+    "Túmbate boca arriba con las rodillas dobladas y juntas, y los brazos abiertos.",
+    "Deja caer las dos rodillas hacia un lado, despacio.",
+    "Para cuando el hombro contrario empiece a despegarse y espera 2 segundos.",
+    "Vuelve al centro y cambia de lado."
+   ],
+   "tips": [
+    "Mira hacia el lado contrario al de las rodillas si estás cómodo.",
+    "Pon un cojín a cada lado si no llegan al suelo."
+   ],
+   "requirements": [
+    "Espacio para tumbarte con los brazos abiertos."
+   ],
+   "media": [
+    {
+     "file": "supine-trunk-rotation/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    },
+    {
+     "file": "supine-trunk-rotation/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "side-lying-open-book"
+   ],
+   "regressions": [],
+   "variants": [
+    "seated-windshield-wiper"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "WLssvI6fheg",
+    "title": "979. Rotación lumbar tumbado",
+    "channel": "Proet Ejercicio Terapéutico",
+    "lang": "es",
+    "reviewed_on": "2026-12-26"
+   },
+   "flexibility": {
+    "zones": [
+     "lower-back",
+     "trunk-rotation"
+    ],
+    "role": "mobility",
+    "how": "Hombros pegados al suelo y rodillas juntas. Suelta el aire al caer y espera 2 segundos antes de volver."
+   }
+  },
+  {
+   "id": "seated-trunk-rotation",
+   "name": {
+    "es": "Giro de tronco sentado",
+    "en": "Seated trunk rotation"
+   },
+   "pattern": "mobility",
+   "equipment": [
+    [
+     "bodyweight"
+    ]
+   ],
+   "laterality": "alternating",
+   "load_type": "bodyweight",
+   "level": "beginner",
+   "tracking": [
+    "reps"
+   ],
+   "prescription_kind": "mobility",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Giran el tronco y se estiran en el lado contrario."
+    },
+    {
+     "muscle_id": "erector-spinae",
+     "participation": "secondary",
+     "function": "Ayuda a girar y mantiene la espalda erguida."
+    },
+    {
+     "muscle_id": "adductors",
+     "participation": "stabilizer",
+     "function": "Mantienen las rodillas juntas y la pelvis quieta."
+    }
+   ],
+   "description": "Sentado y con los brazos cruzados, giras el pecho a un lado y a otro sin mover la pelvis.",
+   "technique": [
+    "Siéntate en una silla o un banco, con los pies apoyados y las rodillas juntas.",
+    "Crece hacia arriba y cruza los brazos sobre el pecho.",
+    "Gira el pecho hacia un lado todo lo que puedas sin mover las rodillas.",
+    "Espera 2 segundos y cambia de lado."
+   ],
+   "tips": [
+    "Aprieta un cojín entre las rodillas para que la cadera no ayude.",
+    "Te sirve para medir: apunta hasta dónde llegas a cada lado, siempre en frío."
+   ],
+   "requirements": [
+    "Una silla o un banco firme."
+   ],
+   "media": [
+    {
+     "file": "seated-trunk-rotation/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    },
+    {
+     "file": "seated-trunk-rotation/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [
+    "quadruped-thoracic-rotation"
+   ],
+   "regressions": [],
+   "variants": [
+    "side-lying-open-book"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "NhgNGmyWy14",
+    "title": "870. Rotación torácica sentado",
+    "channel": "Proet Ejercicio Terapéutico",
+    "lang": "es",
+    "reviewed_on": "2026-12-26"
+   },
+   "flexibility": {
+    "zones": [
+     "trunk-rotation"
+    ],
+    "role": "mobility",
+    "how": "Rodillas quietas y espalda larga. Al llegar al tope, suelta el aire e intenta girar un poco más, sin rebotar."
+   }
+  },
+  {
+   "id": "kettlebell-windmill",
+   "name": {
+    "es": "Molino con kettlebell",
+    "en": "Kettlebell windmill"
+   },
+   "pattern": "mobility",
+   "equipment": [
+    [
+     "kettlebell"
+    ],
+    [
+     "dumbbell"
+    ]
+   ],
+   "laterality": "unilateral",
+   "load_type": "external",
+   "level": "advanced",
+   "tracking": [
+    "load_kg",
+    "reps",
+    "side"
+   ],
+   "prescription_kind": "mobility",
+   "muscles": [
+    {
+     "muscle_id": "obliques",
+     "participation": "primary",
+     "function": "Controlan el giro y la inclinación del tronco."
+    },
+    {
+     "muscle_id": "hamstrings",
+     "participation": "primary",
+     "function": "Se estira en la pierna del lado del peso."
+    },
+    {
+     "muscle_id": "gluteus-medius",
+     "participation": "secondary",
+     "function": "Se estira al sacar la cadera hacia el lado del peso."
+    },
+    {
+     "muscle_id": "deltoid-lateral",
+     "participation": "stabilizer",
+     "function": "Sostiene el brazo en vertical."
+    }
+   ],
+   "description": "Con un peso arriba, sacas la cadera a un lado y bajas la otra mano hacia el pie, girando el pecho.",
+   "technique": [
+    "De pie con los pies separados y girados unos 45 grados hacia el lado contrario al peso; el brazo del peso, recto hacia arriba.",
+    "Mira el peso y saca la cadera hacia su lado.",
+    "Baja la mano libre por dentro de la pierna de delante, con el pecho girado hacia arriba.",
+    "Para donde pierdas el brazo vertical o la espalda larga, y vuelve por el mismo camino."
+   ],
+   "tips": [
+    "Apréndelo sin peso, y después con el peso en la mano de abajo.",
+    "No hace falta tocar el suelo: baja hasta la espinilla.",
+    "Con hernia, osteoporosis o una lesión de hombro, consulta antes a un profesional sanitario.",
+    "Deja espacio libre alrededor para poder soltar el peso."
+   ],
+   "requirements": [
+    "Sostener el peso por encima de la cabeza con el codo recto y sin molestias.",
+    "Dominar el peso muerto rumano."
+   ],
+   "media": [
+    {
+     "file": "kettlebell-windmill/start.webp",
+     "role": "start",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    },
+    {
+     "file": "kettlebell-windmill/end.webp",
+     "role": "end",
+     "match": "exact",
+     "credit": {
+      "creator": "Body OS",
+      "source_name": "Body OS",
+      "source_url": "https://github.com/albertesga/body-os/blob/main/scripts/exercise-media/poses.py",
+      "license": "CC BY-SA 4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "changes": "Ninguno: dibujo original del proyecto."
+     }
+    }
+   ],
+   "only_on_request": true,
+   "progressions": [],
+   "regressions": [
+    "thread-the-needle",
+    "worlds-greatest-stretch"
+   ],
+   "variants": [
+    "cable-woodchop"
+   ],
+   "source": null,
+   "tutorial": {
+    "youtube_id": "MHIgRQb3Vt4",
+    "title": "34 - Como hacer un molino con kettlebells, pasos.",
+    "channel": "Jeronimo Milo",
+    "lang": "es",
+    "reviewed_on": "2026-12-26"
+   },
+   "flexibility": {
+    "zones": [
+     "trunk-rotation",
+     "hamstrings",
+     "hips"
+    ],
+    "role": "strength",
+    "how": "Muy poco peso. Baja en 3 segundos girando el pecho hacia el techo y haz una pausa de 1 o 2 segundos abajo."
    }
   }
  ]

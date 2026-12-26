@@ -6,6 +6,7 @@ use std::sync::OnceLock;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::flexibility::check_flexibility;
 use super::{
     is_kebab_case, is_youtube_id, Exercise, ExerciseLookup, ExerciseOrigin, MediaCredit,
     MediaMatch, MediaRole, MovementPattern, Participation, PrescriptionKind, TrackingField,
@@ -86,6 +87,7 @@ impl ExerciseCatalog {
                 return Err(format!("{id}: equipamiento vacío"));
             }
             check_kind(e)?;
+            check_flexibility(e)?;
             for r in e
                 .progressions
                 .iter()
@@ -313,7 +315,7 @@ mod tests {
 
     #[test]
     fn bundled_catalog_is_valid() {
-        assert!(catalog().exercises.len() >= 277);
+        assert!(catalog().exercises.len() >= 285);
     }
 
     #[test]
@@ -422,6 +424,7 @@ mod tests {
                 texts.extend(c.on_court.clone());
             }
             texts.extend(e.muscles.iter().filter_map(|m| m.function.clone()));
+            texts.extend(e.flexibility.iter().map(|m| m.how.clone()));
             for t in texts {
                 let l = t.to_lowercase();
                 assert!(
@@ -499,16 +502,19 @@ mod tests {
         assert!(images <= 5 * 1024 * 1024, "{images} bytes");
     }
 
-    /// Ids of the 237 exercises already published: an id never disappears, because the
+    /// Ids of the 277 exercises already published: an id never disappears, because the
     /// user's history points to it.
     const PUBLISHED_IDS: &str = include_str!("published_ids.txt");
     /// The first lines of the list are the original catalogue, with looser rules.
     const ORIGINAL: usize = 156;
+    /// From this line on, and in what is added later, the app never proposes an exercise by
+    /// itself.
+    const ON_REQUEST_FROM: usize = 237;
 
     #[test]
     fn published_ids_are_kept() {
         let ids: Vec<&str> = PUBLISHED_IDS.lines().collect();
-        assert_eq!(ids.len(), 237);
+        assert_eq!(ids.len(), 277);
         for id in ids {
             assert!(catalog().exercise(id).is_some(), "{id}");
         }
@@ -544,13 +550,18 @@ mod tests {
     }
 
     #[test]
-    fn exercises_not_yet_published_are_only_added_on_request() {
+    fn exercises_added_since_then_are_only_added_on_request() {
         let new: Vec<_> = catalog()
             .exercises
             .iter()
-            .filter(|e| !PUBLISHED_IDS.lines().any(|id| id == e.id))
+            .filter(|e| {
+                !PUBLISHED_IDS
+                    .lines()
+                    .take(ON_REQUEST_FROM)
+                    .any(|id| id == e.id)
+            })
             .collect();
-        assert_eq!(new.len(), 40);
+        assert_eq!(new.len(), 48);
         for e in new {
             assert!(e.is_only_on_request(), "{}", e.id);
             assert!(e.tips.len() >= 2, "{}: sin consejos", e.id);
@@ -567,6 +578,21 @@ mod tests {
         assert_eq!(bench.media[0].credit.license, "CC BY-SA 4.0");
         let own = &catalog().exercise("heel-walk").unwrap().media[0].credit;
         assert_eq!(own.creator, "Body OS");
+    }
+
+    #[test]
+    fn flexibility_marks_are_checked() {
+        for (field, value, expected) in [
+            ("zones", serde_json::json!([]), "sin zona"),
+            ("zones", serde_json::json!(["hips", "hips"]), "repetida"),
+            ("zones", serde_json::json!(["knees"]), "unknown variant"),
+            ("how", serde_json::json!(" "), "cómo hacerlo"),
+            ("role", serde_json::json!("stretch"), "por tiempo"),
+        ] {
+            let err = with_exercise("cossack-squat", |e| e["flexibility"][field] = value.clone())
+                .unwrap_err();
+            assert!(err.contains(expected), "{field}: {err}");
+        }
     }
 
     fn with_media(edit: impl FnOnce(&mut serde_json::Value)) -> Result<ExerciseCatalog, String> {
