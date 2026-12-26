@@ -5,7 +5,7 @@ app ya tiene ejercicios para ello, pero no dice cuáles son ni cómo cambiar la 
 
 ## What Changes
 
-- **Marca de flexibilidad** en 37 ejercicios del catálogo: zona, tipo (fuerza, estiramiento o movilidad) y cómo hacerlo.
+- **Marca de flexibilidad** en 36 ejercicios del catálogo: zona, tipo (fuerza, estiramiento o movilidad) y cómo hacerlo.
 - **Filtro «Flexibilidad»** en Ejercicios, con las cuatro zonas.
 - **Bloque «Para ganar flexibilidad»** en la ficha, a la vista, con la indicación y la dosis propia.
 - **Quinta guía en Plan, «Ganar flexibilidad»**, con tres rutinas: fuerza, estiramientos, y giro y espalda.
