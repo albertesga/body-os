@@ -8,10 +8,10 @@ use body_os_domain::calendar::{propose_strength_days, EntryKind, EntryStatus, Pa
 use body_os_domain::civil_date::CivilDate;
 use body_os_domain::exercise::{ExerciseLookup, Library};
 use body_os_domain::plan::{
-    effective_goal, estimated_duration_s, generate_plan, item_prescription, role_without_slot,
-    slot_alternatives, slot_spec, validate_name, validate_version, EmptySlot, GeneratedPlan,
-    ItemPrescription, PlanContext, RoutineItem, RoutineKind, RoutineSummary, RoutineVersion,
-    RoutineVersionInput, MAX_ITEMS, TARGET_DURATION_MAX_S, TARGET_DURATION_MIN_S,
+    effective_goal, flexibility_prescription, generate_plan, item_prescription, role_without_slot,
+    session_duration_s, slot_alternatives, slot_spec, validate_name, validate_version, EmptySlot,
+    GeneratedPlan, ItemPrescription, PlanContext, RoutineItem, RoutineKind, RoutineSummary,
+    RoutineVersion, RoutineVersionInput, MAX_ITEMS, TARGET_DURATION_MAX_S, TARGET_DURATION_MIN_S,
 };
 use body_os_domain::profile::{GoalId, UserProfile};
 use body_os_domain::volume::{validate_factor, weekly_volume, VolumeBasis, WeeklyVolume};
@@ -190,14 +190,17 @@ impl AppState {
                 .into_iter()
                 .map(|r| {
                     let items = &r.current.items;
-                    let estimate = estimated_duration_s(items);
+                    let estimate = session_duration_s(items, ctx.library);
                     let ids: Vec<String> = items.iter().map(|i| i.exercise_id.clone()).collect();
                     let suggestions = items
                         .iter()
                         .filter_map(|i| {
                             let e = ctx.library.exercise(&i.exercise_id)?;
                             let role = i.slot.map_or(role_without_slot(e), |s| slot_spec(s).role);
-                            Some(item_prescription(r.current.goal, e, role))
+                            Some(
+                                flexibility_prescription(i, e)
+                                    .unwrap_or_else(|| item_prescription(r.current.goal, e, role)),
+                            )
                         })
                         .collect::<Vec<_>>();
                     let alternatives = items

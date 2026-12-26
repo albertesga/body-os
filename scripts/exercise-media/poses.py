@@ -419,4 +419,57 @@ POSES: dict[str, dict] = {
         "start": {"leg_l": (12, 5, 3.4), "leg_r": (-9, -5, 3.4)}, "end": {"leg_r": (12, -5, 3.4), "leg_l": (-9, 5, 3.4), "arm_l": "d5f.6", "arm_r": "d5b.6"},
         "props": [("floor", 0, 0, 32)],
     },
+    # --- Flexibility
+    "jefferson-curl": {
+        "yaw": 14,
+        "base": {"leg_l": (0, 5, 15), "leg_r": (0, -5, 15)},
+        "start": {"hip": (0, 0, 62), "arm_l": "d9f1", "arm_r": "d9f1"},
+        "end": {"hip": (-9, 0, 60), "waist": "f3u1", "torso": "f3d4", "head": "d5f1.5", "face": "b1d.4", "near_head": 60, "arm_l": "d9b1", "arm_r": "d9b1"},
+        "props": [("box", -13, 8, -12, 12, 0, 12, -40), *dumbbell("hands"), ("floor", 0, 0, 30)],
+    },
+    "seated-straddle-good-morning": {
+        "yaw": 38, "pitch": 20,
+        "base": {"hip": (0, 0, 6), "leg_l": (33, 32, 3), "leg_r": (33, -32, 3), "knees": "u", "toes": "u", "soles": "f", "arm_l": ("d3f1", "u2f.6r2"), "arm_r": ("d3f1", "u2f.6l2")},
+        "start": {"torso": "u"}, "end": {"torso": "f5u3", "head": "f3u3"},
+    },
+    "atg-split-squat": {
+        "yaw": 14,
+        "base": {"leg_l": (16, 6, 11), "leg_r": (-34, -6, 6), "toe_r": "f1d1", "arm_l": "d", "arm_r": "d"},
+        "start": {"hip": (-8, 0, 43)}, "end": {"hip": (6, 0, 25)},
+        "props": [("box", 8, 32, -2, 14, 0, 8, -40), ("floor", -4, 0, 42)],
+    },
+    "contract-relax-hamstring-stretch": {
+        "yaw": 12, "pitch": 10,
+        "base": {"hip": (0, 0, 6), "torso": "b", "leg_l": "f9d.6", "toe_l": "u1f.3"},
+        "start": {"leg_r": "u5f4", "toe_r": "u1b2", "sole_r": "f1u1", "arm_r": ("u2f2", "u1f3"), "arm_l": ("u2f2", "u1f3")},
+        "end": {"leg_r": "u8f.4", "toe_r": "b4u1", "sole_r": "u", "arm_r": ("u3f1", "u2f2"), "arm_l": ("u3f1", "u2f2")},
+        "props": [("line", "hand_r", ("foot_r", (0, 0, 0)), 1.2, 60), ("line", "hand_l", ("foot_r", (0, 0, 0)), 1.2, -10), ("floor", 0, -8, 50)],
+    },
+    "double-knee-to-chest": {
+        "yaw": 14, "pitch": 10,
+        "base": {"hip": (0, 0, 6), "torso": "b"},
+        "start": {"leg_l": (22, 6, 3), "leg_r": (22, -6, 3), "knees": "u", "arm_l": "f6l1", "arm_r": "f6r1"},
+        "end": {"hip": (0, 0, 8), "leg_l": ("b3u3", "f3d.6"), "leg_r": ("b3u3", "f3d.6"), "toes": "f1u1", "arm_l": (-8, 7, 24), "arm_r": (-8, -7, 24), "elbows": "u1f.4"},
+        "props": [("floor", 0, -8, 40)],
+    },
+    "supine-trunk-rotation": {
+        "yaw": 62, "pitch": 48,
+        "base": {"hip": (0, 0, 6), "torso": "b", "arm_l": "l", "arm_r": "r", "shoulders": "l", "face": "u"},
+        "start": {"leg_l": (19, 4, 3), "leg_r": (19, -4, 3), "knees": "u"},
+        "end": {"hips": "u2l1", "leg_l": ("r3f1.4u.5", "f3d.3"), "leg_r": ("r3f1.4", "f3"), "toes": "f"},
+    },
+    "seated-trunk-rotation": {
+        "yaw": 58, "pitch": 14,
+        "base": {"hip": (0, 0, 30), "leg_l": ("f", "d"), "leg_r": ("f", "d")},
+        "start": {"arm_l": ("d2f2", "r3u1"), "arm_r": ("d2f2", "l3u1")},
+        "end": {"shoulders": "l2b2.4", "arm_l": ("d2f1l1", "b1f2r1u1"), "arm_r": ("d2f1l2", "l2b1u1")},
+        "props": [("box", -16, 12, -15, 15, 0, 25, -40)],
+    },
+    "kettlebell-windmill": {
+        "yaw": 74, "pitch": 6,
+        "base": {"leg_l": (6, 15, 3), "leg_r": (-4, -13, 3), "toe_l": "f2l1", "toe_r": "f2l1"},
+        "start": {"hip": (0, 0, 48), "arm_r": "u", "arm_l": "d6l1"},
+        "end": {"hip": (-5, -7, 46), "torso": "l6f3u1.4", "shoulders": "d", "head": "l5f3u2", "face": "u3f1", "arm_r": "u", "arm_l": "d"},
+        "props": [("ball", ("hand_r", (-2, -4, 0)), 5, 25), ("floor", 0, 0, 30)],
+    },
 }

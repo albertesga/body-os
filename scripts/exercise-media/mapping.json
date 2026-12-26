@@ -3345,5 +3345,37 @@
    ]
   ],
   "match": "exact"
+ },
+ "jefferson-curl": {
+  "source": "body-os",
+  "match": "exact"
+ },
+ "seated-straddle-good-morning": {
+  "source": "body-os",
+  "match": "exact"
+ },
+ "atg-split-squat": {
+  "source": "body-os",
+  "match": "exact"
+ },
+ "contract-relax-hamstring-stretch": {
+  "source": "body-os",
+  "match": "exact"
+ },
+ "double-knee-to-chest": {
+  "source": "body-os",
+  "match": "exact"
+ },
+ "supine-trunk-rotation": {
+  "source": "body-os",
+  "match": "exact"
+ },
+ "seated-trunk-rotation": {
+  "source": "body-os",
+  "match": "exact"
+ },
+ "kettlebell-windmill": {
+  "source": "body-os",
+  "match": "exact"
  }
 }

@@ -1,10 +1,12 @@
-//! Training guides: what matters most for a purpose (padel, muscle, strength, longevity)
+//! Training guides: what matters most for a purpose (padel, muscle, strength, longevity,
+//! flexibility)
 //! and ready-made routines the user can add to their own. The content is versioned in
 //! `data/guides/guides.json`; doses come from the same rules as every other routine.
 //!
 //! An idea without `sources` is professional practice and the UI labels it so. The doses may
 //! only be lowered here (one set and little rest to warm up, two sets of each jump):
-//! criterion of the product.
+//! criterion of the product. The routines to gain flexibility take the doses of
+//! `exercise::flexibility_dose` instead, whatever the user's goal.
 
 use std::collections::HashSet;
 use std::sync::OnceLock;
@@ -16,8 +18,8 @@ use crate::exercise::{
     available_with, loadable_with, Exercise, ExerciseCatalog, ExerciseLookup, Library,
 };
 use crate::plan::{
-    effective_goal, estimated_duration_s, item_prescription, max_level, role_without_slot,
-    RoutineItem, SlotRole, ADULT_AGE, MAX_ITEMS, NAME_MAX_CHARS,
+    effective_goal, flexibility_item, item_prescription, max_level, role_without_slot,
+    session_duration_s, RoutineItem, SlotRole, ADULT_AGE, MAX_ITEMS, NAME_MAX_CHARS,
 };
 use crate::profile::{EquipmentId, GoalId, TrainingExperience};
 
@@ -71,6 +73,9 @@ struct RoutineDef {
     summary: String,
     when: String,
     goal: GoalId,
+    /// Doses to gain flexibility: every option has to be marked for it.
+    #[serde(default)]
+    flexibility: bool,
     items: Vec<ItemDef>,
 }
 
@@ -201,8 +206,14 @@ impl GuideContext<'_> {
             } else {
                 goal
             };
-            let mut item =
-                item_prescription(dose, e, role_without_slot(e)).into_item(&e.id, None, false);
+            let special = if def.flexibility {
+                flexibility_item(e)
+            } else {
+                None
+            };
+            let mut item = special.unwrap_or_else(|| {
+                item_prescription(dose, e, role_without_slot(e)).into_item(&e.id, None, false)
+            });
             item.sets = d.sets.map_or(item.sets, |s| s.min(item.sets));
             item.rest_s = d.rest_s.map_or(item.rest_s, |s| s.min(item.rest_s));
             items.push(GuideItem {
@@ -217,7 +228,7 @@ impl GuideContext<'_> {
             summary: def.summary.clone(),
             when: def.when.clone(),
             goal,
-            duration_s: estimated_duration_s(&plain),
+            duration_s: session_duration_s(&plain, self.library),
             items,
             light,
             missing,
@@ -331,6 +342,14 @@ impl GuideCatalog {
                         return Err(format!("{}: item without exercise or sets", r.id));
                     }
                     i.options.iter().try_for_each(|o| exists(o))?;
+                    let marked = |o: &String| {
+                        exercises
+                            .exercise(o)
+                            .is_some_and(|e| e.flexibility.is_some())
+                    };
+                    if r.flexibility && !i.options.iter().all(marked) {
+                        return Err(format!("{}: exercise without flexibility mark", r.id));
+                    }
                 }
             }
         }
@@ -406,10 +425,13 @@ mod tests {
     }
 
     #[test]
-    fn the_four_guides_are_ready_to_use() {
+    fn the_five_guides_are_ready_to_use() {
         let all = guides(GYM, TrainingExperience::Intermediate, 35, &[]);
         let names: Vec<&str> = all.guides.iter().map(|g| g.id.as_str()).collect();
-        assert_eq!(names, ["padel", "muscle", "strength", "longevity"]);
+        assert_eq!(
+            names,
+            ["padel", "muscle", "strength", "longevity", "flexibility"]
+        );
         for g in &all.guides {
             assert!(!g.warnings.is_empty(), "{}", g.id);
             for i in &g.ideas {
@@ -592,6 +614,61 @@ mod tests {
     }
 
     #[test]
+    fn flexibility_routines_have_their_own_doses_for_any_goal() {
+        let all = guides(GYM, TrainingExperience::Intermediate, 35, &[]);
+        let strength = routine(&all, "flexibility-strength");
+        let rdl = &strength.items[0].item;
+        assert_eq!(rdl.exercise_id, "dumbbell-romanian-deadlift");
+        assert_eq!(
+            (rdl.sets, rdl.reps.map(|r| (r.min, r.max))),
+            (3, Some((8, 8)))
+        );
+        assert_eq!(rdl.rir_target, Some(3));
+        assert!(rdl.load_intent.as_ref().unwrap().contains("3 segundos"));
+        let hamstrings = &routine(&all, "flexibility-stretch").items[0].item;
+        assert_eq!(hamstrings.sets, 3);
+        assert_eq!(
+            hamstrings.duration_s.map(|d| (d.min, d.max)),
+            Some((45, 60))
+        );
+        assert_eq!(hamstrings.rir_target, None);
+        for id in [
+            "flexibility-strength",
+            "flexibility-stretch",
+            "flexibility-rotation",
+        ] {
+            let r = routine(&all, id);
+            assert!(!ids(r).contains(&"jefferson-curl"), "{id}");
+            assert!(r.duration_s <= 45 * 60, "{id}: {} s", r.duration_s);
+        }
+    }
+
+    /// Beyond 4 minutes per muscle and session no clear extra gain is seen (Ingram 2025).
+    #[test]
+    fn no_muscle_is_stretched_for_more_than_four_minutes() {
+        let all = guides(GYM, TrainingExperience::Advanced, 35, &[]);
+        let r = routine(&all, "flexibility-stretch");
+        let mut per_muscle: std::collections::HashMap<&str, u32> = Default::default();
+        for i in &r.items {
+            let e = ExerciseCatalog::bundled()
+                .exercise(&i.item.exercise_id)
+                .unwrap();
+            for m in &e.muscles {
+                if m.participation == Participation::Primary {
+                    *per_muscle.entry(&m.muscle_id).or_default() +=
+                        i.item.sets * i.item.duration_s.unwrap().max;
+                }
+            }
+        }
+        for (muscle, seconds) in per_muscle {
+            assert!(
+                seconds <= crate::exercise::STRETCH_SESSION_MAX_S,
+                "{muscle}"
+            );
+        }
+    }
+
+    #[test]
     fn minors_never_get_heavy_loads() {
         let all = guides(GYM, TrainingExperience::Advanced, 16, &[]);
         let strength = all.guides.iter().find(|g| g.id == "strength").unwrap();
@@ -652,6 +729,10 @@ mod tests {
             ),
             ("\"art\": \"farmers-carry\"", "\"art\": \"nope\""),
             ("\"id\": \"longevity\"", "\"id\": \"padel\""),
+            (
+                "\"options\": [\"cossack-squat\", \"lateral-lunge\"]",
+                "\"options\": [\"push-up\"]",
+            ),
             ("\"why\": \"Bíceps\"", "\"why\": \" \""),
         ] {
             let json = GUIDES_JSON.replacen(from, to, 1);

@@ -3,6 +3,8 @@ import type { Coverage } from "../../ipc/bindings/Coverage";
 import type { EquipmentKind } from "../../ipc/bindings/EquipmentKind";
 import type { Exercise } from "../../ipc/bindings/Exercise";
 import type { ExerciseLevel } from "../../ipc/bindings/ExerciseLevel";
+import type { FlexibilityRole } from "../../ipc/bindings/FlexibilityRole";
+import type { FlexibilityZone } from "../../ipc/bindings/FlexibilityZone";
 import type { MovementPattern } from "../../ipc/bindings/MovementPattern";
 import type { Participation } from "../../ipc/bindings/Participation";
 import type { PrescriptionKind } from "../../ipc/bindings/PrescriptionKind";
@@ -80,6 +82,15 @@ export const KIND_LABELS: Record<PrescriptionKind, string> = {
   mobility: "Movilidad",
   plyometric: "Pliometría",
 };
+
+export const FLEXIBILITY_ZONE_LABELS: Record<FlexibilityZone, string> = {
+  hamstrings: "Isquios",
+  hips: "Caderas",
+  "lower-back": "Espalda baja",
+  "trunk-rotation": "Rotación de tronco",
+};
+
+export const FLEXIBILITY_ROLE_LABELS: Record<FlexibilityRole, string> = { strength: "Fuerza", stretch: "Estiramiento", mobility: "Movilidad" };
 
 /** Recorded by time instead of repetitions (Exercise::is_timed in Rust). */
 export const isTimed = (e: Pick<Exercise, "tracking">) => e.tracking.includes("duration_s");

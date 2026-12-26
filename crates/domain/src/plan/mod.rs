@@ -8,6 +8,7 @@
 //! groups; exercises for strength at the beginning of the session. Full-body
 //! sessions are a product choice, not an ACSM requirement.
 
+mod flexibility;
 mod generate;
 mod prescribe;
 mod slots;
@@ -21,6 +22,7 @@ use crate::exercise::{ExerciseLookup, ValueRange};
 use crate::profile::GoalId;
 use crate::ValidationError;
 
+pub use flexibility::{flexibility_item, flexibility_prescription, session_duration_s};
 pub(crate) use generate::max_level;
 pub use generate::{
     generate_plan, slot_alternatives, EmptySlot, GeneratedPlan, PlanContext, RoutineDraft,
