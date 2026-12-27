@@ -11,6 +11,8 @@ import { capitalize } from "../../shared/capitalize";
 import { addDays, addMonths, dayLabel, monthGrid, monthLabel, todayIso, weekStart, weekdayName } from "../../shared/dates";
 import { sessionInText, sessionName } from "../../shared/labels";
 import { useLatest } from "../../shared/useLatest";
+import { isPadel } from "../padel/labels";
+import { MatchLayer } from "../padel/MatchLayer";
 import { RoutineBuilder } from "../plan/RoutineBuilder";
 import { activityLook, routineLook, type Activity } from "./activities";
 import { AddActivity } from "./AddActivity";
@@ -53,6 +55,8 @@ export function CalendarScreen(props: {
   const [pending, setPending] = useState<{ op: Pending; message: string }>();
   const [altDate, setAltDate] = useState("");
   const [adding, setAdding] = useState<string>();
+  /** The entry whose match is open. */
+  const [match, setMatch] = useState<number>();
   const [changing, setChanging] = useState<CalendarEntry>();
   const [dropTarget, setDropTarget] = useState<string | null>(null);
 
@@ -179,6 +183,7 @@ export function CalendarScreen(props: {
                 onChange={routineOf(e) && byId.size > 0 ? () => setChanging(e) : undefined}
                 onRestore={() => restore(e.id)}
                 onOpenWorkout={props.onOpenWorkout}
+                onMatch={isPadel(e) ? () => setMatch(e.id) : undefined}
                 onAction={(action) => void apply({ kind: "update", id: e.id, action }, false)}
                 onDelete={() => void apply({ kind: "delete", id: e.id }, false)}
               />
@@ -312,6 +317,17 @@ export function CalendarScreen(props: {
         </div>
       )}
 
+      {match !== undefined && (
+        <MatchLayer
+          today={today}
+          entryId={match}
+          onClose={() => setMatch(undefined)}
+          onDone={() => {
+            setMatch(undefined);
+            void reload();
+          }}
+        />
+      )}
       {adding && <AddActivity title={`Añadir al ${dayLabel(adding)}`} routines={routines} byId={byId} onAdd={(a) => add(adding, a)} onClose={() => setAdding(undefined)} />}
       {changing && (
         <ChangeDay
