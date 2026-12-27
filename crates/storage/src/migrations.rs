@@ -26,6 +26,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0016_exercise_marks.sql"),
     include_str!("../migrations/0017_week_planner.sql"),
     include_str!("../migrations/0018_calendar_sync.sql"),
+    include_str!("../migrations/0019_padel_matches.sql"),
 ];
 
 pub const CURRENT_SCHEMA_VERSION: u32 = MIGRATIONS.len() as u32;

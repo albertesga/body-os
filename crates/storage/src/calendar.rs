@@ -128,6 +128,44 @@ pub(crate) fn move_entry(tx: &Transaction<'_>, id: u32, date: CivilDate, now: &s
     Ok(())
 }
 
+/// A new entry put by hand, pending.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn insert_entry(
+    tx: &Transaction<'_>,
+    date: CivilDate,
+    kind: EntryKind,
+    routine_id: Option<u32>,
+    title: &str,
+    planned_duration_s: Option<u32>,
+    note: Option<&str>,
+    now: &str,
+) -> Result<u32> {
+    // Put back by hand: it is no longer something removed from that day.
+    tx.execute(
+        "DELETE FROM calendar_pattern_skip WHERE pattern_date = ?1 AND kind = ?2 AND routine_id IS ?3
+           AND (kind = 'strength' OR title = ?4)",
+        params![date.to_string(), kind.as_id(), routine_id, title],
+    )?;
+    tx.execute(
+        "INSERT INTO calendar_entry (date, kind, routine_id, title, planned_duration_s, status, from_pattern,
+           moved_manually, note, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, 'pending', 0, 0, ?6, ?7, ?7)",
+        params![date.to_string(), kind.as_id(), routine_id, title, planned_duration_s, note, now],
+    )?;
+    Ok(tx.last_insert_rowid() as u32)
+}
+
+/// Notes that an entry of the pattern was removed by hand, so that it does not come back.
+pub(crate) fn skip_in_pattern(tx: &Transaction<'_>, id: u32) -> Result<()> {
+    tx.execute(
+        "INSERT INTO calendar_pattern_skip (pattern_date, kind, routine_id, title)
+         SELECT pattern_date, kind, routine_id, title FROM calendar_entry
+         WHERE id = ?1 AND from_pattern = 1 AND pattern_date IS NOT NULL",
+        [id],
+    )?;
+    Ok(())
+}
+
 /// Entries as the pattern left them.
 const UNTOUCHED: &str = "from_pattern = 1 AND moved_manually = 0 AND status = 'pending'";
 
@@ -289,19 +327,16 @@ impl Db {
     ) -> Result<u32> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
-        // Put back by hand: it is no longer something removed from that day.
-        tx.execute(
-            "DELETE FROM calendar_pattern_skip WHERE pattern_date = ?1 AND kind = ?2 AND routine_id IS ?3
-               AND (kind = 'strength' OR title = ?4)",
-            params![date.to_string(), kind.as_id(), routine_id, title],
+        let id = insert_entry(
+            &tx,
+            date,
+            kind,
+            routine_id,
+            title,
+            planned_duration_s,
+            note,
+            now,
         )?;
-        tx.execute(
-            "INSERT INTO calendar_entry (date, kind, routine_id, title, planned_duration_s, status, from_pattern,
-               moved_manually, note, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, 'pending', 0, 0, ?6, ?7, ?7)",
-            params![date.to_string(), kind.as_id(), routine_id, title, planned_duration_s, note, now],
-        )?;
-        let id = tx.last_insert_rowid() as u32;
         tx.commit()?;
         Ok(id)
     }
@@ -380,12 +415,7 @@ impl Db {
     pub fn delete_calendar_entry(&self, id: u32) -> Result<bool> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
-        tx.execute(
-            "INSERT INTO calendar_pattern_skip (pattern_date, kind, routine_id, title)
-             SELECT pattern_date, kind, routine_id, title FROM calendar_entry
-             WHERE id = ?1 AND from_pattern = 1 AND pattern_date IS NOT NULL",
-            [id],
-        )?;
+        skip_in_pattern(&tx, id)?;
         let deleted = tx.execute(
             "DELETE FROM calendar_entry WHERE id = ?1 AND status <> 'completed' AND NOT EXISTS (SELECT 1 FROM workout_session w WHERE w.calendar_entry_id = calendar_entry.id)",
             [id],
