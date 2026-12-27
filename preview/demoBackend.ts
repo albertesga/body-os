@@ -13,6 +13,7 @@ import { mockFoodState, NEEDS_SETUP } from "../src/test/foodFixtures";
 import { LEARN_NEEDS_SETUP, mockLearnState } from "../src/test/learnFixtures";
 import { TOOLS } from "../src/test/learnToolsFixtures";
 import { completedSummary, GOAL_CATALOG, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../src/test/goalsFixtures";
+import { mockPadelState } from "../src/test/padelFixtures";
 import { mockPlanState } from "../src/test/planFixtures";
 import { ALL_RECS, SETTINGS, view } from "../src/test/recommendations";
 import annualJson from "../src/test/reports/annual.json";
@@ -67,7 +68,7 @@ const DEMO_MARKS = [
   byHand(3, "front-plank", "2026-12-02", null, null, 90),
 ];
 
-export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; broken?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt" };
+export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; broken?: boolean; padel?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt" };
 
 export function installDemoBackend(opts: DemoOptions = {}) {
   const plan = mockPlanState({ withPlan: !opts.empty, today: "2026-12-10" });
@@ -115,6 +116,14 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     food,
     learn,
   );
+  if (opts.padel) plan.state.entries = plan.state.entries.filter((e) => e.date !== day(3));
+  const padel = mockPadelState(plan, week, "2026-12-10", opts.empty ? [] : [
+    { date: day(5), start_min: 600, opponents: "Ana y Luis", description: "Con Marta, en las pistas del río" },
+    { date: day(-1), opponents: "Bea y Carlos" },
+    { date: day(-5), start_min: 1140, opponents: "Ana y Luis", description: "Con Marta. Mucho viento, pero buen partido.", result: { outcome: null, sets: [{ own: 6, theirs: 4 }, { own: 3, theirs: 6 }, { own: 7, theirs: 5 }] } },
+    { date: day(-12), result: { outcome: "lost", sets: [] } },
+    ...(opts.padel ? [{ date: day(3), start_min: 1140, opponents: "Ana y Luis" }] : []),
+  ]);
   week.state.themes[2]!.weekly_goal_min = 180;
   const calendar = mockCalendarState(opts.empty ? {} : { ...CONNECTED, target_id: "own", read_ids: ["work", "days"], last_sync_at: "2026-12-10T12:19:00Z" });
   if (!opts.empty) {
@@ -146,6 +155,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
   const extra: Record<string, Handler> = {
     ...plan.handlers,
     ...week.handlers,
+    ...padel.handlers,
     ...calendar.handlers,
     ...food.handlers,
     ...learn.handlers,

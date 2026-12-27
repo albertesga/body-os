@@ -21,7 +21,7 @@ juega, cómo fue ni el resultado, ni una lista de partidos.
 ## Impact
 
 - **Datos y migraciones**: migración 0019, que añade la tabla `padel_match`. No cambia ni borra nada de lo guardado. Entra sola en la copia de todo.
-- **Comandos nuevos**: `list_padel_matches`, `save_padel_match` y `delete_padel_match`. Sin permisos de sistema ni conexiones nuevas.
+- **Comandos nuevos**: `list_padel_matches`, `get_padel_match`, `save_padel_match` y `delete_padel_match`. Sin permisos de sistema ni conexiones nuevas.
 - **Google Calendar**: se publica como hasta ahora, solo «Pádel» con su hora. Rivales, descripción y resultado no salen de la app.
 
 ## Suposiciones

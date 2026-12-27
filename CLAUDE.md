@@ -95,6 +95,13 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - Tests del frontend: `src/test/learn/sample.json` y `tools.json` son respuestas reales del motor con historia inventada;
   `src/test/learnBackend.ts` monta el módulo entero.
 
+## Partidos de pádel
+- Un partido es una actividad «Pádel» del calendario (`calendar_entry`, con su isla si tiene hora) más una fila en `padel_match`; no hay otro tipo de
+  actividad. Por eso sale en Plan, Semana, Hoy y las copias sin nada propio.
+- Rivales, descripción y resultado no salen de la app: al calendario del Mac solo va «Pádel» y su hora.
+- Quién ganó sale de los sets, en Rust. Un partido pasado sin resultado no se da por ganado ni por perdido.
+- «Partidos» no tiene atajo de teclado, para no mover los de ⌘1 a ⌘9.
+
 ## Calendario del Mac
 - Va por EventKit, sin red, cuentas ni claves en la app. Permiso solo al pulsar "Conectar"; macOS 14 o posterior.
 - Se escribe en **un solo calendario** elegido por el usuario y solo se tocan los eventos que creó la app. Nunca notas ni datos de salud.
