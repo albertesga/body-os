@@ -69,7 +69,7 @@ Un pádel SHALL poder abrirse como partido desde Plan, la Semana y Hoy, también
 - **THEN** ve contra quién juega, si lo escribió, y puede apuntar el resultado
 
 ### Requirement: Los datos del partido no salen de la app
-Rivales, descripción y resultado MUST NOT publicarse en el calendario del Mac: allí solo van «Pádel» y su hora.
+Rivales, descripción y resultado MUST NOT publicarse en el calendario del Mac: allí solo van el título de la actividad y su hora.
 
 #### Scenario: Calendario conectado
 - **WHEN** se sincroniza un partido con rivales, descripción y resultado

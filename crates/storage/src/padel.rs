@@ -48,6 +48,7 @@ fn read(r: &Row<'_>) -> rusqlite::Result<Raw> {
     })
 }
 
+/// What cannot be read is named, never quoted: the error reaches the log.
 fn finish(raw: Raw, today: CivilDate) -> Result<PadelMatch> {
     let Raw {
         mut m,
@@ -56,13 +57,15 @@ fn finish(raw: Raw, today: CivilDate) -> Result<PadelMatch> {
         status,
     } = raw;
     m.status = EntryStatus::from_id(&status)
-        .ok_or_else(|| StorageError::Corrupt(format!("status: {status}")))?;
+        .ok_or_else(|| StorageError::Corrupt("calendar_entry.status".into()))?;
     if let Some(o) = outcome {
         m.result = Some(MatchResult {
             outcome: MatchOutcome::from_id(&o)
-                .ok_or_else(|| StorageError::Corrupt(format!("outcome: {o}")))?,
+                .ok_or_else(|| StorageError::Corrupt("padel_match.outcome".into()))?,
             sets: sets
-                .map(|s| parse_sets(&s).ok_or(StorageError::Corrupt(format!("sets: {s}"))))
+                .map(|s| {
+                    parse_sets(&s).ok_or_else(|| StorageError::Corrupt("padel_match.sets".into()))
+                })
                 .transpose()?
                 .unwrap_or_default(),
         });
@@ -94,13 +97,14 @@ impl Db {
     }
 
     /// Padel already in the plan that day and still not a match, without an hour or at this one.
+    /// Also if it was already marked as done.
     pub fn padel_to_fill(&self, date: CivilDate, start_min: Option<u32>) -> Result<Option<u32>> {
         Ok(self
             .conn()
             .query_row(
                 "SELECT e.id FROM calendar_entry e
                  LEFT JOIN plan_island i ON i.calendar_entry_id = e.id
-                 WHERE e.date = ?1 AND e.kind = ?2 AND e.title = ?3 AND e.status = 'pending'
+                 WHERE e.date = ?1 AND e.kind = ?2 AND e.title = ?3 AND e.status <> 'skipped'
                    AND (i.id IS NULL OR i.start_min = ?4)
                    AND NOT EXISTS (SELECT 1 FROM padel_match m WHERE m.calendar_entry_id = e.id)
                  ORDER BY i.id IS NULL, e.id LIMIT 1",

@@ -9,7 +9,7 @@
 - **Con resultado, la entrada queda completada**; quitarlo la deja pendiente. Un partido de un día futuro no admite resultado. Reabrirlo u omitirlo
   desde Plan o la Semana se rechaza mientras tenga resultado, para no perderlo sin querer.
 - **Guardar es una sola transacción**: entrada, isla y partido, o nada.
-- **Sin repetidos**: si ese día hay un pádel pendiente sin datos de partido, sin hora o a la misma hora, el partido nuevo lo usa en vez de crear otro.
+- **Sin repetidos**: si ese día hay un pádel sin datos de partido, pendiente o hecho, sin hora o a la misma hora, el partido nuevo lo usa en vez de crear otro.
 - **La semana tipo no lo toca**: cambiarla conserva los pádel con datos de partido.
 - **Pendiente y pasado** no es jugado ni perdido: sale en «Falta el resultado».
 - **Menú**: «Partidos» va al final de Cuerpo y sin atajo, para que ⌘1…⌘9 sigan como están.

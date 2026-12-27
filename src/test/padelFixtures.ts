@@ -29,7 +29,7 @@ export function mockPadelState(plan: ReturnType<typeof mockPlanState>, week: Ret
       description: e.note,
       result,
       status: e.status,
-      section: result ? "played" : e.status === "skipped" ? "skipped" : e.date < now || e.status === "completed" ? "awaiting-result" : "upcoming",
+      section: result ? "played" : e.status === "skipped" ? "skipped" : e.date < now || (e.date === now && e.status === "completed") ? "awaiting-result" : "upcoming",
       saved: saved.has(e.id),
     };
   };
@@ -50,7 +50,7 @@ export function mockPadelState(plan: ReturnType<typeof mockPlanState>, week: Ret
   const save = (input: PadelMatchInput, now: string) => {
     if (input.result && input.date > now) throw { kind: "validation", field: "result", message: "Este partido aún no se ha jugado: el resultado se añade desde su día." };
     // Padel of that day without data nor hour becomes the match.
-    const free = plan.state.entries.find((x) => x.date === input.date && x.kind === "sport" && x.title === "Pádel" && x.status === "pending" && !saved.has(x.id) && !island(x.id));
+    const free = plan.state.entries.find((x) => x.date === input.date && x.kind === "sport" && x.title === "Pádel" && x.status !== "skipped" && !saved.has(x.id) && !island(x.id));
     const e = input.calendar_entry_id === null ? (free ?? addPadel(input.date)) : entry(input.calendar_entry_id);
     const had = saved.get(e.id)?.result;
     const result = resultOf(input.result);

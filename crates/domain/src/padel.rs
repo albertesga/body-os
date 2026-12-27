@@ -1,6 +1,8 @@
 //! Padel matches: what an entry "Pádel" of the calendar knows as a match. The result is always
 //! told from the user's side, and with sets the winner comes out of them.
 
+use std::cmp::Ordering;
+
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
@@ -21,8 +23,8 @@ pub const DURATION_MAX_MIN: u32 = 600;
 vocabulary!(MatchOutcome { Won => "won", Lost => "lost", Draw => "draw" });
 
 vocabulary!(
-    /// Where a match goes in its screen. One awaits its result once its day passes, or when it was
-    /// marked as done, and nobody wrote how it went.
+    /// Where a match goes in its screen. One awaits its result once its day passes, or that day when
+    /// it was marked as done, and nobody wrote how it went.
     MatchSection {
         Upcoming => "upcoming",
         AwaitingResult => "awaiting-result",
@@ -107,9 +109,9 @@ fn outcome_of(sets: &[SetScore]) -> MatchOutcome {
     let won = sets.iter().filter(|s| s.own > s.theirs).count();
     let lost = sets.iter().filter(|s| s.own < s.theirs).count();
     match won.cmp(&lost) {
-        std::cmp::Ordering::Greater => MatchOutcome::Won,
-        std::cmp::Ordering::Less => MatchOutcome::Lost,
-        std::cmp::Ordering::Equal => MatchOutcome::Draw,
+        Ordering::Greater => MatchOutcome::Won,
+        Ordering::Less => MatchOutcome::Lost,
+        Ordering::Equal => MatchOutcome::Draw,
     }
 }
 
@@ -214,10 +216,13 @@ pub fn section_of(
         MatchSection::Played
     } else if status == EntryStatus::Skipped {
         MatchSection::Skipped
-    } else if status == EntryStatus::Completed || date < today.to_string().as_str() {
-        MatchSection::AwaitingResult
     } else {
-        MatchSection::Upcoming
+        // Until its day it admits no result, even if it was marked as done.
+        match date.cmp(today.to_string().as_str()) {
+            Ordering::Less => MatchSection::AwaitingResult,
+            Ordering::Equal if status == EntryStatus::Completed => MatchSection::AwaitingResult,
+            _ => MatchSection::Upcoming,
+        }
     }
 }
 
@@ -384,6 +389,7 @@ mod tests {
         use EntryStatus::*;
         let s = |date, status, result| section_of(date, status, result, d(TODAY));
         assert_eq!(s("2026-12-11", Pending, false), MatchSection::Upcoming);
+        assert_eq!(s("2026-12-11", Completed, false), MatchSection::Upcoming);
         assert_eq!(s(TODAY, Pending, false), MatchSection::Upcoming);
         assert_eq!(s(TODAY, Completed, false), MatchSection::AwaitingResult);
         assert_eq!(

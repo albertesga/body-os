@@ -98,7 +98,7 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 ## Partidos de pádel
 - Un partido es una actividad «Pádel» del calendario (`calendar_entry`, con su isla si tiene hora) más una fila en `padel_match`; no hay otro tipo de
   actividad. Por eso sale en Plan, Semana, Hoy y las copias sin nada propio.
-- Rivales, descripción y resultado no salen de la app: al calendario del Mac solo va «Pádel» y su hora.
+- Rivales, descripción y resultado no salen de la app: al calendario del Mac solo van el título de la actividad («Pádel») y su hora.
 - Quién ganó sale de los sets, en Rust. Un partido pasado sin resultado no se da por ganado ni por perdido.
 - «Partidos» no tiene atajo de teclado, para no mover los de ⌘1 a ⌘9.
 

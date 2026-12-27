@@ -476,6 +476,14 @@ impl AppState {
         if !confirmed && self.below_minimum_after(&entry, EntryChange::Delete)? {
             return Ok(ask());
         }
+        if !confirmed && self.is_saved_match(id)? {
+            return Ok(EntryChangeResult {
+                message: Some(
+                    "Es un partido guardado: también se borran sus rivales y su descripción. ¿Quieres quitarlo?".into(),
+                ),
+                ..ask()
+            });
+        }
         self.db()?.delete_calendar_entry(id)?;
         Ok(applied())
     }

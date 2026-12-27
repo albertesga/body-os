@@ -17,12 +17,21 @@ fn no_match() -> AppError {
 }
 
 impl AppState {
-    pub(crate) fn has_match_result(&self, entry_id: u32) -> Result<bool, AppError> {
+    /// The match of an entry, if it was saved as one.
+    fn saved_match(&self, entry_id: u32) -> Result<Option<PadelMatch>, AppError> {
         // The day only decides its section.
         let any_day = CivilDate::from_ymd(2000, 1, 1).ok_or_else(AppError::internal)?;
+        let m = self.db()?.padel_match(entry_id, any_day)?;
+        Ok(m.filter(|m| m.saved))
+    }
+
+    pub(crate) fn is_saved_match(&self, entry_id: u32) -> Result<bool, AppError> {
+        Ok(self.saved_match(entry_id)?.is_some())
+    }
+
+    pub(crate) fn has_match_result(&self, entry_id: u32) -> Result<bool, AppError> {
         Ok(self
-            .db()?
-            .padel_match(entry_id, any_day)?
+            .saved_match(entry_id)?
             .is_some_and(|m| m.result.is_some()))
     }
 
@@ -275,6 +284,32 @@ mod tests {
         i.calendar_entry_id = Some(9999);
         assert!(s.save_padel_match(i, TODAY, "t").is_err());
         assert!(s.list_padel_matches(TODAY).unwrap().is_empty());
+    }
+
+    #[test]
+    fn padel_already_done_takes_its_result() {
+        let s = state();
+        let id = plain(&s, TODAY, "Pádel", None);
+        s.update_calendar_entry(id, EntryAction::Complete, true, "t")
+            .unwrap();
+        let mut i = input(TODAY, None);
+        i.result = result();
+        let m = save(&s, i);
+        assert_eq!((m.calendar_entry_id, m.section), (id, MatchSection::Played));
+    }
+
+    #[test]
+    fn plan_asks_before_deleting_a_saved_match() {
+        let s = state();
+        let id = save(&s, input("2026-12-12", None)).calendar_entry_id;
+        let r = s.delete_calendar_entry(id, false).unwrap();
+        assert!(r.needs_confirmation && !r.applied);
+        assert_eq!(s.list_padel_matches(TODAY).unwrap().len(), 1);
+        assert!(s.delete_calendar_entry(id, true).unwrap().applied);
+        assert!(s.list_padel_matches(TODAY).unwrap().is_empty());
+        // Padel that is not a match yet goes at once, as always.
+        let id = plain(&s, "2026-12-12", "Pádel", None);
+        assert!(s.delete_calendar_entry(id, false).unwrap().applied);
     }
 
     #[test]
