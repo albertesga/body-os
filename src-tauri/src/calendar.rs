@@ -125,7 +125,7 @@ impl AppState {
             .ok_or_else(|| ValidationError::new("id", "La entrada no existe.").into())
     }
 
-    fn check_day_capacity(&self, date: CivilDate) -> Result<(), AppError> {
+    pub(crate) fn check_day_capacity(&self, date: CivilDate) -> Result<(), AppError> {
         if self.db()?.entries_on(date)? >= MAX_ENTRIES_PER_DAY {
             return Err(ValidationError::new(
                 "date",
@@ -408,6 +408,13 @@ impl AppState {
         let (_, logged) = db.calendar_entry_workouts(id)?;
         if logged && !matches!(action, EntryAction::Note { .. }) {
             return Err(ValidationError::new("id", LOGGED).into());
+        }
+        if matches!(action, EntryAction::Reopen | EntryAction::Skip) && self.has_match_result(id)? {
+            return Err(ValidationError::new(
+                "id",
+                "Este partido tiene resultado. Quítalo en los datos del partido antes de cambiarlo.",
+            )
+            .into());
         }
         match action {
             EntryAction::Move { date } => {

@@ -23,6 +23,8 @@ import type { EntryChangeResult } from "./bindings/EntryChangeResult";
 import type { GeneratedPlan } from "./bindings/GeneratedPlan";
 import type { NewCalendarEntry } from "./bindings/NewCalendarEntry";
 import type { NewRoutineInput } from "./bindings/NewRoutineInput";
+import type { PadelMatch } from "./bindings/PadelMatch";
+import type { PadelMatchInput } from "./bindings/PadelMatchInput";
 import type { PatternSlot } from "./bindings/PatternSlot";
 import type { PlanOverview } from "./bindings/PlanOverview";
 import type { RoutineItem } from "./bindings/RoutineItem";
@@ -198,6 +200,11 @@ export const api = {
   /** Exercises of one session for its day only; `null` goes back to its routine. */
   saveEntryRoutine: (id: number, items: RoutineItem[] | null) => invoke<null>("save_entry_routine", { id, items }),
   deleteCalendarEntry: (id: number, confirmed: boolean) => invoke<EntryChangeResult>("delete_calendar_entry", { id, confirmed }),
+  listPadelMatches: (today: string) => invoke<PadelMatch[]>("list_padel_matches", { today }),
+  /** Padel of the plan as a match, also if nobody has filled it in yet. */
+  getPadelMatch: (entryId: number, today: string) => invoke<PadelMatch>("get_padel_match", { entryId, today }),
+  savePadelMatch: (input: PadelMatchInput, today: string) => invoke<PadelMatch>("save_padel_match", { input, today }),
+  deletePadelMatch: (entryId: number) => invoke<null>("delete_padel_match", { entryId }),
   getWeek: (date: string, today: string) => invoke<WeekPlan>("get_week", { date, today }),
   saveIsland: (island: IslandInput, confirmed: boolean) => invoke<IslandChangeResult>("save_island", { island, confirmed }),
   deleteIsland: (id: number) => invoke<null>("delete_island", { id }),

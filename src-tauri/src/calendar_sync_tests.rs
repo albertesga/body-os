@@ -847,3 +847,34 @@ fn study_proposals_avoid_the_events_of_others() {
         assert!(p.date != at.date || !taken);
     }
 }
+
+#[test]
+fn a_match_reaches_the_calendar_as_padel_and_nothing_else() {
+    use body_os_domain::padel::{MatchOutcome, MatchResultInput, PadelMatchInput};
+    let (s, fake) = setup();
+    let input = PadelMatchInput {
+        calendar_entry_id: None,
+        date: MONDAY.into(),
+        start_min: Some(600),
+        duration_min: 90,
+        opponents: Some("Rival secreto".into()),
+        description: Some("algo privado".into()),
+        result: Some(MatchResultInput {
+            outcome: Some(MatchOutcome::Lost),
+            sets: vec![],
+        }),
+    };
+    s.save_padel_match(input, MONDAY, "t").unwrap();
+    sync(&s);
+    // An event is only its title and its slot: there is no other place for the rest.
+    let titles: Vec<_> = fake
+        .lock()
+        .unwrap()
+        .events
+        .iter()
+        .map(|e| e.title.clone())
+        .collect();
+    assert_eq!(titles, ["Pádel"]);
+    let e = event(&fake, "Pádel");
+    assert_eq!((e.start.min, e.end.min), (600, 690));
+}
