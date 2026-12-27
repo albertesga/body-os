@@ -13,6 +13,7 @@ mod goals;
 mod imports;
 mod marks;
 mod migrations;
+mod padel;
 mod plan;
 mod preferences;
 mod profile;

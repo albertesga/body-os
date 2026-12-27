@@ -25,6 +25,8 @@ import { loggedText, MealLogLayer } from "../food/log/MealLogLayer";
 import { RepeatLayer } from "../food/week/RepeatLayer";
 import { TemplatesLayer } from "../food/week/TemplatesLayer";
 import type { StudyTarget } from "../learn/session/SessionLayer";
+import { isPadel } from "../padel/labels";
+import { MatchLayer } from "../padel/MatchLayer";
 import { useRefresh } from "../learn/useRefresh";
 import { useLoad } from "../../shared/useLoad";
 import { ExternalPanel } from "./ExternalPanel";
@@ -94,6 +96,8 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   /** Meal being logged in another way, or corrected. */
   const [adjusting, setAdjusting] = useState<PlannedMeal>();
   const [repeating, setRepeating] = useState<PlannedMeal>();
+  /** The entry whose match is open. */
+  const [match, setMatch] = useState<number>();
   const [templates, setTemplates] = useState(false);
   /** Last failure of a button of the meal panel. */
   const [mealError, setMealError] = useState<string>();
@@ -869,6 +873,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               onSlot={(s) => setPreview({ block: "draft", ...s })}
               onSave={save}
               study={plan.study.status === "ready" ? { max: studyMax, onSave: newStudy } : undefined}
+              onMatch={panel.session && isPadel(panel.session) ? () => setMatch(panel.session?.calendar_entry_id) : undefined}
               onClose={close}
             />
           ) : open ? (
@@ -887,6 +892,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
                 setFocus({ id: blockId(open.id) });
               }}
               onStart={open.session?.kind === "strength" && open.session.status === "pending" && open.session.movable ? () => void start(open.session?.calendar_entry_id ?? 0) : undefined}
+              onMatch={open.session && isPadel({ kind: open.session.kind, title: open.title }) ? () => setMatch(open.session?.calendar_entry_id) : undefined}
               onStatus={open.session ? (to) => void setStatus(open.session?.calendar_entry_id ?? 0, to) : undefined}
             />
           ) : openedMeal ? (
@@ -997,6 +1003,20 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
         />
       )}
       {repeating && <RepeatLayer meal={repeating} today={today} onClose={() => setRepeating(undefined)} onChanged={() => void load()} />}
+      {match !== undefined && (
+        <MatchLayer
+          today={today}
+          entryId={match}
+          onClose={() => setMatch(undefined)}
+          onDone={() => {
+            setMatch(undefined);
+            // It can have another day or hour now, or be gone.
+            close();
+            if (open) setFocus({ id: blockId(open.id) });
+            void load();
+          }}
+        />
+      )}
       {templates && <TemplatesLayer monday={monday} today={today} onClose={() => setTemplates(false)} onChanged={() => void load()} />}
       <div className="wk-toast" role="status">
         {toast && (

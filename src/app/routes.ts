@@ -4,7 +4,7 @@
 import type { LibraryTab } from "../features/learn/LibraryScreen";
 import type { Destination } from "../ipc/bindings/Destination";
 
-export type Screen = "week" | "today" | "plan" | "exercises" | "goals" | "progress" | "recipes" | "shopping" | "nutrition" | "path" | "practice" | "cards" | "learning" | "settings";
+export type Screen = "week" | "today" | "plan" | "exercises" | "goals" | "progress" | "matches" | "recipes" | "shopping" | "nutrition" | "path" | "practice" | "cards" | "learning" | "settings";
 export type ProgressView = "summary" | "body" | "history" | "assessment" | "reports" | "recommendations";
 export type SettingsSection = "calendar" | "credits" | "imports" | "food" | "learn";
 
@@ -22,6 +22,7 @@ export type Route =
       historyTab?: "records" | "progress";
       metricId?: string | null;
     }
+  | { screen: "matches" }
   | { screen: "recipes" }
   | { screen: "shopping" }
   | { screen: "nutrition" }
