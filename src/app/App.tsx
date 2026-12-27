@@ -105,6 +105,8 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
   const ready = state.kind === "ready";
   const calendar = useCalendarSync(today, ready, () => setChanges((n) => n + 1));
   const [undoError, setUndoError] = useState<string>();
+  /** macOS is asking for the permission of the calendar. */
+  const [asking, setAsking] = useState(false);
   useEffect(() => {
     if (!ready) return;
     // Also while something is being written: what comes to mind does not wait.
@@ -185,6 +187,11 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
   const shown = learning.at(-1);
   const { notice } = calendar;
   const openCalendar = () => setRoute({ screen: "settings", section: "calendar" });
+  const giveAccess = async () => {
+    setAsking(true);
+    if (!(await calendar.giveAccess())) openCalendar();
+    setAsking(false);
+  };
   /** An island deleted in the calendar, back in the week; the next sync publishes it again. */
   const putBack = async (island: PlanIsland) => {
     calendar.dismiss();
@@ -209,7 +216,15 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
               </button>
             </div>
           )}
-          {calendar.paused && !(route.screen === "settings" && route.section === "calendar") && (
+          {calendar.accessLost && !(route.screen === "settings" && route.section === "calendar") && (
+            <div className="banner banner-warn resume" role="status">
+              No ves los eventos de tu calendario porque a Plan OS le falta el permiso de macOS. No se ha perdido nada.
+              <button type="button" className="btn" disabled={asking} onClick={() => void giveAccess()}>
+                Dar permiso
+              </button>
+            </div>
+          )}
+          {calendar.paused && !calendar.accessLost && !(route.screen === "settings" && route.section === "calendar") && (
             <div className="banner banner-warn resume" role="status">
               La sincronización con tu calendario está en pausa.
               <button type="button" className="btn" onClick={openCalendar}>

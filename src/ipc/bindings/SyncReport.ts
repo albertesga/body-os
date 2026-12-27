@@ -6,4 +6,8 @@ export type SyncReport = {
 /**
  * Something of the week changed, in the plan or in the calendars: read it again.
  */
-changed: boolean, notices: Array<SyncNotice>, paused: CalendarPause | null, error: string | null, };
+changed: boolean, notices: Array<SyncNotice>, paused: CalendarPause | null, 
+/**
+ * It was connected and macOS no longer gives access, as after installing another build.
+ */
+access_lost: boolean, error: string | null, };

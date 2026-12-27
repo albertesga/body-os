@@ -14,12 +14,14 @@ export function useCalendarSync(today: string, enabled: boolean, onChanged: () =
   /** Notices already gone, so that two alike are told apart. */
   const [shown, setShown] = useState(0);
   const [paused, setPaused] = useState<CalendarPause | null>(null);
+  const [accessLost, setAccessLost] = useState(false);
   const changed = useRef(onChanged);
   useEffect(() => {
     changed.current = onChanged;
   });
   const take = useCallback((r: SyncReport) => {
     setPaused(r.paused);
+    setAccessLost(r.access_lost);
     if (r.notices.length > 0) setNotices((all) => [...all, ...r.notices]);
     if (r.changed) changed.current();
   }, []);
@@ -53,5 +55,17 @@ export function useCalendarSync(today: string, enabled: boolean, onChanged: () =
     setNotices((all) => all.slice(1));
     setShown((n) => n + 1);
   }, []);
-  return { notice: notices[0], paused, take, shown, dismiss };
+  /** Asks macOS again. False: it did not give the access, and the settings explain what to do. */
+  const giveAccess = useCallback(async () => {
+    try {
+      if ((await api.connectCalendar()).access !== "granted") return false;
+      take(await api.syncCalendar(today, true));
+      // The events that were missing are read again even if nothing was written.
+      changed.current();
+      return true;
+    } catch {
+      return false;
+    }
+  }, [today, take]);
+  return { notice: notices[0], paused, accessLost, giveAccess, take, shown, dismiss };
 }

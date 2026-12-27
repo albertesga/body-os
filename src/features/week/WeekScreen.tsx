@@ -813,7 +813,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           </div>
         </div>
       )}
-      {plan?.external_status === "failed" && (
+      {plan?.external_status === "failed" && (calendarSync.data?.access ?? "granted") === "granted" && (
         <p className="banner banner-warn" role="status">
           No se han podido leer los eventos de tu calendario. El resto de la semana está al día.
         </p>
