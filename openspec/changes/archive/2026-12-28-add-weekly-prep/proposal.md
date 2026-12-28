@@ -1,7 +1,7 @@
 ## Why
 
 La Semana ya tiene islas, partidos, entrenos, estudio y comidas, pero cada cosa se coloca por su lado y no hay un momento para
-montarla entera. Tito quiere hacerlo de una vez cada inicio de semana, el domingo por la tarde o el lunes por la mañana, en
+montarla entera. Se quiere hacer de una vez cada inicio de semana, el domingo por la tarde o el lunes por la mañana, en
 orden, y retocarla después.
 
 ## What Changes
