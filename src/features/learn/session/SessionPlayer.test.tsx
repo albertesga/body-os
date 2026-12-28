@@ -350,7 +350,8 @@ describe("Audio", () => {
     const s = stepsOf("dictation")[0]!;
     const { user, backend } = await setup([s]);
     expect(backend.callsTo("learn_start_session")[0]!.args.input).toMatchObject({ audio: true });
-    expect(speak).toHaveBeenCalledWith(expect.objectContaining({ text: s.speak, rate: 0.9 }));
+    // It speaks in an effect, which a busy machine runs after the step is on screen.
+    await waitFor(() => expect(speak).toHaveBeenCalledWith(expect.objectContaining({ text: s.speak, rate: 0.9 })));
     await user.click(button("Más despacio"));
     expect(speak).toHaveBeenLastCalledWith(expect.objectContaining({ rate: 0.6 }));
     await user.type(screen.getByRole("textbox"), `${s.answer}{Enter}`);

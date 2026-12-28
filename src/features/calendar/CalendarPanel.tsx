@@ -114,9 +114,10 @@ export function CalendarPanel(props: { today: string; onReport: (r: SyncReport) 
   const answer = (a: PauseAnswer) => run(async () => report(await api.resolveCalendarPause(a, today)));
   const refreshed = async (s: CalendarSyncState) => {
     // The week shows other events, or none.
-    onReport({ changed: true, notices: [], paused: s.paused, error: null });
+    onReport({ changed: true, notices: [], paused: s.paused, access_lost: s.connected && s.access !== "granted", error: null });
     return s;
   };
+  const connect = () => run(async () => refreshed(await api.connectCalendar()));
   const disconnect = (removeEvents: boolean) =>
     run(async () => {
       const s = await refreshed(await api.disconnectCalendar(removeEvents));
@@ -125,11 +126,12 @@ export function CalendarPanel(props: { today: string; onReport: (r: SyncReport) 
     });
 
   const failure = error ?? loaded.error;
+  const lost = state?.connected === true && state.access !== "granted";
   return (
     <section className="cal-panel" aria-label="Calendario" aria-busy={busy}>
       <div className="row">
         <h2>Calendario</h2>
-        <span className={`tag ${state?.connected ? "tag-verified" : ""}`}>{state?.connected ? (state.paused ? "En pausa" : "Conectado") : "Sin conectar"}</span>
+        <span className={`tag ${state?.connected && !lost ? "tag-verified" : ""}`}>{!state?.connected ? "Sin conectar" : lost ? "Sin permiso" : state.paused ? "En pausa" : "Conectado"}</span>
       </div>
       <p className="small muted">Google Calendar, iCloud y las demás cuentas de la app Calendario. La app no pide tu cuenta ni usa la red: lo hace macOS.</p>
       {failure && (
@@ -145,7 +147,7 @@ export function CalendarPanel(props: { today: string; onReport: (r: SyncReport) 
         <>
           <p>macOS no deja leer el calendario. Abre Ajustes del Sistema, Privacidad y seguridad, Calendarios, y da acceso completo a Body OS, que es como macOS llama a esta app.</p>
           <div className="row">
-            <button type="button" className="btn" disabled={busy} onClick={() => void run(api.connectCalendar)}>
+            <button type="button" className="btn" disabled={busy} onClick={() => void connect()}>
               Volver a comprobar
             </button>
             {state.connected && (
@@ -157,10 +159,14 @@ export function CalendarPanel(props: { today: string; onReport: (r: SyncReport) 
         </>
       ) : !state.connected || state.access !== "granted" ? (
         <>
-          <p>Tus eventos se ven en la Semana y tu plan aparece en Google Calendar. Si mueves uno allí, se mueve aquí. macOS te pedirá permiso.</p>
+          {lost ? (
+            <p>macOS ha olvidado el permiso para leer tu calendario, algo que pasa al instalar otra versión de la app. Los calendarios que elegiste siguen guardados: da permiso y todo vuelve a como estaba.</p>
+          ) : (
+            <p>Tus eventos se ven en la Semana y tu plan aparece en Google Calendar. Si mueves uno allí, se mueve aquí. macOS te pedirá permiso.</p>
+          )}
           <div className="row">
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void run(api.connectCalendar)}>
-              Conectar
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void connect()}>
+              {lost ? "Dar permiso" : "Conectar"}
             </button>
             {state.connected && (
               <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => void disconnect(false)}>

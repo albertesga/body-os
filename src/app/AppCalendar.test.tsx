@@ -8,12 +8,12 @@ import { mockPlanState } from "../test/planFixtures";
 import { mockWeekState } from "../test/weekFixtures";
 import { App } from "./App";
 
-function setup(reports: SyncReport[], init: Parameters<typeof mockCalendarState>[0] = CONNECTED) {
+function setup(reports: SyncReport[], init: Parameters<typeof mockCalendarState>[0] = CONNECTED, handlers: Parameters<typeof mockBackend>[1] = {}) {
   const plan = mockPlanState({ today: "2026-12-10" });
   const week = mockWeekState(plan);
   const calendar = mockCalendarState(init);
   calendar.state.reports = reports;
-  const backend = mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers, ...calendar.handlers });
+  const backend = mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers, ...calendar.handlers, ...handlers });
   render(<App today="2026-12-10" />);
   return { user: userEvent.setup(), backend, week, calendar };
 }
@@ -64,5 +64,21 @@ describe("Sync with the calendar", () => {
     await user.click(screen.getByRole("button", { name: "Semana" }));
     expect(await screen.findByRole("button", { name: "Nueva isla" })).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole("button", { name: "Conectar calendario" })).not.toBeInTheDocument());
+  });
+
+  it("says that the permission is missing and gets it back with one button", async () => {
+    const { user, calendar } = setup([], { ...CONNECTED, access: "not_asked", target_id: "own", read_ids: ["work"] });
+    expect(await screen.findByText(/le falta el permiso de macOS/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Dar permiso" }));
+    await waitFor(() => expect(screen.queryByText(/le falta el permiso de macOS/)).not.toBeInTheDocument());
+    // Nothing has to be chosen again.
+    expect(calendar.state.calendar).toMatchObject({ access: "granted", read_ids: ["work"], target_id: "own" });
+  });
+
+  it("explains in the settings what to do when macOS says no", async () => {
+    const { user } = setup([], { ...CONNECTED, access: "denied", target_id: "own" }, { connect_calendar: () => ({ ...mockCalendarState({ ...CONNECTED, access: "denied" }).state.calendar }) });
+    await user.click(await screen.findByRole("button", { name: "Dar permiso" }));
+    expect(await screen.findByText(/Privacidad y seguridad, Calendarios/)).toBeInTheDocument();
+    expect(screen.getByText("Sin permiso")).toBeInTheDocument();
   });
 });

@@ -13,6 +13,10 @@ de la Semana SHALL llevar a ella. Fuera de macOS 14 o posterior, la sección SHA
 - **WHEN** el usuario pulsa "Conectar" y rechaza el permiso
 - **THEN** la app explica dónde activarlo en Ajustes del Sistema y la Semana funciona como antes
 
+#### Scenario: Permiso perdido
+- **WHEN** el calendario estaba conectado y macOS ya no da el permiso, por ejemplo tras instalar otra compilación
+- **THEN** la app lo dice en todas las pantallas, con un botón para volver a darlo, y al darlo sigue con los calendarios que ya estaban elegidos
+
 #### Scenario: Sin pulsar nada
 - **WHEN** se abre la app sin haber conectado nunca
 - **THEN** macOS no pide ningún permiso

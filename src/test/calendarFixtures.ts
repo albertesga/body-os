@@ -20,7 +20,7 @@ export const CALENDAR_SOURCE: IntegrationInfo = {
   config: [],
 };
 
-export const QUIET: SyncReport = { changed: false, notices: [], paused: null, error: null };
+export const QUIET: SyncReport = { changed: false, notices: [], paused: null, access_lost: false, error: null };
 
 export const externalEvent = (e: Partial<ExternalEvent> & { date: string }): ExternalEvent => ({
   key: `event@${e.date}-${e.start_min ?? 0}`,
@@ -65,6 +65,7 @@ export function mockCalendarState(init: Partial<CalendarSyncState> = {}) {
     connect_calendar: () => set({ access: "granted", connected: true, calendars }),
     save_calendar_sync: (a) => set({ ...(a.settings as CalendarSyncInput), paused: null }),
     sync_calendar: () => {
+      if (state.calendar.connected && state.calendar.access !== "granted") return { ...QUIET, access_lost: true, error: "macOS no deja leer el calendario. Conéctalo otra vez." };
       if (state.calendar.connected && !state.calendar.paused) set({ last_sync_at: "2026-12-10T12:20:00Z" });
       return next();
     },
