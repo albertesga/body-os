@@ -40,6 +40,8 @@ import { DayLine } from "./DayLine";
 import { MealHero } from "./MealHero";
 import { LogLayer } from "../food/log/LogLayer";
 import { loggedText } from "../food/log/MealLogLayer";
+import { PrepNotice } from "./PrepNotice";
+import { prepDue } from "../week/prep/prep";
 import { doseText, itemsZone, sessionItems, todayState, weekSessions, whenText } from "./session";
 import { StudyHero, studyDomain } from "./StudyHero";
 import { useFoodDay } from "./useFoodDay";
@@ -65,6 +67,8 @@ export function TodayScreen(props: {
   onSetUpFood: () => void;
   onSetUpLearn: () => void;
   onOpenCredits: () => void;
+  /** Offer to prepare the week; `dismissed` is the week it was turned down for. */
+  prep?: { dismissed?: string; onPrepare: (monday: string) => void; onDismiss: (monday: string) => void };
   now?: () => Date;
 }) {
   const { today, active } = props;
@@ -86,6 +90,7 @@ export function TodayScreen(props: {
   const main = useRef<HTMLElement>(null);
   const acted = useRef(false);
   const from = weekStart(today);
+  const due = prepDue(today, nowMin);
   const calendar = useLoad(useCallback(() => api.getCalendar(from, addDays(from, 14), today), [from, today]));
   const plan = useLoad(api.getPlan);
   const library = useLoad(api.getExerciseLibrary);
@@ -385,6 +390,19 @@ export function TodayScreen(props: {
         <p className="loading">Cargando…</p>
       )}
 
+      {props.prep && due && due !== props.prep.dismissed && (
+        <PrepNotice
+          key={due}
+          monday={due}
+          today={today}
+          onPrepare={() => props.prep?.onPrepare(due)}
+          onDismiss={() => {
+            // Its button goes away: the focus goes to the title.
+            main.current?.querySelector("h1")?.focus();
+            props.prep?.onDismiss(due);
+          }}
+        />
+      )}
       {(bringFood || bringLearn) && (
         <BringData
           food={bringFood}

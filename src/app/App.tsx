@@ -30,6 +30,7 @@ import { ProgressScreen } from "../features/progress/ProgressScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
 import { TodayScreen } from "../features/today/TodayScreen";
 import { toInput } from "../features/week/input";
+import type { SetUp } from "../features/week/prep/PrepSteps";
 import { WeekScreen } from "../features/week/WeekScreen";
 import { GuidedWorkout } from "../features/workout/GuidedWorkout";
 import { Toast } from "../shared/Toast";
@@ -87,6 +88,8 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
   /** Meals recorded from the kitchen and what is done in a layer of Aprender: the screen below
    * reads its data again. */
   const [changes, setChanges] = useState(0);
+  /** Week whose preparation was turned down, until the app closes. */
+  const [notNow, setNotNow] = useState<string>();
   const [jotting, setJotting] = useState(false);
   const [jotted, setJotted] = useState(false);
   /** Times the inbox was asked for, to show it also when another tab of Tarjetas is open. */
@@ -178,6 +181,8 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
     setRoute({ screen: "settings", section: "credits" });
   };
   const openWeek = () => setRoute({ screen: "week" });
+  const prepareWeek = (monday: string) => setRoute({ screen: "week", monday, prepare: true });
+  const setUp = (what: SetUp) => setRoute({ screen: what === "food" ? "recipes" : what === "learn" ? "path" : "plan" });
   const openLearn = (l: LearnLayer) => setLearning((all) => [...all, l]);
   const study = (target: StudyTarget) => openLearn({ kind: "study", target });
   const openTopic = (domainId: string, moduleKey: string) => openLearn({ kind: "topic", domainId, moduleKey });
@@ -235,7 +240,18 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
           )}
           <ErrorBoundary resetKey={route} exit={{ label: "Ir a Hoy", onClick: () => setRoute({ screen: "today" }) }}>
             {route.screen === "week" ? (
-              <WeekScreen today={today} refresh={changes} onStarted={train} onCook={setCooking} onStudy={study} onOpenCalendar={openCalendar} />
+              <WeekScreen
+                key={`${route.prepare ? "prepare" : "week"}-${route.monday}`}
+                today={today}
+                monday={route.monday}
+                prep={route.prepare ? { onDone: (monday) => setRoute({ screen: "week", monday }), onSetUp: setUp } : undefined}
+                onPrepare={prepareWeek}
+                refresh={changes}
+                onStarted={train}
+                onCook={setCooking}
+                onStudy={study}
+                onOpenCalendar={openCalendar}
+              />
             ) : route.screen === "today" ? (
               <TodayScreen
                 key={`${active ? `active-${active.session.id}` : "idle"}-${changes}`}
@@ -253,6 +269,7 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
                 onSetUpFood={() => setRoute({ screen: "recipes" })}
                 onSetUpLearn={() => setRoute({ screen: "path" })}
                 onOpenCredits={openCredits}
+                prep={{ dismissed: notNow, onPrepare: prepareWeek, onDismiss: setNotNow }}
               />
             ) : route.screen === "plan" ? (
               <PlanScreen

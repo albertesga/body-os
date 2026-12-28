@@ -26,13 +26,8 @@ export function WeekSummary(props: {
   onTemplates: () => void;
   onShareStudy: () => void;
 }) {
-  const { themes, unplaced, minutes, study } = props.plan;
+  const { unplaced, study } = props.plan;
   const waiting = study.blocks.filter((b) => b.start_min === null && b.status === "pending");
-  const learn = themes.find((t) => t.key === "learn");
-  const body = themes.find((t) => t.key === "body");
-  const of = (id: number) => minutes.find((m) => m.theme_id === id)?.minutes ?? 0;
-  const shown = themes.filter((t) => !t.archived || of(t.id) > 0);
-  const archived = themes.filter((t) => t.archived);
   const waits = unplaced.length + waiting.length > 0;
   // What could not be read may have its hour: nothing is claimed about it.
   const unknown = props.plan.meals_status === "failed" || study.status === "failed";
@@ -42,87 +37,113 @@ export function WeekSummary(props: {
       <section aria-labelledby="wk-unplaced">
         <h2 id="wk-unplaced">{waits ? "Por colocar" : unknown ? "Nada por colocar" : empty ? "Nada con hora todavía" : "Todo tiene hora"}</h2>
         {waits ? (
-          <ul className="wk-tray">
-            {unplaced.map((s) => (
-              <li key={s.calendar_entry_id} style={colorVars(body?.color)} onPointerDown={(e) => props.onDragStart(e, s)}>
-                <span>
-                  {sessionName(s.title)}
-                  <small>
-                    {dayLabel(s.date)}, {durationText(s.duration_min)}
-                  </small>
-                </span>
-                <button type="button" onClick={() => props.onPlace(s)} aria-label={`Dar hora a ${sessionName(s.title)}, ${dayLabel(s.date)}`}>
-                  Dar hora
-                </button>
-              </li>
-            ))}
-            {waiting.map((b) => (
-              <li key={`study-${b.id}`} style={colorVars(learn?.color)} onPointerDown={(e) => props.onDragStudy(e, b)}>
-                <span>
-                  {b.title}
-                  <small>
-                    {dayLabel(b.date)}, {durationText(b.duration_min)}
-                  </small>
-                </span>
-                <button type="button" onClick={() => props.onPlaceStudy(b)} aria-label={`Dar hora a ${b.title}, ${dayLabel(b.date)}`}>
-                  Dar hora
-                </button>
-              </li>
-            ))}
-          </ul>
+          <Tray plan={props.plan} sessions={unplaced} study={waiting} onPlace={props.onPlace} onDragStart={props.onDragStart} onPlaceStudy={props.onPlaceStudy} onDragStudy={props.onDragStudy} />
         ) : (
           <p className="muted">{empty && !unknown ? "Pulsa un hueco para reservar tiempo a lo que quieras. Tus sesiones, comidas y estudio aparecerán aquí cuando los tengas." : "Pulsa un hueco de la semana para añadir una isla."}</p>
         )}
       </section>
       <Meals plan={props.plan} canFill={props.canFill} onFill={props.onFillMeals} onOther={props.onOtherMeals} onTemplates={props.onTemplates} />
       <StudySummary study={study} canShare={props.canFill} onShare={props.onShareStudy} />
-      <section aria-labelledby="wk-time">
-        <h2 id="wk-time">Tiempo de la semana</h2>
-        <ul className="wk-time">
-          {shown.map((t) => {
-            const m = of(t.id);
-            const goal = t.weekly_goal_min;
-            return (
-              <li key={t.id} style={colorVars(t.color)}>
-                <button type="button" onClick={() => props.onEditTheme(t)} aria-label={`Editar el tema ${t.name}`}>
-                  <span>{t.name}</span>
-                  <span>
-                    {goal ? `${durationText(m)} de ${durationText(goal)}` : m > 0 ? durationText(m) : "Nada"}
-                  </span>
-                </button>
-                {goal !== null && (
-                  <span className="wk-bar" aria-hidden="true">
-                    <i style={{ width: `${Math.min(100, (m / goal) * 100)}%` }} />
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-        <button type="button" className="btn-text" onClick={() => props.onEditTheme(null)}>
-          Añadir tema
-        </button>
-        {archived.length > 0 && (
-          <Fold summary="Temas archivados">
-            <ul className="plain-list">
-              {archived.map((t) => (
-                <li key={t.id}>
-                  <span>{t.name}</span>
-                  <button type="button" className="btn small" onClick={() => props.onRestoreTheme(t)} aria-label={`Recuperar el tema ${t.name}`}>
-                    Recuperar
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </Fold>
-        )}
-      </section>
+      <ThemeTime plan={props.plan} onEditTheme={props.onEditTheme} onRestoreTheme={props.onRestoreTheme} />
     </>
   );
 }
 
+/** What waits for an hour: each one can be dragged to the grid or placed with its button. */
+export function Tray(props: {
+  plan: WeekPlan;
+  sessions: UnplacedSession[];
+  study: StudyBlock[];
+  onPlace: (s: UnplacedSession) => void;
+  onDragStart: (e: PointerEvent, s: UnplacedSession) => void;
+  onPlaceStudy: (b: StudyBlock) => void;
+  onDragStudy: (e: PointerEvent, b: StudyBlock) => void;
+}) {
+  const color = (key: "body" | "learn") => colorVars(props.plan.themes.find((t) => t.key === key)?.color);
+  return (
+    <ul className="wk-tray">
+      {props.sessions.map((s) => (
+        <li key={s.calendar_entry_id} style={color("body")} onPointerDown={(e) => props.onDragStart(e, s)}>
+          <span>
+            {sessionName(s.title)}
+            <small>
+              {dayLabel(s.date)}, {durationText(s.duration_min)}
+            </small>
+          </span>
+          <button type="button" onClick={() => props.onPlace(s)} aria-label={`Dar hora a ${sessionName(s.title)}, ${dayLabel(s.date)}`}>
+            Dar hora
+          </button>
+        </li>
+      ))}
+      {props.study.map((b) => (
+        <li key={`study-${b.id}`} style={color("learn")} onPointerDown={(e) => props.onDragStudy(e, b)}>
+          <span>
+            {b.title}
+            <small>
+              {dayLabel(b.date)}, {durationText(b.duration_min)}
+            </small>
+          </span>
+          <button type="button" onClick={() => props.onPlaceStudy(b)} aria-label={`Dar hora a ${b.title}, ${dayLabel(b.date)}`}>
+            Dar hora
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ThemeTime(props: { plan: WeekPlan; onEditTheme: (t: PlanTheme | null) => void; onRestoreTheme: (t: PlanTheme) => void }) {
+  const { themes, minutes } = props.plan;
+  const of = (id: number) => minutes.find((m) => m.theme_id === id)?.minutes ?? 0;
+  const shown = themes.filter((t) => !t.archived || of(t.id) > 0);
+  const archived = themes.filter((t) => t.archived);
+  return (
+    <section aria-labelledby="wk-time">
+      <h2 id="wk-time">Tiempo de la semana</h2>
+      <ul className="wk-time">
+        {shown.map((t) => {
+          const m = of(t.id);
+          const goal = t.weekly_goal_min;
+          return (
+            <li key={t.id} style={colorVars(t.color)}>
+              <button type="button" onClick={() => props.onEditTheme(t)} aria-label={`Editar el tema ${t.name}`}>
+                <span>{t.name}</span>
+                <span>
+                  {goal ? `${durationText(m)} de ${durationText(goal)}` : m > 0 ? durationText(m) : "Nada"}
+                </span>
+              </button>
+              {goal !== null && (
+                <span className="wk-bar" aria-hidden="true">
+                  <i style={{ width: `${Math.min(100, (m / goal) * 100)}%` }} />
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className="btn-text" onClick={() => props.onEditTheme(null)}>
+        Añadir tema
+      </button>
+      {archived.length > 0 && (
+        <Fold summary="Temas archivados">
+          <ul className="plain-list">
+            {archived.map((t) => (
+              <li key={t.id}>
+                <span>{t.name}</span>
+                <button type="button" className="btn small" onClick={() => props.onRestoreTheme(t)} aria-label={`Recuperar el tema ${t.name}`}>
+                  Recuperar
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Fold>
+      )}
+    </section>
+  );
+}
+
 /** Nothing while the food module is not set up. */
-function Meals(props: { plan: WeekPlan; canFill: boolean; onFill: () => void; onOther: () => void; onTemplates: () => void }) {
+export function Meals(props: { plan: WeekPlan; canFill: boolean; onFill: () => void; onOther: () => void; onTemplates: () => void }) {
   const { meals, meals_status } = props.plan;
   if (meals_status === "off") return null;
   const eaten = meals.filter((m) => m.status === "completed").length;

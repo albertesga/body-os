@@ -25,6 +25,8 @@ import { loggedText, MealLogLayer } from "../food/log/MealLogLayer";
 import { RepeatLayer } from "../food/week/RepeatLayer";
 import { TemplatesLayer } from "../food/week/TemplatesLayer";
 import type { StudyTarget } from "../learn/session/SessionLayer";
+import { PrepSteps, type SetUp } from "./prep/PrepSteps";
+import { prepWeek, STEPS, waitingStudy, type Step } from "./prep/prep";
 import { isPadel } from "../padel/labels";
 import { MatchLayer } from "../padel/MatchLayer";
 import { useRefresh } from "../learn/useRefresh";
@@ -39,8 +41,8 @@ import { COLOR_IDS } from "./palette";
 import { StudyPanel } from "./StudyPanel";
 import { ThemeForm } from "./ThemeForm";
 import { WeekGrid, type GridBlock } from "./WeekGrid";
-import { StudyProposalPanel } from "./WeekStudy";
-import { WeekSummary } from "./WeekSummary";
+import { StudyProposalPanel, StudySummary } from "./WeekStudy";
+import { Meals, ThemeTime, Tray, WeekSummary } from "./WeekSummary";
 
 const NEW_DURATION = 60;
 /** Hour offered to a session when the week has no free slot to suggest. */
@@ -69,10 +71,26 @@ const studyBlock = (id: number) => `study-${id}`;
 const hasHour = (b: StudyBlock): b is StudyBlock & { start_min: number } => b.start_min !== null;
 const minuteOf = (d: Date) => d.getHours() * 60 + d.getMinutes();
 
-export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) => void; onCook: (t: CookTarget) => void; onStudy: (t: StudyTarget) => void; onOpenCalendar?: () => void; refresh?: number; now?: () => Date }) {
-  const { today } = props;
+export function WeekScreen(props: {
+  today: string;
+  /** Week to open; the current one if it is left out. */
+  monday?: string;
+  /** The week is being prepared step by step: other header and other side column. */
+  prep?: { onDone: (monday: string) => void; onSetUp: (what: SetUp) => void };
+  onPrepare?: (monday: string) => void;
+  onStarted: (w: WorkoutView) => void;
+  onCook: (t: CookTarget) => void;
+  onStudy: (t: StudyTarget) => void;
+  onOpenCalendar?: () => void;
+  refresh?: number;
+  now?: () => Date;
+}) {
+  const { today, prep } = props;
   const [clock] = useState(() => props.now ?? (() => new Date()));
-  const [monday, setMonday] = useState(weekStart(today));
+  const [monday, setMonday] = useState(props.monday ?? weekStart(today));
+  /** What the preparation has just added. */
+  const [reveal, setReveal] = useState<{ date: string; start_min: number }>();
+  const [step, setStep] = useState<Step>("repeat");
   const [data, setData] = useState<WeekPlan>();
   /** Changes on their way to Rust, shown at once, by block. */
   const [local, setLocal] = useState<Record<string, Slot>>({});
@@ -470,7 +488,11 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     setSharing(null);
     try {
       const p = await api.proposeWeek(monday, today, nowMin);
-      if (shown.current === monday) setProposal(p);
+      if (shown.current !== monday) return;
+      // While preparing, the hour of a match comes from whoever books the court.
+      const padel = new Set(prep ? plan?.unplaced.filter(isPadel).map((s) => s.calendar_entry_id) : []);
+      const rest = <T extends { calendar_entry_id: number }>(all: T[]) => all.filter((x) => !padel.has(x.calendar_entry_id));
+      setProposal({ placed: rest(p.placed), no_room: rest(p.no_room) });
     } catch (e) {
       setError(errorMessage(e));
     }
@@ -724,12 +746,12 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
     });
   // One that waits for an hour, where it would go.
   const openedStudy = panel?.kind === "study" ? allStudy.find((b) => b.id === panel.id) : undefined;
-  const waitingStudy = allStudy.find((b) => !hasHour(b) && (carrying?.block === studyBlock(b.id) || b === openedStudy));
-  if (waitingStudy) {
-    const id = studyBlock(waitingStudy.id);
+  const studyInHand = allStudy.find((b) => !hasHour(b) && (carrying?.block === studyBlock(b.id) || b === openedStudy));
+  if (studyInHand) {
+    const id = studyBlock(studyInHand.id);
     const offered = panel?.kind === "study" ? panel.offered : undefined;
-    const { date, start_min, duration_min } = drawn(id, { date: waitingStudy.date, start_min: offered ?? FALLBACK_STUDY, duration_min: waitingStudy.duration_min });
-    blocks.push({ id, date, start_min, duration_min, title: waitingStudy.title, color: learnColor, kind: "draft", movable: false });
+    const { date, start_min, duration_min } = drawn(id, { date: studyInHand.date, start_min: offered ?? FALLBACK_STUDY, duration_min: studyInHand.duration_min });
+    blocks.push({ id, date, start_min, duration_min, title: studyInHand.title, color: learnColor, kind: "draft", movable: false });
   }
   for (const [k, p] of (sharing?.placed ?? []).entries())
     blocks.push({ id: `sharing-${k}`, date: p.date, start_min: p.start_min, duration_min: p.duration_min, title: p.title, color: learnColor, kind: "proposal", movable: false });
@@ -758,6 +780,18 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
   const openedExternal = panel?.kind === "external" ? external.find((e) => e.key === panel.key) : undefined;
   const edited = panel?.kind === "theme" ? themeOf(panel.id ?? -1) : undefined;
   const freeColor = COLOR_IDS.find((c) => !themes.some((t) => t.color === c)) ?? "ink";
+  const canFill = addDays(monday, 6) >= today;
+  const editTheme = (t: PlanTheme | null) => setPanel({ kind: "theme", id: t?.id ?? null });
+  const otherMeals = () =>
+    setQuestion({ message: "Cambiaré las comidas pendientes que propuso la app. Las que elegiste tú y las ya comidas se quedan.", confirm: () => void fillMeals(true) });
+  const goToStep = (s: Step) => {
+    close();
+    dropProposals();
+    setStep(s);
+  };
+  const trayActions = { onPlace: (s: UnplacedSession) => void place(s), onDragStart: dragSession, onPlaceStudy: (b: StudyBlock) => void placeStudy(b), onDragStudy: dragStudy };
+  const trainable = plan?.unplaced.filter((s) => !isPadel(s)) ?? [];
+  const somethingOpen = !!(proposal || sharing || panel?.kind === "draft" || open || openedMeal || openedStudy || openedExternal || panel?.kind === "theme");
 
   return (
     <main
@@ -770,35 +804,69 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
         }
       }}
     >
-      <header className="wk-head">
-        <h1>{weekTitle(monday)}</h1>
-        <div className="row">
-          <button type="button" className="btn btn-ghost" aria-label="Semana anterior" onClick={() => openWeek(addDays(monday, -7))}>
-            ‹
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={() => openWeek(weekStart(today))}>
-            Esta semana
-          </button>
-          <button type="button" className="btn btn-ghost" aria-label="Semana siguiente" onClick={() => openWeek(addDays(monday, 7))}>
-            ›
-          </button>
-          {props.onOpenCalendar && calendarSync.data && !calendarSync.data.connected && calendarSync.data.access !== "unsupported" && (
-            <button type="button" className="btn btn-ghost" onClick={props.onOpenCalendar}>
-              Conectar calendario
+      {prep ? (
+        <header className="wk-head prep-head">
+          <h1>Prepara tu semana</h1>
+          <div className="row">
+            {[weekStart(today), addDays(weekStart(today), 7)].map((m, k) => (
+              <button key={m} type="button" className="btn btn-ghost" aria-pressed={m === monday} onClick={() => m !== monday && openWeek(m)}>
+                {k === 0 ? "Esta semana" : "La próxima"}
+              </button>
+            ))}
+            <p>{weekTitle(monday)}</p>
+            <span className="wk-gap" />
+            <button type="button" className="btn btn-ghost" onClick={() => prep.onDone(monday)}>
+              Salir
             </button>
-          )}
-          <span className="wk-gap" />
-          <button type="button" className="btn btn-ghost" disabled={!islands.some((i) => !i.session)} onClick={(e) => isFirstClick(e) && void copy()}>
-            Copiar a la próxima
-          </button>
-          <button type="button" className="btn btn-ghost" disabled={!plan?.unplaced.length} onClick={() => void propose()}>
-            Proponer horas
-          </button>
-          <button type="button" className="btn btn-primary" disabled={!plan} onClick={newIsland}>
-            Nueva isla
-          </button>
-        </div>
-      </header>
+          </div>
+          <nav aria-label="Pasos">
+            <ol>
+              {STEPS.map((s, k) => (
+                <li key={s.id}>
+                  <button type="button" aria-current={s.id === step ? "step" : undefined} onClick={() => goToStep(s.id)}>
+                    {k + 1}. {s.label}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </header>
+      ) : (
+        <header className="wk-head">
+          <h1>{weekTitle(monday)}</h1>
+          <div className="row">
+            <button type="button" className="btn btn-ghost" aria-label="Semana anterior" onClick={() => openWeek(addDays(monday, -7))}>
+              ‹
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => openWeek(weekStart(today))}>
+              Esta semana
+            </button>
+            <button type="button" className="btn btn-ghost" aria-label="Semana siguiente" onClick={() => openWeek(addDays(monday, 7))}>
+              ›
+            </button>
+            {props.onOpenCalendar && calendarSync.data && !calendarSync.data.connected && calendarSync.data.access !== "unsupported" && (
+              <button type="button" className="btn btn-ghost" onClick={props.onOpenCalendar}>
+                Conectar calendario
+              </button>
+            )}
+            <span className="wk-gap" />
+            {props.onPrepare && (
+              <button type="button" className="btn btn-ghost" onClick={() => props.onPrepare?.(prepWeek(today, monday))}>
+                Preparar la semana
+              </button>
+            )}
+            <button type="button" className="btn btn-ghost" disabled={!islands.some((i) => !i.session)} onClick={(e) => isFirstClick(e) && void copy()}>
+              Copiar a la próxima
+            </button>
+            <button type="button" className="btn btn-ghost" disabled={!plan?.unplaced.length} onClick={() => void propose()}>
+              Proponer horas
+            </button>
+            <button type="button" className="btn btn-primary" disabled={!plan} onClick={newIsland}>
+              Nueva isla
+            </button>
+          </div>
+        </header>
+      )}
       {error && (
         <p className="banner banner-error" role="alert">
           {error}
@@ -833,6 +901,7 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           allDay={external.filter((e) => e.all_day)}
           onAllDay={(e) => openExternal(e.key)}
           focus={focus}
+          reveal={reveal}
           areaRef={area}
           onSelect={(b) => {
             if (dragged.current) return;
@@ -853,6 +922,53 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
           onKey={onKey}
         />
         <aside className="wk-side" aria-label="Detalle de la semana">
+          {prep && plan && (
+            <PrepSteps
+              key={monday}
+              step={step}
+              onStep={goToStep}
+              plan={{ ...plan, islands }}
+              today={today}
+              blocks={blocks}
+              allDay={external.filter((e) => e.all_day)}
+              defaultTheme={defaultTheme?.id}
+              freeColor={freeColor}
+              change={change}
+              onAdded={(text, at) => {
+                setToast({ text });
+                if (at) setReveal(at);
+              }}
+              onOpenIsland={(i) => openIsland(i.id)}
+              onMatch={setMatch}
+              onSetUp={prep.onSetUp}
+              hidden={somethingOpen}
+              trays={{
+                train: (
+                  <>
+                    {trainable.length === 0 ? (
+                      <p className="muted">Todos tus entrenos tienen hora.</p>
+                    ) : (
+                      <>
+                        <button type="button" className="btn btn-primary" onClick={() => void propose()}>
+                          Proponer horas
+                        </button>
+                        <Tray plan={plan} sessions={trainable} study={[]} {...trayActions} />
+                      </>
+                    )}
+                  </>
+                ),
+                study: (
+                  <>
+                    <Tray plan={plan} sessions={[]} study={waitingStudy(plan)} {...trayActions} />
+                    <StudySummary study={plan.study} canShare={canFill} onShare={() => void shareStudy()} />
+                  </>
+                ),
+                meals: <Meals plan={plan} canFill={canFill} onFill={() => void fillMeals(false)} onOther={otherMeals} onTemplates={() => setTemplates(true)} />,
+                time: <ThemeTime plan={plan} onEditTheme={editTheme} onRestoreTheme={(t) => void archive(t, false)} />,
+              }}
+              onDone={() => prep.onDone(monday)}
+            />
+          )}
           {!plan ? (
             <p className="muted">Cargando…</p>
           ) : proposal ? (
@@ -958,22 +1074,17 @@ export function WeekScreen(props: { today: string; onStarted: (w: WorkoutView) =
               onArchive={edited && !edited.archived ? () => void archive(edited, true) : undefined}
               onClose={close}
             />
-          ) : (
+          ) : prep ? null : (
             <WeekSummary
               plan={{ ...plan, islands }}
-              onPlace={(s) => void place(s)}
-              onDragStart={dragSession}
-              onPlaceStudy={(b) => void placeStudy(b)}
-              onDragStudy={dragStudy}
+              {...trayActions}
               onShareStudy={() => void shareStudy()}
-              onEditTheme={(t) => setPanel({ kind: "theme", id: t?.id ?? null })}
+              onEditTheme={editTheme}
               onRestoreTheme={(t) => void archive(t, false)}
-              canFill={addDays(monday, 6) >= today}
+              canFill={canFill}
               onFillMeals={() => void fillMeals(false)}
               onTemplates={() => setTemplates(true)}
-              onOtherMeals={() =>
-                setQuestion({ message: "Cambiaré las comidas pendientes que propuso la app. Las que elegiste tú y las ya comidas se quedan.", confirm: () => void fillMeals(true) })
-              }
+              onOtherMeals={otherMeals}
             />
           )}
         </aside>
