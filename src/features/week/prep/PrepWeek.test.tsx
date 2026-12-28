@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ThemeKey } from "../../../ipc/bindings/ThemeKey";
+import { externalEvent } from "../../../test/calendarFixtures";
 import { mockBackend, PROFILE } from "../../../test/fixtures";
 import { mockFoodState, NEEDS_SETUP } from "../../../test/foodFixtures";
 import { LEARN_NEEDS_SETUP, mockLearnState } from "../../../test/learnFixtures";
@@ -55,8 +56,11 @@ describe("Preparing the week", () => {
   });
 
   it("repeats only the chosen islands of last week, and then offers them no more", async () => {
-    const { user, week } = await setup({ islands: [piano, { date: "2026-12-10", start_min: 600, title: "Compra", theme_id: 4, done: true }] });
+    const { user, week, go } = await setup({ islands: [piano, { date: "2026-12-10", start_min: 600, title: "Compra", theme_id: 4, done: true }] });
     await user.click(await screen.findByRole("checkbox", { name: /Compra/ }));
+    // Another step and back: what was unticked stays so.
+    await go(/Pádel/);
+    await go(/Repetir/);
     await user.click(button("Repetir 1 isla"));
     expect(await screen.findByRole("button", { name: "Piano, martes 15, de 20:00 a 21:00" })).toBeInTheDocument();
     expect(week.state.islands.filter((i) => i.date >= TODAY).map((i) => i.title)).toEqual(["Piano"]);
@@ -145,6 +149,29 @@ describe("Preparing the week", () => {
     expect(screen.getByRole("dialog", { name: "Partido" })).toBeInTheDocument();
   });
 
+  it("keeps the opponents when a day fails, for the next try", async () => {
+    let fail = true;
+    const { user, padel, plan, go } = await setup({
+      handlers: (h) => ({
+        save_padel_match: (a) => {
+          if (fail && (a.input as { date: string }).date === "2026-12-19") throw { kind: "validation", field: "date", message: "Ese día está lleno." };
+          return h.save_padel_match!(a);
+        },
+      }),
+    });
+    await go(/Pádel/);
+    const form = within(screen.getByRole("form", { name: "Añadir pádel" }));
+    for (const d of ["jueves 17", "sábado 19"]) await user.click(form.getByRole("checkbox", { name: d }));
+    await user.type(form.getByLabelText(/Rivales/), "Ana y Luis");
+    await user.click(form.getByRole("button", { name: "Añadir partido" }));
+    expect(await form.findByText("Ese día está lleno.")).toBeInTheDocument();
+    fail = false;
+    await user.click(form.getByRole("button", { name: "Añadir partido" }));
+    expect(await screen.findByText("sábado 19, sin hora")).toBeInTheDocument();
+    expect(plan.state.entries.map((e) => padel.saved.get(e.id)?.opponents)).toEqual(["Ana y Luis", "Ana y Luis"]);
+    expect(form.getByLabelText(/Rivales/)).toHaveValue("");
+  });
+
   it("comes back to the step with what was typed after opening an island", async () => {
     const { user, go } = await setup({ islands: [{ ...piano, date: "2026-12-15" }] });
     await go(/Lo tuyo/);
@@ -160,6 +187,7 @@ describe("Preparing the week", () => {
     const { user, backend, plan, go } = await setup({ plan: true, matches: [{ date: "2026-12-19" }] });
     await go(/Entrenos/);
     const match = plan.state.entries.find((e) => e.title === "Pádel")!.id;
+    expect(screen.getByText(/Hay pádel sin hora/)).toBeInTheDocument();
     await user.click(button("Proponer horas"));
     expect(backend.callsTo("apply_week_proposal")).toHaveLength(0);
     await user.click(await screen.findByRole("button", { name: "Aceptar" }));
@@ -193,6 +221,18 @@ describe("Preparing the week", () => {
     await go(/Comidas/);
     await user.click(button("Crear mis comidas"));
     await waitFor(() => expect(backend.callsTo("fill_meal_week")[0]!.args).toMatchObject({ date: "2026-12-14", replace: false }));
+  });
+
+  it("tells the events of other calendars apart in the review", async () => {
+    const { user, week, go } = await setup();
+    week.state.externalStatus = "ready";
+    week.state.external = [externalEvent({ date: "2026-12-22", start_min: 600, title: "Dentista", calendar: "Trabajo" }), externalEvent({ date: "2026-12-23", all_day: true, title: "Fiesta", calendar: "Festivos" })];
+    await user.click(button("La próxima"));
+    await screen.findByText("Semana del 21 al 27 de diciembre");
+    await go(/Repaso/);
+    const day = async (name: string) => within((await screen.findByRole("heading", { level: 3, name })).closest("li")!);
+    expect((await day("Martes 22")).getByText("Dentista")).toHaveTextContent("Del calendario Trabajo");
+    expect((await day("Miércoles 23")).getByText("Fiesta")).toHaveTextContent("Del calendario Festivos");
   });
 
   it("reviews each day, what overlaps and what is left, and leads to its step", async () => {

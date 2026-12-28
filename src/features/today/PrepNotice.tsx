@@ -12,7 +12,9 @@ export function PrepNotice(props: { monday: string; today: string; onPrepare: ()
   const { data } = useLoad(useCallback(() => api.getWeek(monday, today), [monday, today]));
   if (!data) return null;
   const left = withoutHour(data);
-  if (left === 0 && !isEmptyWeek(data)) return null;
+  // What could not be read may have its hour: nothing is claimed about it.
+  const unknown = data.meals_status === "failed" || data.study.status === "failed";
+  if (left === 0 && (unknown || !isEmptyWeek(data))) return null;
   return (
     <section className="prep-notice" aria-label="Preparar la semana">
       <p>

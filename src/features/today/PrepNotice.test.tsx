@@ -6,11 +6,11 @@ import { mockBackend, PROFILE } from "../../test/fixtures";
 import { mockPlanState } from "../../test/planFixtures";
 import { mockWeekState } from "../../test/weekFixtures";
 
-function setup(today: string, hour: number, o: { islands?: Parameters<typeof mockWeekState>[1]; broken?: boolean } = {}) {
+function setup(today: string, hour: number, o: { islands?: Parameters<typeof mockWeekState>[1]; broken?: boolean; mealsFailed?: boolean } = {}) {
   vi.setSystemTime(new Date(`${today}T${String(hour).padStart(2, "0")}:00:00`));
   const plan = mockPlanState({ withPlan: false, today });
   const week = mockWeekState(plan, o.islands);
-  const backend = mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers, ...(o.broken ? { get_week: () => { throw { kind: "internal", field: null, message: "No." }; } } : {}) });
+  const backend = mockBackend({ profile: PROFILE }, { ...plan.handlers, ...week.handlers, ...(o.mealsFailed ? { get_week: (a) => ({ ...(week.handlers.get_week!(a) as object), meals_status: "failed" }) } : {}), ...(o.broken ? { get_week: () => { throw { kind: "internal", field: null, message: "No." }; } } : {}) });
   render(<App today={today} />);
   return { user: userEvent.setup(), backend };
 }
@@ -51,6 +51,13 @@ describe("Offer to prepare the week", () => {
     cleanup();
     const broken = setup("2026-12-14", 9, { broken: true });
     await waitFor(() => expect(broken.backend.callsTo("get_week").length).toBeGreaterThan(0));
+    await screen.findByRole("heading", { level: 1 });
+    expect(notice()).not.toBeInTheDocument();
+  });
+
+  it("does not call empty a week whose meals could not be read", async () => {
+    const { backend } = setup("2026-12-14", 9, { mealsFailed: true });
+    await waitFor(() => expect(backend.callsTo("get_week").length).toBeGreaterThan(0));
     await screen.findByRole("heading", { level: 1 });
     expect(notice()).not.toBeInTheDocument();
   });

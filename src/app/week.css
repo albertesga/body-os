@@ -150,6 +150,8 @@
 .prep ul { margin: 0; }
 .prep .plain-list small { display: block; }
 .prep-pane, .prep-form { display: grid; gap: 16px; }
+.prep-pane > * { margin: 0; }
+.prep-pane > .btn, .prep-pane > .btn-text { justify-self: start; }
 .prep-form > * { margin: 0; }
 /* Adding stays in sight over the foot, however low the window is. */
 .prep-form > .btn { position: sticky; bottom: calc(66px - var(--below)); z-index: 1; min-height: 46px; }

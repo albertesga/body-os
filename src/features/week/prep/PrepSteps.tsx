@@ -6,6 +6,7 @@ import type { PlanIsland } from "../../../ipc/bindings/PlanIsland";
 import type { ThemeColor } from "../../../ipc/bindings/ThemeColor";
 import type { WeekPlan } from "../../../ipc/bindings/WeekPlan";
 import { dayLabel, hourText } from "../../../shared/dates";
+import { isFirstClick } from "../../../shared/firstClick";
 import { isPadel } from "../../padel/labels";
 import type { GridBlock } from "../WeekGrid";
 import { OwnForm, PadelForm } from "./AddForm";
@@ -67,7 +68,7 @@ export function PrepSteps(props: {
   const own = plan.islands.filter((i) => !i.session).sort((a, b) => a.date.localeCompare(b.date) || a.start_min - b.start_min);
   const training = plan.unplaced.some((s) => !isPadel(s)) || plan.islands.some((i) => i.session && !isPadel({ kind: i.session.kind, title: i.title }));
 
-  // Two forms keep what is typed in them while other steps are visited.
+  // These keep what is ticked or typed in them while other steps are visited.
   const pane = (s: Step, children: ReactNode) => (
     <div className="prep-pane" hidden={step !== s}>
       {children}
@@ -81,7 +82,7 @@ export function PrepSteps(props: {
         </h2>
         {HEADINGS[step].lead && <p className="muted">{HEADINGS[step].lead}</p>}
       </header>
-      {step === "repeat" && <RepeatStep plan={plan} today={today} change={props.change} onAdded={added("1 isla repetida", "islas repetidas")} />}
+      {pane("repeat", <RepeatStep plan={plan} today={today} change={props.change} onAdded={added("1 isla repetida", "islas repetidas")} />)}
       {pane(
         "padel",
         <>
@@ -148,7 +149,7 @@ export function PrepSteps(props: {
             Anterior
           </button>
         )}
-        <button type="button" className={`btn ${next ? "" : "btn-primary"}`} onClick={() => (next ? props.onStep(next.id) : props.onDone())}>
+        <button type="button" className={`btn ${next ? "" : "btn-primary"}`} onClick={(e) => (next ? props.onStep(next.id) : isFirstClick(e) && props.onDone())}>
           {next ? "Siguiente" : "Ir a la semana"}
         </button>
       </div>

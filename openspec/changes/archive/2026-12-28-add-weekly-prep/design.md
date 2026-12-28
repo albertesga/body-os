@@ -12,7 +12,8 @@
 - **Repetir** usa `save_island` por isla, porque `copy_week` las copia todas. Las reglas de qué se ofrece son las de `copy_week`. Si una
   falla, las anteriores quedan guardadas, se ven, y el error se dice.
 - **Varios días** es una llamada por día; cada día guardado se desmarca, así reintentar no duplica.
-- **El pádel sin hora no se propone** en este modo: su hora la pone la pista, no la app.
+- **El pádel sin hora no se propone** en este modo: su hora la pone la pista, no la app. `propose_week` sí le reserva un hueco al calcular;
+  el paso lo dice y ofrece ponerle hora antes. Quitarlo del cálculo cambiaría la firma del comando.
 - **Semana de destino**: la que se mira si es futura; el domingo, la siguiente; si no, la actual.
 
 ## Capabilities, permisos y CSP

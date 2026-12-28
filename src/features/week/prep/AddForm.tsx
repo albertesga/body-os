@@ -32,6 +32,8 @@ function DaysForm(
     /** Runs once, before the first day. */
     prepare?: () => Promise<number>;
     save: (slot: Slot, prepared: number | undefined) => Promise<unknown>;
+    /** Every day asked for is saved: what was typed is no longer needed. */
+    onComplete?: () => void;
   },
 ) {
   const { monday, today } = props;
@@ -54,6 +56,7 @@ function DaysForm(
     if (!Number.isInteger(length) || length < 15) return fail("duration_min", "Escribe los minutos con un número entero, desde 15.");
     setBusy(true);
     setError(undefined);
+    let complete = false;
     const saved: string[] = [];
     try {
       await props.change(async () => {
@@ -63,11 +66,13 @@ function DaysForm(
           saved.push(date);
           setDays((d) => d.filter((x) => x !== date));
         }
+        complete = true;
       });
     } catch (e) {
       setError(toError(e));
     }
     setBusy(false);
+    if (complete) props.onComplete?.();
     const [first] = saved;
     if (first) props.onAdded(saved.length, start === null ? undefined : { date: first, start_min: start });
   };
@@ -96,7 +101,7 @@ function DaysForm(
                 disabled={d < today}
                 checked={days.includes(d)}
                 onChange={(e) => setDays(e.target.checked ? [...days, d] : days.filter((x) => x !== d))}
-                {...invalidProps(error, "days")}
+                {...(d < today ? {} : invalidProps(error, "days"))}
               />
               <span>{weekdayName(d).slice(0, 3)}</span>
               <b>{Number(d.slice(8))}</b>
@@ -145,10 +150,7 @@ export function PadelForm(props: Common) {
         </Field>
       )}
       save={(slot) => api.savePadelMatch({ calendar_entry_id: null, ...slot, opponents: opponents.trim() || null, description: null, result: null }, props.today)}
-      onAdded={(n, at) => {
-        setOpponents("");
-        props.onAdded(n, at);
-      }}
+      onComplete={() => setOpponents("")}
     />
   );
 }
@@ -162,8 +164,9 @@ export function OwnForm(props: Common & { themes: PlanTheme[]; defaultTheme: num
   const [picked, setPicked] = useState<number | string>();
   /** Name of the theme that the last suggestion would create. */
   const [fresh, setFresh] = useState<string>();
-  const theme = picked ?? props.defaultTheme;
   const active = props.themes.filter((t) => !t.archived);
+  // The one picked can be archived later on, from the review.
+  const theme = typeof picked === "string" || active.some((t) => t.id === picked) ? picked : props.defaultTheme;
   const createTheme = async (title: string) => {
     const t = await api.saveTheme({ id: null, name: title, color: props.freeColor, weekly_goal_min: null });
     // It exists from now on, even if what follows fails.

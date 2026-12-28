@@ -938,7 +938,11 @@ export function WeekScreen(props: {
                 setToast({ text });
                 if (at) setReveal(at);
               }}
-              onOpenIsland={(i) => openIsland(i.id)}
+              onOpenIsland={(i) => {
+                openIsland(i.id);
+                // The button that opened it goes away.
+                setFocus({ id: blockId(i.id) });
+              }}
               onMatch={setMatch}
               onSetUp={prep.onSetUp}
               hidden={somethingOpen}
@@ -952,6 +956,14 @@ export function WeekScreen(props: {
                         <button type="button" className="btn btn-primary" onClick={() => void propose()}>
                           Proponer horas
                         </button>
+                        {plan.unplaced.some(isPadel) && (
+                          <div className="prep-pane">
+                            <p className="muted">Hay pádel sin hora. La propuesta le guarda un hueco, pero su hora la pones tú: mejor antes de proponer.</p>
+                            <button type="button" className="btn-text" onClick={() => goToStep("padel")}>
+                              Ponerle hora
+                            </button>
+                          </div>
+                        )}
                         <Tray plan={plan} sessions={trainable} study={[]} {...trayActions} />
                       </>
                     )}
