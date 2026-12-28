@@ -232,6 +232,22 @@ fn it_is_planned_with_its_hour_and_closed_from_the_week() {
     assert!(save_block(&mut c, &plan("english")).is_err());
     let b = save_block(&mut c, &plan(MUSIC)).unwrap();
     assert_eq!(b.minutes, 60);
+    // Going over its cards is not the practice.
+    let review = |c: &mut Connection| {
+        let cards = |minutes| lesson::LessonInput {
+            domain_id: MUSIC.into(),
+            module_key: Some("mp-01".into()),
+            minutes,
+            seed: 1,
+            audio: false,
+            utc_offset_minutes: Some(0),
+        };
+        let id = lesson::start(c, &cards(5)).unwrap().session_id;
+        lesson::finish(c, id, Some(0)).unwrap();
+        study_week::close_block(c, None, id, Some(0)).unwrap()
+    };
+    assert_eq!(review(&mut c), None);
+    assert_eq!(block(&c, b.id).unwrap().status, BlockStatus::Pending);
     // Without the practice it is still pending.
     let id = start(&mut c, MUSIC, "mp-01").unwrap().session.id;
     finish(&mut c, id, Some(b.id), Some(0)).unwrap();
@@ -239,8 +255,20 @@ fn it_is_planned_with_its_hour_and_closed_from_the_week() {
     let id = start(&mut c, MUSIC, "mp-01").unwrap().session.id;
     go(&mut c, id, "stage_complete");
     go(&mut c, id, "stage_complete");
-    finish(&mut c, id, Some(b.id), Some(0)).unwrap();
+    assert!(finish(&mut c, id, None, Some(9_000)).is_err());
+    finish(&mut c, id, None, Some(0)).unwrap();
     assert_eq!(block(&c, b.id).unwrap().status, BlockStatus::Done);
+    // Its hour does not take the short study of the day away.
+    c.execute(
+        "INSERT INTO focus_session (domain_id, origin, objective, planned_minutes, status, started_at, ended_at, active_seconds)
+         SELECT domain_id, 'domain', objective, 60, 'completed', started_at, ended_at, 3600 FROM focus_session WHERE id = ?1",
+        [id],
+    )
+    .unwrap();
+    let spent = crate::db::planning::spent_today(&c, Some(0)).unwrap();
+    assert!(spent >= 60);
+    let plan = lesson::today(&c, Some(0)).unwrap();
+    assert_eq!(plan.suggested_domain_id.as_deref(), Some("english"));
 }
 
 #[test]

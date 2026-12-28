@@ -7,6 +7,7 @@ use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use super::calendar::today_string;
 use super::focus::{
     self, CompleteInput, EventInput, FocusSessionDetail, FocusStartInput, NotesInput,
 };
@@ -402,6 +403,8 @@ pub fn finish(
     offset: Option<i32>,
 ) -> AppResult<WorkshopEnd> {
     let (_, key) = own_session(conn, session_id)?;
+    // Checked before ending it: a session is ended only once.
+    today_string(conn, offset)?;
     let s = focus::complete_session(
         conn,
         &CompleteInput {

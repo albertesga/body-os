@@ -333,13 +333,13 @@ fn older_backup_is_upgraded_on_the_copy_and_keeps_its_data() {
         .query_row(
             "SELECT COUNT(*) FROM learning_domain d
              JOIN user_domain_config c ON c.domain_id = d.id
-             WHERE d.id IN ('core-economics', 'core-science', 'core-philosophy')
+             WHERE d.id IN ('core-economics', 'core-science', 'core-philosophy', 'core-music-production')
                AND c.is_selected = 0",
             [],
             |r| r.get(0),
         )
         .unwrap();
-    assert_eq!(added, 3);
+    assert_eq!(added, 4);
 }
 
 #[test]

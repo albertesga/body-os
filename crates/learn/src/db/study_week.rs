@@ -4,6 +4,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 
 use super::calendar::{self as cal, availability, today_string};
 use super::planning::spent_by_day;
+use super::workshop::module_of;
 use crate::domain::calendar::EntryInput;
 use crate::domain::historical_date::iso_day_number;
 use crate::domain::review::local_date_string;
@@ -186,11 +187,15 @@ pub fn close_block(
     session_id: i64,
     offset: Option<i32>,
 ) -> AppResult<Option<i64>> {
-    let domain: String = conn.query_row(
-        "SELECT domain_id FROM focus_session WHERE id = ?1",
+    let (domain, objective): (String, String) = conn.query_row(
+        "SELECT domain_id, objective FROM focus_session WHERE id = ?1",
         [session_id],
-        |r| r.get(0),
+        |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
+    // Going over its cards is not the hour of practice that was planned.
+    if is_workshop(&domain) && module_of(&domain, &objective).is_none() {
+        return Ok(None);
+    }
     let (today, ..) = today_string(conn, offset)?;
     let pending: Vec<Block> = match started_from {
         Some(id) => vec![block(conn, id)?],

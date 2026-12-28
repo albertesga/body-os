@@ -25,6 +25,7 @@ use crate::domain::recommendations::{
     StaleSkill, Thresholds, TimelineGroup,
 };
 use crate::domain::review::{local_date_string, local_day, parse_iso_secs};
+use crate::domain::starter_pack::is_workshop;
 use crate::error::{AppError, AppResult, Issue};
 
 fn invalid(path: &str, msg: impl Into<String>) -> AppError {
@@ -115,7 +116,9 @@ pub fn get_plan(
     let av = availability(conn)?;
     let info = day_info(conn, day, &av)?;
     let week_start = today_day - i64::from(cal::weekday_mon0(today_day));
-    let spent = spent_by_day(conn, off, week_start)?;
+    // Workshops are apart from the minutes of the profile.
+    let mut spent = spent_by_day(conn, off, week_start)?;
+    spent.retain(|s| !is_workshop(&s.1));
     let week_start_s = local_date_string(week_start);
     let spent_week: i64 = spent
         .iter()

@@ -62,6 +62,7 @@ export function WorkshopRun(props: { view: WorkshopView; run: Run; blockId: numb
   const current = s.stages.find((x) => x.position === s.currentPosition);
   const left = s.stages.filter((x) => x.state === "pending");
   const next = left[0];
+  const practised = s.stages.some((x) => x.stage === "application" && x.state === "done");
 
   const send = (kind: string, position: number | null = null) => act(() => tools.recordWorkshop({ sessionId: s.id, kind, position }), (r) => setNow({ s: r.session, at: Date.now() }));
   const finish = async () => {
@@ -98,7 +99,7 @@ export function WorkshopRun(props: { view: WorkshopView; run: Run; blockId: numb
           )}
         </div>
         {ending ? (
-          <Close view={v} work={work} busy={busy} unfinished onFinish={() => void finish()} onBack={() => setEnding(false)} />
+          <Close view={v} work={work} busy={busy} unfinished={!practised} onFinish={() => void finish()} onBack={() => setEnding(false)} />
         ) : paused ? (
           <div className="split">
             <div className="stage word-stage">
@@ -219,7 +220,7 @@ function Close(props: { view: WorkshopView; work: Work; busy: boolean; unfinishe
       </div>
       <div className="split-info">
         <h1 className="ask">{props.unfinished ? "Dejarlo aquí" : "Antes de cerrar"}</h1>
-        {props.unfinished ? <p>Sin terminar la práctica, esta sesión seguirá siendo la siguiente.</p> : <p>Guarda el proyecto en Live. Deberías tener: {lowerFirst(v.result)}.</p>}
+        {props.unfinished ? <p>Sin terminar la práctica no se da por hecha. Lo que apuntes se queda guardado.</p> : <p>Guarda el proyecto en Live. Deberías tener: {lowerFirst(v.result)}.</p>}
         <Note work={props.work} />
         <button type="button" className="btn-go" disabled={props.busy} onClick={props.onFinish}>
           Terminar la sesión

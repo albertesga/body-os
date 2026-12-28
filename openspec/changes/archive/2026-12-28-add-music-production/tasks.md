@@ -14,4 +14,4 @@
 - [x] 3.2 Paso Estudio de «Prepara tu semana» con varios días y sin duplicar «Música», con tests
 
 ## 4. Verificación
-- [ ] 4.1 Capturas a 1440 y 900, checks del proyecto, `validate --strict` y `spec-verifier`
+- [x] 4.1 Capturas a 1440 y 900, checks del proyecto, `validate --strict` y `spec-verifier`
