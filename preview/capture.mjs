@@ -14,6 +14,8 @@ const height = Number(process.env.HEIGHT ?? 900);
 const only = process.env.ONLY?.split(",");
 const nav = (name) => async (page) => page.locator(".sidebar").getByRole("button", { name, exact: true }).click();
 const click = (name, o = {}) => async (page) => page.getByRole("button", { name, exact: true, ...o }).first().click();
+const step = (name) => async (page) => page.getByRole("navigation", { name: "Pasos" }).getByRole("button", { name }).click();
+const MUSIC = [click("Música"), ...["lunes 14", "miércoles 16", "viernes 18"].map((d) => async (page) => page.getByRole("checkbox", { name: d }).check())];
 const SHOTS = [
   ["onboarding", "?onboarding", []],
   ["today", "", []],
@@ -23,6 +25,16 @@ const SHOTS = [
   ["guided", "?active", [click("Continuar")]],
   ["week", "", [nav("Semana")]],
   ["week-empty", "?empty", [nav("Semana")]],
+  ["today-prep", "?sunday", []],
+  ["prep-repeat", "?sunday", [click("Preparar la semana")]],
+  ["prep-padel", "?sunday", [click("Preparar la semana"), step("Pádel")]],
+  ["prep-own", "?sunday", [click("Preparar la semana"), step("Lo tuyo"), ...MUSIC]],
+  ["prep-own-added", "?sunday", [click("Preparar la semana"), step("Lo tuyo"), ...MUSIC, click("Añadir a la semana")]],
+  ["prep-train", "?sunday", [click("Preparar la semana"), step("Entrenos")]],
+  ["prep-study", "?sunday", [click("Preparar la semana"), step("Estudio")]],
+  ["prep-meals", "?sunday", [click("Preparar la semana"), step("Comidas")]],
+  ["prep-meals-off", "?sunday&empty", [click("Preparar la semana"), step("Comidas")]],
+  ["prep-review", "?sunday", [click("Preparar la semana"), click(/^Repetir \d/), step("Lo tuyo"), ...MUSIC, click("Añadir a la semana"), step("Entrenos"), click("Proponer horas"), click("Aceptar"), step("Repaso")]],
   ["week-island", "", [nav("Semana"), click("Nueva isla")]],
   ["week-edit", "", [nav("Semana"), async (page) => page.getByRole("button", { name: /^Sesión A/ }).first().click()]],
   ["week-proposal", "", [nav("Semana"), click("Proponer horas")]],

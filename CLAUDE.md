@@ -102,6 +102,10 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - Quién ganó sale de los sets, en Rust. Un partido pasado sin resultado no se da por ganado ni por perdido.
 - «Partidos» no tiene atajo de teclado, para no mover los de ⌘1 a ⌘9.
 
+## Preparar la semana
+- Es un modo de la Semana (`src/features/week/prep/`), con su misma cuadrícula y sin comandos propios: siete pasos en la columna lateral.
+- No se guarda si una semana está preparada: el aviso de Hoy (domingo desde las 15:00, lunes hasta las 15:00) sale de lo que falta por colocar.
+
 ## Calendario del Mac
 - Va por EventKit, sin red, cuentas ni claves en la app. Permiso solo al pulsar "Conectar"; macOS 14 o posterior.
 - Se escribe en **un solo calendario** elegido por el usuario y solo se tocan los eventos que creó la app. Nunca notas ni datos de salud.

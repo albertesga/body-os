@@ -48,6 +48,8 @@ export function WeekGrid(props: {
   onAllDay: (e: ExternalEvent) => void;
   /** Island that takes the focus after a change. */
   focus?: { id: string };
+  /** What was just added from the side column: brought into view without taking the focus. */
+  reveal?: Pick<Block, "date" | "start_min">;
   areaRef: RefObject<HTMLDivElement | null>;
   onSelect: (b: GridBlock) => void;
   onEmpty: (day: number, min: number) => void;
@@ -85,6 +87,12 @@ export function WeekGrid(props: {
   useEffect(() => {
     if (pending) areaRef.current?.querySelector(`[data-block="${pending}"]`)?.scrollIntoView?.({ block: "nearest" });
   }, [pending, areaRef]);
+
+  const { reveal } = props;
+  const revealed = reveal && placed.find((b) => isSaved(b) && b.date === reveal.date && b.start_min === reveal.start_min)?.id;
+  useEffect(() => {
+    if (reveal && revealed) areaRef.current?.querySelector(`[data-block="${revealed}"]`)?.scrollIntoView?.({ block: "nearest" });
+  }, [reveal, revealed, areaRef]);
 
   const text = (b: Placed<GridBlock>): ReactNode => (
     <>

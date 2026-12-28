@@ -132,3 +132,59 @@
 .cal-set { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 0; padding: 0; border: 0; min-width: 0; }
 .cal-set legend { margin-bottom: 6px; padding: 0; font-weight: 650; }
 .cal-set .check { min-height: 32px; align-items: center; }
+
+/* Preparing the week: the same grid, with the steps on top and one of them beside it. */
+.prep-head .row p { margin: 0 0 0 8px; font-weight: 650; }
+.prep-head .btn[aria-pressed="true"] { background: var(--text); color: #ffffff; }
+.prep-head nav { margin-top: 14px; }
+.prep-head ol { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; list-style: none; margin: 0; padding: 0; }
+.prep-head ol button { width: 100%; min-height: 44px; border: 0; border-top: 6px solid var(--bg-elev-2); background: none; color: var(--text); padding: 4px 4px 4px 0; font-weight: 650; text-align: left; }
+.prep-head ol button:hover { border-top-color: var(--text-dim); }
+.prep-head ol button[aria-current="step"] { border-top-color: var(--text); font-weight: 800; }
+.wk-main:has(.prep) { grid-template-columns: minmax(0, 1fr) 360px; }
+.prep { display: grid; gap: 18px; align-content: start; flex: 1 0 auto; grid-template-rows: auto; }
+.prep[hidden], .prep-pane[hidden] { display: none; }
+.prep > header p { margin: 8px 0 0; }
+.prep > .btn { justify-self: start; }
+.prep > .muted, .prep .banner { margin: 0; }
+.prep ul { margin: 0; }
+.prep .plain-list small { display: block; }
+.prep-pane, .prep-form { display: grid; gap: 16px; }
+.prep-pane > * { margin: 0; }
+.prep-pane > .btn, .prep-pane > .btn-text { justify-self: start; }
+.prep-form > * { margin: 0; }
+/* Adding stays in sight over the foot, however low the window is. */
+.prep-form > .btn { position: sticky; bottom: calc(66px - var(--below)); z-index: 1; min-height: 46px; }
+/* The step already says what these are. */
+.prep #wk-meals, .prep #wk-study { display: none; }
+.prep-days { border: 0; padding: 0; min-width: 0; }
+.prep-days legend { padding: 0; margin-bottom: 6px; font-size: 0.95rem; font-weight: 650; }
+.prep-days > div { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.prep-days label { position: relative; display: grid; justify-items: center; align-content: center; min-height: 54px; background: var(--bg-elev-2); font-size: 0.88rem; line-height: 1.15; cursor: pointer; }
+.prep-days b { font-size: 1.15rem; font-weight: 800; }
+.prep-days input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.prep-days label:has(:checked) { background: var(--text); color: #ffffff; }
+.prep-days label:has(:disabled) { background: none; color: var(--text-dim); text-decoration: line-through; }
+.prep-days label:has(:focus-visible) { outline: 3px solid var(--text); outline-offset: 2px; z-index: 1; }
+.prep-ideas { display: flex; flex-wrap: wrap; gap: 4px; }
+.prep-ideas button { min-height: 40px; border: 1px solid var(--text-faint); border-radius: var(--radius); background: var(--bg); color: var(--text); padding: 0 12px; font-weight: 650; }
+.prep-ideas button[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: #ffffff; }
+.prep-picks { display: grid; gap: 3px; }
+.prep-picks label { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 6px 12px; border-left: 10px solid var(--z); background: var(--bg-elev-2); font-weight: 700; cursor: pointer; }
+.prep-picks input { flex: none; width: 22px; height: 22px; accent-color: var(--text); }
+.prep-review { display: grid; gap: 14px; list-style: none; margin: 0; padding: 0; }
+.prep-review h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.prep-review p { margin: 0; }
+.prep-review ul { display: grid; gap: 2px; }
+.prep-review ul li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; padding: 4px 0 4px 10px; border-left: 8px solid var(--z); font-variant-numeric: tabular-nums; line-height: 1.25; }
+.prep-review li[data-outside] { border-left-color: var(--text-dim); }
+.prep-foot { position: sticky; bottom: calc(-1 * var(--below)); z-index: 2; align-self: end; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 10px 0; background: var(--bg); }
+.prep-foot .btn { min-height: 46px; }
+.prep-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
+.today > .prep-notice { margin: 3px 0 0; }
+.prep-notice p { flex: 1 1 280px; margin: 0; }
+.prep-notice p > * { display: block; }
+@media (max-width: 1099px) {
+  .wk-main:has(.prep) { grid-template-columns: minmax(0, 1fr) 300px; }
+  .prep-head ol button { font-size: 0.88rem; }
+}

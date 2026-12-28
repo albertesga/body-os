@@ -9,7 +9,8 @@ export type ProgressView = "summary" | "body" | "history" | "assessment" | "repo
 export type SettingsSection = "calendar" | "credits" | "imports" | "food" | "learn";
 
 export type Route =
-  | { screen: "week" }
+  /** `monday`: week to open. `prepare`: step by step. */
+  | { screen: "week"; monday?: string; prepare?: boolean }
   | { screen: "today" }
   | { screen: "plan" }
   | { screen: "exercises"; muscle?: string | null }
