@@ -3,12 +3,12 @@ import { useRef, useState, type ReactNode } from "react";
 import { api, errorMessage, isAppError } from "../../../ipc/api";
 import type { AppError } from "../../../ipc/bindings/AppError";
 import type { PlanTheme } from "../../../ipc/bindings/PlanTheme";
-import type { ThemeColor } from "../../../ipc/bindings/ThemeColor";
 import { addDays, dayLabel, hourText, parseHour, weekdayName } from "../../../shared/dates";
 import { useFirstError } from "../../../shared/useFirstError";
 import { WORKSHOP_MINUTES } from "../../learn/labels";
 import { Field, FieldError, invalidProps } from "../Field";
 import { colorVars } from "../palette";
+import { newThemeColor, readyThemes } from "../readyThemes";
 import { suggestedTheme, type Added, type Suggestion } from "./prep";
 
 type Change = <T>(job: () => Promise<T>) => Promise<T>;
@@ -178,17 +178,21 @@ export function WorkshopForm(props: Common & { domain: { id: string; name: strin
   );
 }
 
-export function OwnForm(props: Common & { suggestions: Suggestion[]; themes: PlanTheme[]; defaultTheme: number | undefined; freeColor: ThemeColor }) {
+export function OwnForm(props: Common & { suggestions: Suggestion[]; themes: PlanTheme[]; defaultTheme: number | undefined }) {
   const [name, setName] = useState("");
   /** Id of a theme, or the name of one that does not exist yet. */
   const [picked, setPicked] = useState<number | string>();
   /** Name of the theme that the last suggestion would create. */
   const [fresh, setFresh] = useState<string>();
+  const ready = readyThemes(props.themes);
   const active = props.themes.filter((t) => !t.archived);
   // The one picked can be archived later on, from the review.
-  const theme = typeof picked === "string" || active.some((t) => t.id === picked) ? picked : props.defaultTheme;
+  // And one to create can exist by now, made in the panel of an island.
+  const made = typeof picked === "string" ? props.themes.find((t) => t.name.toLowerCase() === picked.toLowerCase()) : undefined;
+  const chosen = made?.id ?? picked;
+  const theme = typeof chosen === "string" || active.some((t) => t.id === chosen) ? chosen : props.defaultTheme;
   const createTheme = async (title: string) => {
-    const t = await api.saveTheme({ id: null, name: title, color: props.freeColor, weekly_goal_min: null });
+    const t = await api.saveTheme({ id: null, name: title, color: newThemeColor(title, props.themes), weekly_goal_min: null });
     // It exists from now on, even if what follows fails.
     setPicked(t.id);
     setFresh(undefined);
@@ -232,8 +236,14 @@ export function OwnForm(props: Common & { suggestions: Suggestion[]; themes: Pla
                 {t.name}
               </label>
             ))}
-            {fresh && (
-              <label style={colorVars(props.freeColor)}>
+            {ready.map((t) => (
+              <label key={t.name} style={colorVars(t.color)}>
+                <input type="radio" name="prep-theme" checked={theme === t.name} onChange={() => setPicked(t.name)} />
+                {t.name}
+              </label>
+            ))}
+            {fresh && ![...ready, ...props.themes].some((t) => t.name.toLowerCase() === fresh.toLowerCase()) && (
+              <label style={colorVars(newThemeColor(fresh, props.themes))}>
                 <input type="radio" name="prep-theme" checked={theme === fresh} onChange={() => setPicked(fresh)} />
                 {fresh} (nuevo)
               </label>

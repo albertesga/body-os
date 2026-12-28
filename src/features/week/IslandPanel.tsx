@@ -12,6 +12,7 @@ import { isWorkshop, longestFor } from "../learn/labels";
 import { Field, FieldError, invalidProps } from "./Field";
 import { MAX_DURATION, MIN_DURATION, MIN_STUDY } from "./layout";
 import { colorVars } from "./palette";
+import { readyThemes } from "./readyThemes";
 import { StudyChoice, studyLengthError } from "./StudyPanel";
 
 export type Slot = { date: string; start_min: number; duration_min: number };
@@ -29,6 +30,8 @@ export function IslandPanel(props: {
   onSlot: (s: Slot) => void;
   /** Resolves to the error to show, if any. */
   onSave: (i: IslandInput) => Promise<AppError | undefined>;
+  /** Creates the theme of that name, offered but not created yet: its id, or the error to show. */
+  onNewTheme: (name: string) => Promise<number | AppError>;
   /** A new island of Aprender can be a study session: its longest length and how to save it. */
   study?: { max: number; onSave: (domainId: string, s: Slot) => Promise<AppError | undefined> };
   onRemove?: () => void;
@@ -47,6 +50,8 @@ export function IslandPanel(props: {
   const [error, setError] = useState<AppError>();
   const [busy, setBusy] = useState(false);
   const [subject, setSubject] = useState<{ id: string; name: string } | null>(null);
+  /** Name of the theme picked, when it does not exist yet. */
+  const [fresh, setFresh] = useState<string>();
   const name = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const panel = useRef<HTMLFormElement>(null);
@@ -74,7 +79,7 @@ export function IslandPanel(props: {
   };
   const KNOWN = ["title", "theme_id", "date", "start_min", "duration_min", "note"];
   const fixed = session ? !session.movable : false;
-  const canStudy = isNew && !linked && props.study !== undefined && props.themes.find((t) => t.id === form.theme_id)?.key === "learn";
+  const canStudy = isNew && fresh === undefined && !linked && props.study !== undefined && props.themes.find((t) => t.id === form.theme_id)?.key === "learn";
   const studying = canStudy ? subject : null;
   const [shortest, longest] = studying && props.study ? [MIN_STUDY, longestFor(studying.id, props.study.max)] : [MIN_DURATION, MAX_DURATION];
   const options = props.themes.filter((t) => !t.archived || t.id === island.theme_id);
@@ -94,11 +99,25 @@ export function IslandPanel(props: {
         if (!form.date) return fail("date", "Elige un día.");
         if (!Number.isInteger(length) || length < shortest || length > longest)
           return fail("duration_min", studying ? studyLengthError(longest) : "La duración debe estar entre 15 minutos y 12 horas.");
+        // What Rust would reject, before creating a theme that would be left with no island.
+        if (fresh !== undefined && !linked && !form.title?.trim()) return fail("title", "Escribe un nombre.");
+        if (fresh !== undefined && start + length > 24 * 60) return fail("duration_min", "La isla tiene que terminar antes de medianoche.");
         setBusy(true);
         setError(undefined);
         const slot = { date: form.date, start_min: start, duration_min: length };
-        const saved = studying && props.study ? props.study.onSave(studying.id, slot) : props.onSave({ ...form, ...slot, note: form.note?.trim() || null });
-        void saved.then((err) => {
+        const saveIsland = async () => {
+          let theme_id = form.theme_id;
+          if (fresh !== undefined) {
+            const made = await props.onNewTheme(fresh);
+            if (typeof made !== "number") return made;
+            theme_id = made;
+            // It exists from now on, even if the island fails.
+            setFresh(undefined);
+            setForm((f) => ({ ...f, theme_id }));
+          }
+          return props.onSave({ ...form, ...slot, theme_id, note: form.note?.trim() || null });
+        };
+        void (studying && props.study ? props.study.onSave(studying.id, slot) : saveIsland()).then((err) => {
           setBusy(false);
           setError(err);
         });
@@ -131,7 +150,13 @@ export function IslandPanel(props: {
         <legend>Tema</legend>
         {options.map((t) => (
           <label key={t.id} style={colorVars(t.color)}>
-            <input type="radio" name="theme" checked={form.theme_id === t.id} onChange={() => patch({ theme_id: t.id })} />
+            <input type="radio" name="theme" checked={fresh === undefined && form.theme_id === t.id} onChange={() => (setFresh(undefined), patch({ theme_id: t.id }))} />
+            {t.name}
+          </label>
+        ))}
+        {readyThemes(props.themes).map((t) => (
+          <label key={t.name} style={colorVars(t.color)}>
+            <input type="radio" name="theme" checked={fresh === t.name} onChange={() => setFresh(t.name)} />
             {t.name}
           </label>
         ))}

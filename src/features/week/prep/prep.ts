@@ -60,6 +60,8 @@ export function repeatable(last: PlanIsland[], plan: Pick<WeekPlan, "islands" | 
 /** `theme`: one that the app brings, or the name of one of the user. */
 export type Suggestion = { name: string; theme: { key: ThemeKey } | { name: string } };
 const SUGGESTIONS: Suggestion[] = [
+  { name: "Trabajo", theme: { name: "Trabajo" } },
+  { name: "Personal", theme: { name: "Personal" } },
   { name: "Música", theme: { name: "Música" } },
   { name: "Lectura", theme: { key: "learn" } },
   { name: "Rutina de mañana", theme: { name: "Rutinas" } },

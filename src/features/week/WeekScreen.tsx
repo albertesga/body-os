@@ -38,7 +38,7 @@ import { IslandPanel, sameSlot, type Slot } from "./IslandPanel";
 import { ProposalPanel } from "./ProposalPanel";
 import { clamp, DAY_END, externalBlock, firstMinute, MAX_DURATION, MIN_DURATION, MIN_STUDY, slotAt, snap, STEP, UNTITLED } from "./layout";
 import { MealPanel } from "./MealPanel";
-import { COLOR_IDS } from "./palette";
+import { freeColor, newThemeColor } from "./readyThemes";
 import { StudyPanel } from "./StudyPanel";
 import { ThemeForm } from "./ThemeForm";
 import { WeekGrid, type GridBlock } from "./WeekGrid";
@@ -542,6 +542,14 @@ export function WeekScreen(props: {
       return toError(e);
     }
   };
+  /** For an island: the panel stays open, since the island is saved next. */
+  const newTheme = async (name: string): Promise<number | AppError> => {
+    try {
+      return (await change(() => api.saveTheme({ id: null, name, color: newThemeColor(name, themes), weekly_goal_min: null }))).id;
+    } catch (e) {
+      return toError(e);
+    }
+  };
   const archive = async (t: PlanTheme, archived: boolean) => {
     setError(undefined);
     try {
@@ -780,7 +788,6 @@ export function WeekScreen(props: {
   const openedMeal = panel?.kind === "meal" ? meals.find((m) => m.id === panel.id) : undefined;
   const openedExternal = panel?.kind === "external" ? external.find((e) => e.key === panel.key) : undefined;
   const edited = panel?.kind === "theme" ? themeOf(panel.id ?? -1) : undefined;
-  const freeColor = COLOR_IDS.find((c) => !themes.some((t) => t.color === c)) ?? "ink";
   const canFill = addDays(monday, 6) >= today;
   const editTheme = (t: PlanTheme | null) => setPanel({ kind: "theme", id: t?.id ?? null });
   const otherMeals = () =>
@@ -933,7 +940,6 @@ export function WeekScreen(props: {
               blocks={blocks}
               allDay={external.filter((e) => e.all_day)}
               defaultTheme={defaultTheme?.id}
-              freeColor={freeColor}
               change={change}
               onAdded={(text, at) => {
                 setToast({ text });
@@ -1001,6 +1007,7 @@ export function WeekScreen(props: {
               themes={themes}
               onSlot={(s) => setPreview({ block: "draft", ...s })}
               onSave={save}
+              onNewTheme={newTheme}
               study={plan.study.status === "ready" ? { max: studyMax, onSave: newStudy } : undefined}
               onMatch={panel.session && isPadel(panel.session) ? () => setMatch(panel.session?.calendar_entry_id) : undefined}
               onClose={close}
@@ -1015,6 +1022,7 @@ export function WeekScreen(props: {
               themes={themes}
               onSlot={(s) => setPreview({ block: blockId(open.id), ...s })}
               onSave={save}
+              onNewTheme={newTheme}
               onRemove={() => void remove(open)}
               onClose={() => {
                 close();
@@ -1087,7 +1095,7 @@ export function WeekScreen(props: {
             <ThemeForm
               key={panel.id ?? "new"}
               theme={edited}
-              suggested={freeColor}
+              suggested={freeColor(themes)}
               onSave={saveTheme}
               onArchive={edited && !edited.archived ? () => void archive(edited, true) : undefined}
               onClose={close}
