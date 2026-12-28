@@ -41,7 +41,20 @@ pub const BUNDLED: &[(&str, &str)] = &[
         "core-philosophy",
         include_str!("../../starter-pack/philosophy.json"),
     ),
+    (
+        "core-music-production",
+        include_str!("../../starter-pack/music-production.json"),
+    ),
 ];
+
+/// Domains learnt by doing: their sessions are workshops of an hour.
+const WORKSHOPS: &[&str] = &["core-music-production"];
+/// Length of a workshop session.
+pub const WORKSHOP_MINUTES: u32 = 60;
+
+pub fn is_workshop(domain_id: &str) -> bool {
+    WORKSHOPS.contains(&domain_id)
+}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -79,7 +92,25 @@ pub struct Module {
     pub base: bool,
     /// Topic path under the domain, starting at [`ROOT_TOPIC`].
     pub topic_path: Vec<String>,
+    /// An hour of learning by doing, outside the app. Every module of the domain has one, or none.
+    #[serde(default)]
+    pub workshop: Option<Workshop>,
     pub cards: Vec<StarterCard>,
+}
+
+/// What is done in a workshop session: a video to watch and a practice to follow.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct Workshop {
+    /// Key of its video in the catalog of documentaries.
+    pub video: String,
+    pub style: String,
+    pub steps: Vec<String>,
+    /// What there is when it ends.
+    pub result: String,
+    /// What to use when a device of the practice is missing.
+    #[serde(default)]
+    pub alternative: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -226,6 +257,19 @@ pub fn validate(
         }
         if m.cards.is_empty() {
             out.push(format!("{at}: sin tarjetas"));
+        }
+        if m.workshop.is_some() != pack.modules[0].workshop.is_some() {
+            out.push(format!("{at}: o todos los módulos son talleres o ninguno"));
+        }
+        if m.workshop.as_ref().is_some_and(|w| {
+            !(4..=6).contains(&w.steps.len())
+                || w.steps
+                    .iter()
+                    .chain([&w.video, &w.style, &w.result])
+                    .chain(&w.alternative)
+                    .any(|t| t.trim().is_empty())
+        }) {
+            out.push(format!("{at}: taller incompleto"));
         }
         for c in &m.cards {
             let at = format!("tarjeta «{}»", c.uid);

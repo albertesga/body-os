@@ -1,6 +1,6 @@
 // A session in progress: its parts and their time on top, and what to do in this one below.
 // The time in pause does not count, and nothing is cut when the time of a part is over.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { LearnState } from "../../../ipc/bindings/LearnState";
 import type { FocusSessionDetail } from "../../../ipc/bindings/learn/FocusSessionDetail";
 import type { FocusStage } from "../../../ipc/bindings/learn/FocusStage";
@@ -11,11 +11,11 @@ import { Problem, useAct } from "../../../shared/bits";
 import { domainLook } from "../labels";
 import { ExerciseRun } from "../methods/ExerciseRun";
 import { LeaveAsk } from "../methods/LeaveAsk";
-import { mmss } from "../session/copy";
 import { Big } from "../session/Frame";
 import { FocusClose } from "./FocusClose";
 import { MaterialPart } from "./MaterialPart";
 import { FocusNotes } from "./FocusNotes";
+import { Parts, useExtra } from "./SessionParts";
 import { partName } from "./parts";
 
 interface Props {
@@ -26,17 +26,6 @@ interface Props {
   onFinished: (s: FocusSessionDetail) => void;
   onOpenCard: (id: number) => void;
   onClose: () => void;
-}
-
-/** Seconds since the engine counted the time, while the session runs. */
-function useExtra(running: boolean, since: number) {
-  const [now, setNow] = useState(since);
-  useEffect(() => {
-    if (!running) return;
-    const t = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(t);
-  }, [running]);
-  return running ? Math.max(0, Math.floor((now - since) / 1000)) : 0;
 }
 
 export function FocusRun(props: Props) {
@@ -65,7 +54,7 @@ export function FocusRun(props: Props) {
   return (
     <Layer label="Sesión a medida" closeLabel="Parar y salir" onClose={() => guarded(() => void leave())}>
       <div className="ses" data-domain={domainLook(s.domainId)}>
-        <Parts session={s} extra={extra} />
+        <Parts session={s} extra={extra} name={partName} />
         <div className="ses-notes">
           <Problem text={error} />
           {pending ? (
@@ -135,33 +124,6 @@ export function FocusRun(props: Props) {
         )}
       </div>
     </Layer>
-  );
-}
-
-function Parts({ session: s, extra }: { session: FocusSessionDetail; extra: number }) {
-  const spent = s.activeSeconds + extra;
-  return (
-    <div className="ses-steps">
-      <ol aria-label="Partes de la sesión">
-        {s.stages.map((x) => {
-          const here = x.position === s.currentPosition;
-          const seconds = x.activeSeconds + (here ? extra : 0);
-          const done = x.state === "done" || x.state === "skipped";
-          return (
-            <li key={x.position} aria-current={here ? "step" : undefined} style={{ flexGrow: x.plannedMinutes }}>
-              <i>
-                <b style={{ width: `${done ? 100 : Math.min(100, (seconds / (x.plannedMinutes * 60)) * 100)}%` }} />
-              </i>
-              {partName(x)}
-              {here && `, ${mmss(seconds)} de ${x.plannedMinutes}:00`}
-            </li>
-          );
-        })}
-      </ol>
-      <p role="timer" aria-label="Tiempo de la sesión">
-        {mmss(spent)} de {s.plannedMinutes}:00
-      </p>
-    </div>
   );
 }
 

@@ -7,10 +7,12 @@ import type { ThemeColor } from "../../../ipc/bindings/ThemeColor";
 import type { WeekPlan } from "../../../ipc/bindings/WeekPlan";
 import { dayLabel, hourText } from "../../../shared/dates";
 import { isFirstClick } from "../../../shared/firstClick";
+import { isWorkshop } from "../../learn/labels";
+import { useLearnState } from "../../learn/useLearnState";
 import { isPadel } from "../../padel/labels";
 import type { GridBlock } from "../WeekGrid";
-import { OwnForm, PadelForm } from "./AddForm";
-import { STEPS, type Added, type Step } from "./prep";
+import { OwnForm, PadelForm, WorkshopForm } from "./AddForm";
+import { STEPS, suggestionsFor, type Added, type Step } from "./prep";
 import { RepeatStep } from "./RepeatStep";
 import { ReviewStep } from "./ReviewStep";
 
@@ -56,6 +58,8 @@ export function PrepSteps(props: {
     title.current?.focus({ preventScroll: true });
     title.current?.closest("aside")?.scrollTo?.({ top: 0 });
   }, [step]);
+  const learn = useLearnState().data;
+  const workshops = learn?.status === "ready" ? learn.domains.filter((d) => isWorkshop(d.id) && learn.settings?.domains.includes(d.id)) : [];
   const at = STEPS.findIndex((s) => s.id === step);
   const next = STEPS[at + 1];
   const before = STEPS[at - 1];
@@ -110,6 +114,7 @@ export function PrepSteps(props: {
             monday={plan.week_start}
             today={today}
             change={props.change}
+            suggestions={suggestionsFor(workshops.length > 0)}
             themes={plan.themes}
             defaultTheme={props.defaultTheme}
             freeColor={props.freeColor}
@@ -135,6 +140,17 @@ export function PrepSteps(props: {
         </>,
       )}
       {step === "train" && (training ? props.trays.train : <NotYet text="Esta semana no tienes entrenos en tu plan." action="Ir a tu plan" onClick={() => props.onSetUp("plan")} />)}
+      {workshops.length > 0 &&
+        pane(
+          "study",
+          workshops.map((d) => (
+            <section key={d.id} className="prep-workshop" aria-label={d.name}>
+              <h3>{d.name}</h3>
+              <p className="muted">Una hora con un vídeo y su práctica. Cada día sigue por donde vas.</p>
+              <WorkshopForm domain={d} monday={plan.week_start} today={today} change={props.change} onAdded={added(`1 sesión de ${d.name} añadida`, `sesiones de ${d.name} añadidas`)} />
+            </section>
+          )),
+        )}
       {step === "study" && (plan.study.status === "off" ? <NotYet text="Aprender está sin configurar." action="Configurar Aprender" onClick={() => props.onSetUp("learn")} /> : props.trays.study)}
       {step === "meals" && (plan.meals_status === "off" ? <NotYet text="Comida está sin configurar." action="Configurar Comida" onClick={() => props.onSetUp("food")} /> : props.trays.meals)}
       {step === "review" && (

@@ -26,6 +26,7 @@ mod store;
 pub(crate) mod testing;
 mod videos;
 mod week;
+mod workshop;
 
 pub use capture::*;
 pub use data::*;
@@ -45,6 +46,7 @@ pub use sources::*;
 pub(crate) use store::LearnStore;
 pub use videos::*;
 pub use week::*;
+pub use workshop::*;
 
 use body_os_learn::error::{AppError as EngineError, AppResult as EngineResult};
 use body_os_learn::rusqlite::Connection;

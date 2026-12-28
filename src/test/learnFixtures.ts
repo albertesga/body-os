@@ -31,6 +31,7 @@ import type { Topic } from "../ipc/bindings/learn/Topic";
 import type { Verdict } from "../ipc/bindings/learn/Verdict";
 import { addDays, parseIso } from "../shared/dates";
 import { mockLearnTools } from "./learnToolsFixtures";
+import { MUSIC, mockWorkshops } from "./workshopFixtures";
 import sampleJson from "./learn/sample.json";
 
 type Sample = {
@@ -76,6 +77,8 @@ export type LearnOptions = {
   blocks?: (Partial<StudyBlock> & { date: string })[];
   /** Topics that are not in the library yet. */
   pending?: string[];
+  /** Producción musical, with this many sessions done. */
+  music?: number;
 };
 
 export function mockLearnState(o: LearnOptions = {}) {
@@ -91,6 +94,11 @@ export function mockLearnState(o: LearnOptions = {}) {
     reviews: [] as ReviewInput[],
     nextId: 1000,
   };
+  const music = o.music !== undefined;
+  if (music) {
+    state.learn.domains = [...state.learn.domains, MUSIC];
+    if (state.learn.settings) state.learn.settings = { ...state.learn.settings, domains: [...state.learn.settings.domains, MUSIC.id] };
+  }
   const nameOf = (id: string | null) => state.learn.domains.find((d) => d.id === id)?.name;
   const addBlock = (b: Partial<StudyBlock> & { date: string }) => {
     const row: StudyBlock = { domain_id: "english", start_min: null, duration_min: 15, status: "pending", title: "", ...b, id: b.id ?? state.nextId++ };
@@ -130,10 +138,12 @@ export function mockLearnState(o: LearnOptions = {}) {
         }
       : { ...NO_STUDY, status: state.learn.status === "unavailable" ? "failed" : "off" };
 
+  const workshops = mockWorkshops({ done: o.music, block: (id) => state.blocks.find((b) => b.id === id) });
   const tools = mockLearnTools({ today, nextId: () => state.nextId++, card: cardOf, titleOf: (id) => state.hits.find((h) => h.id === id)?.title ?? "" });
   const types = () => [...SAMPLE.types, ...tools.state.types];
   const own: Record<string, (a: Record<string, unknown>) => unknown> = {
     learn_get_state: () => ({ ...state.learn }),
+    learn_get_open_focus: (a) => (workshops.state.open ? structuredClone(workshops.state.open.run.session) : tools.handlers.learn_get_open_focus!(a)),
     learn_adopt_data: () => save(LEARN_READY.settings!),
     learn_complete_setup: (a) => save(a.input as StudySettings),
     learn_save_profile: (a) => save(a.input as StudySettings),
@@ -149,8 +159,10 @@ export function mockLearnState(o: LearnOptions = {}) {
       if (s.maxReviewsPerDay < 1 || s.maxReviewsPerDay > 1000) throw invalid("maxReviewsPerDay", "El límite de repasos debe estar entre 1 y 1000.");
       return (state.settings = { ...s });
     },
-    learn_get_path: () => structuredClone(state.path),
+    learn_get_path: () => ({ ...structuredClone(state.path), domains: [...structuredClone(state.path.domains), ...(music ? [workshops.path()] : [])] }),
     learn_get_topic: (a) => {
+      const session = workshops.topic(a.moduleKey as string);
+      if (session) return { ...session, ...workshops.path().modules.find((x) => x.key === a.moduleKey) };
       const t = state.topics.find((x) => x.key === a.moduleKey);
       const m = modules().find((x) => x.key === a.moduleKey);
       if (!m || !t) throw { kind: "not_found", field: null, message: "Este tema ya no existe." };
@@ -176,7 +188,7 @@ export function mockLearnState(o: LearnOptions = {}) {
       const { blocks } = weekStudy(today);
       const todays = blocks.filter((b) => b.date === today);
       // A planned length says what it brings too; here, what the usual one brings.
-      const domains = plan.domains.map((d) => {
+      const domains = [...plan.domains, ...(music ? [workshops.today()] : [])].map((d) => {
         const planned = todays.filter((b) => b.domain_id === d.domainId && !d.sizes.some((s) => s.minutes === b.duration_min));
         return { ...d, sizes: [...d.sizes, ...planned.map((b) => ({ ...d.sizes[1]!, minutes: Math.min(60, b.duration_min) }))] };
       });
@@ -304,13 +316,14 @@ export function mockLearnState(o: LearnOptions = {}) {
     },
     learn_save_block: (a) => {
       const input = a.input as StudyBlockInput;
-      if (input.duration_min < 5 || input.duration_min > SESSION_MAX) throw invalid("duration_min", `La sesión debe durar entre 5 y ${SESSION_MAX} minutos.`);
+      const longest = input.domain_id === MUSIC.id ? 60 : SESSION_MAX;
+      if (input.duration_min < 5 || input.duration_min > longest) throw invalid("duration_min", `La sesión debe durar entre 5 y ${SESSION_MAX} minutos.`);
       const row = state.blocks.find((b) => b.id === input.id) ?? addBlock({ domain_id: input.domain_id, date: input.date });
       const { date, start_min, duration_min } = input;
       return { ...Object.assign(row, { date, start_min, duration_min }) };
     },
     learn_set_block_status: (a) => ({ ...Object.assign(state.blocks.find((b) => b.id === a.id)!, { status: a.status as StudyStatus }) }),
   };
-  return { state, tools: tools.state, handlers: { ...tools.handlers, ...own }, weekStudy };
+  return { state, tools: tools.state, workshops: workshops.state, handlers: { ...tools.handlers, ...workshops.handlers, ...own }, weekStudy };
 }
 export type LearnBackend = ReturnType<typeof mockLearnState>;

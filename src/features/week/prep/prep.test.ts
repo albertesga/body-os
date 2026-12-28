@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlanIsland } from "../../../ipc/bindings/PlanIsland";
 import type { PlanTheme } from "../../../ipc/bindings/PlanTheme";
-import { prepDue, prepWeek, repeatable, SUGGESTIONS, suggestedTheme } from "./prep";
+import { prepDue, prepWeek, repeatable, suggestionsFor, suggestedTheme } from "./prep";
 
 const theme = (id: number, name: string, o: Partial<PlanTheme> = {}): PlanTheme => ({ id, key: null, name, color: "ink", weekly_goal_min: null, archived: false, ...o });
 const island = (o: Partial<PlanIsland> = {}): PlanIsland => ({ id: 1, date: "2026-12-08", start_min: 600, duration_min: 60, theme_id: 1, title: "Piano", note: null, done: true, session: null, ...o });
@@ -36,8 +36,8 @@ describe("what can be repeated", () => {
 });
 
 it("finds the theme of a suggestion, or the name of a new one, and never brings back an archived one", () => {
-  const music = SUGGESTIONS.find((s) => s.name === "Música")!;
-  const family = SUGGESTIONS.find((s) => s.name === "Familia")!;
+  const music = suggestionsFor(false).find((s) => s.name === "Música")!;
+  const family = suggestionsFor(false).find((s) => s.name === "Familia")!;
   expect(suggestedTheme(music, [])).toBe("Música");
   expect(suggestedTheme(music, [theme(7, "música")])).toBe(7);
   expect(suggestedTheme(music, [theme(7, "Música", { archived: true })])).toBeUndefined();

@@ -43,7 +43,7 @@ import { loggedText } from "../food/log/MealLogLayer";
 import { PrepNotice } from "./PrepNotice";
 import { prepDue } from "../week/prep/prep";
 import { doseText, itemsZone, sessionItems, todayState, weekSessions, whenText } from "./session";
-import { StudyHero, studyDomain } from "./StudyHero";
+import { nextTitle, StudyHero, studyDomain } from "./StudyHero";
 import { useFoodDay } from "./useFoodDay";
 import { useStudyDay } from "./useStudyDay";
 
@@ -447,7 +447,7 @@ export function TodayScreen(props: {
           exercise={plannedItems.map((i) => byId.get(i.exercise_id)).find((e) => !!e)}
           sessionNote={countText(plannedItems.length)}
           activity={activity}
-          topicOf={(b: StudyBlock) => topicWord((study && studyDomain(study.plan, b)?.moduleTitle) || b.title)}
+          topicOf={(b: StudyBlock) => topicWord((study && nextTitle(studyDomain(study.plan, b))) || b.title)}
           onPick={active ? undefined : pick}
         />
       )}
@@ -607,7 +607,7 @@ function StudyOffer(props: { plan: Today; disabled: boolean; onPick: () => void 
   return (
     <section aria-label="Estudio">
       <h2>Estudio</h2>
-      <p>{plan.spentMinutes > 0 ? `Hoy llevas ${durationText(plan.spentMinutes)}. Si quieres más, sigue con ${d.name}.` : [d.name, d.moduleTitle, brings].filter(Boolean).join(", ")}</p>
+      <p>{plan.spentMinutes > 0 ? `Hoy llevas ${durationText(plan.spentMinutes)}. Si quieres más, sigue con ${d.name}.` : [d.name, nextTitle(d), d.workshop ? "1 hora" : brings].filter(Boolean).join(", ")}</p>
       <button type="button" className="btn" disabled={props.disabled} onClick={props.onPick}>
         {plan.spentMinutes > 0 ? "Seguir estudiando" : "Ver la sesión"}
       </button>

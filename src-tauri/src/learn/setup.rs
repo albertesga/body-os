@@ -238,7 +238,8 @@ mod tests {
                 "humor",
                 "core-economics",
                 "core-science",
-                "core-philosophy"
+                "core-philosophy",
+                "core-music-production"
             ]
         );
         let proposed = st.settings.unwrap();

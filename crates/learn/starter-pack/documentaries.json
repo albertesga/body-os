@@ -6572,6 +6572,1266 @@
       "modules": [
         "sc-01"
       ]
+    },
+    {
+      "key": "mp-conoce-live",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Ableton para principiantes! El ÚNICO tutorial que vas a necesitar :)",
+      "by": "Segtar Music",
+      "minutes": 19,
+      "watch": {
+        "channel": "Segtar Music",
+        "url": "https://www.youtube.com/watch?v=rp9Zd81mIA8",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Conoce Live» del taller de producción musical.",
+      "questions": [
+        "¿Dónde busca los sonidos?",
+        "¿Qué diferencia hay entre una pista MIDI y una de audio?"
+      ],
+      "modules": [
+        "mp-01"
+      ]
+    },
+    {
+      "key": "mp-sesion-y-arreglo",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Vista Sesión vs Vista Arrangement en Ableton Live 12 #2",
+      "by": "Bye Bye Humans",
+      "minutes": 10,
+      "watch": {
+        "channel": "Bye Bye Humans",
+        "url": "https://www.youtube.com/watch?v=-Zrj-hRLetU",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Sesión y Arreglo» del taller de producción musical.",
+      "questions": [
+        "¿Para qué usa cada vista?",
+        "¿Cómo pasa de una a otra?"
+      ],
+      "modules": [
+        "mp-02"
+      ]
+    },
+    {
+      "key": "mp-tu-primera-bateria",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "DRUM RACK monta Baterías en ABLETON | Tutorial Live en Español",
+      "by": "Thetomcatmind",
+      "minutes": 17,
+      "watch": {
+        "channel": "Thetomcatmind",
+        "url": "https://www.youtube.com/watch?v=6Wd4MYfkfjI",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Tu primera batería» del taller de producción musical.",
+      "questions": [
+        "¿Cómo mete un sample en un pad?",
+        "¿Qué ajusta en cada sonido?"
+      ],
+      "modules": [
+        "mp-03"
+      ]
+    },
+    {
+      "key": "mp-notas-escalas-y-acordes",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Teoria Musical Para Productores Musicales (En 10 Minutos)",
+      "by": "Olbaid Music",
+      "minutes": 12,
+      "watch": {
+        "channel": "Olbaid Music",
+        "url": "https://www.youtube.com/watch?v=TBsr5XIAXGY",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Notas, escalas y acordes» del taller de producción musical.",
+      "questions": [
+        "¿Cómo construye un acorde?",
+        "¿Qué notas evita y por qué?"
+      ],
+      "modules": [
+        "mp-04"
+      ]
+    },
+    {
+      "key": "mp-haz-un-sonido-desde-cero",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "DRIFT el NUEVO sintetizador de Ableton Live - TUTORIAL en ESPAÑOL",
+      "by": "Plastic Academia",
+      "minutes": 19,
+      "watch": {
+        "channel": "Plastic Academia",
+        "url": "https://www.youtube.com/watch?v=goBgp4ztXgU",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Haz un sonido desde cero» del taller de producción musical.",
+      "questions": [
+        "¿Qué sección cambia más el sonido?",
+        "¿Para qué usa la envolvente?"
+      ],
+      "modules": [
+        "mp-05"
+      ]
+    },
+    {
+      "key": "mp-ritmo-de-house",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Ritmo de House en Ableton",
+      "by": "Ableton en Español",
+      "minutes": 13,
+      "watch": {
+        "channel": "Ableton en Español",
+        "url": "https://www.youtube.com/watch?v=inNbYOkHmVc",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Ritmo de house» del taller de producción musical.",
+      "questions": [
+        "¿Dónde caen los hats?",
+        "¿Qué cambia para que no suene plano?"
+      ],
+      "modules": [
+        "mp-06"
+      ]
+    },
+    {
+      "key": "mp-swing-y-percusion",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Domina el GROOVE en ABLETON LIVE || Tutorial en Español",
+      "by": "Thetomcatmind",
+      "minutes": 13,
+      "watch": {
+        "channel": "Thetomcatmind",
+        "url": "https://www.youtube.com/watch?v=iSIJH38sU5g",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Swing y percusión» del taller de producción musical.",
+      "questions": [
+        "¿Qué parámetro del groove usa más?",
+        "¿A qué sonidos no se lo pone?"
+      ],
+      "modules": [
+        "mp-07"
+      ]
+    },
+    {
+      "key": "mp-linea-de-bajo",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo crear LINEAS DE BAJO de manera FÁCIL y con MUCHO GROOVE | Minimal / Deep Tech / Tech House",
+      "by": "David Cañada - IRRUMPE",
+      "minutes": 17,
+      "watch": {
+        "channel": "David Cañada - IRRUMPE",
+        "url": "https://www.youtube.com/watch?v=oiRz88du5jI",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Línea de bajo» del taller de producción musical.",
+      "questions": [
+        "¿Cómo evita chocar con el bombo?",
+        "¿Cuántas notas usa?"
+      ],
+      "modules": [
+        "mp-08"
+      ]
+    },
+    {
+      "key": "mp-acordes-de-house",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Chords Nivel pro para DEEP HOUSE y MINIMAL HOUSE @Ableton",
+      "by": "Geek Musical",
+      "minutes": 14,
+      "watch": {
+        "channel": "Geek Musical",
+        "url": "https://www.youtube.com/watch?v=IN1fDCuDnq8",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Acordes de house» del taller de producción musical.",
+      "questions": [
+        "¿Qué nota añade al acorde?",
+        "¿Dónde coloca los golpes?"
+      ],
+      "modules": [
+        "mp-09"
+      ]
+    },
+    {
+      "key": "mp-estructura-con-referencia",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo ESTRUCTURAR un track de Musica Electronica (House, Techno, Minimal House, Melodic Techno)",
+      "by": "Sonic Art",
+      "minutes": 14,
+      "watch": {
+        "channel": "Sonic Art",
+        "url": "https://www.youtube.com/watch?v=r5dK_yLHTEs",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Estructura con referencia» del taller de producción musical.",
+      "questions": [
+        "¿Cuántos compases dura cada sección?",
+        "¿Qué elemento entra primero?"
+      ],
+      "modules": [
+        "mp-10"
+      ]
+    },
+    {
+      "key": "mp-transiciones",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo Crear TRANSICIONES (en condiciones) | Tutorial Ableton Live",
+      "by": "Producción Online",
+      "minutes": 10,
+      "watch": {
+        "channel": "Producción Online",
+        "url": "https://www.youtube.com/watch?v=gu6M2QDribI",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Transiciones» del taller de producción musical.",
+      "questions": [
+        "¿Con qué sonido hace la subida?",
+        "¿Qué quita antes del cambio?"
+      ],
+      "modules": [
+        "mp-11"
+      ]
+    },
+    {
+      "key": "mp-termina-la-cancion-1",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "TERMINA TUS TRACKS MÁS RÁPIDO | Método real para productores (Ableton & Techno)",
+      "by": "Aklow",
+      "minutes": 9,
+      "watch": {
+        "channel": "Aklow",
+        "url": "https://www.youtube.com/watch?v=5-kBp4JcISY",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Termina la canción 1» del taller de producción musical.",
+      "questions": [
+        "¿Qué decide dejar como está?",
+        "¿Cómo limita las tareas?"
+      ],
+      "modules": [
+        "mp-12"
+      ]
+    },
+    {
+      "key": "mp-bombo-y-rumble",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo hacer un RUMBLE de TECHNO nivel PRO | Ableton Live Tuorial [DISEÑO DE SONIDO]",
+      "by": "Veko Swan",
+      "minutes": 18,
+      "watch": {
+        "channel": "Veko Swan",
+        "url": "https://www.youtube.com/watch?v=i0bP6wk2RdI",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Bombo y rumble» del taller de producción musical.",
+      "questions": [
+        "¿En qué orden pone los efectos?",
+        "¿Cómo limpia los graves?"
+      ],
+      "modules": [
+        "mp-13"
+      ]
+    },
+    {
+      "key": "mp-hats-y-percusion",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "ASI DEBES SECUENCIAR TUS HI-HATS Y SONAR PRO @Ableton",
+      "by": "Geek Musical",
+      "minutes": 14,
+      "watch": {
+        "channel": "Geek Musical",
+        "url": "https://www.youtube.com/watch?v=hW1zCifa9B4",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Hats y percusión» del taller de producción musical.",
+      "questions": [
+        "¿Cómo varía la velocidad?",
+        "¿Qué hace para que no canse?"
+      ],
+      "modules": [
+        "mp-14"
+      ]
+    },
+    {
+      "key": "mp-polirritmia",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Polirritmias en el Techno: Cómo generar ritmos Hipnóticos!",
+      "by": "Bruno Caro // Ender Musik",
+      "minutes": 13,
+      "watch": {
+        "channel": "Bruno Caro // Ender Musik",
+        "url": "https://www.youtube.com/watch?v=t75-iockXGo",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Polirritmia» del taller de producción musical.",
+      "questions": [
+        "¿Qué longitudes combina?",
+        "¿Cómo mantiene el pulso claro?"
+      ],
+      "modules": [
+        "mp-15"
+      ]
+    },
+    {
+      "key": "mp-secuencia-hipnotica",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Como hacer una Secuencia de Raw / Hypnotic Techno",
+      "by": "Produce y Crea",
+      "minutes": 16,
+      "watch": {
+        "channel": "Produce y Crea",
+        "url": "https://www.youtube.com/watch?v=1t7Py253_kg",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Secuencia hipnótica» del taller de producción musical.",
+      "questions": [
+        "¿Cuántas notas usa?",
+        "¿Qué parámetro mueve?"
+      ],
+      "modules": [
+        "mp-16"
+      ]
+    },
+    {
+      "key": "mp-automatizacion",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo AUTOMATIZAR en ABLETON LIVE || Tutorial Automatización Español",
+      "by": "Thetomcatmind",
+      "minutes": 17,
+      "watch": {
+        "channel": "Thetomcatmind",
+        "url": "https://www.youtube.com/watch?v=VD8yKcs296s",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Automatización» del taller de producción musical.",
+      "questions": [
+        "¿Cómo muestra las automatizaciones?",
+        "¿Cuándo graba y cuándo dibuja?"
+      ],
+      "modules": [
+        "mp-17"
+      ]
+    },
+    {
+      "key": "mp-arregla-y-termina-la-cancion-2",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Estructura completa de un track en 15 min | Guía paso a paso",
+      "by": "Dennis 97",
+      "minutes": 17,
+      "watch": {
+        "channel": "Dennis 97",
+        "url": "https://www.youtube.com/watch?v=haNSlPh7sOM",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Arregla y termina la canción 2» del taller de producción musical.",
+      "questions": [
+        "¿Cada cuánto cambia algo?",
+        "¿Qué quita en el break?"
+      ],
+      "modules": [
+        "mp-18"
+      ]
+    },
+    {
+      "key": "mp-acordes-con-emocion",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "4 ACORDES para Producir Emociones Teoría Musical para Productores",
+      "by": "El Rincón Del Mastering",
+      "minutes": 20,
+      "watch": {
+        "channel": "El Rincón Del Mastering",
+        "url": "https://www.youtube.com/watch?v=D3fHHdq5F_0",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Acordes con emoción» del taller de producción musical.",
+      "questions": [
+        "¿Qué acorde crea tensión?",
+        "¿Cómo vuelve al principio?"
+      ],
+      "modules": [
+        "mp-19"
+      ]
+    },
+    {
+      "key": "mp-melodia",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Como componer Melodic Techno (Análisis y Teoría Musical)",
+      "by": "Condart Academia",
+      "minutes": 14,
+      "watch": {
+        "channel": "Condart Academia",
+        "url": "https://www.youtube.com/watch?v=jw6S-X8pEtk",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Melodía» del taller de producción musical.",
+      "questions": [
+        "¿Cuántas notas tiene el motivo?",
+        "¿Qué repite y qué cambia?"
+      ],
+      "modules": [
+        "mp-20"
+      ]
+    },
+    {
+      "key": "mp-arpegios",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "MELODÍAS RÁPIDAS Con ARPEGGIATOR || Tutorial Arpegiador Ableton Live",
+      "by": "Thetomcatmind",
+      "minutes": 15,
+      "watch": {
+        "channel": "Thetomcatmind",
+        "url": "https://www.youtube.com/watch?v=a5mSTlzU_9E",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Arpegios» del taller de producción musical.",
+      "questions": [
+        "¿Qué estilo de arpegio usa?",
+        "¿Cómo lo hace menos mecánico?"
+      ],
+      "modules": [
+        "mp-21"
+      ]
+    },
+    {
+      "key": "mp-pads",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Guia completa Como crear PADS en cualquier sintetizador @Ableton",
+      "by": "Geek Musical",
+      "minutes": 19,
+      "watch": {
+        "channel": "Geek Musical",
+        "url": "https://www.youtube.com/watch?v=6NHQ3Wme0v4",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Pads» del taller de producción musical.",
+      "questions": [
+        "¿Qué ondas usa?",
+        "¿Cómo evita que tape lo demás?"
+      ],
+      "modules": [
+        "mp-22"
+      ]
+    },
+    {
+      "key": "mp-sidechain-y-movimiento",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Como Hacer SIDECHAIN en ABLETON LIVE | Tutorial en Español",
+      "by": "Thetomcatmind",
+      "minutes": 9,
+      "watch": {
+        "channel": "Thetomcatmind",
+        "url": "https://www.youtube.com/watch?v=XN3t8rOfYP4",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Sidechain y movimiento» del taller de producción musical.",
+      "questions": [
+        "¿Qué parámetro marca el ritmo?",
+        "¿En qué pistas no lo usa?"
+      ],
+      "modules": [
+        "mp-23"
+      ]
+    },
+    {
+      "key": "mp-break-subida-y-drop",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Así es Como los Productores Pro Hacen Build Ups INCREÍBLES en Ableton Live",
+      "by": "Sonic Art",
+      "minutes": 10,
+      "watch": {
+        "channel": "Sonic Art",
+        "url": "https://www.youtube.com/watch?v=JB7_MW4c8NQ",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Break, subida y drop» del taller de producción musical.",
+      "questions": [
+        "¿Qué quita justo antes del drop?",
+        "¿Cuánto dura la subida?"
+      ],
+      "modules": [
+        "mp-24"
+      ]
+    },
+    {
+      "key": "mp-corta-un-break",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "[Ableton Live en español] Percusiones con Slice de Simpler",
+      "by": "De ideas a sonidos (Ableton Live en español)",
+      "minutes": 17,
+      "watch": {
+        "channel": "De ideas a sonidos (Ableton Live en español)",
+        "url": "https://www.youtube.com/watch?v=k-I-2UvBWYY",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Corta un break» del taller de producción musical.",
+      "questions": [
+        "¿Cómo decide los cortes?",
+        "¿Qué hace con los golpes sobrantes?"
+      ],
+      "modules": [
+        "mp-25"
+      ]
+    },
+    {
+      "key": "mp-bateria-rota",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Como hacer un tema de BREAKBEAT desde cero (Capítulo 1) | Drums",
+      "by": "Dj Tokyo",
+      "minutes": 23,
+      "watch": {
+        "channel": "Dj Tokyo",
+        "url": "https://www.youtube.com/watch?v=-5AEAyaCpZI",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Batería rota» del taller de producción musical.",
+      "questions": [
+        "¿Qué capas suma al break?",
+        "¿Cómo hace que suenen juntas?"
+      ],
+      "modules": [
+        "mp-26"
+      ]
+    },
+    {
+      "key": "mp-reese-bass",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "CÓMO hacer un REESE BASS en Ableton Live con Plugins de STOCK #abletonlive #abletontutorial",
+      "by": "Focused Producers",
+      "minutes": 6,
+      "watch": {
+        "channel": "Focused Producers",
+        "url": "https://www.youtube.com/watch?v=JtS-30feQZI",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Reese bass» del taller de producción musical.",
+      "questions": [
+        "¿Cuánto desafina los osciladores?",
+        "¿Cómo separa el subgrave?"
+      ],
+      "modules": [
+        "mp-27"
+      ]
+    },
+    {
+      "key": "mp-resampling",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "RESAMPLING Sácale Partido en ABLETON LIVE || Tutorial en Español",
+      "by": "Thetomcatmind",
+      "minutes": 14,
+      "watch": {
+        "channel": "Thetomcatmind",
+        "url": "https://www.youtube.com/watch?v=_K44Eaipkto",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Resampling» del taller de producción musical.",
+      "questions": [
+        "¿Qué graba exactamente?",
+        "¿Qué hace luego con la toma?"
+      ],
+      "modules": [
+        "mp-28"
+      ]
+    },
+    {
+      "key": "mp-drop-retardado-y-cierre",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Técnica del DROP RETARDADO (para Hacer SUBIDONES Más Interesantes)",
+      "by": "Producción Online",
+      "minutes": 7,
+      "watch": {
+        "channel": "Producción Online",
+        "url": "https://www.youtube.com/watch?v=wevfW0I5W8U",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Drop retardado y cierre» del taller de producción musical.",
+      "questions": [
+        "¿Cuánto retrasa la caída?",
+        "¿Qué suena mientras tanto?"
+      ],
+      "modules": [
+        "mp-29"
+      ]
+    },
+    {
+      "key": "mp-atmosferas-y-drones",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Crea ATMÓSFERAS DRONES y DARK AMBIENT en Ableton Live",
+      "by": "Óscar Calmaestra",
+      "minutes": 18,
+      "watch": {
+        "channel": "Óscar Calmaestra",
+        "url": "https://www.youtube.com/watch?v=BN1QBuL7v5o",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Atmósferas y drones» del taller de producción musical.",
+      "questions": [
+        "¿Cuántas capas usa?",
+        "¿Qué cambia con el tiempo?"
+      ],
+      "modules": [
+        "mp-30"
+      ]
+    },
+    {
+      "key": "mp-texturas-con-warp",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Crea texturas y atmosferas usando el WARP en Ableton Live//diseño de sonido",
+      "by": "Geek Musical",
+      "minutes": 19,
+      "watch": {
+        "channel": "Geek Musical",
+        "url": "https://www.youtube.com/watch?v=qbx3fHlxBe8",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Texturas con warp» del taller de producción musical.",
+      "questions": [
+        "¿Qué modo de warp usa?",
+        "¿Cuánto estira el sonido?"
+      ],
+      "modules": [
+        "mp-31"
+      ]
+    },
+    {
+      "key": "mp-espacio-y-reverb",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "El último tutorial sobre REVERB que vas a necesitar!... (En pocas palabras)",
+      "by": "Segtar Music",
+      "minutes": 14,
+      "watch": {
+        "channel": "Segtar Music",
+        "url": "https://www.youtube.com/watch?v=LltR6r0JsfU",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Espacio y reverb» del taller de producción musical.",
+      "questions": [
+        "¿Qué hace el predelay?",
+        "¿Cuándo usa una reverb corta?"
+      ],
+      "modules": [
+        "mp-32"
+      ]
+    },
+    {
+      "key": "mp-forma-sin-bateria-y-cierre",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo hacer Ambient MINIMAL solo con Plugins de ABLETON LIVE",
+      "by": "Producción Online",
+      "minutes": 20,
+      "watch": {
+        "channel": "Producción Online",
+        "url": "https://www.youtube.com/watch?v=HVDeXdcg-Yg",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Forma sin batería y cierre» del taller de producción musical.",
+      "questions": [
+        "¿Cómo marca las secciones sin batería?",
+        "¿Cómo acaba la pieza?"
+      ],
+      "modules": [
+        "mp-33"
+      ]
+    },
+    {
+      "key": "mp-linea-acida",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo hacer un BASS de ACID TECHNO | Ableton Live Tutorial [DISEÑO DE SONIDO]",
+      "by": "Veko Swan",
+      "minutes": 18,
+      "watch": {
+        "channel": "Veko Swan",
+        "url": "https://www.youtube.com/watch?v=LO88OmzG3rc",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Línea ácida» del taller de producción musical.",
+      "questions": [
+        "¿Qué notas desliza?",
+        "¿Qué controles mueve a la vez?"
+      ],
+      "modules": [
+        "mp-34"
+      ]
+    },
+    {
+      "key": "mp-bajo-y-ritmo-808",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo hacer un 808 BASS con OPERATOR | Ableton Live Tutorial [DISEÑO DE SONIDO]",
+      "by": "Veko Swan",
+      "minutes": 10,
+      "watch": {
+        "channel": "Veko Swan",
+        "url": "https://www.youtube.com/watch?v=VoYkuWbdsRs",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Bajo y ritmo 808» del taller de producción musical.",
+      "questions": [
+        "¿Cómo hace la caída de afinación?",
+        "¿A qué nota lo afina?"
+      ],
+      "modules": [
+        "mp-35"
+      ]
+    },
+    {
+      "key": "mp-sintesis-fm",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "OPERATOR de Ableton en 15 min - TRES sintetizadores en UNO (síntesis FM, sustractiva, aditiva)",
+      "by": "Sonido Animal",
+      "minutes": 18,
+      "watch": {
+        "channel": "Sonido Animal",
+        "url": "https://www.youtube.com/watch?v=wsGTsz1TJts",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Síntesis FM» del taller de producción musical.",
+      "questions": [
+        "¿Qué oscilador modula a cuál?",
+        "¿Qué cambia al subir la modulación?"
+      ],
+      "modules": [
+        "mp-36"
+      ]
+    },
+    {
+      "key": "mp-racks-y-macros",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "INSTRUMENT RACK A FONDO Tutorial ABLETON LIVE en Español",
+      "by": "Thetomcatmind",
+      "minutes": 12,
+      "watch": {
+        "channel": "Thetomcatmind",
+        "url": "https://www.youtube.com/watch?v=azR3RC5Dlxo",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Racks y macros» del taller de producción musical.",
+      "questions": [
+        "¿Qué parámetros junta en una macro?",
+        "¿Cómo limita el rango?"
+      ],
+      "modules": [
+        "mp-37"
+      ]
+    },
+    {
+      "key": "mp-saturacion-y-cierre",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "LA SATURACIÓN y como implementarla en Ableton Live",
+      "by": "high level",
+      "minutes": 11,
+      "watch": {
+        "channel": "high level",
+        "url": "https://www.youtube.com/watch?v=qCBqW1xptCw",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Saturación y cierre» del taller de producción musical.",
+      "questions": [
+        "¿En qué pistas la usa?",
+        "¿Cómo compara antes y después?"
+      ],
+      "modules": [
+        "mp-38"
+      ]
+    },
+    {
+      "key": "mp-samplear",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo usar el SIMPLER de Ableton Live | Aprende a SAMPLEAR desde cero| Cap 4",
+      "by": "Pharaday Beats & Tips",
+      "minutes": 12,
+      "watch": {
+        "channel": "Pharaday Beats & Tips",
+        "url": "https://www.youtube.com/watch?v=4nHnIRwAtMc",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Samplear» del taller de producción musical.",
+      "questions": [
+        "¿Qué parte del sample se queda?",
+        "¿Cómo lo afina?"
+      ],
+      "modules": [
+        "mp-39"
+      ]
+    },
+    {
+      "key": "mp-graba-una-voz",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo GRABAR VOZ sobre una pista INSTRUMENTAL - Configuración básica - ABLETON LIVE",
+      "by": "El Burrito Music (BurritoMusic)",
+      "minutes": 8,
+      "watch": {
+        "channel": "El Burrito Music (BurritoMusic)",
+        "url": "https://www.youtube.com/watch?v=cEFqwfVgeKI",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Graba una voz» del taller de producción musical.",
+      "questions": [
+        "¿Qué nivel de entrada busca?",
+        "¿Cómo evita el eco de la sala?"
+      ],
+      "modules": [
+        "mp-40"
+      ]
+    },
+    {
+      "key": "mp-vocal-chops",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "TUTORIAL ABLETON LIVE | Cómo hacer VOCAL CHOPS en ABLETON [NO PLUGINS]",
+      "by": "Monka Audio Lab",
+      "minutes": 14,
+      "watch": {
+        "channel": "Monka Audio Lab",
+        "url": "https://www.youtube.com/watch?v=SOMmtEkqyX0",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Vocal chops» del taller de producción musical.",
+      "questions": [
+        "¿Por dónde corta la voz?",
+        "¿Cómo la lleva a la tonalidad?"
+      ],
+      "modules": [
+        "mp-41"
+      ]
+    },
+    {
+      "key": "mp-la-voz-en-su-sitio",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo MEZCLAR VOCES con PLUGINS NATIVOS de ABLETON",
+      "by": "Mastervibes",
+      "minutes": 13,
+      "watch": {
+        "channel": "Mastervibes",
+        "url": "https://www.youtube.com/watch?v=GadUK0x94d8",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «La voz en su sitio» del taller de producción musical.",
+      "questions": [
+        "¿En qué orden pone los efectos?",
+        "¿Cómo la hace sitio en la base?"
+      ],
+      "modules": [
+        "mp-42"
+      ]
+    },
+    {
+      "key": "mp-sal-del-bucle-y-termina",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Utiliza la Psicologia y escapa del LOOP en tus canciones @Ableton",
+      "by": "Geek Musical",
+      "minutes": 18,
+      "watch": {
+        "channel": "Geek Musical",
+        "url": "https://www.youtube.com/watch?v=7FgIPvrzCW0",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Sal del bucle y termina» del taller de producción musical.",
+      "questions": [
+        "¿Cómo sale del bucle?",
+        "¿Qué cambia en la segunda vuelta?"
+      ],
+      "modules": [
+        "mp-43"
+      ]
+    },
+    {
+      "key": "mp-escucha-lo-que-tienes",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Mi Guía DEFINITIVA para Armar Álbumes Antes de: MEZCLA y MASTERING",
+      "by": "Para Artistas Club",
+      "minutes": 12,
+      "watch": {
+        "channel": "Para Artistas Club",
+        "url": "https://www.youtube.com/watch?v=oqSYXQZmzvs",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Escucha lo que tienes» del taller de producción musical.",
+      "questions": [
+        "¿Cuántas canciones ve necesarias?",
+        "¿Qué hace que un disco tenga unidad?"
+      ],
+      "modules": [
+        "mp-44"
+      ]
+    },
+    {
+      "key": "mp-ideas-rapidas",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Learn Live 12: MIDI Generators",
+      "by": "Ableton",
+      "minutes": 9,
+      "watch": {
+        "channel": "Ableton",
+        "url": "https://www.youtube.com/watch?v=Z9z1QFyVVCo",
+        "language": "en"
+      },
+      "about": "Tutorial en inglés para la sesión «Ideas rápidas» del taller de producción musical.",
+      "questions": [
+        "¿Qué generador sirve para acordes?",
+        "¿Qué retoca después?"
+      ],
+      "modules": [
+        "mp-45"
+      ]
+    },
+    {
+      "key": "mp-del-bucle-al-tema",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Del LOOP al TEMA | Como Estructurar una canción y Salir del Loop de 8 compases",
+      "by": "Producción Electrónica",
+      "minutes": 17,
+      "watch": {
+        "channel": "Producción Electrónica",
+        "url": "https://www.youtube.com/watch?v=5vKJAmpV0rY",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Del bucle al tema» del taller de producción musical.",
+      "questions": [
+        "¿Por qué sección empieza?",
+        "¿Cómo decide cuánto dura cada una?"
+      ],
+      "modules": [
+        "mp-46"
+      ]
+    },
+    {
+      "key": "mp-remata-la-cancion-8",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "4 técnicas de transiciones para sonar más profesional (sin librerías)",
+      "by": "Producción Online",
+      "minutes": 13,
+      "watch": {
+        "channel": "Producción Online",
+        "url": "https://www.youtube.com/watch?v=zQeNv4t6nb4",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Remata la canción 8» del taller de producción musical.",
+      "questions": [
+        "¿Qué técnica no usabas?",
+        "¿Cómo la hace sin librerías?"
+      ],
+      "modules": [
+        "mp-47"
+      ]
+    },
+    {
+      "key": "mp-ganancia-y-volumenes",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "GAIN STAGING: lo primero que hay que hacer en una MEZCLA",
+      "by": "OCHO RECORDS",
+      "minutes": 13,
+      "watch": {
+        "channel": "OCHO RECORDS",
+        "url": "https://www.youtube.com/watch?v=3u_Lvu21Sxc",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Ganancia y volúmenes» del taller de producción musical.",
+      "questions": [
+        "¿A qué nivel deja cada pista?",
+        "¿Por qué no sube el Main?"
+      ],
+      "modules": [
+        "mp-48"
+      ]
+    },
+    {
+      "key": "mp-ecualizacion",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Curso Ableton Live - 8. Todo sobre Ecualización, EQ-8 y EQ-3 (Tutorial Español)",
+      "by": "Felipe de CerebroStudios",
+      "minutes": 21,
+      "watch": {
+        "channel": "Felipe de CerebroStudios",
+        "url": "https://www.youtube.com/watch?v=yKBntA7N3Qg",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Ecualización» del taller de producción musical.",
+      "questions": [
+        "¿Qué corta primero?",
+        "¿Cuándo usa EQ Eight y cuándo EQ Three?"
+      ],
+      "modules": [
+        "mp-49"
+      ]
+    },
+    {
+      "key": "mp-bombo-y-bajo",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "¿Por qué tu KICK y BASS no suenan bien? | Técnica de MEZCLA (súper fácil)",
+      "by": "Producción Online",
+      "minutes": 10,
+      "watch": {
+        "channel": "Producción Online",
+        "url": "https://www.youtube.com/watch?v=tGeTblz-kNE",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Bombo y bajo» del taller de producción musical.",
+      "questions": [
+        "¿Quién ocupa lo más grave?",
+        "¿Qué técnica usa para separarlos?"
+      ],
+      "modules": [
+        "mp-50"
+      ]
+    },
+    {
+      "key": "mp-compresion",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Ableton Tips - COMPRESIÓN EXPLICADO SIMPLE Tutorial en Español",
+      "by": "KAME",
+      "minutes": 21,
+      "watch": {
+        "channel": "KAME",
+        "url": "https://www.youtube.com/watch?v=TEMZahJrNtI",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Compresión» del taller de producción musical.",
+      "questions": [
+        "¿Qué explica primero?",
+        "¿Cómo sabe si se ha pasado?"
+      ],
+      "modules": [
+        "mp-51"
+      ]
+    },
+    {
+      "key": "mp-envios-y-profundidad",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Ableton Tips - Envíos y Canales de Retorno Tutorial en Español",
+      "by": "KAME",
+      "minutes": 19,
+      "watch": {
+        "channel": "KAME",
+        "url": "https://www.youtube.com/watch?v=TwWcOeSIe4Q",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Envíos y profundidad» del taller de producción musical.",
+      "questions": [
+        "¿Por qué usa retornos?",
+        "¿Cuándo pone el envío en Pre?"
+      ],
+      "modules": [
+        "mp-52"
+      ]
+    },
+    {
+      "key": "mp-estereo-y-mono",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo PANEAR Mono y Estéreo CORRECTAMENTE en Ableton Live",
+      "by": "Producción Online",
+      "minutes": 13,
+      "watch": {
+        "channel": "Producción Online",
+        "url": "https://www.youtube.com/watch?v=PNSb4ZFrcmk",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Estéreo y mono» del taller de producción musical.",
+      "questions": [
+        "¿Qué deja siempre en el centro?",
+        "¿Cómo comprueba el mono?"
+      ],
+      "modules": [
+        "mp-53"
+      ]
+    },
+    {
+      "key": "mp-enmascaramiento",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "5 TÉCNICAS para SOLUCIONAR el ENMASCARAMIENTO de FRECUENCIAS",
+      "by": "Óscar Calmaestra",
+      "minutes": 10,
+      "watch": {
+        "channel": "Óscar Calmaestra",
+        "url": "https://www.youtube.com/watch?v=CQOP6abStCg",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Enmascaramiento» del taller de producción musical.",
+      "questions": [
+        "¿Cómo encuentra lo que tapa?",
+        "¿Qué solución usa antes del ecualizador?"
+      ],
+      "modules": [
+        "mp-54"
+      ]
+    },
+    {
+      "key": "mp-mezclar-con-referencias",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo utilizar REFERENCIAS para nuestra mezcla / track",
+      "by": "Bruno Caro // Ender Musik",
+      "minutes": 16,
+      "watch": {
+        "channel": "Bruno Caro // Ender Musik",
+        "url": "https://www.youtube.com/watch?v=kuXyJ9gx6Yw",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Mezclar con referencias» del taller de producción musical.",
+      "questions": [
+        "¿Cómo iguala los volúmenes?",
+        "¿Qué compara primero?"
+      ],
+      "modules": [
+        "mp-55"
+      ]
+    },
+    {
+      "key": "mp-orden-del-disco",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo elegir el ORDEN de las CANCIONES en un tu disco | Músicos Independientes",
+      "by": "UPM Music Innovation",
+      "minutes": 12,
+      "watch": {
+        "channel": "UPM Music Innovation",
+        "url": "https://www.youtube.com/watch?v=S-7XE0-Ak2g",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Orden del disco» del taller de producción musical.",
+      "questions": [
+        "¿Qué canción pone primera?",
+        "¿Cómo coloca las lentas?"
+      ],
+      "modules": [
+        "mp-56"
+      ]
+    },
+    {
+      "key": "mp-cadena-de-master",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Como MASTERIZAR en SIMPLES pasos SOLO con Ableton Live (Facil y Rapido)",
+      "by": "Sonic Art",
+      "minutes": 10,
+      "watch": {
+        "channel": "Sonic Art",
+        "url": "https://www.youtube.com/watch?v=gCwHlDu8xTw",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Cadena de máster» del taller de producción musical.",
+      "questions": [
+        "¿Qué orden de dispositivos usa?",
+        "¿Cuánto trabaja el limitador?"
+      ],
+      "modules": [
+        "mp-57"
+      ]
+    },
+    {
+      "key": "mp-un-album-que-suena-igual",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Masterizar un álbum - principios básicos.",
+      "by": "Jose Audiolab",
+      "minutes": 25,
+      "watch": {
+        "channel": "Jose Audiolab",
+        "url": "https://www.youtube.com/watch?v=Tv8uLCFPz2o",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Un álbum que suena igual» del taller de producción musical.",
+      "questions": [
+        "¿Con qué canción empieza?",
+        "¿Qué iguala entre canciones?"
+      ],
+      "modules": [
+        "mp-58"
+      ]
+    },
+    {
+      "key": "mp-exporta-y-revisa",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Cómo EXPORTAR en ableton | exportar MASTER o STEMS | Tutorial Ableton Live en Español",
+      "by": "Pharaday Beats & Tips",
+      "minutes": 9,
+      "watch": {
+        "channel": "Pharaday Beats & Tips",
+        "url": "https://www.youtube.com/watch?v=d_85Gec7JF0",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Exporta y revisa» del taller de producción musical.",
+      "questions": [
+        "¿Qué formato elige?",
+        "¿Qué opciones deja apagadas?"
+      ],
+      "modules": [
+        "mp-59"
+      ]
+    },
+    {
+      "key": "mp-publica",
+      "domainId": "core-music-production",
+      "kind": "lesson",
+      "title": "Distribuidoras Musicales (Todo lo que has de saber antes de subir tus canciones a Spotify)",
+      "by": "GuitarRec Estudio de Grabación Online",
+      "minutes": 11,
+      "watch": {
+        "channel": "GuitarRec Estudio de Grabación Online",
+        "url": "https://www.youtube.com/watch?v=on1blkj35yE",
+        "language": "es"
+      },
+      "about": "Tutorial en español para la sesión «Publica» del taller de producción musical.",
+      "questions": [
+        "¿Qué diferencia una distribuidora de otra?",
+        "¿Qué hay que tener listo antes de subir?"
+      ],
+      "modules": [
+        "mp-60"
+      ]
     }
   ]
 }

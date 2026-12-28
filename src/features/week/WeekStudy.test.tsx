@@ -69,6 +69,23 @@ describe("Study in the week", () => {
     expect(week.state.islands).toHaveLength(0);
   });
 
+  it("a workshop takes its hour and starts the next session of the path", async () => {
+    const { user, backend, onStudy } = await setup({ music: 0 });
+    measure();
+    fireEvent.click(screen.getByRole("group", { name: "Semana por horas" }), at(3, 20 * 60));
+    const form = screen.getByRole("form", { name: "Nueva isla" });
+    await user.click(within(form).getByRole("radio", { name: "Aprender" }));
+    const subject = await within(form).findByLabelText("Qué vas a estudiar");
+    await user.selectOptions(subject, "Inglés");
+    await user.selectOptions(subject, "Producción musical");
+    expect(within(form).getByLabelText("Minutos")).toHaveValue(60);
+    await user.click(within(form).getByRole("button", { name: "Guardar" }));
+    await user.click(await block(/^Producción musical, jueves 10, de 20:00 a 21:00$/));
+    expect(backend.callsTo("learn_save_block")[0]!.args.input).toMatchObject({ domain_id: "core-music-production", duration_min: 60 });
+    await user.click(within(panel()).getByRole("button", { name: "Estudiar" }));
+    expect(onStudy).toHaveBeenCalledWith(expect.objectContaining({ kind: "workshop", domainId: "core-music-production" }));
+  });
+
   it("an island of Aprender without a domain is just an island", async () => {
     const { user, week, backend } = await setup({});
     measure();

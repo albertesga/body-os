@@ -1056,6 +1056,8 @@ pub struct FocusSessionDetail {
     pub current_position: Option<u32>,
     pub stages: Vec<SessionStage>,
     pub scope_count: u32,
+    /// Module of the path, when it is a workshop session.
+    pub workshop: Option<String>,
     pub attempts: Vec<SessionAttempt>,
     pub studied: Vec<ItemRef>,
     pub created: Vec<ItemRef>,
@@ -1215,6 +1217,7 @@ fn session_detail(conn: &Connection, sr: &StageRegistry, id: i64) -> AppResult<F
             new_ids.push(*item);
         }
     }
+    let workshop = super::workshop::module_of(&s.domain_id, &s.objective);
     Ok(FocusSessionDetail {
         id: s.id,
         domain_id: s.domain_id,
@@ -1239,6 +1242,7 @@ fn session_detail(conn: &Connection, sr: &StageRegistry, id: i64) -> AppResult<F
         current_position: t.current,
         stages,
         scope_count: s.scope.len() as u32,
+        workshop,
         results,
         attempts,
         studied: item_refs(conn, &studied_ids)?,

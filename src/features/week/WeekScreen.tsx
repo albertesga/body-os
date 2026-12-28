@@ -24,6 +24,7 @@ import { MealOptionsLayer } from "../food/MealOptionsLayer";
 import { loggedText, MealLogLayer } from "../food/log/MealLogLayer";
 import { RepeatLayer } from "../food/week/RepeatLayer";
 import { TemplatesLayer } from "../food/week/TemplatesLayer";
+import { isWorkshop, longestFor } from "../learn/labels";
 import type { StudyTarget } from "../learn/session/SessionLayer";
 import { PrepSteps, type SetUp } from "./prep/PrepSteps";
 import { prepWeek, STEPS, waitingStudy, type Step } from "./prep/prep";
@@ -606,7 +607,7 @@ export function WeekScreen(props: {
         const p = point(x, y);
         if (!p) return null;
         const length = p.min - slot.start_min;
-        if (kind === "resize" && s) return { ...slot, duration_min: clamp(Math.round(length / STUDY_STEP) * STUDY_STEP, MIN_STUDY, Math.min(studyMax, DAY_END - slot.start_min)) };
+        if (kind === "resize" && s) return { ...slot, duration_min: clamp(Math.round(length / STUDY_STEP) * STUDY_STEP, MIN_STUDY, Math.min(longestFor(s.domain_id, studyMax), DAY_END - slot.start_min)) };
         if (kind === "resize") return { ...slot, duration_min: clamp(snap(length), MIN_DURATION, Math.min(MAX_DURATION, DAY_END - slot.start_min)) };
         return { ...slot, date: addDays(monday, p.day), start_min: clamp(snap(p.min - (grab.min - slot.start_min)), from, DAY_END - slot.duration_min) };
       },
@@ -682,7 +683,7 @@ export function WeekScreen(props: {
     const slot = { ...was };
     // A meal always takes the same time.
     if (e.shiftKey && minutes && m) return;
-    if (e.shiftKey && minutes && s) slot.duration_min = clamp(was.duration_min + Math.sign(minutes) * STUDY_STEP, MIN_STUDY, Math.min(Math.max(studyMax, was.duration_min), DAY_END - was.start_min));
+    if (e.shiftKey && minutes && s) slot.duration_min = clamp(was.duration_min + Math.sign(minutes) * STUDY_STEP, MIN_STUDY, Math.min(Math.max(longestFor(s.domain_id, studyMax), was.duration_min), DAY_END - was.start_min));
     else if (e.shiftKey && minutes) slot.duration_min = clamp(was.duration_min + minutes, MIN_DURATION, Math.min(MAX_DURATION, DAY_END - was.start_min));
     else {
       const to = addDays(was.date, days);
@@ -1051,7 +1052,7 @@ export function WeekScreen(props: {
               key={`${openedStudy.id}-${openedStudy.date}-${openedStudy.start_min}-${openedStudy.duration_min}`}
               block={openedStudy}
               offered={panel?.kind === "study" ? panel.offered : undefined}
-              max={studyMax}
+              max={longestFor(openedStudy.domain_id, studyMax)}
               busy={studyBusy}
               error={studyError}
               onSlot={(s) => setPreview({ block: studyBlock(openedStudy.id), ...s })}
@@ -1059,7 +1060,12 @@ export function WeekScreen(props: {
               onStudy={
                 openedStudy.domain_id === null
                   ? undefined
-                  : () => props.onStudy({ kind: "session", domainId: openedStudy.domain_id!, minutes: openedStudy.duration_min, blockId: openedStudy.id })
+                  : () =>
+                      props.onStudy(
+                        isWorkshop(openedStudy.domain_id)
+                          ? { kind: "workshop", domainId: openedStudy.domain_id, blockId: openedStudy.id }
+                          : { kind: "session", domainId: openedStudy.domain_id!, minutes: openedStudy.duration_min, blockId: openedStudy.id },
+                      )
               }
               onStatus={(to) => void onStudyStatus(openedStudy, to)}
               onRemove={() => void removeStudy(openedStudy)}

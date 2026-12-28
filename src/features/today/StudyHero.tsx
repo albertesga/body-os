@@ -4,16 +4,20 @@ import { useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { StudyBlock } from "../../ipc/bindings/StudyBlock";
 import type { StudyStatus } from "../../ipc/bindings/StudyStatus";
+import type { DomainToday } from "../../ipc/bindings/learn/DomainToday";
 import type { Today } from "../../ipc/bindings/learn/Today";
 import { hourText } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
-import { domainLook, sizeText, topicWord } from "../learn/labels";
+import { domainLook, isWorkshop, sizeText, topicWord } from "../learn/labels";
 import type { StudyTarget } from "../learn/session/SessionLayer";
 import { LONGEST, Sizes } from "../learn/Sizes";
 
 /** Domain of a block, or the one Aprender proposes. */
 export const studyDomain = (plan: Today, block?: StudyBlock) =>
   block ? plan.domains.find((d) => d.domainId === block.domain_id) : (plan.domains.find((d) => d.domainId === plan.suggestedDomainId) ?? plan.domains[0]);
+
+/** What comes next in it: a session of its workshop or a topic. */
+export const nextTitle = (d: DomainToday | undefined) => d?.workshop?.title ?? d?.moduleTitle;
 
 export function StudyHero(props: {
   plan: Today;
@@ -48,6 +52,10 @@ export function StudyHero(props: {
     }
     setBusy(false);
   };
+  /** A planned workshop, also when every session is done: it opens the last one. */
+  const workshop = isWorkshop(domainId) && (!!block || !!d?.workshop);
+  const usual = d?.sizes.find((s) => s.minutes === plan.defaultMinutes);
+  const reviews = workshop && !!usual && usual.reviews + usual.newCards > 0;
   const title = !pending ? `${block.status === "done" ? "Hecha" : "Saltada"}: ${name}` : block?.start_min != null ? `A las ${hourText(block.start_min)}, ${name}` : block ? `Hoy, ${name}` : `Te toca ${name}`;
   const brings = sizeText(d?.sizes.find((s) => s.minutes === minutes));
   return (
@@ -56,7 +64,7 @@ export function StudyHero(props: {
         <p>{props.day}</p>
         <div>
           <h1 tabIndex={-1}>{title}</h1>
-          {pending && <p className="lead">{[d?.moduleTitle, brings || `${minutes} minutos`].filter(Boolean).join(", ")}</p>}
+          {pending && <p className="lead">{workshop ? [nextTitle(d), "1 hora de vídeo y práctica"].filter(Boolean).join(", ") : [nextTitle(d), brings || `${minutes} minutos`].filter(Boolean).join(", ")}</p>}
         </div>
         <div className="stack">
           {!block && plan.domains.length > 1 && (
@@ -68,11 +76,20 @@ export function StudyHero(props: {
               ))}
             </div>
           )}
-          {pending && domainId && <Sizes value={minutes} onChange={setMinutes} />}
+          {pending && domainId && !workshop && <Sizes value={minutes} onChange={setMinutes} />}
           <div className="row">
             {pending && domainId && (
-              <button type="button" className="btn btn-on btn-xl" onClick={() => props.onStudy({ kind: "session", domainId, minutes, blockId: block?.id })}>
-                Estudiar
+              <button
+                type="button"
+                className="btn btn-on btn-xl"
+                onClick={() => props.onStudy(workshop ? { kind: "workshop", domainId, blockId: block?.id } : { kind: "session", domainId, minutes, blockId: block?.id })}
+              >
+                {workshop ? "Ir a la sesión" : "Estudiar"}
+              </button>
+            )}
+            {pending && domainId && reviews && (
+              <button type="button" className="btn btn-outline" onClick={() => props.onStudy({ kind: "session", domainId, minutes: plan.defaultMinutes })}>
+                Repasar {plan.defaultMinutes} min
               </button>
             )}
             {block && pending && (
@@ -100,7 +117,7 @@ export function StudyHero(props: {
       </div>
       <div className="hero-art hero-word">
         <p className="big" aria-hidden="true">
-          {topicWord(d?.moduleTitle ?? name)}
+          {topicWord(nextTitle(d) ?? name)}
         </p>
       </div>
     </section>

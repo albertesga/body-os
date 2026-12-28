@@ -82,6 +82,9 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - El motor compone las sesiones, decide qué se repasa y corrige lo escrito; la interfaz solo pinta pasos y guarda respuestas.
 - Los días del estudio son los del reloj del usuario: el núcleo recibe su desfase y no usa el día UTC.
 - Una tarjeta añadida, vista o emparejada no cuenta como recordada; en Avance, estudiar, recordar y usar van por separado y sin porcentajes.
+- Talleres (`crates/learn/src/db/workshop.rs`, dominio `core-music-production`): cada módulo del camino es una sesión de 60 minutos con
+  vídeo, práctica en Live y cierre, guardada como `focus_session` (su objetivo, «Taller NN · …», dice cuál es). Solo cuenta como hecha
+  si se termina la práctica. No entra en el reparto del estudio ni añade tarjetas antes de empezarla.
 - Documentales: catálogo local. Nada de red hasta pulsar, con el mismo ajuste y la misma página puente que los vídeos de ejercicios.
 - Vídeos propios: los del ordenador se eligen en el diálogo del sistema y se sirven por `bodyos-media:` con una clave
   suelta, nunca con su ruta; los de YouTube, por la página puente. La app no puede saber por dónde va un vídeo de YouTube:

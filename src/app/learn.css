@@ -7,6 +7,7 @@
 [data-domain="core-economics"] { --z: var(--core); --on: #ffffff; }
 [data-domain="core-science"] { --z: #00707a; --on: #ffffff; }
 [data-domain="core-philosophy"] { --z: #a3195b; --on: #ffffff; }
+[data-domain="core-music-production"] { --z: #34343c; --on: #ffffff; }
 [data-domain="own"] { --z: var(--mobility); --on: #ffffff; }
 
 .big { margin: 0; font-weight: 850; font-stretch: 118%; letter-spacing: -0.035em; line-height: 0.98; text-wrap: balance; overflow-wrap: anywhere; }
@@ -420,3 +421,16 @@ textarea.ans { padding: 14px 18px; border-width: 2px; font-size: 1.15rem; line-h
 .file-preview .wk-check b { color: var(--text); }
 .file-preview em { display: block; font-style: normal; font-weight: 650; color: var(--text); }
 .settings-body > .banner { margin-bottom: 20px; }
+
+/* Workshops: the steps of a practice, big enough to be ticked with Live at the side. */
+.ws-steps { display: grid; gap: 4px; max-width: 78ch; padding: 0; list-style: none; }
+.ws-steps label { display: grid; grid-template-columns: 28px 1fr; gap: 14px; padding: 12px 14px; border-radius: 4px; background: var(--bg-elev-2); font-size: 1.08rem; line-height: 1.4; cursor: pointer; }
+.ws-steps input { width: 24px; height: 24px; margin: 0; accent-color: var(--z); }
+.ws-steps label:has(:checked) { background: none; box-shadow: inset 0 0 0 1px var(--text-faint); color: var(--text-dim); }
+.ws-previous { padding-left: 16px; border-left: 4px solid var(--z); }
+.ws-previous h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.ws-previous p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ws-alternative { max-width: 78ch; }
+.ses-board > .mini-form, .ses-board > .ws-previous { max-width: 78ch; }
+.prep-workshop { display: grid; gap: 14px; }
+.prep-workshop > * { margin: 0; }

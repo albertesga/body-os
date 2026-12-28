@@ -109,6 +109,20 @@ pub fn session_max(conn: &Connection) -> AppResult<u32> {
     )?)
 }
 
+/// Longest session an entry can have: a workshop always fits whole.
+pub(crate) fn longest(conn: &Connection, i: &EntryInput) -> AppResult<u32> {
+    let max = session_max(conn)?;
+    let whole = i
+        .domain_id
+        .as_deref()
+        .is_some_and(crate::domain::starter_pack::is_workshop);
+    Ok(if whole {
+        max.max(crate::domain::starter_pack::WORKSHOP_MINUTES)
+    } else {
+        max
+    })
+}
+
 pub fn set_session_max(conn: &Connection, minutes: u32) -> AppResult<u32> {
     if !(cal::MIN_MINUTES..=cal::MAX_MINUTES).contains(&minutes) {
         return Err(invalid(
@@ -279,7 +293,7 @@ fn check_refs(tx: &Transaction, i: &EntryInput) -> AppResult<()> {
 }
 
 pub fn create_entry(conn: &mut Connection, i: &EntryInput, origin: &str) -> AppResult<i64> {
-    let max = session_max(conn)?;
+    let max = longest(conn, i)?;
     let issues = cal::validate_entry(i, max);
     if !issues.is_empty() {
         return Err(AppError::issues(issues));
@@ -298,7 +312,7 @@ pub fn create_entry(conn: &mut Connection, i: &EntryInput, origin: &str) -> AppR
 }
 
 pub fn update_entry(conn: &mut Connection, id: i64, i: &EntryInput) -> AppResult<()> {
-    let max = session_max(conn)?;
+    let max = longest(conn, i)?;
     let issues = cal::validate_entry(i, max);
     if !issues.is_empty() {
         return Err(AppError::issues(issues));

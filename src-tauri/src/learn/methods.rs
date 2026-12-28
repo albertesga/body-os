@@ -139,7 +139,7 @@ mod tests {
     use super::super::testing::ready;
     use super::*;
 
-    const DOMAINS: [&str; 7] = [
+    const DOMAINS: [&str; 8] = [
         "english",
         "history",
         "rhetoric",
@@ -147,6 +147,7 @@ mod tests {
         "core-economics",
         "core-science",
         "core-philosophy",
+        "core-music-production",
     ];
 
     #[test]

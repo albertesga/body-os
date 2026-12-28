@@ -59,7 +59,7 @@ export function repeatable(last: PlanIsland[], plan: Pick<WeekPlan, "islands" | 
 
 /** `theme`: one that the app brings, or the name of one of the user. */
 export type Suggestion = { name: string; theme: { key: ThemeKey } | { name: string } };
-export const SUGGESTIONS: Suggestion[] = [
+const SUGGESTIONS: Suggestion[] = [
   { name: "Música", theme: { name: "Música" } },
   { name: "Lectura", theme: { key: "learn" } },
   { name: "Rutina de mañana", theme: { name: "Rutinas" } },
@@ -67,6 +67,9 @@ export const SUGGESTIONS: Suggestion[] = [
   { name: "Amigos", theme: { name: "Ocio" } },
   { name: "Casa", theme: { name: "Casa" } },
 ];
+
+/** Who already learns to make music has it in the step of the study. */
+export const suggestionsFor = (music: boolean) => (music ? SUGGESTIONS.filter((s) => s.name !== "Música") : SUGGESTIONS);
 
 /** Theme of a suggestion: its id, or the name of the one to create. `undefined` when it exists
  * but it is archived: the user took it away, so nothing is brought back. */

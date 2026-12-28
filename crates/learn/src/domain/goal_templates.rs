@@ -345,6 +345,30 @@ const TEMPLATES: &[Row] = &[
         5,
         By::Checks,
     ),
+    (
+        "mp_8_songs",
+        "core-music-production",
+        "Terminar 8 canciones",
+        "canciones",
+        8,
+        By::Checks,
+    ),
+    (
+        "mp_60_ideas",
+        "core-music-production",
+        "Recordar 60 ideas de producción",
+        "ideas",
+        60,
+        By::Status(None, "retrieved"),
+    ),
+    (
+        "mp_20_applied",
+        "core-music-production",
+        "Usar 20 ideas de producción",
+        "ideas",
+        20,
+        By::Status(None, "applied"),
+    ),
 ];
 
 pub fn templates(domain_id: Option<&str>) -> Vec<Template> {
@@ -436,14 +460,19 @@ mod tests {
             assert!(templates(Some(d)).len() >= 6, "{d}");
             assert!(templates(Some(d)).iter().all(|t| t.domain_id == d));
         }
-        for d in ["core-economics", "core-science", "core-philosophy"] {
+        for d in [
+            "core-economics",
+            "core-science",
+            "core-philosophy",
+            "core-music-production",
+        ] {
             assert_eq!(templates(Some(d)).len(), 3, "{d}");
         }
         let all = templates(None);
-        assert_eq!(all.len(), 37);
+        assert_eq!(all.len(), 40);
         let keys: BTreeSet<_> = all.iter().map(|t| &t.key).collect();
         let titles: BTreeSet<_> = all.iter().map(|t| &t.title).collect();
-        assert_eq!((keys.len(), titles.len()), (37, 37));
+        assert_eq!((keys.len(), titles.len()), (40, 40));
     }
 
     #[test]

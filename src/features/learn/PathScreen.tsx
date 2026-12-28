@@ -7,14 +7,16 @@ import type { DomainPath } from "../../ipc/bindings/learn/DomainPath";
 import type { ModuleStatus } from "../../ipc/bindings/learn/ModuleStatus";
 import { formatNumber } from "../../shared/units";
 import { useLoad } from "../../shared/useLoad";
-import { countOf, domainLook } from "./labels";
+import { countOf, domainLook, isWorkshop } from "./labels";
 import { JotButton } from "./notes/JotButton";
 import { Seg } from "./Seg";
 import { Sizes } from "./Sizes";
 import type { StudyTarget } from "./session/SessionLayer";
 import { useRefresh } from "./useRefresh";
 
-const isFull = (m: ModuleStatus) => m.imported && m.cardCount > 0 && m.remembered >= m.cardCount;
+/** Remembered whole or, in a workshop, practised. */
+const isFull = (m: ModuleStatus) => (m.workshop ? m.workshop.done : isRemembered(m));
+const isRemembered = (m: ModuleStatus) => m.imported && m.cardCount > 0 && m.remembered >= m.cardCount;
 
 /** Topics in their order, split every time the block changes. */
 function blocks(modules: ModuleStatus[]) {
@@ -81,7 +83,7 @@ export function PathScreen(props: Props) {
           {domains.map((x) => (
             <button key={x.domainId} type="button" data-domain={domainLook(x.domainId)} aria-pressed={x === d} onClick={() => setPicked(x.domainId)}>
               {x.name}
-              <small>{x.modules.length > 0 ? `${x.modules.filter(isFull).length} de ${x.modules.length} temas` : "Tuyo"}</small>
+              <small>{x.modules.length > 0 ? `${x.modules.filter(isFull).length} de ${x.modules.length} ${isWorkshop(x.domainId) ? "sesiones" : "temas"}` : "Tuyo"}</small>
             </button>
           ))}
         </div>
@@ -100,26 +102,32 @@ function Topics({ domain: d, ...props }: Props & { domain: DomainPath }) {
         No tiene un camino hecho: crea tus tarjetas en la Biblioteca y saldrán en las sesiones.
       </EmptyState>
     );
-  const started = d.modules.some((m) => m.remembered > 0);
+  const workshop = isWorkshop(d.domainId);
+  const started = d.modules.some((m) => (workshop ? isFull(m) : m.remembered > 0));
   return (
     <>
       {next ? (
-        <section className="next" aria-label="Siguiente tema">
+        <section className="next" aria-label={workshop ? "Siguiente sesión" : "Siguiente tema"}>
           <div>
             <p>
               {started ? "Sigue por aquí" : "Empieza por aquí"}
               {next.level ? `, nivel ${next.level}` : ""}
+              {workshop && `, ${next.era}, 1 hora`}
             </p>
             <h2 className="big">{next.title}</h2>
           </div>
           <div className="stack">
-            <Sizes value={minutes} onChange={setMinutes} />
+            {!workshop && <Sizes value={minutes} onChange={setMinutes} />}
             <div className="row">
-              <button type="button" className="btn btn-on btn-xl" onClick={() => props.onStudy({ kind: "session", domainId: d.domainId, moduleKey: next.key, minutes })}>
-                Estudiar
+              <button
+                type="button"
+                className="btn btn-on btn-xl"
+                onClick={() => props.onStudy(workshop ? { kind: "workshop", domainId: d.domainId, moduleKey: next.key } : { kind: "session", domainId: d.domainId, moduleKey: next.key, minutes })}
+              >
+                {workshop ? "Ir a la sesión" : "Estudiar"}
               </button>
               <button type="button" className="btn btn-outline" onClick={() => props.onOpenTopic(d.domainId, next.key)}>
-                Ver el tema
+                {workshop ? "Ver sus tarjetas" : "Ver el tema"}
               </button>
             </div>
           </div>
@@ -127,7 +135,7 @@ function Topics({ domain: d, ...props }: Props & { domain: DomainPath }) {
       ) : (
         <section className="next" aria-label="Camino terminado">
           <div>
-            <p>Has empezado todos los temas</p>
+            <p>{workshop ? "Has hecho todas las sesiones" : "Has empezado todos los temas"}</p>
             <h2 className="big">Ahora toca que no se olviden</h2>
           </div>
           <div className="stack">
@@ -143,7 +151,7 @@ function Topics({ domain: d, ...props }: Props & { domain: DomainPath }) {
       {blocks(d.modules).map((b) => (
         <section key={b.name} className="era">
           <h2>
-            {b.name} <span>{countOf(b.topics.length, "tema", "temas")}</span>
+            {b.name} <span>{workshop ? `${b.topics.filter(isFull).length} de ${b.topics.length} sesiones` : countOf(b.topics.length, "tema", "temas")}</span>
           </h2>
           <div className="topics">
             {b.topics.map((m) => (

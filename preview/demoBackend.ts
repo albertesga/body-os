@@ -12,6 +12,7 @@ import { mockBackend, PROFILE } from "../src/test/fixtures";
 import { mockFoodState, NEEDS_SETUP } from "../src/test/foodFixtures";
 import { LEARN_NEEDS_SETUP, mockLearnState } from "../src/test/learnFixtures";
 import { TOOLS } from "../src/test/learnToolsFixtures";
+import { MUSIC } from "../src/test/workshopFixtures";
 import { completedSummary, GOAL_CATALOG, lsitDetail, lsitSummary, sprintDetail, sprintSummary } from "../src/test/goalsFixtures";
 import { mockPadelState } from "../src/test/padelFixtures";
 import { mockPlanState } from "../src/test/planFixtures";
@@ -68,7 +69,7 @@ const DEMO_MARKS = [
   byHand(3, "front-plank", "2026-12-02", null, null, 90),
 ];
 
-export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; broken?: boolean; noAccess?: boolean; padel?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt" };
+export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; broken?: boolean; noAccess?: boolean; padel?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt"; music?: number };
 
 export function installDemoBackend(opts: DemoOptions = {}) {
   const plan = mockPlanState({ withPlan: !opts.empty, today: "2026-12-10" });
@@ -87,6 +88,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     opts.learn || opts.empty
       ? { state: { ...LEARN_NEEDS_SETUP, adoptable: opts.learn === "adopt" } }
       : {
+          music: opts.music,
           pending: ["en-15-food", "en-16-home-routine", "hi-02-05"],
           blocks: [
             { date: day(0), domain_id: "english", start_min: 1155, status: "done" },
@@ -95,6 +97,7 @@ export function installDemoBackend(opts: DemoOptions = {}) {
             { date: day(3), domain_id: "english", start_min: 1200 },
             { date: day(4), domain_id: "history", start_min: 1050, duration_min: 20 },
             { date: day(5), domain_id: null, title: "Vídeo de Roma", duration_min: 45 },
+            ...(opts.music === undefined ? [] : [{ date: day(3), domain_id: MUSIC.id, start_min: 1140, duration_min: 60 }]),
           ],
         },
   );

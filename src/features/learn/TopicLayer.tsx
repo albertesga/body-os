@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { api } from "../../ipc/api";
 import { Layer } from "../../shared/Layer";
 import { useLoad } from "../../shared/useLoad";
-import { cardLang, domainLook, lengthText, DOCUMENTARY } from "./labels";
+import { cardLang, domainLook, isWorkshop, lengthText, DOCUMENTARY } from "./labels";
 import { Seg } from "./Seg";
 import { Big } from "./session/Frame";
 import type { StudyTarget } from "./session/SessionLayer";
@@ -39,10 +39,18 @@ export function TopicLayer(props: {
             </p>
             <Seg known={t.remembered} of={t.cardCount} />
             {t.description && <p>{t.description}</p>}
-            <Sizes value={minutes} onChange={setMinutes} />
-            <button type="button" className="btn-go" onClick={() => props.onStudy({ kind: "session", domainId, moduleKey, minutes })}>
-              Estudiar este tema
-            </button>
+            {isWorkshop(domainId) ? (
+              <button type="button" className="btn-go" onClick={() => props.onStudy({ kind: "workshop", domainId, moduleKey })}>
+                Ir a la sesión de 1 hora
+              </button>
+            ) : (
+              <>
+                <Sizes value={minutes} onChange={setMinutes} />
+                <button type="button" className="btn-go" onClick={() => props.onStudy({ kind: "session", domainId, moduleKey, minutes })}>
+                  Estudiar este tema
+                </button>
+              </>
+            )}
             <section>
               <h2>Tarjetas</h2>
               <ul className="rows">

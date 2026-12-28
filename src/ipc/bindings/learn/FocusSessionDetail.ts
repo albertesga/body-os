@@ -8,7 +8,11 @@ export type FocusSessionDetail = { id: number, domainId: string, domainName: str
 /**
  * Time spent (pauses excluded), at `computed_at`.
  */
-activeSeconds: number, running: boolean, computedAt: string, currentPosition: number | null, stages: Array<FocusStage>, scopeCount: number, attempts: Array<FocusAttempt>, studied: Array<FocusItemRef>, created: Array<FocusItemRef>, 
+activeSeconds: number, running: boolean, computedAt: string, currentPosition: number | null, stages: Array<FocusStage>, scopeCount: number, 
+/**
+ * Module of the path, when it is a workshop session.
+ */
+workshop: string | null, attempts: Array<FocusAttempt>, studied: Array<FocusItemRef>, created: Array<FocusItemRef>, 
 /**
  * Cards touched by the session (attempts, studied, created).
  */
