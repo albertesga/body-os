@@ -8,6 +8,7 @@ import { mockBackend, PROFILE } from "../test/fixtures";
 import { mockFoodState } from "../test/foodFixtures";
 import { GOAL_CATALOG, lsitSummary } from "../test/goalsFixtures";
 import { mockLearnState } from "../test/learnFixtures";
+import { mockPadelState } from "../test/padelFixtures";
 import { mockPlanState } from "../test/planFixtures";
 import { mockWeekState } from "../test/weekFixtures";
 import { view } from "../test/recommendations";
@@ -21,10 +22,12 @@ const nav = () => screen.getByRole("navigation", { name: "Principal" });
 function setup(o: { active?: boolean; withPlan?: boolean; profile?: typeof PROFILE | null; handlers?: Parameters<typeof mockBackend>[1] } = {}) {
   const workout = mockWorkoutState({ active: o.active });
   const plan = mockPlanState({ withPlan: o.withPlan ?? true, today: TODAY });
+  const week = mockWeekState(plan);
   const backend = mockBackend({ profile: o.profile === undefined ? PROFILE : o.profile }, {
     ...workout.handlers,
     ...plan.handlers,
-    ...mockWeekState(plan).handlers,
+    ...week.handlers,
+    ...mockPadelState(plan, week, "2026-12-10").handlers,
     get_dashboard: () => dashboard(),
     list_goals: () => [lsitSummary(3)],
     get_goal_catalog: () => GOAL_CATALOG,
@@ -139,9 +142,9 @@ describe("App", () => {
   it("shows what is shared first, then each module, and Settings, and marks the current one", async () => {
     const { user } = setup();
     await today();
-    expect(within(nav()).getAllByRole("button").map((b) => b.textContent)).toEqual(["Hoy", "Semana", "Plan", "Ejercicios", "Objetivos", "Progreso", "Recetas", "Compra", "Nutrición", "Camino", "Practicar", "Biblioteca", "Avance"]);
+    expect(within(nav()).getAllByRole("button").map((b) => b.textContent)).toEqual(["Hoy", "Semana", "Plan", "Ejercicios", "Objetivos", "Progreso", "Partidos", "Recetas", "Compra", "Nutrición", "Camino", "Practicar", "Biblioteca", "Avance"]);
     const body = within(nav()).getByRole("group", { name: "Cuerpo" });
-    expect(within(body).getAllByRole("button").map((b) => b.textContent)).toEqual(["Plan", "Ejercicios", "Objetivos", "Progreso"]);
+    expect(within(body).getAllByRole("button").map((b) => b.textContent)).toEqual(["Plan", "Ejercicios", "Objetivos", "Progreso", "Partidos"]);
     const food = within(nav()).getByRole("group", { name: "Comida" });
     expect(within(food).getAllByRole("button").map((b) => b.textContent)).toEqual(["Recetas", "Compra", "Nutrición"]);
     const learn = within(nav()).getByRole("group", { name: "Aprender" });
@@ -197,7 +200,7 @@ describe("App", () => {
       await waitFor(() => expect(screen.getAllByRole("heading", { level: 1 }).length, where).toBeGreaterThan(0));
       expect(screen.getAllByRole("heading", { level: 1 }), where).toHaveLength(1);
     };
-    for (const name of ["Semana", "Plan", "Ejercicios", "Objetivos", "Progreso"]) {
+    for (const name of ["Semana", "Plan", "Ejercicios", "Objetivos", "Partidos", "Progreso"]) {
       await user.click(within(nav()).getByRole("button", { name }));
       await oneTitle(name);
     }

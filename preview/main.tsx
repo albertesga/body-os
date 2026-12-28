@@ -12,7 +12,7 @@ import "../src/app/learn.css";
 import { installDemoBackend } from "./demoBackend";
 
 const q = new URLSearchParams(location.search);
-installDemoBackend({ onboarding: q.has("onboarding"), empty: q.has("empty"), activeWorkout: q.has("active"), broken: q.has("broken"), noAccess: q.has("noaccess"), food: (q.get("food") as "off" | "adopt" | null) ?? undefined, learn: (q.get("learn") as "off" | "adopt" | null) ?? undefined });
+installDemoBackend({ onboarding: q.has("onboarding"), empty: q.has("empty"), activeWorkout: q.has("active"), broken: q.has("broken"), noAccess: q.has("noaccess"), padel: q.has("padel"), food: (q.get("food") as "off" | "adopt" | null) ?? undefined, learn: (q.get("learn") as "off" | "adopt" | null) ?? undefined });
 // The day of the demo is fixed: its hour too, to show what comes next.
 const RealDate = Date;
 const ahead = new RealDate(2026, 11, 10, 13, 20).getTime() - RealDate.now();

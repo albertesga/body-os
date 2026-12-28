@@ -24,6 +24,7 @@ import { PracticeScreen } from "../features/learn/PracticeScreen";
 import { LearnProgressScreen } from "../features/learn/ProgressScreen";
 import type { StudyTarget } from "../features/learn/session/SessionLayer";
 import { OnboardingWizard } from "../features/onboarding/OnboardingWizard";
+import { MatchesScreen } from "../features/padel/MatchesScreen";
 import { PlanScreen } from "../features/plan/PlanScreen";
 import { ProgressScreen } from "../features/progress/ProgressScreen";
 import { SettingsScreen } from "../features/settings/SettingsScreen";
@@ -284,6 +285,8 @@ function PlanOs(props: { today?: string; onRestored: () => void }) {
                 onNavigate={(to, id) => setRoute(routeForDestination(to, id))}
                 onStartTraining={() => setRoute({ screen: "today" })}
               />
+            ) : route.screen === "matches" ? (
+              <MatchesScreen today={today} />
             ) : route.screen === "recipes" ? (
               <FoodGate key="recipes" title="Recetas" today={today} onOpenWeek={openWeek}>
                 {(food) => <RecipesScreen state={food} today={today} onCook={setCooking} onOpenWeek={openWeek} onOpenCredits={openCredits} />}

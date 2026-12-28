@@ -29,6 +29,9 @@ import { remainingText } from "../goals/labels";
 import { goalVisual, mainGoal } from "../goals/visual";
 import { sizeText, topicWord } from "../learn/labels";
 import type { StudyTarget } from "../learn/session/SessionLayer";
+import { isPadel, matchSummary } from "../padel/labels";
+import { MatchLayer } from "../padel/MatchLayer";
+import { useMatch } from "../padel/useMatch";
 import { AdviceWarning } from "../recommendations/AdviceWarning";
 import { detectedText } from "../recommendations/labels";
 import { BringData } from "./BringData";
@@ -93,6 +96,8 @@ export function TodayScreen(props: {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<string>();
+  /** The entry whose match is open. */
+  const [openMatch, setOpenMatch] = useState<number>();
   const [postponing, setPostponing] = useState(false);
   const [confirm, setConfirm] = useState<{ message: string; run: () => Promise<void> }>();
   const byId = useMemo(() => new Map((library.data?.exercises ?? []).map((e) => [e.id, e])), [library.data]);
@@ -148,6 +153,8 @@ export function TodayScreen(props: {
   // the first plan it shows any clip of the library. Another activity keeps the drawing,
   // which takes its colours; the clip brings those of its zone.
   const other = !active && state?.kind === "rest" ? state.others.find((o) => o.status !== "skipped") : undefined;
+  const padel = other && isPadel(other) ? other.id : undefined;
+  const match = useMatch(padel, today);
   const activity = other && activityLook(other, byId);
   const shown = activity?.art ?? known.find((e) => e.clip) ?? lead ?? (state?.kind === "no-plan" ? library.data?.exercises.find((e) => e.clip) : undefined);
   const meals = food.kind === "ready" ? food.day.meals : [];
@@ -249,22 +256,31 @@ export function TodayScreen(props: {
         };
       case "rest": {
         const next = state.next;
+        const noteMatch = padel !== undefined && (
+          <button type="button" className="btn btn-on btn-xl" onClick={() => setOpenMatch(padel)}>
+            {match.data?.result ? "Ver el partido" : "Apuntar resultado"}
+          </button>
+        );
         return {
           title: other ? `Hoy, ${other.title}` : next ? "Hoy descansas" : "Sin sesiones a la vista",
-          lead: next ? `La próxima es ${sessionInText(next.title)}, ${whenText(next.date, today)}.` : "Elige qué días entrenas y aparecerán aquí.",
+          lead: [match.data && matchSummary(match.data), next ? `La próxima es ${sessionInText(next.title)}, ${whenText(next.date, today)}.` : "Elige qué días entrenas y aparecerán aquí."].filter(Boolean).join(" "),
           actions: next ? (
             <>
+              {noteMatch}
               <button type="button" className="btn btn-outline" disabled={busy} onClick={() => void startNow(next)}>
-                Hacerla hoy
+                {padel === undefined ? "Hacerla hoy" : `Hacer hoy ${sessionInText(next.title)}`}
               </button>
               <button type="button" className="btn-text" onClick={props.onOpenPlan}>
                 Ver el plan
               </button>
             </>
           ) : (
-            <button type="button" className="btn btn-primary btn-xl" onClick={props.onOpenPlan}>
-              Elegir días
-            </button>
+            <>
+              {noteMatch}
+              <button type="button" className={padel === undefined ? "btn btn-primary btn-xl" : "btn btn-outline"} onClick={props.onOpenPlan}>
+                Elegir días
+              </button>
+            </>
           ),
         };
       }
@@ -287,6 +303,18 @@ export function TodayScreen(props: {
 
   return (
     <main className="page today" ref={main}>
+      {openMatch !== undefined && (
+        <MatchLayer
+          today={today}
+          entryId={openMatch}
+          onClose={() => setOpenMatch(undefined)}
+          onDone={() => {
+            setOpenMatch(undefined);
+            calendar.reload();
+            match.reload();
+          }}
+        />
+      )}
       {studyOnTop && study ? (
         <StudyHero
           key={view}

@@ -16,6 +16,7 @@ mod imports;
 mod learn;
 mod marks;
 mod media;
+mod padel;
 mod plan;
 mod recommend;
 mod report;
@@ -136,6 +137,10 @@ pub fn run() {
             calendar::update_calendar_entry,
             calendar::delete_calendar_entry,
             calendar::save_entry_routine,
+            padel::list_padel_matches,
+            padel::get_padel_match,
+            padel::save_padel_match,
+            padel::delete_padel_match,
             week::get_week,
             week::save_island,
             week::delete_island,

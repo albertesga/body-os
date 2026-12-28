@@ -33,6 +33,8 @@ export function IslandPanel(props: {
   onRemove?: () => void;
   onClose: () => void;
   onStart?: () => void;
+  /** Only for padel: its opponents and result. */
+  onMatch?: () => void;
   onStatus?: (to: "complete" | "reopen") => void;
 }) {
   const { island, session } = props;
@@ -112,6 +114,11 @@ export function IslandPanel(props: {
       {session && props.onStart && (
         <button type="button" className="btn btn-primary wk-start" onClick={props.onStart}>
           Empezar
+        </button>
+      )}
+      {props.onMatch && (
+        <button type="button" className="btn wk-start" onClick={props.onMatch}>
+          Datos del partido
         </button>
       )}
       {!linked && (

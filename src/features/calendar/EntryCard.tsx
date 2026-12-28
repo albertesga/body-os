@@ -27,6 +27,8 @@ export function EntryCard(props: {
   onChange?: () => void;
   onRestore?: () => void;
   onOpenWorkout?: (workoutId: number) => void;
+  /** Only for padel: its opponents and result. */
+  onMatch?: () => void;
 }) {
   const e = props.entry;
   const [moving, setMoving] = useState(false);
@@ -104,6 +106,7 @@ export function EntryCard(props: {
             {!props.isToday && start}
             {pending && !logged && e.kind === "strength" && props.onChange && option("Ejercicios", props.onChange, `Cambiar los ejercicios de ${name}`)}
             {pending && props.changed && props.onRestore && option("Volver a la rutina", props.onRestore, `Volver a la rutina en ${name}`)}
+            {props.onMatch && option("Datos del partido", props.onMatch, `Datos del partido del ${dayLabel(e.date)}`)}
             {logged && props.onOpenWorkout && option("Ver registro", () => props.onOpenWorkout?.(props.workout?.workout_id ?? 0), `Ver registro de ${name}`)}
             {movable && (
               <button type="button" className="btn btn-ghost small" aria-expanded={moving} onClick={() => setMoving(!moving)} aria-label={`Mover ${name}`}>

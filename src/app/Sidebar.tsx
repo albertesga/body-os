@@ -20,6 +20,7 @@ const BODY: Item[] = [
   { screen: "exercises", label: "Ejercicios", icon: svg(<path d="M3 12h18M6 7v10M18 7v10" />) },
   { screen: "goals", label: "Objetivos", icon: svg(<path d="M6 21V4h12l-3 4 3 4H6" />) },
   { screen: "progress", label: "Progreso", icon: svg(<path d="M4 19 10 12l4 3 6-9" />) },
+  { screen: "matches", label: "Partidos", icon: svg(<><ellipse cx="12" cy="9" rx="6" ry="6.5" /><path d="M12 15.5V21M10 7.5h.01M14 7.5h.01M12 11h.01" /></>) },
 ];
 
 const FOOD: Item[] = [
@@ -49,8 +50,12 @@ const SETTINGS: Item = {
 };
 
 /** Position in the menu (1-based) → destination, for the ⌘1…⌘9 shortcuts: there are no more
- * digits, so the ones after the ninth have none. */
-export const SHORTCUTS: Screen[] = [...SHARED, ...MODULES.flatMap((m) => m.items)].slice(0, 9).map((i) => i.screen);
+ * digits, so the ones after the ninth have none. «Partidos» came later and goes without one, so
+ * that the rest keep theirs. */
+export const SHORTCUTS: Screen[] = [...SHARED, ...MODULES.flatMap((m) => m.items)]
+  .map((i) => i.screen)
+  .filter((s) => s !== "matches")
+  .slice(0, 9);
 
 function isTyping(t: EventTarget | null) {
   const el = t as HTMLElement | null;
