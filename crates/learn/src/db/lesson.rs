@@ -293,6 +293,17 @@ pub struct DomainToday {
     pub cards: usize,
     /// Cards already studied, to practise when nothing else can be asked today.
     pub known: usize,
+    /// Next session of a domain learnt by doing.
+    pub workshop: Option<WorkshopNext>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
+pub struct WorkshopNext {
+    pub module_key: String,
+    pub title: String,
+    pub block: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -325,7 +336,8 @@ fn target<'a>(
     let next = path
         .and_then(|p| p.next.as_ref())
         .and_then(|n| find(&n.key))
-        .filter(|m| !m.imported);
+        // The cards of a workshop come with its session, never before.
+        .filter(|m| !m.imported && m.workshop.is_none());
     let adds = next.is_some() && !a.new_paused && a.new_room > 0;
     if let Some(f) = a.fresh.first() {
         let key = items.iter().find(|(id, _)| *id == f.item_id).map(|x| &x.1);
@@ -357,6 +369,17 @@ fn pretend(domain_id: &str, n: usize) -> Vec<Fresh> {
             meaning: Some(ask(i, KnowledgeState::MeaningRecall)),
         })
         .collect()
+}
+
+fn next_workshop(p: &DomainPath) -> Option<WorkshopNext> {
+    let key = &p.next.as_ref()?.key;
+    let m = p.modules.iter().find(|m| m.key == *key)?;
+    m.workshop.as_ref()?;
+    Some(WorkshopNext {
+        module_key: m.key.clone(),
+        title: m.title.clone(),
+        block: m.era.clone().unwrap_or_default(),
+    })
 }
 
 pub fn today(conn: &Connection, utc_offset: Option<i32>) -> AppResult<Today> {
@@ -425,6 +448,7 @@ pub fn today(conn: &Connection, utc_offset: Option<i32>) -> AppResult<Today> {
             sizes,
             cards: pool.len(),
             known: a.known.len(),
+            workshop: dp.and_then(next_workshop),
             domain_id: id,
             name,
         });

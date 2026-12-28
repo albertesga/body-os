@@ -2,6 +2,7 @@
 // Rust: here there are only typed calls.
 import { invoke } from "@tauri-apps/api/core";
 import { utcOffsetMin } from "./api";
+import type { FinishWorkshopInput } from "./bindings/FinishWorkshopInput";
 import type { ApplicationInput } from "./bindings/learn/ApplicationInput";
 import type { AttachmentInput } from "./bindings/learn/AttachmentInput";
 import type { AttachmentOrigin } from "./bindings/learn/AttachmentOrigin";
@@ -96,6 +97,10 @@ import type { VideoSession } from "./bindings/learn/VideoSession";
 import type { VideoSetup } from "./bindings/learn/VideoSetup";
 import type { VideoStartInput } from "./bindings/learn/VideoStartInput";
 import type { VideosPending } from "./bindings/learn/VideosPending";
+import type { WorkshopEnd } from "./bindings/learn/WorkshopEnd";
+import type { WorkshopRun } from "./bindings/learn/WorkshopRun";
+import type { WorkshopSaveInput } from "./bindings/learn/WorkshopSaveInput";
+import type { WorkshopView } from "./bindings/learn/WorkshopView";
 
 export const tools = {
   // Cards that start from a note or a proposal.
@@ -178,6 +183,13 @@ export const tools = {
   getFocus: (id: number) => invoke<FocusSessionDetail>("learn_get_focus", { id }),
   recordFocusEvent: (input: FocusEventInput) => invoke<FocusSessionDetail>("learn_record_focus_event", { input }),
   saveFocusNotes: (input: FocusNotesInput) => invoke<null>("learn_save_focus_notes", { input }),
+  /** Without a session of the path, the one left halfway or the next. */
+  getWorkshop: (domainId: string, moduleKey: string | null) => invoke<WorkshopView>("learn_get_workshop", { domainId, moduleKey }),
+  startWorkshop: (domainId: string, moduleKey: string) => invoke<WorkshopRun>("learn_start_workshop", { domainId, moduleKey }),
+  saveWorkshop: (input: WorkshopSaveInput) => invoke<null>("learn_save_workshop", { input }),
+  recordWorkshop: (input: FocusEventInput) => invoke<WorkshopRun>("learn_record_workshop", { input }),
+  finishWorkshop: (input: Omit<FinishWorkshopInput, "utc_offset_minutes">) =>
+    invoke<WorkshopEnd>("learn_finish_workshop", { input: { ...input, utc_offset_minutes: utcOffsetMin() } satisfies FinishWorkshopInput }),
   /** Marks a card as looked at or made in the session. */
   markFocusCard: (input: FocusMarkInput) => invoke<null>("learn_mark_focus_card", { input }),
   /** Cards of the session to look at, the new ones apart. */

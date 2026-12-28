@@ -2,6 +2,7 @@
 import type { AffinityMatch } from "./AffinityMatch";
 import type { Documentary } from "./Documentary";
 import type { TopicCard } from "./TopicCard";
+import type { WorkshopStatus } from "./WorkshopStatus";
 
 export type Topic = { domainId: string, domainName: string, cards: Array<TopicCard>, documentaries: Array<Documentary>, key: string, order: number, title: string, level: string | null, era: string | null, description: string, base: boolean, cardCount: number, imported: boolean, topicId: number | null, 
 /**
@@ -15,4 +16,8 @@ remembered: number, affinity: Array<AffinityMatch>,
 /**
  * English module below the declared level ("repaso opcional").
  */
-belowLevel: boolean, };
+belowLevel: boolean, 
+/**
+ * Only in the domains learnt by doing.
+ */
+workshop: WorkshopStatus | null, };

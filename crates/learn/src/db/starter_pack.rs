@@ -32,7 +32,7 @@ pub fn packs() -> &'static [PackFile] {
     })
 }
 
-fn pack_for(domain_id: &str) -> AppResult<&'static PackFile> {
+pub(crate) fn pack_for(domain_id: &str) -> AppResult<&'static PackFile> {
     packs()
         .iter()
         .find(|p| p.domain_id == domain_id)
@@ -69,6 +69,17 @@ pub struct ModuleStatus {
     pub affinity: Vec<AffinityMatch>,
     /// English module below the declared level ("repaso opcional").
     pub below_level: bool,
+    /// Only in the domains learnt by doing.
+    pub workshop: Option<WorkshopStatus>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export, export_to = "learn/")]
+pub struct WorkshopStatus {
+    pub style: String,
+    /// Its practice has been finished at least once.
+    pub done: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
@@ -132,7 +143,7 @@ pub(crate) fn profile_for(conn: &Connection, domain_id: &str) -> AppResult<Profi
 }
 
 /// Topic id of a path (`Ruta de inicio · … › …`), if it exists.
-fn topic_id(conn: &Connection, path: &[String]) -> AppResult<Option<i64>> {
+pub(crate) fn topic_id(conn: &Connection, path: &[String]) -> AppResult<Option<i64>> {
     let mut parent: Option<i64> = None;
     for name in path {
         let found: Option<i64> = conn
@@ -190,6 +201,7 @@ fn domain_progress(
         let (k, st, ev, own) = row?;
         linked.entry(k).or_default().push((st, ev, own));
     }
+    let done = super::workshop::done(conn, pack)?;
     let mut modules = vec![];
     let mut progress = vec![];
     for m in &pack.modules {
@@ -233,7 +245,28 @@ fn domain_progress(
                 .map(|(label, importance)| AffinityMatch { label, importance })
                 .collect(),
             below_level: below_level(m, &profile),
+            workshop: m.workshop.as_ref().map(|w| WorkshopStatus {
+                style: w.style.clone(),
+                done: done.contains(&m.key),
+            }),
         });
+    }
+    if pack.modules.iter().any(|m| m.workshop.is_some()) {
+        // It moves on with the practices done, always in order: a song is built step by step.
+        let next = pack.modules.iter().find(|m| !done.contains(&m.key));
+        let path = DomainPath {
+            domain_id: pack.domain_id.clone(),
+            name,
+            modules,
+            completed: next.is_none(),
+            next: next.map(|m| NextModule {
+                key: m.key.clone(),
+                title: m.title.clone(),
+                rule: "workshop".into(),
+                reason: "Es la siguiente sesión del taller".into(),
+            }),
+        };
+        return Ok((path, progress));
     }
     let next = next_module(&pack.modules, &progress, &profile).map(
         |Recommendation {

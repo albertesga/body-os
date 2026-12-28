@@ -6,9 +6,10 @@ import type { PlanTheme } from "../../../ipc/bindings/PlanTheme";
 import type { ThemeColor } from "../../../ipc/bindings/ThemeColor";
 import { addDays, dayLabel, hourText, parseHour, weekdayName } from "../../../shared/dates";
 import { useFirstError } from "../../../shared/useFirstError";
+import { WORKSHOP_MINUTES } from "../../learn/labels";
 import { Field, FieldError, invalidProps } from "../Field";
 import { colorVars } from "../palette";
-import { SUGGESTIONS, suggestedTheme, type Added } from "./prep";
+import { suggestedTheme, type Added, type Suggestion } from "./prep";
 
 type Change = <T>(job: () => Promise<T>) => Promise<T>;
 type Common = { monday: string; today: string; change: Change; onAdded: (days: number, at?: Added) => void };
@@ -158,7 +159,26 @@ export function PadelForm(props: Common) {
 const USUAL_ISLAND = 45;
 const USUAL_HOUR = 20 * 60;
 
-export function OwnForm(props: Common & { themes: PlanTheme[]; defaultTheme: number | undefined; freeColor: ThemeColor }) {
+const USUAL_WORKSHOP = 20 * 60;
+
+/** Sessions of an hour of the domains learnt by doing. What each one brings is known when it
+ * starts: the next one of the path. */
+export function WorkshopForm(props: Common & { domain: { id: string; name: string } }) {
+  const { id } = props.domain;
+  return (
+    <DaysForm
+      {...props}
+      label={`Añadir ${props.domain.name}`}
+      hour={hourText(USUAL_WORKSHOP)}
+      minutes={WORKSHOP_MINUTES}
+      submit="Añadir a la semana"
+      fields={[]}
+      save={(slot) => api.saveStudyBlock({ id: null, domain_id: id, ...slot })}
+    />
+  );
+}
+
+export function OwnForm(props: Common & { suggestions: Suggestion[]; themes: PlanTheme[]; defaultTheme: number | undefined; freeColor: ThemeColor }) {
   const [name, setName] = useState("");
   /** Id of a theme, or the name of one that does not exist yet. */
   const [picked, setPicked] = useState<number | string>();
@@ -185,7 +205,7 @@ export function OwnForm(props: Common & { themes: PlanTheme[]; defaultTheme: num
       before={(error) => (
         <>
           <div className="prep-ideas" role="group" aria-label="Sugerencias">
-            {SUGGESTIONS.map((s) => (
+            {props.suggestions.map((s) => (
               <button
                 key={s.name}
                 type="button"

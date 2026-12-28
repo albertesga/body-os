@@ -4,7 +4,13 @@ import type { KnowledgeStatus } from "../../ipc/bindings/learn/KnowledgeStatus";
 import { durationText } from "../../shared/dates";
 
 /** Domains that come with the app, each with its colour. */
-const BUILTIN = ["english", "history", "rhetoric", "humor", "core-economics", "core-science", "core-philosophy"];
+const BUILTIN = ["english", "history", "rhetoric", "humor", "core-economics", "core-science", "core-philosophy", "core-music-production"];
+/** Domains learnt by doing: their sessions are workshops, always of an hour. */
+const WORKSHOPS = ["core-music-production"];
+export const WORKSHOP_MINUTES = 60;
+export const isWorkshop = (id: string | null | undefined): id is string => !!id && WORKSHOPS.includes(id);
+/** Longest planned session of a domain, from the one of the profile. */
+export const longestFor = (id: string | null | undefined, max: number) => (isWorkshop(id) ? Math.max(max, WORKSHOP_MINUTES) : max);
 /** Value of `data-domain`: the user's own domains share one colour. */
 export const domainLook = (id: string | null) => (id && BUILTIN.includes(id) ? id : id ? "own" : "study");
 

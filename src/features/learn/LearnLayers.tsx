@@ -24,6 +24,7 @@ import { useLearnState } from "./useLearnState";
 import { FollowUpLayer } from "./video/FollowUpLayer";
 import { VideoLayer } from "./video/VideoLayer";
 import { WatchedLayer } from "./video/WatchedLayer";
+import { WorkshopLayer } from "./workshop/WorkshopLayer";
 
 export type LearnLayer =
   | { kind: "topic"; domainId: string; moduleKey: string }
@@ -58,7 +59,10 @@ type Sheet = Exclude<LearnLayer, { kind: "study" }>;
 
 export function LearnLayers(props: { layer: LearnLayer; onOpen: (l: LearnLayer) => void; onClose: () => void; onStudied: () => void }) {
   const { layer: l } = props;
-  if (l.kind === "study") return <SessionLayer target={l.target} onExit={props.onStudied} />;
+  if (l.kind === "study") {
+    const { target } = l;
+    return target.kind === "workshop" ? <WorkshopLayer target={target} onExit={props.onStudied} /> : <SessionLayer target={target} onExit={props.onStudied} />;
+  }
   return <Sheets {...props} layer={l} />;
 }
 

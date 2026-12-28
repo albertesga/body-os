@@ -56,7 +56,8 @@ fn seeds_builtin_domains_options_and_defaults() {
             "humor",
             "core-economics",
             "core-science",
-            "core-philosophy"
+            "core-philosophy",
+            "core-music-production"
         ]
     );
     let n = |id: &str| catalog.iter().find(|d| d.id == id).unwrap().options.len();
@@ -82,7 +83,7 @@ fn seeds_builtin_domains_options_and_defaults() {
     assert_eq!(p.onboarding_step, 0);
     assert_eq!(p.data.sessions.len(), 3);
     assert_eq!(p.data.availability.len(), 7);
-    assert_eq!(p.data.domain_configs.len(), 7);
+    assert_eq!(p.data.domain_configs.len(), 8);
 }
 
 #[test]
@@ -91,7 +92,7 @@ fn reopening_does_not_duplicate_seeds() {
     let path = dir.path().join(DB_FILE_NAME);
     drop(db::open(&path).unwrap());
     let conn = db::open(&path).unwrap();
-    assert_eq!(count(&conn, "SELECT count(*) FROM learning_domain"), 7);
+    assert_eq!(count(&conn, "SELECT count(*) FROM learning_domain"), 8);
     assert_eq!(count(&conn, "SELECT count(*) FROM session_preference"), 3);
 }
 

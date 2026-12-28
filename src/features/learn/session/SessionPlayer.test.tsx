@@ -4,14 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Step } from "../../../ipc/bindings/learn/Step";
 import { mockBackend, PROFILE } from "../../../test/fixtures";
 import { mockLearnState, SAMPLE } from "../../../test/learnFixtures";
-import { SessionLayer, type StudyTarget } from "./SessionLayer";
+import { SessionLayer, type Composed } from "./SessionLayer";
 import { reviewStep, withRepeat } from "./steps";
 
 const stepsOf = (format: string, domainId = "english") => SAMPLE.rounds.find((r) => r.format === format && r.domainId === domainId)!.steps;
 const cardStep = (domainId = "english") => SAMPLE.lessons.find((l) => l.domainId === domainId)!.steps[0]!;
 
 /** A session of the engine with only these steps, or a round with them. */
-async function setup(steps: Step[], o: { target?: StudyTarget; handlers?: Parameters<typeof mockBackend>[1]; note?: string } = {}) {
+async function setup(steps: Step[], o: { target?: Composed; handlers?: Parameters<typeof mockBackend>[1]; note?: string } = {}) {
   const learn = mockLearnState({ blocks: [{ id: 5, date: "2026-12-10", domain_id: "english" }] });
   const target = o.target ?? { kind: "session", domainId: "english", minutes: 12, blockId: 5 };
   const backend = mockBackend({ profile: PROFILE }, {

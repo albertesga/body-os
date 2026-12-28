@@ -15,11 +15,11 @@ const TODAY = "2026-12-14";
 type Handlers = Record<string, (a: Record<string, unknown>) => unknown>;
 
 /** Monday 14 at 9:00, with the islands of the week before. The plan brings its sessions. */
-async function setup(o: { islands?: Parameters<typeof mockWeekState>[1]; matches?: MatchSeed[]; plan?: boolean; learn?: boolean; food?: boolean; today?: string; monday?: string; handlers?: (h: Handlers) => Handlers } = {}) {
+async function setup(o: { islands?: Parameters<typeof mockWeekState>[1]; matches?: MatchSeed[]; plan?: boolean; learn?: boolean; music?: boolean; food?: boolean; today?: string; monday?: string; handlers?: (h: Handlers) => Handlers } = {}) {
   const today = o.today ?? TODAY;
   const plan = mockPlanState({ withPlan: o.plan ?? false, today });
   const food = mockFoodState(o.food ? {} : { state: NEEDS_SETUP });
-  const learn = mockLearnState(o.learn ? { blocks: [{ date: "2026-12-16", domain_id: "english" }] } : { state: LEARN_NEEDS_SETUP });
+  const learn = mockLearnState(o.music ? { music: 0 } : o.learn ? { blocks: [{ date: "2026-12-16", domain_id: "english" }] } : { state: LEARN_NEEDS_SETUP });
   const week = mockWeekState(plan, o.islands, food, learn);
   const padel = mockPadelState(plan, week, today, o.matches);
   const base: Handlers = { ...plan.handlers, ...food.handlers, ...learn.handlers, ...week.handlers, ...padel.handlers };
@@ -93,6 +93,29 @@ describe("Preparing the week", () => {
     expect(week.state.islands).toHaveLength(3);
     expect(week.state.islands.every((i) => i.theme_id === theme.id && i.duration_min === 45)).toBe(true);
     expect(screen.getByRole("radio", { name: "Música" })).toBeChecked();
+  });
+
+  it("adds workshops of an hour to several days, and then does not suggest music", async () => {
+    const { user, backend, go } = await setup({ music: true });
+    await go(/Lo tuyo/);
+    expect(button("Lectura")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Música" })).not.toBeInTheDocument());
+    await go(/Estudio/);
+    const form = within(screen.getByRole("form", { name: "Añadir Producción musical" }));
+    for (const d of ["lunes 14", "miércoles 16", "viernes 18"]) await user.click(form.getByRole("checkbox", { name: d }));
+    await user.click(form.getByRole("button", { name: "Añadir a la semana" }));
+    expect(await screen.findByRole("button", { name: "Producción musical, viernes 18, de 20:00 a 21:00" })).toBeInTheDocument();
+    expect(backend.callsTo("learn_save_block").map((c) => c.args.input)).toEqual(
+      ["2026-12-14", "2026-12-16", "2026-12-18"].map((date) => ({ id: null, domain_id: "core-music-production", date, start_min: 1200, duration_min: 60 })),
+    );
+  });
+
+  it("without that domain the study step is as it was", async () => {
+    const { go } = await setup({ learn: true });
+    await go(/Estudio/);
+    expect(screen.queryByRole("form", { name: /Producción musical/ })).not.toBeInTheDocument();
+    await go(/Lo tuyo/);
+    expect(button("Música")).toBeInTheDocument();
   });
 
   it("asks for a day and does not let past ones be chosen", async () => {

@@ -661,8 +661,9 @@ fn dashboard_reports_and_recommendations_do_not_depend_on_imports() {
         if !is_import_side {
             let s = std::fs::read_to_string(&f).unwrap();
             // In Aprender `imported` says that a topic is already in the library.
-            let is_learn =
-                rel.starts_with("src/features/learn/") || rel == "src/test/learnFixtures.ts";
+            let is_learn = rel.starts_with("src/features/learn/")
+                || rel == "src/test/learnFixtures.ts"
+                || rel == "src/test/workshopFixtures.ts";
             assert!(
                 !s.contains("features/imports")
                     && (is_learn || !s.to_lowercase().contains("imported")),

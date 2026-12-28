@@ -16,6 +16,7 @@ const nav = (name) => async (page) => page.locator(".sidebar").getByRole("button
 const click = (name, o = {}) => async (page) => page.getByRole("button", { name, exact: true, ...o }).first().click();
 const step = (name) => async (page) => page.getByRole("navigation", { name: "Pasos" }).getByRole("button", { name }).click();
 const MUSIC = [click("Música"), ...["lunes 14", "miércoles 16", "viernes 18"].map((d) => async (page) => page.getByRole("checkbox", { name: d }).check())];
+const WORKSHOP = [nav("Camino"), async (page) => page.getByRole("button", { name: /^Producción musical/ }).click(), click("Ir a la sesión")];
 const SHOTS = [
   ["onboarding", "?onboarding", []],
   ["today", "", []],
@@ -127,6 +128,14 @@ const SHOTS = [
   ["match-delete", "", [nav("Partidos"), async (page) => page.locator('.match-list button:has([data-outcome="won"])').click(), async (page) => page.locator(".match-actions .btn-danger").click()]],
   ["week-padel", "", [nav("Semana"), async (page) => page.getByRole("button", { name: /^Pádel/ }).first().click()]],
   ["plan-padel", "", [nav("Plan"), async (page) => page.getByLabel("Opciones de Pádel").first().click()]],
+  ["today-music", "?music=5&food=off", []],
+  ["learn-music", "?music=5", [nav("Camino"), async (page) => page.getByRole("button", { name: /^Producción musical/ }).click()]],
+  ["workshop", "?music=5", WORKSHOP],
+  ["workshop-video", "?music=5", [...WORKSHOP, click("Empezar")]],
+  ["workshop-practice", "?music=5", [...WORKSHOP, click("Empezar"), click("Pasar a la práctica"), async (page) => page.getByRole("checkbox").first().check()]],
+  ["workshop-close", "?music=5", [...WORKSHOP, click("Empezar"), click("Pasar a la práctica"), click("He terminado la práctica")]],
+  ["workshop-end", "?music=5", [...WORKSHOP, click("Empezar"), click("Pasar a la práctica"), click("He terminado la práctica"), click("Terminar la sesión")]],
+  ["prep-workshop", "?sunday&music=5", [click("Preparar la semana"), step(/Estudio/)]],
   ["today-padel", "?padel&food=off&learn=off", []],
   ["goal", "", [nav("Objetivos"), click("Abrir L-sit")]],
   ["goal-form", "", [nav("Objetivos"), click("Crear uno a mi medida")]],

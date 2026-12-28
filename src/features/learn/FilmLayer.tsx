@@ -1,16 +1,14 @@
 // Sheet of a documentary. It is played here only when the user asks for it, and having seen it
 // does not count as learnt: its questions and its topic come next.
 import { useState } from "react";
-import { api, errorMessage } from "../../ipc/api";
+import { api } from "../../ipc/api";
 import type { Documentary } from "../../ipc/bindings/learn/Documentary";
-import type { DocumentaryPage } from "../../ipc/bindings/DocumentaryPage";
 import type { LearnState } from "../../ipc/bindings/LearnState";
 import { Layer } from "../../shared/Layer";
 import { formatNumber } from "../../shared/units";
 import { useLoad } from "../../shared/useLoad";
-import { useOnlineVideos } from "../../shared/useOnlineVideos";
-import { DOCUMENTARY, domainLook, LANGUAGES, lengthText, longDate } from "./labels";
-import { Big } from "./session/Frame";
+import { FilmNotice, FilmStage, Outside, useFilmPlayer } from "./FilmPlayer";
+import { DOCUMENTARY, domainLook, isWorkshop, LANGUAGES, lengthText, longDate } from "./labels";
 import type { StudyTarget } from "./session/SessionLayer";
 
 export function FilmLayer(props: { filmKey: string; state: LearnState; onStudy: (t: StudyTarget) => void; onClose: () => void }) {
@@ -33,71 +31,18 @@ export function FilmLayer(props: { filmKey: string; state: LearnState; onStudy: 
   );
 }
 
-/** The local page plays YouTube videos; the rest are seen on their own site. */
-const playsHere = (f: Documentary) => f.watch?.url.startsWith("https://www.youtube.com/watch?v=") ?? false;
-
 function Film({ film: f, checkedOn, state, onStudy }: { film: Documentary; checkedOn: string; state: LearnState; onStudy: (t: StudyTarget) => void }) {
-  const online = useOnlineVideos();
-  const [player, setPlayer] = useState<string>();
-  const [error, setError] = useState<string>();
-  const [busy, setBusy] = useState(false);
+  const p = useFilmPlayer(f);
   const [seen, setSeen] = useState(false);
   const topic = useTopicOf(f);
   const domain = state.domains.find((d) => d.id === f.domainId)?.name ?? "";
 
-  const play = async () => {
-    if (navigator.onLine === false) return setError("Parece que no hay conexión a internet.");
-    setBusy(true);
-    setError(undefined);
-    try {
-      setPlayer(await api.getDocumentaryPlayer(f.key));
-    } catch (e) {
-      setError(errorMessage(e));
-    }
-    setBusy(false);
-  };
-  const open = (page: DocumentaryPage) => api.openDocumentaryPage(f.key, page).catch((e) => setError(errorMessage(e)));
-  const outside = f.watch && online && (
-    <button type="button" className="btn btn-outline" onClick={() => void open("watch")}>
-      Abrir en el navegador
-    </button>
-  );
   const rating = f.filmaffinity?.rating;
   return (
     <div className="split" data-domain={domainLook(f.domainId)}>
-      <div className="stage word-stage film-stage">
-        {player ? (
-          <iframe
-            className="player"
-            src={player}
-            title={f.title}
-            sandbox="allow-scripts allow-same-origin allow-presentation"
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
-        ) : online && playsHere(f) ? (
-          <button type="button" className="play" aria-label={`Ver «${f.title}»`} disabled={busy} onClick={() => void play()}>
-            <svg viewBox="0 0 24 24" width="64" height="64" fill="currentColor" aria-hidden="true">
-              <path d="M7 4v16l14-8z" />
-            </svg>
-          </button>
-        ) : (
-          <span />
-        )}
-        {player ? (
-          <div className="stage-foot">
-            <p>¿No se ve el vídeo?</p>
-            {outside}
-            <button type="button" className="btn btn-outline" onClick={() => setPlayer(undefined)}>
-              Cerrar el vídeo
-            </button>
-          </div>
-        ) : (
-          <Big>{f.title}</Big>
-        )}
-      </div>
+      <FilmStage p={p} />
       <div className="split-info">
-        <h1 className={player ? undefined : "sr-only"}>{f.title}</h1>
+        <h1 className={p.player ? undefined : "sr-only"}>{f.title}</h1>
         <ul className="pills">
           {[domain, lengthText(f), DOCUMENTARY[f.kind], f.by, f.year, f.watch && LANGUAGES[f.watch.language]].filter(Boolean).map((p) => (
             <li key={String(p)}>{p}</li>
@@ -110,21 +55,14 @@ function Film({ film: f, checkedOn, state, onStudy }: { film: Documentary; check
             {f.filmaffinity?.votes ? `, con ${formatNumber(f.filmaffinity.votes)} votos` : ""}, el {longDate(checkedOn)}.
           </p>
         )}
-        {error && (
-          <div className="banner banner-error" role="alert">
-            <p>{error}</p>
-            {!player && outside}
+        <FilmNotice p={p} />
+        {f.watch && p.online && !p.playsHere && (
+          <div className="row">
+            <Outside p={p} />
           </div>
         )}
-        {f.watch && !online && <p className="muted">Los vídeos de internet están apagados. Se encienden en Ajustes, Entrenamiento.</p>}
-        {f.watch && online && playsHere(f) && !player && (
-          <p className="muted small">
-            Se ve en YouTube, en el canal de {f.watch.channel}, que recibirá tu dirección IP.{f.watch.until ? ` Disponible hasta el ${longDate(f.watch.until)}.` : ""}
-          </p>
-        )}
-        {f.watch && !playsHere(f) && outside && <div className="row">{outside}</div>}
         {!f.watch && f.filmaffinity && (
-          <button type="button" className="btn" onClick={() => void open("info")}>
+          <button type="button" className="btn" onClick={() => p.open("info")}>
             Ver su página en FilmAffinity
           </button>
         )}
@@ -144,8 +82,16 @@ function Film({ film: f, checkedOn, state, onStudy }: { film: Documentary; check
           <>
             <p role="status">Verlo no cuenta como aprendido. Lo que se queda es lo que recuerdes al estudiar el tema.</p>
             {topic.key && (
-              <button type="button" className="btn-go" onClick={() => onStudy({ kind: "session", domainId: f.domainId, moduleKey: topic.key, minutes: state.session_minutes })}>
-                Estudiar «{topic.title}»
+              <button
+                type="button"
+                className="btn-go"
+                onClick={() =>
+                  onStudy(
+                    isWorkshop(f.domainId) ? { kind: "workshop", domainId: f.domainId, moduleKey: topic.key } : { kind: "session", domainId: f.domainId, moduleKey: topic.key, minutes: state.session_minutes },
+                  )
+                }
+              >
+                {isWorkshop(f.domainId) ? "Practicar" : "Estudiar"} «{topic.title}»
               </button>
             )}
           </>

@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use super::profile::*;
+use super::starter_pack::is_workshop;
 use crate::error::Issue;
 
 pub const DAILY_MINUTES: std::ops::RangeInclusive<u32> = 5..=720;
@@ -157,9 +158,12 @@ pub fn apply(
         data.budget.daily_minutes = s.daily_minutes;
         data.budget.weekly_minutes = weekly;
         data.budget.sessions_per_week = days.len() as u32;
-        let split = shares(weekly, s.domains.len());
+        // A workshop is planned by the hour, apart from these minutes.
+        let short: Vec<_> = s.domains.iter().filter(|d| !is_workshop(d)).collect();
+        let split = shares(weekly, short.len());
         for c in &mut data.domain_configs {
-            c.weekly_minutes = c.priority_rank.map_or(0, |r| split[r as usize - 1]);
+            let at = short.iter().position(|d| **d == c.domain_id);
+            c.weekly_minutes = at.map_or(0, |i| split[i]);
         }
     }
     if before.time_slot != s.time_slot {
@@ -220,6 +224,24 @@ mod tests {
             .availability
             .iter()
             .all(|a| !a.is_study_day || a.available_minutes == 15));
+    }
+
+    #[test]
+    fn a_workshop_domain_has_no_share_of_the_daily_minutes() {
+        let mut data = valid();
+        let mut music = data.domain_configs[0].clone();
+        music.domain_id = "core-music-production".into();
+        data.domain_configs.push(music);
+        let with = StudySettings {
+            domains: ["history", "core-music-production", "english"]
+                .map(String::from)
+                .to_vec(),
+            ..answers()
+        };
+        let d = apply(data, &with, true).unwrap();
+        assert_eq!((weekly(&d, "history"), weekly(&d, "english")), (40, 35));
+        assert_eq!(weekly(&d, "core-music-production"), 0);
+        assert_eq!(settings_of(&d, 45), with);
     }
 
     #[test]

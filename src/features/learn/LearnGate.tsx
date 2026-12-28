@@ -57,6 +57,7 @@ function FirstSession(props: { onStudy: (t: StudyTarget) => void; onLater: () =>
   const plan = today.data?.plan;
   const d = plan?.domains.find((x) => x.domainId === plan.suggestedDomainId) ?? plan?.domains[0];
   if (!plan && !today.error) return <p className="loading">Cargando…</p>;
+  const workshop = d?.workshop;
   const size = minutes ?? plan?.defaultMinutes ?? 5;
   return (
     <main className="page">
@@ -65,12 +66,12 @@ function FirstSession(props: { onStudy: (t: StudyTarget) => void; onLater: () =>
           <p>Ya está todo listo</p>
           <div>
             <h1>{d ? `Empieza con ${d.name}` : "Aprender está listo"}</h1>
-            <p className="lead">{today.error ?? sizeText(d?.sizes.find((x) => x.minutes === size))}</p>
+            <p className="lead">{today.error ?? (workshop ? `${workshop.title}, 1 hora de vídeo y práctica` : sizeText(d?.sizes.find((x) => x.minutes === size)))}</p>
           </div>
-          {d && <Sizes value={size} onChange={setMinutes} />}
+          {d && !workshop && <Sizes value={size} onChange={setMinutes} />}
           <div className="row">
             {d && (
-              <button type="button" className="btn btn-on btn-xl" onClick={() => props.onStudy({ kind: "session", domainId: d.domainId, minutes: size })}>
+              <button type="button" className="btn btn-on btn-xl" onClick={() => props.onStudy(workshop ? { kind: "workshop", domainId: d.domainId, moduleKey: workshop.moduleKey } : { kind: "session", domainId: d.domainId, minutes: size })}>
                 Empezar sesión
               </button>
             )}
@@ -79,7 +80,7 @@ function FirstSession(props: { onStudy: (t: StudyTarget) => void; onLater: () =>
             </button>
           </div>
         </div>
-        <div className="hero-art hero-word">{d?.moduleTitle && <p className="big">{topicWord(d.moduleTitle)}</p>}</div>
+        <div className="hero-art hero-word">{(workshop?.title ?? d?.moduleTitle) && <p className="big">{topicWord(workshop?.title ?? d!.moduleTitle!)}</p>}</div>
       </section>
     </main>
   );

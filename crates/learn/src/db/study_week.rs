@@ -4,9 +4,11 @@ use rusqlite::{params, Connection, OptionalExtension};
 
 use super::calendar::{self as cal, availability, today_string};
 use super::planning::spent_by_day;
+use super::workshop::module_of;
 use crate::domain::calendar::EntryInput;
 use crate::domain::historical_date::iso_day_number;
 use crate::domain::review::local_date_string;
+use crate::domain::starter_pack::is_workshop;
 use crate::domain::study_week::{DomainShare, StudyDay};
 use crate::error::{AppError, AppResult, Issue};
 
@@ -185,11 +187,15 @@ pub fn close_block(
     session_id: i64,
     offset: Option<i32>,
 ) -> AppResult<Option<i64>> {
-    let domain: String = conn.query_row(
-        "SELECT domain_id FROM focus_session WHERE id = ?1",
+    let (domain, objective): (String, String) = conn.query_row(
+        "SELECT domain_id, objective FROM focus_session WHERE id = ?1",
         [session_id],
-        |r| r.get(0),
+        |r| Ok((r.get(0)?, r.get(1)?)),
     )?;
+    // Going over its cards is not the hour of practice that was planned.
+    if is_workshop(&domain) && module_of(&domain, &objective).is_none() {
+        return Ok(None);
+    }
     let (today, ..) = today_string(conn, offset)?;
     let pending: Vec<Block> = match started_from {
         Some(id) => vec![block(conn, id)?],
@@ -222,10 +228,12 @@ pub fn week_needs(conn: &Connection, monday: &str, offset: Option<i32>) -> AppRe
     let first = iso_day_number(monday).ok_or_else(|| invalid("date", "Fecha no válida."))?;
     let (_, today, off) = today_string(conn, offset)?;
     let sunday = local_date_string(first + 6);
-    let planned = blocks(conn, monday, &sunday)?;
+    // Workshops are planned one by one, apart from the short study shared out here.
+    let mut planned = blocks(conn, monday, &sunday)?;
+    planned.retain(|b| !b.domain_id.as_deref().is_some_and(is_workshop));
     let studied: Vec<_> = spent_by_day(conn, off, first)?
         .into_iter()
-        .filter(|(d, ..)| d.as_str() >= monday && *d <= sunday)
+        .filter(|(d, domain, _)| d.as_str() >= monday && *d <= sunday && !is_workshop(domain))
         .collect();
     // A session done here leaves both its entry and its real time: the longest of them counts.
     let minutes = |day: Option<&str>, domain: Option<&str>| -> u32 {
@@ -293,7 +301,10 @@ pub fn week_needs(conn: &Connection, monday: &str, offset: Option<i32>) -> AppRe
                 weekly_minutes,
             })
         })
-        .collect::<Result<_, _>>()?;
+        .collect::<Result<Vec<_>, _>>()?
+        .into_iter()
+        .filter(|d| !is_workshop(&d.domain_id))
+        .collect();
     let slots: Option<String> = conn
         .query_row(
             "SELECT json_extract(value_json, '$[0]') FROM learning_preference WHERE key = 'preferred_time_slots'",

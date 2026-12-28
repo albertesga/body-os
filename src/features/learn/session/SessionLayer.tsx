@@ -8,17 +8,20 @@ import { LONGEST } from "../Sizes";
 import { SessionPlayer, type Run } from "./SessionPlayer";
 import { useCanSpeak } from "./speech";
 import { reviewStep } from "./steps";
+import type { WorkshopTarget } from "../workshop/WorkshopLayer";
 
-export type StudyTarget =
+/** What Aprender composes: questions and cards, one after another. */
+export type Composed =
   | { kind: "session"; domainId: string; minutes: number; moduleKey?: string | null; blockId?: number | null }
   | { kind: "round"; domainId: string; format: string }
   | { kind: "review" };
+export type StudyTarget = Composed | ({ kind: "workshop" } & WorkshopTarget);
 
 const SHORTEST = 5;
 const NOTHING_DUE = "No quedan repasos para hoy.";
 const newSeed = () => Math.floor(Math.random() * 2 ** 31);
 
-async function compose(t: StudyTarget, audio: boolean): Promise<Run> {
+async function compose(t: Composed, audio: boolean): Promise<Run> {
   if (t.kind === "session") {
     const r = await api.startStudy({ domainId: t.domainId, moduleKey: t.moduleKey ?? null, minutes: Math.min(LONGEST, t.minutes), seed: newSeed(), audio });
     return { kind: "session", title: r.title, domainId: r.domainId, steps: r.steps, sessionId: r.sessionId, blockId: t.blockId, note: r.note };
@@ -33,7 +36,7 @@ async function compose(t: StudyTarget, audio: boolean): Promise<Run> {
   return { kind: "review", title: "Repasos de hoy", domainId: queue.items[0]?.domainId ?? "", steps, domains };
 }
 
-export function SessionLayer(props: { target: StudyTarget; onExit: () => void }) {
+export function SessionLayer(props: { target: Composed; onExit: () => void }) {
   const audio = useCanSpeak();
   const [run, setRun] = useState<{ key: number; run: Run }>();
   const [error, setError] = useState<string>();
@@ -41,7 +44,7 @@ export function SessionLayer(props: { target: StudyTarget; onExit: () => void })
   const started = useRef(false);
   const left = useRef(false);
 
-  const begin = async (target: StudyTarget) => {
+  const begin = async (target: Composed) => {
     setBusy(true);
     setError(undefined);
     try {

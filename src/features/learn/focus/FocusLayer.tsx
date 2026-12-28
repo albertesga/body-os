@@ -10,6 +10,7 @@ import { Problem } from "../../../shared/bits";
 import { FocusRun } from "./FocusRun";
 import { FocusSetupForm, type FocusStart } from "./FocusSetupForm";
 import { FocusSummary } from "./FocusSummary";
+import { WorkshopLayer } from "../workshop/WorkshopLayer";
 
 const open = () => tools.getOpenFocus();
 
@@ -17,6 +18,7 @@ export function FocusLayer(props: { state: LearnState; start?: FocusStart; endin
   const load = useLoad(open);
   const [session, setSession] = useState<FocusSessionDetail>();
   const s = session ?? load.data;
+  if (s?.workshop && s.status !== "completed") return <WorkshopLayer target={{ domainId: s.domainId, moduleKey: s.workshop }} ending={props.ending} onExit={props.onClose} />;
   if (s && s.status !== "completed") return <FocusRun key={s.id} session={s} ending={props.ending} state={props.state} onFinished={setSession} onOpenCard={props.onOpenCard} onClose={props.onClose} />;
   return (
     <Layer label="Sesión a medida" onClose={props.onClose}>

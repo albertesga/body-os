@@ -64,6 +64,24 @@ const ADDED: &[Domain] = &[
             ("mind", "Mente y lenguaje"),
         ],
     },
+    Domain {
+        id: "core-music-production",
+        name: "Producción musical",
+        sort_order: 8,
+        group: "music_topic",
+        options: &[
+            ("start", "Primeros pasos en Live"),
+            ("house", "House"),
+            ("techno", "Techno"),
+            ("melodic", "Melodic techno y progressive"),
+            ("breaks", "Breakbeat y UK garage"),
+            ("ambient", "Ambient"),
+            ("acid", "Acid y electro"),
+            ("vocals", "Voz y samples"),
+            ("mixing", "Mezcla"),
+            ("album", "Álbum y máster"),
+        ],
+    },
 ];
 
 /// Adds the domains that are missing. Those already there stay as they are.
@@ -147,7 +165,8 @@ mod tests {
             .map(|(_, n, on)| (n, on))
             .skip(4)
             .collect();
-        let expected = ["Economía", "Ciencia", "Filosofía"].map(|n| (n.to_string(), false));
+        let expected = ["Economía", "Ciencia", "Filosofía", "Producción musical"]
+            .map(|n| (n.to_string(), false));
         assert_eq!(names, expected);
     }
 
@@ -167,7 +186,7 @@ mod tests {
         for _ in 0..2 {
             let conn = open(&path).unwrap();
             let now = rows(&conn);
-            assert_eq!(now.len(), 7);
+            assert_eq!(now.len(), 8);
             assert_eq!(now[..4], was[..]);
         }
     }

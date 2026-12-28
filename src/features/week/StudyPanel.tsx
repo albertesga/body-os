@@ -6,6 +6,7 @@ import type { StudyBlock } from "../../ipc/bindings/StudyBlock";
 import type { StudyStatus } from "../../ipc/bindings/StudyStatus";
 import { durationText, hourText, parseHour } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
+import { isWorkshop, WORKSHOP_MINUTES } from "../learn/labels";
 import { useLearnState } from "../learn/useLearnState";
 import { Field, invalidProps } from "./Field";
 import type { Slot } from "./IslandPanel";
@@ -156,7 +157,10 @@ export function StudyChoice(props: { value: string | null; onChange: (domain: { 
     <div className="wk-field">
       <label>
         Qué vas a estudiar
-        <select value={props.value ?? ""} onChange={(e) => props.onChange(mine.find((d) => d.id === e.target.value) ?? null, data.session_minutes)}>
+        <select value={props.value ?? ""} onChange={(e) => {
+            const id = e.target.value;
+            props.onChange(mine.find((d) => d.id === id) ?? null, isWorkshop(id) ? WORKSHOP_MINUTES : data.session_minutes);
+          }}>
           <option value="">Lo decido luego</option>
           {mine.map((d) => (
             <option key={d.id} value={d.id}>

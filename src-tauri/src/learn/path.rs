@@ -158,13 +158,14 @@ mod tests {
             "core-economics",
             "core-science",
             "core-philosophy",
+            "core-music-production",
         ];
         let settings = StudySettings {
             domains: all.map(String::from).to_vec(),
             ..answers()
         };
         s.learn_save_settings(&settings, false).unwrap();
-        assert_eq!(s.learn(add_all_modules).unwrap().created, 1861);
+        assert_eq!(s.learn(add_all_modules).unwrap().created, 2041);
         let p = s.learn(|c| sp::get_path(c)).unwrap();
         assert!(p
             .domains

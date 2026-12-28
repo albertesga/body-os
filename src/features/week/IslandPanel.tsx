@@ -8,6 +8,7 @@ import type { PlanTheme } from "../../ipc/bindings/PlanTheme";
 import { hourText, parseHour } from "../../shared/dates";
 import { isFirstClick } from "../../shared/firstClick";
 import { useFirstError } from "../../shared/useFirstError";
+import { isWorkshop, longestFor } from "../learn/labels";
 import { Field, FieldError, invalidProps } from "./Field";
 import { MAX_DURATION, MIN_DURATION, MIN_STUDY } from "./layout";
 import { colorVars } from "./palette";
@@ -75,7 +76,7 @@ export function IslandPanel(props: {
   const fixed = session ? !session.movable : false;
   const canStudy = isNew && !linked && props.study !== undefined && props.themes.find((t) => t.id === form.theme_id)?.key === "learn";
   const studying = canStudy ? subject : null;
-  const [shortest, longest] = studying && props.study ? [MIN_STUDY, props.study.max] : [MIN_DURATION, MAX_DURATION];
+  const [shortest, longest] = studying && props.study ? [MIN_STUDY, longestFor(studying.id, props.study.max)] : [MIN_DURATION, MAX_DURATION];
   const options = props.themes.filter((t) => !t.archived || t.id === island.theme_id);
 
   return (
@@ -140,9 +141,9 @@ export function IslandPanel(props: {
         <StudyChoice
           value={subject?.id ?? null}
           onChange={(domain, sessionMinutes) => {
-            const length = domain ? Math.min(sessionMinutes, props.study?.max ?? sessionMinutes) : island.duration_min;
-            // Lengths differ a lot between an island and a session: the usual one of each.
-            if (!domain !== !subject) {
+            const length = domain ? Math.min(sessionMinutes, longestFor(domain.id, props.study?.max ?? sessionMinutes)) : island.duration_min;
+            // Lengths differ a lot between an island, a session and a workshop: the usual one of each.
+            if (!domain !== !subject || isWorkshop(domain?.id) !== isWorkshop(subject?.id)) {
               setMinutes(String(length));
               patch({ duration_min: length });
             }
