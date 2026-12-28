@@ -3,7 +3,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { ExternalEvent } from "../../../ipc/bindings/ExternalEvent";
 import type { PlanIsland } from "../../../ipc/bindings/PlanIsland";
-import type { ThemeColor } from "../../../ipc/bindings/ThemeColor";
 import type { WeekPlan } from "../../../ipc/bindings/WeekPlan";
 import { dayLabel, hourText } from "../../../shared/dates";
 import { isFirstClick } from "../../../shared/firstClick";
@@ -36,7 +35,6 @@ export function PrepSteps(props: {
   blocks: GridBlock[];
   allDay: ExternalEvent[];
   defaultTheme: number | undefined;
-  freeColor: ThemeColor;
   change: <T>(job: () => Promise<T>) => Promise<T>;
   /** `at`: the first thing added, if it has an hour. */
   onAdded: (text: string, at?: Added) => void;
@@ -117,7 +115,6 @@ export function PrepSteps(props: {
             suggestions={suggestionsFor(workshops.length > 0)}
             themes={plan.themes}
             defaultTheme={props.defaultTheme}
-            freeColor={props.freeColor}
             onAdded={added("1 isla añadida", "islas añadidas")}
           />
           {own.length > 0 && (

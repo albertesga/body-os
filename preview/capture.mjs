@@ -16,6 +16,13 @@ const nav = (name) => async (page) => page.locator(".sidebar").getByRole("button
 const click = (name, o = {}) => async (page) => page.getByRole("button", { name, exact: true, ...o }).first().click();
 const step = (name) => async (page) => page.getByRole("navigation", { name: "Pasos" }).getByRole("button", { name }).click();
 const MUSIC = [click("Música"), ...["lunes 14", "miércoles 16", "viernes 18"].map((d) => async (page) => page.getByRole("checkbox", { name: d }).check())];
+const WORK = ["Trabajo", "Personal"].flatMap((name, i) => [
+  click(name),
+  ...["lunes 14", "miércoles 16", "jueves 17"].map((d) => async (page) => page.getByRole("checkbox", { name: d }).check()),
+  async (page) => page.getByRole("form", { name: "Añadir lo tuyo" }).getByLabel("Empieza").fill(i ? "13:00" : "09:00"),
+  click("Añadir a la semana"),
+  async (page) => page.waitForTimeout(400),
+]);
 const WORKSHOP = [nav("Camino"), async (page) => page.getByRole("button", { name: /^Producción musical/ }).click(), click("Ir a la sesión")];
 const SHOTS = [
   ["onboarding", "?onboarding", []],
@@ -30,6 +37,7 @@ const SHOTS = [
   ["prep-repeat", "?sunday", [click("Preparar la semana")]],
   ["prep-padel", "?sunday", [click("Preparar la semana"), step("Pádel")]],
   ["prep-own", "?sunday", [click("Preparar la semana"), step("Lo tuyo"), ...MUSIC]],
+  ["prep-own-work", "?sunday", [click("Preparar la semana"), step("Lo tuyo"), ...WORK]],
   ["prep-own-added", "?sunday", [click("Preparar la semana"), step("Lo tuyo"), ...MUSIC, click("Añadir a la semana")]],
   ["prep-train", "?sunday", [click("Preparar la semana"), step("Entrenos")]],
   ["prep-study", "?sunday", [click("Preparar la semana"), step("Estudio")]],
@@ -38,6 +46,7 @@ const SHOTS = [
   ["prep-review", "?sunday", [click("Preparar la semana"), click(/^Repetir \d/), step("Lo tuyo"), ...MUSIC, click("Añadir a la semana"), step("Entrenos"), click("Proponer horas"), click("Aceptar"), step("Repaso")]],
   ["week-island", "", [nav("Semana"), click("Nueva isla")]],
   ["week-edit", "", [nav("Semana"), async (page) => page.getByRole("button", { name: /^Sesión A/ }).first().click()]],
+  ["week-work", "", [nav("Semana"), click("Nueva isla"), async (page) => page.getByRole("radio", { name: "Trabajo" }).check()]],
   ["week-proposal", "", [nav("Semana"), click("Proponer horas")]],
   ["week-theme", "", [nav("Semana"), click("Añadir tema")]],
   ["week-meal", "", [nav("Semana"), async (page) => page.locator('[data-block^="meal-"]').nth(10).click()]],

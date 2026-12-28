@@ -1,0 +1,4 @@
+- [x] 1.1 Temas ofrecidos y su color, con tests
+- [x] 1.2 Elegirlos en la isla de la Semana, con tests
+- [x] 1.3 Elegirlos en «Lo tuyo», con tests
+- [x] 1.4 Capturas, checks del proyecto, `validate --strict` y `spec-verifier`

@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { ThemeKey } from "../../../ipc/bindings/ThemeKey";
@@ -93,6 +93,40 @@ describe("Preparing the week", () => {
     expect(week.state.islands).toHaveLength(3);
     expect(week.state.islands.every((i) => i.theme_id === theme.id && i.duration_min === 45)).toBe(true);
     expect(screen.getByRole("radio", { name: "Música" })).toBeChecked();
+  });
+
+  it("adds work to three days in its own theme, with its colour", async () => {
+    const { user, week, go } = await setup();
+    await go(/Lo tuyo/);
+    await user.click(button("Trabajo"));
+    expect(screen.getAllByRole("radio", { name: /Trabajo/ })).toHaveLength(1);
+    expect(screen.getByRole("radio", { name: "Trabajo" })).toBeChecked();
+    expect(screen.getByRole("radio", { name: "Personal" })).toBeInTheDocument();
+    const form = within(screen.getByRole("form", { name: "Añadir lo tuyo" }));
+    for (const d of ["lunes 14", "martes 15", "miércoles 16"]) await user.click(form.getByRole("checkbox", { name: d }));
+    fireEvent.change(form.getByLabelText(/Hora|Empieza/), { target: { value: "09:00" } });
+    await user.click(form.getByRole("button", { name: "Añadir a la semana" }));
+    expect(await screen.findByRole("button", { name: /^Trabajo, miércoles 16, de 09:00/ })).toBeInTheDocument();
+    const work = week.state.themes.filter((t) => t.name === "Trabajo");
+    expect(work).toEqual([expect.objectContaining({ color: "violet" })]);
+    expect(week.state.islands.map((i) => i.theme_id)).toEqual(Array(3).fill(work[0]!.id));
+  });
+
+  it("uses Trabajo if it was created in an island after picking it", async () => {
+    const { user, week, go } = await setup({ islands: [{ ...piano, date: "2026-12-15" }] });
+    await go(/Lo tuyo/);
+    await user.click(button("Trabajo"));
+    await user.click(button("Piano, martes 15, de 20:00 a 21:00"));
+    const panel = within(screen.getByRole("form", { name: "Isla" }));
+    await user.click(panel.getByRole("radio", { name: "Trabajo" }));
+    await user.click(panel.getByRole("button", { name: "Guardar" }));
+    const form = within(await screen.findByRole("form", { name: "Añadir lo tuyo" }));
+    await waitFor(() => expect(form.getAllByRole("radio", { name: /Trabajo/ })).toHaveLength(1));
+    expect(form.getByRole("radio", { name: "Trabajo" })).toBeChecked();
+    await user.click(form.getByRole("checkbox", { name: "jueves 17" }));
+    await user.click(form.getByRole("button", { name: "Añadir a la semana" }));
+    await waitFor(() => expect(week.state.islands).toHaveLength(2));
+    expect(new Set(week.state.islands.map((i) => i.theme_id)).size).toBe(1);
   });
 
   it("adds workshops of an hour to several days, and then does not suggest music", async () => {

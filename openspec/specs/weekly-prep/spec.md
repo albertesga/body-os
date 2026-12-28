@@ -47,7 +47,7 @@ ofrecer las enlazadas a una sesión, las de un tema archivado, las que ya están
 ### Requirement: Añadir pádel e islas a varios días
 Los pasos Pádel y Lo tuyo SHALL añadir lo mismo a uno o varios días de la semana de una vez. Los días pasados MUST NOT poder elegirse. Un
 partido SHALL poder añadirse sin hora y con rivales. En Lo tuyo SHALL haber sugerencias que rellenan el nombre y el tema; si el tema no existe, MUST
-decirse antes de guardar y crearse al guardar. Si un día falla, los guardados MUST quedarse y no repetirse al reintentar.
+crearse al guardar y decirse antes; Trabajo y Personal salen ya entre los temas, sin ese aviso. Si un día falla, los guardados MUST quedarse y no repetirse al reintentar.
 
 #### Scenario: Música tres días
 - **WHEN** elige «Música», lunes, miércoles y viernes a las 20:00 y 45 minutos, y añade
@@ -64,6 +64,10 @@ decirse antes de guardar y crearse al guardar. Si un día falla, los guardados M
 #### Scenario: Sin días
 - **WHEN** pulsa añadir sin elegir ningún día
 - **THEN** se dice en el campo de los días y no se guarda nada
+
+#### Scenario: Trabajo de lunes a miércoles
+- **WHEN** elige «Trabajo» para lunes, martes y miércoles a las 9:00 y añade
+- **THEN** la semana tiene tres islas en un tema Trabajo con su color
 
 ### Requirement: Colocar entrenos, estudio y comidas
 Los pasos Entrenos, Estudio y Comidas SHALL mostrar lo que falta por colocar y proponer horas en los huecos que deja lo ya puesto. Nada MUST

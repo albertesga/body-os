@@ -87,6 +87,78 @@ describe("WeekScreen", () => {
     expect(week.state.islands[0]).toMatchObject({ title: "Leer", theme_id: 4 });
   });
 
+  it("creates Trabajo with its colour in the first island that uses it, and only once", async () => {
+    let broken = true;
+    const { user, week } = await setup([], {
+      overrides: {
+        save_island: (a) => {
+          if (broken) throw { kind: "internal", field: null, message: "Error interno al acceder a los datos locales." };
+          return week.handlers.save_island!(a);
+        },
+      },
+    });
+    const fill = async (title: string, start: string) => {
+      await user.click(screen.getByRole("button", { name: "Nueva isla" }));
+      const form = within(screen.getByRole("form", { name: "Nueva isla" }));
+      await user.type(form.getByLabelText("Nombre"), title);
+      await user.click(form.getByRole("radio", { name: "Trabajo" }));
+      fireEvent.change(form.getByLabelText("Empieza"), { target: { value: start } });
+      await user.click(form.getByRole("button", { name: "Guardar" }));
+    };
+    // The theme is there, the island is not.
+    await fill("Informe", "08:00");
+    expect(await screen.findByText(/Error interno/)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("radio", { name: "Trabajo" })).toBeChecked());
+    broken = false;
+    fireEvent.change(screen.getByLabelText("Empieza"), { target: { value: "09:00" } });
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    const first = await screen.findByRole("button", { name: "Informe, martes 8, de 09:00 a 10:00" });
+    expect(first.closest("[style*='--z']")).toHaveStyle({ "--z": "#5a49e0" });
+    expect(screen.getByRole("button", { name: "Editar el tema Trabajo" })).toBeInTheDocument();
+    await fill("Llamadas", "16:00");
+    expect(await screen.findByRole("button", { name: /^Llamadas, martes 8/ })).toBeInTheDocument();
+    const work = week.state.themes.filter((t) => t.name === "Trabajo");
+    expect(work).toEqual([expect.objectContaining({ color: "violet" })]);
+    expect(week.state.islands.map((i) => i.theme_id)).toEqual([work[0]!.id, work[0]!.id]);
+  });
+
+  it("moves an island to Personal, and creates nothing if it is closed without saving", async () => {
+    const { user, week } = await setup([english]);
+    await user.click(island(/Inglés/));
+    await user.click(screen.getByRole("radio", { name: "Personal" }));
+    expect(screen.getByRole("radio", { name: "Aprender" })).not.toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(week.state.themes).toHaveLength(4);
+    await user.click(island(/Inglés/));
+    await user.click(screen.getByRole("radio", { name: "Personal" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    await waitFor(() => expect(week.state.themes.at(-1)).toMatchObject({ name: "Personal", color: "brown" }));
+    await waitFor(() => expect(week.state.islands[0]!.theme_id).toBe(week.state.themes.at(-1)!.id));
+  });
+
+  it("creates no theme for an island without a name or past midnight", async () => {
+    const { user, week } = await setup();
+    await user.click(screen.getByRole("button", { name: "Nueva isla" }));
+    await user.click(screen.getByRole("radio", { name: "Trabajo" }));
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText("Escribe un nombre.")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Nombre"), "Informe");
+    fireEvent.change(screen.getByLabelText("Empieza"), { target: { value: "23:30" } });
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(screen.getByText(/medianoche/)).toBeInTheDocument();
+    expect(week.state.themes).toHaveLength(4);
+  });
+
+  it("does not offer Trabajo again once it is archived", async () => {
+    const { user, week } = await setup();
+    week.state.themes.push({ id: 5, key: null, name: "Trabajo", color: "violet", weekly_goal_min: null, archived: true });
+    await user.click(screen.getByRole("button", { name: "Semana siguiente" }));
+    await user.click(await screen.findByText("Temas archivados"));
+    await user.click(screen.getByRole("button", { name: "Nueva isla" }));
+    expect(screen.getByRole("radio", { name: "Personal" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: "Trabajo" })).not.toBeInTheDocument();
+  });
+
   it("rejects an island past midnight next to its field and changes nothing", async () => {
     const { user, week } = await setup([english]);
     await user.click(island(/Inglés/));
