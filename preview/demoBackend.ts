@@ -68,7 +68,7 @@ const DEMO_MARKS = [
   byHand(3, "front-plank", "2026-12-02", null, null, 90),
 ];
 
-export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; broken?: boolean; padel?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt" };
+export type DemoOptions = { onboarding?: boolean; empty?: boolean; activeWorkout?: boolean; broken?: boolean; noAccess?: boolean; padel?: boolean; food?: "off" | "adopt"; learn?: "off" | "adopt" };
 
 export function installDemoBackend(opts: DemoOptions = {}) {
   const plan = mockPlanState({ withPlan: !opts.empty, today: "2026-12-10" });
@@ -125,8 +125,9 @@ export function installDemoBackend(opts: DemoOptions = {}) {
     ...(opts.padel ? [{ date: day(3), start_min: 1140, opponents: "Ana y Luis" }] : []),
   ]);
   week.state.themes[2]!.weekly_goal_min = 180;
-  const calendar = mockCalendarState(opts.empty ? {} : { ...CONNECTED, target_id: "own", read_ids: ["work", "days"], last_sync_at: "2026-12-10T12:19:00Z" });
-  if (!opts.empty) {
+  const calendar = mockCalendarState(opts.empty ? {} : { ...CONNECTED, target_id: "own", read_ids: ["work", "days"], last_sync_at: "2026-12-10T12:19:00Z", ...(opts.noAccess ? { access: "not_asked" } : {}) });
+  if (opts.noAccess) week.state.externalStatus = "failed";
+  else if (!opts.empty) {
     week.state.externalStatus = "ready";
     week.state.external = [
       externalEvent({ date: day(1), start_min: 600 }),

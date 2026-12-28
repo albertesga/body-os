@@ -593,9 +593,25 @@ fn what_cannot_be_read_is_said_and_its_events_stay() {
 fn losing_the_permission_is_said() {
     let (s, fake) = setup();
     fake.lock().unwrap().access = Some(Access::NotAsked);
-    assert!(sync(&s).error.is_some());
+    let r = sync(&s);
+    assert!(r.access_lost && r.error.is_some());
     let w = s.get_week(MONDAY, MONDAY, "t").unwrap();
     assert_eq!(w.external_status, MealsStatus::Failed);
+    // Given again, everything goes on with what was chosen.
+    fake.lock().unwrap().access = Some(Access::Granted);
+    let st = s.connect_calendar("t").unwrap();
+    assert_eq!(st.target_id.as_deref(), Some(OWN));
+    let r = sync(&s);
+    assert!(!r.access_lost && r.error.is_none());
+    let w = s.get_week(MONDAY, MONDAY, "t").unwrap();
+    assert_eq!(w.external_status, MealsStatus::Ready);
+}
+
+#[test]
+fn never_connected_is_not_a_lost_permission() {
+    let (s, _) = setup();
+    s.disconnect_calendar(false, "t").unwrap();
+    assert!(!sync(&s).access_lost);
 }
 
 #[test]

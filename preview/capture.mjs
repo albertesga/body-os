@@ -130,6 +130,8 @@ const SHOTS = [
   ["settings-training", "", [nav("Ajustes"), click("Entrenamiento")]],
   ["week-external", "", [nav("Semana"), async (page) => page.locator('[data-kind="external"]').first().click()]],
   ["calendar", "", [nav("Ajustes"), click("Calendario")]],
+  ["calendar-lost", "?noaccess", [nav("Ajustes"), click("Calendario")]],
+  ["week-lost", "?noaccess", [nav("Semana")]],
   ["calendar-off", "?empty", [nav("Ajustes"), click("Calendario")]],
   ["settings-copies", "", [nav("Ajustes"), click("Copias")]],
   ["settings-restore", "", [nav("Ajustes"), click("Copias"), click("Elegir una copia")]],

@@ -159,6 +159,8 @@ pub struct SyncReport {
     pub changed: bool,
     pub notices: Vec<SyncNotice>,
     pub paused: Option<CalendarPause>,
+    /// It was connected and macOS no longer gives access, as after installing another build.
+    pub access_lost: bool,
     pub error: Option<String>,
 }
 
@@ -570,6 +572,7 @@ impl AppState {
             return Ok(report);
         }
         if self.store().access() != Access::Granted {
+            report.access_lost = true;
             report.error = Some(NO_ACCESS.into());
             *self.calendar.error() = report.error.clone();
             return Ok(report);
