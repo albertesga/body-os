@@ -6679,20 +6679,20 @@
       ]
     },
     {
-      "key": "mp-ritmo-de-house",
+      "key": "mp-ritmo-de-techno",
       "domainId": "core-music-production",
       "kind": "lesson",
-      "title": "Ritmo de House en Ableton",
-      "by": "Ableton en Español",
-      "minutes": 13,
+      "title": "Ableton Live: Ritmos Techno desde cero",
+      "by": "Ruido Limón",
+      "minutes": 8,
       "watch": {
-        "channel": "Ableton en Español",
-        "url": "https://www.youtube.com/watch?v=inNbYOkHmVc",
+        "channel": "Ruido Limón",
+        "url": "https://www.youtube.com/watch?v=FpssooA_GDE",
         "language": "es"
       },
-      "about": "Tutorial en español para la sesión «Ritmo de house» del taller de producción musical.",
+      "about": "Tutorial en español para la sesión «Ritmo de techno» del taller de producción musical.",
       "questions": [
-        "¿Dónde caen los hats?",
+        "¿Con qué sonidos monta el ritmo?",
         "¿Qué cambia para que no suene plano?"
       ],
       "modules": [
@@ -6724,39 +6724,39 @@
       "key": "mp-linea-de-bajo",
       "domainId": "core-music-production",
       "kind": "lesson",
-      "title": "Cómo crear LINEAS DE BAJO de manera FÁCIL y con MUCHO GROOVE | Minimal / Deep Tech / Tech House",
-      "by": "David Cañada - IRRUMPE",
-      "minutes": 17,
+      "title": "3 TECNICAS para crear lineas de bajo [TECHNO-HOUSE-PSY-INDIE DANCE]",
+      "by": "Geek Musical",
+      "minutes": 11,
       "watch": {
-        "channel": "David Cañada - IRRUMPE",
-        "url": "https://www.youtube.com/watch?v=oiRz88du5jI",
+        "channel": "Geek Musical",
+        "url": "https://www.youtube.com/watch?v=NQuEHij5F1Q",
         "language": "es"
       },
       "about": "Tutorial en español para la sesión «Línea de bajo» del taller de producción musical.",
       "questions": [
-        "¿Cómo evita chocar con el bombo?",
-        "¿Cuántas notas usa?"
+        "¿En qué se diferencian las tres técnicas?",
+        "¿Cuál deja más sitio al bombo?"
       ],
       "modules": [
         "mp-08"
       ]
     },
     {
-      "key": "mp-acordes-de-house",
+      "key": "mp-acordes-dub",
       "domainId": "core-music-production",
       "kind": "lesson",
-      "title": "Chords Nivel pro para DEEP HOUSE y MINIMAL HOUSE @Ableton",
-      "by": "Geek Musical",
-      "minutes": 14,
+      "title": "De un acorde simple a puro dub techno en Ableton",
+      "by": "Hd Substance Lab",
+      "minutes": 20,
       "watch": {
-        "channel": "Geek Musical",
-        "url": "https://www.youtube.com/watch?v=IN1fDCuDnq8",
+        "channel": "Hd Substance Lab",
+        "url": "https://www.youtube.com/watch?v=oPDZvmVgxxk",
         "language": "es"
       },
-      "about": "Tutorial en español para la sesión «Acordes de house» del taller de producción musical.",
+      "about": "Tutorial en español para la sesión «Acordes dub» del taller de producción musical.",
       "questions": [
-        "¿Qué nota añade al acorde?",
-        "¿Dónde coloca los golpes?"
+        "¿Qué efectos convierten el acorde en dub?",
+        "¿Qué parámetros mueve mientras suena?"
       ],
       "modules": [
         "mp-09"
@@ -6976,18 +6976,18 @@
       "key": "mp-melodia",
       "domainId": "core-music-production",
       "kind": "lesson",
-      "title": "Como componer Melodic Techno (Análisis y Teoría Musical)",
-      "by": "Condart Academia",
-      "minutes": 14,
+      "title": "Moderat | A New Error | Breakdown",
+      "by": "Alex Wilcox",
+      "minutes": 16,
       "watch": {
-        "channel": "Condart Academia",
-        "url": "https://www.youtube.com/watch?v=jw6S-X8pEtk",
-        "language": "es"
+        "channel": "Alex Wilcox",
+        "url": "https://www.youtube.com/watch?v=gbM13fYI4Uc",
+        "language": "en"
       },
-      "about": "Tutorial en español para la sesión «Melodía» del taller de producción musical.",
+      "about": "Tutorial en inglés para la sesión «Melodía» del taller de producción musical.",
       "questions": [
-        "¿Cuántas notas tiene el motivo?",
-        "¿Qué repite y qué cambia?"
+        "¿Qué capas forman el motivo de «A New Error»?",
+        "¿Qué cambia cada vez que vuelve?"
       ],
       "modules": [
         "mp-20"
@@ -7183,21 +7183,21 @@
       ]
     },
     {
-      "key": "mp-atmosferas-y-drones",
+      "key": "mp-piano-intimo",
       "domainId": "core-music-production",
       "kind": "lesson",
-      "title": "Crea ATMÓSFERAS DRONES y DARK AMBIENT en Ableton Live",
-      "by": "Óscar Calmaestra",
-      "minutes": 18,
+      "title": "HOW TO MAKE PIANO MUSIC LIKE NILS FRAHM AND ÓLAFUR ARNALDS [+SAMPLES]",
+      "by": "Julien Earle",
+      "minutes": 15,
       "watch": {
-        "channel": "Óscar Calmaestra",
-        "url": "https://www.youtube.com/watch?v=BN1QBuL7v5o",
-        "language": "es"
+        "channel": "Julien Earle",
+        "url": "https://www.youtube.com/watch?v=xxo804v670M",
+        "language": "en"
       },
-      "about": "Tutorial en español para la sesión «Atmósferas y drones» del taller de producción musical.",
+      "about": "Tutorial en inglés para la sesión «Piano íntimo» del taller de producción musical.",
       "questions": [
-        "¿Cuántas capas usa?",
-        "¿Qué cambia con el tiempo?"
+        "¿Cómo consigue que el piano suene cercano?",
+        "¿Qué añade alrededor de las notas?"
       ],
       "modules": [
         "mp-30"
@@ -7267,42 +7267,42 @@
       ]
     },
     {
-      "key": "mp-linea-acida",
+      "key": "mp-secuencia-que-evoluciona",
       "domainId": "core-music-production",
       "kind": "lesson",
-      "title": "Cómo hacer un BASS de ACID TECHNO | Ableton Live Tutorial [DISEÑO DE SONIDO]",
-      "by": "Veko Swan",
-      "minutes": 18,
+      "title": "How To Make Music Like Max Cooper",
+      "by": "Hollow Ground Productions",
+      "minutes": 16,
       "watch": {
-        "channel": "Veko Swan",
-        "url": "https://www.youtube.com/watch?v=LO88OmzG3rc",
-        "language": "es"
+        "channel": "Hollow Ground Productions",
+        "url": "https://www.youtube.com/watch?v=gr2LaJLLrdI",
+        "language": "en"
       },
-      "about": "Tutorial en español para la sesión «Línea ácida» del taller de producción musical.",
+      "about": "Tutorial en inglés para la sesión «Secuencia que evoluciona» del taller de producción musical.",
       "questions": [
-        "¿Qué notas desliza?",
-        "¿Qué controles mueve a la vez?"
+        "¿Qué capas pone y en qué orden?",
+        "¿Cómo hace que algo repetido no canse?"
       ],
       "modules": [
         "mp-34"
       ]
     },
     {
-      "key": "mp-bajo-y-ritmo-808",
+      "key": "mp-glitch-y-microdetalle",
       "domainId": "core-music-production",
       "kind": "lesson",
-      "title": "Cómo hacer un 808 BASS con OPERATOR | Ableton Live Tutorial [DISEÑO DE SONIDO]",
-      "by": "Veko Swan",
-      "minutes": 10,
+      "title": "Como hacer GLITCHES en Ableton Live",
+      "by": "Killba",
+      "minutes": 13,
       "watch": {
-        "channel": "Veko Swan",
-        "url": "https://www.youtube.com/watch?v=VoYkuWbdsRs",
+        "channel": "Killba",
+        "url": "https://www.youtube.com/watch?v=ssMypFp4G20",
         "language": "es"
       },
-      "about": "Tutorial en español para la sesión «Bajo y ritmo 808» del taller de producción musical.",
+      "about": "Tutorial en español para la sesión «Glitch y microdetalle» del taller de producción musical.",
       "questions": [
-        "¿Cómo hace la caída de afinación?",
-        "¿A qué nota lo afina?"
+        "¿De qué material salen los glitches?",
+        "¿Cómo evita que tapen el ritmo?"
       ],
       "modules": [
         "mp-35"
@@ -7498,21 +7498,21 @@
       ]
     },
     {
-      "key": "mp-ideas-rapidas",
+      "key": "mp-piano-con-pulso",
       "domainId": "core-music-production",
       "kind": "lesson",
-      "title": "Learn Live 12: MIDI Generators",
-      "by": "Ableton",
-      "minutes": 9,
+      "title": "Como crear el famoso efecto TRANCE GATE y usarlo para cualquier genero//LO-FI//TECHNO//HOUSE",
+      "by": "Geek Musical",
+      "minutes": 13,
       "watch": {
-        "channel": "Ableton",
-        "url": "https://www.youtube.com/watch?v=Z9z1QFyVVCo",
-        "language": "en"
+        "channel": "Geek Musical",
+        "url": "https://www.youtube.com/watch?v=yH2Ie69f43o",
+        "language": "es"
       },
-      "about": "Tutorial en inglés para la sesión «Ideas rápidas» del taller de producción musical.",
+      "about": "Tutorial en español para la sesión «Piano con pulso» del taller de producción musical.",
       "questions": [
-        "¿Qué generador sirve para acordes?",
-        "¿Qué retoca después?"
+        "¿Qué señal abre la puerta?",
+        "¿Cómo cambia el ritmo del pad?"
       ],
       "modules": [
         "mp-45"

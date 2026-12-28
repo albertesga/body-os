@@ -94,9 +94,9 @@ describe("A workshop session", () => {
   it("shows what was written in the same song, and what to use without a device", async () => {
     const b = await open({ done: 6, moduleKey: "mp-07" });
     b.view.unmount();
-    b.learn.workshops.notes["mp-06"] = "Nocturna, 124 bpm, la menor";
+    b.learn.workshops.notes["mp-06"] = "Nocturna, 130 bpm, la menor";
     const { rerender } = render(<WorkshopLayer key="7" target={{ domainId: MUSIC.id, moduleKey: "mp-07" }} onExit={vi.fn()} />);
-    expect(await screen.findByText("Nocturna, 124 bpm, la menor")).toBeInTheDocument();
+    expect(await screen.findByText("Nocturna, 130 bpm, la menor")).toBeInTheDocument();
     rerender(<WorkshopLayer key="36" target={{ domainId: MUSIC.id, moduleKey: "mp-36" }} onExit={vi.fn()} />);
     await b.user.click(await screen.findByRole("button", { name: "Empezar" }));
     await b.user.click(await screen.findByRole("button", { name: "Saltar el vídeo" }));
@@ -144,7 +144,7 @@ describe("Where it is found", () => {
     await user.click(await screen.findByRole("button", { name: /^Producción musical/ }));
     expect(button(/^Producción musical/)).toHaveTextContent("5 de 60 sesiones");
     const next = screen.getByRole("region", { name: "Siguiente sesión" });
-    expect(within(next).getByRole("heading", { name: "Ritmo de house" })).toBeInTheDocument();
+    expect(within(next).getByRole("heading", { name: "Ritmo de techno" })).toBeInTheDocument();
     expect(within(next).queryByRole("group", { name: "Duración" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /^Canción 1.*0 de \d sesiones$/ })).toBeInTheDocument();
     await user.click(within(next).getByRole("button", { name: "Ir a la sesión" }));
@@ -156,7 +156,7 @@ describe("Where it is found", () => {
     const { plan } = await api.getStudyToday();
     const onStudy = vi.fn();
     render(<StudyHero plan={plan} block={block} day="Jueves 10" onStudy={onStudy} onChanged={vi.fn()} />);
-    expect(screen.getByText("Ritmo de house, 1 hora de vídeo y práctica")).toBeInTheDocument();
+    expect(screen.getByText("Ritmo de techno, 1 hora de vídeo y práctica")).toBeInTheDocument();
     expect(screen.queryByRole("group", { name: "Duración" })).not.toBeInTheDocument();
     await user.click(button("Ir a la sesión"));
     expect(onStudy).toHaveBeenLastCalledWith({ kind: "workshop", domainId: MUSIC.id, blockId: 7 });

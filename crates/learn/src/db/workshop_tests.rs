@@ -81,7 +81,7 @@ fn devices_that_not_every_edition_has_come_with_an_alternative() {
     for m in &pack_for(MUSIC).unwrap().modules {
         let w = m.workshop.as_ref().unwrap();
         let steps = w.steps.join(" ");
-        if ["Operator", "Wavetable", "Meld", "Sampler"]
+        if ["Operator", "Wavetable", "Meld", "Sampler", "Euclidean"]
             .iter()
             .any(|d| steps.contains(d))
         {
@@ -162,7 +162,7 @@ fn the_path_moves_on_with_the_practices_done_and_in_order() {
         assert_eq!(e.next.unwrap().module_key, format!("mp-0{}", n + 1));
     }
     let v = view(&mut c, MUSIC, None).unwrap();
-    assert_eq!(v.title, "Ritmo de house");
+    assert_eq!(v.title, "Ritmo de techno");
     assert!(v.block.starts_with("Canción 1"));
     // Any other can be done, and the next one stays.
     whole(&mut c, "mp-30", "");
@@ -191,12 +191,12 @@ fn each_session_shows_what_was_written_in_the_song() {
     let mut c = fresh();
     whole(&mut c, "mp-05", "De los primeros pasos");
     assert_eq!(view(&mut c, MUSIC, Some("mp-06")).unwrap().previous, None);
-    whole(&mut c, "mp-06", "Nocturna, 124 bpm, la menor");
+    whole(&mut c, "mp-06", "Nocturna, 130 bpm, la menor");
     whole(&mut c, "mp-07", "  ");
     for key in ["mp-07", "mp-08"] {
         let p = view(&mut c, MUSIC, Some(key)).unwrap().previous.unwrap();
-        assert_eq!(p.title, "Ritmo de house");
-        assert_eq!(p.text, "Nocturna, 124 bpm, la menor");
+        assert_eq!(p.title, "Ritmo de techno");
+        assert_eq!(p.text, "Nocturna, 130 bpm, la menor");
     }
 }
 
@@ -341,4 +341,68 @@ fn notes_changed_by_hand_are_still_read() {
         read_notes(&write_notes(&[3, 1], "a\nb")),
         (vec![1, 3], "a\nb".into())
     );
+}
+
+#[test]
+fn a_session_done_with_the_previous_syllabus_still_counts() {
+    let mut c = fresh();
+    // While it is open: a completed session cannot be edited.
+    let id = start(&mut c, MUSIC, "mp-06").unwrap().session.id;
+    let renamed = c
+        .execute(
+            "UPDATE focus_session SET objective = replace(objective, 'Ritmo de techno', 'Ritmo de house') WHERE id = ?1",
+            [id],
+        )
+        .unwrap();
+    assert_eq!(renamed, 1);
+    go(&mut c, id, "stage_complete");
+    go(&mut c, id, "stage_complete");
+    save(
+        &c,
+        &WorkshopSaveInput {
+            session_id: id,
+            steps: vec![0],
+            note: "Nocturna, 124 bpm, la menor".into(),
+        },
+    )
+    .unwrap();
+    assert!(finish(&mut c, id, None, Some(0)).unwrap().done);
+    // Its topic and one of its cards had another name too.
+    c.execute_batch(
+        "UPDATE knowledge_topic SET name = '06 · Ritmo de house', norm_name = '06 · ritmo de house'
+          WHERE name LIKE '06 · %';
+         UPDATE knowledge_item SET title = 'House', uid = uid || '-old' WHERE title = 'Techno';",
+    )
+    .unwrap();
+    let cards = |c: &Connection| -> i64 {
+        c.query_row(
+            "SELECT count(*) FROM knowledge_item WHERE archived_at IS NULL",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap()
+    };
+    let before = cards(&c);
+    assert!(before > 0);
+    assert!(view(&mut c, MUSIC, Some("mp-06")).unwrap().done);
+    let p = view(&mut c, MUSIC, Some("mp-07"))
+        .unwrap()
+        .previous
+        .unwrap();
+    assert_eq!(p.text, "Nocturna, 124 bpm, la menor");
+    for n in 1..=5 {
+        whole(&mut c, &format!("mp-0{n}"), "");
+    }
+    assert_eq!(next(&mut c), "mp-07");
+    // Repeating it does not take the old card away.
+    whole(&mut c, "mp-06", "");
+    assert!(cards(&c) >= before);
+    let kept: i64 = c
+        .query_row(
+            "SELECT count(*) FROM knowledge_item WHERE title = 'House' AND archived_at IS NULL",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(kept, 1);
 }

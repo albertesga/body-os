@@ -27,7 +27,7 @@ al cumplirse el tiempo ni conectarse a internet hasta que el usuario pulse el v�
 Cada sesión SHALL enseñar lo que el usuario apuntó en la anterior de la misma canción.
 
 #### Scenario: Segunda sesión de la canción 1
-- **WHEN** en "Ritmo de house" apuntó "Nocturna, 124 bpm, la menor" y abre "Swing y percusión"
+- **WHEN** en "Ritmo de techno" apuntó "Nocturna, 130 bpm, la menor" y abre "Swing y percusión"
 - **THEN** ve esa nota antes de practicar
 
 ### Requirement: Dispositivos de Live
