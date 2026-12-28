@@ -2,7 +2,7 @@
  "format": "learn-os.starter-pack",
  "version": 1,
  "packId": "core",
- "packVersion": "2026.12.5",
+ "packVersion": "2026.12.6",
  "domainId": "core-music-production",
  "title": "Producción musical: un álbum desde cero con Ableton Live",
  "notes": "60 sesiones de una hora con vídeo y práctica en Ableton Live. Los vídeos son de sus autores y se ven en YouTube.",
@@ -43,7 +43,7 @@
      "fields": {},
      "examples": [
       {
-       "text": "«Noche 124 bpm.als» es el Set de tu primera canción."
+       "text": "«Noche 130 bpm.als» es el Set de tu primera canción."
       }
      ],
      "questions": [
@@ -676,23 +676,23 @@
   {
    "key": "mp-06",
    "order": 6,
-   "title": "Ritmo de house",
+   "title": "Ritmo de techno",
    "era": "Canción 1",
-   "description": "Elige una canción de referencia y programa bombo, palmada y hats.",
+   "description": "Elige una canción de referencia y programa bombo, hats y un golpe a contratiempo.",
    "affinity": [
-    "house"
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
-    "06 · Ritmo de house"
+    "06 · Ritmo de techno"
    ],
    "workshop": {
-    "video": "mp-ritmo-de-house",
-    "style": "House, 120-126 bpm",
+    "video": "mp-ritmo-de-techno",
+    "style": "Techno, 128-134 bpm",
     "steps": [
-     "Elige una canción de house que te guste y ponla en una pista de audio, sin ruta a tus efectos.",
-     "Pon el Set a su tempo, entre 120 y 126 bpm.",
-     "Programa bombo en los cuatro tiempos, palmada en el 2 y el 4, y hat abierto entre bombos.",
+     "Elige una canción de techno que te guste y ponla en una pista de audio, sin ruta a tus efectos.",
+     "Pon el Set a su tempo, entre 128 y 134 bpm.",
+     "Programa bombo en los cuatro tiempos, un hat abierto entre bombos y un golpe seco que no caiga en el tiempo.",
      "Extiende a 8 compases y cambia algo en el 4 y en el 8.",
      "Compara con la referencia al mismo volumen y guarda. Apunta nombre, bpm y tonalidad."
     ],
@@ -700,31 +700,31 @@
    },
    "cards": [
     {
-     "uid": "mp-house",
+     "uid": "mp-techno",
      "type": "idea",
-     "title": "House",
-     "definition": "Género de música electrónica nacido en Chicago a principios de los ochenta.",
-     "explanation": "Bebe del disco, el funk, el góspel y el soul, y tiene el bombo muy marcado.",
+     "title": "Techno",
+     "definition": "Género de electrónica que surgió en Detroit a mediados de los ochenta.",
+     "explanation": "Suele apoyarse en la repetición y en cambios pequeños más que en melodías.",
      "fields": {},
      "examples": [
       {
-       "text": "Un ritmo a 124 bpm con bombo en cada tiempo y hat abierto entre medias."
+       "text": "Un bombo, un bajo y un hat pueden sostener varios minutos."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «House».",
-       "a": "Género de música electrónica nacido en Chicago a principios de los ochenta."
+       "q": "Explica con tus palabras «Techno».",
+       "a": "Género de electrónica que surgió en Detroit a mediados de los ochenta."
       },
       {
-       "q": "¿En qué ciudad nació el house?",
-       "a": "En Chicago."
+       "q": "¿Con qué ciudad de Estados Unidos se asocia el origen del techno?",
+       "a": "Con Detroit."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): House (música)",
-       "url": "https://es.wikipedia.org/wiki/House_(música)",
+       "title": "Wikipedia (es): Techno",
+       "url": "https://es.wikipedia.org/wiki/Techno",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -778,7 +778,7 @@
      "fields": {},
      "examples": [
       {
-       "text": "Este bloque va entre 120 y 126 bpm."
+       "text": "Este bloque va entre 128 y 134 bpm."
       }
      ],
      "questions": [
@@ -813,7 +813,7 @@
    "era": "Canción 1",
    "description": "Aplica dos grooves distintos, añade percusión y quédate con uno.",
    "affinity": [
-    "house"
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -821,11 +821,11 @@
    ],
    "workshop": {
     "video": "mp-swing-y-percusion",
-    "style": "House, 120-126 bpm",
+    "style": "Techno, 128-134 bpm",
     "steps": [
      "Abre el Groove Pool y prueba cuatro grooves en los hats, no en el bombo.",
      "Quédate con dos, duplica el clip y ponle uno a cada copia.",
-     "Añade dos percusiones que contesten a la palmada.",
+     "Añade dos percusiones que contesten al golpe seco.",
      "Escucha las dos versiones sin mirar y elige una.",
      "Ajusta Timing y Velocity del groove hasta que se note sin molestar."
     ],
@@ -946,7 +946,7 @@
    "era": "Canción 1",
    "description": "Escribe tres bajos que dejen hueco al bombo y elige el mejor.",
    "affinity": [
-    "house"
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -954,13 +954,13 @@
    ],
    "workshop": {
     "video": "mp-linea-de-bajo",
-    "style": "House, 120-126 bpm",
+    "style": "Techno, 128-134 bpm",
     "steps": [
      "Escucha solo el bombo y busca en qué huecos cabe el bajo.",
-     "Escribe un bajo de tres notas que no caiga con el bombo.",
-     "Haz un segundo con síncopas y un tercero con saltos de octava.",
+     "Escribe un bajo de una sola nota que no caiga con el bombo.",
+     "Haz un segundo con dos notas y un tercero con saltos de octava.",
      "Pon los tres en la vista Sesión y cámbialos mientras suena la batería.",
-     "Elige uno, borra los otros dos y ajusta la duración de las notas."
+     "Elige uno, borra los otros dos y ajusta la duración de las notas y el filtro."
     ],
     "result": "Bombo y bajo que funcionan solos"
    },
@@ -1075,25 +1075,25 @@
   {
    "key": "mp-09",
    "order": 9,
-   "title": "Acordes de house",
+   "title": "Acordes dub",
    "era": "Canción 1",
-   "description": "Escribe una progresión y conviértela en stabs con ritmo.",
+   "description": "Convierte un solo acorde en un golpe con eco y espacio.",
    "affinity": [
-    "house"
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
-    "09 · Acordes de house"
+    "09 · Acordes dub"
    ],
    "workshop": {
-    "video": "mp-acordes-de-house",
-    "style": "House, 120-126 bpm",
+    "video": "mp-acordes-dub",
+    "style": "Techno, 128-134 bpm",
     "steps": [
-     "Escribe dos o cuatro acordes de séptima en tu tonalidad.",
-     "Elige un sonido corto, de órgano, piano o sinte, y toca los acordes como golpes.",
-     "Coloca los golpes fuera de los tiempos del bombo.",
-     "Pon un filtro y un delay suaves, y prueba la secuencia con bajo y batería.",
-     "Guarda el bucle completo de 8 compases."
+     "Escribe un acorde menor de séptima en tu tonalidad, corto, con un sonido de sierra y el filtro casi cerrado.",
+     "Toca el acorde como un golpe, fuera de los tiempos del bombo.",
+     "Mándalo a un delay con bastante realimentación y a una reverb larga.",
+     "Mueve el filtro del acorde y la realimentación durante 16 compases.",
+     "Quita graves a las repeticiones, ponlo con bajo y batería y guarda el bucle completo de 8 compases."
     ],
     "result": "Bucle completo"
    },
@@ -1138,7 +1138,7 @@
      "type": "idea",
      "title": "Acorde de séptima",
      "definition": "Acorde de cuatro notas separadas por terceras.",
-     "explanation": "Es una tríada con una nota más. Da el color típico del deep house.",
+     "explanation": "Es una tríada con una nota más. Suena más rico y ambiguo que la tríada, y un solo acorde puede llenar un tema.",
      "fields": {},
      "examples": [
       {
@@ -1169,33 +1169,33 @@
      ]
     },
     {
-     "uid": "mp-chord-efecto-midi",
+     "uid": "mp-dub-techno",
      "type": "idea",
-     "title": "Chord, efecto MIDI",
-     "definition": "Dispositivo de Live que convierte cada nota en un acorde.",
-     "explanation": "Añade hasta seis notas a la que tocas, a la distancia que elijas. Al ser fija, los acordes se mueven en paralelo.",
+     "title": "Dub techno",
+     "definition": "Estilo que une la electrónica de baile con el dub, nacido del reggae.",
+     "explanation": "Suele ser cálido y repetitivo, con la atmósfera por delante de la melodía.",
      "fields": {},
      "examples": [
       {
-       "text": "Con +3, +7 y +10, cada tecla suena como un acorde menor séptima."
+       "text": "Un acorde corto que se deshace en un delay largo."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Chord, efecto MIDI».",
-       "a": "Dispositivo de Live que convierte cada nota en un acorde."
+       "q": "Explica con tus palabras «Dub techno».",
+       "a": "Estilo que une la electrónica de baile con el dub, nacido del reggae."
       },
       {
-       "q": "¿Cuántas notas puede añadir Chord a la que tocas?",
-       "a": "Hasta seis."
+       "q": "¿Qué dos músicas une el dub techno?",
+       "a": "La electrónica y el dub."
       }
      ],
      "sources": [
       {
-       "title": "Manual de Ableton Live 12 (en): Live MIDI Effect Reference",
-       "url": "https://www.ableton.com/en/live-manual/12/live-midi-effect-reference/",
+       "title": "Wikipedia (es): Dubtronica",
+       "url": "https://es.wikipedia.org/wiki/Dubtronica",
        "kind": "website",
-       "publisher": "Ableton"
+       "publisher": "Wikipedia"
       }
      ],
      "tags": [
@@ -1212,7 +1212,7 @@
    "era": "Canción 1",
    "description": "Marca las secciones de tu referencia y extiende tu bucle a esa forma.",
    "affinity": [
-    "house"
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -1220,7 +1220,7 @@
    ],
    "workshop": {
     "video": "mp-estructura-con-referencia",
-    "style": "House, 120-126 bpm",
+    "style": "Techno, 128-134 bpm",
     "steps": [
      "Pon la referencia en el Arreglo, alineada con el compás 1.",
      "Añade un localizador en cada cambio y ponle nombre: intro, tema, break, drop, final.",
@@ -1345,7 +1345,7 @@
    "era": "Canción 1",
    "description": "Haz un riser, un corte y un relleno propios y colócalos.",
    "affinity": [
-    "house"
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -1353,7 +1353,7 @@
    ],
    "workshop": {
     "video": "mp-transiciones",
-    "style": "House, 120-126 bpm",
+    "style": "Techno, 128-134 bpm",
     "steps": [
      "Riser: ruido blanco en Drift u otro sinte, con un filtro que se abre durante 8 compases.",
      "Corte: quita el bombo en el último compás antes de cada cambio.",
@@ -1478,7 +1478,7 @@
    "era": "Canción 1",
    "description": "Cierra la lista de pendientes, ajusta volúmenes y exporta.",
    "affinity": [
-    "house"
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -1486,7 +1486,7 @@
    ],
    "workshop": {
     "video": "mp-termina-la-cancion-1",
-    "style": "House, 120-126 bpm",
+    "style": "Techno, 128-134 bpm",
     "steps": [
      "Escucha la canción de principio a fin y apunta como mucho siete pendientes.",
      "Resuelve solo esos, por orden de importancia y sin abrir ideas nuevas.",
@@ -1619,7 +1619,7 @@
    ],
    "workshop": {
     "video": "mp-bombo-y-rumble",
-    "style": "Techno, 130-140 bpm",
+    "style": "Techno hipnótico, 130-140 bpm",
     "steps": [
      "Pon el tempo entre 130 y 140 bpm y elige un bombo con cuerpo.",
      "Manda el bombo a un retorno con reverb al 100 % y, detrás, un filtro paso bajo.",
@@ -1631,33 +1631,33 @@
    },
    "cards": [
     {
-     "uid": "mp-techno",
+     "uid": "mp-orden-de-los-efectos",
      "type": "idea",
-     "title": "Techno",
-     "definition": "Género de electrónica que surgió en Detroit a mediados de los ochenta.",
-     "explanation": "Suele apoyarse en la repetición y en cambios pequeños más que en melodías.",
+     "title": "Orden de los efectos",
+     "definition": "La señal pasa por los dispositivos de una pista de izquierda a derecha.",
+     "explanation": "Cambiar el orden cambia el sonido. En Live basta con arrastrar un dispositivo por su barra de título.",
      "fields": {},
      "examples": [
       {
-       "text": "Un bombo, un rumble y un hat pueden sostener varios minutos."
+       "text": "Filtro después de la reverb: limpia también la cola."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Techno».",
-       "a": "Género de electrónica que surgió en Detroit a mediados de los ochenta."
+       "q": "Explica con tus palabras «Orden de los efectos».",
+       "a": "La señal pasa por los dispositivos de una pista de izquierda a derecha."
       },
       {
-       "q": "¿Con qué ciudad de Estados Unidos se asocia el origen del techno?",
-       "a": "Con Detroit."
+       "q": "¿En qué sentido recorre la señal una cadena de dispositivos?",
+       "a": "De izquierda a derecha."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Techno",
-       "url": "https://es.wikipedia.org/wiki/Techno",
+       "title": "Manual de Ableton Live 12 (en): Working With Instruments And Effects",
+       "url": "https://www.ableton.com/en/live-manual/12/working-with-instruments-and-effects/",
        "kind": "website",
-       "publisher": "Wikipedia"
+       "publisher": "Ableton"
       }
      ],
      "tags": [
@@ -1752,7 +1752,7 @@
    ],
    "workshop": {
     "video": "mp-hats-y-percusion",
-    "style": "Techno, 130-140 bpm",
+    "style": "Techno hipnótico, 130-140 bpm",
     "steps": [
      "Pon un hat cerrado en semicorcheas y uno abierto a contratiempo.",
      "Dibuja una curva de velocidades y cámbiala cada 4 compases.",
@@ -1885,7 +1885,7 @@
    ],
    "workshop": {
     "video": "mp-polirritmia",
-    "style": "Techno, 130-140 bpm",
+    "style": "Techno hipnótico, 130-140 bpm",
     "steps": [
      "Deja el bombo a negras y crea una secuencia de 3 semicorcheas que se repita.",
      "Crea otra de 5 o 7 pasos en un clip con esa longitud de bucle.",
@@ -2018,7 +2018,7 @@
    ],
    "workshop": {
     "video": "mp-secuencia-hipnotica",
-    "style": "Techno, 130-140 bpm",
+    "style": "Techno hipnótico, 130-140 bpm",
     "steps": [
      "Escribe una secuencia de dos o tres notas en un compás.",
      "Ponla en Drift con un filtro resonante y sin cambiar las notas.",
@@ -2151,7 +2151,7 @@
    ],
    "workshop": {
     "video": "mp-automatizacion",
-    "style": "Techno, 130-140 bpm",
+    "style": "Techno hipnótico, 130-140 bpm",
     "steps": [
      "Elige tres parámetros: un filtro, un envío y el tamaño de un sonido.",
      "Dibuja su automatización a lo largo de 64 compases, con curvas y no con saltos.",
@@ -2284,7 +2284,7 @@
    ],
    "workshop": {
     "video": "mp-arregla-y-termina-la-cancion-2",
-    "style": "Techno, 130-140 bpm",
+    "style": "Techno hipnótico, 130-140 bpm",
     "steps": [
      "Agrupa las pistas en batería, graves, secuencias y efectos.",
      "Extiende todo a cinco o seis minutos y trabaja solo quitando.",
@@ -2417,7 +2417,7 @@
    ],
    "workshop": {
     "video": "mp-acordes-con-emocion",
-    "style": "Melodic techno o progressive, 120-126 bpm",
+    "style": "Electrónica emocional, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Elige una tonalidad y escribe cuatro acordes que cuenten algo: calma, duda, subida y descanso.",
      "Prueba dos inversiones de cada uno y busca que las notas se muevan poco.",
@@ -2550,10 +2550,10 @@
    ],
    "workshop": {
     "video": "mp-melodia",
-    "style": "Melodic techno o progressive, 120-126 bpm",
+    "style": "Electrónica emocional, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Tararea o toca sobre los acordes hasta que salga un motivo de dos compases.",
-     "Escríbelo con cinco notas o menos.",
+     "Escríbelo con cinco notas o menos y con un sonido que tenga algo de aspereza.",
      "Haz tres variaciones: cambia el final, el ritmo y la octava.",
      "Ordénalas en 8 compases: motivo, variación, motivo, final.",
      "Comprueba que se reconoce solo con el bajo."
@@ -2683,7 +2683,7 @@
    ],
    "workshop": {
     "video": "mp-arpegios",
-    "style": "Melodic techno o progressive, 120-126 bpm",
+    "style": "Electrónica emocional, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Duplica la pista de acordes y pon un Arpeggiator delante de un sonido corto.",
      "Prueba tres estilos y dos velocidades, y ajusta Gate para separar las notas.",
@@ -2816,7 +2816,7 @@
    ],
    "workshop": {
     "video": "mp-pads",
-    "style": "Melodic techno o progressive, 120-126 bpm",
+    "style": "Electrónica emocional, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Parte de dos ondas de sierra un poco desafinadas y un filtro a medias.",
      "Sube ataque y relajación hasta que las notas se fundan.",
@@ -2949,9 +2949,9 @@
    ],
    "workshop": {
     "video": "mp-sidechain-y-movimiento",
-    "style": "Melodic techno o progressive, 120-126 bpm",
+    "style": "Electrónica emocional, en la línea de Moderat, 118-126 bpm",
     "steps": [
-     "Pon un Compressor en el pad y elige el bombo como entrada de sidechain.",
+     "Añade un bombo a negras, pon un Compressor en el pad y elige el bombo como entrada de sidechain.",
      "Baja el umbral y ajusta la relajación para que el pad vuelva justo antes del siguiente bombo.",
      "Repite en el bajo con menos cantidad.",
      "Dibuja un filtro que se abra en el pad durante 16 compases.",
@@ -3082,7 +3082,7 @@
    ],
    "workshop": {
     "video": "mp-break-subida-y-drop",
-    "style": "Melodic techno o progressive, 120-126 bpm",
+    "style": "Electrónica emocional, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Break: deja solo acordes, melodía y ambiente durante 16 compases.",
      "Subida: 8 compases con ruido, un redoble que se acelera y un filtro que se abre.",
@@ -3215,7 +3215,7 @@
    ],
    "workshop": {
     "video": "mp-corta-un-break",
-    "style": "Breakbeat o UK garage, 130-140 bpm",
+    "style": "Ritmos rotos e IDM, 120-140 bpm",
     "steps": [
      "Busca un break con licencia libre y apunta de dónde sale.",
      "Pon el Set entre 130 y 140 bpm y arrastra el break a Simpler, en modo Slice.",
@@ -3244,7 +3244,7 @@
        "a": "Música electrónica con ritmos rotos, distintos del bombo a negras."
       },
       {
-       "q": "¿Qué diferencia un breakbeat de un ritmo de house?",
+       "q": "¿Qué diferencia un breakbeat de un ritmo de techno?",
        "a": "Que el bombo no va en todos los tiempos."
       }
      ],
@@ -3348,7 +3348,7 @@
    ],
    "workshop": {
     "video": "mp-bateria-rota",
-    "style": "Breakbeat o UK garage, 130-140 bpm",
+    "style": "Ritmos rotos e IDM, 120-140 bpm",
     "steps": [
      "Pon tu bombo y tu caja debajo de los del break, en las mismas posiciones.",
      "Quita graves al break para que mande tu bombo.",
@@ -3395,31 +3395,31 @@
      ]
     },
     {
-     "uid": "mp-uk-garage",
+     "uid": "mp-sincopa",
      "type": "idea",
-     "title": "UK garage",
-     "definition": "Conjunto de estilos británicos de los noventa que salen del house y del jungle.",
-     "explanation": "Incluye el 2-step, con el bombo a saltos y hats con mucho swing.",
+     "title": "Síncopa",
+     "definition": "Acento que cae en una parte débil del compás.",
+     "explanation": "Rompe la regularidad del ritmo y lo empuja hacia delante. En los ritmos rotos es lo que sustituye al bombo a negras.",
      "fields": {},
      "examples": [
       {
-       "text": "Un ritmo de 2-step a 132 bpm."
+       "text": "El bombo del segundo compás entra medio tiempo antes."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «UK garage».",
-       "a": "Conjunto de estilos británicos de los noventa que salen del house y del jungle."
+       "q": "Explica con tus palabras «Síncopa».",
+       "a": "Acento que cae en una parte débil del compás."
       },
       {
-       "q": "¿De qué dos géneros sale el UK garage?",
-       "a": "Del house y del jungle."
+       "q": "¿Dónde cae el acento en una síncopa?",
+       "a": "En una parte débil del compás."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): UK garage",
-       "url": "https://es.wikipedia.org/wiki/UK_garage",
+       "title": "Wikipedia (es): Síncopa (música)",
+       "url": "https://es.wikipedia.org/wiki/Síncopa_(música)",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -3481,7 +3481,7 @@
    ],
    "workshop": {
     "video": "mp-reese-bass",
-    "style": "Breakbeat o UK garage, 130-140 bpm",
+    "style": "Ritmos rotos e IDM, 120-140 bpm",
     "steps": [
      "Carga dos ondas de sierra en Drift y desafina una muy poco.",
      "Baja el filtro, ponlo en mono y añade un poco de saturación.",
@@ -3614,7 +3614,7 @@
    ],
    "workshop": {
     "video": "mp-resampling",
-    "style": "Breakbeat o UK garage, 130-140 bpm",
+    "style": "Ritmos rotos e IDM, 120-140 bpm",
     "steps": [
      "Crea una pista de audio con la entrada en Resampling y graba 8 compases de tu bucle.",
      "Mientras grabas, mueve filtros, envíos y silencios.",
@@ -3747,7 +3747,7 @@
    ],
    "workshop": {
     "video": "mp-drop-retardado-y-cierre",
-    "style": "Breakbeat o UK garage, 130-140 bpm",
+    "style": "Ritmos rotos e IDM, 120-140 bpm",
     "steps": [
      "Decide dónde esperaría cualquiera la caída y retrásala entre uno y cuatro tiempos.",
      "Llena la espera con una voz, un relleno o un silencio.",
@@ -3868,55 +3868,55 @@
   {
    "key": "mp-30",
    "order": 30,
-   "title": "Atmósferas y drones",
+   "title": "Piano íntimo",
    "era": "Canción 5",
-   "description": "Construye un drone de tres capas que cambie durante cuatro minutos.",
+   "description": "Prepara un piano cercano, escribe cuatro acordes y ponles aire alrededor.",
    "affinity": [
     "ambient"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
-    "30 · Atmósferas y drones"
+    "30 · Piano íntimo"
    ],
    "workshop": {
-    "video": "mp-atmosferas-y-drones",
-    "style": "Ambient, sin ritmo fijo",
+    "video": "mp-piano-intimo",
+    "style": "Piano cinematográfico y ambient, sin ritmo fijo",
     "steps": [
-     "Quita el metrónomo y elige una nota o dos como centro.",
-     "Capa grave: una nota larga que casi no cambie.",
-     "Capa media: un pad con un filtro que tarde minutos en moverse.",
-     "Capa aguda: algo pequeño que aparezca y desaparezca.",
-     "Automatiza una cosa de cada capa a lo largo de cuatro minutos."
+     "Carga un piano de Live y baja la velocidad de las notas hasta que suene íntimo.",
+     "Quita agudos con un filtro y añade un ruido muy leve de sala, grabado con el móvil.",
+     "Toca o dibuja cuatro acordes abiertos, con dos notas en cada mano y mucho silencio.",
+     "Mueve algunas notas unos milisegundos y varía sus velocidades.",
+     "Duplica la pista, bájala una octava con reverb larga y déjala muy por debajo. Apunta nombre, bpm y tonalidad."
     ],
-    "result": "Base de la pieza"
+    "result": "Tema de piano"
    },
    "cards": [
     {
-     "uid": "mp-ambient",
+     "uid": "mp-piano",
      "type": "idea",
-     "title": "Ambient",
-     "definition": "Género que pone el tono y la atmósfera por delante del ritmo y la estructura.",
-     "explanation": "Nació en el Reino Unido en los setenta. Brian Eno ayudó a popularizar el término.",
+     "title": "Piano",
+     "definition": "Instrumento de teclado en el que unos macillos forrados de fieltro golpean las cuerdas.",
+     "explanation": "Su nombre viene de «pianoforte», suave y fuerte: el volumen depende de cómo tocas.",
      "fields": {},
      "examples": [
       {
-       "text": "Una pieza de seis minutos sin batería."
+       "text": "Las mismas cuatro notas, muy flojas, cambian de carácter."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Ambient».",
-       "a": "Género que pone el tono y la atmósfera por delante del ritmo y la estructura."
+       "q": "Explica con tus palabras «Piano».",
+       "a": "Instrumento de teclado en el que unos macillos forrados de fieltro golpean las cuerdas."
       },
       {
-       "q": "¿Qué pone por delante el ambient?",
-       "a": "El tono y la atmósfera."
+       "q": "¿De qué están forrados los macillos de un piano?",
+       "a": "De fieltro."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Ambient",
-       "url": "https://es.wikipedia.org/wiki/Ambient",
+       "title": "Wikipedia (es): Piano",
+       "url": "https://es.wikipedia.org/wiki/Piano",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -3927,31 +3927,31 @@
      ]
     },
     {
-     "uid": "mp-drone",
+     "uid": "mp-pedal-de-resonancia",
      "type": "idea",
-     "title": "Drone",
-     "definition": "Sonido o nota que se mantiene o se repite durante mucho tiempo.",
-     "explanation": "Da nombre a un género minimalista. Como la nota no cambia, el interés está en el timbre.",
+     "title": "Pedal de resonancia",
+     "definition": "Pedal derecho del piano, que separa los apagadores de las cuerdas.",
+     "explanation": "Las notas siguen sonando aunque sueltes las teclas, y las demás cuerdas vibran con ellas.",
      "fields": {},
      "examples": [
       {
-       "text": "Un la grave de cuatro minutos que se oscurece poco a poco."
+       "text": "Lo mantienes en un acorde y lo cambias al llegar el siguiente."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Drone».",
-       "a": "Sonido o nota que se mantiene o se repite durante mucho tiempo."
+       "q": "Explica con tus palabras «Pedal de resonancia».",
+       "a": "Pedal derecho del piano, que separa los apagadores de las cuerdas."
       },
       {
-       "q": "Si la nota de un drone no cambia, ¿qué puede cambiar?",
-       "a": "El timbre."
+       "q": "¿Qué pasa con una nota si pisas el pedal de resonancia y sueltas la tecla?",
+       "a": "Que sigue sonando."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Drone (música)",
-       "url": "https://es.wikipedia.org/wiki/Drone_(música)",
+       "title": "Wikipedia (es): Pedal (piano)",
+       "url": "https://es.wikipedia.org/wiki/Pedal_(piano)",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -4013,13 +4013,13 @@
    ],
    "workshop": {
     "video": "mp-texturas-con-warp",
-    "style": "Ambient, sin ritmo fijo",
+    "style": "Piano cinematográfico y ambient, sin ritmo fijo",
     "steps": [
      "Graba con el móvil diez segundos de un sonido de casa: agua, llaves, un ventilador.",
      "Pásalo a Live, activa Warp y elige el modo Texture.",
      "Estíralo a cuatro u ocho veces su duración y mueve Grain Size.",
      "Haz una segunda textura bajando la afinación una octava.",
-     "Colócalas en la pieza, muy por debajo del drone."
+     "Colócalas en la pieza, muy por debajo del piano."
     ],
     "result": "Dos texturas propias"
    },
@@ -4146,7 +4146,7 @@
    ],
    "workshop": {
     "video": "mp-espacio-y-reverb",
-    "style": "Ambient, sin ritmo fijo",
+    "style": "Piano cinematográfico y ambient, sin ritmo fijo",
     "steps": [
      "Crea dos retornos: una reverb corta y otra larga, las dos al 100 %.",
      "Decide qué capa está cerca, cuál en medio y cuál lejos.",
@@ -4279,17 +4279,52 @@
    ],
    "workshop": {
     "video": "mp-forma-sin-bateria-y-cierre",
-    "style": "Ambient, sin ritmo fijo",
+    "style": "Piano cinematográfico y ambient, sin ritmo fijo",
     "steps": [
-     "Marca cuatro momentos: aparece, crece, se queda y se va.",
+     "Marca cuatro momentos: el piano solo, crece, se queda y se va.",
      "Dibuja el volumen general de la pieza en papel antes de tocar nada.",
      "Haz que en cada momento haya un número distinto de capas.",
-     "Termina con un fundido largo o quitando capas de una en una.",
+     "Termina con un fundido largo o quitando capas hasta dejar una nota de piano.",
      "Exporta con la cola entera de la reverb y apunta qué has aprendido."
     ],
     "result": "Canción 5, versión 1"
    },
    "cards": [
+    {
+     "uid": "mp-ambient",
+     "type": "idea",
+     "title": "Ambient",
+     "definition": "Género que pone el tono y la atmósfera por delante del ritmo y la estructura.",
+     "explanation": "Nació en el Reino Unido en los setenta. Brian Eno ayudó a popularizar el término.",
+     "fields": {},
+     "examples": [
+      {
+       "text": "Una pieza de seis minutos sin batería."
+      }
+     ],
+     "questions": [
+      {
+       "q": "Explica con tus palabras «Ambient».",
+       "a": "Género que pone el tono y la atmósfera por delante del ritmo y la estructura."
+      },
+      {
+       "q": "¿Qué pone por delante el ambient?",
+       "a": "El tono y la atmósfera."
+      }
+     ],
+     "sources": [
+      {
+       "title": "Wikipedia (es): Ambient",
+       "url": "https://es.wikipedia.org/wiki/Ambient",
+       "kind": "website",
+       "publisher": "Wikipedia"
+      }
+     ],
+     "tags": [
+      "producción musical",
+      "ruta de inicio"
+     ]
+    },
     {
      "uid": "mp-variacion",
      "type": "idea",
@@ -4359,96 +4394,62 @@
       "producción musical",
       "ruta de inicio"
      ]
-    },
-    {
-     "uid": "mp-consonancia",
-     "type": "idea",
-     "title": "Consonancia",
-     "definition": "Cualidad de los intervalos que se oyen estables, con poca tensión.",
-     "explanation": "Es relativa. En una pieza lenta, alternarla con algo de choque sostiene el interés.",
-     "fields": {},
-     "examples": [
-      {
-       "text": "Dos notas a una quinta de distancia."
-      }
-     ],
-     "questions": [
-      {
-       "q": "Explica con tus palabras «Consonancia».",
-       "a": "Cualidad de los intervalos que se oyen estables, con poca tensión."
-      },
-      {
-       "q": "¿Qué es lo contrario de la consonancia?",
-       "a": "La disonancia."
-      }
-     ],
-     "sources": [
-      {
-       "title": "Wikipedia (es): Consonancia",
-       "url": "https://es.wikipedia.org/wiki/Consonancia",
-       "kind": "website",
-       "publisher": "Wikipedia"
-      }
-     ],
-     "tags": [
-      "producción musical",
-      "ruta de inicio"
-     ]
     }
    ]
   },
   {
    "key": "mp-34",
    "order": 34,
-   "title": "Línea ácida",
+   "title": "Secuencia que evoluciona",
    "era": "Canción 6",
-   "description": "Escribe un patrón con slides y acentos, y graba el filtro a mano.",
+   "description": "Escribe una secuencia corta y haz que cambie sola, sin que se note cuándo.",
    "affinity": [
-    "acid"
+    "organic"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
-    "34 · Línea ácida"
+    "34 · Secuencia que evoluciona"
    ],
    "workshop": {
-    "video": "mp-linea-acida",
-    "style": "Acid o electro, 125-135 bpm",
+    "video": "mp-secuencia-que-evoluciona",
+    "style": "Electrónica orgánica, en la línea de Max Cooper, 115-128 bpm",
     "steps": [
-     "Pon el Set entre 125 y 135 bpm y carga un sinte mono con onda de sierra y filtro resonante.",
-     "Escribe un patrón de 16 pasos con pocas notas y dos saltos de octava.",
-     "Marca acentos con la velocidad y une dos notas para que se deslicen.",
-     "Graba el corte del filtro a mano durante 32 compases.",
-     "Quédate con el tramo mejor. Apunta nombre, bpm y tonalidad de la canción 6."
+     "Pon el Set entre 115 y 128 bpm y carga un sinte en mono con un sonido corto.",
+     "Escribe una secuencia de 16 pasos con tres o cuatro notas y repítela 32 compases.",
+     "Dale tres movimientos lentos de distinta duración: filtro, decaimiento y espacio.",
+     "Haz cuatro copias del clip, cambia una nota en cada una y encadénalas con Follow Actions.",
+     "Escribe debajo un bajo muy sencillo, con la nota tónica y una más.",
+     "Graba el resultado y quédate con el tramo que mejor crezca. Apunta nombre, bpm y tonalidad de la canción 6."
     ],
-    "result": "Línea ácida"
+    "result": "Secuencia principal"
    },
    "cards": [
     {
-     "uid": "mp-roland-tb-303",
+     "uid": "mp-idm",
      "type": "idea",
-     "title": "Roland TB-303",
-     "definition": "Sintetizador de bajo con secuenciador, de principios de los ochenta.",
-     "explanation": "Nació para acompañar a guitarristas y no triunfó. En Chicago le dieron otro uso y de ahí salió el acid.",
+     "title": "IDM",
+     "definition": "Electrónica de principios de los noventa que experimenta más de lo que sigue las normas del baile.",
+     "explanation": "Son las siglas de intelligent dance music. Bebe del techno de Detroit y de los ritmos rotos británicos.",
      "fields": {},
      "examples": [
       {
-       "text": "Su filtro resonante con acentos y deslizamientos es el sonido ácido."
+       "text": "Un ritmo que no se repite igual y una melodía sencilla encima."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Roland TB-303».",
-       "a": "Sintetizador de bajo con secuenciador, de principios de los ochenta."
+       "q": "Explica con tus palabras «IDM».",
+       "a": "Electrónica de principios de los noventa que experimenta más de lo que sigue las normas del baile."
       },
       {
-       "q": "¿Para quién se pensó al principio la TB-303?",
-       "a": "Para guitarristas que practicaban solos."
+       "q": "¿Qué pesa más en la IDM, la experimentación o las normas del baile?",
+       "a": "La experimentación."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Roland TB-303",
-       "url": "https://es.wikipedia.org/wiki/Roland_TB-303",
+       "title": "Wikipedia (es): Intelligent dance music",
+       "url": "https://es.wikipedia.org/wiki/Intelligent_dance_music",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -4459,31 +4460,31 @@
      ]
     },
     {
-     "uid": "mp-acid-house",
+     "uid": "mp-musica-minimalista",
      "type": "idea",
-     "title": "Acid house",
-     "definition": "Subgénero del house construido alrededor del sonido de la TB-303.",
-     "explanation": "Empezó en Chicago a mediados de los ochenta y se extendió por el Reino Unido.",
+     "title": "Música minimalista",
+     "definition": "Música hecha con pocos elementos que se repiten y cambian poco a poco.",
+     "explanation": "Nació en Estados Unidos en los años sesenta. Steve Reich, Philip Glass, Terry Riley y La Monte Young son sus nombres más conocidos.",
      "fields": {},
      "examples": [
       {
-       "text": "«Acid Tracks», de Phuture."
+       "text": "Una figura corta que se repite mientras cambia una nota cada mucho tiempo."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Acid house».",
-       "a": "Subgénero del house construido alrededor del sonido de la TB-303."
+       "q": "Explica con tus palabras «Música minimalista».",
+       "a": "Música hecha con pocos elementos que se repiten y cambian poco a poco."
       },
       {
-       "q": "¿Qué instrumento define el acid house?",
-       "a": "La Roland TB-303."
+       "q": "¿En qué década nació la música minimalista?",
+       "a": "En la de los sesenta."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Acid house",
-       "url": "https://es.wikipedia.org/wiki/Acid_house",
+       "title": "Wikipedia (es): Música minimalista",
+       "url": "https://es.wikipedia.org/wiki/Música_minimalista",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -4494,33 +4495,33 @@
      ]
     },
     {
-     "uid": "mp-portamento",
+     "uid": "mp-follow-action",
      "type": "idea",
-     "title": "Portamento",
-     "definition": "Paso de una nota a otra sin salto, deslizando la altura.",
-     "explanation": "En los sintes también se llama glide o slide. En Drift actúa entre notas que se solapan.",
+     "title": "Follow Action",
+     "definition": "Ajuste de un clip que decide qué pasa con los otros de su grupo cuando termina.",
+     "explanation": "Puede lanzar el siguiente, uno cualquiera o uno distinto. Sirve para que una secuencia cambie sola.",
      "fields": {},
      "examples": [
       {
-       "text": "Dos notas del patrón ácido unidas por un deslizamiento."
+       "text": "Cuatro versiones de un clip que se turnan sin que toques nada."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Portamento».",
-       "a": "Paso de una nota a otra sin salto, deslizando la altura."
+       "q": "Explica con tus palabras «Follow Action».",
+       "a": "Ajuste de un clip que decide qué pasa con los otros de su grupo cuando termina."
       },
       {
-       "q": "¿Qué tienen que hacer dos notas en Drift para que haya Glide?",
-       "a": "Solaparse."
+       "q": "¿Qué decide una Follow Action?",
+       "a": "Qué clip suena después."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Portamento",
-       "url": "https://es.wikipedia.org/wiki/Portamento",
+       "title": "Manual de Ableton Live 12 (en): Launching Clips",
+       "url": "https://www.ableton.com/en/live-manual/12/launching-clips/",
        "kind": "website",
-       "publisher": "Wikipedia"
+       "publisher": "Ableton"
       }
      ],
      "tags": [
@@ -4533,56 +4534,57 @@
   {
    "key": "mp-35",
    "order": 35,
-   "title": "Bajo y ritmo 808",
+   "title": "Glitch y microdetalle",
    "era": "Canción 6",
-   "description": "Crea un 808 afinado a tu tonalidad y un patrón sincopado.",
+   "description": "Haz una capa de percusión con ruidos muy cortos y repártela con ritmos euclidianos.",
    "affinity": [
-    "acid"
+    "organic"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
-    "35 · Bajo y ritmo 808"
+    "35 · Glitch y microdetalle"
    ],
    "workshop": {
-    "video": "mp-bajo-y-ritmo-808",
-    "style": "Acid o electro, 125-135 bpm",
+    "video": "mp-glitch-y-microdetalle",
+    "style": "Electrónica orgánica, en la línea de Max Cooper, 115-128 bpm",
     "steps": [
-     "Haz un 808 con una senoidal larga cuya afinación caiga al principio.",
-     "Afínalo con Tuner a la tónica de la canción.",
-     "Escribe un patrón de bombo sincopado, sin repetir los cuatro tiempos.",
-     "Añade caja, palmada y cencerro de caja de ritmos.",
-     "Comprueba en altavoces pequeños que el bajo se sigue. Si no, satúralo un poco."
+     "Programa un ritmo base con bombo, caja y hat, sin llenar todos los huecos. Agrúpalo como batería.",
+     "Busca o graba diez sonidos muy cortos: clics, roces, papel, golpes de mesa.",
+     "Ponlos en otro Drum Rack, recorta cada uno y dales afinaciones distintas.",
+     "Usa el generador Euclidean para repartir golpes en dos o tres pads.",
+     "Repite algún golpe muy seguido, como un fallo, y muévelo de lado a lado.",
+     "Deja esta capa por debajo de la batería: se tiene que echar de menos al quitarla."
     ],
-    "result": "Base de electro",
-    "alternative": "Operator solo viene con Live Suite. Con otra edición, haz el 808 en Drift: onda senoidal y la envolvente moviendo la afinación."
+    "result": "Capa de detalle",
+    "alternative": "Euclidean viene con Standard y Suite, desde Live 12. Sin él, dibuja a mano repartos como 3 golpes en 8 pasos o 5 en 16."
    },
    "cards": [
     {
-     "uid": "mp-roland-tr-808",
+     "uid": "mp-glitch",
      "type": "idea",
-     "title": "Roland TR-808",
-     "definition": "Caja de ritmos programable que Roland presentó en 1980.",
-     "explanation": "No imitaba bien una batería real, y ese sonido propio acabó en el electro, el hip hop y mucho más.",
+     "title": "Glitch",
+     "definition": "Electrónica hecha con sonidos de fallos y trozos muy pequeños de sonido.",
+     "explanation": "También se llama clicks and cuts. Aquí se usa como detalle, no como ritmo principal.",
      "fields": {},
      "examples": [
       {
-       "text": "Su bombo largo se usa hoy como bajo."
+       "text": "Un clic que se repite ocho veces en medio tiempo."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Roland TR-808».",
-       "a": "Caja de ritmos programable que Roland presentó en 1980."
+       "q": "Explica con tus palabras «Glitch».",
+       "a": "Electrónica hecha con sonidos de fallos y trozos muy pequeños de sonido."
       },
       {
-       "q": "¿En qué año se presentó la TR-808?",
-       "a": "En 1980."
+       "q": "¿Con qué tipo de sonidos se hace el glitch?",
+       "a": "Con fallos electrónicos y trozos pequeños de sonido."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Roland TR-808",
-       "url": "https://es.wikipedia.org/wiki/Roland_TR-808",
+       "title": "Wikipedia (es): Glitch (música)",
+       "url": "https://es.wikipedia.org/wiki/Glitch_(música)",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -4593,33 +4595,33 @@
      ]
     },
     {
-     "uid": "mp-afinacion-de-referencia",
+     "uid": "mp-generador-midi",
      "type": "idea",
-     "title": "Afinación de referencia",
-     "definition": "Nota la a 440 Hz, que sirve para afinar los demás instrumentos.",
-     "explanation": "Un bombo largo o un 808 tienen nota. Si no encajan con la tonalidad, el tema suena raro sin saber por qué.",
+     "title": "Generador MIDI",
+     "definition": "Herramienta de Live que añade notas nuevas a un clip a partir de unos ajustes.",
+     "explanation": "Da material, no canciones. Lo que vale es elegir y corregir.",
      "fields": {},
      "examples": [
       {
-       "text": "Afinas el 808 a la, y el tema en la menor se asienta."
+       "text": "Seed llena dos compases con notas al azar de tu escala."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Afinación de referencia».",
-       "a": "Nota la a 440 Hz, que sirve para afinar los demás instrumentos."
+       "q": "Explica con tus palabras «Generador MIDI».",
+       "a": "Herramienta de Live que añade notas nuevas a un clip a partir de unos ajustes."
       },
       {
-       "q": "¿Qué frecuencia tiene el la de referencia?",
-       "a": "440 Hz."
+       "q": "¿Necesita un generador MIDI notas de partida?",
+       "a": "No. Añade notas nuevas."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): La 440",
-       "url": "https://es.wikipedia.org/wiki/La_440",
+       "title": "Manual de Ableton Live 12 (en): MIDI Tools",
+       "url": "https://www.ableton.com/en/live-manual/12/midi-tools/",
        "kind": "website",
-       "publisher": "Wikipedia"
+       "publisher": "Ableton"
       }
      ],
      "tags": [
@@ -4628,31 +4630,31 @@
      ]
     },
     {
-     "uid": "mp-frecuencia-fundamental",
+     "uid": "mp-ritmo-euclidiano",
      "type": "idea",
-     "title": "Frecuencia fundamental",
-     "definition": "Frecuencia más baja de una onda periódica.",
-     "explanation": "Es la que solemos oír como nota. En los graves decide si dos sonidos se pisan.",
+     "title": "Ritmo euclidiano",
+     "definition": "Ritmo que reparte unos golpes de la forma más regular posible entre unos pasos.",
+     "explanation": "Lo describió Godfried Toussaint. Muchos ritmos tradicionales salen de esa regla.",
      "fields": {},
      "examples": [
       {
-       "text": "Un la grave de 55 Hz con armónicos en 110 y 165 Hz."
+       "text": "3 golpes en 8 pasos."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Frecuencia fundamental».",
-       "a": "Frecuencia más baja de una onda periódica."
+       "q": "Explica con tus palabras «Ritmo euclidiano».",
+       "a": "Ritmo que reparte unos golpes de la forma más regular posible entre unos pasos."
       },
       {
-       "q": "¿Qué parte de un sonido solemos oír como su nota?",
-       "a": "Su frecuencia fundamental."
+       "q": "¿Cómo reparte los golpes un ritmo euclidiano?",
+       "a": "Lo más separados posible entre sí."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Frecuencia fundamental",
-       "url": "https://es.wikipedia.org/wiki/Frecuencia_fundamental",
+       "title": "Wikipedia (es): Ritmo euclidiano",
+       "url": "https://es.wikipedia.org/wiki/Ritmo_euclidiano",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -4671,7 +4673,7 @@
    "era": "Canción 6",
    "description": "Haz una campana y un golpe metálico con FM.",
    "affinity": [
-    "acid"
+    "organic"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -4679,7 +4681,7 @@
    ],
    "workshop": {
     "video": "mp-sintesis-fm",
-    "style": "Acid o electro, 125-135 bpm",
+    "style": "Electrónica orgánica, en la línea de Max Cooper, 115-128 bpm",
     "steps": [
      "Carga Operator con dos osciladores: uno suena y el otro lo modula.",
      "Campana: moduladora a una proporción no entera, ataque cero y caída larga.",
@@ -4805,7 +4807,7 @@
    "era": "Canción 6",
    "description": "Mete tu sonido en un rack con cuatro macros y grábalas en directo.",
    "affinity": [
-    "acid"
+    "organic"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -4813,9 +4815,9 @@
    ],
    "workshop": {
     "video": "mp-racks-y-macros",
-    "style": "Acid o electro, 125-135 bpm",
+    "style": "Electrónica orgánica, en la línea de Max Cooper, 115-128 bpm",
     "steps": [
-     "Agrupa el sinte ácido y sus efectos en un Instrument Rack.",
+     "Agrupa el sinte de tu secuencia y sus efectos en un Instrument Rack.",
      "Asigna cuatro macros: filtro, carácter, espacio y caos.",
      "Limita el rango de cada macro para que ninguna posición suene mal.",
      "Guarda tres variaciones: calma, media y máxima.",
@@ -4938,7 +4940,7 @@
    "era": "Canción 6",
    "description": "Da carácter a batería y bajo, arregla y exporta.",
    "affinity": [
-    "acid"
+    "organic"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -4946,7 +4948,7 @@
    ],
    "workshop": {
     "video": "mp-saturacion-y-cierre",
-    "style": "Acid o electro, 125-135 bpm",
+    "style": "Electrónica orgánica, en la línea de Max Cooper, 115-128 bpm",
     "steps": [
      "Pon Saturator en el grupo de batería y súbelo hasta pasarte. Luego baja a la mitad.",
      "En el bajo, hazlo en paralelo para no perder el subgrave.",
@@ -5079,7 +5081,7 @@
    ],
    "workshop": {
     "video": "mp-samplear",
-    "style": "Con voz o samples, estilo libre",
+    "style": "Con voz, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Busca tres samples con licencia libre y apunta autor, enlace y licencia.",
      "Carga uno en Simpler y conviértelo en instrumento, con envolvente y filtro.",
@@ -5212,7 +5214,7 @@
    ],
    "workshop": {
     "video": "mp-graba-una-voz",
-    "style": "Con voz o samples, estilo libre",
+    "style": "Con voz, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Prepara el sitio: sin eco, sin ventilador y con el micro a un palmo de la boca.",
      "Arma la pista, prueba el nivel y deja margen para que no llegue a 0 dB.",
@@ -5345,7 +5347,7 @@
    ],
    "workshop": {
     "video": "mp-vocal-chops",
-    "style": "Con voz o samples, estilo libre",
+    "style": "Con voz, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Carga la voz en Simpler, en modo Slice, y corta por sílabas.",
      "Toca un gancho de 2 compases con cuatro o cinco trozos.",
@@ -5478,7 +5480,7 @@
    ],
    "workshop": {
     "video": "mp-la-voz-en-su-sitio",
-    "style": "Con voz o samples, estilo libre",
+    "style": "Con voz, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Quita graves a la voz hasta que se note y vuelve un poco atrás.",
      "Comprime con suavidad para que no haya sílabas perdidas.",
@@ -5611,7 +5613,7 @@
    ],
    "workshop": {
     "video": "mp-sal-del-bucle-y-termina",
-    "style": "Con voz o samples, estilo libre",
+    "style": "Con voz, en la línea de Moderat, 118-126 bpm",
     "steps": [
      "Pon el gancho vocal en el mejor sitio de la canción y construye hacia los lados.",
      "Haz que la segunda vez cambie algo: otra respuesta, otro acorde o una octava.",
@@ -5734,9 +5736,10 @@
    "order": 44,
    "title": "Escucha lo que tienes",
    "era": "Canción 8",
-   "description": "Escucha las siete seguidas, anota qué falta y decide la octava.",
+   "description": "Escucha las siete seguidas, anota qué falta y decide cómo cierra el álbum.",
    "affinity": [
-    "album"
+    "ambient",
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -5744,12 +5747,12 @@
    ],
    "workshop": {
     "video": "mp-escucha-lo-que-tienes",
-    "style": "La que le falte al álbum",
+    "style": "Piano y techno, para cerrar el álbum",
     "steps": [
      "Pon las siete canciones exportadas en una lista y escúchalas seguidas, sin parar.",
      "Apunta de cada una: tempo, tonalidad, energía de 1 a 5 y una palabra.",
      "Busca el hueco: qué ánimo, tempo o textura no tienes.",
-     "Escribe en tres líneas cómo será la canción 8.",
+     "Escribe en tres líneas cómo será la canción 8, que empieza en un piano y acaba en techno.",
      "Elige una referencia y crea el Set con su tempo y tonalidad."
     ],
     "result": "Plan de la canción 8"
@@ -5865,56 +5868,56 @@
   {
    "key": "mp-45",
    "order": 45,
-   "title": "Ideas rápidas",
+   "title": "Piano con pulso",
    "era": "Canción 8",
-   "description": "Genera diez ideas de MIDI y quédate con una.",
+   "description": "Escribe un tema de piano y pásalo a un pad que tenga el ritmo de otra pista.",
    "affinity": [
-    "album"
+    "ambient",
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
-    "45 · Ideas rápidas"
+    "45 · Piano con pulso"
    ],
    "workshop": {
-    "video": "mp-ideas-rapidas",
-    "style": "La que le falte al álbum",
+    "video": "mp-piano-con-pulso",
+    "style": "Piano y techno, para cerrar el álbum",
     "steps": [
-     "Crea un clip vacío de 2 compases con la escala de la canción 8.",
-     "Usa los generadores MIDI de la vista de clip: Rhythm, Seed, Shape, Stacks y Euclidean.",
-     "Genera diez ideas en diez clips, a dos minutos cada una.",
-     "Escúchalas seguidas y tira ocho.",
-     "Elige una y corrígela a mano hasta que sea tuya."
+     "Escribe cuatro acordes de piano que quepan en 8 compases y toca una versión muy tranquila.",
+     "Copia los acordes a un pad y ponle Gate con sidechain de un hat en semicorcheas.",
+     "Cambia el ritmo de ese hat hasta que el pad tenga pulso propio y baja su volumen al mínimo; en la entrada del sidechain elige Pre FX.",
+     "Quita graves al piano para dejar sitio al bombo y al bajo.",
+     "Haz que el piano dé paso al pad con pulso durante 16 compases y guarda la idea."
     ],
-    "result": "Idea elegida",
-    "alternative": "Los generadores MIDI están en Live 12 y posteriores. En una versión anterior, usa los efectos MIDI Random, Scale y Arpeggiator, y graba el resultado."
+    "result": "Idea de la canción 8"
    },
    "cards": [
     {
-     "uid": "mp-generador-midi",
+     "uid": "mp-gate-de-live",
      "type": "idea",
-     "title": "Generador MIDI",
-     "definition": "Herramienta de Live que añade notas nuevas a un clip a partir de unos ajustes.",
-     "explanation": "Da material, no canciones. Lo que vale es elegir y corregir.",
+     "title": "Gate de Live",
+     "definition": "Puerta de ruido de Live, que también se puede abrir con el sonido de otra pista.",
+     "explanation": "Con el sidechain activado, esa otra pista decide el ritmo. Así un acorde largo suena a pulsos.",
      "fields": {},
      "examples": [
       {
-       "text": "Seed llena dos compases con notas al azar de tu escala."
+       "text": "Un pad que suena a semicorcheas porque lo abre un hat."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Generador MIDI».",
-       "a": "Herramienta de Live que añade notas nuevas a un clip a partir de unos ajustes."
+       "q": "Explica con tus palabras «Gate de Live».",
+       "a": "Puerta de ruido de Live, que también se puede abrir con el sonido de otra pista."
       },
       {
-       "q": "¿Necesita un generador MIDI notas de partida?",
-       "a": "No. Añade notas nuevas."
+       "q": "¿Cómo le das a un pad el ritmo de un hat con Gate?",
+       "a": "Usando el hat como entrada de sidechain."
       }
      ],
      "sources": [
       {
-       "title": "Manual de Ableton Live 12 (en): MIDI Tools",
-       "url": "https://www.ableton.com/en/live-manual/12/midi-tools/",
+       "title": "Manual de Ableton Live 12 (en): Live Audio Effect Reference",
+       "url": "https://www.ableton.com/en/live-manual/12/live-audio-effect-reference/",
        "kind": "website",
        "publisher": "Ableton"
       }
@@ -5925,31 +5928,31 @@
      ]
     },
     {
-     "uid": "mp-ritmo-euclidiano",
+     "uid": "mp-musica-cinematografica",
      "type": "idea",
-     "title": "Ritmo euclidiano",
-     "definition": "Ritmo que reparte unos golpes de la forma más regular posible entre unos pasos.",
-     "explanation": "Lo describió Godfried Toussaint. Muchos ritmos tradicionales salen de esa regla.",
+     "title": "Música cinematográfica",
+     "definition": "Música compuesta para acompañar escenas y apoyar lo que cuentan.",
+     "explanation": "No siempre lleva el tema principal: a menudo sostiene un ánimo. Ayuda pensar en una escena antes de escribir.",
      "fields": {},
      "examples": [
       {
-       "text": "3 golpes en 8 pasos."
+       "text": "Escribes para un plano de una ciudad al amanecer."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Ritmo euclidiano».",
-       "a": "Ritmo que reparte unos golpes de la forma más regular posible entre unos pasos."
+       "q": "Explica con tus palabras «Música cinematográfica».",
+       "a": "Música compuesta para acompañar escenas y apoyar lo que cuentan."
       },
       {
-       "q": "¿Cómo reparte los golpes un ritmo euclidiano?",
-       "a": "Lo más separados posible entre sí."
+       "q": "¿Qué apoya la música cinematográfica?",
+       "a": "La narración."
       }
      ],
      "sources": [
       {
-       "title": "Wikipedia (es): Ritmo euclidiano",
-       "url": "https://es.wikipedia.org/wiki/Ritmo_euclidiano",
+       "title": "Wikipedia (es): Música cinematográfica",
+       "url": "https://es.wikipedia.org/wiki/Música_cinematográfica",
        "kind": "website",
        "publisher": "Wikipedia"
       }
@@ -5960,33 +5963,33 @@
      ]
     },
     {
-     "uid": "mp-transformacion-midi",
+     "uid": "mp-frecuencia-fundamental",
      "type": "idea",
-     "title": "Transformación MIDI",
-     "definition": "Herramienta de Live que cambia notas que ya existen.",
-     "explanation": "Puede arpegiar, rasguear, adornar o reordenar lo que has escrito.",
+     "title": "Frecuencia fundamental",
+     "definition": "Frecuencia más baja de una onda periódica.",
+     "explanation": "Es la que solemos oír como nota. En los graves decide si dos sonidos se pisan.",
      "fields": {},
      "examples": [
       {
-       "text": "Strum separa un poco las notas de un acorde, como en una guitarra."
+       "text": "Un la grave de 55 Hz con armónicos en 110 y 165 Hz."
       }
      ],
      "questions": [
       {
-       "q": "Explica con tus palabras «Transformación MIDI».",
-       "a": "Herramienta de Live que cambia notas que ya existen."
+       "q": "Explica con tus palabras «Frecuencia fundamental».",
+       "a": "Frecuencia más baja de una onda periódica."
       },
       {
-       "q": "¿En qué se diferencia una transformación de un generador?",
-       "a": "La transformación cambia notas que ya existen."
+       "q": "¿Qué parte de un sonido solemos oír como su nota?",
+       "a": "Su frecuencia fundamental."
       }
      ],
      "sources": [
       {
-       "title": "Manual de Ableton Live 12 (en): MIDI Tools",
-       "url": "https://www.ableton.com/en/live-manual/12/midi-tools/",
+       "title": "Wikipedia (es): Frecuencia fundamental",
+       "url": "https://es.wikipedia.org/wiki/Frecuencia_fundamental",
        "kind": "website",
-       "publisher": "Ableton"
+       "publisher": "Wikipedia"
       }
      ],
      "tags": [
@@ -6003,7 +6006,8 @@
    "era": "Canción 8",
    "description": "Desarróllala de principio a fin sin parar a pulir.",
    "affinity": [
-    "album"
+    "ambient",
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -6011,7 +6015,7 @@
    ],
    "workshop": {
     "video": "mp-del-bucle-al-tema",
-    "style": "La que le falte al álbum",
+    "style": "Piano y techno, para cerrar el álbum",
     "steps": [
      "Pon un temporizador y no pares a pulir sonidos.",
      "Marca las secciones con localizadores, copiando la forma de tu referencia.",
@@ -6136,7 +6140,8 @@
    "era": "Canción 8",
    "description": "Añade transiciones, limpia y exporta.",
    "affinity": [
-    "album"
+    "ambient",
+    "techno"
    ],
    "topicPath": [
     "Ruta de inicio · Producción musical",
@@ -6144,7 +6149,7 @@
    ],
    "workshop": {
     "video": "mp-remata-la-cancion-8",
-    "style": "La que le falte al álbum",
+    "style": "Piano y techno, para cerrar el álbum",
     "steps": [
      "Añade una transición en cada cambio, hecha con sonidos de la propia canción.",
      "Quita todo lo que no se eche de menos al silenciarlo.",

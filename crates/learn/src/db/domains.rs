@@ -1,7 +1,7 @@
 //! Domains that joined the app after the first four. They are added when the connection is
 //! prepared, and not in a migration, so that old copies and the data of Learn OS get them too.
 //! Nothing of the user changes: they arrive unselected and never take the name of another domain.
-use rusqlite::{params, Connection, OptionalExtension};
+use rusqlite::{params, Connection, OptionalExtension, Transaction};
 
 use crate::domain::profile::slugify;
 use crate::error::AppResult;
@@ -71,12 +71,11 @@ const ADDED: &[Domain] = &[
         group: "music_topic",
         options: &[
             ("start", "Primeros pasos en Live"),
-            ("house", "House"),
             ("techno", "Techno"),
-            ("melodic", "Melodic techno y progressive"),
-            ("breaks", "Breakbeat y UK garage"),
-            ("ambient", "Ambient"),
-            ("acid", "Acid y electro"),
+            ("melodic", "Electrónica emocional y melodic techno"),
+            ("breaks", "Ritmos rotos y breakbeat"),
+            ("ambient", "Piano cinematográfico y ambient"),
+            ("organic", "Electrónica orgánica e IDM"),
             ("vocals", "Voz y samples"),
             ("mixing", "Mezcla"),
             ("album", "Álbum y máster"),
@@ -84,7 +83,7 @@ const ADDED: &[Domain] = &[
     },
 ];
 
-/// Adds the domains that are missing. Those already there stay as they are.
+/// Adds the domains that are missing. Those already there only get their options up to date.
 pub fn ensure(conn: &mut Connection) -> AppResult<()> {
     let tx = conn.transaction()?;
     for d in ADDED {
@@ -94,6 +93,7 @@ pub fn ensure(conn: &mut Connection) -> AppResult<()> {
             })
             .optional()?;
         if known.is_some() {
+            update_options(&tx, d)?;
             continue;
         }
         let taken: Vec<String> = tx
@@ -119,6 +119,39 @@ pub fn ensure(conn: &mut Connection) -> AppResult<()> {
         }
     }
     tx.commit()?;
+    Ok(())
+}
+
+/// Brings the options of the app up to date. A retired one stays while the profile or a card uses it,
+/// and those of the user are never touched, even if one has the label of a new one.
+fn update_options(tx: &Transaction, d: &Domain) -> AppResult<()> {
+    let old: Vec<(i64, String)> = tx
+        .prepare("SELECT id, key FROM domain_option WHERE domain_id = ?1 AND group_key = ?2 AND is_builtin = 1")?
+        .query_map([d.id, d.group], |r| Ok((r.get(0)?, r.get(1)?)))?
+        .collect::<Result<_, _>>()?;
+    for (id, key) in &old {
+        if !d.options.iter().any(|(k, _)| k == key) {
+            tx.execute(
+                "DELETE FROM domain_option WHERE id = ?1
+                 AND NOT EXISTS (SELECT 1 FROM user_domain_option WHERE option_id = ?1)
+                 AND NOT EXISTS (SELECT 1 FROM knowledge_item WHERE subcategory_option_id = ?1)",
+                [id],
+            )?;
+        }
+    }
+    for (n, (key, label)) in (1_i64..).zip(d.options) {
+        match old.iter().find(|(_, k)| k == key) {
+            Some((id, _)) => tx.execute(
+                "UPDATE OR IGNORE domain_option SET label = ?2, sort_order = ?3 WHERE id = ?1",
+                params![id, label, n],
+            )?,
+            None => tx.execute(
+                "INSERT OR IGNORE INTO domain_option (domain_id, group_key, key, label, is_builtin, sort_order)
+                 VALUES (?1, ?2, ?3, ?4, 1, ?5)",
+                params![d.id, d.group, key, label, n],
+            )?,
+        };
+    }
     Ok(())
 }
 
@@ -206,6 +239,59 @@ mod tests {
         assert_eq!(name("core-economics"), Some("Economía (Plan OS 2)"));
         assert_eq!(name("science"), Some("Science"));
         assert_eq!(name("core-science"), Some("Ciencia"));
+    }
+
+    #[test]
+    fn the_options_are_brought_up_to_date_without_losing_the_chosen_ones() {
+        const MUSIC: &str = "core-music-production";
+        let mut conn = open_in_memory().unwrap();
+        // As the first version of the syllabus left them, with a choice and an option of the user.
+        conn.execute_batch(
+            "DELETE FROM domain_option WHERE domain_id = 'core-music-production' AND key = 'organic';
+             UPDATE domain_option SET label = 'Ambient'
+              WHERE domain_id = 'core-music-production' AND key = 'ambient';
+             INSERT INTO domain_option (domain_id, group_key, key, label, is_builtin, sort_order) VALUES
+              ('core-music-production', 'music_topic', 'house', 'House', 1, 2),
+              ('core-music-production', 'music_topic', 'acid', 'Acid y electro', 1, 7),
+              ('core-music-production', 'music_topic', 'garage', 'UK garage', 1, 8),
+              ('core-music-production', 'music_topic', 'dub', 'Dub', 0, 0),
+              ('core-music-production', 'music_topic', 'mine', 'electrónica orgánica e IDM', 0, 0);
+             INSERT INTO user_domain_option (domain_id, option_id, importance)
+              SELECT domain_id, id, 5 FROM domain_option WHERE key IN ('house', 'ambient');
+             INSERT INTO knowledge_item (domain_id, card_type_id, subcategory_option_id, title)
+              SELECT 'core-music-production', (SELECT min(id) FROM knowledge_card_type), id, '2-step'
+              FROM domain_option WHERE key = 'garage';",
+        )
+        .unwrap();
+        let options = |c: &Connection| -> Vec<(String, String)> {
+            c.prepare("SELECT key, label FROM domain_option WHERE domain_id = ?1 ORDER BY key")
+                .unwrap()
+                .query_map([MUSIC], |r| Ok((r.get(0)?, r.get(1)?)))
+                .unwrap()
+                .collect::<Result<_, _>>()
+                .unwrap()
+        };
+        for _ in 0..2 {
+            ensure(&mut conn).unwrap();
+            let now = options(&conn);
+            let label = |k: &str| now.iter().find(|o| o.0 == k).map(|o| o.1.as_str());
+            assert_eq!(label("house"), Some("House"));
+            assert_eq!(label("acid"), None);
+            assert_eq!(label("garage"), Some("UK garage"));
+            assert_eq!(label("ambient"), Some("Piano cinematográfico y ambient"));
+            assert_eq!(label("dub"), Some("Dub"));
+            // The user already had one called the same.
+            assert_eq!(label("mine"), Some("electrónica orgánica e IDM"));
+            assert_eq!(label("organic"), None);
+        }
+        let chosen: i64 = conn
+            .query_row("SELECT count(*) FROM user_domain_option", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(chosen, 2);
+        conn.execute("DELETE FROM domain_option WHERE key = 'mine'", [])
+            .unwrap();
+        ensure(&mut conn).unwrap();
+        assert!(options(&conn).iter().any(|o| o.0 == "organic"));
     }
 
     #[test]
