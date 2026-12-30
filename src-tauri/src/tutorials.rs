@@ -8,8 +8,10 @@
 //!
 //! It binds to the loopback interface on a free port the first time a tutorial is played, and
 //! stops answering while internet videos are off. The path carries a random token, so a web
-//! page open in the browser cannot find out that Body OS is running by trying ports. The WebView never sends a video id or a URL:
-//! both are looked up here from the exercise id, the key of the documentary or the id of the source.
+//! page open in the browser cannot find out that Body OS is running by trying ports.
+//! The WebView never sends a URL. The video id it sends for an exercise is only accepted if it is
+//! one of that exercise in the bundled catalog; the others are looked up here from the key of the
+//! documentary or the id of the source.
 
 use std::collections::HashSet;
 use std::io::{ErrorKind, Read, Write};

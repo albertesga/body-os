@@ -3754,16 +3754,16 @@
   "match": "exact"
  },
  "dumbbell-skull-crusher": {
-  "source": "workout-guide",
-  "source_id": "dumbbell-skull-crusher",
+  "source": "everkinetic",
+  "source_id": "0184",
   "frames": [
    [
     "start",
-    3
+    "tension"
    ],
    [
     "end",
-    1
+    "relaxation"
    ]
   ],
   "match": "exact"
@@ -3976,7 +3976,8 @@
     1
    ]
   ],
-  "match": "exact"
+  "match": "similar",
+  "note_es": "El escalón del dibujo es más alto: empieza con uno de 5 a 15 cm."
  },
  "smith-bulgarian-split-squat": {
   "source": "workout-guide",

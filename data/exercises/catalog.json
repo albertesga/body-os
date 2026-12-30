@@ -31271,7 +31271,7 @@
    ],
    "description": "Giro del tronco en diagonal, de abajo arriba, contra una banda.",
    "technique": [
-    "Ancla la banda abajo y ponte de lado, con las dos manos cerca de la cadera.",
+    "Ancla la banda abajo y ponte de lado, con las rodillas un poco dobladas y las dos manos junto a la cadera más cercana al anclaje.",
     "Sube los brazos en diagonal hacia el hombro contrario, girando el tronco y la cadera.",
     "Vuelve despacio por el mismo camino."
    ],
@@ -31479,7 +31479,7 @@
     "Aguanta un segundo y baja despacio."
    ],
    "tips": [
-    "Mete la barbilla: la mirada al frente evita arquear la espalda.",
+    "Mete la barbilla y mira al frente: ayuda a no arquear la espalda.",
     "Sujeta la banda con las manos o ánclala a algo pesado."
    ],
    "requirements": [
@@ -31578,7 +31578,7 @@
    ],
    "description": "De pie y con apoyo, una pierna va hacia atrás contra la banda.",
    "technique": [
-    "Ancla la banda abajo y pásala por un tobillo. Agárrate a algo firme.",
+    "Ancla la banda abajo, pásala por un tobillo y ponte mirando al anclaje. Agárrate a algo firme.",
     "Lleva la pierna hacia atrás, casi estirada, apretando el glúteo.",
     "Vuelve despacio sin apoyar el pie."
    ],
@@ -31587,7 +31587,8 @@
     "La pierna de apoyo, con la rodilla un poco doblada."
    ],
    "requirements": [
-    "Mantener el equilibrio a una pierna con apoyo de la mano."
+    "Mantener el equilibrio a una pierna con apoyo de la mano.",
+    "Un anclaje firme cerca del suelo."
    ],
    "media": [
     {
@@ -31677,7 +31678,7 @@
    ],
    "description": "De pie, una pierna se separa hacia el lado contra una banda corta.",
    "technique": [
-    "Pon la banda en los tobillos y reparte el peso sobre una pierna.",
+    "Pon la banda en los tobillos y apoya el peso en una pierna.",
     "Separa la otra pierna hacia el lado, con el pie mirando al frente.",
     "Vuelve despacio sin que la banda se afloje del todo."
    ],
@@ -32027,7 +32028,8 @@
     "Sube a la barra desde un cajón: saltar con el disco lo balancea."
    ],
    "requirements": [
-    "Hacer 8 dominadas supinas completas sin balanceo."
+    "Hacer 8 dominadas supinas completas sin balanceo.",
+    "Un cinturón de lastre."
    ],
    "media": [
     {
@@ -32138,7 +32140,8 @@
     "Para cuando empiecen a abrirse las manos, aunque la espalda pueda más."
    ],
    "requirements": [
-    "Hacer 8 dominadas completas y aguantar 30 s colgado."
+    "Hacer 8 dominadas completas y aguantar 30 s colgado.",
+    "Si te duele el codo o el hombro, para. Si el dolor sigue, consulta a un profesional sanitario."
    ],
    "media": [
     {
@@ -32225,7 +32228,7 @@
     {
      "muscle_id": "rectus-abdominis",
      "participation": "secondary",
-     "function": "Flexiona la columna: acerca la pelvis al tórax."
+     "function": "Mantiene la pelvis y las piernas arriba."
     },
     {
      "muscle_id": "quadriceps",
@@ -32347,7 +32350,7 @@
     "Sube despacio sin que los hombros se levanten hacia las orejas."
    ],
    "tips": [
-    "Con los codos pegados al cuerpo trabaja más el tríceps.",
+    "Mantén los codos cerca del cuerpo.",
     "Abróchate el cinturón si la máquina lo tiene."
    ],
    "requirements": [
@@ -32856,6 +32859,11 @@
      "function": "Flexiona el hombro: eleva el brazo hacia delante."
     },
     {
+     "muscle_id": "trapezius",
+     "participation": "secondary",
+     "function": "Rota la escápula hacia arriba al elevar el brazo."
+    },
+    {
      "muscle_id": "transversus-abdominis",
      "participation": "stabilizer",
      "function": "Comprime el abdomen y estabiliza el tronco."
@@ -32868,7 +32876,7 @@
     "Baja despacio sin balancearte."
    ],
    "tips": [
-    "Un disco de 5 o 10 kg suele bastar para empezar.",
+    "Empieza con un disco ligero, de 2,5 o 5 kg.",
     "Si te echas hacia atrás al subir, pesa demasiado."
    ],
    "requirements": [
@@ -32963,7 +32971,7 @@
    ],
    "description": "Con el codo pegado al cuerpo, llevas el antebrazo hacia la barriga contra la polea.",
    "technique": [
-    "Ponte de lado a la polea, a la altura del codo, con el codo doblado en ángulo recto.",
+    "Pon la polea a la altura del codo y ponte de lado. Coge el agarre con la mano más cercana a la polea, con el codo doblado en ángulo recto.",
     "Lleva la mano hacia la barriga sin separar el codo del costado.",
     "Vuelve despacio hasta donde el hombro esté cómodo."
    ],
@@ -33051,8 +33059,8 @@
     },
     {
      "muscle_id": "deltoid-posterior",
-     "participation": "stabilizer",
-     "function": "Lleva el codo hacia atrás."
+     "participation": "secondary",
+     "function": "Lleva el brazo hacia atrás mientras sube la barra."
     },
     {
      "muscle_id": "forearm-flexors",
@@ -33251,8 +33259,8 @@
     },
     {
      "muscle_id": "biceps-brachii",
-     "participation": "primary",
-     "function": "Flexiona el codo y supina el antebrazo."
+     "participation": "secondary",
+     "function": "Flexiona el codo."
     },
     {
      "muscle_id": "forearm-flexors",
@@ -33364,7 +33372,7 @@
    ],
    "tips": [
     "No dejes caer el peso al final de la bajada.",
-    "Si los codos se separan del apoyo, baja el peso."
+    "Si los codos se mueven del sitio, baja el peso."
    ],
    "requirements": [
     "Ninguno específico."
@@ -33468,9 +33476,9 @@
      "role": "start",
      "match": "exact",
      "credit": {
-      "creator": "Bryl Lim",
-      "source_name": "Workout Guide",
-      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-skull-crusher/frame-3.svg",
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0184-tension.png",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
@@ -33481,13 +33489,12 @@
      "role": "end",
      "match": "exact",
      "credit": {
-      "creator": "Bryl Lim",
-      "source_name": "Workout Guide",
-      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/dumbbell-skull-crusher/frame-1.svg",
+      "creator": "Everkinetic",
+      "source_name": "Everkinetic open data",
+      "source_url": "https://github.com/everkinetic/data/blob/446bb9a3d0c3beb6b84f7c9d77dfc8af707a2ab6/dist/png/0184-relaxation.png",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida).",
-      "based_on": "Everkinetic (CC BY-SA 4.0): https://github.com/everkinetic/data/blob/main/dist/svg/0181-tension.svg"
+      "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
      }
     }
    ],
@@ -33859,7 +33866,8 @@
    ],
    "requirements": [
     "Dominar la sentadilla goblet y la frontal.",
-    "Rack con topes de seguridad."
+    "Rack con topes de seguridad.",
+    "Si te duelen los codos o la espalda, para. Si el dolor sigue, consulta a un profesional sanitario."
    ],
    "media": [
     {
@@ -33969,7 +33977,7 @@
    ],
    "description": "Sentadilla con barra en la que te sientas en un cajón antes de subir.",
    "technique": [
-    "Coloca el cajón detrás, a la altura de las rodillas o algo más bajo.",
+    "Pon detrás un cajón a la altura de las rodillas o algo más bajo. Coloca la barra en la parte alta de la espalda y sácala del rack.",
     "Lleva la cadera atrás y siéntate con control, sin relajarte.",
     "Sube empujando el suelo con todo el pie."
    ],
@@ -34035,7 +34043,8 @@
    "pattern": "squat",
    "equipment": [
     [
-     "barbell"
+     "barbell",
+     "rack"
     ]
    ],
    "laterality": "bilateral",
@@ -34060,17 +34069,17 @@
     },
     {
      "muscle_id": "deltoid-anterior",
-     "participation": "secondary",
+     "participation": "stabilizer",
      "function": "Sostiene los brazos por encima de la cabeza."
     },
     {
      "muscle_id": "trapezius",
-     "participation": "secondary",
-     "function": "Rota la escápula hacia arriba al elevar el brazo."
+     "participation": "stabilizer",
+     "function": "Mantiene firmes las escápulas con los brazos arriba."
     },
     {
      "muscle_id": "triceps-brachii",
-     "participation": "secondary",
+     "participation": "stabilizer",
      "function": "Mantiene el codo extendido."
     },
     {
@@ -34101,7 +34110,8 @@
    ],
    "requirements": [
     "Bajar en sentadilla profunda con los brazos arriba.",
-    "Saber soltar la barra con seguridad."
+    "Saber soltar la barra con seguridad.",
+    "Si te duele el hombro o la espalda, para. Si el dolor sigue, consulta a un profesional sanitario."
    ],
    "media": [
     {
@@ -34158,7 +34168,8 @@
    "pattern": "squat",
    "equipment": [
     [
-     "barbell"
+     "barbell",
+     "other"
     ]
    ],
    "laterality": "bilateral",
@@ -34246,7 +34257,8 @@
     "goblet-squat"
    ],
    "variants": [
-    "landmine-press"
+    "zercher-squat",
+    "kettlebell-front-squat"
    ],
    "source": null,
    "tutorial": {
@@ -34416,7 +34428,8 @@
     "Estira los brazos hacia delante para equilibrarte."
    ],
    "requirements": [
-    "Hacer zancadas inversas con control."
+    "Hacer zancadas inversas con control.",
+    "Un cajón o un banco que no se mueva."
    ],
    "media": [
     {
@@ -34523,7 +34536,7 @@
     "Sube ayudándote con los brazos solo lo justo."
    ],
    "tips": [
-    "Usa cada semana un poco menos los brazos.",
+    "Cuando te salga con control, usa un poco menos los brazos.",
     "Si se levanta el talón, baja menos."
    ],
    "requirements": [
@@ -34864,9 +34877,9 @@
    ],
    "description": "Zancada atrás con la barra guiada.",
    "technique": [
-    "Coloca la barra en la parte alta de la espalda y suéltala.",
+    "Coloca la barra en la parte alta de la espalda y gírala para desengancharla.",
     "Da un paso atrás y baja con el peso en el pie de delante.",
-    "Sube empujando con ese pie y vuelve a juntar los pies."
+    "Sube empujando con ese pie y vuelve a juntar los pies. Engánchala al acabar."
    ],
    "tips": [
     "Pon los topes justo por debajo del punto más bajo.",
@@ -34993,7 +35006,8 @@
     {
      "file": "front-foot-elevated-split-squat/start.webp",
      "role": "start",
-     "match": "exact",
+     "match": "similar",
+     "note_es": "El escalón del dibujo es más alto: empieza con uno de 5 a 15 cm.",
      "credit": {
       "creator": "Bryl Lim",
       "source_name": "Workout Guide",
@@ -35006,7 +35020,8 @@
     {
      "file": "front-foot-elevated-split-squat/end.webp",
      "role": "end",
-     "match": "exact",
+     "match": "similar",
+     "note_es": "El escalón del dibujo es más alto: empieza con uno de 5 a 15 cm.",
      "credit": {
       "creator": "Bryl Lim",
       "source_name": "Workout Guide",
@@ -35089,9 +35104,9 @@
    ],
    "description": "Sentadilla búlgara con la barra guiada: hay menos que equilibrar.",
    "technique": [
-    "Coloca la barra en la espalda y apoya el empeine de atrás en un banco.",
+    "Coloca la barra en la parte alta de la espalda, gírala para desengancharla y apoya el empeine de atrás en un banco.",
     "Baja recto hasta que el muslo de delante quede casi horizontal.",
-    "Sube empujando con el pie de delante."
+    "Sube empujando con el pie de delante. Engánchala al acabar."
    ],
    "tips": [
     "Pon los topes justo por debajo del punto más bajo.",
@@ -35132,11 +35147,11 @@
    "only_on_request": true,
    "progressions": [],
    "regressions": [
-    "bulgarian-split-squat",
     "split-squat"
    ],
    "variants": [
-    "smith-reverse-lunge"
+    "smith-reverse-lunge",
+    "bulgarian-split-squat"
    ],
    "source": null,
    "tutorial": {
@@ -35262,9 +35277,6 @@
    "equipment": [
     [
      "bodyweight"
-    ],
-    [
-     "dumbbell"
     ]
    ],
    "laterality": "bilateral",
@@ -35398,7 +35410,7 @@
    "description": "Peso muerto rumano con una pesa rusa delante del cuerpo.",
    "technique": [
     "De pie, sujeta la kettlebell con las dos manos delante de los muslos.",
-    "Lleva la cadera atrás con la espalda recta y la pesa cerca de las piernas.",
+    "Con las rodillas un poco dobladas, lleva la cadera atrás con la espalda recta y la pesa cerca de las piernas.",
     "Sube llevando la cadera hacia delante."
    ],
    "tips": [
@@ -35464,7 +35476,8 @@
    "pattern": "hinge",
    "equipment": [
     [
-     "barbell"
+     "barbell",
+     "other"
     ]
    ],
    "laterality": "bilateral",
@@ -35501,7 +35514,7 @@
    "description": "Peso muerto rumano con el extremo de una barra anclada.",
    "technique": [
     "Ancla un extremo de la barra y coge el otro con las dos manos.",
-    "Lleva la cadera atrás con la espalda recta y baja el peso.",
+    "Con las rodillas un poco dobladas, lleva la cadera atrás con la espalda recta y baja el peso.",
     "Sube llevando la cadera hacia delante."
    ],
    "tips": [
@@ -35604,9 +35617,9 @@
    ],
    "description": "Peso muerto rumano con la barra guiada.",
    "technique": [
-    "Ponte cerca de la barra, a la altura de los muslos, y suéltala.",
-    "Lleva la cadera atrás con la espalda recta mientras baja la barra.",
-    "Sube llevando la cadera hacia delante."
+    "Con la barra a la altura de los muslos, cógela con las dos manos y gírala para desengancharla.",
+    "Con las rodillas un poco dobladas, lleva la cadera atrás con la espalda recta mientras baja la barra.",
+    "Sube llevando la cadera hacia delante. Engánchala al acabar."
    ],
    "tips": [
     "Pon los topes justo por debajo del punto más bajo.",
@@ -35916,7 +35929,7 @@
    ],
    "description": "Con una rodilla en el suelo, estiras los brazos sin dejar que la polea te gire.",
    "technique": [
-    "De lado a la polea, apoya en el suelo la rodilla de dentro y lleva el agarre al pecho.",
+    "De lado a la polea, apoya en el suelo la rodilla más alejada de ella y lleva el agarre al pecho.",
     "Estira los brazos al frente sin que gire el tronco.",
     "Aguanta un segundo y vuelve despacio."
    ],
@@ -35959,11 +35972,9 @@
    "progressions": [
     "cable-pallof-press"
    ],
-   "regressions": [
-    "band-pallof-press"
-   ],
+   "regressions": [],
    "variants": [
-    "cable-woodchop"
+    "band-pallof-press"
    ],
    "source": null,
    "tutorial": {
@@ -36002,8 +36013,8 @@
     },
     {
      "muscle_id": "rectus-abdominis",
-     "participation": "primary",
-     "function": "Flexiona la columna: acerca el tórax a la pelvis."
+     "participation": "secondary",
+     "function": "Mantiene los hombros despegados del suelo."
     }
    ],
    "description": "Tumbado, tocas un talón y luego el otro inclinando el tronco hacia los lados.",
@@ -36303,17 +36314,17 @@
     },
     {
      "muscle_id": "deltoid-anterior",
-     "participation": "secondary",
+     "participation": "stabilizer",
      "function": "Estabiliza el hombro con el peso apoyado en las manos."
     },
     {
      "muscle_id": "triceps-brachii",
-     "participation": "secondary",
+     "participation": "stabilizer",
      "function": "Mantiene el codo extendido."
     },
     {
      "muscle_id": "rectus-abdominis",
-     "participation": "secondary",
+     "participation": "stabilizer",
      "function": "Resiste la extensión del tronco: evita que la zona lumbar se arquee."
     },
     {
@@ -36322,7 +36333,7 @@
      "function": "Comprime el abdomen y estabiliza el tronco."
     }
    ],
-   "description": "De pie, bajas a plancha con la cadera baja y vuelves a levantarte. Es un burpee sin salto.",
+   "description": "De pie, bajas a plancha y vuelves a levantarte. Es un burpee sin salto.",
    "technique": [
     "De pie, baja y apoya las manos en el suelo.",
     "Lleva los pies hacia atrás hasta quedar en plancha.",
@@ -36406,12 +36417,12 @@
     {
      "muscle_id": "deltoid-anterior",
      "participation": "primary",
-     "function": "Mueve los brazos arriba y abajo para hacer las olas."
+     "function": "Flexiona el hombro: sube el brazo hacia delante."
     },
     {
      "muscle_id": "deltoid-lateral",
      "participation": "secondary",
-     "function": "Mueve los brazos arriba y abajo para hacer las olas."
+     "function": "Ayuda a subir el brazo."
     },
     {
      "muscle_id": "forearm-flexors",
