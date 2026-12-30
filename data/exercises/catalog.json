@@ -31489,11 +31489,12 @@
     {
      "file": "band-hip-thrust/start.webp",
      "role": "start",
-     "match": "exact",
+     "match": "similar",
+     "note_es": "El dibujo muestra solo la parte de arriba: al bajar, la cadera llega más cerca del suelo.",
      "credit": {
       "creator": "Bryl Lim",
       "source_name": "Workout Guide",
-      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-hip-thrust/frame-3.svg",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-hip-thrust/frame-1.svg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
@@ -31502,11 +31503,12 @@
     {
      "file": "band-hip-thrust/end.webp",
      "role": "end",
-     "match": "exact",
+     "match": "similar",
+     "note_es": "El dibujo muestra solo la parte de arriba: al bajar, la cadera llega más cerca del suelo.",
      "credit": {
       "creator": "Bryl Lim",
       "source_name": "Workout Guide",
-      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-hip-thrust/frame-1.svg",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/banded-hip-thrust/frame-3.svg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
@@ -32986,7 +32988,8 @@
     {
      "file": "cable-internal-rotation/start.webp",
      "role": "start",
-     "match": "exact",
+     "match": "similar",
+     "note_es": "El dibujo está sentado en el suelo; de pie, el movimiento del brazo es el mismo.",
      "credit": {
       "creator": "Everkinetic",
       "source_name": "Everkinetic open data",
@@ -32999,7 +33002,8 @@
     {
      "file": "cable-internal-rotation/end.webp",
      "role": "end",
-     "match": "exact",
+     "match": "similar",
+     "note_es": "El dibujo está sentado en el suelo; de pie, el movimiento del brazo es el mismo.",
      "credit": {
       "creator": "Everkinetic",
       "source_name": "Everkinetic open data",
@@ -34783,7 +34787,8 @@
     {
      "file": "deficit-reverse-lunge/start.webp",
      "role": "start",
-     "match": "exact",
+     "match": "similar",
+     "note_es": "El dibujo muestra la bajada a medias: el pie de atrás se apoya en el suelo.",
      "credit": {
       "creator": "Bryl Lim",
       "source_name": "Workout Guide",
@@ -34796,7 +34801,8 @@
     {
      "file": "deficit-reverse-lunge/end.webp",
      "role": "end",
-     "match": "exact",
+     "match": "similar",
+     "note_es": "El dibujo muestra la bajada a medias: el pie de atrás se apoya en el suelo.",
      "credit": {
       "creator": "Bryl Lim",
       "source_name": "Workout Guide",
@@ -35325,7 +35331,7 @@
      "credit": {
       "creator": "Bryl Lim",
       "source_name": "Workout Guide",
-      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/frog-pump/frame-1.svg",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/frog-pump/frame-3.svg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
@@ -35338,7 +35344,7 @@
      "credit": {
       "creator": "Bryl Lim",
       "source_name": "Workout Guide",
-      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/frog-pump/frame-3.svg",
+      "source_url": "https://github.com/bryllim/workout-guide/blob/aac599224bb9780305239607ef98540b7e0ce389/packages/workout-guide/assets/frog-pump/frame-1.svg",
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "changes": "Convertida a trazo de un solo color sobre fondo transparente, recortada y redimensionada a 480 × 480 px (WebP sin pérdida)."
@@ -35978,9 +35984,9 @@
    ],
    "source": null,
    "tutorial": {
-    "youtube_id": "8BVi99jiJrE",
-    "title": "Pallof Press Arrodillado",
-    "channel": "Elite Next Level",
+    "youtube_id": "XaVN5MFuIeY",
+    "title": "Pallof press en semiarrodillado",
+    "channel": "Personal",
     "lang": "es",
     "reviewed_on": "2026-12-30"
    }

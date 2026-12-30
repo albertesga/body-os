@@ -3474,14 +3474,15 @@
   "frames": [
    [
     "start",
-    3
+    1
    ],
    [
     "end",
-    1
+    3
    ]
   ],
-  "match": "exact"
+  "match": "similar",
+  "note_es": "El dibujo muestra solo la parte de arriba: al bajar, la cadera llega más cerca del suelo."
  },
  "band-kickback": {
   "source": "workout-guide",
@@ -3691,7 +3692,8 @@
     "tension"
    ]
   ],
-  "match": "exact"
+  "match": "similar",
+  "note_es": "El dibujo está sentado en el suelo; de pie, el movimiento del brazo es el mismo."
  },
  "drag-curl": {
   "source": "workout-guide",
@@ -3946,7 +3948,8 @@
     2
    ]
   ],
-  "match": "exact"
+  "match": "similar",
+  "note_es": "El dibujo muestra la bajada a medias: el pie de atrás se apoya en el suelo."
  },
  "smith-reverse-lunge": {
   "source": "workout-guide",
@@ -4015,11 +4018,11 @@
   "frames": [
    [
     "start",
-    1
+    3
    ],
    [
     "end",
-    3
+    1
    ]
   ],
   "match": "exact"

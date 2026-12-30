@@ -60,7 +60,8 @@ export function ExerciseStage(props: { exercise: Exercise }) {
           </div>
         ) : tutorials.length > 1 ? (
           <div className="stage-foot stage-videos">
-            <ul aria-label="Ver tutorial">
+            <b id="tutorials">Ver tutorial</b>
+            <ul aria-labelledby="tutorials">
               {tutorials.map((t) => (
                 <li key={t.youtube_id}>
                   <button type="button" disabled={busy} onClick={() => void play(t)}>
