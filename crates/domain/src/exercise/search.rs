@@ -192,7 +192,7 @@ mod tests {
             },
             &[],
         );
-        assert_eq!(es, vec!["bulgarian-split-squat".to_string()]);
+        assert_eq!(es, ["bulgarian-split-squat", "smith-bulgarian-split-squat"]);
     }
 
     #[test]

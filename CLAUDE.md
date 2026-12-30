@@ -44,6 +44,8 @@ data/recipes/videos/            # vídeos de técnica, compilados en el binario 
 - Unidades internas SI: `load_kg`, `distance_m`, `duration_s`, `heart_rate_bpm`. La UI convierte. Excepción: ángulos en grados (`deg`).
 - Fechas: ISO 8601 en UTC al guardar; zona local solo en la UI.
 - Ejercicios: `exercise_id` kebab-case inglés, inmutable (ver skill `exercise-library`).
+- Vídeos de un ejercicio: `tutorial` es el principal y `more_tutorials`, los demás (sin repetir). La interfaz pide uno por su id y Rust
+  comprueba que es de ese ejercicio.
 - Serie registrada: `{ exercise_id, set_index, load_kg, reps, rir?, rpe?, is_warmup, performed_at }`.
 - Esfuerzo: RIR 0–10 (preferido) o RPE 1–10; no convertir uno en otro sin decirlo.
 - Métricas versionadas (`metric_version`) y calculadas en Rust.

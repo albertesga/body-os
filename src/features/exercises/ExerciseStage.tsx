@@ -4,10 +4,11 @@
 import { useState } from "react";
 import { api, errorMessage } from "../../ipc/api";
 import type { Exercise } from "../../ipc/bindings/Exercise";
+import type { Tutorial } from "../../ipc/bindings/Tutorial";
 import { ExerciseMotion } from "../../shared/ExerciseMotion";
 import { useOnlineVideos } from "../../shared/useOnlineVideos";
 
-type Player = { url: string } | { error: string };
+type Player = { video: Tutorial } & ({ url: string } | { error: string });
 
 /** Give it the exercise id as `key`: another exercise starts without the player. */
 export function ExerciseStage(props: { exercise: Exercise }) {
@@ -15,19 +16,21 @@ export function ExerciseStage(props: { exercise: Exercise }) {
   const online = useOnlineVideos();
   const [player, setPlayer] = useState<Player>();
   const [busy, setBusy] = useState(false);
-  const tutorial = online ? exercise.tutorial : undefined;
+  const main = online ? exercise.tutorial : undefined;
+  const tutorials = main ? [main, ...(exercise.more_tutorials ?? [])] : [];
 
-  const play = async () => {
-    if (navigator.onLine === false) return setPlayer({ error: "Parece que no hay conexión a internet." });
+  const play = async (video: Tutorial) => {
+    if (navigator.onLine === false) return setPlayer({ video, error: "Parece que no hay conexión a internet." });
     setBusy(true);
     try {
-      setPlayer({ url: await api.getTutorialUrl(exercise.id) });
+      setPlayer({ video, url: await api.getTutorialUrl(exercise.id, video.youtube_id) });
     } catch (e) {
-      setPlayer({ error: errorMessage(e) });
+      setPlayer({ video, error: errorMessage(e) });
     }
     setBusy(false);
   };
-  const openBrowser = () => api.openTutorialInBrowser(exercise.id).catch((e) => setPlayer({ error: errorMessage(e) }));
+  const openBrowser = (video: Tutorial) =>
+    api.openTutorialInBrowser(exercise.id, video.youtube_id).catch((e) => setPlayer({ video, error: errorMessage(e) }));
 
   const url = player && "url" in player ? player.url : undefined;
   return (
@@ -44,26 +47,41 @@ export function ExerciseStage(props: { exercise: Exercise }) {
       ) : (
         <ExerciseMotion exercise={exercise} />
       )}
-      {tutorial &&
+      {main &&
         (player ? (
           <div className="stage-foot">
             {"error" in player ? <p role="alert">{player.error}</p> : <p>¿No se ve el vídeo?</p>}
-            <button type="button" className="btn btn-outline" onClick={() => void openBrowser()}>
+            <button type="button" className="btn btn-outline" onClick={() => void openBrowser(player.video)}>
               Abrir en el navegador
             </button>
             <button type="button" className="btn btn-outline" onClick={() => setPlayer(undefined)}>
               {url ? "Cerrar el vídeo" : "Volver"}
             </button>
           </div>
+        ) : tutorials.length > 1 ? (
+          <div className="stage-foot stage-videos">
+            <b id="tutorials">Ver tutorial</b>
+            <ul aria-labelledby="tutorials">
+              {tutorials.map((t) => (
+                <li key={t.youtube_id}>
+                  <button type="button" disabled={busy} onClick={() => void play(t)}>
+                    <b>{t.title}</b>
+                    <small>{t.channel}</small>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <small>Vídeos de YouTube, que recibirá tu dirección IP.</small>
+          </div>
         ) : (
           <div className="stage-foot">
-            <button type="button" className="btn btn-on" disabled={busy} onClick={() => void play()}>
+            <button type="button" className="btn btn-on" disabled={busy} onClick={() => void play(main)}>
               Ver tutorial
             </button>
             <p>
-              {tutorial.title}
+              {main.title}
               <br />
-              <small>Vídeo de {tutorial.channel} en YouTube, que recibirá tu dirección IP.</small>
+              <small>Vídeo de {main.channel} en YouTube, que recibirá tu dirección IP.</small>
             </p>
           </div>
         ))}

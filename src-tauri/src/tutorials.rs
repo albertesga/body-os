@@ -8,8 +8,10 @@
 //!
 //! It binds to the loopback interface on a free port the first time a tutorial is played, and
 //! stops answering while internet videos are off. The path carries a random token, so a web
-//! page open in the browser cannot find out that Body OS is running by trying ports. The WebView never sends a video id or a URL:
-//! both are looked up here from the exercise id, the key of the documentary or the id of the source.
+//! page open in the browser cannot find out that Body OS is running by trying ports.
+//! The WebView never sends a URL. The video id it sends for an exercise is only accepted if it is
+//! one of that exercise in the bundled catalog; the others are looked up here from the key of the
+//! documentary or the id of the source.
 
 use std::collections::HashSet;
 use std::io::{ErrorKind, Read, Write};
@@ -253,7 +255,7 @@ fn respond(head: &str, address: &Address, catalog: &ExerciseCatalog, own: &OwnVi
             catalog
                 .exercises
                 .iter()
-                .filter_map(|e| e.tutorial.as_ref())
+                .flat_map(|e| e.tutorials())
                 .any(|t| t.youtube_id == *id)
                 || is_documentary_video(id)
                 || own.has(id)
@@ -303,12 +305,13 @@ pub(crate) fn videos_off() -> AppError {
     .into()
 }
 
-fn tutorial_of(exercise_id: &str) -> Result<&'static Tutorial, AppError> {
+/// The video of the catalog, only if it is one of that exercise.
+fn tutorial_of(exercise_id: &str, youtube_id: &str) -> Result<&'static Tutorial, AppError> {
     ExerciseCatalog::bundled()
         .exercise(exercise_id)
-        .and_then(|e| e.tutorial.as_ref())
+        .and_then(|e| e.tutorials().find(|t| t.youtube_id == youtube_id))
         .ok_or_else(|| {
-            ValidationError::new("exercise_id", "Este ejercicio no tiene tutorial.").into()
+            ValidationError::new("youtube_id", "Este ejercicio no tiene ese tutorial.").into()
         })
 }
 
@@ -329,11 +332,15 @@ impl AppState {
         Ok(p)
     }
 
-    fn allowed_tutorial(&self, exercise_id: &str) -> Result<&'static Tutorial, AppError> {
+    fn allowed_tutorial(
+        &self,
+        exercise_id: &str,
+        youtube_id: &str,
+    ) -> Result<&'static Tutorial, AppError> {
         if !self.app_preferences()?.online_videos {
             return Err(videos_off());
         }
-        tutorial_of(exercise_id)
+        tutorial_of(exercise_id, youtube_id)
     }
 
     /// Address of the local page for a video of one of the catalogs of the app.
@@ -365,14 +372,14 @@ impl AppState {
         })
     }
 
-    /// Address of the local page that plays the tutorial of an exercise.
-    pub fn tutorial_url(&self, exercise_id: &str) -> Result<String, AppError> {
-        self.player_url(&self.allowed_tutorial(exercise_id)?.youtube_id)
+    /// Address of the local page that plays one of the tutorials of an exercise.
+    pub fn tutorial_url(&self, exercise_id: &str, youtube_id: &str) -> Result<String, AppError> {
+        self.player_url(&self.allowed_tutorial(exercise_id, youtube_id)?.youtube_id)
     }
 
     /// Address of the tutorial on YouTube, to open it in the browser.
-    pub fn tutorial_page(&self, exercise_id: &str) -> Result<String, AppError> {
-        let t = self.allowed_tutorial(exercise_id)?;
+    pub fn tutorial_page(&self, exercise_id: &str, youtube_id: &str) -> Result<String, AppError> {
+        let t = self.allowed_tutorial(exercise_id, youtube_id)?;
         Ok(format!("https://www.youtube.com/watch?v={}", t.youtube_id))
     }
 }
@@ -394,16 +401,18 @@ pub fn save_app_preferences(
 pub fn get_tutorial_url(
     state: State<'_, AppState>,
     exercise_id: String,
+    youtube_id: String,
 ) -> Result<String, AppError> {
-    state.tutorial_url(&exercise_id)
+    state.tutorial_url(&exercise_id, &youtube_id)
 }
 
 #[tauri::command]
 pub fn open_tutorial_in_browser(
     state: State<'_, AppState>,
     exercise_id: String,
+    youtube_id: String,
 ) -> Result<(), AppError> {
-    open_in_browser(&state.tutorial_page(&exercise_id)?)
+    open_in_browser(&state.tutorial_page(&exercise_id, &youtube_id)?)
 }
 
 /// Only with an address of the catalogs of the app or with a web link the user saved in a source,
@@ -437,8 +446,16 @@ mod tests {
         respond(head, &address, ExerciseCatalog::bundled(), &own)
     }
 
+    /// The tutorials of the squat, which has more than one.
+    fn squats() -> Vec<&'static str> {
+        let squat = ExerciseCatalog::bundled()
+            .exercise("barbell-back-squat")
+            .unwrap();
+        squat.tutorials().map(|t| t.youtube_id.as_str()).collect()
+    }
+
     fn squat() -> &'static str {
-        &tutorial_of("barbell-back-squat").unwrap().youtube_id
+        squats()[0]
     }
 
     fn state() -> AppState {
@@ -551,9 +568,9 @@ mod tests {
     fn the_bridge_starts_once_and_follows_the_switch() {
         let s = state();
         assert_eq!(*s.tutorials.address.lock().unwrap(), None);
-        let url = s.tutorial_url("barbell-back-squat").unwrap();
+        let url = s.tutorial_url("barbell-back-squat", squat()).unwrap();
         assert!(fetch(&url).starts_with("HTTP/1.1 200 OK"));
-        assert_eq!(s.tutorial_url("barbell-back-squat").unwrap(), url);
+        assert_eq!(s.tutorial_url("barbell-back-squat", squat()).unwrap(), url);
 
         s.save_app_preferences(
             AppPreferences {
@@ -564,8 +581,8 @@ mod tests {
         .unwrap();
         assert!(fetch(&url).starts_with("HTTP/1.1 404"));
         for r in [
-            s.tutorial_url("barbell-back-squat"),
-            s.tutorial_page("barbell-back-squat"),
+            s.tutorial_url("barbell-back-squat", squat()),
+            s.tutorial_page("barbell-back-squat", squat()),
         ] {
             assert_eq!(r.unwrap_err().field.as_deref(), Some("online_videos"));
         }
@@ -614,14 +631,40 @@ mod tests {
         let s = state();
         for id in ["nope", "custom-1", squat()] {
             assert_eq!(
-                s.tutorial_url(id).unwrap_err().kind,
+                s.tutorial_url(id, squat()).unwrap_err().kind,
                 AppErrorKind::Validation
             );
         }
         assert_eq!(*s.tutorials.address.lock().unwrap(), None);
         assert_eq!(
-            s.tutorial_page("barbell-back-squat").unwrap(),
+            s.tutorial_page("barbell-back-squat", squat()).unwrap(),
             format!("https://www.youtube.com/watch?v={}", squat())
         );
+    }
+
+    #[test]
+    fn every_tutorial_of_an_exercise_plays_and_those_of_others_do_not() {
+        let s = state();
+        assert_eq!(squats().len(), 2);
+        for id in squats() {
+            let url = s.tutorial_url("barbell-back-squat", id).unwrap();
+            assert!(url.ends_with(id));
+            assert!(fetch(&url).starts_with("HTTP/1.1 200 OK"), "{id}");
+            assert!(s
+                .tutorial_page("barbell-back-squat", id)
+                .unwrap()
+                .ends_with(id));
+        }
+        for id in squats() {
+            for r in [
+                s.tutorial_url("push-up", id),
+                s.tutorial_page("push-up", id),
+            ] {
+                assert_eq!(r.unwrap_err().field.as_deref(), Some("youtube_id"));
+            }
+        }
+        for bad in ["", "AAAAAAAAAAA", "../x", "https://example.com"] {
+            assert!(s.tutorial_url("barbell-back-squat", bad).is_err(), "{bad}");
+        }
     }
 }

@@ -10,7 +10,7 @@ use super::flexibility::check_flexibility;
 use super::{
     is_kebab_case, is_youtube_id, Exercise, ExerciseLookup, ExerciseOrigin, MediaCredit,
     MediaMatch, MediaRole, MovementPattern, Participation, PrescriptionKind, TrackingField,
-    ALLOWED_CLIP_LICENSES, ALLOWED_MEDIA_LICENSES, CUSTOM_PREFIX,
+    Tutorial, ALLOWED_CLIP_LICENSES, ALLOWED_MEDIA_LICENSES, CUSTOM_PREFIX,
 };
 use crate::anatomy::AnatomyCatalog;
 use crate::civil_date::CivilDate;
@@ -81,7 +81,7 @@ impl ExerciseCatalog {
             check_muscles(e, &muscles)?;
             check_media(e)?;
             check_clip(e)?;
-            check_tutorial(e)?;
+            check_tutorials(e)?;
             check_coaching(e)?;
             if e.equipment.is_empty() || e.equipment.iter().any(|set| set.is_empty()) {
                 return Err(format!("{id}: equipamiento vacío"));
@@ -210,9 +210,23 @@ pub(super) fn check_clip(e: &Exercise) -> Result<(), String> {
     check_credit(&e.id, &clip.credit, ALLOWED_CLIP_LICENSES)
 }
 
-pub(super) fn check_tutorial(e: &Exercise) -> Result<(), String> {
-    let Some(t) = &e.tutorial else { return Ok(()) };
+/// Every tutorial is well formed, there is a main one before any other and none is repeated.
+pub(super) fn check_tutorials(e: &Exercise) -> Result<(), String> {
     let id = &e.id;
+    if e.tutorial.is_none() && !e.more_tutorials.is_empty() {
+        return Err(format!("{id}: más tutoriales sin uno principal"));
+    }
+    let mut seen = HashSet::new();
+    for t in e.tutorials() {
+        check_tutorial(id, t)?;
+        if !seen.insert(&t.youtube_id) {
+            return Err(format!("{id}: tutorial repetido {}", t.youtube_id));
+        }
+    }
+    Ok(())
+}
+
+fn check_tutorial(id: &str, t: &Tutorial) -> Result<(), String> {
     if !is_youtube_id(&t.youtube_id) {
         return Err(format!("{id}: id de YouTube mal formado {}", t.youtube_id));
     }
@@ -315,7 +329,7 @@ mod tests {
 
     #[test]
     fn bundled_catalog_is_valid() {
-        assert!(catalog().exercises.len() >= 285);
+        assert!(catalog().exercises.len() >= 339);
     }
 
     #[test]
@@ -502,7 +516,7 @@ mod tests {
         assert!(images <= 5 * 1024 * 1024, "{images} bytes");
     }
 
-    /// Ids of the 277 exercises already published: an id never disappears, because the
+    /// Ids of the 339 exercises already published: an id never disappears, because the
     /// user's history points to it.
     const PUBLISHED_IDS: &str = include_str!("published_ids.txt");
     /// The first lines of the list are the original catalogue, with looser rules.
@@ -514,7 +528,7 @@ mod tests {
     #[test]
     fn published_ids_are_kept() {
         let ids: Vec<&str> = PUBLISHED_IDS.lines().collect();
-        assert_eq!(ids.len(), 277);
+        assert_eq!(ids.len(), 339);
         for id in ids {
             assert!(catalog().exercise(id).is_some(), "{id}");
         }
@@ -561,10 +575,20 @@ mod tests {
                     .any(|id| id == e.id)
             })
             .collect();
-        assert_eq!(new.len(), 48);
+        assert_eq!(new.len(), 102);
         for e in new {
             assert!(e.is_only_on_request(), "{}", e.id);
             assert!(e.tips.len() >= 2, "{}: sin consejos", e.id);
+        }
+    }
+
+    #[test]
+    fn common_exercises_have_a_second_tutorial() {
+        let with_two = |e: &&Exercise| e.tutorials().count() >= 2;
+        let count = catalog().exercises.iter().filter(with_two).count();
+        assert!(count >= 60, "{count} fichas con dos tutoriales");
+        for id in ["barbell-back-squat", "barbell-bench-press", "push-up"] {
+            assert!(with_two(&catalog().exercise(id).unwrap()), "{id}");
         }
     }
 
@@ -706,6 +730,20 @@ mod tests {
         assert!(err.contains("errores"), "{err}");
         let err = edit(|e| e["coaching"]["check"] = " ".into());
         assert!(err.contains("vacíos"), "{err}");
+    }
+
+    #[test]
+    fn rejects_repeated_or_malformed_second_tutorials() {
+        let err = with_media(|e| e["more_tutorials"][0] = e["tutorial"].clone()).unwrap_err();
+        assert!(err.contains("repetido"), "{err}");
+        let err =
+            with_media(|e| e["more_tutorials"][0]["youtube_id"] = "corto".into()).unwrap_err();
+        assert!(err.contains("YouTube"), "{err}");
+        let err = with_media(|e| {
+            e.as_object_mut().unwrap().remove("tutorial");
+        })
+        .unwrap_err();
+        assert!(err.contains("principal"), "{err}");
     }
 
     #[test]

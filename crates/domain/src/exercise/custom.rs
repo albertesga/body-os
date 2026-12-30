@@ -226,6 +226,7 @@ impl CustomExerciseRecord {
             media: vec![],
             clip: None,
             tutorial: None,
+            more_tutorials: vec![],
             only_on_request: None,
             progressions: vec![],
             regressions: vec![],

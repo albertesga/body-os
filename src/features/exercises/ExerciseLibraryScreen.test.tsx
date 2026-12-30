@@ -261,7 +261,7 @@ describe("ExerciseLibraryScreen", () => {
     expect(within(sheet).getByRole("img", { name: /posición inicial/i })).toBeInTheDocument();
     expect(within(sheet).getAllByRole("img", { name: /Vista/ })).toHaveLength(2);
     expect(within(sheet).getByLabelText("Vídeo: Press de banca con barra")).toBeInTheDocument();
-    expect(await within(sheet).findByRole("button", { name: "Ver tutorial" })).toBeInTheDocument();
+    expect(await within(sheet).findByRole("list", { name: "Ver tutorial" })).toBeInTheDocument();
     for (const h of ["Descripción", "Cómo se hace", "Músculos implicados", "Técnica", "Requisitos técnicos", "Tu marca", "Fuente"]) {
       expect(within(sheet).getByRole("heading", { name: h })).toBeInTheDocument();
     }
@@ -279,9 +279,9 @@ describe("ExerciseLibraryScreen", () => {
 
   it("shows an exercise added later with its pictures, its tutorial and no invented source", async () => {
     const { user } = await setup();
-    await user.type(screen.getByLabelText("Buscar"), "peso muerto sumo");
-    await user.click(await screen.findByRole("button", { name: /Peso muerto sumo/ }));
-    const sheet = await screen.findByRole("article", { name: /Peso muerto sumo/ });
+    await user.type(screen.getByLabelText("Buscar"), "Zercher");
+    await user.click(await screen.findByRole("button", { name: /Sentadilla Zercher/ }));
+    const sheet = await screen.findByRole("article", { name: /Sentadilla Zercher/ });
     expect(within(sheet).getByRole("img", { name: /posición inicial/i })).toBeInTheDocument();
     expect(await within(sheet).findByRole("button", { name: "Ver tutorial" })).toBeInTheDocument();
     expect(within(sheet).getByText(/Sin fuente verificada/)).toBeInTheDocument();

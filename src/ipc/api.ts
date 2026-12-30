@@ -275,8 +275,10 @@ export const api = {
   deleteExerciseMark: (markId: number) => invoke<null>("delete_exercise_mark", { markId }),
   getAppPreferences: () => invoke<AppPreferences>("get_app_preferences"),
   saveAppPreferences: (input: AppPreferences) => invoke<AppPreferences>("save_app_preferences", { input }),
-  getTutorialUrl: (exerciseId: string) => invoke<string>("get_tutorial_url", { exerciseId }),
-  openTutorialInBrowser: (exerciseId: string) => invoke<void>("open_tutorial_in_browser", { exerciseId }),
+  getTutorialUrl: (exerciseId: string, youtubeId: string) =>
+    invoke<string>("get_tutorial_url", { exerciseId, youtubeId }),
+  openTutorialInBrowser: (exerciseId: string, youtubeId: string) =>
+    invoke<void>("open_tutorial_in_browser", { exerciseId, youtubeId }),
   getTrainingSettings: () => invoke<TrainingSettings>("get_training_settings"),
   saveTrainingSettings: (settings: TrainingSettings) => invoke<TrainingSettings>("save_training_settings", { settings }),
   getAssessmentLibrary: () => invoke<AssessmentLibrary>("get_assessment_library"),

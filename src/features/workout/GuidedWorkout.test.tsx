@@ -118,9 +118,13 @@ describe("GuidedWorkout", () => {
       },
     });
     expect(await screen.findByLabelText("Vídeo: Press de banca con barra")).toBeInTheDocument();
-    await user.click(await screen.findByRole("button", { name: "Ver tutorial" }));
+    const videos = await screen.findByRole("list", { name: "Ver tutorial" });
+    await user.click(within(videos).getAllByRole("button")[0]!);
     expect(await screen.findByTitle("Tutorial: Press de banca con barra")).toBeInTheDocument();
-    expect(backend.callsTo("get_tutorial_url")[0]!.args).toEqual({ exerciseId: "barbell-bench-press" });
+    expect(backend.callsTo("get_tutorial_url")[0]!.args).toEqual({
+      exerciseId: "barbell-bench-press",
+      youtubeId: EXERCISES.exercises.find((e) => e.id === "barbell-bench-press")!.tutorial!.youtube_id,
+    });
   });
 
   it("proposes the set just done for the next one, and the accepted target before it", async () => {
