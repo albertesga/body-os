@@ -42,6 +42,10 @@ flexibility?: FlexibilityMark,
  */
 media?: Array<ExerciseMedia>, clip?: ExerciseClip, tutorial?: Tutorial, 
 /**
+ * Other videos of the same exercise (technique or common mistakes), after `tutorial`.
+ */
+more_tutorials?: Array<Tutorial>, 
+/**
  * Power or very demanding exercise: the user can choose it, the app never proposes it.
  */
 only_on_request?: boolean, progressions: Array<string>, regressions: Array<string>, variants: Array<string>, 

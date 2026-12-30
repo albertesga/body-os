@@ -316,6 +316,10 @@ pub struct Exercise {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub tutorial: Option<Tutorial>,
+    /// Other videos of the same exercise (technique or common mistakes), after `tutorial`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(as = "Option<Vec<Tutorial>>", optional)]
+    pub more_tutorials: Vec<Tutorial>,
     /// Power or very demanding exercise: the user can choose it, the app never proposes it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -348,6 +352,11 @@ fn default_origin() -> ExerciseOrigin {
 impl Exercise {
     pub fn is_deprecated(&self) -> bool {
         self.deprecated.unwrap_or(false)
+    }
+
+    /// Every tutorial, the main one first.
+    pub fn tutorials(&self) -> impl Iterator<Item = &Tutorial> {
+        self.tutorial.iter().chain(&self.more_tutorials)
     }
 
     pub fn is_only_on_request(&self) -> bool {
